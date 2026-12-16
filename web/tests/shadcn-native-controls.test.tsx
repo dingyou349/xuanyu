@@ -4,16 +4,16 @@ import { describe, expect, it, vi } from "vitest";
 import { Button } from "../src/components/ui/button";
 import { Input } from "../src/components/ui/input";
 import { NativeSelect } from "../src/components/ui/native-select";
-import { XQSelectField } from "../src/components/xq-ui";
+import { NativeSelectField } from "../src/components/shared";
 
 describe("原生表单控件契约", () => {
   it("下拉字段保留标签、错误说明和表单提交值", () => {
     const submitted = vi.fn();
     render(
       <form onSubmit={(event) => { event.preventDefault(); submitted(new FormData(event.currentTarget).get("city")); }}>
-        <XQSelectField label="城市" name="city" defaultValue="beijing" error="请选择城市">
+        <NativeSelectField label="城市" name="city" defaultValue="beijing" error="请选择城市">
           <option value="beijing">北京</option><option value="shanghai">上海</option>
-        </XQSelectField>
+        </NativeSelectField>
         <Button unstyled type="submit">提交</Button>
       </form>,
     );

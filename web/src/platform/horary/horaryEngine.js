@@ -19,7 +19,7 @@ import { moonReport } from './moon.js';
 import { planetCondition } from './conditions.js';
 import { applyingAspects, separatingAspects, aspectsOf, aspectBetween } from './aspectsEngine.js';
 import { almutenAt } from '../../renderers/astroClassical/almuten.js';
-import { assignSignificators, moonPromotionCheck } from './significators.js';
+import { assignSignificators, moonPromotionCheck, significatorPointRows } from './significators.js';
 import { timingFrom, directionFrom } from './timing.js';
 import { describePerson, THIEF_BY_PLANET, DISEASE_BY_ELEMENT, DEATH_MODE } from './describe.js';
 import { runTheft } from './theftModule.js';
@@ -28,7 +28,7 @@ import { PLANETS } from '../../renderers/astroClassical/planets.js';
 import { SIGNS, signOfLon } from '../../renderers/astroClassical/signs.js';
 import { FIXED_STARS, starLonAt, starOrbFor } from './fixedStars.js';
 import { lotDispositor, LOTS_SETS, computeLotsSet } from './lots.js';
-import { angularDist, norm360 } from '../../renderers/astroClassical/chartUtils.js';
+import { angularDist, norm360, chartYearFromFacts } from '../../renderers/astroClassical/chartUtils.js';
 import { besiegementOf, backendStarsOf } from './resultShapes.js';
 import { buildVerdictScored } from './verdictScoring.js';
 import { resolveMoonVoc } from './moon.js';   // [Q-146] 月空单源(随流派口径)
@@ -70,27 +70,17 @@ function buildLots(facts, opts){
 	return out;
 }
 
-// 取本盘公历年（恒星岁差修正）：读 /chart 回传 params.birth/date；缺则用中性年。
-function chartYear(facts){
-	try{
-		const p = facts && facts.result && facts.result.params;
-		const ds = p && (p.birth || p.date);
-		if(ds){ const m = String(ds).match(/(-?\d{3,4})/); if(m){ return Number(m[1]); } }
-	}catch(e){ /* noop */ }
-	return 2000;
-}
-
 // D2 恒星会合：征象星/命度/天顶 会合精选恒星（容许度按流派取，默认 1°）。
 function buildFixedStars(facts, sigs, opts){
 	// 轨档：'school'(默认,平轨=既有行为字节不变) / 'byMagnitude'(Robson 按星等;王者封顶 5°)。
-	const year = chartYear(facts);
+	const year = chartYearFromFacts(facts);
 	const out = [];
 	const points = {};
 	if(facts.meta.ascLon != null){ points['命度'] = facts.meta.ascLon; }
 	if(facts.meta.mcLon != null){ points['天顶'] = facts.meta.mcLon; }
-	[['命主', sigs.querentKey], ['事项', sigs.quesitedKey], ['月亮', 'moon']].forEach((pair) => {
-		const label = pair[0]; const k = pair[1];
-		if(k && facts.planets[k] && facts.planets[k].lon != null){ points[`${label}·${cn(k)}`] = facts.planets[k].lon; }
+	significatorPointRows(sigs.querentKey, sigs.quesitedKey).forEach((row) => {
+		const k = row.key;
+		if(facts.planets[k] && facts.planets[k].lon != null){ points[`${row.label}·${cn(k)}`] = facts.planets[k].lon; }
 	});
 	Object.keys(points).forEach((label) => {
 		const lon = points[label];
@@ -238,6 +228,7 @@ function buildQueries(facts, ctx){
 	// Query I 能否成事
 	if(perf && perf.perfects && !perf.destroyed) q.canHappen = { verdict: 'yes', text: `能成（${methodCn(perf.method)}${perf.translator ? '，中间人=' + cn(perf.translator) : ''}${perf.collector ? '，汇集于=' + cn(perf.collector) : ''}）。` };
 	else if(perf && perf.destroyed) q.canHappen = { verdict: 'no', text: `难成（${destrCn(perf.destruction)}）。` };
+	else if(perf && perf.sameSignificator) q.canHappen = { verdict: 'even', text: '同主一星：不以两星成相论，完成法不适用；看共用星本身的状态与月亮。' };
 	else q.canHappen = { verdict: 'even', text: '未见明确完成法，多半不成或需另择时。' };
 	// Query II 事情好坏
 	const qc = quesitedKey && conds[quesitedKey];
@@ -315,7 +306,7 @@ function computeHorary(result, category, opts){
 		// [H4a bug 修] 兜底事项主=月亮下一入相星:旧码取后端表原序首项——normalAsp 的
 		// Applicative 数组不保证 orb 升序,「下一个」可能拿到较远的星。补 orb 升序。
 		const app = applyingAspects(facts, 'moon')
-			.filter((a) => ['sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'].indexOf(a.other) >= 0)
+			.filter((a) => ['sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'].indexOf(a.other) >= 0 && a.other !== querentKey)
 			.sort((a, b) => a.orb - b.orb);
 		quesitedKey = app.length ? app[0].other : null;
 	}
@@ -331,14 +322,20 @@ function computeHorary(result, category, opts){
 	};
 	// [H5] 同主一星真执行:法E=以事项宫头 almuten 拆出另一象征星(此前仅注记「见 almuten 行」半死);
 	// 法C=真查共用星被谁容纳(此前仅口播判据不查)。缺省(未选法)零触发=现状。
-	if(sigs.sharedRuler && sigs.sharedRuler.method === 'E'
-		&& sigs.quesitedHouse && facts.houses[sigs.quesitedHouse] && facts.houses[sigs.quesitedHouse].lon != null){
-		const am = almutenAt(facts.houses[sigs.quesitedHouse].lon, almutenOpts);
-		const w = am && am.winners && am.winners.find((x) => x !== querentKey && facts.planets[x]);
+	if(sigs.sharedRuler && sigs.sharedRuler.method === 'E'){
+		const cusp = (sigs.quesitedHouse && facts.houses[sigs.quesitedHouse]) ? facts.houses[sigs.quesitedHouse].lon : null;
+		const am = cusp != null ? almutenAt(cusp, almutenOpts) : null;
+		const winners = (am && Array.isArray(am.winners)) ? am.winners : [];
+		const w = winners.find((x) => x !== querentKey && facts.planets[x]);
 		if(w){
 			quesitedKey = w;
 			sigs.sharedRuler.almutenSplit = w;
 			sigs.sharedRuler.note = `同主一星（法E·已拆分）：事项改由宫头 almuten ${cn(w)} 代表，问者仍由共用星代表。`;
+		}else{
+			sigs.sharedRuler.almutenUnsplit = true;
+			sigs.sharedRuler.note = (winners.length && winners.every((x) => x === sigs.sharedRuler.planet))
+				? `同主一星（法E）未能拆分：宫头 almuten 即共用星 ${cn(sigs.sharedRuler.planet)}，按不特别处置。`
+				: '同主一星（法E）未能拆分：取不到事项宫头 almuten 的另一颗星，按不特别处置。';
 		}
 	}
 	if(sigs.sharedRuler && sigs.sharedRuler.method === 'C'){
@@ -356,7 +353,9 @@ function computeHorary(result, category, opts){
 	// [复审P1] 升格判据「命主与事项主无相位」与完成法同口径:非托勒密角(45° 等)不算有相位。
 	let l1qAspect = (querentKey && quesitedKey) ? aspectBetween(facts, querentKey, quesitedKey) : null;
 	if(l1qAspect && PTOLEMAIC.indexOf(l1qAspect.angle) < 0){ l1qAspect = null; }
-	const moonPromotion = moonPromotionCheck(facts, querentKey, quesitedKey, l1qAspect !== null);
+	const moonPromotion = (sigs.sharedRuler && sigs.sharedRuler.method === 'D' && querentKey === 'moon')
+		? { promote: false, reasons: [], skipped: 'shared_ruler_D' }
+		: moonPromotionCheck(facts, querentKey, quesitedKey, l1qAspect !== null);
 	const moonPerfection = (querentKey && quesitedKey && querentKey !== 'moon' && quesitedKey !== 'moon')
 		? analyzePerfection(facts, 'moon', quesitedKey, { quesitedHouse: sigs.quesitedHouse, ...opts })
 		: null;
@@ -416,10 +415,17 @@ function computeHorary(result, category, opts){
 		quesitedCusp: (sigs.quesitedHouse && facts.houses[sigs.quesitedHouse] && facts.houses[sigs.quesitedHouse].lon != null)
 			? almutenAt(facts.houses[sigs.quesitedHouse].lon, almutenOpts) : null,
 	};
+	const sharedStar = !!querentKey && querentKey === quesitedKey;
+	const moonIsSig = querentKey === 'moon' || quesitedKey === 'moon';
+	const moonFallTold = (moon.findings || []).some((f) => f.key === 'moon_fall');
+	const condsV = (moonIsSig && moonFallTold && conds.moon) ? {
+		...conds, moon: { ...conds.moon, findings: (conds.moon.findings || []).filter((f) => !(f.key === 'dignity' && f.polarity === 'negative')) },
+	} : conds;
+	const almutenV = sharedStar && almuten.quesitedCusp ? { ...almuten, quesitedCusp: null } : almuten;
 	const verdict = buildVerdictScored({
-		perf, moon, conds, thirds, querentKey, quesitedKey,
+		perf, moon, conds: condsV, thirds, querentKey, quesitedKey: sharedStar ? null : quesitedKey,
 		facts, hourAgreement: hourAgreementV, fixedStars: fixedStarsV,
-		almuten, moonPerfection, besiegement: besiegementV, sigs,
+		almuten: almutenV, moonPerfection, besiegement: besiegementV, sigs,
 	}, opts);
 	// 考量14「吉凶势均力敌」：裁决后回填（|pos−neg|<2 且未有明确完成/破坏 → 命中）。
 	if(rad && rad.considerations && rad.considerations.items){
@@ -441,6 +447,7 @@ function computeHorary(result, category, opts){
 			naturalPromoted: !!sigs.naturalPromoted, naturalPromotionReason: sigs.naturalPromotionReason || null,
 		},
 		radicality: rad, moon, perfection: perf, thirds, conditions: conds, queries, timing, verdict, describe, theft,
+		moonVocBasis: { mode: (opts.vocMode === 'backend' || opts.vocMode === 'lilly') ? 'classic' : (opts.vocMode || 'classic'), includeOuter: !!opts.vocIncludeOuter },
 		almuten, moonPromotion, moonPerfection,
 		allAspects: buildAllAspects(facts, !!opts.includeOuter), moonStory: buildMoonStory(facts, !!opts.includeOuter),
 		hourRuler: facts.meta.hourRuler,

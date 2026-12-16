@@ -2,7 +2,7 @@
 //!
 //! 端点金标由 `scripts/generate-endpoint-goldens.py` 从 legacy Spring BFF 录制（C 阶段，
 //! 2026-10-23，115 例：predict-pd 14 / predict-native 62 / pc-operations 39），此前没有任何
-//! Rust 测试回放它们。本测试用 `horosa_service::app()` + `tower::ServiceExt::oneshot`
+//! Rust 测试回放它们。本测试用 `xuanyu_service::app()` + `tower::ServiceExt::oneshot`
 //! 走 HTTP 层逐例回放 —— 不直接调内部 fn（predict_native / pc_operations 是私有的，
 //! 且 HTTP 层才是用户真实路径，口径与录制一致）。
 //!
@@ -19,7 +19,7 @@ use std::io::Read;
 use std::path::PathBuf;
 use tower::ServiceExt;
 
-#[path = "../../horosa-contract/src/goldens_final_components.rs"]
+#[path = "../../xuanyu-contract/src/goldens_final_components.rs"]
 mod final_components;
 
 
@@ -44,11 +44,11 @@ fn env_usize(name: &str, default: usize) -> usize {
         .unwrap_or(default)
 }
 
-/// 金标目录。默认 `rust/server-rs/tests/endpoints`；`HOROSA_ENDPOINT_GOLDEN_DIR`
+/// 金标目录。默认 `rust/server-rs/tests/endpoints`；`XUANYU_ENDPOINT_GOLDEN_DIR`
 /// 可指向副本 —— 门禁自检（把副本里唯一通过的用例篡改后必须真红）就靠这个开关，
 /// 见 docs/parity/2026-10-23-endpoint-goldens-replay.md。
 fn endpoints_dir() -> PathBuf {
-    if let Some(dir) = std::env::var("HOROSA_ENDPOINT_GOLDEN_DIR")
+    if let Some(dir) = std::env::var("XUANYU_ENDPOINT_GOLDEN_DIR")
         .ok()
         .filter(|dir| !dir.trim().is_empty())
     {
@@ -177,7 +177,7 @@ async fn replay(case: &Value) -> (u16, Value) {
     // 录制时 body 一律 JSON（Content-Type: application/json 已在 headers 里）。
     let vec = serde_json::to_vec(&body).expect("serialize golden request body");
     let request = builder.body(Body::from(vec)).expect("build request");
-    let response = horosa_server::app()
+    let response = xuanyu_server::app()
         .oneshot(request)
         .await
         .expect("oneshot response");
@@ -199,7 +199,7 @@ async fn replay(case: &Value) -> (u16, Value) {
 }
 
 fn selected_endpoints() -> Option<BTreeSet<String>> {
-    let raw = std::env::var("HOROSA_ENDPOINT_GOLDENS").ok()?;
+    let raw = std::env::var("XUANYU_ENDPOINT_GOLDENS").ok()?;
     let set: BTreeSet<String> = raw
         .split(',')
         .map(str::trim)
@@ -245,8 +245,8 @@ async fn endpoint_goldens() {
     let mut failures: Vec<String> = Vec::new();
     let mut replayed_total = 0usize;
     let mut declared_total = 0usize;
-    let max_diffs = env_usize("HOROSA_ENDPOINT_MAX_DIFFS", DEFAULT_MAX_DIFFS);
-    let max_samples = env_usize("HOROSA_ENDPOINT_SAMPLES", DEFAULT_MAX_SAMPLES);
+    let max_diffs = env_usize("XUANYU_ENDPOINT_MAX_DIFFS", DEFAULT_MAX_DIFFS);
+    let max_samples = env_usize("XUANYU_ENDPOINT_SAMPLES", DEFAULT_MAX_SAMPLES);
 
     for (endpoint, expected_cases) in EXPECTED_CASES {
         if let Some(wanted) = &selected {
@@ -348,7 +348,7 @@ async fn endpoint_goldens() {
                 "pass": pass,
                 "total": total,
                 "samples": samples,
-                // 全量失败明细（每个失败用例的首个差异起，最多 HOROSA_ENDPOINT_MAX_DIFFS 条）。
+                // 全量失败明细（每个失败用例的首个差异起，最多 XUANYU_ENDPOINT_MAX_DIFFS 条）。
                 "failures": failures_detail,
             }),
         );
@@ -363,7 +363,7 @@ async fn endpoint_goldens() {
         assert_eq!(replayed_total, EXPECTED_TOTAL, "实际回放例数不足");
     }
 
-    // 报告按端点在旧文件上合并写回：`HOROSA_ENDPOINT_GOLDENS=predict-pd` 这类单端点回放
+    // 报告按端点在旧文件上合并写回：`XUANYU_ENDPOINT_GOLDENS=predict-pd` 这类单端点回放
     // 若直接覆盖，会把另外两个端点的现场数字抹掉，⑤ 面（alignment-scorecard.mjs:215-228）
     // 取本文件求和就会把分母也算小 —— 记分卡会静默失真。所以只替换本次真跑过的端点。
     let artifacts = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.artifacts");

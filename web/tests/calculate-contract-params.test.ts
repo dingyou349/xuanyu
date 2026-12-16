@@ -4,14 +4,14 @@ import {
   CALCULATE_PARAM_KEYS,
   sanitizeCalculateBody,
 } from "../src/platform/calculateContractParams";
-import { buildBaZiNativeRecalculateParams } from "../src/renderers/baziSettings/baziCalculationInput";
-import { DEFAULT_BAZI_OPT } from "../src/renderers/baziSettings/baziSettingsConstants";
+import { buildBaZiNativeRecalculateParams } from "../src/renderers/bazi/settings/baziCalculationInput";
+import { DEFAULT_BAZI_OPT } from "../src/renderers/bazi/settings/baziSettingsConstants";
 import { manticCastOptions } from "../src/platform/manticCastOptions";
 
 /**
  * `/api/v1/calculate` 与 `/charts/calculate` 是**同一份严格契约**：
  * params 只接受 date/time/zone/latitude/longitude/gender/hsys/zodiacal + 该 kind 声明过的 options，
- * 多一个键后端就整体 400「请求参数不正确」（rust/horosa-contract/src/lib.rs:364 only_fields）。
+ * 多一个键后端就整体 400「请求参数不正确」（rust/xuanyu-contract/src/lib.rs:364 only_fields）。
  *
  * 回归背景：星运各面板把 `buildVerifiedAstroRadix()` 的富参数（lat/lon/birth/siderealAyanamsa/
  * userAyan*…）原样交给 calculateChartNative，网页模式下这些键没被裁剪 → 恒星推运页签直接报
@@ -55,6 +55,30 @@ afterEach(()=>{
 });
 
 describe("计算契约参数收敛 · 单一真值源",()=>{
+  it.each(["synastry", "composite"])("%s 保留双方名称、接纳口径和精确坐标选择", kind => {
+    const options = { innerName: "甲", secondName: "乙", innerStrongRecption: false, relativeExactCoordinates: true };
+    const body = sanitizeCalculateBody({ kind, params: { ...richAstroParams, options: { ...options, unused: 1 } } }) as { params: { options: unknown } };
+    expect(body.params.options).toEqual(options);
+  });
+
+  it("占星分析、推运和黄道释放保留设置和明确指定的计算精度", () => {
+    for (const kind of ["analysis", "profection", "solararc", "planetaryarc", "solarreturn", "lunarreturn", "zodiacalrelease"]) {
+      const raw = { ...richAstroParams, siderealAyanamsa: "raman", options: {
+        termsVariant: 3, aspectIncludeCusps: true, starOrb: 1.5, unrelated: 123,
+      }};
+      const body = sanitizeCalculateBody({ kind, params: raw }) as {params: {options: Record<string, unknown>}};
+      expect(body.params.options).toMatchObject({
+        termsVariant: 3, aspectIncludeCusps: 1, starOrb: 1.5, siderealAyanamsa: "raman",
+      });
+      expect(body.params.options).not.toHaveProperty("unrelated");
+    }
+    const zr = sanitizeCalculateBody({ kind: "zodiacalrelease", params: {
+      ...richAstroParams, lat: 39.9013, lon: -160.65445,
+      latitude: 39.9013, longitude: -160.65445,
+      options: { startSign: "Pars Fortuna", stopLevelIdx: 0 },
+    } }) as {params: {options: Record<string, unknown>}};
+    expect(zr.params.options).toMatchObject({ startSign: "Pars Fortuna", stopLevelIdx: 0, exactCoordinates: true });
+  });
   it.each(["taixuan", "jingjue"])("%s 新盘生成种子并保留显式的零种子", kind => {
     let nextByte = 0;
     const random = vi.spyOn(globalThis.crypto, "getRandomValues").mockImplementation((target: any) => target.fill(nextByte++));
@@ -111,7 +135,7 @@ describe("计算契约参数收敛 · 单一真值源",()=>{
     const input={...richAstroParams,mpCoord:'ra',hsys:13,zodiacal:1,siderealAyanamsa:'raman'};
     const result={midpoints:[],coordMidpoints:{coord:'ra',midpoints:[{idA:'Sun',idB:'Moon',value:45}],contacts:[]}};
     fetchMock.mockImplementation(async()=>reply({response:{ResultCode:0,Result:result}}));
-    const chart=await calculateChartNative({kind:'germany',name:'量化盘',params:input,fullGermany:true} as any);
+    const chart=await calculateChartNative<{result:unknown;params:unknown}>({kind:'germany',name:'量化盘',params:input,fullGermany:true} as any);
     const [url,init]=fetchMock.mock.calls[0] as [string,RequestInit];
     expect(url).toBe('/api/v1/pc/operations');
     expect(JSON.parse(String(init.body))).toMatchObject({version:1,operation:'astro.germany',params:{
@@ -129,7 +153,7 @@ describe("计算契约参数收敛 · 单一真值源",()=>{
     const result={params:{zodiacal:'Sidereal',siderealAyanamsa:'raman'},
       chart:{objects:[{id:'Sun',lon:258.2}]}};
     fetchMock.mockImplementation(async()=>reply({response:{ResultCode:0,Result:result}}));
-    const chart=await calculateChartNative({kind:'astrology',name:'基准盘',params:input,fullAstrology:true} as any);
+    const chart=await calculateChartNative<{result:unknown;params:unknown;sourceCoordinates:unknown}>({kind:'astrology',name:'基准盘',params:input,fullAstrology:true} as any);
     const [url,init]=fetchMock.mock.calls[0] as [string,RequestInit];
     const request=JSON.parse(String(init.body));
     expect(url).toBe('/api/v1/pc/operations');

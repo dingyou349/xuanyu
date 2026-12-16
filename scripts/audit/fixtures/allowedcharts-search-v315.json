@@ -1,0 +1,33 @@
+{
+  "revision": "b4c252f0d8aa7844c2983baf4bc727f72e2670fc",
+  "captureSha256": "5c5529bf1965931b21b780e736f1d8bd2209dd8ebbf74dca03ed5f1808b0878a",
+  "method": "POST",
+  "endpoint": "/allowedcharts",
+  "seed": [
+    {"cid": "F01", "name": "Muster-A", "creator": "qa-pattern-fixture", "tags": "QA", "updateTime": 1700000020000, "isPub": 1},
+    {"cid": "F02", "name": "muster-B", "creator": "qa-pattern-fixture", "tags": "QA", "updateTime": 1700000020001, "isPub": 1},
+    {"cid": "F03", "name": "muster-aa", "creator": "qa-pattern-fixture", "tags": "QA", "updateTime": 1700000020002, "isPub": 1},
+    {"cid": "F04", "name": "Muster-aab", "creator": "qa-pattern-fixture", "tags": "QA", "updateTime": 1700000020003, "isPub": 1},
+    {"cid": "F05", "name": "Muster-b", "creator": "qa-pattern-fixture", "tags": "QA", "updateTime": 1700000020004, "isPub": 1},
+    {"cid": "F06", "name": "Muster-É", "creator": "qa-pattern-fixture", "tags": "QA", "updateTime": 1700000020005, "isPub": 1},
+    {"cid": "F07", "name": "muster-é", "creator": "qa-pattern-fixture", "tags": "QA", "updateTime": 1700000020006, "isPub": 1},
+    {"cid": "F08", "name": "Muster-Ü", "creator": "qa-pattern-fixture", "tags": "QA", "updateTime": 1700000020007, "isPub": 1},
+    {"cid": "F09", "name": "muster-ü", "creator": "qa-pattern-fixture", "tags": "QA", "updateTime": 1700000020008, "isPub": 1},
+    {"cid": "F10", "name": "星图-青", "creator": "qa-pattern-fixture", "tags": "QA", "updateTime": 1700000020009, "isPub": 1},
+    {"cid": "F11", "name": "星图-蓝", "creator": "qa-pattern-fixture", "tags": "QA", "updateTime": 1700000020010, "isPub": 1}
+  ],
+  "cases": [
+    {"id": "lower-latin", "role": "anon", "request": {"name": "muster-é"}, "rows": ["F07"], "total": null, "decodedSha256": "10e40e362da77d547b3908fca44faedfb9b82b80f7f3f310c964d5d30fd8769b"},
+    {"id": "upper-latin", "role": "anon", "request": {"name": "muster-É"}, "rows": ["F06"], "total": null, "decodedSha256": "0e4a39f93459b56db833e6d8555f88677e69aa4c1da1ceaa54e51fdc98428c93"},
+    {"id": "upper-u", "role": "anon", "request": {"name": "muster-Ü"}, "rows": ["F08"], "total": null, "decodedSha256": "0089fd53ff1e6f3ab2b8d7c2d969b87fa870b77f5c4df9a9d9f59b7e075a7400"},
+    {"id": "lower-u", "role": "anon", "request": {"name": "muster-ü"}, "rows": ["F09"], "total": null, "decodedSha256": "8f55ffee4f1ad7e4fb92bdddf716d3ecabeca27fc9fd19290e69822789f77afd"},
+    {"id": "han", "role": "anon", "request": {"name": "星图-青"}, "rows": ["F10"], "total": null, "decodedSha256": "b8a51dd075dd81d8a776777ed729cb92ecc3cc3193a1f4d67cea7f612c99e731"},
+    {"id": "class", "role": "anon", "request": {"name": "^muster-[ab]$"}, "rows": ["F01", "F05", "F02"], "total": null, "decodedSha256": "4009a96c507c9dc8634984e7490dc530d7f52fc440c0a6bf439ad0d0c8f828d2"},
+    {"id": "range", "role": "anon", "request": {"name": "^muster-[a-b]$"}, "rows": ["F01", "F05", "F02"], "total": null, "decodedSha256": "4009a96c507c9dc8634984e7490dc530d7f52fc440c0a6bf439ad0d0c8f828d2"},
+    {"id": "optional", "role": "anon", "request": {"name": "^muster-a?b$"}, "rows": ["F05", "F02"], "total": null, "decodedSha256": "8dcf451328450975976d68b0831beb19e9975603dac6871bbe31ee69060c0775"},
+    {"id": "plus", "role": "anon", "request": {"name": "^muster-a+b$"}, "rows": ["F04"], "total": null, "decodedSha256": "d224c3f181d23368d612824a3bea32339a417df134b6dfbaf960bcf851aa8c69"},
+    {"id": "ascii-fold", "role": "anon", "request": {"name": "MUSTER-A"}, "rows": ["F01", "F04", "F03"], "total": null, "decodedSha256": "b31ad8ed531d97ecc25632839e69f07793c5a9d694a5035ad090d7897af6d479"},
+    {"id": "neg-class", "role": "anon", "request": {"name": "^muster-[^ab]$"}, "rows": ["F06", "F08", "F07", "F09"], "total": null, "decodedSha256": "1ef23583ef41f3c7a74e82269106760049948c9273ebe73eab24fb9ec6baec11"},
+    {"id": "tag-class", "role": "anon", "request": {"name": "muster", "tag": "^[qQ].+$"}, "rows": ["F01", "F04", "F05", "F06", "F08", "F02", "F03", "F07", "F09"], "total": null, "decodedSha256": "750a7f2e74faf7706c7d83a341cd46e059aa18ab517542ebf0eb108c2cc3b773"}
+  ]
+}

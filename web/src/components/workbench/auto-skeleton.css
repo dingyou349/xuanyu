@@ -1,0 +1,312 @@
+/* ==========================================================================
+   玄语全站动态自适应骨架屏 · @layer skeleton（零 !important · 零多阶级联冲突）
+   1) Engine 1 (.xy-auto-skeleton): 运行时/种子 DOM 几何蓝图 v2 1:1 回放
+   2) Engine 2 ([data-xy-skeleton="true"]): 类 SwiftUI .redacted 原位实时骨化
+   3) Content Reveal ([data-xy-skeleton-reveal="true"]): 就绪柔和 Cross-Dissolve
+   采用 Apple SwiftUI 原生静谧同相呼吸（GPU opacity 合成），完整遵循
+   prefers-reduced-motion 与 forced-colors 无障碍规范。
+   ========================================================================== */
+
+@layer skeleton {
+  /* ========================================================================
+     Engine 1: 自愈 DOM 几何蓝图画布
+     ======================================================================== */
+  .xy-auto-skeleton {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--xy-radius-lg);
+    background: transparent;
+  }
+
+  .xy-auto-skeleton__canvas {
+    display: grid;
+    grid-template: 1fr / 1fr;
+    width: 100%;
+    min-height: 240px;
+    opacity: 0;
+    animation: xy-skel-appear 180ms var(--xy-ease-snap, ease-out) 120ms forwards;
+  }
+
+  .xy-auto-skeleton[data-skeleton-preview="true"] .xy-auto-skeleton__canvas {
+    opacity: 1;
+    animation: none;
+  }
+
+  .xy-auto-skeleton__node {
+    grid-area: 1 / 1;
+    align-self: start;
+    justify-self: start;
+    box-sizing: border-box;
+    border-radius: var(--xy-radius-sm);
+  }
+
+  .xy-auto-skeleton__node--r-md {
+    border-radius: var(--xy-radius-md);
+  }
+
+  .xy-auto-skeleton__node--r-lg {
+    border-radius: var(--xy-radius-lg);
+  }
+
+  .xy-auto-skeleton__node--r-full {
+    border-radius: var(--xy-radius-full);
+  }
+
+  /* Layer 1: 安静的结构底框（稳定不呼吸，维持清晰版面层次） */
+  .xy-auto-skeleton__node--surface {
+    border: 1px solid var(--xy-skel-border);
+    background-color: var(--xy-skel-surface);
+  }
+
+  /* Layer 2: 三阶语义明度骨块（零 ::after 伪元素、同相静谧呼吸） */
+  .xy-auto-skeleton__node--heading {
+    border-radius: var(--xy-radius-full);
+    background-color: var(--xy-skel-tone-strong);
+  }
+
+  .xy-auto-skeleton__node--line {
+    border-radius: var(--xy-radius-full);
+    background-color: var(--xy-skel-tone);
+  }
+
+  .xy-auto-skeleton__node--pill {
+    border-radius: var(--xy-radius-full);
+    background-color: var(--xy-skel-tone-subtle);
+  }
+
+  .xy-auto-skeleton__node--block {
+    background-color: var(--xy-skel-tone);
+  }
+
+  /* 圆形星盘 / 天球 / 圆形头像专用骨块 */
+  .xy-auto-skeleton__node--wheel {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 9px solid var(--xy-skel-tone-strong);
+    background-color: transparent;
+  }
+
+  .xy-auto-skeleton__node--wheel::before,
+  .xy-auto-skeleton__node--wheel::after {
+    content: "";
+    grid-area: 1 / 1;
+    border-radius: 50%;
+  }
+
+  .xy-auto-skeleton__node--wheel::before {
+    width: 72%;
+    height: 72%;
+    border: 1px solid var(--xy-skel-border);
+  }
+
+  .xy-auto-skeleton__node--wheel::after {
+    width: 42%;
+    height: 42%;
+    background-color: var(--xy-skel-tone-subtle);
+  }
+
+  /* ========================================================================
+     Engine 2: 类 SwiftUI .redacted 原位实时骨化 ([data-xy-skeleton="true"])
+     位于 @layer skeleton（排在 utilities 之后），以 0 处 !important 干净适配一切新组件
+     ======================================================================== */
+  [data-xy-skeleton="true"] {
+    pointer-events: none;
+    user-select: none;
+    filter: saturate(0.15);
+  }
+
+  /* 1. 彻底隐去所有文字、下划线与光标，统一柔化边框与去强调阴影 */
+  [data-xy-skeleton="true"],
+  [data-xy-skeleton="true"] *:not([data-skeleton-ignore]),
+  [data-xy-skeleton="true"] *::before,
+  [data-xy-skeleton="true"] *::after {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    text-decoration: none;
+    text-decoration-color: transparent;
+    caret-color: transparent;
+  }
+
+  [data-xy-skeleton="true"] *:not([data-skeleton-ignore]) {
+    border-color: var(--xy-skel-border);
+    box-shadow: none;
+  }
+
+  /* 2. 全面封堵装饰伪元素（激活 Tab 底部白线、标题左侧强调竖线、圆点、发光边等） */
+  [data-xy-skeleton="true"] *::before,
+  [data-xy-skeleton="true"] *::after {
+    background-color: transparent;
+    background-image: none;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  /* 隐藏滑动指示条、原生日期/搜索控件图标及显式隐身微件 */
+  [data-xy-skeleton="true"] .xy-tab-indicator,
+  [data-xy-skeleton="true"] [data-skeleton-hide] {
+    opacity: 0;
+  }
+
+  [data-xy-skeleton="true"] input::-webkit-calendar-picker-indicator,
+  [data-xy-skeleton="true"] input::-webkit-search-cancel-button,
+  [data-xy-skeleton="true"] input::-webkit-inner-spin-button,
+  [data-xy-skeleton="true"] input::-webkit-clear-button {
+    opacity: 0;
+  }
+
+  [data-xy-skeleton="true"] input::-webkit-datetime-edit,
+  [data-xy-skeleton="true"] :where(input, textarea)::placeholder {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* 空装饰微点（如当令时辰圆点、状态圆点）收敛为柔和底色，避免彩色泄露 */
+  [data-xy-skeleton="true"] :where(span, i, b, em):empty:not([data-skeleton-ignore]) {
+    background-color: var(--xy-skel-tone-subtle);
+    background-image: none;
+    border-color: transparent;
+  }
+
+  /* 复合卡片按钮与选定态容器（含子节点）保留素净底面，交由内部叶节点骨化 */
+  [data-xy-skeleton="true"] :where(
+    button:has(> * > *, span + span, div, p, h1, h2, h3, h4, section, article),
+    [data-selected="true"]:has(*)
+  ):not([data-skeleton-ignore]):not([data-skeleton-block]) {
+    background-color: var(--xy-skel-surface);
+    background-image: none;
+  }
+
+  /* 3. 叶节点文本骨化：background-clip: content-box 避免填充溢出 padding，保持雅致留白 */
+  [data-xy-skeleton="true"] :where(
+    h1, h2, h3, h4, h5, h6,
+    p, span, div, dt, dd, strong, em, small, label, li, a, th, td, time
+  ):not(:has(*)):not(:empty):not([data-skeleton-ignore]) {
+    background-color: var(--xy-skel-tone);
+    background-image: none;
+    background-clip: content-box;
+    border-radius: var(--xy-radius-sm);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* 主标题采用强明度层级，还原清晰阅读视觉重心 */
+  [data-xy-skeleton="true"] :where(h1, h2, h3):not(:has(*)):not(:empty):not([data-skeleton-ignore]) {
+    background-color: var(--xy-skel-tone-strong);
+  }
+
+  /* 4. 表单控件、单层按钮、徽章、Tab 与显式 [data-skeleton-block] 保留原外形防尺寸跳动 */
+  [data-xy-skeleton="true"] :where(
+    input, select, textarea,
+    [data-slot="badge"],
+    [role="tab"],
+    .xy-shared-tab,
+    [data-skeleton-block]
+  ):not([data-skeleton-ignore]),
+  [data-xy-skeleton="true"] button:not(:has(> * > *, span + span, div, p, h1, h2, h3, h4, section, article)):not([data-skeleton-ignore]) {
+    background-color: var(--xy-skel-tone);
+    background-image: none;
+    background-clip: border-box;
+    border-color: transparent;
+  }
+
+  [data-xy-skeleton="true"] :where([data-slot="badge"], [role="tab"], .xy-shared-tab):not([data-skeleton-ignore]) {
+    background-color: var(--xy-skel-tone-subtle);
+  }
+
+  /* 单层按钮 / 徽章 / 显式整块内部子元素用 visibility: hidden 保留占位几何 */
+  [data-xy-skeleton="true"] :where(
+    [data-slot="badge"],
+    [role="tab"],
+    .xy-shared-tab,
+    [data-skeleton-block]
+  ) > *,
+  [data-xy-skeleton="true"] button:not(:has(> * > *, span + span, div, p, h1, h2, h3, h4, section, article)) > * {
+    visibility: hidden;
+  }
+
+  /* 5. 媒体与图表：图片/视频移出可视内容留柔和底色；SVG/Canvas 保留克制灰度轮廓 */
+  [data-xy-skeleton="true"] :where(img, video):not([data-skeleton-ignore]) {
+    background-color: var(--xy-skel-tone-subtle);
+    object-position: -9999px 0;
+  }
+
+  [data-xy-skeleton="true"] :where(svg, canvas):not([data-skeleton-ignore]) {
+    color: var(--xy-skel-tone);
+    opacity: 0.22;
+    filter: grayscale(1);
+  }
+
+  /* ========================================================================
+     Engine 1 & 2 统一静谧同相呼吸（仅在允许动效时启用）
+     ======================================================================== */
+  @media (prefers-reduced-motion: no-preference) {
+    .xy-auto-skeleton__node--heading,
+    .xy-auto-skeleton__node--line,
+    .xy-auto-skeleton__node--pill,
+    .xy-auto-skeleton__node--block,
+    .xy-auto-skeleton__node--wheel,
+    [data-xy-skeleton="true"] :where(
+      h1, h2, h3, h4, h5, h6,
+      p, span, div, dt, dd, strong, em, small, label, li, a, th, td, time
+    ):not(:has(*)):not(:empty):not([data-skeleton-ignore]),
+    [data-xy-skeleton="true"] :where(
+      input, select, textarea,
+      [data-slot="badge"],
+      [role="tab"],
+      .xy-shared-tab,
+      [data-skeleton-block],
+      img, video
+    ):not([data-skeleton-ignore]),
+    [data-xy-skeleton="true"] button:not(:has(> * > *, span + span, div, p, h1, h2, h3, h4, section, article)):not([data-skeleton-ignore]) {
+      animation: xy-skel-breathe var(--xy-skel-duration) var(--xy-skel-ease) infinite;
+    }
+  }
+
+  /* ========================================================================
+     内容就绪柔和渐现（Cross-Dissolve，零位移、零 CLS）
+     ======================================================================== */
+  [data-xy-skeleton-reveal="true"] {
+    opacity: 1;
+    transition: opacity 180ms ease-out;
+  }
+
+  @starting-style {
+    [data-xy-skeleton-reveal="true"] {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-auto-skeleton__canvas {
+      opacity: 1;
+      animation: none;
+    }
+
+    [data-xy-skeleton-reveal="true"] {
+      transition-duration: 100ms;
+    }
+  }
+
+  /* 高对比度模式：仅在占位骨块本身解除 forced-color 替换，保留容器边框可见 */
+  @media (forced-colors: active) {
+    .xy-auto-skeleton__node--heading,
+    .xy-auto-skeleton__node--line,
+    .xy-auto-skeleton__node--pill,
+    .xy-auto-skeleton__node--block,
+    .xy-auto-skeleton__node--wheel,
+    [data-xy-skeleton="true"] :where(
+      h1, h2, h3, h4, h5, h6,
+      p, span, div, dt, dd, strong, em, small, label, li, a, th, td, time,
+      input, select, textarea, button, img, video, canvas,
+      [data-slot="badge"], [role="tab"], .xy-shared-tab, [data-skeleton-block]
+    ):not([data-skeleton-ignore]) {
+      forced-color-adjust: none;
+      animation: none;
+    }
+  }
+}

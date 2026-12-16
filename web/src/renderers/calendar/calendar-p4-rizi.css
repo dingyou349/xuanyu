@@ -1,0 +1,364 @@
+@reference "../../styles/tailwind.css";
+@layer components {
+
+/* ==========================================================================
+   10. 日子馆（顶部通栏筛选 + 左排行 / 右粘性详情）
+   ========================================================================== */
+.rizi-setup {
+  padding: 14px 16px;
+}
+
+.rizi-setup-bar {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rizi-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rizi-filters .pd-tool-group {
+  @apply grid items-stretch gap-(--xy-space-1) min-w-0;
+}
+
+.rizi-filters .pd-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--xy-text-muted);
+}
+
+.rizi-filters [data-slot="select-trigger"],
+.rizi-person [data-slot="select-trigger"] {
+  width: 100%;
+}
+
+.rizi-people {
+  min-width: 0;
+}
+
+.rizi-people-toggle {
+  @apply w-full justify-between;
+}
+
+.rizi-people-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.rizi-people-content {
+  padding-block-start: var(--xy-space-2);
+}
+
+.rizi-profile-import-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--xy-radius-card, 12px);
+  border: 1px dashed var(--xy-hairline-strong);
+  background: var(--xy-surface-sunken);
+}
+
+.rizi-profile-import-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--xy-accent);
+}
+
+.rizi-profile-import-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rizi-profile-import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rizi-persons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.rizi-people-actions {
+  @apply flex flex-wrap gap-2;
+}
+
+.rizi-person {
+  @apply grid items-center gap-(--xy-space-2) min-w-0 p-(--xy-space-3);
+  grid-template-columns: minmax(0, 1fr) minmax(5rem, 0.5fr);
+  border: 1px solid var(--xy-hairline-strong);
+  border-radius: var(--xy-radius-card, 12px);
+  background: var(--xy-surface-sunken);
+}
+
+.rizi-person > .xuanyu-huangli-muted,
+.rizi-person > .divination-time-field,
+.rizi-person > .civil-time-stepper,
+.rizi-person-zone {
+  grid-column: 1 / -1;
+}
+
+.rizi-person legend {
+  padding-inline: var(--xy-space-1);
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-sm);
+  font-weight: 600;
+}
+
+.rizi-person-zone {
+  @apply flex items-center gap-(--xy-space-1);
+}
+
+.rizi-person-zone > span {
+  flex: 0 0 auto;
+}
+
+.rizi-remove-person {
+  justify-self: start;
+}
+
+.rizi-ranking-scroll {
+  max-block-size: min(40rem, 70dvh);
+}
+
+.rizi-ranking-row {
+  cursor: pointer;
+  transition: background-color 140ms var(--xy-ease-spring, ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rizi-ranking-row:hover {
+    background: var(--xy-surface-raised);
+  }
+}
+
+.rizi-ranking-row[aria-selected="true"] {
+  background: var(--xy-accent-soft);
+}
+
+.rizi-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--xy-radius-full, 999px);
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.rizi-rank-badge.is-top {
+  background: var(--xy-accent-soft);
+  border: 1px solid color-mix(in oklab, var(--xy-accent) 36%, transparent);
+  color: var(--xy-accent);
+}
+
+.rizi-ranking-date {
+  @apply justify-start px-0 font-semibold text-xy-text tabular-nums;
+}
+
+.rizi-detail-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--xy-hairline);
+}
+
+.rizi-score-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rizi-score-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--xy-radius-full, 999px);
+  border: 1px solid var(--xy-hairline);
+  background: var(--xy-surface-sunken);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--xy-text-secondary);
+}
+
+.rizi-score-chip.is-total {
+  background: var(--xy-accent-soft);
+  border-color: color-mix(in oklab, var(--xy-accent) 42%, var(--xy-hairline));
+  color: var(--xy-accent);
+}
+
+.rizi-detail-block {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--xy-hairline);
+}
+
+.rizi-detail-block:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.rizi-person-score-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rizi-reason {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--xy-radius-full, 999px);
+  border: 1px solid var(--xy-hairline);
+  background: var(--xy-surface-sunken);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--xy-text-secondary);
+}
+
+.rizi-reason[data-tone="good"] {
+  border-color: color-mix(in oklab, var(--xy-success) 32%, var(--xy-hairline));
+  background: color-mix(in oklab, var(--xy-success) 9%, var(--xy-surface-raised));
+  color: var(--xy-success);
+}
+
+.rizi-reason[data-tone="bad"] {
+  border-color: color-mix(in oklab, var(--xy-danger) 30%, var(--xy-hairline));
+  background: color-mix(in oklab, var(--xy-danger) 8%, var(--xy-surface-raised));
+  color: var(--xy-danger);
+}
+
+.calendar-ranking-mobile {
+  display: none;
+}
+
+/* ==========================================================================
+   11. 奇门年卦 & 择日复用嵌入工作区
+   ========================================================================== */
+.calendar-p4-qimen-yeargua {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.calendar-p4-qimen-yeargua-toggle {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: var(--xy-gold);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.calendar-p4-qimen-yeargua-toggle:focus-visible {
+  text-decoration: underline;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .calendar-p4-qimen-yeargua-toggle:hover {
+    text-decoration: underline;
+  }
+}
+
+.calendar-p4-qimen-yeargua-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.calendar-p4-qimen-yeargua-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.calendar-p4-qimen-yeargua-text a {
+  color: var(--xy-accent);
+  overflow-wrap: anywhere;
+}
+
+.calendar-zeri-responsive {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: 10px;
+  align-items: start;
+  min-width: 0;
+}
+
+.calendar-zeri-responsive > .calendar-zeri-stage {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  min-width: 0;
+}
+
+.calendar-zeri-responsive > .xuanyu-pd-toolbar {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.calendar-zeri-responsive > .calendar-zeri-details {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.calendar-zeri-details {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.calendar-zeri-details .is-good {
+  color: var(--xy-success);
+}
+
+.calendar-zeri-details .is-bad {
+  color: var(--xy-danger);
+}
+
+.calendar-zeri-stage .desktop-table-container {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.calendar-p4-table-select {
+  color: var(--xy-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.calendar-p4-table-select:focus-visible {
+  outline: 2px solid var(--xy-focus, var(--xy-accent));
+  outline-offset: 2px;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar-clickable-row, .rizi-ranking-row, .rizi-people-toggle svg { transition: none; }
+}
+}

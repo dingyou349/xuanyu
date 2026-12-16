@@ -1,5 +1,6 @@
 import { createRef, useState } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { domAnimation, LazyMotion, MotionConfig } from "motion/react";
 import { describe, expect, it, vi } from "vitest";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../src/components/ui/tabs";
 import { RadioGroup, RadioGroupItem } from "../src/components/ui/radio-group";
@@ -28,6 +29,26 @@ describe("共享圆角标签栏", () => {
     expect(screen.getByRole("tab", { name: "相位" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tabpanel")).toHaveTextContent("相位内容");
     expect(list.querySelectorAll('[data-slot="tab-indicator"]')).toHaveLength(1);
+    expect(list).toHaveAttribute("data-variant", "line");
+  });
+
+  it("支持双态变体：默认无框下划线（line），显式声明分段槽（segmented）", () => {
+    render(<>
+      <Tabs defaultValue="a">
+        <TabsList aria-label="下划线标签">
+          <TabsTrigger value="a">总览</TabsTrigger>
+          <TabsTrigger value="b">细则</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <Tabs defaultValue="x">
+        <TabsList variant="segmented" aria-label="分段切换">
+          <TabsTrigger value="x">简明</TabsTrigger>
+          <TabsTrigger value="y">专业</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </>);
+    expect(screen.getByRole("tablist", { name: "下划线标签" })).toHaveAttribute("data-variant", "line");
+    expect(screen.getByRole("tablist", { name: "分段切换" })).toHaveAttribute("data-variant", "segmented");
   });
 
   it("跟随单选页签和旧式导航的选中项，保留原有交互", async () => {
@@ -54,7 +75,13 @@ describe("共享圆角标签栏", () => {
       </>;
     }
     try {
-      render(<Fixture />);
+      render(
+        <LazyMotion features={domAnimation}>
+          <MotionConfig reducedMotion="never">
+            <Fixture />
+          </MotionConfig>
+        </LazyMotion>,
+      );
       const group = screen.getByRole("radiogroup", { name: "单选页签" });
       const nav = screen.getByRole("navigation", { name: "旧式页签" });
       const groupIndicator = group.querySelector<HTMLElement>('[data-slot="tab-indicator"]')!;
@@ -70,5 +97,36 @@ describe("共享圆角标签栏", () => {
     } finally {
       geometry.mockRestore();
     }
+  });
+
+  it("同一激活项因容器断点缩窄时，滑块立即贴合新宽度而不残留旧尺寸", async () => {
+    let activeWidth = 55;
+    render(
+      <div className="xy-rail-theme-group xy-has-tab-indicator" role="group" aria-label="外观主题">
+        <LiquidTabIndicator />
+        <button type="button" aria-pressed="true">松墨</button>
+        <button type="button" aria-pressed="false">宣纸</button>
+      </div>,
+    );
+    const group = screen.getByRole("group", { name: "外观主题" });
+    const songmo = screen.getByRole("button", { name: "松墨" });
+    Object.defineProperties(songmo, {
+      offsetParent: { get: () => group, configurable: true },
+      offsetLeft: { get: () => 2, configurable: true },
+      offsetTop: { get: () => 2, configurable: true },
+      offsetWidth: { get: () => activeWidth, configurable: true },
+      offsetHeight: { get: () => 24, configurable: true },
+    });
+    const indicator = group.querySelector<HTMLElement>('[data-slot="tab-indicator"]')!;
+
+    fireEvent(window, new Event("resize"));
+    await waitFor(() => expect(indicator.style.width).toBe("55px"));
+
+    activeWidth = 40;
+    fireEvent(window, new Event("resize"));
+    await waitFor(() => {
+      expect(indicator.style.width).toBe("40px");
+      expect(indicator.style.transform).toMatch(/translate3d\(2px, 2px, 0(?:px)?\)/);
+    });
   });
 });

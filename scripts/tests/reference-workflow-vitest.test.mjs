@@ -46,7 +46,7 @@ test('Vitest file loading failures remain failures even when there are no case r
 
 test('a real Vitest subprocess reports parameterized cases, skip and all-skipped suites', async (t) => {
   const { runVitestCommand } = await import('../reference-test-workflow/adapters/vitest.mjs');
-  const cwd = mkdtempSync(join(tmpdir(), 'horosa-reference-vitest-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'xuanyu-reference-vitest-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   const run = (name, body) => {
     const file = `${name}.test.ts`, outputDir = join(cwd, name); mkdirSync(outputDir);
@@ -63,4 +63,59 @@ test('a real Vitest subprocess reports parameterized cases, skip and all-skipped
   const skipped = await run('skip', 'test.skip("not available", () => {});');
   assert.notEqual(skipped.status, 'passed');
   assert.equal(skipped.counts?.skipped, 1);
+});
+
+test('required browsers resolve Windows cache with case-insensitive environment names', async (t) => {
+  const { resolveBrowserIdentity, browserExecutionEnvironment } = await import('../reference-test-workflow/adapters/vitest.mjs');
+  const directory = mkdtempSync(join(tmpdir(), 'xuanyu-browser-identity-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const cache = join(directory, 'ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-win64');
+  mkdirSync(cache, { recursive: true });
+  const executable = join(cache, 'chrome-headless-shell.exe');
+  writeFileSync(executable, 'browser identity fixture');
+  const identity = resolveBrowserIdentity({ base: { LocalAppData: directory }, platform: 'win32' });
+  assert.equal(identity.executablePath, executable);
+  assert.match(identity.sha256, /^[a-f0-9]{64}$/);
+  const env = browserExecutionEnvironment({ base: { chrome_headless_shell: 'old-path', NODE_TEST_CONTEXT: '1', Path: 'kept' }, identity });
+  assert.equal(env.CHROME_HEADLESS_SHELL, executable);
+  assert.equal(env.chrome_headless_shell, undefined);
+  assert.equal(env.NODE_TEST_CONTEXT, undefined);
+  assert.equal(env.XUANYU_RUN_LISTENING_TESTS, '1');
+  assert.equal(env.XUANYU_RUN_PG_TESTS, '0');
+  assert.equal(env.Path, 'kept');
+});
+
+test('explicit missing or non-file browsers block without silently choosing another executable', async (t) => {
+  const { runBrowserSuite } = await import('../reference-test-workflow/adapters/vitest.mjs');
+  const directory = mkdtempSync(join(tmpdir(), 'xuanyu-browser-missing-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  for (const executable of [join(directory, 'missing.exe'), directory]) {
+    const result = await runBrowserSuite({ root, outputDir: directory,
+      files: ['web/tests/glass-home-browser.test.ts'], timeoutMs: 1000,
+      browserEnvironment: { CHROME_HEADLESS_SHELL: executable } });
+    assert.equal(result.status, 'blocked');
+    assert.equal(result.counts, null);
+    assert.equal(result.process, undefined);
+    assert.ok(result.diagnostics.some(message => /browser|浏览器/i.test(message)));
+  }
+});
+
+test('required browser gate rejects executable drift and partially skipped runs', async (t) => {
+  const { resolveBrowserIdentity, normalizeBrowserResult } = await import('../reference-test-workflow/adapters/vitest.mjs');
+  const directory = mkdtempSync(join(tmpdir(), 'xuanyu-browser-drift-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const executable = join(directory, 'browser.exe');
+  writeFileSync(executable, 'original browser');
+  const getIdentity = () => resolveBrowserIdentity({ base: { CHROME_HEADLESS_SHELL: executable } });
+  const before = getIdentity();
+  const result = { status: 'passed', diagnostics: [], counts: { collected: 2, passed: 2, skipped: 0, todo: 0 } };
+  assert.equal(normalizeBrowserResult(result, { before, after: getIdentity() }).status, 'passed');
+  writeFileSync(executable, 'changed browser');
+  const changed = normalizeBrowserResult(result, { before, after: getIdentity() });
+  assert.equal(changed.status, 'invalid');
+  assert.equal(changed.browserIdentity.unchanged, false);
+  assert.equal(normalizeBrowserResult(result, { before, after: null }).status, 'invalid');
+  const skipped = normalizeBrowserResult({ ...result, counts: { collected: 2, passed: 1, skipped: 1, todo: 0 } }, { before, after: before });
+  assert.equal(skipped.status, 'blocked');
+  assert.ok(skipped.diagnostics.length > 0);
 });

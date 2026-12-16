@@ -1,7 +1,7 @@
 import React from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { JinKouBoard } from "../src/renderers/JinKouBoard";
+import { JinKouBoard } from "../src/renderers/jinkou/JinKouBoard";
 import { chooseSelectOption } from "./helpers/select";
 
 vi.mock("../src/platform/tauriBridge", () => ({ calculateChartNative: vi.fn().mockRejectedValue(new Error("offline")) }));

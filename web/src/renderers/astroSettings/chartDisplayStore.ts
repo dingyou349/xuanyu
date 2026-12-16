@@ -1,8 +1,8 @@
 import {useSyncExternalStore} from 'react';
 
 // Reference chart-display bit values shared by natal and predictive views.
-export const CHART_DISPLAY_KEY='horosa.astro.chartDisplay';
-export const CHART_DISPLAY_EVENT='horosa:astro-chart-display-changed';
+export const CHART_DISPLAY_KEY='xuanyu.astro.chartDisplay';
+export const CHART_DISPLAY_EVENT='xuanyu:astro-chart-display-changed';
 export const DISPLAY_PLANETS=1;
 export const DISPLAY_ASPECTS=2;
 export const DISPLAY_SU27=4;

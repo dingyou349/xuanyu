@@ -6,12 +6,20 @@
 import { alignJavaBaziAges } from "./baziAgeAlign";
 import { mergeBaziLocalDerived } from "./baziLocalDerived";
 
-export function enrichBaziChart(chart: any, params: any): any {
+interface BaziChartLike {
+  result?: { local?: boolean; [key: string]: unknown } | unknown;
+  techniqueResult?: { technique?: string };
+  [key: string]: unknown;
+}
+
+export function enrichBaziChart<T>(chart: T, params: unknown): T {
   if (!chart || typeof chart !== "object") return chart;
-  if (!chart.result) return chart;
+  const record = chart as unknown as BaziChartLike;
+  if (!record.result) return chart;
+  const resultObj = typeof record.result === "object" ? (record.result as { local?: boolean }) : null;
   // Skill and the original workbench engine already return complete results,
   // including nominal ages and derived interpretations.
-  if (chart.techniqueResult?.technique === "bazi" || chart.result.local === true) return chart;
-  const aligned = { ...chart, result: alignJavaBaziAges(chart.result) };
+  if (record.techniqueResult?.technique === "bazi" || resultObj?.local === true) return chart;
+  const aligned = { ...chart, result: alignJavaBaziAges(record.result) };
   return mergeBaziLocalDerived(aligned, params);
 }

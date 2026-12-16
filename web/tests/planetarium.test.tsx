@@ -201,7 +201,7 @@ describe("Planetarium - Component Mounting", () => {
       />
     );
 
-    expect(container.querySelector(".horosa-planetarium-loading")).toBeDefined();
+    expect(container.querySelector(".xuanyu-planetarium-loading")).toBeDefined();
     expect(screen.getByText(/3D 真实星空天文馆/)).toBeDefined();
   });
 

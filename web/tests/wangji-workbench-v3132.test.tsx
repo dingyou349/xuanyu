@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { WangJiBoard } from "../src/renderers/mundane/WangJiBoard";
-import { WuZhaoBoard } from "../src/renderers/mundane/WuZhaoBoard";
-import { TaiXuanBoard } from "../src/renderers/mundane/TaiXuanBoard";
+import { WangJiBoard } from "../src/renderers/divination/WangJiBoard";
+import { WuZhaoBoard } from "../src/renderers/divination/WuZhaoBoard";
+import { TaiXuanBoard } from "../src/renderers/divination/TaiXuanBoard";
 import { chooseSelectValue } from "./helpers/select";
 
 const result = { raw: { 日期: "1989-01-01 12:00" }, sections: [] };
@@ -13,7 +13,6 @@ const chart = {
   result,
 } as any;
 
-beforeEach(() => vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("皇极经世工作台", () => {

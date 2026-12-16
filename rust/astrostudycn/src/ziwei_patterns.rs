@@ -66,8 +66,10 @@ fn hua_name(index: usize) -> &'static str {
 /// `Ctx`：旧 `ZiWeiPattern.Ctx`（`ZiWeiPattern.java:266-318`）。
 struct Ctx<'a> {
     life: usize,
+    body: usize,
     trine: HashSet<usize>,
     stars: &'a HashMap<String, usize>,
+    star_houses: HashMap<String, HashSet<usize>>,
     house_branches: &'a [String],
     year_gan: &'a str,
     gender_male: bool,
@@ -78,6 +80,18 @@ struct Ctx<'a> {
 impl<'a> Ctx<'a> {
     fn idx(&self, star: &str) -> Option<usize> {
         self.stars.get(star).copied()
+    }
+
+    /// v3.16.0 ZiWeiPattern.Ctx.houses: 某星落的全部宫（名去「副」前缀；截空/旬空正副两支都在内）。
+    fn houses(&self, star: &str) -> HashSet<usize> {
+        if let Some(set) = self.star_houses.get(star) {
+            return set.clone();
+        }
+        let mut out = HashSet::new();
+        if let Some(i) = self.idx(star) {
+            out.insert(i);
+        }
+        out
     }
 
     fn zhi_of(&self, house: usize) -> Option<&str> {
@@ -142,6 +156,7 @@ fn eval(cond: &Map<String, Value>, ctx: &Ctx) -> bool {
         "and" => all_true(cond.get("conditions"), ctx),
         "or" => any_true(cond.get("conditions"), ctx),
         "inMing" => ctx.idx(star()) == Some(ctx.life),
+        "inBody" => ctx.idx(star()) == Some(ctx.body),
         "inTrine" => ctx
             .idx(star())
             .map(|i| ctx.trine.contains(&i))
@@ -169,12 +184,14 @@ fn eval(cond: &Map<String, Value>, ctx: &Ctx) -> bool {
             first.is_some()
         }
         "sameAnyOf" => {
-            let Some(base) = ctx.idx(star()) else {
+            // v3.16.0: 按「星落宫的集合」求交（截空/旬空正副两支皆算）。
+            let base = ctx.houses(star());
+            if base.is_empty() {
                 return false;
-            };
+            }
             condition_strings(cond, "others")
                 .iter()
-                .any(|s| ctx.idx(s) == Some(base))
+                .any(|s| ctx.houses(s).iter().any(|h| base.contains(h)))
         }
         "mingZhi" => ctx
             .zhi_of(ctx.life)
@@ -288,15 +305,55 @@ pub fn detect_with_sihua(
     stars_main_at_life_empty: bool,
     sihua: Option<&Value>,
 ) -> Value {
+    detect_with_houses(
+        life,
+        usize::MAX,
+        stars,
+        None,
+        house_branches,
+        year_gan,
+        gender_male,
+        stars_main_at_life_empty,
+        sihua,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn detect_with_houses(
+    life: usize,
+    body: usize,
+    stars: &HashMap<String, usize>,
+    categories: Option<&[[Vec<Value>; 6]]>,
+    house_branches: &[String],
+    year_gan: &str,
+    gender_male: bool,
+    stars_main_at_life_empty: bool,
+    sihua: Option<&Value>,
+) -> Value {
     let mut trine = HashSet::new();
     trine.insert(life);
     trine.insert((life + 12 - 4) % 12);
     trine.insert((life + 4) % 12);
     trine.insert((life + 6) % 12);
+    let mut star_houses: HashMap<String, HashSet<usize>> = HashMap::new();
+    if let Some(cats) = categories {
+        for (h, groups) in cats.iter().enumerate() {
+            for group in groups {
+                for st in group {
+                    if let Some(raw_name) = st.get("name").and_then(Value::as_str) {
+                        let name = raw_name.strip_prefix('副').unwrap_or(raw_name);
+                        star_houses.entry(name.to_string()).or_default().insert(h);
+                    }
+                }
+            }
+        }
+    }
     let ctx = Ctx {
         life,
+        body,
         trine,
         stars,
+        star_houses,
         house_branches,
         year_gan,
         gender_male,

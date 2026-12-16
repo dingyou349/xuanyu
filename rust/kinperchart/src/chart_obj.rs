@@ -25,10 +25,7 @@ fn day_of_week(jdn: i64) -> &'static str {
 
 /// `getSignsRA()`（`perchart.py:2159-2170`）。
 fn signs_ra() -> Value {
-    const SIGNS: [&str; 12] = [
-        "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio",
-        "Sagittarius", "Capricorn", "Aquarius", "Pisces",
-    ];
+    use crate::dignities::SIGN_LIST as SIGNS;
     Value::Array(
         SIGNS
             .iter()
@@ -81,79 +78,69 @@ fn antiscia_orb(params: &Value) -> f64 {
     }
 }
 
-/// `_getSameSignlonObj`（`perchart.py:2428-2441`）：同星座且 `|signlon 差| < _antisciaOrb`
-/// （默认 `1.0`，见 `perchart.py:848`）。**按 planets 列表顺序扫描**（行序影响三元组顺序）；
-/// 之后追加 `LIST_ANGLES`（`planets` 不含角点，故不会重复）。
-fn same_signlon_objs(
+/// `_antisciaContacts`（v3.16.0 `perchart_parts/aspects.py`）：映点/反映点与盘内诸星/四轴的黄经角距 ≤ orb（跨座界照算、闭区间）。
+fn antiscia_contacts(
     objs: &[Obj],
     items: &[String],
-    target_sign: &str,
-    target_signlon: f64,
-    exclude: &str,
+    target_lon: f64,
+    self_id: &str,
     orb: f64,
 ) -> Vec<(String, f64)> {
+    let dist = |a: f64, b: f64| -> f64 {
+        let d = (a - b).abs().rem_euclid(360.0);
+        d.min(360.0 - d)
+    };
     let mut out: Vec<(String, f64)> = Vec::new();
     for id in items {
-        if id == exclude {
+        if id == self_id {
             continue;
         }
         let Some(o) = objs.iter().find(|o| &o.id == id) else { continue };
-        if o.sign == target_sign && (o.signlon - target_signlon).abs() < orb {
-            out.push((o.id.clone(), o.signlon));
+        let d = dist(o.lon, target_lon);
+        if d <= orb {
+            out.push((o.id.clone(), d));
         }
     }
     for angle in ["Asc", "MC", "Desc", "IC"] {
         if let Some(o) = objs.iter().find(|o| o.id == angle) {
-            if o.sign == target_sign && (o.signlon - target_signlon).abs() < orb {
-                out.push((angle.to_string(), o.signlon));
+            let d = dist(o.lon, target_lon);
+            if d <= orb {
+                out.push((angle.to_string(), d));
             }
         }
     }
     out
 }
 
-/// 三元组里是否已出现过 `item`（Python `if item in tmp`：**任一元组任一位置**即跳过）。
-fn already_listed(list: &[Value], item: &str) -> bool {
-    list.iter().any(|v| {
-        v.as_array()
-            .map(|a| a.iter().any(|x| x.as_str() == Some(item)))
-            .unwrap_or(false)
-    })
-}
-
-/// `getAntiscia()`（`perchart.py:2443-2482`）。
-///
-/// **两条易错口径（勿改）**：
-/// 1. 去重是「`item` 已出现在**任一三元组**中即整条跳过」（不是三元组级去重）；
-/// 2. 三元组第三个元素 = `abs(antisciaObj.signlon - obj.signlon)`，即 **signlon 差**，不是黄经差。
-///
-/// 容许度取请求的 `antisciaOrb`（`perchart.py:846-848`：`_optional_float(...) or 1.0`，
-/// `_optional_float` 在 `:617-624` 对 None/空串/解析失败一律回 None）。
+/// `getAntiscia()`（v3.16.0 `perchart_parts/aspects.py`）：对称无序对去重 + 黄经角距闭区间 ≤ antisciaOrb。
 pub fn antiscias(base: &PerChart, objs: &[Obj], items: &[String]) -> Value {
     let orb = antiscia_orb(base.params());
     let mut ares: Vec<Value> = Vec::new();
     let mut cares: Vec<Value> = Vec::new();
+    let mut seen_anti: std::collections::HashSet<(String, String)> = std::collections::HashSet::new();
+    let mut seen_canti: std::collections::HashSet<(String, String)> = std::collections::HashSet::new();
+    let canon = |a: &str, b: &str| -> (String, String) {
+        if a <= b {
+            (a.to_string(), b.to_string())
+        } else {
+            (b.to_string(), a.to_string())
+        }
+    };
     for item in items {
         let Some(planet) = objs.iter().find(|o| &o.id == item) else { continue };
         let anti = crate::chinese::antiscia_point(planet.lon);
         let canti = crate::chinese::cantiscia_point(planet.lon);
-        let anti_sign = anti["sign"].as_str().unwrap_or("").to_string();
-        let anti_signlon = anti["signlon"].as_f64().unwrap_or(0.0);
-        let canti_sign = canti["sign"].as_str().unwrap_or("").to_string();
-        let canti_signlon = canti["signlon"].as_f64().unwrap_or(0.0);
+        let anti_lon = anti["lon"].as_f64().unwrap_or(0.0);
+        let canti_lon = canti["lon"].as_f64().unwrap_or(0.0);
 
-        let hits = same_signlon_objs(objs, items, &anti_sign, anti_signlon, item, orb);
-        if !hits.is_empty() && !already_listed(&ares, item) {
-            for (oid, signlon) in hits {
-                ares.push(json!([item, oid, (signlon - anti_signlon).abs()]));
+        for (oid, d) in antiscia_contacts(objs, items, anti_lon, item, orb) {
+            if seen_anti.insert(canon(item, &oid)) {
+                ares.push(json!([item, oid, d]));
             }
         }
-        let chits = same_signlon_objs(objs, items, &canti_sign, canti_signlon, item, orb);
-        if !chits.is_empty() && !already_listed(&cares, item) {
-            // Python `perchart.py:2474` 的第三元素用的是 **`obj.signlon`（antiscia 的 signlon）**，
-            // 不是 `cobj.signlon`（cantiscia 的）——原实现的书写失误，金标按原样复现。
-            for (oid, signlon) in chits {
-                cares.push(json!([item, oid, (signlon - anti_signlon).abs()]));
+        for (oid, d) in antiscia_contacts(objs, items, canti_lon, item, orb) {
+            if seen_canti.insert(canon(item, &oid)) {
+                cares.push(json!([item, oid, d]));
             }
         }
     }
@@ -171,7 +158,7 @@ pub fn antiscias_of(base: &PerChart) -> Value {
 /// **口径（按原式核过）**：只算**七政**（`:2905`，三王注释掉）；`delta` 是**黄经差**
 /// （`planet.lon - planetB.lon` 或反向，`mod 360`），**不是赤经差**；每侧按 `delta` 升序。
 pub fn orient_occident(objs: &[Obj]) -> Value {
-    const SEVEN: [&str; 7] = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"];
+    use crate::dignities::SEVEN_PLANETS as SEVEN;
     let mut res = Map::new();
     for id in SEVEN {
         let Some(planet) = objs.iter().find(|o| o.id == id) else { continue };
@@ -267,6 +254,8 @@ const HOUSE_EXALT: [Option<&str>; 12] = [
 
 /// PerChart assigns house dignities by advancing signs from the Ascendant,
 /// even when the house cusp itself is in another sign.
+// Python setupPlanets starts from the Asc angle. Its sign can differ from
+// the first house cusp in non-whole-sign systems.
 pub fn apply_house_dignities(houses: &mut [Value], asc_lon: f64) {
     let asc_sign_index = ((asc_lon.rem_euclid(360.0) / 30.0) as usize) % 12;
     for house in houses {
@@ -279,6 +268,26 @@ pub fn apply_house_dignities(houses: &mut [Value], asc_lon: f64) {
             Some(planet) => json!(planet),
             None => Value::Null,
         };
+    }
+}
+
+pub(crate) fn apply_present_house_dignities(houses: &mut [Value], asc_lon: f64,
+    objects: &[Value], initialize: bool) {
+    let asc_sign_index = ((asc_lon.rem_euclid(360.0) / 30.0) as usize) % 12;
+    let present = |id: &str| objects.iter().any(|object| object["id"] == id);
+    for house in houses {
+        let Some(number) = house["id"].as_str().and_then(|id| id.strip_prefix("House"))
+            .and_then(|id| id.parse::<usize>().ok()).filter(|n| (1..=12).contains(n)) else { continue; };
+        let sign_index = (asc_sign_index + number - 1) % 12;
+        if initialize { house["ruler"] = Value::Null; }
+        // setupPlanets clears exalt on every reinit; ruler survives when the
+        // new ruler is absent from a cloned chart's object roster.
+        house["exalt"] = Value::Null;
+        let ruler = HOUSE_RULERS[sign_index];
+        if present(ruler) { house["ruler"] = json!(ruler); }
+        if let Some(exalt) = HOUSE_EXALT[sign_index].filter(|id| present(id)) {
+            house["exalt"] = json!(exalt);
+        }
     }
 }
 
@@ -327,7 +336,7 @@ fn nakshatras_map(objects: &[Value]) -> Value {
         let (Some(id), Some(lon)) = (obj["id"].as_str(), obj["lon"].as_f64()) else {
             continue;
         };
-        map.insert(id.to_string(), horosa_ephe::nakshatra::from_longitude(lon));
+        map.insert(id.to_string(), xuanyu_ephe::nakshatra::from_longitude(lon));
     }
     Value::Object(map)
 }
@@ -355,20 +364,12 @@ pub fn chart_obj(base: &PerChart) -> Result<Value, String> {
     let mut houses = inner["houses"].as_array().cloned().unwrap_or_default();
     // Python setupPlanets 只把 planets 名单（七政 + 非传统盘天/海/冥）写进 house.planets；
     // 引擎 construction 的 house.planets 含小行星等，须按名单重算（与 reinit() 同源口径）。
-    let tradition = base.params().get("tradition").and_then(Value::as_bool).unwrap_or(false);
+    let tradition = crate::dignities::truthy(base.params().get("tradition"));
     let raw_objects = inner["objects"].as_array().cloned().unwrap_or_default();
     // setupPlanets first computes planethouse by longitude. The optional
     // return-only RA projection changes planet.house but the later
     // house.planets append still uses the original planethouse.
     let mapped = crate::house_planets_map(&raw_objects, &houses, tradition, base.params());
-    // Python `setupPlanets:2006-2017`：从 `sidx = LIST_SIGNS.index(asc.sign)` 起顺推 12 宫，
-    // `House(i+1).ruler/exalt` = 第 i 个星座的 ruler/exalt；**起点是 Asc 角点**，
-    // 不是 House1 cusp（hsys≠0 时二者可不同，b01-h5 金标即此证据）。
-    let asc_lon = raw_objects
-        .iter()
-        .find(|obj| obj["id"].as_str() == Some("Asc"))
-        .and_then(|obj| obj["lon"].as_f64())
-        .unwrap_or(0.0);
     // hsys=8 = Python 自定义 `Equal_MC_Middle`（`perchart.py:1220-1241`）：
     // 起点 `(mc.lon - 15 + 360) % 360` 归 House10，逐宫 +30；`size=30`；
     // ra/decl 使用出生时刻的真黄赤交角；恒星黄道先加回岁差，南半球翻转先还原天空位置。
@@ -406,18 +407,18 @@ pub fn chart_obj(base: &PerChart) -> Result<Value, String> {
         };
         if let Some(mc_lon) = mc_lon {
             let params = base.params();
-            let sidereal = horosa_ephe::chart_parameters::is_sidereal(params);
-            let mode = horosa_ephe::chart_parameters::ayanamsa(params).1;
-            let session = horosa_ephe::EphemerisSession::new(if sidereal { Some(mode) } else { None })
+            let sidereal = xuanyu_ephe::chart_parameters::is_sidereal(params);
+            let mode = xuanyu_ephe::chart_parameters::ayanamsa(params).1;
+            let session = xuanyu_ephe::EphemerisSession::new(if sidereal { Some(mode) } else { None })
                 .map_err(|e| format!("chart_obj: {e}"))?;
             let true_obliquity = session.planet(base.jd(), -1, 0)?[0];
             let tropical_offset = if sidereal {
-                session.apparent_ayanamsa(base.jd(), horosa_ephe::SWIEPH | horosa_ephe::SPEED)?
+                session.apparent_ayanamsa(base.jd(), xuanyu_ephe::SWIEPH | xuanyu_ephe::SPEED)?
             } else {
                 0.0
             };
             let south_turn = if base.position().0 < 0.0
-                && horosa_western::western_objects::source_truthy(params.get("southchart")) {
+                && xuanyu_western::western_objects::source_truthy(params.get("southchart")) {
                 180.0
             } else {
                 0.0
@@ -460,7 +461,6 @@ pub fn chart_obj(base: &PerChart) -> Result<Value, String> {
             .collect();
         house["planets"] = json!(planets);
     }
-    apply_house_dignities(&mut houses, asc_lon);
     sort_by_lon(&mut houses);
     out.insert("houses".into(), Value::Array(houses));
 
@@ -469,7 +469,6 @@ pub fn chart_obj(base: &PerChart) -> Result<Value, String> {
     let (stars_rows, fixed_stars, fixed_star_su28) = crate::fixed_stars::build(base)?;
     let enriched = crate::enrich_all::enriched_objects(base)?;
     let mut objects = enriched.as_array().cloned().unwrap_or_default();
-    objects.retain(|o| o["id"].as_str() != Some("Sun") || base.objlists().iter().any(|x| x == "Sun"));
     let su28_list = fixed_star_su28.as_array().cloned().unwrap_or_default();
     assign_su28(&mut objects, &su28_list);
     sort_by_lon(&mut objects);
@@ -484,14 +483,7 @@ pub fn chart_obj(base: &PerChart) -> Result<Value, String> {
     } else {
         out.insert("nakshatras".into(), Value::Null);
     }
-    let requested_ayanamsa = base.params().get("siderealAyanamsa")
-        .or_else(|| base.params().get("ayanamsa"))
-        .and_then(Value::as_str).unwrap_or_default();
-    let ayanamsa_label = if zodiacal == "Sidereal" && !requested_ayanamsa.is_empty() {
-        horosa_ephe::chart_parameters::ayanamsa(base.params()).0
-    } else {
-        String::new()
-    };
+    let ayanamsa_label = base.sidereal_ayanamsa_label();
     out.insert("siderealAyanamsa".into(), json!(ayanamsa_label));
     // Python self.isDiurnal（perchart.py:2116）在 chart 顶层，不在 chart()["chart"] 内。
     out.insert("isDiurnal".into(), chart["isDiurnal"].clone());
@@ -550,7 +542,7 @@ pub fn chart_obj(base: &PerChart) -> Result<Value, String> {
         let mut wrapper = json!({"chart": result, "params": {}});
         let mut normalized = base.params().clone();
         normalized["doubingSu28"] = json!(mode);
-        horosa_western::astro_direction_swiss_original::apply_perchart_su28(&normalized, &mut wrapper)?;
+        xuanyu_western::astro_direction_swiss_original::apply_perchart_su28(&normalized, &mut wrapper)?;
         result = wrapper["chart"].clone();
     }
     Ok(result)

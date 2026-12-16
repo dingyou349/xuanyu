@@ -3,39 +3,27 @@ import CONSTELLATION_LINES from "../data/constellationLines.json";
 import CONSTELLATION_BOUNDS from "../data/constellationBounds.json";
 import CHINESE_ASTERISMS from "../data/chineseAsterisms.json";
 import { loadBsc5Catalog, type Bsc5Star } from "./bsc5Catalog";
+import { invokeUniversalBackendRpc } from "../platform/tauriBridge";
 import {
 	fetchPlanetariumState as fetchRealPlanetariumState,
 	type PlanetariumState as RealPlanetariumState,
 } from "../platform/planetarium/planetariumState";
+import type {
+	PlanetariumMeta,
+	PlanetariumRequestParams,
+	PlanetariumSceneData,
+} from "./planetariumTypes";
+
+export type { PlanetariumRequestParams };
 
 /**
  * 天文馆 3D 场景（Babylon）的数据装配。
  *
- * 口径（铁律，详见 platform/planetarium/planetariumState.ts）：
- *  - 行星/月亮/宫位/二十八宿/几何叠加层一律来自 Rust 真实端点（chart3d 瑞士星历 /
- *    命盘真实宫头 / 派生盘 fixedStarSu28 真实距星），不再有本地近似链；
- *  - 此前本文件内的「J2000 距星硬编码表」已删除（历元与全站宿度口径不一致的第二来源）；
- *  - 南北交点 / 北斗七星同样来自 chart3d 回包（bodies 的 North/South Node = Swiss SE_TRUE_NODE
- *    真交点；beidou 段 = Swiss swe_fixstar_ut 七星），缺段一律显式未取数，不造点；
- *  - 客户端随包资料（BSC5 8404 星表 / 星座线 / 三垣 / 星官）与本机文件一同装配。
- *  - 缺端点一律 fail-closed：bodies 为空 + meta.ephemerisNotice 显式未取数。
+ * 口径（详见 platform/planetarium/planetariumState.ts）：
+ *  - 行星/月亮/宫位/二十八宿/几何叠加层一律来自真实星历与盘面计算；
+ *  - 南北交点 / 北斗七星来自 chart3d 回包，缺失时显式标记缺失来源；
+ *  - 升落和行星轨迹按需从 planetarium/state 获取；恒星等随包资料在本地装配。
  */
-export interface PlanetariumRequestParams {
-	date: string;
-	time: string;
-	ad?: number;
-	zone?: string;
-	lat: number;
-	lon: number;
-	hsys?: number;
-	zodiacal?: number;
-	starLimit?: number;
-	includeOverlays?: boolean;
-	includeTraditions?: boolean;
-	includeTrails?: number;
-	includeRiseSet?: number;
-	[key: string]: any;
-}
 
 /** 只在数据缺失时向用户说明哪些图层不可用。 */
 export function buildEphemerisNotice(state: RealPlanetariumState): string {
@@ -45,14 +33,86 @@ export function buildEphemerisNotice(state: RealPlanetariumState): string {
 	if (!state.sources.houses.ok) missing.push("宫位");
 	if (!state.sources.su28.ok) missing.push("二十八宿");
 	if (!state.sources.beidou.ok) missing.push("北斗七星");
-	return missing.length ? `未取数图层：${missing.join("、")}。` : "";
+	return missing.length ? `暂缺数据图层：${missing.join("、")}。` : "";
+}
+
+interface PlanetariumDetails {
+	events?: {
+		riseSet: Record<string, Record<"rise" | "transit" | "set", { time: string; jd: number; hour: number; iso: string } | null>>;
+		fields: string[];
+		timeIsLocal: boolean;
+		note?: string;
+	};
+	trails?: Array<{ id: string; name: string; points: Array<{
+		offsetDays: number; ra: number; decl: number; lon: number; lonspeed: number; retrograde: boolean;
+	}> }>;
+	trailMeta?: { frame: string; coords: string[]; centerJd: number; note?: string };
+}
+
+let latestRiseSet: { observationKey: string; events: NonNullable<PlanetariumDetails["events"]> } | undefined;
+
+async function fetchPlanetariumDetails(values: PlanetariumRequestParams, signal?: AbortSignal): Promise<PlanetariumDetails> {
+	const { includeRiseSet, includeTrails, ...observer } = values;
+	if ((!includeRiseSet && !includeTrails) || signal?.aborted) return {};
+	// Rise/set starts at local midnight. Time-of-day only affects trail geometry.
+	const observationKey = JSON.stringify([String(observer.date || "").replace(/\//g, "-"),
+		observer.ad ?? 1, observer.zone, observer.lat, observer.lon]);
+	const cachedEvents = includeRiseSet && latestRiseSet?.observationKey === observationKey ? latestRiseSet.events : undefined;
+	const needsEvents = Boolean(includeRiseSet && !cachedEvents);
+	// First-frame and playback calibration requests have the same lightweight shape.
+	// Full scene requests refresh trails; calibration only merges bodies, sky and events.
+	const lightweight = observer.starLimit === 0 && observer.includeOverlays === false && observer.includeTraditions === false;
+	const needsTrails = Boolean(includeTrails && !lightweight);
+	const details: PlanetariumDetails = cachedEvents ? { events: cachedEvents } : {};
+	if (!needsEvents && !needsTrails) return details;
+
+	try {
+		const response = await invokeUniversalBackendRpc<{ ResultCode: number; Result: PlanetariumDetails }>("planetarium/state", {
+			...observer,
+			starLimit: 0, includeOverlays: false, includeTraditions: false,
+			...(needsEvents && { includeRiseSet: 1 }),
+			...(needsTrails && { includeTrails: 1 }),
+		}, { signal });
+		if (response.ResultCode !== 0 || !response.Result || signal?.aborted) return details;
+		const { events, trails, trailMeta } = response.Result;
+		if (needsEvents && events?.timeIsLocal === true && events.riseSet) {
+			details.events = events;
+			latestRiseSet = { observationKey, events };
+		}
+		if (needsTrails && Array.isArray(trails) && trailMeta?.frame === "equatorial-of-date") {
+			details.trails = trails;
+			details.trailMeta = trailMeta;
+		}
+	} catch {
+		// The 3D ephemeris and local star catalog remain usable if optional data is unavailable.
+	}
+	return details;
+}
+
+export interface PlanetariumFetchedState extends PlanetariumSceneData {
+	observer: RealPlanetariumState["observer"];
+	bodies: RealPlanetariumState["bodies"];
+	overlays: RealPlanetariumState["overlays"];
+	traditions: {
+		sanyuan: typeof SANYUAN_WALLS;
+		su28: RealPlanetariumState["traditions"]["su28"];
+		beidou: RealPlanetariumState["traditions"]["beidou"];
+		chineseAsterisms: typeof CHINESE_ASTERISMS;
+	};
+	constellations: {
+		lines: typeof CONSTELLATION_LINES;
+		bounds: typeof CONSTELLATION_BOUNDS;
+	};
+	stars: { catalog: Bsc5Star[] };
+	sky: RealPlanetariumState["sky"];
+	sources: RealPlanetariumState["sources"];
+	meta: PlanetariumMeta;
 }
 
 export async function fetchPlanetariumState(
 	values: PlanetariumRequestParams,
-	_requestOptions?: RequestInit,
-): Promise<any> {
-	// 真实七图层状态：来源各自独立 fail-closed（见 platform/planetarium/planetariumState.ts）。
+	requestOptions?: RequestInit,
+): Promise<PlanetariumFetchedState> {
 	const stateRequest = fetchRealPlanetariumState({
 		date: String(values.date || "").replace(/\//g, "-"),
 		time: String(values.time || "12:00:00"),
@@ -62,16 +122,15 @@ export async function fetchPlanetariumState(
 		hsys: values.hsys === undefined ? undefined : Number(values.hsys),
 	});
 
-	// 恒星层使用原版 BSC5 星表（真实数据）；加载失败时保持空星表并显式返回错误，
-	// 不以示意星表或固定星等冒充。
-	const [realState, { stars: starCatalog, error: starCatalogError }] = await Promise.all([
+	const [realState, { stars: starCatalog, error: starCatalogError }, details] = await Promise.all([
 		stateRequest,
 		loadBsc5Catalog().then(stars => ({ stars, error: "" })).catch(error => ({
 			stars: [] as Bsc5Star[], error: error instanceof Error ? error.message : String(error),
 		})),
+		fetchPlanetariumDetails(values, requestOptions?.signal ?? undefined),
 	]);
 
-	const meta: Record<string, any> = {
+	const meta: PlanetariumMeta = {
 		renderedCatalogCount: starCatalog.length,
 		starCatalogSource: "astropy/bsc5-horosa.json",
 		ephemerisSource: realState.sources.bodies.ok ? "chart3d (Swiss Ephemeris)" : "unavailable",
@@ -101,5 +160,6 @@ export async function fetchPlanetariumState(
 		sky: realState.sky,
 		sources: realState.sources,
 		meta,
+		...details,
 	};
 }

@@ -1,29 +1,47 @@
 import { Input as ShadcnInput } from "@/components/ui/input";
-import './TimeLordHeadersV3132.css';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {buildTriplicityPeriods,buildTriplicityRulersSnapshotText,TRIPLICITY_SYSTEMS,TRIPLICITY_SYSTEM_HINTS,
  TRIPLICITY_DIVISIONS,TRIPLICITY_HOUSE_SIGS,PLANETARY_PERIOD_YEARS} from '../ai/original/astro/triplicityRulers';
-import {natalChatObjFrom} from '../ai/original/predictive/panelAdapters';
-import {invalidateTechniqueSnapshot,saveTechniqueSnapshot} from '../ai/techniqueSnapshots';
-import {sourceSignature} from '../ai/sourceIdentity';
 import {bodyMeaning,meaningLabel,useAstroMeaningTooltip} from '../renderers/astro/AstroMeaningTooltip';
+import {natalWithBirthFallback} from './directionPanelHelpers';
+import {useDirectionSnapshotSync} from './useDirectionSnapshot';
 import {loadTriplicitySettings,saveTriplicitySetting,type TriplicityDivision,type TriplicitySystem} from './triplicitySettings';
-import {XQSelect} from '../components/xq-ui/XQSelect';
-import {XQSegmentedControl} from '../components/xq-ui/XQSegmentedControl';
+import {FieldSelect} from '../components/shared/FieldSelect';
+import {RadioSegmentedControl} from '../components/ui/segmented-control';
 import {ResponsiveWorkbench} from '../components/workbench/ResponsiveWorkbench';
+import type {DirectionChartLike} from './directionTypes';
 // @ts-expect-error reference JavaScript label maps
 import {AstroMsg} from '../renderers/astroClassical/astroText';
+
+interface TriplicityPeriodItem {
+ ruler: string;
+ rulerCn?: string;
+ role?: string;
+ fromAge: number;
+ toAge: number;
+ fromDate?: string;
+ toDate?: string;
+ quality?: {
+  angularity?: string;
+  house?: number;
+  dignity?: string;
+  retro?: boolean;
+ };
+}
+
+interface TriplicityHouseSig {
+ first?: string;
+ second?: string;
+ third?: string;
+}
 
 const systems:TriplicitySystem[]=['Dorothean','Ptolemaic','PtolemaicWaterVariant'];
 const validSystem=(value:unknown):value is TriplicitySystem=>systems.includes(value as TriplicitySystem);
 const angularity:Record<string,string>={angular:'角宫·旺',succedent:'续宫·中',cadent:'果宫·衰'};
 
 /** 三分主星的区间、品质与快照共用原版计算器。 */
-export function AstroTriplicityOriginalPanel({chart,tripSystem}:{chart?:any;tripSystem?:string}){
- const natal=useMemo(()=>{
-  const source=natalChatObjFrom(chart),p=source.params;
-  return {...source,params:p.birth||!p.date?p:{...p,birth:`${p.date} ${p.time||''}`.trim()}};
- },[chart]);
+export function AstroTriplicityOriginalPanel({chart,tripSystem}:{chart?:DirectionChartLike;tripSystem?:string}){
+ const natal=useMemo(()=>natalWithBirthFallback(chart),[chart]);
  const chartSystem=natal.params.triplicity;
  const [system,setSystem]=useState<TriplicitySystem>(()=>validSystem(chartSystem)?chartSystem:validSystem(tripSystem)?tripSystem:'Dorothean');
  const [settings,setSettings]=useState(loadTriplicitySettings);
@@ -41,20 +59,11 @@ export function AstroTriplicityOriginalPanel({chart,tripSystem}:{chart?:any;trip
  const opts=useMemo(()=>({...settings,system}),[settings,system]);
  const hasSect=typeof natal.chart.isDiurnal==='boolean';
  const data=useMemo(()=>hasSect?buildTriplicityPeriods(natal,opts):null,[natal,opts,hasSect]);
- useEffect(()=>{
-  if(!data?.periods?.length){invalidateTechniqueSnapshot('triplicityrulers',sourceSignature(chart));return;}
-  const save=()=>{
-   const value=buildTriplicityRulersSnapshotText(natal,opts);
-   const saved=saveTechniqueSnapshot('triplicityrulers',value,{tab:'triplicityrulers',sourceSignature:sourceSignature(chart)});
-   return saved?value:'';
-  };
-  save();
-  const refresh=(event:Event)=>{
-   const detail=(event as CustomEvent).detail;
-   if(detail?.module==='triplicityrulers')detail.snapshotText=save();
-  };
-  window.addEventListener('horosa:refresh-module-snapshot',refresh);
-  return()=>window.removeEventListener('horosa:refresh-module-snapshot',refresh);
+ useDirectionSnapshotSync({
+  module:'triplicityrulers',
+  chart,
+  ready:Boolean(data?.periods?.length),
+  buildText:()=>buildTriplicityRulersSnapshotText(natal,opts),
  },[natal,opts,data]);
  const setDivision=(value:TriplicityDivision)=>{
   saveTriplicitySetting('division',value);setSettings(previous=>({...previous,division:value}));
@@ -77,12 +86,12 @@ export function AstroTriplicityOriginalPanel({chart,tripSystem}:{chart?:any;trip
    <p>昼生看太阳所在座、夜生看月亮所在座，取该座三颗三分主星按昼夜换序分掌人生各阶段；落角宫主鼎盛、果宫主衰减。</p>
   <div className="triplicity-systems">
    <span className="triplicity-label">三分体系</span>
-   <XQSegmentedControl className="triplicity-system-options" ariaLabel="三分主星体系" value={system}
+   <RadioSegmentedControl className="triplicity-system-options min-[521px]:[&_button]:flex-1 min-[521px]:[&_button]:min-w-0" ariaLabel="三分主星体系" value={system}
     options={systems.map(value=>({value,label:TRIPLICITY_SYSTEMS[value]}))} onChange={setSystem}/>
    <p>{TRIPLICITY_SYSTEM_HINTS[system]}</p>
   </div>
   <div className="triplicity-controls">
-   <div className="triplicity-selection"><span>划分法</span><XQSelect ariaLabel="三分主星人生划分" selectClassName="direction-selection-trigger" value={settings.division}
+   <div className="triplicity-selection"><span>划分法</span><FieldSelect ariaLabel="三分主星人生划分" selectClassName="direction-selection-trigger" value={settings.division}
     options={Object.entries(TRIPLICITY_DIVISIONS).map(([value,label])=>({value,label:String(label)}))} onChange={value=>setDivision(value as TriplicityDivision)}/>
     <span className="triplicity-choice-description" aria-hidden="true">{String(TRIPLICITY_DIVISIONS[settings.division])}</span></div>
    <label>寿命基准（岁）<ShadcnInput unstyled aria-label="三分主星年限" type="number" min={30} max={120} step="any" value={lifeText}
@@ -93,7 +102,7 @@ export function AstroTriplicityOriginalPanel({chart,tripSystem}:{chart?:any;trip
   <div className="triplicity-mobile-intro"><h3>三分主星推运</h3><p>区间光体三分主星 · 人生阶段</p></div>
   {data?.periods?.length?<>
    <p className="triplicity-sect">{data.isDiurnal?'昼':'夜'}生盘 · 区间光体 <b>{data.sectLightCn}</b>（{data.signCn}）</p>
-   <div className="triplicity-periods">{data.periods.map((period:any,index:number)=>{
+   <div className="triplicity-periods">{(data.periods as TriplicityPeriodItem[]).map((period,index)=>{
     const q=period.quality||{},name=meaningLabel(period.ruler),glyph=AstroMsg[period.ruler]||period.ruler;
     return <article className={`triplicity-period ${q.angularity||''}`} data-testid="triplicity-period" key={`${period.ruler}-${index}`}>
      <div className="triplicity-period-heading"><div className="triplicity-ruler">
@@ -102,9 +111,9 @@ export function AstroTriplicityOriginalPanel({chart,tripSystem}:{chart?:any;trip
      </div><strong className="triplicity-age">{period.fromAge.toFixed(0)}–{period.toAge.toFixed(0)} 岁</strong></div>
      <div className="triplicity-period-detail">
       {period.fromDate&&<span>{period.fromDate} ~ {period.toDate}</span>}
-      {q.house&&<span className="triplicity-house">第{q.house}宫 · {angularity[q.angularity]}</span>}
+      {q.house&&<span className="triplicity-house">第{q.house}宫 · {q.angularity?angularity[q.angularity]:''}</span>}
       {q.dignity&&<span>{q.dignity}</span>}{q.retro&&<span className="triplicity-retro">逆行</span>}
-      <span>行星期 {PLANETARY_PERIOD_YEARS[period.ruler]} 年</span>
+      <span>行星期 {(PLANETARY_PERIOD_YEARS as Record<string,number>)[period.ruler]} 年</span>
      </div>
     </article>;
    })}</div>
@@ -112,7 +121,7 @@ export function AstroTriplicityOriginalPanel({chart,tripSystem}:{chart?:any;trip
  </div>;
  const details=data?.periods?.length?<section className="triplicity-details">
   <h4>逐宫三分主星象征（古典应用）</h4>
-  <div className="triplicity-house-significations">{Object.entries(TRIPLICITY_HOUSE_SIGS).map(([house,entry]:[string,any])=>
+  <div className="triplicity-house-significations">{(Object.entries(TRIPLICITY_HOUSE_SIGS) as Array<[string,TriplicityHouseSig]>).map(([house,entry])=>
    <div data-testid="triplicity-house-signification" key={house}><strong>{house}宫</strong>
     <span>一主：{entry.first}{entry.second&&entry.second!=='—'?`；二主：${entry.second}`:''}{entry.third&&entry.third!=='—'?`；三主：${entry.third}`:''}</span></div>)}</div>
  </section>:null;

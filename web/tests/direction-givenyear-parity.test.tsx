@@ -3,12 +3,12 @@ import React from 'react';
 import {act,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
 import {beforeEach,expect,it,vi} from 'vitest';
 import {AstroGivenYearOriginalPanel} from '../src/direction/AstroGivenYearOriginalPanel';
-import {chartZoneCurrentCivil} from '../src/renderers/astroOriginalRadixParams';
+import {chartZoneCurrentCivil} from '../src/renderers/astro/astroOriginalRadixParams';
 import {closeTimedEditor,openTimedEditor,setTimedPart,setTimedYear} from './helpers/timedPredictive';
 
 const rpc=vi.hoisted(()=>vi.fn());
 vi.mock('../src/direction/astroPredictiveNativeRpc',()=>({invokeAstroPredictiveNative:rpc}));
-vi.mock('../src/renderers/AstroWheel',()=>({AstroWheel:()=> <div>single wheel</div>}));
+vi.mock('../src/renderers/astro/AstroWheel',()=>({AstroWheel:()=> <div>single wheel</div>}));
 vi.mock('../src/direction/AstroReturnComparisonWheel',()=>({AstroReturnComparisonWheel:({returnInside}:any)=><div data-testid="comparison" data-inside={String(returnInside)}/> }));
 vi.mock('../src/direction/ReturnMobilePositions',()=>({ReturnMobilePositions:()=>null}));
 const natal=(date='1990/01/01',overrides:Record<string,string>={})=>({kind:'astrology',params:{date,time:'12:34:56',zone:'+08:00',lat:'30n00',lon:'120e00',...overrides},result:{chart:{objects:[{id:'Sun',lon:280}],houses:[]}}});

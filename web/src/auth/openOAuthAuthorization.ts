@@ -7,8 +7,8 @@ const maxUrlLength = 4096;
 
 function authorizationShell() {
   if (isTauri()) return "tauri";
-  const shell = window as Window & { HorosaNative?: unknown; HorosaBridge?: unknown };
-  return shell.HorosaNative || shell.HorosaBridge ? "native" : null;
+  const shell = window as Window & { XuanyuNative?: unknown; XuanyuBridge?: unknown };
+  return shell.XuanyuNative || shell.XuanyuBridge ? "native" : null;
 }
 
 export async function reserveDesktopOAuthReturn(token: string): Promise<DesktopOAuthReturn | undefined> {
@@ -20,7 +20,7 @@ export async function reserveDesktopOAuthReturn(token: string): Promise<DesktopO
   } catch { /* Older desktop builds can still complete with the confirmation code. */ }
 }
 
-export async function takeDesktopOAuthReturn(token: string): Promise<[attemptId: string, completionCode: string] | null> {
+export async function takeDesktopOAuthReturn(token: string): Promise<[attemptId: string, returnTicket: string] | null> {
   const { invoke } = await import("@tauri-apps/api/core");
   return invoke<[string, string] | null>("take_oauth_return", { token });
 }
@@ -106,6 +106,17 @@ export async function openOAuthAuthorization(provider: OAuthProviderName, url: s
     } finally {
       link.remove();
     }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Seamless same-tab fallback when the browser blocks opening an OAuth popup. */
+export function navigateSameTabOAuthAuthorization(provider: OAuthProviderName, url: string): boolean {
+  if (typeof window === "undefined" || !isOAuthAuthorizationUrl(provider, url)) return false;
+  try {
+    window.location.assign(url);
     return true;
   } catch {
     return false;

@@ -2,36 +2,24 @@
 // 用法: node scripts/conclusion-assertions/verify.mjs   （只读金标与产物；失败 exit 1）
 import fs from 'node:fs';
 import path from 'node:path';
-import zlib from 'node:zlib';
-import { fileURLToPath } from 'node:url';
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..', '..');
-const GOLD = path.join(ROOT, 'rust/server-rs/tests/goldens');
+import {
+  ROOT,
+  countDistinct,
+  displayValue,
+  loadGolden,
+  loadOracle,
+  loadSpec,
+  resolveDotPath,
+} from './lib.mjs';
+
 const JSONP = path.join(ROOT, '.artifacts/conclusion-assertions.json');
 const MDP = path.join(ROOT, 'docs/parity/2026-10-22-conclusion-assertions.md');
-const SPECP = path.join(__dirname, 'spec.json');
 const fail = [];
 const ok = (c, m) => { if (!c) fail.push(m); };
-const resolve = (root, p) => {
-  let cur = root;
-  for (const seg of p.split('.').slice(1)) {
-    if (cur == null) return { ok: false };
-    const m = seg.match(/^(.*?)\[(\d+)\]$/);
-    if (m) { const base = m[1] ? cur[m[1]] : cur; if (!Array.isArray(base) || base.length <= Number(m[2])) return { ok: false }; cur = base[Number(m[2])]; }
-    else { if (typeof cur !== 'object' || !(seg in cur)) return { ok: false }; cur = cur[seg]; }
-  }
-  return { ok: true, v: cur };
-};
-const disp = (v) => {
-  let s;
-  if (typeof v === 'number') s = Number.isInteger(v) ? String(v) : String(Math.round(v * 1e6) / 1e6);
-  else if (typeof v === 'string') s = v.replace(/\s+/g, ' ').trim();
-  else s = JSON.stringify(v);
-  if (s.length > 46) s = s.slice(0, 46) + '…';
-  return s.split('|').join('\\|');
-};
+const resolve = resolveDotPath;
+const disp = displayValue;
 const J = JSON.parse(fs.readFileSync(JSONP, 'utf8'));
-const SPEC = JSON.parse(fs.readFileSync(SPECP, 'utf8'));
+const SPEC = loadSpec();
 // 0. 工具自身可复跑性：generator/checker 指向入库路径且 spec.json 与机读件一致
 ok(J.generator === 'scripts/conclusion-assertions/build.mjs', 'generator 字段未指向入库脚本: ' + J.generator);
 ok(J.checker === 'scripts/conclusion-assertions/verify.mjs', 'checker 字段未指向入库脚本: ' + J.checker);
@@ -44,7 +32,7 @@ for (const k of J.kinds) {
   const specEntry = SPEC[k.kind];
   const specPaths = Array.isArray(specEntry) ? specEntry : specEntry.default;
   ok(JSON.stringify(specPaths) === JSON.stringify(k.assertions.map((a) => a.path)), k.kind + ': spec.json 路径与机读件不一致');
-  const f = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(GOLD, k.kind + '.json.gz'))).toString('utf8'));
+  const f = loadGolden(k.kind);
   ok(f.cases.length === k.cases, k.kind + ': cases ' + f.cases.length + ' != ' + k.cases);
   for (const a of k.assertions) {
     const r = resolve(f.cases[0].response.result, a.path);
@@ -52,14 +40,13 @@ for (const k of J.kinds) {
     if (!r.ok) continue;
     ok(JSON.stringify(r.v) === JSON.stringify(a.value), k.kind + ' :: ' + a.path + ' 复算值不一致');
     ok(disp(r.v) === a.display, k.kind + ' :: ' + a.path + ' display 不一致');
-    const seen = new Set();
-    for (const c of f.cases) { const rr = resolve(c.response.result, a.path); if (rr.ok) seen.add(JSON.stringify(rr.v)); }
-    ok(seen.size === a.distinctAcrossCases, k.kind + ' :: ' + a.path + ' distinct 不一致 ' + seen.size + ' vs ' + a.distinctAcrossCases);
-    ok((seen.size === 1 && f.cases.length >= 8) === a.constantAcrossCases, k.kind + ' :: ' + a.path + ' constant 标记不一致');
+    const distinct = countDistinct(f.cases, a.path.split('.').slice(1).join('.'));
+    ok(distinct === a.distinctAcrossCases, k.kind + ' :: ' + a.path + ' distinct 不一致 ' + distinct + ' vs ' + a.distinctAcrossCases);
+    ok((distinct === 1 && f.cases.length >= 8) === a.constantAcrossCases, k.kind + ' :: ' + a.path + ' constant 标记不一致');
     rechecked++;
   }
 }
-const oracle = JSON.parse(fs.readFileSync(path.join(ROOT, 'web/src-tauri/test-data/lingqi-original-oracle.json'), 'utf8'));
+const oracle = loadOracle();
 for (const a of J.lingqijing.assertions) {
   const r = resolve(oracle, a.path);
   ok(r.ok, 'lingqijing :: ' + a.path + ' 在 oracle 中不存在');

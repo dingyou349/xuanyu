@@ -1,0 +1,163 @@
+{
+  "baseCoverageSha256": "caf396f270c76e670fe0b9ac1078f89ad45084d11ebddad17b110f7ad77575e1",
+  "expectedCases": 7878,
+  "sourceReports": [
+    "1844262f614655989d02d6d2c5710c1939fbcc1ffb48268ef848133139324d80",
+    "da0a1155294ad86bc9dd093551df713db5dd3dc6e09ad1d4256d08589966aef1"
+  ],
+  "comparisonSha256": "b90e6649e78ae8a0573dd4d16293f2cac679c4e4083415934bf2c84039403eec",
+  "replacements": [
+    {
+      "sourceId": "python:astropy/websrv/webqizhengelectionsrv.py:QiZhengElectionSrv.pan",
+      "caseId": "qizheng-pan/pan_bce",
+      "fullIndex": 1758,
+      "requestSha256": "14cdd798316bffba92ba87569ec4c87cae72e3b08daacaea6c78d8c66cda751d",
+      "previousRecording": {
+        "id": "python:astropy/websrv/webqizhengelectionsrv.py:QiZhengElectionSrv.pan::qizheng-pan/pan_bce",
+        "index": 4,
+        "path": "target/workspace-test-artifacts/backend-source-cases/v315-python-scans-001.json.gz",
+        "sha256": "8b241e822edca4f13ec3aca0e5d722961a21cb9acce9c99981158fae615c5aa8"
+      },
+      "comparisonSha256": "beecb8db89beb57d5da9d15fcd04ef844288fe9f8adf479ae3e9e82858318ac3",
+      "recording": {
+        "path": "rust/xuanyu-contract/test-data/formal-order-python-qizhengelection-pan.json.gz",
+        "sha256": "5c0863d0e528b037f6361af254c407c80bc8d2fdd1d402e9260b40a5a6d7b355",
+        "index": 0,
+        "id": "python:astropy/websrv/webqizhengelectionsrv.py:QiZhengElectionSrv.pan::qizheng-pan/pan_bce"
+      }
+    },
+    {
+      "sourceId": "python:astropy/websrv/webchartsrv.py:WebChartSrv.index",
+      "caseId": "chart/original/historical-astrology-old-input-to-java/actual-factory-nondefault-custom-signed",
+      "fullIndex": 4122,
+      "requestSha256": "3fc7344f874b0cd79978d50460605eefb7d3703ff077dfaf6fa524491e007a7e",
+      "previousRecording": {
+        "id": "python:astropy/websrv/webchartsrv.py:WebChartSrv.index::chart/original/historical-astrology-old-input-to-java/actual-factory-nondefault-custom-signed",
+        "index": 254,
+        "path": "target/workspace-test-artifacts/backend-source-cases/v315-remaining-default.json.gz",
+        "sha256": "2ff6115af4678dfbcee69500cff1d5b28f9858d57e0a7a66431f107e1881836a"
+      },
+      "comparisonSha256": "47cff591b012db716b0743d83bfcdb37bd6a03a0c8cb8f9b4d630066ef057862",
+      "recording": {
+        "path": "rust/xuanyu-contract/test-data/formal-order-python-root.json.gz",
+        "sha256": "4188658ad2ac38230e589d580510def1dbbe866bcd572e6c31dd989af71dcc13",
+        "index": 0,
+        "id": "python:astropy/websrv/webchartsrv.py:WebChartSrv.index::chart/original/historical-astrology-old-input-to-java/actual-factory-nondefault-custom-signed"
+      }
+    },
+    {
+      "sourceId": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart13",
+      "caseId": "chart13/year-zero",
+      "fullIndex": 4978,
+      "requestSha256": "7272182b584e74414e0b6ca74206252dcba719b66570ef435d1310531bd93a05",
+      "previousRecording": {
+        "id": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart13::chart13/year-zero",
+        "index": 367,
+        "path": "target/workspace-test-artifacts/backend-source-cases/v315-signed-01.json.gz",
+        "sha256": "5346022caed01c6cacaf7b53dd53e25b698065c2eb66dab5d7f5bdfdd9552e53"
+      },
+      "comparisonSha256": "beecb8db89beb57d5da9d15fcd04ef844288fe9f8adf479ae3e9e82858318ac3",
+      "recording": {
+        "path": "rust/xuanyu-contract/test-data/formal-order-java-chart13.json.gz",
+        "sha256": "cc8f0688763daa8b494735844a54603124eb2de35458245d606ddd50dfb6b54a",
+        "index": 0,
+        "id": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart13::chart13/year-zero"
+      }
+    },
+    {
+      "sourceId": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart12",
+      "caseId": "chart12/year-zero",
+      "fullIndex": 5087,
+      "requestSha256": "7272182b584e74414e0b6ca74206252dcba719b66570ef435d1310531bd93a05",
+      "previousRecording": {
+        "id": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart12::chart12/year-zero",
+        "index": 476,
+        "path": "target/workspace-test-artifacts/backend-source-cases/v315-signed-01.json.gz",
+        "sha256": "5346022caed01c6cacaf7b53dd53e25b698065c2eb66dab5d7f5bdfdd9552e53"
+      },
+      "comparisonSha256": "beecb8db89beb57d5da9d15fcd04ef844288fe9f8adf479ae3e9e82858318ac3",
+      "recording": {
+        "path": "rust/xuanyu-contract/test-data/formal-order-java-chart12.json.gz",
+        "sha256": "1ffa83746f869db4146b556ffa9d320df42ebb6549cb946ce982e27c6376a295",
+        "index": 0,
+        "id": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart12::chart12/year-zero"
+      }
+    },
+    {
+      "sourceId": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis",
+      "caseId": "historical/endpoint-pc-operations//actual-factory-nondefault-custom-signed/egypt-calendar/absent",
+      "fullIndex": 5180,
+      "requestSha256": "2a0a213427eaf2432563a962554a2d9f7560e1672b0be0f65484d5ca4da2dbc6",
+      "previousRecording": {
+        "id": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis::historical/endpoint-pc-operations//actual-factory-nondefault-custom-signed/egypt-calendar/absent",
+        "index": 9,
+        "path": "target/workspace-test-artifacts/backend-source-cases/v315-signed-02.json.gz",
+        "sha256": "394d9515770390e0692a0ddd2a086bd91b88c2df88471a07d2a5e1b197547bdb"
+      },
+      "comparisonSha256": "beecb8db89beb57d5da9d15fcd04ef844288fe9f8adf479ae3e9e82858318ac3",
+      "recording": {
+        "path": "rust/xuanyu-contract/test-data/formal-order-java-astroextra-analysis.json.gz",
+        "sha256": "0cbb678b8ef707e3cfea5b37a6ec0810c0459fc397f85528387471b85c39f8a3",
+        "index": 0,
+        "id": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis::historical/endpoint-pc-operations//actual-factory-nondefault-custom-signed/egypt-calendar/absent"
+      }
+    },
+    {
+      "sourceId": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis",
+      "caseId": "historical/endpoint-pc-operations//actual-factory-nondefault-custom-signed/analysis-lab/False",
+      "fullIndex": 5181,
+      "requestSha256": "1ddeb1a38e7c45faedbb98935152bb6fcd9ac25dedd7d9558680f8966e2ae124",
+      "previousRecording": {
+        "id": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis::historical/endpoint-pc-operations//actual-factory-nondefault-custom-signed/analysis-lab/False",
+        "index": 10,
+        "path": "target/workspace-test-artifacts/backend-source-cases/v315-signed-02.json.gz",
+        "sha256": "394d9515770390e0692a0ddd2a086bd91b88c2df88471a07d2a5e1b197547bdb"
+      },
+      "comparisonSha256": "beecb8db89beb57d5da9d15fcd04ef844288fe9f8adf479ae3e9e82858318ac3",
+      "recording": {
+        "path": "rust/xuanyu-contract/test-data/formal-order-java-astroextra-analysis.json.gz",
+        "sha256": "0cbb678b8ef707e3cfea5b37a6ec0810c0459fc397f85528387471b85c39f8a3",
+        "index": 1,
+        "id": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis::historical/endpoint-pc-operations//actual-factory-nondefault-custom-signed/analysis-lab/False"
+      }
+    },
+    {
+      "sourceId": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis",
+      "caseId": "historical/endpoint-pc-operations//actual-factory-nondefault-custom-signed/analysis-lab/True",
+      "fullIndex": 5182,
+      "requestSha256": "0d439517bd9d64b6885e2140bc465c1ff39175f8032e35541f248f300fe17f6c",
+      "previousRecording": {
+        "id": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis::historical/endpoint-pc-operations//actual-factory-nondefault-custom-signed/analysis-lab/True",
+        "index": 11,
+        "path": "target/workspace-test-artifacts/backend-source-cases/v315-signed-02.json.gz",
+        "sha256": "394d9515770390e0692a0ddd2a086bd91b88c2df88471a07d2a5e1b197547bdb"
+      },
+      "comparisonSha256": "beecb8db89beb57d5da9d15fcd04ef844288fe9f8adf479ae3e9e82858318ac3",
+      "recording": {
+        "path": "rust/xuanyu-contract/test-data/formal-order-java-astroextra-analysis.json.gz",
+        "sha256": "0cbb678b8ef707e3cfea5b37a6ec0810c0459fc397f85528387471b85c39f8a3",
+        "index": 2,
+        "id": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis::historical/endpoint-pc-operations//actual-factory-nondefault-custom-signed/analysis-lab/True"
+      }
+    },
+    {
+      "sourceId": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.babylontables",
+      "caseId": "babylontables/nondefault",
+      "fullIndex": 5586,
+      "requestSha256": "c421a2b07369bd273d89734a525bdaa77515cf99fb6df05e85c57bc12e8dafa7",
+      "previousRecording": {
+        "id": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.babylontables::babylontables/nondefault",
+        "index": 7,
+        "path": "target/workspace-test-artifacts/backend-source-cases/v315-signed-03.json.gz",
+        "sha256": "fed695805b607281b22977d679a26245d2652e40e65118285561f116f445beab"
+      },
+      "comparisonSha256": "beecb8db89beb57d5da9d15fcd04ef844288fe9f8adf479ae3e9e82858318ac3",
+      "recording": {
+        "path": "rust/xuanyu-contract/test-data/formal-order-java-astroextra-babylontables.json.gz",
+        "sha256": "aa20b41e494aeca06d00908c974b288d5f464f28edc0b4987fd7cc65d2657034",
+        "index": 0,
+        "id": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.babylontables::babylontables/nondefault"
+      }
+    }
+  ]
+}

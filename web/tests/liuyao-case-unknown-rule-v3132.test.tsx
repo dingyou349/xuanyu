@@ -1,11 +1,16 @@
 import React from "react";
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi, afterEach } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readLiuyaoCaseSettings } from "../src/platform/liuyao/caseSettings";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { __resetTechniqueSnapshots, resolveTechniqueSnapshot } from "../src/ai/techniqueSnapshots";
 
-beforeEach(() => { localStorage.clear(); __resetTechniqueSnapshots(); });
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); });
 
 it("已支持的规则口径可回放，未知口径保留为无效事盘", () => {
   const valid = { yongOverride: "世", fushen: "all", bianyaoScope: "blind", yuepoMode: "always", shishen: "lichunfeng" };

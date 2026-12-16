@@ -1,68 +1,25 @@
-import { execFile } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, realpathSync, rmSync } from "node:fs";
-import type { ServerResponse } from "node:http";
-import { basename, dirname, join, resolve } from "node:path";
-import { promisify } from "node:util";
-import { createServer, type ViteDevServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { findChromiumHeadlessShell, startChromiumFixture, type ChromiumFixtureHandle } from "./helpers/chromiumFixture";
 
-const cache = join(process.env.LOCALAPPDATA ?? "", "ms-playwright");
-const shells = existsSync(cache) ? readdirSync(cache).filter(name => name.startsWith("chromium_headless_shell-"))
-  .sort().reverse().map(name => join(cache, name, "chrome-headless-shell-win64", "chrome-headless-shell.exe")) : [];
-const browser = [process.env.CHROME_HEADLESS_SHELL, ...shells, "/usr/bin/chromium-headless-shell"]
-  .find((path): path is string => !!path && existsSync(path));
-const run = promisify(execFile);
-let server: ViteDevServer, origin = "", cacheDirectory = "";
+const browser = findChromiumHeadlessShell();
+let fixture: ChromiumFixtureHandle | undefined;
 let desktop: Record<string, any>, forced: Record<string, any>;
-
-async function capture(flags: string[] = []) {
-  const { stdout } = await run(browser!, ["--headless", "--disable-gpu", "--disable-background-networking",
-    "--no-first-run", "--window-size=1000,800", "--dump-dom", ...flags, `${origin}/__glassy_card`],
-    {timeout:60000, maxBuffer:2_000_000});
-  const data = stdout.match(/<output id="result">([^<]+)<\/output>/)?.[1];
-  if (!data) throw new Error("Glassy UI browser fixture did not finish: " + stdout.slice(-1500));
-  const parsed = JSON.parse(data.replaceAll("&quot;", '"').replaceAll("&amp;", "&"));
-  if (parsed.error) throw new Error(parsed.error);
-  return parsed;
-}
 
 describe.skipIf(!browser)("Glassy UI card integration in Chromium", () => {
   beforeAll(async () => {
-    cacheDirectory = mkdtempSync(join(resolve(process.cwd(), "node_modules"), ".glassy-card-vite-"));
-    server = await createServer({cacheDir:cacheDirectory, configFile:"vite.config.ts", logLevel:"error", clearScreen:false,
-      optimizeDeps:{entries:["tests/fixtures/glassyui-card-browser.jsx"], include:["use-sync-external-store/shim"]},
-      server:{host:"127.0.0.1", port:0, strictPort:false, hmr:false,watch:null},
-      plugins:[{name:"glassy-card-fixture", configureServer(vite) {
-        let pending: ServerResponse | undefined;
-        vite.middlewares.use("/__glassy_card_done", (_req,res) => { pending?.end(); pending = undefined; res.end("ok"); });
-        vite.middlewares.use("/__glassy_card", (_req,res) => {
-          pending = res;
-          res.setHeader("Content-Type", "text/html; charset=utf-8");
-          res.write(`<!doctype html><html><body><div id="fixture"></div><output id="result"></output>
-            <script>globalThis.addEventListener("error", e => globalThis["document"].getElementById("result").textContent=JSON.stringify({error:e.message}));
-              globalThis.addEventListener("unhandledrejection", e => globalThis["document"].getElementById("result").textContent=JSON.stringify({error:String(e.reason)}));
-              const out=globalThis["document"].getElementById("result"); let sent=false;
-              new MutationObserver(()=>{if(!sent && out.textContent){sent=true;fetch("/__glassy_card_done")}}).observe(out,{childList:true,subtree:true,characterData:true});</script>
-            <script>import("/tests/fixtures/glassyui-card-browser.jsx").catch(e=>globalThis["document"].getElementById("result").textContent=JSON.stringify({error:String(e)}));</script></body></html>`);
-        });
-      }}],
+    fixture = await startChromiumFixture(browser!, {
+      cachePrefix: ".glassy-card-vite-",
+      entry: "tests/fixtures/glassyui-card-browser.jsx",
+      route: "/__glassy_card",
+      doneRoute: "/__glassy_card_done",
+      timeoutMs: 60000,
+      maxBuffer: 2_000_000
     });
-    await server.listen();
-    await server.environments.client.transformRequest("/tests/fixtures/glassyui-card-browser.jsx");
-    await server.environments.client.waitForRequestsIdle();
-    const address = server.httpServer!.address();
-    if (!address || typeof address === "string") throw new Error("Vite did not open a TCP port");
-    origin = `http://127.0.0.1:${address.port}`;
-    desktop = await capture();
-    forced = await capture(["--force-high-contrast"]);
+    desktop = await fixture.capture(["--window-size=1000,800"]);
+    forced = await fixture.capture(["--window-size=1000,800", "--force-high-contrast"]);
   }, 120000);
   afterAll(async () => {
-    await server?.close();
-    if (!cacheDirectory || !existsSync(cacheDirectory)) return;
-    const parent = resolve(realpathSync(resolve(process.cwd(), "node_modules")));
-    const actual = resolve(realpathSync(cacheDirectory));
-    if (dirname(actual) !== parent || !basename(actual).startsWith(".glassy-card-vite-")) throw new Error("Unexpected cache path: " + actual);
-    rmSync(actual, {recursive:true});
+    await fixture?.close();
   });
 
   it("keeps themed cards opaque with a solid edge and fixed descendants", () => {

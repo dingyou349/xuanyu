@@ -1,0 +1,44 @@
+[package]
+name = "xuanyu-service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Local/offline Xuanyu HTTP service (L2): axum routes, calculation envelope, future SQLite/jobs."
+
+[dependencies]
+astrostudycn = { path = "../astrostudycn" }
+base64 = "=0.22.1"
+infer = "=0.22.0"
+quick-xml = "=0.42.0"
+axum = "=0.8"
+chrono = "0.4.45"
+xuanyu-bazi = { path = "../xuanyu-bazi" }
+xuanyu-cnyibu = { path = "../xuanyu-cnyibu" }
+xuanyu-ephe = { path = "../xuanyu-ephe" }
+xuanyu-india = { path = "../xuanyu-india" }
+xuanyu-contract = { path = "../xuanyu-contract" }
+xuanyu-core = { path = "../xuanyu-core" }
+xuanyu-qizheng = { path = "../xuanyu-qizheng" }
+xuanyu-qimen = { path = "../xuanyu-qimen" }
+xuanyu-secondary = { path = "../xuanyu-secondary" }
+xuanyu-shusuan = { path = "../xuanyu-shusuan" }
+xuanyu-tarot = { path = "../xuanyu-tarot" }
+xuanyu-western = { path = "../xuanyu-western" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+futures-util = "0.3"
+http-body-util = "0.1"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "stream"] }
+sha2 = "0.11"
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
+subtle = "2.6"
+tokio = { version = "1", features = ["full"] }
+uuid = { version = "1", features = ["v4"] }
+tower-http = { version = "=0.7", features = ["cors"] }
+tower = { version = "=0.5", features = ["util"] }
+zip = { version = "8.3.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[dev-dependencies]
+flate2 = "1.1.10"
+tempfile = "3"

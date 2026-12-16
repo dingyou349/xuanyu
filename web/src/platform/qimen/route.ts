@@ -77,14 +77,14 @@ export const PAIPAN_UI_OPTIONS: Array<{ value: number; label: string }> = [
  * 此前这里写着 `["maoshan","wurun","shuzi"]` —— **是错的**，与两端后端都不符：
  * - 参考端后端 `astropy/websrv/webqimensrv.py:217` 的 `_qm_option_map` = 拆补1/置闰2/茅山3/无闰4，
  *   即茅山与无闰后端**认**；
- * - 本端契约 `rust/horosa-contract/src/lib.rs:178` 的 `QIJU_METHODS` = zhirun/chaibu/maoshan/wurun，同样认。
+ * - 本端契约 `rust/xuanyu-contract/src/lib.rs:178` 的 `QIJU_METHODS` = zhirun/chaibu/maoshan/wurun，同样认。
  * 参考端 `isQimenLocalRoute` 也只把 `shuzi` 单列为本地旁路（另有盘式飞盘/混合）。
  * 误判的后果：选茅山/无闰时本端走本地引擎、参考端走后端 —— 两条链路结果不同。
  */
-export const LOCAL_ONLY_QIJU_METHODS = ["shuzi"] as const;
+const LOCAL_ONLY_QIJU_METHODS = ["shuzi", "yinpan_time"] as const;
 
 /** 后端支持的起局口径（与契约 `QIJU_METHODS` 同集，四项）。 */
-export const BACKEND_QIJU_METHODS = ["zhirun", "chaibu", "maoshan", "wurun"] as const;
+const BACKEND_QIJU_METHODS = ["zhirun", "chaibu", "maoshan", "wurun"] as const;
 
 export type QimenSource = "backend-core" | "local-original-engine";
 
@@ -123,7 +123,7 @@ const PAIPAN_LABELS: Record<number, string> = {
   6: "日家·古籍金函系",
 };
 
-export function qimenPaiPanLabel(paiPanType: unknown): string {
+function qimenPaiPanLabel(paiPanType: unknown): string {
   const n = Number(paiPanType);
   return PAIPAN_LABELS[Number.isInteger(n) ? n : 3] || `盘家${String(paiPanType)}`;
 }
@@ -164,10 +164,49 @@ const ROUTE_OPTION_KEYS = [
   "shiftZhiFuMode",
 ] as const;
 
-function routeOptions(params: Record<string, any> | undefined | null): Record<string, any> {
-  const src = params || {};
-  const opts = src.options || {};
-  const out: Record<string, any> = {};
+export interface QimenRouteParams {
+  name?: unknown;
+  date?: unknown;
+  time?: unknown;
+  zone?: unknown;
+  latitude?: unknown;
+  longitude?: unknown;
+  lat?: unknown;
+  lon?: unknown;
+  gender?: string | number;
+  hsys?: number;
+  zodiacal?: number;
+  paiPanType?: unknown;
+  qijuMethod?: unknown;
+  school?: unknown;
+  zhiShiType?: unknown;
+  zhirunLeapDays?: unknown;
+  godsPreset?: unknown;
+  jiGongMode?: unknown;
+  anGanMode?: unknown;
+  kongMarkBoth?: unknown;
+  shiftPalace?: unknown;
+  shiftZhiFuMode?: unknown;
+  faRelatedPeople?: unknown;
+  options?: Record<string, unknown>;
+}
+
+export type QimenRouteParamsInput = QimenRouteParams | Record<string, unknown> | undefined | null;
+
+export interface StrippedQimenOptions {
+  qimenMode?: BackendQimenMode;
+  qijuMethod?: string;
+  school?: string;
+  [key: string]: unknown;
+}
+
+const asRec = (value: unknown): Record<string, unknown> =>
+  value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+
+function routeOptions(params: QimenRouteParamsInput): Record<string, unknown> {
+  const src = asRec(params);
+  const opts = asRec(src.options);
+  const out: Record<string, unknown> = {};
   for (const key of ROUTE_OPTION_KEYS) {
     const top = src[key];
     const inner = opts[key];
@@ -178,13 +217,14 @@ function routeOptions(params: Record<string, any> | undefined | null): Record<st
 }
 
 /** 判定走本地的**起因**（按参考端 `isQimenLocalRoute` 的分支顺序，取第一个命中者）。 */
-function localReason(route: Record<string, any>): QimenRouteDecision["reason"] {
+function localReason(route: Record<string, unknown>): QimenRouteDecision["reason"] {
   const paiPanType = normalizePaiPanType(route.paiPanType);
   if (paiPanType === 1) return "month-local-only";
   if (paiPanType === 2) return "day-local-only";
   if (!isKinqimenMode(paiPanType)) return "paipan-local-only"; // 年0 / 刻4 / 金函6
   if (route.school === "飞盘" || route.school === "混合") return "school-local-only";
-  if (normalizeQijuMethod(route.qijuMethod) === "shuzi") return "qiju-method-local-only";
+  const qm = normalizeQijuMethod(route.qijuMethod);
+  if (qm === "shuzi" || qm === "yinpan_time") return "qiju-method-local-only";
   return "local-only-override"; // 七组本地口径任一非缺省
 }
 
@@ -202,9 +242,11 @@ function localReason(route: Record<string, any>): QimenRouteDecision["reason"] {
  * 其余（时家/综合 · 转盘 · 全缺省口径）→ 后端，即参考端所称的「转盘字节护栏」。
  */
 export function resolveQimenRoute(
-  params: Record<string, any> | undefined | null,
+  params: QimenRouteParamsInput,
   options: QimenRouteOptions = {},
 ): QimenRouteDecision {
+  const src = asRec(params);
+  const srcOpts = asRec(src.options);
   const route = routeOptions(params);
   const paiPanType = normalizePaiPanType(route.paiPanType);
   const qijuMethod = normalizeQijuMethod(route.qijuMethod);
@@ -213,7 +255,7 @@ export function resolveQimenRoute(
   // The legacy backend contract does not carry the people overlay. Use the
   // original local engine when it is present so the same pan drives the
   // protection analysis, export, AI snapshot and saved case.
-  const related = params?.faRelatedPeople ?? params?.options?.faRelatedPeople;
+  const related = src.faRelatedPeople ?? srcOpts.faRelatedPeople;
   if (Array.isArray(related) && related.length > 0) {
     return { needsLocalEngine: true, backendMode, paiPanType, reason: "related-people" };
   }
@@ -241,7 +283,7 @@ export function describeQimenRoute(decision: QimenRouteDecision, qijuMethod?: un
       case "qiju-method-local-only":
         return `起局口径「${method}」为本地口径（核心仅支持置闰/拆补），由本地引擎计算，未替换口径。`;
       case "related-people":
-        return `${label}盘含相关人员，由本地原版引擎计算并保留人员快照。`;
+        return `${label}盘含相关人员，由本地引擎计算并保留人员排盘记录。`;
       case "local-only-override":
         return `所选口径（值使取法 / 置闰天数 / 八神取神 / 中宫寄宫 / 暗干 / 空亡并标 / 移星重定）核心不承接，由本地引擎计算，结果来源标注为本地引擎。`;
       default:
@@ -252,13 +294,13 @@ export function describeQimenRoute(decision: QimenRouteDecision, qijuMethod?: un
 }
 
 /** 只保留后端白名单内的 options 键（qimenMode/qijuMethod/school），其余本地口径键全部剥离。 */
-export function stripLocalQimenOptions(options: Record<string, any> | undefined | null): Record<string, any> {
+export function stripLocalQimenOptions(options: Record<string, unknown> | undefined | null): StrippedQimenOptions {
   const src = options || {};
-  const out: Record<string, any> = {};
+  const out: Record<string, unknown> = {};
   for (const key of BACKEND_QIMEN_OPTION_KEYS) {
     if (src[key] !== undefined && src[key] !== null && src[key] !== "") out[key] = src[key];
   }
-  return out;
+  return out as StrippedQimenOptions;
 }
 
 export interface BackendQimenBody {
@@ -283,10 +325,10 @@ export interface BackendQimenBody {
  * 改走本地引擎，绝不在这里做口径替换。
  */
 export function buildBackendQimenParams(
-  params: Record<string, any> | undefined | null,
+  params: QimenRouteParamsInput,
   overrides: { name?: string } = {},
 ): BackendQimenBody {
-  const src = params || {};
+  const src = asRec(params);
   const merged = routeOptions(src);
   const decision = resolveQimenRoute(src, { backendAvailable: true });
   const qijuMethod = normalizeQijuMethod(merged.qijuMethod);
@@ -296,7 +338,8 @@ export function buildBackendQimenParams(
   if (!(BACKEND_QIJU_METHODS as readonly string[]).includes(qijuMethod)) {
     throw new Error(`qimen route: 起局口径「${qijuMethod}」核心不支持，且不得替换口径。`);
   }
-  const stripped = stripLocalQimenOptions({ ...src.options, qijuMethod, school: merged.school });
+  const stripped = stripLocalQimenOptions({ ...asRec(src.options), qijuMethod, school: merged.school });
+  const gender = src.gender;
   return {
     kind: "qimen",
     ...(overrides.name ? { name: overrides.name } : {}),
@@ -306,13 +349,13 @@ export function buildBackendQimenParams(
       zone: `${src.zone ?? "+08:00"}`,
       latitude: Number(src.latitude ?? src.lat ?? 0),
       longitude: Number(src.longitude ?? src.lon ?? 0),
-      ...(src.gender !== undefined ? { gender: src.gender } : {}),
+      ...(typeof gender === "string" || typeof gender === "number" ? { gender } : {}),
       ...(typeof src.hsys === "number" ? { hsys: src.hsys } : {}),
       ...(typeof src.zodiacal === "number" ? { zodiacal: src.zodiacal } : {}),
       options: {
         qimenMode: decision.backendMode as BackendQimenMode,
         qijuMethod,
-        ...(stripped.school !== undefined ? { school: stripped.school } : {}),
+        ...(typeof stripped.school === "string" ? { school: stripped.school } : {}),
       },
     },
   };
@@ -329,13 +372,13 @@ export interface LocalQimenProvenance {
   note: string;
 }
 
-export interface LocalQimenChart {
+export interface LocalQimenChart<TResult extends Record<string, unknown> = Record<string, unknown>> {
   kind: "qimen";
   name: string;
   coreVersion: string;
   calculatedAt: string;
-  params: Record<string, any>;
-  result: Record<string, any>;
+  params: Record<string, unknown>;
+  result: TResult & { provenance: LocalQimenProvenance };
   provenance: LocalQimenProvenance;
 }
 
@@ -344,12 +387,12 @@ export interface LocalQimenChart {
  * 返回的 chart 与原版九宫渲染契约一致（`result.pan` 等由适配器直出），并打 `provenance`：
  * `source:"local-original-engine"` —— 前端任何展示/快照都必须能读出「不是核心」。
  */
-export function buildLocalQimenChart(
-  params: Record<string, any> | undefined | null,
-  deps: { computeQimenFull: (p: any) => any; now?: () => Date },
-): LocalQimenChart {
-  const src = params || {};
-  const optionsObj = src.options || {};
+export function buildLocalQimenChart<TResult extends Record<string, unknown> = Record<string, unknown>>(
+  params: QimenRouteParamsInput,
+  deps: { computeQimenFull: (p: Record<string, unknown>) => TResult; now?: () => Date },
+): LocalQimenChart<TResult> {
+  const src = asRec(params);
+  const optionsObj = asRec(src.options);
   const decision = resolveQimenRoute(src, { backendAvailable: false });
   const qijuMethod = normalizeQijuMethod(src.qijuMethod ?? optionsObj.qijuMethod);
   const result = deps.computeQimenFull({

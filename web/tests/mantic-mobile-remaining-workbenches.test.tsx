@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { GuiceBoard } from "../src/renderers/mundane/GuiceBoard";
-import { FeiGongBoard } from "../src/renderers/mundane/FeiGongBoard";
-import { XiaoChengTuPanel } from "../src/renderers/XiaoChengTuPanel";
-import { TechniqueQuickFunctionsProvider } from "../src/components/result/TechniqueQuickFunctions";
+import { GuiceBoard } from "../src/renderers/divination/GuiceBoard";
+import { FeiGongBoard } from "../src/renderers/divination/FeiGongBoard";
+import { XiaoChengTuPanel } from "../src/renderers/divination/XiaoChengTuPanel";
+import { TechniqueQuickFunctionsProvider } from "../src/components/workbench/TechniqueQuickFunctions";
 import { invokeCnyibuNativeResult } from "../src/renderers/cnyibuNativeRpc";
 import { calculateChartNative } from "../src/platform/tauriBridge";
 import { buildJu, resolveQiZhi } from "../src/platform/feigong/feigongJu.js";
@@ -15,9 +15,9 @@ vi.mock("../src/platform/tauriBridge", () => ({ calculateChartNative: vi.fn().mo
     year: { ganzi: "己巳" }, month: { ganzi: "丙子" }, day: { ganzi: "丙寅" }, time: { ganzi: "甲午" },
   } } },
 }) }));
-vi.mock("../src/renderers/liuyao/LiuYaoTimePlace", () => ({
-  liuyaoCoordinate: (value: unknown) => typeof value === "number" ? value : undefined,
-  LiuYaoTimePlace: ({ value, onChange, label }: any) => <div>占时时地<button type="button" aria-label={`${label}测试调整时地`}
+vi.mock("../src/components/time/TimePlaceControls", () => ({
+  parseCoordinateDegrees: (value: unknown) => typeof value === "number" ? value : undefined,
+  TimePlaceControls: ({ value, onChange, label }: any) => <div>占时时地<button type="button" aria-label={`${label}测试调整时地`}
     onClick={() => onChange({ ...value, time: "13:00:00" })}>调整时地</button></div>,
 }));
 
@@ -26,7 +26,6 @@ const chart = (kind: string) => ({ kind, id: `mobile-${kind}`, name: `手机${ki
 
 beforeEach(() => {
   localStorage.clear();
-  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("matchMedia", (query: string) => ({ media: query, matches: query === "(max-width: 767px)",
     addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   vi.mocked(invokeCnyibuNativeResult).mockImplementation(async (_endpoint, payload: any) => {

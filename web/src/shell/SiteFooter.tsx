@@ -20,7 +20,7 @@ export function SiteFooter({ onNavigate, onOpenAbout, className = "" }: SiteFoot
       return;
     }
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("horosa:open-about", { detail: tab }));
+      window.dispatchEvent(new CustomEvent("xuanyu:open-about", { detail: tab }));
     }
   };
 
@@ -44,6 +44,12 @@ export function SiteFooter({ onNavigate, onOpenAbout, className = "" }: SiteFoot
           <a href="#xuanshi" onClick={(event) => navigate(event, "xuanshi")}>
             中国玄学史
           </a>
+          <a href="#dianji" onClick={(event) => navigate(event, "dianji")}>
+            典籍书库
+          </a>
+          <a href="#verify" onClick={(event) => navigate(event, "verify")}>
+            命题验证
+          </a>
           <ShadcnButton unstyled type="button" onClick={() => openAbout("about")}>
             关于玄语
           </ShadcnButton>
@@ -52,7 +58,7 @@ export function SiteFooter({ onNavigate, onOpenAbout, className = "" }: SiteFoot
           </ShadcnButton>
           {browserCalculationAssets?.sourceUrl && <a href={browserCalculationAssets.sourceUrl}>下载此版本源码</a>}
         </nav>
-        <p className="xy-footer-meta">© {new Date().getFullYear()} 玄语</p>
+        <p className="xy-footer-meta xy-telemetry-num">© {new Date().getFullYear()} 玄语</p>
       </div>
     </footer>
   );

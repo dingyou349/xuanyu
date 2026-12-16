@@ -1,0 +1,737 @@
+{
+  "version": 1,
+  "envelope": {
+    "startTag": "<<<XUANYU_AGENT_JSON>>>",
+    "endTag": "<<<END_XUANYU_AGENT_JSON>>>"
+  },
+  "planCases": [
+    {
+      "name": "annual_luck_default",
+      "request": {
+        "query": "我今年下半年事业和感情会有转机吗？",
+        "hasSelfProfile": true,
+        "hasPartnerProfile": false,
+        "activeChartKind": "bazi",
+        "mountedTechniques": ["bazi", "ziwei"],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "annual_luck",
+        "intentLabel": "流年与运限推演",
+        "serviceMode": "multi_synthesis",
+        "recommendedTechniques": [
+          { "key": "bazi", "label": "四柱八字", "reason": "定事业财官格局与日主喜忌", "priority": 1 },
+          { "key": "dayun", "label": "大运流年", "reason": "看本年岁运干支冲合与引动节点", "priority": 1 },
+          { "key": "ziwei", "label": "紫微斗数", "reason": "核对命宫、官禄宫与夫妻宫三方四正星曜", "priority": 2 },
+          { "key": "sihua", "label": "生年与流年四化", "reason": "定位化禄化忌落宫与年度转折", "priority": 2 },
+          { "key": "profection", "label": "古典小限法", "reason": "交叉验证年度主星与激活领域", "priority": 3 },
+          { "key": "solarreturn", "label": "太阳返照", "reason": "查看生日起一整年的年度运势盘", "priority": 3 }
+        ],
+        "needsSelfBirth": true,
+        "needsPartnerBirth": false,
+        "needsInstantCase": false,
+        "primaryStageKind": "bazi",
+        "followupHints": [
+          "下半年哪几个月份最容易出现关键转机？",
+          "如果结合紫微四化复核，官禄与夫妻宫有哪些联动？"
+        ]
+      }
+    },
+    {
+      "name": "comprehensive_natal",
+      "request": {
+        "query": "帮我全面看看性格天赋、事业和感情",
+        "hasSelfProfile": true,
+        "hasPartnerProfile": false,
+        "activeChartKind": "",
+        "mountedTechniques": [],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "comprehensive_natal",
+        "intentLabel": "全景命盘总览",
+        "serviceMode": "multi_synthesis",
+        "recommendedTechniques": [
+          { "key": "bazi", "label": "四柱八字", "reason": "定五行强弱、十神结构与格局气象", "priority": 1 },
+          { "key": "ziwei", "label": "紫微斗数", "reason": "细看命身十二宫主星庙旺与四化", "priority": 1 },
+          { "key": "natal", "label": "西洋占星", "reason": "对照本命太阳月亮上升与行星相位", "priority": 2 },
+          { "key": "dayun", "label": "大运流年", "reason": "串联十年大运节奏与当前运限", "priority": 3 }
+        ],
+        "needsSelfBirth": true,
+        "needsPartnerBirth": false,
+        "needsInstantCase": false,
+        "primaryStageKind": "bazi",
+        "followupHints": [
+          "我最适合深耕哪些行业或岗位方向？",
+          "把右侧盘面切到紫微斗数看看十二宫细节"
+        ]
+      }
+    },
+    {
+      "name": "career_wealth",
+      "request": {
+        "query": "适合跳槽还是创业？正财偏财哪个强？",
+        "hasSelfProfile": true,
+        "hasPartnerProfile": false,
+        "activeChartKind": "ziwei",
+        "mountedTechniques": ["ziwei"],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "career_wealth",
+        "intentLabel": "事业财富专断",
+        "serviceMode": "multi_synthesis",
+        "recommendedTechniques": [
+          { "key": "bazi", "label": "四柱八字", "reason": "辨别正财偏财、食伤生财与官杀气象", "priority": 1 },
+          { "key": "dayun", "label": "大运流年", "reason": "判断近期跳槽、创业或晋升的运限窗口", "priority": 1 },
+          { "key": "ziwei", "label": "紫微斗数", "reason": "核对官禄宫与财帛宫三方四正星曜", "priority": 2 },
+          { "key": "natal", "label": "西洋占星", "reason": "查看二宫、十宫主星与木星土星配置", "priority": 2 },
+          { "key": "aspects", "label": "相位格局", "reason": "评估职场合作与资金流动的行星张力", "priority": 3 }
+        ],
+        "needsSelfBirth": true,
+        "needsPartnerBirth": false,
+        "needsInstantCase": false,
+        "primaryStageKind": "ziwei",
+        "followupHints": [
+          "如果近期准备跳槽，哪个月份更有利谈薪与入职？",
+          "想针对这次求职机会即时起一卦看看成败"
+        ]
+      }
+    },
+    {
+      "name": "relationship_single",
+      "request": {
+        "query": "我的正缘什么时候来？近期桃花运怎么样？",
+        "hasSelfProfile": true,
+        "hasPartnerProfile": false,
+        "activeChartKind": "bazi",
+        "mountedTechniques": [],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "relationship",
+        "intentLabel": "感情与双人合盘",
+        "serviceMode": "multi_synthesis",
+        "recommendedTechniques": [
+          { "key": "bazi", "label": "四柱八字", "reason": "观察配偶星强弱、日支夫妻宫与桃花引动", "priority": 1 },
+          { "key": "ziwei", "label": "紫微斗数", "reason": "聚焦夫妻宫主星与红鸾天喜星曜组合", "priority": 1 },
+          { "key": "sihua", "label": "生年与流年四化", "reason": "看流年四化对夫妻宫与交友宫的牵引", "priority": 2 },
+          { "key": "aspects", "label": "相位格局", "reason": "核对金星月亮与七宫主星相位", "priority": 2 },
+          { "key": "natal", "label": "西洋占星", "reason": "补充本命亲密关系模式与七宫状态", "priority": 3 }
+        ],
+        "needsSelfBirth": true,
+        "needsPartnerBirth": false,
+        "needsInstantCase": false,
+        "primaryStageKind": "bazi",
+        "followupHints": [
+          "正缘大概具备哪些性格特征与相处模式？",
+          "如果补充对方生辰，可以立刻开启双人合盘"
+        ]
+      }
+    },
+    {
+      "name": "relationship_partner",
+      "request": {
+        "query": "我和对象合盘怎么样？适合长期走下去吗？",
+        "hasSelfProfile": true,
+        "hasPartnerProfile": true,
+        "activeChartKind": "bazi",
+        "mountedTechniques": ["bazi"],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "relationship",
+        "intentLabel": "感情与双人合盘",
+        "serviceMode": "multi_synthesis",
+        "recommendedTechniques": [
+          { "key": "relative", "label": "双人合盘", "reason": "叠加双方比较盘与组合盘核对感情契合度", "priority": 1 },
+          { "key": "bazi", "label": "四柱八字", "reason": "核对双方日柱干支合化与五行互补", "priority": 1 },
+          { "key": "ziwei", "label": "紫微斗数", "reason": "互看夫妻宫、福德宫四化飞入引动", "priority": 2 },
+          { "key": "sihua", "label": "生年与流年四化", "reason": "识别双方互动中的化禄助力与化忌磨合", "priority": 2 },
+          { "key": "aspects", "label": "相位格局", "reason": "解析比较盘日月金火的相位吸引与张力", "priority": 3 }
+        ],
+        "needsSelfBirth": true,
+        "needsPartnerBirth": false,
+        "needsInstantCase": false,
+        "primaryStageKind": "synastry",
+        "followupHints": [
+          "我们相处中最容易产生误会的地方在哪里？",
+          "接下来一年双方的感情节奏与重要节点有哪些？"
+        ]
+      }
+    },
+    {
+      "name": "relationship_partner_missing",
+      "request": {
+        "query": "我和对象合盘怎么样？",
+        "hasSelfProfile": true,
+        "hasPartnerProfile": false,
+        "activeChartKind": "bazi",
+        "mountedTechniques": [],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "relationship",
+        "intentLabel": "感情与双人合盘",
+        "serviceMode": "multi_synthesis",
+        "recommendedTechniques": [
+          { "key": "bazi", "label": "四柱八字", "reason": "先看你的配偶宫与感情运势基础", "priority": 1 },
+          { "key": "ziwei", "label": "紫微斗数", "reason": "核对夫妻宫星曜与感情互动倾向", "priority": 1 },
+          { "key": "sihua", "label": "生年与流年四化", "reason": "定位当前感情运的化禄与化忌焦点", "priority": 2 },
+          { "key": "aspects", "label": "相位格局", "reason": "查看金星月亮与七宫的星象互动", "priority": 2 },
+          { "key": "natal", "label": "西洋占星", "reason": "补充本命亲密关系风格", "priority": 3 }
+        ],
+        "needsSelfBirth": true,
+        "needsPartnerBirth": true,
+        "needsInstantCase": false,
+        "primaryStageKind": "bazi",
+        "followupHints": [
+          "先选择或录入对方档案，立刻重算双人合盘",
+          "目前先看我本人的感情宫位与近期桃花趋势"
+        ]
+      }
+    },
+    {
+      "name": "divination_qimen",
+      "request": {
+        "query": "起一卦问这次合作能成吗？失物往哪找？",
+        "hasSelfProfile": false,
+        "hasPartnerProfile": false,
+        "activeChartKind": "bazi",
+        "mountedTechniques": [],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "divination",
+        "intentLabel": "即时起课占事",
+        "serviceMode": "instant_divination",
+        "recommendedTechniques": [
+          { "key": "qimen", "label": "奇门遁甲", "reason": "以九宫八门九星直断当下事体成败与方位", "priority": 1 },
+          { "key": "liuyao", "label": "周易六爻", "reason": "取世应动爻与用神旺衰交叉印证吉凶", "priority": 2 },
+          { "key": "liureng", "label": "大六壬", "reason": "以四课三传梳理事件推进脉络与应期", "priority": 3 }
+        ],
+        "needsSelfBirth": false,
+        "needsPartnerBirth": false,
+        "needsInstantCase": true,
+        "primaryStageKind": "qimen",
+        "followupHints": [
+          "这件事最可能的应期与推进节点是什么时候？",
+          "如果想促成结果，方位与沟通策略该注意什么？"
+        ]
+      }
+    },
+    {
+      "name": "divination_liuyao",
+      "request": {
+        "query": "用六爻起卦看看这个项目能不能成",
+        "hasSelfProfile": false,
+        "hasPartnerProfile": false,
+        "activeChartKind": "",
+        "mountedTechniques": [],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "divination",
+        "intentLabel": "即时起课占事",
+        "serviceMode": "instant_divination",
+        "recommendedTechniques": [
+          { "key": "liuyao", "label": "周易六爻", "reason": "取世应、动变与六亲用神直断事态走势", "priority": 1 },
+          { "key": "qimen", "label": "奇门遁甲", "reason": "辅助参照时家奇门宫位格局与方位", "priority": 2 }
+        ],
+        "needsSelfBirth": false,
+        "needsPartnerBirth": false,
+        "needsInstantCase": true,
+        "primaryStageKind": "guazhan",
+        "followupHints": [
+          "用神旺衰与关键动爻分别提示了什么？",
+          "大约在什么日期前后会有明确结果？"
+        ]
+      }
+    },
+    {
+      "name": "divination_liureng",
+      "request": {
+        "query": "用大六壬起一课看看合作走势",
+        "hasSelfProfile": false,
+        "hasPartnerProfile": false,
+        "activeChartKind": "",
+        "mountedTechniques": [],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "divination",
+        "intentLabel": "即时起课占事",
+        "serviceMode": "instant_divination",
+        "recommendedTechniques": [
+          { "key": "liureng", "label": "大六壬", "reason": "凭天地盘、四课三传与天将理清来龙去脉", "priority": 1 },
+          { "key": "qimen", "label": "奇门遁甲", "reason": "交叉参照奇门八门格局与空间吉凶", "priority": 2 }
+        ],
+        "needsSelfBirth": false,
+        "needsPartnerBirth": false,
+        "needsInstantCase": true,
+        "primaryStageKind": "liureng-gods",
+        "followupHints": [
+          "初传、中传、末传分别代表什么阶段变化？",
+          "贵人与日干关系对合作双方有何提示？"
+        ]
+      }
+    },
+    {
+      "name": "election",
+      "request": {
+        "query": "下周哪天适合搬家、签约、开业？",
+        "hasSelfProfile": false,
+        "hasPartnerProfile": false,
+        "activeChartKind": "bazi",
+        "mountedTechniques": [],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "election",
+        "intentLabel": "黄历与天星择吉",
+        "serviceMode": "election_scan",
+        "recommendedTechniques": [
+          { "key": "huangli", "label": "老黄历日课", "reason": "扫描未来窗口每日建除、宜忌与冲煞避讳", "priority": 1 },
+          { "key": "tongshu", "label": "通书择日", "reason": "核对传统董公与三元通书吉神凶煞", "priority": 2 },
+          { "key": "election", "label": "天星择日", "reason": "筛选月亮与主星状态更稳妥的吉时窗口", "priority": 2 }
+        ],
+        "needsSelfBirth": false,
+        "needsPartnerBirth": false,
+        "needsInstantCase": false,
+        "primaryStageKind": "calendar",
+        "followupHints": [
+          "把首选吉日转为起局推演，再核对具体时辰",
+          "如果结合我的八字避开日支相冲，哪天最稳？"
+        ]
+      }
+    },
+    {
+      "name": "classical_study",
+      "request": {
+        "query": "《滴天髓》里说的伤官见官怎么理解？",
+        "hasSelfProfile": false,
+        "hasPartnerProfile": false,
+        "activeChartKind": "",
+        "mountedTechniques": [],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "classical_study",
+        "intentLabel": "典籍研习与术数原理",
+        "serviceMode": "classical_study",
+        "recommendedTechniques": [
+          { "key": "bazi", "label": "四柱八字", "reason": "结合十神生克与格局喜忌对照经典原文", "priority": 2 }
+        ],
+        "needsSelfBirth": false,
+        "needsPartnerBirth": false,
+        "needsInstantCase": false,
+        "primaryStageKind": "",
+        "followupHints": [
+          "什么情况下「伤官见官」反而是吉格而非凶象？",
+          "可以结合我的实际命盘看看里面有没有类似组合吗？"
+        ]
+      }
+    },
+    {
+      "name": "general_guidance",
+      "request": {
+        "query": "你好，先带我了解一下怎么开始排盘问策",
+        "hasSelfProfile": false,
+        "hasPartnerProfile": false,
+        "activeChartKind": "",
+        "mountedTechniques": [],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "general_guidance",
+        "intentLabel": "综合问策引导",
+        "serviceMode": "guidance",
+        "recommendedTechniques": [],
+        "needsSelfBirth": false,
+        "needsPartnerBirth": false,
+        "needsInstantCase": false,
+        "primaryStageKind": "bazi",
+        "followupHints": [
+          "帮我全面看看性格天赋、事业和感情",
+          "起一卦问问近期关心的一件事能不能成"
+        ]
+      }
+    },
+    {
+      "name": "general_guidance_with_self_profile",
+      "request": {
+        "query": "我最近整体状态不太稳，先帮我看下方向",
+        "hasSelfProfile": true,
+        "hasPartnerProfile": false,
+        "activeChartKind": "",
+        "mountedTechniques": [],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "general_guidance",
+        "intentLabel": "综合问策引导",
+        "serviceMode": "guidance",
+        "recommendedTechniques": [
+          { "key": "bazi", "label": "四柱八字", "reason": "快速建立格局与喜忌基准", "priority": 1 },
+          { "key": "ziwei", "label": "紫微斗数", "reason": "对照十二宫星曜与近期运限", "priority": 2 },
+          { "key": "natal", "label": "西洋占星", "reason": "补充本命太阳月亮上升与行星配置", "priority": 3 }
+        ],
+        "needsSelfBirth": false,
+        "needsPartnerBirth": false,
+        "needsInstantCase": false,
+        "primaryStageKind": "bazi",
+        "followupHints": [
+          "帮我全面看看性格天赋、事业和感情",
+          "起一卦问问近期关心的一件事能不能成"
+        ]
+      }
+    },
+    {
+      "name": "divination_mixed_qimen_liuyao",
+      "request": {
+        "query": "用奇门和六爻一起看看这次合作能成吗",
+        "hasSelfProfile": true,
+        "hasPartnerProfile": false,
+        "activeChartKind": "bazi",
+        "mountedTechniques": [],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "divination",
+        "intentLabel": "即时起课占事",
+        "serviceMode": "instant_divination",
+        "recommendedTechniques": [
+          { "key": "qimen", "label": "奇门遁甲", "reason": "以九宫八门九星直断当下事体成败与方位", "priority": 1 },
+          { "key": "liuyao", "label": "周易六爻", "reason": "取世应动爻与用神旺衰交叉印证吉凶", "priority": 2 },
+          { "key": "liureng", "label": "大六壬", "reason": "以四课三传梳理事件推进脉络与应期", "priority": 3 }
+        ],
+        "needsSelfBirth": false,
+        "needsPartnerBirth": false,
+        "needsInstantCase": true,
+        "primaryStageKind": "qimen",
+        "followupHints": [
+          "这件事最可能的应期与推进节点是什么时候？",
+          "如果想促成结果，方位与沟通策略该注意什么？"
+        ]
+      }
+    },
+    {
+      "name": "classical_study_with_active_chart",
+      "request": {
+        "query": "《滴天髓》里说的伤官见官怎么理解？",
+        "hasSelfProfile": true,
+        "hasPartnerProfile": false,
+        "activeChartKind": "bazi",
+        "mountedTechniques": [],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "classical_study",
+        "intentLabel": "典籍研习与术数原理",
+        "serviceMode": "classical_study",
+        "recommendedTechniques": [
+          { "key": "bazi", "label": "四柱八字", "reason": "结合十神生克与格局喜忌对照经典原文", "priority": 2 }
+        ],
+        "needsSelfBirth": false,
+        "needsPartnerBirth": false,
+        "needsInstantCase": false,
+        "primaryStageKind": "",
+        "followupHints": [
+          "什么情况下「伤官见官」反而是吉格而非凶象？",
+          "可以结合我的实际命盘看看里面有没有类似组合吗？"
+        ]
+      }
+    },
+    {
+      "name": "election_precedence_over_generic_divination",
+      "request": {
+        "query": "下周哪天适合搬家签约，顺便看看能成吗",
+        "hasSelfProfile": false,
+        "hasPartnerProfile": false,
+        "activeChartKind": "",
+        "mountedTechniques": [],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "election",
+        "intentLabel": "黄历与天星择吉",
+        "serviceMode": "election_scan",
+        "recommendedTechniques": [
+          { "key": "huangli", "label": "老黄历日课", "reason": "扫描未来窗口每日建除、宜忌与冲煞避讳", "priority": 1 },
+          { "key": "tongshu", "label": "通书择日", "reason": "核对传统董公与三元通书吉神凶煞", "priority": 2 },
+          { "key": "election", "label": "天星择日", "reason": "筛选月亮与主星状态更稳妥的吉时窗口", "priority": 2 }
+        ],
+        "needsSelfBirth": false,
+        "needsPartnerBirth": false,
+        "needsInstantCase": false,
+        "primaryStageKind": "calendar",
+        "followupHints": [
+          "把首选吉日转为起局推演，再核对具体时辰",
+          "如果结合我的八字避开日支相冲，哪天最稳？"
+        ]
+      }
+    },
+    {
+      "name": "divination_explicit_casting_over_election",
+      "request": {
+        "query": "用奇门择日看看哪天适合搬家",
+        "hasSelfProfile": false,
+        "hasPartnerProfile": false,
+        "activeChartKind": "",
+        "mountedTechniques": [],
+        "preferredMode": "auto"
+      },
+      "expected": {
+        "intent": "divination",
+        "intentLabel": "即时起课占事",
+        "serviceMode": "instant_divination",
+        "recommendedTechniques": [
+          { "key": "qimen", "label": "奇门遁甲", "reason": "以九宫八门九星直断当下事体成败与方位", "priority": 1 },
+          { "key": "liuyao", "label": "周易六爻", "reason": "取世应动爻与用神旺衰交叉印证吉凶", "priority": 2 },
+          { "key": "liureng", "label": "大六壬", "reason": "以四课三传梳理事件推进脉络与应期", "priority": 3 }
+        ],
+        "needsSelfBirth": false,
+        "needsPartnerBirth": false,
+        "needsInstantCase": true,
+        "primaryStageKind": "qimen",
+        "followupHints": [
+          "这件事最可能的应期与推进节点是什么时候？",
+          "如果想促成结果，方位与沟通策略该注意什么？"
+        ]
+      }
+    }
+  ],
+  "envelopeCases": [
+    {
+      "name": "valid_split_envelope",
+      "chunks": [
+        "## 多维合参研判\n\n从八字与紫微来看，",
+        "你下半年财官运呈逐步走强之势。<<<XUANYU_",
+        "AGENT_JSON>>>{\"synthesis\":[{\"id\":\"syn-1\",\"title\":\"多维合参结论\",\"summary\":\"八字与紫微均指向下半年贵人助力增强\",\"consensus\":[\"官禄宫与大运同频走高\"],\"divergence\":[\"短期需注意情绪与沟通节奏\"]}],\"followups\":[\"下半年哪个月最适合谈晋升？\",\"如果结合太阳返照看，关键转折在哪？\",\"我需要注意哪些破财或口舌节点？\"]}<<<END_XUANYU_",
+        "AGENT_JSON>>>"
+      ],
+      "agentContext": {
+        "intent": "annual_luck",
+        "intentLabel": "流年与运限推演",
+        "primaryStageKind": "bazi",
+        "groundedFacts": [
+          { "key": "bazi", "label": "四柱八字", "status": "computed", "summary": "日主甲木，财官印顺生", "sourceSignature": "sig-bazi-1" },
+          { "key": "ziwei", "label": "紫微斗数", "status": "computed", "summary": "官禄宫天机化禄照命", "sourceSignature": "sig-ziwei-1" }
+        ]
+      },
+      "expectedVisibleMarkdown": "## 多维合参研判\n\n从八字与紫微来看，你下半年财官运呈逐步走强之势。",
+      "expectFallback": false,
+      "expectedMinSynthesisCards": 1,
+      "expectedFollowupCount": 3
+    },
+    {
+      "name": "missing_envelope_uses_deterministic_fallback",
+      "chunks": [
+        "这是纯 Markdown 回答，模型没有输出信封。"
+      ],
+      "agentContext": {
+        "intent": "career_wealth",
+        "intentLabel": "事业财富专断",
+        "primaryStageKind": "bazi",
+        "groundedFacts": [
+          { "key": "bazi", "label": "四柱八字", "status": "computed", "summary": "正官格配印，宜稳健深耕", "sourceSignature": "sig-bazi-2" },
+          { "key": "dayun", "label": "大运流年", "status": "computed", "summary": "当前步入食伤生财大运", "sourceSignature": "sig-dayun-2" },
+          { "key": "ziwei", "label": "紫微斗数", "status": "missing", "summary": "尚未成盘" }
+        ]
+      },
+      "expectedVisibleMarkdown": "这是纯 Markdown 回答，模型没有输出信封。",
+      "expectFallback": true,
+      "expectedMinSynthesisCards": 1,
+      "expectedFollowupCount": 3
+    },
+    {
+      "name": "malformed_envelope_json_stripped_and_fallback",
+      "chunks": [
+        "正文结论：宜守正待时。\n<<<XUANYU_AGENT_JSON>>>{not-valid-json<<<END_XUANYU_AGENT_JSON>>>"
+      ],
+      "agentContext": {
+        "intent": "divination",
+        "intentLabel": "即时起课占事",
+        "primaryStageKind": "qimen",
+        "groundedFacts": [
+          { "key": "qimen", "label": "奇门遁甲", "status": "computed", "summary": "开门落巽宫得吉门相助", "sourceSignature": "sig-qimen-1" }
+        ]
+      },
+      "expectedVisibleMarkdown": "正文结论：宜守正待时。\n",
+      "expectFallback": true,
+      "expectedMinSynthesisCards": 1,
+      "expectedFollowupCount": 3
+    },
+    {
+      "name": "truncated_mid_envelope_never_leaks",
+      "chunks": [
+        "正文第一段。",
+        "<<<XUANYU_AGENT_JSON>>>{\"synthesis\":[{\"id\":\"s1\""
+      ],
+      "agentContext": {
+        "intent": "comprehensive_natal",
+        "intentLabel": "全景命盘总览",
+        "primaryStageKind": "bazi",
+        "groundedFacts": []
+      },
+      "expectedVisibleMarkdown": "正文第一段。",
+      "expectFallback": true,
+      "expectedMinSynthesisCards": 1,
+      "expectedFollowupCount": 3
+    },
+    {
+      "name": "literal_angle_brackets_preserved",
+      "chunks": [
+        "吉凶<",
+        "<滴天髓>>",
+        "提示"
+      ],
+      "agentContext": {
+        "intent": "classical_study",
+        "intentLabel": "典籍研习与术数原理",
+        "groundedFacts": []
+      },
+      "expectedVisibleMarkdown": "吉凶<<滴天髓>>提示",
+      "expectFallback": true,
+      "expectedMinSynthesisCards": 1,
+      "expectedFollowupCount": 3
+    }
+  ],
+  "turnSSEEvents": {
+    "phase": {
+      "event": "agent",
+      "data": {
+        "type": "phase",
+        "phase": "synthesizing",
+        "label": "已结合实算盘面生成合参研判"
+      }
+    },
+    "delta": {
+      "data": {
+        "choices": [
+          {
+            "delta": {
+              "content": "从八字与紫微来看"
+            }
+          }
+        ]
+      }
+    },
+    "synthesis": {
+      "event": "agent",
+      "data": {
+        "type": "synthesis",
+        "cards": [
+          {
+            "id": "syn-1",
+            "title": "多维合参结论",
+            "summary": "已结合四柱八字、紫微斗数实算结果交叉研判。",
+            "consensus": ["四柱八字：已实时排盘"],
+            "badges": [
+              { "key": "bazi", "label": "四柱八字", "status": "computed", "kind": "bazi" },
+              { "key": "ziwei", "label": "紫微斗数", "status": "computed", "kind": "ziwei" }
+            ],
+            "kind": "multi_synthesis"
+          }
+        ]
+      }
+    },
+    "followups": {
+      "event": "agent",
+      "data": {
+        "type": "followups",
+        "items": [
+          "下半年哪几个月份最适合推进关键决策？",
+          "如果把右侧盘面切到紫微斗数，有哪些细节值得注意？",
+          "针对当前趋势，日常生活中有什么趋避建议？"
+        ]
+      }
+    },
+    "done": "data: [DONE]\n\n"
+  },
+  "turnRequestCases": [
+    {
+      "name": "browser_canonical_subject_and_long_signature",
+      "hasAuthHeader": true,
+      "expectValid": true,
+      "request": {
+        "messages": [
+          { "role": "user", "content": "帮我全面看看性格天赋、事业和感情" }
+        ],
+        "agentContext": {
+          "intent": "comprehensive_natal",
+          "intentLabel": "全景命盘总览",
+          "serviceMode": "multi_synthesis",
+          "primaryStageKind": "bazi",
+          "subject": {
+            "displayName": "示例命主",
+            "gender": "女",
+            "hasBirth": true,
+            "hasPartner": true,
+            "partnerLabel": "伴侣档案",
+            "isSample": true
+          },
+          "groundedFacts": [
+            {
+              "key": "bazi",
+              "label": "四柱八字",
+              "status": "computed",
+              "summary": "甲木生于寅月，食伤生财。",
+              "sourceSignature": "{\"kind\":\"bazi\",\"birth\":\"1995-03-14T10:30:00+08:00\",\"longitude\":116.4074,\"latitude\":39.9042,\"zone\":\"Asia/Shanghai\",\"gender\":\"female\",\"houseSystem\":\"placidus\",\"zodiac\":\"tropical\",\"trueSolarTime\":true,\"lunarDate\":\"1995-02-14\",\"calendar\":\"gregorian\",\"digest\":\"sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}",
+              "kind": "bazi",
+              "menuId": "bazi"
+            }
+          ],
+          "requestedDimensions": ["comprehensive_natal", "career_wealth"]
+        }
+      }
+    },
+    {
+      "name": "subject_name_partnerName_aliases_and_sample_flag",
+      "hasAuthHeader": true,
+      "expectValid": true,
+      "request": {
+        "messages": [
+          { "role": "user", "content": "我和对象合盘怎么样？" }
+        ],
+        "agentContext": {
+          "intent": "relationship",
+          "subject": {
+            "name": "测试命主",
+            "gender": "男",
+            "hasBirth": true,
+            "hasPartner": true,
+            "partnerName": "测试对象",
+            "isSample": false
+          },
+          "groundedFacts": [
+            {
+              "key": "relative",
+              "label": "双人合盘",
+              "status": "computed",
+              "summary": "日柱合化有情，互补度较高。",
+              "sourceSignature": "sha256:abc123def456"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "rejects_unknown_subject_field",
+      "hasAuthHeader": true,
+      "expectValid": false,
+      "request": {
+        "messages": [
+          { "role": "user", "content": "你好" }
+        ],
+        "agentContext": {
+          "intent": "general_guidance",
+          "subject": {
+            "displayName": "命主",
+            "unexpectedPiiField": "secret"
+          }
+        }
+      }
+    }
+  ]
+}

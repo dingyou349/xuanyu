@@ -1,3 +1,4 @@
+import "@/styles/modules/result/result.css";
 import type { CSSProperties, ReactNode } from "react";
 import { ResultStates, type ResultStatesProps } from "./ResultStates";
 import { ResultToolbar, type ResultToolbarProps } from "./ResultToolbar";
@@ -45,7 +46,7 @@ export interface ResultShellProps {
   title?: ReactNode;
   description?: ReactNode;
   bannerClassName?: string;
-  /** 工具条节点按原样渲染（不再包一层），调用方自带 .horosa-pd-toolbar 等类名。 */
+  /** 工具条节点按原样渲染（不再包一层），调用方自带 .xuanyu-pd-toolbar 等类名。 */
   toolbar?: ReactNode;
   state?: ResultStatesProps | null;
   /** 面包屑：缺省自动派生；false 关闭；ReactNode 覆盖。 */

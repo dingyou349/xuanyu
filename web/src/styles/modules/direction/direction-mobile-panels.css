@@ -1,0 +1,280 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ==========================================================================
+   玄语 · 星运移动端窄屏星盘、赤纬、星历卡片流、法达与 3D 天球专属适配（< 768px）
+   仅作用于星运板块移动端，不影响桌面端与其他工作台
+   ========================================================================== */
+
+@media (max-width: 767px) {
+  /* ── 1. 单盘宽度统一 100%、消除底部裁切与右上角工具遮挡（黄道星释/行星年龄/产前朔望/十年大运） ── */
+  .xuanyu-direction-super-board .direction-workspace-layout,
+  .xuanyu-direction-super-board .direction-stage-main:not([hidden]),
+  .xuanyu-direction-super-board .direction-stage-main:not([hidden]) > div:not([hidden]),
+  .xuanyu-direction-super-board .xy-mobile-workbench,
+  .xuanyu-direction-super-board .xy-adaptive-stage-viewport,
+  .xuanyu-direction-super-board .xy-adaptive-stage-inner,
+  .xuanyu-direction-super-board :is(.zr-wheel, .planetary-ages-wheel, .prenatal-wheel, .decennials-wheel) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .xuanyu-direction-super-board .zr-panel.xy-mobile-workbench {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .xuanyu-direction-super-board :is(.zr-chart, .planetary-ages-chart, .prenatal-chart, .decennials-chart) {
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: auto;
+  }
+
+  .xuanyu-direction-super-board :is(.zr-chart, .planetary-ages-chart, .prenatal-chart, .decennials-chart) .pc-astro-wheel-container {
+    width: 100%;
+    height: auto;
+    padding: 6px;
+    overflow: hidden;
+  }
+
+  .xuanyu-direction-super-board :is(.zr-chart, .planetary-ages-chart, .prenatal-chart, .decennials-chart) .wheel-svg-viewport {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+    max-height: none;
+  }
+
+  .xuanyu-direction-super-board :is(.zr-chart, .planetary-ages-chart, .prenatal-chart, .decennials-chart) .astro-natal-wheel-tools {
+    display: none;
+  }
+
+  .xuanyu-direction-super-board :is(.zr-chart, .planetary-ages-chart, .prenatal-chart, .decennials-chart) .astro-mobile-wheel-surface {
+    padding-block: 26px 10px;
+  }
+
+  /* ── 2. 底部悬浮操作岛安全留白与可展开摘要行 44px 热区 ── */
+  .xuanyu-direction-super-board .xy-mobile-workbench[data-mobile-actions="dock"] {
+    padding-bottom: calc(92px + var(--xy-safe-bottom, 0px));
+  }
+
+  .xuanyu-direction-super-board :is(.return-mobile-positions > summary, .return-comparison-mobile-info > summary, .primary-sky-details > summary) {
+    display: flex;
+    align-items: center;
+    min-height: var(--xy-touch, 44px);
+  }
+
+  /* ── 3. 赤纬推运：保留显式高度并放开底缘余量，确保 ±23.5° 完整可读 ── */
+  .xuanyu-direction-super-board .declination-mobile-stage .declination-graph-scroll {
+    height: 584px;
+    overflow-y: visible;
+  }
+
+  /* ── 4. 星历移动端：统一圆角分段控条 + iOS 分组事件卡片流 ── */
+  .xuanyu-direction-super-board .direction-ephemeris-mobile-summary > h3 {
+    display: none;
+  }
+
+  .xuanyu-direction-super-board .direction-ephemeris.xy-mobile-workbench .direction-ephemeris-tabs {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .xuanyu-direction-super-board .direction-ephemeris.xy-mobile-workbench .direction-ephemeris-tabs button {
+    min-height: var(--xy-touch, 44px);
+    height: var(--xy-touch, 44px);
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .xuanyu-direction-super-board .direction-ephemeris-event-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+    margin: 6px 0 10px;
+  }
+
+  .xuanyu-direction-super-board .direction-ephemeris-event-filters > [data-slot="select-field"] {
+    flex: 1 1 130px;
+    min-width: 0;
+  }
+
+  .xuanyu-direction-super-board .direction-ephemeris-event-filters.is-compact {
+    justify-content: flex-end;
+  }
+
+  .xuanyu-direction-super-board .direction-ephemeris-event-filters :is([role="combobox"], [data-slot="select-trigger"]) {
+    min-height: var(--xy-touch, 44px);
+    height: var(--xy-touch, 44px);
+    font-size: 13.5px;
+  }
+
+  .direction-ephemeris-layout-toggle {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    padding: 2px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface-sunken);
+  }
+
+  .direction-ephemeris-layout-toggle button {
+    min-height: calc(var(--xy-touch, 44px) - 4px);
+    padding: 0 12px;
+    border: 0;
+    border-radius: calc(var(--xy-radius-lg) - 3px);
+    background: transparent;
+    color: var(--xy-text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .direction-ephemeris-layout-toggle button.is-active {
+    background: var(--xy-surface-raised);
+    color: var(--xy-text);
+    font-weight: 600;
+    box-shadow: var(--xy-control-shadow-raised);
+  }
+
+  .ephemeris-mobile-card-section {
+    margin-bottom: 14px;
+  }
+
+  .ephemeris-mobile-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 6px;
+    padding: 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--xy-text-secondary);
+  }
+
+  .ephemeris-mobile-card-count {
+    font-size: 11.5px;
+    color: var(--xy-text-muted);
+  }
+
+  .ephemeris-mobile-card-empty {
+    margin: 0;
+    padding: 14px 12px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface);
+    font-size: 13px;
+    color: var(--xy-text-muted);
+    text-align: center;
+  }
+
+  .ephemeris-mobile-card-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface);
+    overflow: hidden;
+  }
+
+  .ephemeris-mobile-card-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .ephemeris-mobile-card-row + .ephemeris-mobile-card-row {
+    border-top: 1px solid var(--xy-hairline);
+  }
+
+  .ephemeris-mobile-card-main {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .ephemeris-mobile-card-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .ephemeris-mobile-card-primary {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--xy-text);
+  }
+
+  .ephemeris-mobile-card-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .ephemeris-mobile-card-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: 12px;
+    color: var(--xy-text-secondary);
+  }
+
+  .ephemeris-mobile-card-time {
+    font-family: var(--xy-font-mono);
+    font-size: 12px;
+  }
+
+  .ephemeris-mobile-card-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    min-height: var(--xy-touch, 44px);
+    padding: 0 11px;
+    border: 1px solid color-mix(in srgb, var(--xy-accent) 34%, var(--xy-hairline));
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* ── 5. 法达星限：合并三层冗余顶栏为单行当前主限摘要 ── */
+  .xuanyu-direction-super-board .firdaria-panel.firdaria-adaptive > .balbillus-head,
+  .xuanyu-direction-super-board .firdaria-panel.firdaria-adaptive .direction-telemetry-strip {
+    display: none;
+  }
+
+  .xuanyu-direction-super-board .firdaria-mobile-stage {
+    padding-bottom: calc(88px + var(--xy-safe-bottom, 0px));
+  }
+
+  /* ── 6. 主限天球 3D：移动端更平衡的纵向球体比例 ── */
+  .xuanyu-direction-super-board .direction-primary-sphere .primary-sky-stage {
+    height: clamp(360px, 54dvh, 480px);
+    aspect-ratio: auto;
+  }
+}
+}

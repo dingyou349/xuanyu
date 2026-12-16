@@ -12,7 +12,7 @@ import { JOINER_CN } from './conditionTypes.js';
 import { appendZeriHitRows, zeriRowDurationMin } from './zeriExplainText.js';
 import { qimenLeafSummary } from './qimenConditionTypes.js';
 import {
-	PAIPAN_OPTIONS, QIJU_METHOD_OPTIONS, SCHOOL_OPTIONS,
+	PAIPAN_OPTIONS, QIJU_METHOD_SHIJIA_OPTIONS, SCHOOL_OPTIONS,
 	KONG_MODE_OPTIONS, MA_MODE_OPTIONS, TIME_ALG_OPTIONS, DAY_SWITCH_OPTIONS, ZHIRUN_LEAP_OPTIONS,
 } from '../qimen/DunJiaCalc.js';
 
@@ -49,7 +49,7 @@ export function buildQimenZeriSnapshotExtra({ cfg, geo, options, tree, results, 
 	if(options){
 		const segs = [
 			labelOf(PAIPAN_OPTIONS, options.paiPanType),
-			labelOf(QIJU_METHOD_OPTIONS, options.qijuMethod),
+			labelOf(QIJU_METHOD_SHIJIA_OPTIONS, options.qijuMethod),
 			labelOf(SCHOOL_OPTIONS, options.school),
 			`空亡${labelOf(KONG_MODE_OPTIONS, options.kongMode)}`,
 			`驿马${labelOf(MA_MODE_OPTIONS, options.yimaMode)}`,

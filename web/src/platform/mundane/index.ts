@@ -141,21 +141,31 @@ export const { SIGNS, SIGN_ORDER, signOfLon, signInfo } = SignsModule;
  */
 export { default as mundaneFactsOf } from "../../renderers/astroClassical/chartFacts.js";
 
+export interface GreatConjTableRow {
+  year: number;
+  deg: number;
+  sign: string;
+  element: string;
+  note: string;
+}
+
+const greatConjTable = (GreatConjTableModule as { GREAT_CONJ_TABLE: GreatConjTableRow[] }).GREAT_CONJ_TABLE;
+
 /**
  * 原版 GREAT_CONJ_TABLE 的行取用（非原版函数，仅供金标逐行回放与面板渲染；
  * 表体本身逐字随包于 greatConjTable.js）。
  */
-export function greatConjTableRow(index: number): any {
-  return (GreatConjTableModule as any).GREAT_CONJ_TABLE[index];
+export function greatConjTableRow(index: number): GreatConjTableRow | undefined {
+  return greatConjTable[index];
 }
 
 /** 原版 GREAT_CONJ_TABLE 行数。 */
 export function greatConjTableLength(): number {
-  return (GreatConjTableModule as any).GREAT_CONJ_TABLE.length;
+  return greatConjTable.length;
 }
 
 // ── 移动端适配层（非原版逐字副本；端点转译与 fail-closed 契约见各文件头） ──
 export { default as nativeRequest, fetchPreciseJieqiSeed, chartParamsForAnalysis, MundaneBackendUnavailableError, MUNDANE_ENDPOINT_MAP, MUNDANE_BACKEND_HINT } from "./nativeRequest";
 export { default as nativeConstants, ServerRoot } from "./nativeConstants";
 export { fetchChart, MundaneChartUnavailableError } from "./nativeAstroService";
-export { DateTime } from "./nativeDateTime";
+export { default as DateTime } from "./nativeDateTime";

@@ -15,8 +15,8 @@ vi.mock("../src/platform/publicApi", () => ({
 
 import { ModuleResults } from "../src/ModuleResults";
 import { isClientComputedKind } from "../src/platform/clientPanels";
-import { CLIENT_STANDALONE_MODULES } from "../src/components/moduleForm/moduleConstants";
-import { COMPLETE_MODULE_DIRECTORY } from "../src/components/moduleForm/completeModuleDirectory";
+import { CLIENT_STANDALONE_MODULES } from "../src/components/module-form/moduleConstants";
+import { COMPLETE_MODULE_DIRECTORY } from "../src/components/module-form/completeModuleDirectory";
 import { METAPHYSICAL_REALMS } from "../src/domainRegistry";
 import { TECHNIQUE_MENU } from "../src/design/techniqueMenu";
 

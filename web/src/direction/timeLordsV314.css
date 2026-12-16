@@ -1,9 +1,0 @@
-.time-lord-wheel { min-width: 0; width: 100%; max-width: 680px; margin: auto; }
-.time-lord-results { min-width: 0; }
-.time-lord-results .directed-figure-table { max-height: min(48vh, 420px); }
-.time-lord-results .directed-figure-table table { min-width: max-content; }
-.time-lord-results tr[aria-current="true"] { background: var(--color-primary-soft, rgba(181, 135, 72, .14)); }
-.time-lord-results tr[data-opened="true"]:not([aria-current="true"]) { background: var(--color-primary-soft, rgba(181, 135, 72, .08)); }
-.time-lord-results th button { text-align: left; }
-.time-lord-mobile-status { display: none; }
-@media (max-width: 767px) { .time-lord-wheel { max-width: 520px; } .time-lord-mobile-status { display: block; } .time-lord-results .directed-figure-table { max-height: 56vh; } }

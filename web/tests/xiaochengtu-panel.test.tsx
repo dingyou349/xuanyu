@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { XiaoChengTuPanel } from "../src/renderers/XiaoChengTuPanel";
+import { XiaoChengTuPanel } from "../src/renderers/divination/XiaoChengTuPanel";
 import { __resetTechniqueSnapshots, loadTechniqueSnapshot } from "../src/ai/techniqueSnapshots";
 import { smallDivinationCaseForArchive } from "../src/platform/smallDivinationCase";
 import { qiGuaManual, qiGuaByStock, qiGuaByDaYan } from "../src/platform/xiaochengtu/xiaochengtuQiGua.js";
@@ -58,7 +58,7 @@ describe("小成图面板 · 起卦与盘面", () => {
     expect(Array.from(methods.querySelectorAll("option")).map((o) => o.textContent)).toEqual([
       "手动本卦", "大衍蓍草", "摇钱三变", "两数配卦", "股价起卦",
     ]);
-    expect(screen.getByText(/未起卦/)).toBeInTheDocument();
+    expect(within(screen.getByRole("main", { name: "小成图盘面" })).getByText(/未起卦/)).toBeInTheDocument();
     // 未起卦时不得出现九宫天盘格与任何卦名
     expect(screen.queryByRole("table", { name: "小成图九宫盘" })).toBeNull();
     expect(screen.queryByText("乾为天")).toBeNull();
@@ -267,7 +267,7 @@ describe("小成图面板 · 股价与K线", () => {
     castStock({ body: "doji" });
     const panel = tab("股市");
     expect(panel.textContent).toContain("十字星阴阳莫辨");
-    expect(panel.textContent).toContain("未取数");
+    expect(panel.textContent).toContain("暂无数据");
     expect(screen.queryByText(/定用宫:/)).toBeNull();
   });
 
@@ -275,7 +275,7 @@ describe("小成图面板 · 股价与K线", () => {
     render(<XiaoChengTuPanel />);
     castStock();
     const panel = tab("股市");
-    expect(panel.textContent).toContain("未取数:K线形态未选");
+    expect(panel.textContent).toContain("暂无数据：K线形态未选");
     expect(screen.queryByText(/定用宫:/)).toBeNull();
   });
 
@@ -359,6 +359,6 @@ describe("小成图面板 · 大衍/摇钱与诚实性", () => {
 
   it("接受宿主 chart.kind=别人的盘时不产假盘：只认 xiaochengtu 的冻结 payload(无则可空)", () => {
     render(<XiaoChengTuPanel chart={{ kind: "xiaochengtu" }} />);
-    expect(screen.getByText(/未起卦/)).toBeInTheDocument();
+    expect(within(screen.getByRole("main", { name: "小成图盘面" })).getByText(/未起卦/)).toBeInTheDocument();
   });
 });

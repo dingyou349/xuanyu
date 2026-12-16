@@ -2,19 +2,11 @@ import { foldTrad, searchCitiesScored, toCityItem, type CityMatch } from '../dir
 import { dstAwareZoneAt, ianaTimezoneAt } from '../direction/cities/timezone.js';
 import cities from '../direction/cities/cities.json';
 import foldMap from '../direction/cities/cityTradSimpMap.json';
+import { loadCitiesFull } from '../platform/loadCitiesFull';
 import { isPlaceDate, type ReadOnlyToolCall, type ReadOnlyToolData } from './readOnlyTools';
 
 type Hit = { c: unknown; score: number };
-let fullCities: unknown[] | null = null;
-let loading: Promise<unknown[] | null> | null = null;
-async function loadFullCities(): Promise<unknown[] | null> {
-  if (fullCities) return fullCities;
-  if (!loading) loading = import('../direction/cities/citiesFull.json?raw')
-    .then(module => { const parsed: unknown = JSON.parse(module.default); return Array.isArray(parsed) ? parsed : null; })
-    .catch(() => null)
-    .then(result => { fullCities = result; loading = null; return result; });
-  return loading;
-}
+const loadFullCities = loadCitiesFull;
 
 function city(hit: Hit): CityMatch | null {
   const item = toCityItem(hit.c);

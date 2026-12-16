@@ -1,6 +1,6 @@
 import React, { useId } from "react";
 import { Solar } from "lunar-javascript";
-import { XQInput, XQSelect } from "../../components/xq-ui";
+import { TextInput, FieldSelect } from "../../components/shared";
 import { parseCivilInputDate } from "../../platform/calendar/civilCalendar";
 
 const branches = Array.from("子丑寅卯辰巳午未申酉戌亥");
@@ -35,16 +35,18 @@ export function chunziBirthAnchors(date: string): Pick<ChunziSettings, "chunziLu
   return { chunziLunarMonth: civil.month, chunziLunarDay: Math.min(civil.day, 30) };
 }
 
-export function readChunziSettings(source: Record<string, any>, result: Record<string, any>, date = ""): ChunziSettings {
+export function readChunziSettings(source: Record<string, unknown>, result: Record<string, unknown>, date = ""): ChunziSettings {
   const number = (value: unknown, fallback: number | "") => {
     const n = value == null || value === "" ? NaN : Number(value);
     return Number.isFinite(n) ? n : fallback;
   };
   const anchors = chunziBirthAnchors(date);
+  const keMode = typeof source.chunziKeMode === "string" && ["manual", "none"].includes(source.chunziKeMode) ? source.chunziKeMode : "auto";
+  const lunarMode = typeof source.chunziLunarMode === "string" && ["manual", "none"].includes(source.chunziLunarMode) ? source.chunziLunarMode : "auto";
   return {
-    chunziKeMode: ["manual", "none"].includes(source.chunziKeMode) ? source.chunziKeMode : "auto",
+    chunziKeMode: keMode,
     chunziKe: number(source.chunziKe, 3) as number,
-    chunziLunarMode: ["manual", "none"].includes(source.chunziLunarMode) ? source.chunziLunarMode : "auto",
+    chunziLunarMode: lunarMode,
     chunziLunarMonth: number(source.chunziLunarMonth, number(result.lunarMonth, anchors.chunziLunarMonth)),
     chunziLunarDay: number(source.chunziLunarDay, number(result.lunarDay, anchors.chunziLunarDay)),
     chunziMansion: mansions.find(([value, label]) => value === source.chunziMansion || label === source.chunziMansion)?.[0] ?? "",
@@ -73,30 +75,30 @@ export function ChunziOptions({ settings, setSettings }: {
     setSettings((current) => ({ ...current, [key]: value }));
   const numeric = (key: "chunziLunarMonth" | "chunziLunarDay", label: string, max: number) =>
     <div className="nanji-number-field"><label htmlFor={`${id}-${key}`}>{label}</label>
-      <XQInput id={`${id}-${key}`} type="number" min={1} max={max} step={1} value={settings[key]}
+      <TextInput id={`${id}-${key}`} type="number" min={1} max={max} step={1} value={settings[key]}
         onChange={(event) => update(key, event.target.value === "" ? "" : event.target.valueAsNumber)} />
     </div>;
   const textField = (key: "chunziLookupCode" | "chunziKeyword" | "chunziTags", label: string, placeholder: string, maxLength: number) =>
     <div className="nanji-number-field"><label htmlFor={`${id}-${key}`}>{label}</label>
-      <XQInput id={`${id}-${key}`} maxLength={maxLength} value={settings[key]} placeholder={placeholder}
+      <TextInput id={`${id}-${key}`} maxLength={maxLength} value={settings[key]} placeholder={placeholder}
         onChange={(event) => update(key, event.target.value)} />
     </div>;
   return <>
-    <XQSelect label="刻法（仅标注）" value={settings.chunziKeMode} onChange={(value) => update("chunziKeMode", value)}
+    <FieldSelect label="刻法（仅标注）" value={settings.chunziKeMode} onChange={(value) => update("chunziKeMode", value)}
       title="刻数用于起盘信息标注；候选条文以原书数据为准。"
       options={[{ value:"auto", label:"自动换算" }, { value:"manual", label:"手动指定" }, { value:"none", label:"不取刻数" }]} />
-    {settings.chunziKeMode === "manual" && <XQSelect label="刻数（仅标注）" value={settings.chunziKe} onChange={(value) => update("chunziKe", value)}
+    {settings.chunziKeMode === "manual" && <FieldSelect label="刻数（仅标注）" value={settings.chunziKe} onChange={(value) => update("chunziKe", value)}
       options={Array.from({length:10}, (_, i) => ({ value:i + 1, label:`${i + 1}刻` }))} />}
-    <XQSelect label="月日匹配" value={settings.chunziLunarMode} onChange={(value) => update("chunziLunarMode", value)}
+    <FieldSelect label="月日匹配" value={settings.chunziLunarMode} onChange={(value) => update("chunziLunarMode", value)}
       options={[{ value:"auto", label:"随当前日期" }, { value:"manual", label:"手动月日" }, { value:"none", label:"关闭" }]} />
     {settings.chunziLunarMode === "manual" && <div className="shusuan-options-pair shusuan-options-pair--short">
       {numeric("chunziLunarMonth", "农历月", 12)}{numeric("chunziLunarDay", "农历日", 30)}
     </div>}
-    <XQSelect label="宿名" value={settings.chunziMansion} onChange={(value) => update("chunziMansion", value)}
+    <FieldSelect label="宿名" value={settings.chunziMansion} onChange={(value) => update("chunziMansion", value)}
       options={[{ value:"", label:"缺省（室）" }, ...mansions.map(([value, label]) => ({ value:value!, label:label! }))]} />
-    <XQSelect label="时辰" value={settings.chunziHourBranch} onChange={(value) => update("chunziHourBranch", value)}
+    <FieldSelect label="时辰" value={settings.chunziHourBranch} onChange={(value) => update("chunziHourBranch", value)}
       options={[{ value:"", label:"按本命时支" }, ...branches.map((value) => ({ value, label:value }))]} />
-    <XQSelect label="显示数量" value={settings.chunziResultLimit} onChange={(value) => update("chunziResultLimit", value)}
+    <FieldSelect label="显示数量" value={settings.chunziResultLimit} onChange={(value) => update("chunziResultLimit", value)}
       options={[10,20,30,50].map((value) => ({ value, label:`${value}条` }))} />
     {textField("chunziLookupCode", "条文代码", "可批量：毕龙6巳、室巨9未", 512)}
     {textField("chunziKeyword", "关键词", "如：先去父、妻宫", 256)}

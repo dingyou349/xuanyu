@@ -1,5 +1,5 @@
 import React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("../src/platform/tauriBridge", () => ({
@@ -8,7 +8,9 @@ vi.mock("../src/platform/tauriBridge", () => ({
   invokeUniversalBackendRpc: vi.fn(async () => ({ ResultCode: 0, Result: {} })),
 }));
 
-import { AuxiliaryChartBoard } from "../src/renderers/AuxiliaryChartBoard";
+import { AuxiliaryChartBoard } from "../src/renderers/auxiliary/AuxiliaryChartBoard";
+import { resetStudioPreferencesForTest } from "../src/hooks/useStudioPreferences";
+beforeEach(() => { resetStudioPreferencesForTest({ auxiliary: { mode: "pro", pinned: true } }); });
 
 /**
  * 辅盘派生盘子页接线：重置盘/调波盘/龙盘使用独立的派生盘工作台
@@ -25,11 +27,11 @@ describe("辅盘 · 派生盘子页接线", () => {
   it("重置盘、调波盘与龙盘分别显示各自的工作台", async () => {
     render(<AuxiliaryChartBoard chart={chart} />);
     fireEvent.click(screen.getByRole("tab", { name: "重置盘" }));
-    expect(await screen.findByLabelText("重置设置")).toBeTruthy();
+    expect(await screen.findByText("异地重置设置")).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "调波盘" }));
     expect(screen.getByLabelText("调波数")).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "龙盘" }));
-    expect(screen.getByLabelText("龙盘数据")).toBeTruthy();
+    expect(screen.getByText("龙盘（Draconic）参数")).toBeTruthy();
   });
 
   it("十二分盘在接口未返回有效星盘时显示错误", async () => {

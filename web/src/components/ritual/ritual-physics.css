@@ -1,0 +1,194 @@
+@layer components {
+/* ============================================================================
+ * Shared Ritual Physics & Tactile Motion Primitives
+ * - True double-sided 3D card flip (perspective + preserve-3d + backface-visibility)
+ * - Staggered 3D coin / piece / die tumble with apex face-swap & landing bounce
+ * - Strict prefers-reduced-motion: reduce instant-swap & opacity fallback
+ * ============================================================================ */
+
+:root {
+  --ritual-card-perspective: 1100px;
+  --ritual-flip-duration: 560ms;
+  --ritual-toss-perspective: 720px;
+  --ritual-toss-duration: 420ms;
+  --ritual-toss-delay: 0ms;
+  --ritual-toss-lift: -26px;
+  --ritual-toss-tilt-y: 16deg;
+  --ritual-toss-tilt-z: -8deg;
+  --ritual-toss-spin-x: 360deg;
+}
+
+.xy-ritual-card-scene {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  perspective: var(--ritual-card-perspective);
+}
+
+.xy-ritual-card-flipper {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform var(--ritual-flip-duration) var(--xy-ease-spring);
+}
+
+.xy-ritual-card-flipper[data-face="back"] {
+  transform: rotateY(180deg);
+}
+
+.xy-ritual-card-face {
+  grid-area: 1 / 1;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+.xy-ritual-card-face--front {
+  transform: rotateY(0deg);
+}
+
+.xy-ritual-card-face--back {
+  transform: rotateY(180deg);
+}
+
+.xy-ritual-card-flipper[data-face="back"] > .xy-ritual-card-face--front,
+.xy-ritual-card-flipper[data-face="front"] > .xy-ritual-card-face--back {
+  pointer-events: none;
+}
+
+/* ---------- Staggered 3D Coin / Piece / Die Toss ---------- */
+.xy-ritual-toss-stage {
+  perspective: var(--ritual-toss-perspective);
+  perspective-origin: 50% 42%;
+}
+
+.xy-ritual-toss-piece {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xy-ritual-toss-piece[data-tossing="true"] {
+    animation: xyRitualTossArc var(--ritual-toss-duration) var(--xy-ease-spring) var(--ritual-toss-delay) both;
+  }
+
+  .xy-ritual-toss-piece[data-rolling="true"] {
+    animation: xyRitualDieRolling 680ms linear var(--ritual-toss-delay) infinite;
+  }
+}
+
+@keyframes xyRitualTossArc {
+  0% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1);
+  }
+  26% {
+    transform: translate3d(0, calc(var(--ritual-toss-lift) * 0.72), 18px)
+      rotateX(calc(var(--ritual-toss-spin-x) * 0.32))
+      rotateY(var(--ritual-toss-tilt-y))
+      rotateZ(var(--ritual-toss-tilt-z))
+      scale(1.07);
+  }
+  50% {
+    transform: translate3d(0, var(--ritual-toss-lift), 30px)
+      rotateX(calc(var(--ritual-toss-spin-x) * 0.5))
+      rotateY(calc(var(--ritual-toss-tilt-y) * -0.6))
+      rotateZ(calc(var(--ritual-toss-tilt-z) * -0.5))
+      scale(1.1);
+  }
+  80% {
+    transform: translate3d(0, 3px, 2px)
+      rotateX(calc(var(--ritual-toss-spin-x) * 0.96))
+      rotateY(0deg)
+      rotateZ(calc(var(--ritual-toss-tilt-z) * 0.25))
+      scale(0.97);
+  }
+  91% {
+    transform: translate3d(0, -3px, 4px)
+      rotateX(var(--ritual-toss-spin-x))
+      rotateY(0deg)
+      rotateZ(0deg)
+      scale(1.02);
+  }
+  100% {
+    transform: translate3d(0, 0, 0)
+      rotateX(var(--ritual-toss-spin-x))
+      rotateY(0deg)
+      rotateZ(0deg)
+      scale(1);
+  }
+}
+
+@keyframes xyRitualDieRolling {
+  0% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.96);
+  }
+  25% {
+    transform: translate3d(0, -10px, 14px) rotateX(110deg) rotateY(90deg) rotateZ(-10deg) scale(1.04);
+  }
+  50% {
+    transform: translate3d(0, -4px, 8px) rotateX(210deg) rotateY(190deg) rotateZ(8deg) scale(0.99);
+  }
+  75% {
+    transform: translate3d(0, -9px, 12px) rotateX(300deg) rotateY(280deg) rotateZ(-6deg) scale(1.03);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(360deg) rotateY(360deg) rotateZ(0deg) scale(0.96);
+  }
+}
+
+/* ---------- Reduced Motion Guarantee ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .xy-ritual-card-flipper {
+    transition: none;
+    transform: none;
+  }
+
+  .xy-ritual-card-flipper[data-face="back"] {
+    transform: none;
+  }
+
+  .xy-ritual-card-face--back {
+    transform: none;
+  }
+
+  .xy-ritual-card-flipper[data-face="back"] > .xy-ritual-card-face--front,
+  .xy-ritual-card-flipper[data-face="front"] > .xy-ritual-card-face--back {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .xy-ritual-toss-piece[data-tossing="true"],
+  .xy-ritual-toss-piece[data-rolling="true"] {
+    animation: none;
+  }
+}
+
+.xy-ritual-card-flipper[data-reduced-motion="true"] {
+  transition: none;
+  transform: none;
+}
+
+.xy-ritual-card-flipper[data-reduced-motion="true"] .xy-ritual-card-face--back {
+  transform: none;
+}
+
+.xy-ritual-card-flipper[data-reduced-motion="true"][data-face="back"] > .xy-ritual-card-face--front,
+.xy-ritual-card-flipper[data-reduced-motion="true"][data-face="front"] > .xy-ritual-card-face--back {
+  opacity: 0;
+  visibility: hidden;
+}
+}

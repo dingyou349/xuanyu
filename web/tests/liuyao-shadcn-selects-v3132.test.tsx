@@ -1,12 +1,16 @@
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
 import { cleanup, render, screen } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { chooseSelectOption } from "./helpers/select";
 
 const chart = { kind: "guazhan", params: { date: "1990-01-01", time: "12:00:00", zone: "+08:00", longitude: 119.32, latitude: 26.07 } };
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 it("以共享选择控件切换起卦、流派和联动项，并保存当前设置", () => {

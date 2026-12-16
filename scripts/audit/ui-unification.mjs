@@ -2,7 +2,7 @@
 // scripts/audit/ui-unification.mjs — 前端 UI 统一化棘轮门禁（使用项目 TypeScript 解析器）。
 //
 // 目标形态（见 docs/parity/2026-10-26-ui-unification-board.md）：
-//   组件 API  → web/src/components/ui/（shadcn + Base UI）及 xq-ui 兼容层
+//   组件 API  → web/src/components/ui/（shadcn + Base UI）及 components/shared/ + components/workbench/ 共享层
 //   样式词汇  → .xy-* 规范类（web/src/styles/v2/components.css）
 //   令牌      → --xy-* CSS 变量（web/src/styles/v2/tokens.css）
 //   主题 id   → 运行时仅 ink / paper
@@ -238,7 +238,7 @@ function build() {
   }
 
   return {
-    schema: 'horosa.ui-unification/1',
+    schema: 'xuanyu.ui-unification/1',
     generatedAt: new Date().toISOString(),
     sources: { src: SRC, baseline: BASELINE, doc: DOC },
     liveThemes: LIVE_THEMES,
@@ -253,7 +253,7 @@ function build() {
 
 function makeBaseline(model) {
   return {
-    schema: 'horosa.ui-unification-baseline/1',
+    schema: 'xuanyu.ui-unification-baseline/1',
     generatedAt: new Date().toISOString(),
     note: '棘轮基线：任何计数 > 本文件即 FAIL；只降不升。收敛后重跑 --write-baseline 并随批次提交。',
     nativeTotals: model.metrics.nativeTotals,
@@ -282,7 +282,7 @@ function renderDoc(model) {
   L.push('');
   L.push('## 0. 口径');
   L.push('');
-  L.push('1. **共享基础层**：shadcn 组件 = ' + cs('web/src/components/ui/') + '，兼容 API = ' + cs('web/src/components/xq-ui/') + '；样式词汇 = ' + cs('.xy-*') + '（' + cs('web/src/styles/v2/components.css') + '）；令牌 = ' + cs('--xy-*') + '；运行时主题仅 ' + cs(LIVE_THEMES.join(' / ')) + '。');
+  L.push('1. **共享基础层**：shadcn 组件 = ' + cs('web/src/components/ui/') + '，共享层 = ' + cs('web/src/components/shared/') + ' + ' + cs('web/src/components/workbench/') + '；样式词汇 = ' + cs('.xy-*') + '（' + cs('web/src/styles/v2/components.css') + '）；令牌 = ' + cs('--xy-*') + '；运行时主题仅 ' + cs(LIVE_THEMES.join(' / ')) + '。');
   L.push('2. **原生交互元素**：' + NATIVE_TAGS.map((t) => cs('<' + t + '>')).join(' / ') + ' 在 ' + cs(SRC + '/**/*.{tsx,jsx}') + ' 的实际 JSX 逐文件计数，兼容层同样纳入；只豁免基础组件直属文件（' + cs(SHADCN_PREFIX + '*.{ts,tsx}') + '）和已由 Base UI 控件拥有的 render 元素。');
   L.push('3. **退役组件库**：' + RETIRED_LIBS.map(cs).join('、') + '；新代码禁止 import。');
   L.push('4. **退役 CSS 类**：' + RETIRED_CLASS_TOKENS.map((t) => cs('.' + t)).join('、') + ' 的定义数，以及 ' + cs('styles/components/*.css') + ' 里的通用类 ' + RETIRED_GENERIC_CLASSES.map((t) => cs('.' + t)).join('/') + '。');
@@ -330,7 +330,7 @@ function renderDoc(model) {
   L.push('node scripts/audit/ui-unification.mjs --check          # 5 门 + 看板一致性，不一致 exit 1');
   L.push(fence);
   L.push('');
-  L.push('产物：' + cs(JSON_OUT) + '（schema ' + cs('horosa.ui-unification/1') + '）、' + cs(BASELINE) + '（棘轮基线）、' + cs(DOC) + '（本文）。');
+  L.push('产物：' + cs(JSON_OUT) + '（schema ' + cs('xuanyu.ui-unification/1') + '）、' + cs(BASELINE) + '（棘轮基线）、' + cs(DOC) + '（本文）。');
   return L.join('\n') + '\n';
 }
 

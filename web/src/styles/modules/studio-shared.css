@@ -1,0 +1,621 @@
+@layer components {
+/* Cross-studio shared layout, surface, inspector, and settings primitives (@layer components). */
+
+.star-popover-sihua-box, .ziwei-star-inspector-sihua, .qizheng-helper-table, .liuren-timeline-item,
+.liuren-kv-list, .astro-energy-row, .xy-ai-sub-price-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cat-stars, .ziwei-plain-hero-kicker, .ziwei-plain-focus-stars, .qizheng-plain-limit-pills,
+.qizheng-set-pro-gateway-actions, .tarot-ai-prompt-list, .tarot-picker-cats, .qimen-jinhan-btn-row,
+.bazi-dim-chip-row, .bazi-luck-god-badges, .bazi-pro-rel-list, .liuren-category-chips, .liuren-pill-row,
+.fenzhi-pentad-strip, .fenzhi-season-filter-row, .fenzhi-settings-year-actions,
+.fenzhi-mobile-strip-actions, .fenzhi-mobile-inline-actions, .xy-ai-followups-chips,
+.xy-dianji-toggle-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.xuanyu-ziwei-luck-sihua, .ziwei-pattern-filter-bar, .qizheng-inspector-aspect-chips,
+.qizheng-filter-pills, .tarot-inspector-keywords, .qimen-xiang-chips, .liuyao-inspector-chip-list,
+.fenzhi-angular-pills, .rizi-profile-import-actions, .calendar-p4-day-tags, .xy-archive-facet-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.xuanyu-ziwei-pattern-list, .fu-cards-list, .qizheng-plain-action-group, .bazi-wuxing-meter-list,
+.bazi-lifestyle-list, .liuren-guide-list, .relative-plain-aspect-list, .relative-score-theme-list,
+.relative-dosha-list, .fenzhi-inspector-lore, .fenzhi-settings-stack, .fenzhi-settings-sidereal,
+.astro-beginner-section, .astro-beginner-planets-list, .xy-lidian-reading-paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.xuanyu-ziwei-rule-body, .ziwei-set-stack, .qizheng-plain-pane, .tarot-daily-deluxe,
+.qimen-inspector-stack, .qimen-shensha-groups, .relative-score-pro-deck, .relative-ashtakoota-pro-deck,
+.fenzhi-plain-stack, .xy-dianji-hit-list, .xy-dianji-nb-book-group, .xy-dianji-cloud-list,
+.xy-oracle-attach-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.houses-meaning-list, .ziwei-plain-section, .ziwei-set-pro-gateway-actions, .ziwei-plain-action-group,
+.qizheng-patterns-list, .qizheng-plain-pattern-list, .qimen-stage-footer, .qimen-xiang-sections,
+.qimen-alert-strip, .qimen-inspector-alerts, .qimen-set-gateway-actions, .liuren-stage-timeline,
+.liuren-stack-sm, .relative-compact-aspect-list, .fenzhi-ring-brief-head, .fenzhi-element-bars,
+.astro-simple-aspect-list, .xy-ai-sub-cta-wrap, .profile-city-search-shell, .xy-archive-tool-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fu-card-text, .ziwei-plain-glossary-item p, .qizheng-plain-pattern-desc, .relative-koota-plain-desc {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--xy-text-secondary);
+  line-height: 1.5;
+}
+.ziwei-workspace-shell, .qizheng-workspace-shell {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  gap: 6px;
+}
+.ziwei-studio-body, .qizheng-studio-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  gap: 8px;
+  overflow: hidden;
+  align-items: stretch;
+}
+.ziwei-deck-body-stack, .qizheng-deck-body-stack {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+.ziwei-star-inspector-bright, .ziwei-star-inspector-body, .ziwei-plain-star-desc, .ziwei-plain-sihua-desc,
+.ziwei-plain-pattern-card .duanyi, .ziwei-plain-ask-card .desc, .tarot-inspector-pos-note,
+.qimen-xiang-line, .qimen-interaction-box p, .relative-plain-aspect-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--xy-text-secondary);
+}
+.ziwei-plain-star-list, .ziwei-plain-sihua-grid, .ziwei-plain-pattern-list, .ziwei-plain-ask-grid,
+.tarot-element-bars, .qimen-ai-card-list, .qimen-patterns-list, .bazi-luck-explain-block,
+.bazi-life-topics-grid, .liuyao-plain-yao-list, .astro-energy-bars, .xy-telemetry-section,
+.xy-telemetry-quota-body, .xy-telemetry-quota-windows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ziwei-plain-star-head, .ziwei-plain-sihua-top, .ziwei-plain-pattern-head, .ziwei-plain-ask-top,
+.tarot-altar-actions, .liuren-dun-head, .liuyao-plain-yao-top, .liuyao-ritual-ask-pills,
+.fenzhi-inspector-nav-actions, .xy-ai-conn-actions, .xy-ai-inline-recovery-actions,
+.xy-dianji-cloud-item-head, .xy-dianji-cloud-item-actions,
+.profile-title-row, .profile-category-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ziwei-plain-palace-head, .relative-score-theme-head, .xy-lidian-auspicious-head,
+.xy-archive-card-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ziwei-plain-trine-grid, .qizheng-plain-anchor-grid, .qizheng-plain-star-grid, .qimen-topic-grid,
+.liuren-jiang-glossary, .relative-legacy-names, .profile-gender-seg, .xy-onb-gender-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.ziwei-set-segbar, .qizheng-pro-group-tablist, .qizheng-set-segbar, .qimen-set-segbar {
+  display: block;
+  min-width: 0;
+  --xy-tab-padding: 5px 8px;
+  --xy-tab-target: 32px;
+}
+.ziwei-pro-palace-stepper, .bazi-mobile-ribbon-group, .liuyao-mobile-yao-nav, .fenzhi-mobile-strip-step,
+.astro-mobile-planet-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.ziwei-pro-palace-domain-row, .ziwei-rule-head-top, .ziwei-plain-hero-stars-banner,
+.ziwei-plain-focus-foot, .flow-title-row, .bazi-simple-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ziwei-luck-v2-head, .tarot-detail-gallery-top, .qimen-set-head, .liuyao-mobile-yao-head,
+.fenzhi-mobile-strip-head, .xy-ai-sub-card-head, .xy-dianji-curated-head, .profile-city-label-row,
+.profile-aside-head, .xy-telemetry-quota-empty, .xy-archive-report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ziwei-luck-v2-actions, .qimen-inspector-stepper, .liuyao-inspector-step-group, .xy-ai-sub-cycle-yearly,
+.xy-onb-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ziwei-house-meaning-top, .ziwei-assist-item-head, .astro-big3-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ziwei-rule-search-input, .qizheng-search-input {
+  flex: 1 1 0;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--xy-text);
+  font-size: 12px;
+  outline: none;
+}
+.ziwei-plain-section-head, .qizheng-plain-section-head, .qizheng-mobile-cards-head,
+.relative-koota-plain-head, .astro-beginner-sec-head, .xy-dianji-continue-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ziwei-plain-compass-grid, .qizheng-plain-compass-grid, .qizheng-plain-ask-grid,
+.qizheng-mobile-cards-grid, .liuyao-ai-prompt-grid, .xy-dianji-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.ziwei-plain-glossary-title, .qizheng-plain-glossary-title, .qimen-stepper-right, .qimen-codex-actions,
+.fenzhi-stage-header-actions, .xy-model-panel-head-actions, .xy-archive-undo-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.xuanyu-guolao-select-field, .qizheng-set-pro-gateway-copy, .xy-model-group, .xy-telemetry-quota-win {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.xuanyu-guolao-moira-kv-grid, .tarot-detail-domain-grid, .qimen-set-actions, .xuanyu-field-grid,
+.bazi-xiji-summary-pills, .liuren-favor-avoid-grid, .liuyao-score-row, .relative-anchor-grid,
+.fenzhi-ring-brief-grid, .fenzhi-anchor-grid, .fenzhi-settings-two-col, .astro-big3-grid,
+.astro-themes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.qizheng-inspector-body, .liuyao-mobile-yao-summary, .liuyao-plain-yao-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--xy-text-secondary);
+}
+.qizheng-plain-hero-sub, .qizheng-plain-luck-desc, .qizheng-plain-ask-intro, .qimen-set-gateway-copy {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--xy-text-secondary);
+}
+.qizheng-plain-topic-strip, .qizheng-set-preset-pills, .liuren-ws-grid, .liuyao-role-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.qizheng-pro-subtabs, .liuren-chuan-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.qizheng-set-card-static-head, .tarot-picker-tile-head, .liuren-chuan-foot, .fenzhi-term-time-row,
+.fenzhi-settings-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.tarot-picker-trigger-title, .fenzhi-place-chip-btn span, .xy-ai-answer-model-name,
+.astro-mobile-asp-target strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tarot-altar-title-row, .tarot-daily-actions, .liuyao-mobile-yao-actions, .liuyao-ritual-top-actions,
+.fenzhi-ring-brief-title-row, .fenzhi-ring-actions, .xy-ai-sub-redeem-row, .xy-dianji-shelf-controls,
+.xy-dianji-cloud-quota-head, .xy-dianji-cloud-quota-actions, .xy-lidian-almanac-eyebrow,
+.xy-lidian-action-group, .xy-lidian-term-folio-actions, .xy-lidian-reading-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tarot-ritual-topbar, .xy-ai-sub-cycle-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tarot-inspector-meaning, .liuyao-plain-lead { margin: 0; font-family: var(--xy-font-prose); font-size: 14px; line-height: 1.75; color: var(--xy-text); }
+.tarot-verdict-sub, .qimen-inspector-note, .bazi-hero-dm-desc {
+  margin: 0;
+  font-family: var(--xy-font-prose);
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: var(--xy-text-secondary);
+}
+.tarot-daily-name, .fenzhi-mobile-strip-title {
+  font-family: var(--xy-font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+.tarot-picker-group-title, .xy-dianji-facet-group h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--xy-text-muted);
+  letter-spacing: 0.04em;
+}
+.tarot-picker-tile-copy, .qimen-masthead-core {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.tarot-detail-codex-head-left, .fenzhi-cardinal-title-group, .xy-ai-conn-copy, .xy-model-row-copy,
+.xy-lidian-auspicious-date, .astro-mobile-matrix-detail-copy, .xy-onb-intent-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.qimen-cell-star-door, .xuanyu-field-block, .liuren-chuan-track, .xy-wx-profile-copy, .xy-onb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.qimen-plain-stack, .qimen-pro-stack, .qimen-settings-root, .qimen-set-sections, .liuren-dual-deck,
+.liuren-deck-panel, .liuyao-deck-column, .liuyao-plain-deck, .liuyao-plain-body, .liuyao-plain-panel,
+.relative-studio-settings-stack, .fenzhi-inspector-inner, .xy-model-panel-inner, .xy-lidian-yiji-col,
+.xy-lidian-gods-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.qimen-inspector-specs, .bazi-balance-meter, .fenzhi-space-body-list, .xy-model-askmode,
+.xy-dianji-book-body, .xy-dianji-colophon-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.qimen-resolution-row, .bazi-life-topic-copy, .liuren-dun-row, .xy-ai-sub-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.qimen-set-wide-field, .qimen-toggle-field, .qimen-jinhan-label, .xy-dianji-cloud-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--xy-text-secondary);
+}
+.bazi-meta-text, .relative-pair-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bazi-simple-inspector, .bazi-pro-tabbed-deck, .astro-simple-inspector {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
+  border: 0;
+  border-left: 1px solid var(--xy-hairline);
+  background: transparent;
+  overflow: hidden;
+}
+.bazi-simple-explain, .relative-plain-lead {
+  margin: 0;
+  font-family: var(--xy-font-prose);
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: var(--xy-text-secondary);
+}
+.bazi-simple-subnote, .liuyao-inspector-subnote, .xy-lidian-yeargods-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--xy-text-muted);
+}
+.bazi-pro-rel-group, .fenzhi-ai-prompt-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.bazi-mobile-masthead, .liuyao-mobile-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+.liuren-atrium-seal-row, .relative-quant-partners {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.liuyao-plain-yao-name, .xy-ai-conn-title, .ai-provider-oauth-copy strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+.liuyao-ritual-ladder-list, .fenzhi-aspect-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.relative-workbench-root, .relative-studio-host, .relative-studio-tabs-root, .relative-studio-tab-panel,
+.relative-studio-result-shell, .relative-score-studio-region, .relative-ashtakoota-studio-region,
+.astro-studio-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+.relative-pair-compact-row, .fenzhi-term-head-left, .fenzhi-space-body-name, .astro-mobile-planet-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.relative-plain-aspect-head, .fenzhi-mobile-cardinal-bar, .calendar-event-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.relative-quant-balance-labels, .relative-quant-meta-row, .astro-energy-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.relative-koota-meter-track, .astro-energy-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--xy-surface-sunken);
+  overflow: hidden;
+}
+.fenzhi-aspect-meta, .astro-simple-asp-meta, .xy-lidian-date-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.astro-beginner-flow, .xy-dianji-book-group-list, .xy-dianji-paged-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.xy-ai-sub-drive-fill, .xy-dianji-cloud-meter-fill {
+  height: 100%;
+  border-radius: var(--xy-radius-full, 999px);
+  background: var(--xy-accent);
+  transition: width var(--xy-duration-fast, 160ms) var(--xy-ease-snap, ease);
+}
+.xy-ai-sub-multiplier-list, .xy-dianji-stat-strip, .astro-mobile-matrix-detail-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.xy-lidian-almanac-date-group, .profile-field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.classical-card-header, .profile-smart-row, .pc-search-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.xy-lidian-yiji-chips, .xy-archive-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.xy-lidian-now-dot, .calendar-p4-today-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-seal);
+  flex-shrink: 0;
+}
+.xy-lidian-volume-index, .xy-qpd-title-group { display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; }
+.xy-lidian-volume-shelf, .xy-wx-intent-badge {
+  color: var(--xy-text-muted);
+  font-family: var(--xy-font-display);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+.xy-lidian-reading-tabs, .planetarium-time-transport, .xy-telemetry-refresh-btn, .xy-archive-batch-inline,
+.astro-mobile-planet-step-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.xy-oracle-cmd-submit, .xy-qpd-header-actions { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.xy-telemetry-quota-chips, .ai-provider-quota-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.xy-input-masthead-title, .astro-mobile-planet-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.xy-observation-trace-banner-actions, .ai-provider-auth-row, .ai-provider-quickstart-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--xy-space-2);
+}
+.ai-provider-preset-title-row, .xy-qpd-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ziwei-settings-sidebar,
+.liuyao-ritual-intent-card, .liuyao-ritual-coin-well, .liuyao-ritual-ladder {
+  display: flex;
+  flex-direction: column;
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-lg);
+}
+.qimen-masthead {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--xy-hairline);
+  border-radius: 0;
+}
+.xuanyu-ziwei-luck-card, .xuanyu-ziwei-pattern-item, .rule-section, .ziwei-reading-deck,
+.planetarium-preset-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+}
+.qimen-set-card {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  border-radius: 0;
+}
+.qimen-topic-card, .qimen-ai-prompt-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--xy-surface-sunken);
+  border: 1px solid transparent;
+  border-radius: var(--xy-radius-md);
+}
+.ziwei-plain-hero-card, .ziwei-plain-palace-card, .ziwei-plain-luck-card, .ziwei-pro-palace-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+}
+.ziwei-plain-trine-item, .ziwei-plain-compass-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border);
+  border-radius: 8px;
+}
+.tarot-daily-section, .qimen-pro-deck {
+  display: flex;
+  flex-direction: column;
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-lg);
+}
+.relative-quant-hero-card, .relative-legacy-info-deck {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.relative-anchor-box, .relative-score-theme-card, .relative-nakshatra-box,
+.relative-dosha-box {
+  display: flex;
+  flex-direction: column;
+  background: var(--xy-surface-sunken);
+  border: 0;
+  border-radius: var(--xy-radius-sm);
+}
+.astro-big3-card, .astro-theme-card {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--xy-hairline);
+  border-radius: 0;
+}
+.fenzhi-ring-kv, .fenzhi-inspector-nayin, .fenzhi-anchor-box, .fenzhi-suzhan-quadrant,
+.xy-dianji-aa-sliders {
+  display: flex;
+  flex-direction: column;
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  border-radius: var(--xy-radius-md, 8px);
+}
+.xy-lidian-almanac, .xy-lidian-term-folio, .xy-lidian-reading-card, .xy-lidian-auspicious-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-hairline-strong);
+  border-radius: var(--xy-radius-lg);
+}
+.xy-input-card {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+@media (max-width: 1023px) {
+  .bazi-simple-inspector, .bazi-pro-tabbed-deck, .astro-simple-inspector,
+  .qizheng-reading-deck, .vedic-plain-deck {
+    border-left: 0;
+    border-top: 1px solid var(--xy-hairline);
+  }
+}
+
+@media (max-width: 767px) {
+  .astro-big3-grid,
+  .astro-themes-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-ai-sub-drive-fill,
+  .xy-dianji-cloud-meter-fill {
+    transition: none;
+  }
+}
+}

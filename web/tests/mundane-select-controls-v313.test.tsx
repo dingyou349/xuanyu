@@ -1,8 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MundanePanel } from "../src/renderers/mundane/MundanePanel";
-
-afterEach(cleanup);
 
 async function choose(name: string, label: string) {
   fireEvent.click(screen.getByRole("combobox", { name }));

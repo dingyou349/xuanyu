@@ -3,13 +3,14 @@ import {beforeEach,describe,expect,it} from 'vitest';
 import {act,fireEvent,render,screen,within} from '@testing-library/react';
 import {ChartDisplayOptions} from '../src/renderers/astroSettings/ChartDisplayOptions';
 import {AstroReturnComparisonWheel} from '../src/direction/AstroReturnComparisonWheel';
-import {AstroWheel} from '../src/renderers/AstroWheel';
+import {AstroWheel} from '../src/renderers/astro/AstroWheel';
+import {writeAstroWheelVisualStyle} from '../src/renderers/astro/astroWheelVisualStore';
 
 const houses=Array.from({length:12},(_,i)=>({id:`House${i+1}`,lon:i*30}));
 const points=[{id:'Sun',type:'Planet',lon:10,sign:'Aries',signlon:10},{id:'Moon',type:'Planet',lon:70,sign:'Gemini',signlon:10}];
 const chart:any={result:{chart:{objects:points,houses},aspects:{normalAsp:{Sun:{Exact:[{id:'Moon',asp:60}],Separative:[],Applicative:[]}}}}};
 
-beforeEach(()=>localStorage.clear());
+beforeEach(()=>{localStorage.clear();writeAstroWheelVisualStyle('classical');});
 
 describe('星运盘面释义共享设置',()=>{
  it('打开的原生对话框中显示盘面释义',()=>{
@@ -23,10 +24,9 @@ describe('星运盘面释义共享设置',()=>{
  });
  it('参考双盘中的相位符号随第一宫旋转并使用无描边字形',()=>{
   const {container}=render(<AstroReturnComparisonWheel natal={chart} returned={chart} referenceLayout showNatalAspects/>);
-  const text=container.querySelector('[data-inner-aspect="Sun:Moon:60"] text')!;
-  expect(text.getAttribute('transform')).toMatch(/^rotate\(-90 /);
-  expect(text.getAttribute('stroke')).toBe('none');
-  expect(text.getAttribute('stroke-width')).toBe('0');
+  const glyph=container.querySelector('[data-inner-aspect="Sun:Moon:60"] [data-aspect-id]')!;
+  expect(glyph.getAttribute('transform')).toMatch(/rotate\(-90\)/);
+  expect(glyph.getAttribute('stroke')).toBeNull();
  });
  it('开关保留其他全局设置，并能在双盘开启和关闭星、座、相释义',()=>{
   localStorage.setItem('globalSetup',JSON.stringify({unrelated:'keep'}));
@@ -72,11 +72,11 @@ describe('星运盘面释义共享设置',()=>{
   const view=(returned:any)=><AstroReturnComparisonWheel natal={chart} returned={returned} referenceLayout showPointDegrees/>;
   const {container,rerender}=render(view(chart));
   fireEvent.focus(container.querySelector('[data-chart="返照"][data-body="Sun"]')!);
-  expect(screen.getByRole('tooltip').textContent).toContain("白羊10º0'");
+  expect(screen.getByRole('tooltip').textContent).toContain("白羊10°00′00″");
   rerender(view(changed));
   expect(screen.queryByRole('tooltip')).toBeNull();
   fireEvent.focus(container.querySelector('[data-chart="返照"][data-body="Sun"]')!);
-  expect(screen.getByRole('tooltip').textContent).toContain("金牛12º0'");
+  expect(screen.getByRole('tooltip').textContent).toContain("金牛12°00′00″");
  });
 
  it('键盘释义关联说明、可固定阅读并在关闭后返回触发点',async()=>{

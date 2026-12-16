@@ -2,7 +2,8 @@ import { MOIRA_BIRTH_GOD_ORDER, MOIRA_TRANSIT_GOD_ORDER } from '../renderers/qiz
 import { SIGN_BRANCH } from '../renderers/qizheng/qizhengMoiraTables';
 import { dateTimeParts } from './mountSourceValidation';
 
-type Data = Record<string, any>;
+type Data = Record<string, unknown>;
+const asRec = (value: unknown): Data => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Data) : {});
 const ids = ['Sun', 'Moon', 'Venus', 'Jupiter', 'Mercury', 'Mars', 'Saturn', 'South Node', 'North Node', 'Purple Clouds', 'Dark Moon'];
 const rulers = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter'];
 const cn: Record<string, string> = { Sun: '日', Moon: '月', Venus: '金', Jupiter: '木', Mercury: '水', Mars: '火', Saturn: '土' };
@@ -18,7 +19,11 @@ const cleanGod = (input: unknown) => {
 export function guolaoPatternSection(root: Data, chart: Data, params: Data): string {
   const objects = Array.isArray(chart.objects) ? chart.objects : [];
   const byId = new Map<string, Data>();
-  for (const object of objects) if (object?.id && !byId.has(object.id)) byId.set(object.id, object);
+  for (const rawObj of objects) {
+    const object = asRec(rawObj);
+    const id = typeof object.id === 'string' ? object.id : '';
+    if (id && !byId.has(id)) byId.set(id, object);
+  }
   const degree = (object?: Data): number | null => {
     const raw = chart.displayCoord === 'ecliptic' && object?.lon !== undefined ? object.lon : (object?.ra ?? object?.lon);
     return raw === undefined || raw === null || raw === '' || !Number.isFinite(Number(raw)) ? null : norm(Number(raw), 360);
@@ -30,23 +35,27 @@ export function guolaoPatternSection(root: Data, chart: Data, params: Data): str
   const lifeDegree = degree(lifeObject);
   // The reference takes ziGods from the chart first, falling back to the
   // root even when a chart-local bazi object exists without its gods.
-  const gods = chart.nongli?.bazi?.guolaoGods?.ziGods || root.nongli?.bazi?.guolaoGods?.ziGods;
+  const gods = asRec(asRec(asRec(chart.nongli).bazi).guolaoGods).ziGods || asRec(asRec(asRec(root.nongli).bazi).guolaoGods).ziGods;
+  const godsRec = asRec(gods);
   const time = dateTimeParts(`${params.date} ${params.time}`);
   const godKeys = ['goodGods', 'neutralGods', 'badGods', 'taisuiGods'];
-  const allGods = gods && typeof gods === 'object' && SIGN_BRANCH.every(zi =>
-    gods[zi] && typeof gods[zi] === 'object' && godKeys.every(key => Array.isArray(gods[zi][key])));
+  const allGods = gods && typeof gods === 'object' && SIGN_BRANCH.every(zi => {
+    const entry = asRec(godsRec[zi]);
+    return godsRec[zi] && typeof godsRec[zi] === 'object' && godKeys.every(key => Array.isArray(entry[key]));
+  });
   if (lifeDegree === null || !time || ids.some(id => positions.get(id) === null) || !allGods ||
       !Array.isArray(chart.fixedStarSu28) || chart.fixedStarSu28.length !== 28 ||
-      chart.fixedStarSu28.some((s: Data) => s?.ra === null || s?.ra === '' || !Number.isFinite(Number(s?.ra))))
+      chart.fixedStarSu28.some((rawS: unknown) => { const s = asRec(rawS); return s.ra === null || s.ra === '' || !Number.isFinite(Number(s.ra)); }))
     return `未取数（缺少格局判定所需的星曜、神煞或宿界）\n${limitation}`;
   const signOf = (id: string) => Math.floor((positions.get(id) as number) / 30);
   const life = Math.floor(lifeDegree / 30), sun = signOf('Sun'), moon = signOf('Moon');
   const venus = signOf('Venus'), mercury = signOf('Mercury');
   const darkMoon = signOf('Dark Moon'), northNode = signOf('North Node');
   const signByGod = new Map<string, number>();
-  for (const house of chart.houses) {
+  for (const rawHouse of chart.houses as unknown[]) {
+    const house = asRec(rawHouse);
     const index = Math.floor(norm(Number(house.lon), 360) / 30);
-    const one = gods[SIGN_BRANCH[index]] || {};
+    const one = asRec(godsRec[SIGN_BRANCH[index]]);
     for (const key of godKeys) {
       const values = Array.isArray(one[key]) ? one[key] : [];
       const order = key === 'taisuiGods' ? MOIRA_TRANSIT_GOD_ORDER : MOIRA_BIRTH_GOD_ORDER;

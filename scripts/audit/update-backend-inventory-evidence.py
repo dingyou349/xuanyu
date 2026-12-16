@@ -31,8 +31,8 @@ MARKER = "scripts/audit/update-backend-inventory-evidence.py"
 
 # Each tuple names a directly inspected adapter, its actual tests, and reports.
 # A report's existence does not turn its claims into this inventory's verdict.
-SERVICE = "rust/horosa-contract/src/reference_techniques/mod.rs::dispatch"
-ROUTER_TESTS = "rust/horosa-service/src/reference_techniques_tests.rs"
+SERVICE = "rust/xuanyu-contract/src/reference_techniques/mod.rs::dispatch"
+ROUTER_TESTS = "rust/xuanyu-service/src/reference_techniques_tests.rs"
 TAURI = "web/src-tauri/src/lib.rs::universal_backend_rpc"
 ROUTES_REPORT = "docs/verification/2026-11-16-backend-reference-routes.md"
 
@@ -44,18 +44,38 @@ def group(symbols, route, engines, tests, reports, notes, fixtures=(), extra_ent
 
 
 GROUPS = [
+    group(["CalcController.formula"], "reference/java/calc/formula",
+          ["rust/xuanyu-contract/src/reference_catalogues.rs::dispatch"],
+          [f"{ROUTER_TESTS}::formula_help_has_the_same_final_envelope_on_both_native_routes",
+           "scripts/abi/replay-formula-wasm.mjs"],
+          ["docs/verification/2026-11-28-backend-v315-recapture.md"],
+          "本地目录保留星阙最终回包的 454 个条目、字段和顺序。",
+          ["rust/xuanyu-contract/src/data/reference-catalogues/mxparser-4.4.2-formula.json"]),
+    group(["CalcController.calculate"], "reference/java/calc/calculate",
+          ["rust/xuanyu-contract/src/reference_techniques/formula.rs::calculate",
+           "rust/xuanyu-contract/src/reference_techniques/formula/special.rs",
+           "rust/xuanyu-contract/src/reference_techniques/formula/math.rs"],
+          [f"{ROUTER_TESTS}::formula_calculation_matches_signed_reference_on_both_routes",
+           f"{ROUTER_TESTS}::formula_calculation_matches_reference_runtime_semantics",
+           "scripts/audit/reference-formula-oracle.py", "scripts/abi/replay-formula-wasm.mjs",
+           "scripts/abi/smoke-browser.mjs"],
+          ["docs/verification/2026-11-28-backend-v315-recapture.md"],
+          "Windows 后端和 WASM 对同一批星阙签名请求和 JVM 表达式执行严格回放。矩阵外的浮点边界见验收记录。",
+          ["rust/xuanyu-contract/test-data/formula-calculate-final.json",
+           "rust/xuanyu-contract/test-data/formula-special-function-oracle.json"],
+          [f"{SERVICE} endpoint=reference/java/calc/calculate; HTTP POST /api/v1/predict/native"]),
     *[group([f"{owner}.{'prenatalSyzygy' if language == 'java' and action == 'prenatal_syzygy' else action}"], f"astroextra/{language}/{action}",
-          [f"rust/horosa-contract/src/astroextra_reference_api.rs::calculate_{language}",
-           "rust/horosa-contract/src/astroextra_reference_api.rs::core"]
-          + (["rust/horosa-western/src/astroextra_java.rs::project_params"] if language == "java" else []),
+          [f"rust/xuanyu-contract/src/astroextra_reference_api.rs::calculate_{language}",
+           "rust/xuanyu-contract/src/astroextra_reference_api.rs::core"]
+          + (["rust/xuanyu-western/src/astroextra_java.rs::project_params"] if language == "java" else []),
           [f"{ROUTER_TESTS}::astroextra_java_and_python_match_final_http_observations",
            "web/tests/tauriBridge-predictive-payload.test.ts"],
           ["docs/verification/2026-11-17-reference-technique-validation.md"],
           "Java 控制器白名单、类型转换和错误信封与 Python 原始对象分入口。完整最终 HTTP 录制与固定目标日期补录分别保留；工作台、PC 和真实 WebView 消费者另行验收。",
-          [f"rust/horosa-contract/test-data/technique-http-{language}-astroextra.json.gz",
-           f"rust/horosa-contract/test-data/technique-http-{language}-astroextra-fixed-target.json.gz",
-           f"rust/horosa-contract/test-data/technique-http-{language}-astroextra-details-fixed-target.json.gz"]
-          + (["rust/horosa-contract/test-data/backend-full-repair-java-final.json.gz"] if language == "java" else []),
+          [f"rust/xuanyu-contract/test-data/technique-http-{language}-astroextra.json.gz",
+           f"rust/xuanyu-contract/test-data/technique-http-{language}-astroextra-fixed-target.json.gz",
+           f"rust/xuanyu-contract/test-data/technique-http-{language}-astroextra-details-fixed-target.json.gz"]
+          + (["rust/xuanyu-contract/test-data/backend-full-repair-java-final.json.gz"] if language == "java" else []),
           ["web/src/platform/tauriBridge.ts::WEB_REFERENCE_TECHNIQUE_ENDPOINTS"])
       for language, owner in (("java", "AstroExtraController"), ("python", "AstroExtraSrv"))
       for action in (
@@ -65,18 +85,18 @@ GROUPS = [
           "relative relocation returns timelords transformchart transitevents zhufang zodiacsystems"
       ).split()],
     *[group([f"PredictSrv.{method}"], f"predict/python/{method}",
-          ["rust/horosa-contract/src/predictive_reference_api.rs::calculate"],
-          ["rust/horosa-contract/tests/predictive_reference_api.rs", ROUTER_TESTS,
+          ["rust/xuanyu-contract/src/predictive_reference_api.rs::calculate"],
+          ["rust/xuanyu-contract/tests/predictive_reference_api.rs", ROUTER_TESTS,
            "web/src-tauri/src/native_commands.rs::tests::late_reference_endpoints_use_the_registered_native_wrapper",
            "web/tests/tauriBridge-predictive-payload.test.ts"], [],
           "Python 平面接口与 Java 的默认值及结果信封分开；19 条来源请求包含三种技法，领域比较和入口抽样不能代表全部输入。",
-          ["rust/horosa-contract/test-data/backend-predictive-python-original.json.gz",
-           "rust/horosa-contract/test-data/backend-predictive-python-boundaries-original.json.gz"],
+          ["rust/xuanyu-contract/test-data/backend-predictive-python-original.json.gz",
+           "rust/xuanyu-contract/test-data/backend-predictive-python-boundaries-original.json.gz"],
           ["web/src/platform/tauriBridge.ts::WEB_REFERENCE_TECHNIQUE_ENDPOINTS"])
       for method in ("profection", "solararc", "planetaryarc")],
     *[group([symbol], route,
-          [f"rust/horosa-contract/src/modern_relative_api.rs::{function}"],
-          ["rust/horosa-contract/tests/modern_relative_api.rs", ROUTER_TESTS,
+          [f"rust/xuanyu-contract/src/modern_relative_api.rs::{function}"],
+          ["rust/xuanyu-contract/tests/modern_relative_api.rs", ROUTER_TESTS,
            "web/src-tauri/src/native_commands.rs::tests::late_reference_endpoints_use_the_registered_native_wrapper",
            "web/tests/tauriBridge-predictive-payload.test.ts"],
           ["docs/verification/2026-11-16-backend-modern-relative.md"],
@@ -85,38 +105,38 @@ GROUPS = [
           ["web/src/platform/tauriBridge.ts::WEB_REFERENCE_TECHNIQUE_ENDPOINTS"])
       for symbol, route, function, fixtures in (
           ("ModernChartController.chart", "modern/relative", "calculate_java", [
-              "rust/horosa-contract/test-data/backend-modern-relative-java-original.json.gz",
-              "rust/horosa-contract/test-data/backend-modern-relative-java-boundaries-original.json.gz"]),
+              "rust/xuanyu-contract/test-data/backend-modern-relative-java-original.json.gz",
+              "rust/xuanyu-contract/test-data/backend-modern-relative-java-boundaries-original.json.gz"]),
           ("ModernAstroSrv.relative", "modern/python/relative", "calculate", [
-              "rust/horosa-contract/test-data/backend-modern-relative-original.json.gz",
-              "rust/horosa-contract/test-data/backend-modern-relative-scoped-python-original.json.gz",
-              "rust/horosa-contract/test-data/backend-modern-relative-era-python-original.json.gz",
-              "rust/horosa-contract/test-data/backend-modern-relative-voc-python-original.json.gz"]),
+              "rust/xuanyu-contract/test-data/backend-modern-relative-original.json.gz",
+              "rust/xuanyu-contract/test-data/backend-modern-relative-scoped-python-original.json.gz",
+              "rust/xuanyu-contract/test-data/backend-modern-relative-era-python-original.json.gz",
+              "rust/xuanyu-contract/test-data/backend-modern-relative-voc-python-original.json.gz"]),
       )],
     group(["LiuRengController.gods"], "liureng/gods",
-          ["rust/horosa-contract/src/liureng_gods_reference_api.rs::calculate",
-           "rust/horosa-contract/src/kinds/a-java-native/liureng-gods.rs::legacy"],
-          ["rust/horosa-contract/tests/liureng_gods_reference_api.rs",
-           "rust/horosa-contract/tests/liureng_gods_ke.rs", ROUTER_TESTS,
+          ["rust/xuanyu-contract/src/liureng_gods_reference_api.rs::calculate",
+           "rust/xuanyu-contract/src/kinds/a-java-native/liureng-gods.rs::legacy"],
+          ["rust/xuanyu-contract/tests/liureng_gods_reference_api.rs",
+           "rust/xuanyu-contract/tests/liureng_gods_ke.rs", ROUTER_TESTS,
            "web/src-tauri/src/native_commands.rs::tests::late_reference_endpoints_use_the_registered_native_wrapper",
            "web/tests/tauriBridge-predictive-payload.test.ts"],
           ["docs/verification/2026-11-17-backend-liureng-gods.md"],
           "Java 运行包的 81 条原始样本与 12 条时间算法边界；运行包与来源构建对应关系未确认。",
-          ["rust/horosa-contract/test-data/backend-liureng-gods-original.json.gz",
-           "rust/horosa-contract/test-data/backend-liureng-gods-algorithms-original.json.gz"],
+          ["rust/xuanyu-contract/test-data/backend-liureng-gods-original.json.gz",
+           "rust/xuanyu-contract/test-data/backend-liureng-gods-algorithms-original.json.gz"],
           ["web/src/platform/tauriBridge.ts::WEB_REFERENCE_TECHNIQUE_ENDPOINTS"]),
     *[group([symbol], route,
-          [f"rust/horosa-western/src/calc_coordinates.rs::{function}"],
-          ["rust/horosa-western/tests/calc_coordinates.rs", ROUTER_TESTS],
+          [f"rust/xuanyu-western/src/calc_coordinates.rs::{function}"],
+          ["rust/xuanyu-western/tests/calc_coordinates.rs", ROUTER_TESTS],
           ["docs/verification/2026-11-16-backend-calc-coordinates.md",
            "docs/verification/2026-11-17-backend-calc-python.md", ROUTES_REPORT],
           "Java 默认值与 Python 必填字段、param error 原始对象分入口；与通用公式小工具接口分开。",
           [fixture])
       for symbol, route, function, fixture in (
-          ("CalcController.azimuth", "calc/azimuth", "azimuth", "rust/horosa-western/test-data/backend-calc-coordinates-original.json"),
-          ("CalcController.cotrans", "calc/cotrans", "cotrans", "rust/horosa-western/test-data/backend-calc-coordinates-original.json"),
-          ("WebCalcSrv.azimuth", "calc/python/azimuth", "azimuth_python", "rust/horosa-western/test-data/backend-calc-python-original.json"),
-          ("WebCalcSrv.cotrans", "calc/python/cotrans", "cotrans_python", "rust/horosa-western/test-data/backend-calc-python-original.json"),
+          ("CalcController.azimuth", "calc/azimuth", "azimuth", "rust/xuanyu-western/test-data/backend-calc-coordinates-original.json"),
+          ("CalcController.cotrans", "calc/cotrans", "cotrans", "rust/xuanyu-western/test-data/backend-calc-coordinates-original.json"),
+          ("WebCalcSrv.azimuth", "calc/python/azimuth", "azimuth_python", "rust/xuanyu-western/test-data/backend-calc-python-original.json"),
+          ("WebCalcSrv.cotrans", "calc/python/cotrans", "cotrans_python", "rust/xuanyu-western/test-data/backend-calc-python-original.json"),
       )],
     group(["ZiWeiController.luck"], "ziwei/luck", ["rust/astrostudycn/src/ziwei_luck.rs::legacy"],
           ["rust/astrostudycn/tests/ziwei_luck.rs", ROUTER_TESTS],
@@ -134,117 +154,117 @@ GROUPS = [
           "基础八字载荷独立于 /bazi/direct；Java 运行包来源边界见报告。",
           ["rust/astrostudycn/test-data/backend-bazi-birth-original.json.gz"]),
     group(["CommController.inverseBazi"], "common/inversebazi",
-          ["rust/horosa-bazi/src/inverse_bazi.rs::inverse_bazi"],
-          ["rust/horosa-bazi/tests/inverse_bazi_original.rs", ROUTER_TESTS],
+          ["rust/xuanyu-bazi/src/inverse_bazi.rs::inverse_bazi"],
+          ["rust/xuanyu-bazi/tests/inverse_bazi_original.rs", ROUTER_TESTS],
           ["docs/verification/2026-11-16-backend-inverse-bazi.md", ROUTES_REPORT],
           "四柱反查使用 Java 形态的参数与返回；样本与年份边界见报告。",
-          ["rust/horosa-bazi/test-data/backend-inverse-bazi-original.json"]),
-    group(["PredictSrv.td"], "predict/td", ["rust/horosa-western/src/term_direction_api.rs::calculate"],
-          ["rust/horosa-western/tests/term_direction_api.rs", ROUTER_TESTS,
-           "rust/horosa-service/src/predictive_protocol_reference_tests.rs"],
+          ["rust/xuanyu-bazi/test-data/backend-inverse-bazi-original.json"]),
+    group(["PredictSrv.td"], "predict/td", ["rust/xuanyu-western/src/term_direction_api.rs::calculate"],
+          ["rust/xuanyu-western/tests/term_direction_api.rs", ROUTER_TESTS,
+           "rust/xuanyu-service/src/predictive_protocol_reference_tests.rs"],
           [ROUTES_REPORT, "docs/verification/2026-11-16-backend-pd-parameters.md",
            "docs/verification/2026-11-17-backend-predictive-protocol.md"],
           "独立界推运适配；报告区分入口抽样和领域全量复测状态。",
-          ["rust/horosa-western/test-data/backend-term-direction-original.json",
-           "rust/horosa-service/test-data/backend-predictive-protocol-python-original.json.gz",
-           "rust/horosa-service/test-data/backend-predictive-zodiacal-python-original.json.gz"]),
+          ["rust/xuanyu-western/test-data/backend-term-direction-original.json",
+           "rust/xuanyu-service/test-data/backend-predictive-protocol-python-original.json.gz",
+           "rust/xuanyu-service/test-data/backend-predictive-zodiacal-python-original.json.gz"]),
     *[group([symbol], route,
-          [f"rust/horosa-western/src/primary_direction_reference_api.rs::{function}"],
-          ["rust/horosa-western/src/astro_primary_optional_full_validation.rs",
-           "rust/horosa-service/src/predictive_protocol_reference_tests.rs", ROUTER_TESTS],
+          [f"rust/xuanyu-western/src/primary_direction_reference_api.rs::{function}"],
+          ["rust/xuanyu-western/src/astro_primary_optional_full_validation.rs",
+           "rust/xuanyu-service/src/predictive_protocol_reference_tests.rs", ROUTER_TESTS],
           ["docs/verification/2026-11-16-backend-pd-parameters.md",
            "docs/verification/2026-11-17-backend-predictive-protocol.md", ROUTES_REPORT],
           "原平铺协议分 Java/Python 适配；现有 predict/pd 保留工作台嵌套协议，Java 原协议显式命名 predict/java/pd。来源全字段投影与运行包身份边界见报告。",
-          [fixture, "rust/horosa-western/test-data/backend-pd-parameters-original.json"])
+          [fixture, "rust/xuanyu-western/test-data/backend-pd-parameters-original.json"])
       for symbol, route, function, fixture in (
-          ("PredictiveController.pd", "predict/java/pd", "calculate_java", "rust/horosa-service/test-data/backend-predictive-protocol-java-original.json.gz"),
-          ("PredictSrv.pd", "predict/python/pd", "calculate_python", "rust/horosa-service/test-data/backend-predictive-protocol-python-original.json.gz"),
+          ("PredictiveController.pd", "predict/java/pd", "calculate_java", "rust/xuanyu-service/test-data/backend-predictive-protocol-java-original.json.gz"),
+          ("PredictSrv.pd", "predict/python/pd", "calculate_python", "rust/xuanyu-service/test-data/backend-predictive-protocol-python-original.json.gz"),
       )],
     *[group([symbol], route,
-          [f"rust/horosa-contract/src/zodiacal_release_api.rs::{function}"],
-          ["rust/horosa-contract/tests/zodiacal_release_api.rs",
-           "rust/horosa-service/src/predictive_protocol_reference_tests.rs", ROUTER_TESTS],
+          [f"rust/xuanyu-contract/src/zodiacal_release_api.rs::{function}"],
+          ["rust/xuanyu-contract/tests/zodiacal_release_api.rs",
+           "rust/xuanyu-service/src/predictive_protocol_reference_tests.rs", ROUTER_TESTS],
           ["docs/verification/2026-11-16-backend-zodiacal-release.md",
            "docs/verification/2026-11-17-backend-predictive-protocol.md", ROUTES_REPORT],
           "Java Controller 投影与 Python 平面参数分入口；AD、黄道和嵌套参数的完整来源对照范围见报告。",
-          [fixture, "rust/horosa-contract/test-data/backend-zodiacal-release-original.json.gz"])
+          [fixture, "rust/xuanyu-contract/test-data/backend-zodiacal-release-original.json.gz"])
       for symbol, route, function, fixture in (
-          ("PredictiveController.zr", "predict/zr", "calculate_java", "rust/horosa-service/test-data/backend-predictive-protocol-java-original.json.gz"),
-          ("PredictSrv.zr", "predict/python/zr", "calculate", "rust/horosa-service/test-data/backend-predictive-protocol-python-original.json.gz"),
+          ("PredictiveController.zr", "predict/zr", "calculate_java", "rust/xuanyu-service/test-data/backend-predictive-protocol-java-original.json.gz"),
+          ("PredictSrv.zr", "predict/python/zr", "calculate", "rust/xuanyu-service/test-data/backend-predictive-protocol-python-original.json.gz"),
       )],
     group(["LiuRengController.runyear"], "liureng/runyear",
-          ["rust/horosa-cnyibu/src/liureng_runyear.rs::compute"],
-          ["rust/horosa-cnyibu/tests/backend_liureng_runyear.rs", ROUTER_TESTS],
+          ["rust/xuanyu-cnyibu/src/liureng_runyear.rs::compute"],
+          ["rust/xuanyu-cnyibu/tests/backend_liureng_runyear.rs", ROUTER_TESTS],
           ["docs/verification/2026-11-16-backend-liureng-runyear.md", ROUTES_REPORT],
           "Java 行年原版结果；运行包构建关系和入口范围见报告。",
-          ["rust/horosa-cnyibu/test-data/backend-liureng-runyear-original.json"]),
+          ["rust/xuanyu-cnyibu/test-data/backend-liureng-runyear-original.json"]),
     group(["QizhengMoiraController.moira"], "qizheng/moira",
-          ["rust/horosa-qizheng/src/qizheng_moira.rs::analyze"],
-          ["rust/horosa-qizheng/tests/backend-moira-original.rs", ROUTER_TESTS],
+          ["rust/xuanyu-qizheng/src/qizheng_moira.rs::analyze"],
+          ["rust/xuanyu-qizheng/tests/backend-moira-original.rs", ROUTER_TESTS],
           ["docs/verification/2026-11-16-backend-qizheng-moira.md", ROUTES_REPORT],
           "七政 Moira 的输入及原始结果见专项报告。",
-          ["rust/horosa-qizheng/test-data/backend-moira-original-oracle.json"]),
-    group(["QiMenSrv.pan"], "qimen/pan", ["rust/horosa-contract/src/qimen_reference_api.rs::calculate"],
-          ["rust/horosa-contract/tests/qimen_reference_api.rs", ROUTER_TESTS],
+          ["rust/xuanyu-qizheng/test-data/backend-moira-original-oracle.json"]),
+    group(["QiMenSrv.pan"], "qimen/pan", ["rust/xuanyu-contract/src/qimen_reference_api.rs::calculate"],
+          ["rust/xuanyu-contract/tests/qimen_reference_api.rs", ROUTER_TESTS],
           ["docs/verification/2026-11-16-backend-qimen-reference.md", ROUTES_REPORT],
           "参考平面请求与旧 calculate_chart 工作台适配分别记录。",
-          ["rust/horosa-contract/test-data/backend-qimen-reference-original.json.gz"]),
+          ["rust/xuanyu-contract/test-data/backend-qimen-reference-original.json.gz"]),
     *[group([symbol], route,
-          [f"rust/horosa-western/src/planetarium_state.rs::{function}"],
-          ["rust/horosa-western/tests/planetarium_state_oracle.rs", ROUTER_TESTS],
+          [f"rust/xuanyu-western/src/planetarium_state.rs::{function}"],
+          ["rust/xuanyu-western/tests/planetarium_state_oracle.rs", ROUTER_TESTS],
           ["docs/verification/2026-11-16-backend-planetarium-state.md",
            "docs/verification/2026-11-17-backend-planetarium-java.md", ROUTES_REPORT],
           "Python 状态与 Java 转发白名单分入口；完整恒星目录、轨迹默认值、运行包身份和资源许可边界见报告。",
           fixtures)
       for symbol, route, function, fixtures in (
           ("PlanetariumController.state", "planetarium/state", "compute_java", [
-              "rust/horosa-western/test-data/backend-planetarium-state-java-candidate.json",
-              "rust/horosa-western/test-data/backend-planetarium-state-java-extra-candidate.json"]),
+              "rust/xuanyu-western/test-data/backend-planetarium-state-java-candidate.json",
+              "rust/xuanyu-western/test-data/backend-planetarium-state-java-extra-candidate.json"]),
           ("PlanetariumSrv.state", "planetarium/python/state", "compute", [
-              "rust/horosa-western/test-data/backend-planetarium-state-original-oracle.json"]),
+              "rust/xuanyu-western/test-data/backend-planetarium-state-original-oracle.json"]),
       )],
     group(["Chart3DController.state"], "chart3d/state",
-          ["rust/horosa-western/src/chart3d_legacy.rs::compute_java"],
-          ["rust/horosa-western/tests/chart3d_centers_v3132.rs", ROUTER_TESTS],
+          ["rust/xuanyu-western/src/chart3d_legacy.rs::compute_java"],
+          ["rust/xuanyu-western/tests/chart3d_centers_v3132.rs", ROUTER_TESTS],
           ["docs/verification/2026-11-16-backend-chart3d.md", ROUTES_REPORT],
           "Java 运行包样本标为 candidate，尚未证明源码与运行包同次构建。",
-          ["rust/horosa-western/test-data/backend-chart3d-java-candidate.json",
-           "rust/horosa-western/test-data/backend-chart3d-infinite-samples-source.json"]),
+          ["rust/xuanyu-western/test-data/backend-chart3d-java-candidate.json",
+           "rust/xuanyu-western/test-data/backend-chart3d-infinite-samples-source.json"]),
     group(["Chart3DSrv.state"], "chart3d/python/state",
-          ["rust/horosa-western/src/chart3d_legacy.rs::compute_python"],
-          ["rust/horosa-western/tests/chart3d_centers_v3132.rs", ROUTER_TESTS],
+          ["rust/xuanyu-western/src/chart3d_legacy.rs::compute_python"],
+          ["rust/xuanyu-western/tests/chart3d_centers_v3132.rs", ROUTER_TESTS],
           ["docs/verification/2026-11-16-backend-chart3d.md", ROUTES_REPORT],
           "Python 原始请求形态与 Java 适配分开。",
-          ["rust/horosa-western/test-data/backend-chart3d-source-oracle.json",
-           "rust/horosa-western/test-data/backend-chart3d-infinite-samples-source.json"]),
-    group(["CeTianSrv.texts"], "cetian/texts", ["rust/horosa-cnyibu/src/cetian_texts.rs::texts"],
-          ["rust/horosa-cnyibu/tests/backend_cetian_texts.rs", ROUTER_TESTS],
+          ["rust/xuanyu-western/test-data/backend-chart3d-source-oracle.json",
+           "rust/xuanyu-western/test-data/backend-chart3d-infinite-samples-source.json"]),
+    group(["CeTianSrv.texts"], "cetian/texts", ["rust/xuanyu-cnyibu/src/cetian_texts.rs::texts"],
+          ["rust/xuanyu-cnyibu/tests/backend_cetian_texts.rs", ROUTER_TESTS],
           ["docs/verification/2026-11-16-backend-reference-texts.md", ROUTES_REPORT],
           "原版典籍文本；整理文本来源及许可边界见报告。",
-          ["rust/horosa-cnyibu/test-data/backend-cetian-texts-original.json"]),
+          ["rust/xuanyu-cnyibu/test-data/backend-cetian-texts-original.json"]),
 ]
 
 for method in ("profection", "solararc"):
     GROUPS.append(group([f"PredictiveController.{method}"], f"predict/{method}",
-        ["rust/horosa-contract/src/predictive_reference_api.rs::calculate_java"],
-        ["rust/horosa-contract/tests/predictive_reference_api.rs", ROUTER_TESTS,
+        ["rust/xuanyu-contract/src/predictive_reference_api.rs::calculate_java"],
+        ["rust/xuanyu-contract/tests/predictive_reference_api.rs", ROUTER_TESTS,
          "web/src-tauri/src/native_commands.rs::tests::java_and_python_protocols_reach_the_registered_native_command"],
         ["docs/verification/2026-11-17-backend-predictive-protocol.md", ROUTES_REPORT],
         "Java 目标日期和时区默认值分别验证，源错误不伪造成 Python 年度数组；安装包构建身份未确认。",
-        ["rust/horosa-contract/test-data/backend-predictive-java-original.json.gz",
-         "rust/horosa-contract/test-data/backend-predictive-java-zone-original.json.gz"]))
+        ["rust/xuanyu-contract/test-data/backend-predictive-java-original.json.gz",
+         "rust/xuanyu-contract/test-data/backend-predictive-java-zone-original.json.gz"]))
 
 for symbol, route, function, fixtures in (
     ("GermanyTechController.midpoint", "germany/midpoint", "germany_java_flat", [
-        "rust/horosa-contract/test-data/backend-germany-java-protocol-candidate.json.gz",
-        "rust/horosa-contract/test-data/backend-germany-java-errors-candidate.json.gz"]),
+        "rust/xuanyu-contract/test-data/backend-germany-java-protocol-candidate.json.gz",
+        "rust/xuanyu-contract/test-data/backend-germany-java-errors-candidate.json.gz"]),
     ("GermanyAstroSrv.midpoint", "germany/python/midpoint", "germany_python_flat", [
-        "rust/horosa-contract/test-data/backend-germany-raw-protocol-original.json",
-        "rust/horosa-contract/test-data/backend-germany-raw-errors-original.json"]),
+        "rust/xuanyu-contract/test-data/backend-germany-raw-protocol-original.json",
+        "rust/xuanyu-contract/test-data/backend-germany-raw-errors-original.json"]),
 ):
     GROUPS.append(group([symbol], route,
-        [f"rust/horosa-contract/src/kinds/c-python-core/germany.rs::{function}"],
-        ["rust/horosa-contract/src/kinds/c-python-core/germany.rs::tests", ROUTER_TESTS,
+        [f"rust/xuanyu-contract/src/kinds/c-python-core/germany.rs::{function}"],
+        ["rust/xuanyu-contract/src/kinds/c-python-core/germany.rs::tests", ROUTER_TESTS,
          "web/src-tauri/src/native_commands.rs::tests::java_and_python_protocols_reach_the_registered_native_command"],
         ["docs/verification/2026-11-16-backend-germany-sidereal.md", ROUTES_REPORT],
         "Java Controller 白名单与 Python 平面参数分入口，germany_flat 工作台保留嵌套选项；错误对象与项目错误信封的边界分别记录。",
@@ -257,11 +277,11 @@ CATALOGUE = {
     "GeomancySrv.catalog": "geomancy/catalog",
 }
 for symbol, route in CATALOGUE.items():
-    GROUPS.append(group([symbol], route, ["rust/horosa-contract/src/reference_catalogues.rs::dispatch"],
-        ["rust/horosa-contract/tests/backend_reference_catalogues.rs", ROUTER_TESTS],
+    GROUPS.append(group([symbol], route, ["rust/xuanyu-contract/src/reference_catalogues.rs::dispatch"],
+        ["rust/xuanyu-contract/tests/backend_reference_catalogues.rs", ROUTER_TESTS],
         ["docs/verification/2026-11-16-backend-reference-catalogues.md", ROUTES_REPORT],
         "资料独立查询入口；对象顺序、错误信封及资源来源限制见报告。",
-        ["rust/horosa-contract/test-data/backend-reference-catalogues-original.json.gz"]))
+        ["rust/xuanyu-contract/test-data/backend-reference-catalogues-original.json.gz"]))
 
 CALENDAR = {
     "JieQiController.year": ("jieqi/year", "java_year"),
@@ -272,41 +292,41 @@ CALENDAR = {
     "JieQiSrv.nongli": ("jieqi/nongli", "python_nongli"),
 }
 for symbol, (route, mode) in CALENDAR.items():
-    GROUPS.append(group([symbol], route, [f"rust/horosa-contract/src/calendar_reference_api.rs::compute ({mode})"],
-        ["rust/horosa-contract/tests/calendar_reference_api.rs", ROUTER_TESTS],
+    GROUPS.append(group([symbol], route, [f"rust/xuanyu-contract/src/calendar_reference_api.rs::compute ({mode})"],
+        ["rust/xuanyu-contract/tests/calendar_reference_api.rs", ROUTER_TESTS],
         ["docs/verification/2026-11-16-backend-calendar-reference.md", ROUTES_REPORT]
         + (["docs/verification/2026-11-17-calendar-final-java.md"] if mode == "java_calendar" else []),
         "Python 与 Java 结果结构不同；Java 运行包与源码构建关系待证。"
         + (" 月历另有全部 24 个原始输入的真实最终回包，批量缓存字段完整比较。" if mode == "java_calendar" else ""),
-        ["rust/horosa-contract/test-data/calendar-reference-original.json",
-         "rust/horosa-contract/test-data/calendar-java-reference-candidate.json",
-         "rust/horosa-contract/test-data/calendar-java-coercions-candidate.json.gz",
-         "rust/horosa-contract/test-data/calendar-java-coercions-extra-candidate.json.gz",
-         "rust/horosa-contract/test-data/calendar-java-coercions-unicode-candidate.json.gz"]
-        + (["rust/horosa-contract/test-data/backend-calendar-final-java.json.gz"] if mode == "java_calendar" else [])))
+        ["rust/xuanyu-contract/test-data/calendar-reference-original.json",
+         "rust/xuanyu-contract/test-data/calendar-java-reference-candidate.json",
+         "rust/xuanyu-contract/test-data/calendar-java-coercions-candidate.json.gz",
+         "rust/xuanyu-contract/test-data/calendar-java-coercions-extra-candidate.json.gz",
+         "rust/xuanyu-contract/test-data/calendar-java-coercions-unicode-candidate.json.gz"]
+        + (["rust/xuanyu-contract/test-data/backend-calendar-final-java.json.gz"] if mode == "java_calendar" else [])))
 
 for symbol, route, function in [
     ("QiZhengElectionSrv.pan", "qizhengelection/pan", "pan"),
     ("QiZhengElectionSrv.eclipses", "qizhengelection/eclipses", "eclipses"),
     ("QiZhengElectionSrv.azimuthsearch", "qizhengelection/azimuthsearch", "azimuth_search"),
 ]:
-    GROUPS.append(group([symbol], route, [f"rust/horosa-qizheng/src/qizheng_election_state.rs::{function}"],
-        ["rust/horosa-qizheng/tests/backend-qizheng-state.rs", ROUTER_TESTS],
+    GROUPS.append(group([symbol], route, [f"rust/xuanyu-qizheng/src/qizheng_election_state.rs::{function}"],
+        ["rust/xuanyu-qizheng/tests/backend-qizheng-state.rs", ROUTER_TESTS],
         ["docs/verification/2026-11-16-backend-qizheng-state.md", ROUTES_REPORT],
         "参考食相、方位与盘面源口径；采样和错误边界见报告。",
-        ["rust/horosa-qizheng/test-data/backend-qizheng-state-original-oracle.json"]))
+        ["rust/xuanyu-qizheng/test-data/backend-qizheng-state-original-oracle.json"]))
 for owner, family, engine, original_fixture, original_test in (
-    ("ElectionScanSrv", "electionscan", "rust/horosa-western/src/election_scan_engine.rs",
+    ("ElectionScanSrv", "electionscan", "rust/xuanyu-western/src/election_scan_engine.rs",
      "web/src-tauri/test-data/electionscan-original-source-oracle.json", "web/src-tauri/src/electionscan_goldens.rs"),
-    ("IndiaElectionScanSrv", "indiaelectionscan", "rust/horosa-india/src/india_election_scan.rs",
-     "rust/horosa-india/test-data/india-election-scan-oracle.json", "rust/horosa-india/src/india_election_scan.rs::tests"),
-    ("QizhengElectionScanSrv", "qizhengelectionscan", "rust/horosa-qizheng/src/qizheng_scan_api.rs",
-     "rust/horosa-qizheng/test-data/backend-qizheng-scan-original.json", "rust/horosa-qizheng/src/qizheng_scan_api.rs::tests"),
+    ("IndiaElectionScanSrv", "indiaelectionscan", "rust/xuanyu-india/src/india_election_scan.rs",
+     "rust/xuanyu-india/test-data/india-election-scan-oracle.json", "rust/xuanyu-india/src/india_election_scan.rs::tests"),
+    ("QizhengElectionScanSrv", "qizhengelectionscan", "rust/xuanyu-qizheng/src/qizheng_scan_api.rs",
+     "rust/xuanyu-qizheng/test-data/backend-qizheng-scan-original.json", "rust/xuanyu-qizheng/src/qizheng_scan_api.rs::tests"),
 ):
     for name in ("scan", "explain", "conditiontypes"):
         function = "explain_at" if family == "indiaelectionscan" and name == "explain" else name
         GROUPS.append(group([f"{owner}.{name}"], f"reference/python/{family}/{name}",
-            [f"{engine}::{function}", "rust/horosa-contract/src/reference_techniques/scan_protocol.rs::calculate"],
+            [f"{engine}::{function}", "rust/xuanyu-contract/src/reference_techniques/scan_protocol.rs::calculate"],
             [original_test, f"{ROUTER_TESTS}::election_scan_protocols_match_final_http_observations",
              "web/src-tauri/src/native_commands.rs::tests::final_scan_protocols_reach_the_registered_native_wrapper",
              "web/tests/tauriBridge-predictive-payload.test.ts"],
@@ -314,19 +334,19 @@ for owner, family, engine, original_fixture, original_test in (
             + (["docs/verification/2026-11-16-backend-qizheng-scan.md"] if family == "qizhengelectionscan" else []),
             "九个显式 Python 来源协议保留 ping、非对象输入、历史日期及完整错误信封；741 条真实最终 HTTP 录制精确比较全部字段、数值、区间顺序和采样统计。原能力资料与工作台入口独立保留；来源与运行包构建关联、真实 WebView IPC 另行核对。",
             [original_fixture,
-             "rust/horosa-contract/test-data/technique-http-python-scans-final.json.gz",
-             "rust/horosa-contract/test-data/technique-http-python-scans-historical-types.json.gz"],
+             "rust/xuanyu-contract/test-data/technique-http-python-scans-final.json.gz",
+             "rust/xuanyu-contract/test-data/technique-http-python-scans-historical-types.json.gz"],
             ["web/src/platform/tauriBridge.ts::WEB_REFERENCE_TECHNIQUE_ENDPOINTS"]))
 
 for language, owner in (("java", "IndiaChartController"), ("python", "IndiaAstroSrv")):
     for method, engine, original, original_test in (
         ("chart", "india_engine.rs::compute_india_chart", "india-physical-current-source.json.gz",
-         "rust/horosa-india/tests/india_physical_current_source.rs"),
+         "rust/xuanyu-india/tests/india_physical_current_source.rs"),
         ("rectify", "india_rectification_scan.rs::rectify_scan", "india-rectification-full-source-oracle.json",
-         "rust/horosa-india/src/india_rectification_scan.rs::tests"),
+         "rust/xuanyu-india/src/india_rectification_scan.rs::tests"),
     ):
         GROUPS.append(group([f"{owner}.{method}"], f"reference/{language}/india/{method}",
-            [f"rust/horosa-india/src/{engine}", "rust/horosa-contract/src/reference_techniques/india_protocol.rs::calculate"],
+            [f"rust/xuanyu-india/src/{engine}", "rust/xuanyu-contract/src/reference_techniques/india_protocol.rs::calculate"],
             [original_test,
              f"{ROUTER_TESTS}::india_protocols_match_final_http_observations",
              f"{ROUTER_TESTS}::india_event_boundaries_match_final_http_observations",
@@ -335,10 +355,30 @@ for language, owner in (("java", "IndiaChartController"), ("python", "IndiaAstro
              "web/tests/vedic-rectification-scan-native.test.tsx", "web/tests/vedic-prashna-unified-native.test.tsx"],
             ["docs/verification/2026-11-17-reference-technique-validation.md"],
             "四个显式印度来源协议分别保留 Java 白名单、类型与完整错误信封，以及 Python 的根参数和 err 值。326 份最终 HTTP 录制严格比较完整字段、数值与数组顺序；仅成功校时的 elapsedMs 按有限非负运行耗时单独验证。旧能力资料保持原字节，当前日出日界、历史事件及事件类型边界均有独立来源。来源与运行包构建关联仍未证明；真实 WebView IPC 另行核对。",
-            [f"rust/horosa-india/test-data/{original}"] +
-            [f"rust/horosa-contract/test-data/technique-http-{language}-india-{suffix}.json.gz"
+            [f"rust/xuanyu-india/test-data/{original}"] +
+            [f"rust/xuanyu-contract/test-data/technique-http-{language}-india-{suffix}.json.gz"
              for suffix in ("final", "stability") + (("events",) if method == "rectify" else ())],
             ["web/src/platform/tauriBridge.ts::WEB_REFERENCE_TECHNIQUE_ENDPOINTS"]))
+
+for language, owner, count, width in (("java", "AcgController", 18, 4), ("python", "AcgSrv", 14, 3)):
+    for action in ("acg", "acgpoint", "acgevent"):
+        method = "chart" if owner == "AcgController" and action == "acg" else action
+        GROUPS.append(group([f"{owner}.{method}"], f"reference/{language}/location/{action}",
+            ["rust/xuanyu-western/src/acg_engine.rs::source_request",
+             "rust/xuanyu-contract/src/reference_techniques/acg_protocol.rs::calculate"],
+            ["rust/xuanyu-service/src/reference_acg_final_tests.rs",
+             "web/src-tauri/src/native_commands.rs::tests::final_acg_protocols_and_legacy_consumers_reach_the_registered_native_wrapper",
+             "web/tests/tauriBridge-predictive-payload.test.ts",
+             "web/tests/acg-layers-v314.test.ts", "web/tests/acg-panel.test.tsx",
+             "web/tests/aux-acg-workbench-v313.test.tsx", "web/tests/acg-moment-v313.test.ts"],
+            ["docs/verification/2026-11-17-reference-technique-validation.md"],
+            "六个显式 ACG 来源协议分别保留 Java 白名单、必填参数与完整错误信封，以及 Python 的原始根参数和 err 值。796 份真实最终 HTTP 录制严格比较完整字段、数值与数组顺序，覆盖几何、点击报告、事件、历史历法和非法输入；旧工作台保留独立外层错误契约。来源与运行包构建关联仍未证明；真实 WebView IPC 另行核对。",
+            [f"rust/xuanyu-contract/test-data/technique-http-{language}-acg-part-{part:0{width}}.json.gz"
+             for part in range(1, count + 1)]
+            + [f"rust/xuanyu-contract/test-data/technique-http-{language}-acg-boundaries.json.gz"],
+            ["web/src/platform/tauriBridge.ts::WEB_REFERENCE_TECHNIQUE_ENDPOINTS",
+             f"{SERVICE} endpoint=location/{action}; HTTP POST /api/v1/predict/native",
+             f"{TAURI} endpoint=location/{action}"]))
 
 # The native workbench keeps its established errors. These twelve named source
 # protocols independently preserve the final Python/Java response boundary.
@@ -362,7 +402,7 @@ for symbol, (language, action) in SKY_PROTOCOLS.items():
         assert action.startswith("jdn/"), symbol
         function = "compute_jdn_" + action.rsplit("/", 1)[1] + ("_java" if language == "java" else "")
         spec = group([symbol], f"reference/{language}/{action}",
-            [f"rust/horosa-bazi/src/calendar_engine.rs::{function}"],
+            [f"rust/xuanyu-bazi/src/calendar_engine.rs::{function}"],
             [ROUTER_TESTS], ["docs/verification/2026-11-17-backend-pc-jdn.md"],
             "JDN 直连来源与 PC 日期操作分开登记。")
         GROUPS.append(spec)
@@ -375,7 +415,7 @@ for symbol, (language, action) in SKY_PROTOCOLS.items():
             f"{TAURI} endpoint={old_route}",
         ]
         spec["route"] = f"reference/{language}/{action}"
-    spec["engine"] = ["rust/horosa-contract/src/reference_techniques/sky_protocol.rs::calculate"] + list(spec["engine"])
+    spec["engine"] = ["rust/xuanyu-contract/src/reference_techniques/sky_protocol.rs::calculate"] + list(spec["engine"])
     spec["tests"] = list(spec["tests"]) + [
         f"{ROUTER_TESTS}::sky_and_relative_protocols_match_final_http_observations",
         "web/src-tauri/src/native_commands.rs::tests::final_sky_protocols_preserve_source_errors_through_the_native_wrapper",
@@ -383,8 +423,8 @@ for symbol, (language, action) in SKY_PROTOCOLS.items():
     ]
     spec["reports"] = list(spec["reports"]) + ["docs/verification/2026-11-17-reference-technique-validation.md"]
     spec["fixtures"] = list(spec["fixtures"]) + [
-        f"rust/horosa-contract/test-data/technique-http-{language}-sky-relative.json.gz",
-    ] + (["rust/horosa-contract/test-data/technique-http-java-sky-relative-required.json.gz"] if language == "java" else [])
+        f"rust/xuanyu-contract/test-data/technique-http-{language}-sky-relative.json.gz",
+    ] + (["rust/xuanyu-contract/test-data/technique-http-java-sky-relative-required.json.gz"] if language == "java" else [])
     spec["extra_entrypoints"] = list(spec["extra_entrypoints"]) + [
         "web/src/platform/tauriBridge.ts::WEB_REFERENCE_TECHNIQUE_ENDPOINTS",
     ]
@@ -392,28 +432,28 @@ for symbol, (language, action) in SKY_PROTOCOLS.items():
 
 SPECIAL_PAN = {
     "symbol": "CeTianSrv.pan",
-    "engine": ["rust/horosa-contract/src/cetian_reference_api.rs::calculate",
-               "rust/horosa-cnyibu/src/cetian_full_chart.rs::compute",
-               "rust/horosa-contract/src/cetian_mount.rs::compute"],
+    "engine": ["rust/xuanyu-contract/src/cetian_reference_api.rs::calculate",
+               "rust/xuanyu-cnyibu/src/cetian_full_chart.rs::compute",
+               "rust/xuanyu-contract/src/cetian_mount.rs::compute"],
     "entrypoints": [
                     f"{SERVICE} endpoint=cetian/pan; HTTP POST /api/v1/cetian/pan",
                     f"{TAURI} endpoint=cetian/pan",
-                    "rust/horosa-contract/src/predictive_rpc.rs::calculate endpoint=mingother/cetian/ai-mount",
+                    "rust/xuanyu-contract/src/predictive_rpc.rs::calculate endpoint=mingother/cetian/ai-mount",
                     "web/src-tauri/src/lib.rs::universal_backend_rpc endpoint=mingother/cetian/ai-mount"],
-    "tests": ["rust/horosa-contract/tests/cetian_reference_api.rs", ROUTER_TESTS,
-              "rust/horosa-cnyibu/tests/backend_cetian_classic.rs",
-              "rust/horosa-cnyibu/tests/backend_cetian_classic_historical.rs",
-              "rust/horosa-cnyibu/tests/backend_cetian_sxtwl_historical.rs",
-              "rust/horosa-contract/tests/backend_cetian_classic.rs",
-              "rust/horosa-contract/tests/backend_cetian_classic_historical.rs",
-              "rust/horosa-contract/tests/backend_cetian_sxtwl_historical.rs",
-              "rust/horosa-contract/tests/cetian_mount_reference.rs"],
+    "tests": ["rust/xuanyu-contract/tests/cetian_reference_api.rs", ROUTER_TESTS,
+              "rust/xuanyu-cnyibu/tests/backend_cetian_classic.rs",
+              "rust/xuanyu-cnyibu/tests/backend_cetian_classic_historical.rs",
+              "rust/xuanyu-cnyibu/tests/backend_cetian_sxtwl_historical.rs",
+              "rust/xuanyu-contract/tests/backend_cetian_classic.rs",
+              "rust/xuanyu-contract/tests/backend_cetian_classic_historical.rs",
+              "rust/xuanyu-contract/tests/backend_cetian_sxtwl_historical.rs",
+              "rust/xuanyu-contract/tests/cetian_mount_reference.rs"],
     "reports": ["docs/verification/2026-11-16-backend-cetian-calendar.md",
                 "docs/verification/2026-11-17-backend-cetian-raw-pan.md", ROUTES_REPORT],
-    "fixtures": ["rust/horosa-contract/test-data/backend-cetian-pan-original.json.gz",
-                 "rust/horosa-cnyibu/test-data/backend-cetian-classic-original.json",
-                 "rust/horosa-cnyibu/test-data/backend-cetian-classic-historical-original.json",
-                 "rust/horosa-cnyibu/test-data/backend-cetian-sxtwl-historical-original.json"],
+    "fixtures": ["rust/xuanyu-contract/test-data/backend-cetian-pan-original.json.gz",
+                 "rust/xuanyu-cnyibu/test-data/backend-cetian-classic-original.json",
+                 "rust/xuanyu-cnyibu/test-data/backend-cetian-classic-historical-original.json",
+                 "rust/xuanyu-cnyibu/test-data/backend-cetian-sxtwl-historical-original.json"],
     "notes": "经典朔望月与修正农历分别计算；历史星历与原版无效月号边界见报告。",
 }
 
@@ -448,8 +488,8 @@ MANCY_PROTOCOLS = {
 MANCY_NEW_JAVA_ENGINES = {
     "bazi/direct": "rust/astrostudycn/src/bazi.rs::reference_direct",
     "ziwei/birth": "rust/astrostudycn/src/ziwei.rs::reference_birth",
-    "common/gong12": "rust/horosa-bazi/src/auxiliary_gong12.rs::gong12_query",
-    "common/gong12gods": "rust/horosa-bazi/src/auxiliary_gong12.rs::gong12_catalog",
+    "common/gong12": "rust/xuanyu-bazi/src/auxiliary_gong12.rs::gong12_query",
+    "common/gong12gods": "rust/xuanyu-bazi/src/auxiliary_gong12.rs::gong12_catalog",
 }
 for language, protocols in MANCY_PROTOCOLS.items():
     for symbol, action in protocols.items():
@@ -474,30 +514,30 @@ for language, protocols in MANCY_PROTOCOLS.items():
                 spec["route"] = route
             else:
                 engine = (MANCY_NEW_JAVA_ENGINES[action] if language == "java" else
-                          "rust/horosa-contract/src/mancy_reference_api.rs::calculate")
+                          "rust/xuanyu-contract/src/mancy_reference_api.rs::calculate")
                 spec = group([symbol], route, [engine], [], [], "")
                 GROUPS.append(spec)
             spec["extra_entrypoints"] = list(spec["extra_entrypoints"]) + [
                 "web/src/platform/tauriBridge.ts::WEB_REFERENCE_TECHNIQUE_ENDPOINTS",
             ]
-        spec["engine"] = ["rust/horosa-contract/src/reference_techniques/eastern_protocol.rs::calculate"] + list(spec["engine"])
+        spec["engine"] = ["rust/xuanyu-contract/src/reference_techniques/eastern_protocol.rs::calculate"] + list(spec["engine"])
         spec["tests"] = list(spec["tests"]) + [
             f"{ROUTER_TESTS}::mancy_and_eastern_protocols_match_final_http_observations",
             "web/tests/tauriBridge-predictive-payload.test.ts",
         ]
         spec["reports"] = list(spec["reports"]) + ["docs/verification/2026-11-17-reference-technique-validation.md"]
         spec["fixtures"] = list(spec["fixtures"]) + [
-            f"rust/horosa-contract/test-data/technique-http-{language}-mancy-final.json.gz",
+            f"rust/xuanyu-contract/test-data/technique-http-{language}-mancy-final.json.gz",
         ]
         if language == "java" and action == "common/gong12":
-            spec["fixtures"].append("rust/horosa-contract/test-data/technique-http-java-mancy-components.json.gz")
+            spec["fixtures"].append("rust/xuanyu-contract/test-data/technique-http-java-mancy-components.json.gz")
         if language == "python":
             if action.split("/", 1)[0] in {"geomancy", "jingjue", "jinkou", "taixuan", "taiyi", "wuzhao", "qimen"}:
-                spec["fixtures"].append("rust/horosa-contract/test-data/technique-http-python-mancy-options.json.gz")
+                spec["fixtures"].append("rust/xuanyu-contract/test-data/technique-http-python-mancy-options.json.gz")
             if action == "jingjue/pan":
-                spec["fixtures"].append("rust/horosa-contract/test-data/technique-http-python-mancy-controlled.json.gz")
+                spec["fixtures"].append("rust/xuanyu-contract/test-data/technique-http-python-mancy-controlled.json.gz")
             if action in {"wangji/pan", "wuzhao/pan"}:
-                spec["fixtures"].append("rust/horosa-contract/test-data/technique-http-python-mancy-boundaries.json.gz")
+                spec["fixtures"].append("rust/xuanyu-contract/test-data/technique-http-python-mancy-boundaries.json.gz")
         spec["notes"] += " 33 个显式来源协议保留 Java 必填字段/错误信封和 Python 根参数/类型回显；1226 条确定性最终 HTTP 录制严格比较全部字段，另保留一个随机契约。23 点换日、直时农历与部分四化表独立覆盖；源码与运行包构建关联仍未证明，命令包装不等于真实 WebView IPC。"
 
 XUANSHI_EVENTS = {"events", "event", "map", "persons_graph", "timeline", "facets", "events_meta"}
@@ -507,16 +547,9 @@ XUANSHI_EDITORIAL = {"figures", "figure", "techniques", "technique", "celestial_
 XUANSHI_OTHER = {"summary", "search"}
 XUANSHI_ALL = XUANSHI_EVENTS | XUANSHI_CELESTIAL | XUANSHI_EDITORIAL | XUANSHI_OTHER
 
-CALC_OUT_OF_SCOPE = {"CalcController.formula", "CalcController.calculate"}
-CALC_REASON = ("通用小工具公式帮助和表达式求值不属于本轮后端技法计算范围；"
-               "前端有限语法并非 Java FormulaUtility/mXparser 的等价后端。")
-PATTERN_OUT_OF_SCOPE = {"BaZiPatternController.pattern", "BaZiPatternController.update"}
-PATTERN_REASON = ("参考服务按四柱读取或初始化男女资料、属性和只读权限；更新需登录及编辑权限并写入缓存，"
-                  "属于资料存储与权限，不是自动计算格局。浏览器 localStorage 不能作为共享缓存或同协议后端的等价证明。")
-
 # Additional test-source references for old mappings. These are evidence only:
 # their presence does not imply that this checkout ran or passed the tests.
-GERMANY_TESTS = ["rust/horosa-contract/src/kinds/c-python-core/germany.rs::tests::" + name for name in (
+GERMANY_TESTS = ["rust/xuanyu-contract/src/kinds/c-python-core/germany.rs::tests::" + name for name in (
     "germany_current_reference_tnp_tropical_and_sidereal", "germany_current_reference_complete_midpoint_aspects",
     "germany_current_reference_legacy_sidereal_full_response", "germany_current_reference_sidereal_equatorial_midpoints",
     "germany_current_reference_options_complete_responses", "germany_golden",
@@ -525,31 +558,31 @@ GERMANY_TESTS = ["rust/horosa-contract/src/kinds/c-python-core/germany.rs::tests
 ENDPOINT_TEST = "rust/server-rs/tests/endpoint_goldens.rs::endpoint_goldens"
 ENRICHMENTS = {
     **{symbol: {"tests": GERMANY_TESTS,
-        "fixtures": ["rust/horosa-contract/test-data/backend-germany-sidereal-original.json",
-                     "rust/horosa-contract/test-data/germany-options-v313.json",
-                     "rust/horosa-contract/test-data/germany-coordinates-v313.json",
-                     "rust/horosa-contract/test-data/germany-davison-v313.json"],
+        "fixtures": ["rust/xuanyu-contract/test-data/backend-germany-sidereal-original.json",
+                     "rust/xuanyu-contract/test-data/germany-options-v313.json",
+                     "rust/xuanyu-contract/test-data/germany-coordinates-v313.json",
+                     "rust/xuanyu-contract/test-data/germany-davison-v313.json"],
         "reports": ["docs/verification/2026-11-16-backend-germany-sidereal.md"],
         "note": "当前 Python 来源 41 条是领域输入，旧版完整金标保留；Java 参数与信封和戴维森恒星制不由其自动证明。"}
        for symbol in ("GermanyTechController.midpoint", "GermanyAstroSrv.midpoint")},
-    **{symbol: {"tests": ["rust/horosa-contract/src/astro_predictive.rs::tests::" + name for name in (
+    **{symbol: {"tests": ["rust/xuanyu-contract/src/astro_predictive.rs::tests::" + name for name in (
                      "v314_south_pdchart_matches_reference", "v313_pdchart_year_days_matches_reference",
                      "v313_pdchart_time_keys_match_reference")] + [ENDPOINT_TEST],
-        "fixtures": ["rust/horosa-contract/test-data/primary-south-pdchart-v314.json",
-                     "rust/horosa-contract/test-data/primary-year-days-chart-v313.json",
-                     "rust/horosa-contract/test-data/primary-timekeys-chart-v313.json",
+        "fixtures": ["rust/xuanyu-contract/test-data/primary-south-pdchart-v314.json",
+                     "rust/xuanyu-contract/test-data/primary-year-days-chart-v313.json",
+                     "rust/xuanyu-contract/test-data/primary-timekeys-chart-v313.json",
                      "rust/server-rs/tests/endpoints/predict-native.json.gz"],
         "reports": [], "note": "v3.14 18 条比较完整结果，历史录制身份未独立证明；v3.13 两组仅比较弧和日期，旧 BFF 入口金标不是当前 Java 原线协议证明。"}
        for symbol in ("PredictiveController.pdchart", "PredictSrv.pdchart")},
     "PredictiveController.profection": {"tests": [
-        "rust/horosa-contract/src/kinds/c-python-core/profection.rs::tests::profection_golden",
-        "rust/horosa-service/src/lib.rs::tests::profection_solar_return_boundary_matches_v313_oracle", ENDPOINT_TEST],
-        "fixtures": ["rust/horosa-service/test-data/profection-boundary-v313.json",
+        "rust/xuanyu-contract/src/kinds/c-python-core/profection.rs::tests::profection_golden",
+        "rust/xuanyu-service/src/lib.rs::tests::profection_solar_return_boundary_matches_v313_oracle", ENDPOINT_TEST],
+        "fixtures": ["rust/xuanyu-service/test-data/profection-boundary-v313.json",
                      "rust/server-rs/tests/endpoints/predict-native.json.gz"], "reports": [],
         "note": "旧 BFF kind 全结果与 17 条入口星体黄经边界分别覆盖；Java 的默认值、空目标和信封不由 Python 录制自动证明。"},
     "PredictiveController.solararc": {"tests": [
-        "rust/horosa-contract/src/kinds/c-python-core/solararc.rs::tests::solararc_golden",
-        "rust/horosa-service/src/lib.rs::tests::solar_arc_native_uses_reference_birth_location", ENDPOINT_TEST],
+        "rust/xuanyu-contract/src/kinds/c-python-core/solararc.rs::tests::solararc_golden",
+        "rust/xuanyu-service/src/lib.rs::tests::solar_arc_native_uses_reference_birth_location", ENDPOINT_TEST],
         "fixtures": ["rust/server-rs/tests/endpoints/predict-native.json.gz"], "reports": [],
         "note": "旧 BFF kind 全结果与本机单盘太阳位置断言分别覆盖；Java 的空目标和信封不由 Python 录制自动证明。"},
 }
@@ -577,7 +610,7 @@ def evidence(reference):
     if reference.startswith("/"):
         # Prior static audit sometimes recorded an HTTP path alone; preserve it
         # as a route reference anchored to its actual service registration file.
-        path = "rust/horosa-service/src/lib.rs"
+        path = "rust/xuanyu-service/src/lib.rs"
     else:
         path = reference.split("::", 1)[0].split(" (", 1)[0]
     target = get_target(path)
@@ -617,10 +650,101 @@ def override_table():
                 raise ValueError(f"duplicate override: {symbol}")
             overrides[symbol] = {key: spec[key] for key in ("engine", "tests", "reports", "fixtures", "notes")}
             overrides[symbol]["entrypoints"] = entrypoints(spec["route"]) + list(spec["extra_entrypoints"])
+    overrides["PlanetariumSrv.index"] = {
+        "engine": ["rust/xuanyu-western/src/planetarium_state.rs::compute",
+                   "rust/xuanyu-contract/src/reference_techniques/sky_protocol.rs::calculate"],
+        "entrypoints": ["rust/xuanyu-service/src/reference_techniques.rs (HTTP POST /api/v1/reference/python/planetarium/)",
+                        f"{SERVICE} endpoint=reference/python/planetarium/index; HTTP POST /api/v1/predict/native"],
+        "tests": [f"{ROUTER_TESTS}::planetarium_index_preserves_the_mount_and_state_protocol",
+                  "scripts/audit/replay-active-techniques.py"],
+        "fixtures": ["scripts/audit/manifests/backend-active-release.json"],
+        "reports": ["docs/verification/2026-11-28-backend-v315-recapture.md"],
+        "notes": "星阙 Python 在 /planetarium 挂载天文馆，index 转发到 state。带尾斜线的计算入口和显式 index 共用天文馆算源，活动发布清单单独登记根入口的原始 HTTP 回包。",
+    }
     symbol = SPECIAL_PAN["symbol"]
     if symbol in overrides:
         raise ValueError(f"duplicate override: {symbol}")
     overrides[symbol] = {key: SPECIAL_PAN[key] for key in FIELDS + ("notes",)}
+    for method, route, handler in (("pattern", "/bazi/pattern", "query"),
+                                   ("update", "/bazi/pattern/update", "update")):
+        overrides[f"BaZiPatternController.{method}"] = {
+            "engine": ["rust/xuanyu-service/src/reference_techniques/bazi_pattern.rs",
+                       "rust/xuanyu-service/migrations/0002_bazi_pattern_records.sql"],
+            "entrypoints": [f"rust/xuanyu-service/src/reference_techniques.rs::bazi_pattern::{handler} (HTTP POST /api/v1/reference/java{route})"],
+            "tests": ["rust/xuanyu-service/src/reference_bazi_pattern_tests.rs",
+                      "scripts/audit/reference-bazi-pattern.py",
+                      "scripts/audit/replay-reference-archive-storage.py::isolated_candidate"],
+            "reports": ["docs/verification/2026-11-28-backend-v315-recapture.md"],
+            "fixtures": ["rust/xuanyu-service/test-data/bazi-pattern-source.json"],
+            "notes": "格局查询、权限、排盘写入和重启复读由有序本机 HTTP 回放核对。权限通过本机工具和管理令牌映射。参考端已有资料及 MongoDB 行为另行验收。",
+            "replayMode": "stateful-http",
+        }
+    archive_routes = {
+        "UserChartsController.addChart": ("create_archive", "POST /api/v1/archives"),
+        "UserChartsController.charts": ("list_archives", "GET /api/v1/archives"),
+        "UserChartsController.deleteChart": ("delete_archive", "DELETE /api/v1/archives/{id}"),
+        "UserChartsController.saveMemo": ("update_archive", "PATCH /api/v1/archives/{id}"),
+        "UserChartsController.updateChart": ("update_archive", "PATCH /api/v1/archives/{id}"),
+        "UserDataTransferController.exportData": ("export_backup", "GET /api/v1/backups/export?format=xlsx"),
+        "QueryChartController.chart": ("calculate", "POST /api/v1/archives/{id}/calculate"),
+    }
+    for symbol, (handler, route) in archive_routes.items():
+        service = "rust/xuanyu-service/src"
+        module = "archive_calculation" if handler == "calculate" else "storage_api"
+        engine = {
+            "calculate": f"{service}/archive_calculation.rs",
+            "export_backup": f"{service}/storage/backup_xlsx.rs::archive_workbook_rows",
+        }.get(handler, f"{service}/storage/archives.rs")
+        tests = ["scripts/audit/replay-reference-archive-storage.py"]
+        fixtures = ["rust/xuanyu-service/test-data/archive-http-source.json"]
+        notes = "本地 SQLite 有序 HTTP 回放覆盖档案读写和复算。星阙文件回退的备注与删除差异、MongoDB 和云账号权限单独验收。"
+        if handler == "export_backup":
+            tests += [f"{service}/storage/backup_xlsx.rs::workbook_rows_follow_reference_name_and_update_order",
+                      "scripts/audit/reference-archive-workbook.py", "scripts/audit/reference-archive-name-order.py"]
+            fixtures += ["rust/xuanyu-service/test-data/archive-workbook-name-order.json",
+                         "rust/xuanyu-service/data/reference/pinyin4j-first-readings.tsv"]
+        if handler == "calculate":
+            tests.append(f"{service}/reference_techniques_tests.rs::archive_recalculation_matches_starque_over_local_and_portless_transports")
+            fixtures.append("rust/xuanyu-contract/test-data/archive-query-final.json.gz")
+        overrides[symbol] = {
+            "engine": [engine],
+            "entrypoints": [f"{service}/{module}.rs::{handler} ({route})"],
+            "tests": tests,
+            "reports": ["docs/verification/2026-11-28-backend-v315-recapture.md"],
+            "fixtures": fixtures,
+            "notes": notes,
+            "replayMode": "stateful-http",
+        }
+    clocks = {"time": "/common/time", "timeJson": "/common/tm", "timeDetail": "/common/tmdetail",
+              "prevmonth": "/common/prevmonth"}
+    clock = "rust/xuanyu-service/src/reference_system_clock.rs"
+    for method, route in clocks.items():
+        overrides[f"SystemController.{method}"] = {
+            "engine": [clock],
+            "entrypoints": [f"{clock}::router (HTTP GET and POST {route})"],
+            "tests": ["scripts/audit/replay-reference-system-clock.py", "scripts/tests/test_reference_system_clock.py",
+                      "scripts/tests/reference-stateful-clock.test.mjs"],
+            "reports": ["target/workspace-test-artifacts/backend-source-cases/v315-system-clock.dual.json"],
+            "fixtures": ["rust/xuanyu-service/test-data/system-clock-source.json"],
+            "notes": "星阙与玄语分别按本机请求时间窗核验完整时钟值、类型和 HTTP 响应。原端录制覆盖 GET、POST、空参数及客户端伪时间。固定回放限本机四个时钟入口。",
+            "replayMode": "stateful-http",
+        }
+    runtime_probes = {
+        "HorosaIdentityController.execute": "GET /api/v1/reference/java/horosaIdentity",
+        "WebChartSrv.healthz": "GET and POST /api/v1/reference/python/healthz",
+        "WebChartSrv.horosaIdentity": "GET and POST /api/v1/reference/python/horosaIdentity",
+    }
+    for symbol, route in runtime_probes.items():
+        probe = "rust/xuanyu-service/src/reference_runtime.rs"
+        overrides[symbol] = {
+            "engine": [probe],
+            "entrypoints": [f"{probe} ({route})"],
+            "tests": [f"{probe}::tests", "scripts/audit/reference-runtime-probes.py"],
+            "reports": ["docs/verification/2026-11-28-backend-v315-recapture.md"],
+            "fixtures": ["rust/xuanyu-service/test-data/runtime-probes-source.json"],
+            "notes": "星阙本机探针的 HTTP 状态和完整 JSON 经合成 nonce 实测对照。稳定入口限回环服务，Python 参考预热阶段与玄语连续就绪检测分别记录。",
+            "replayMode": "stateful-http",
+        }
     for action in sorted(XUANSHI_ALL):
         symbol = f"XuanShiSrv.{action}"
         if action in XUANSHI_EVENTS:
@@ -633,13 +757,13 @@ def override_table():
             module = "summary" if action == "summary" else "search"
             test, report = "xuanshi_core_oracle.rs", "2026-11-16-backend-xuanshi.md"
         overrides[symbol] = {
-            "engine": ["rust/horosa-core/src/xuanshi.rs::handle_xuanshi_rpc",
-                       f"rust/horosa-core/src/xuanshi/{module}.rs"],
-            "entrypoints": [f"rust/horosa-service/src/xuanshi_api.rs::query POST /api/v1/xuanshi/{action}",
+            "engine": ["rust/xuanyu-core/src/xuanshi.rs::handle_xuanshi_rpc",
+                       f"rust/xuanyu-core/src/xuanshi/{module}.rs"],
+            "entrypoints": [f"rust/xuanyu-service/src/xuanshi_api.rs::query POST /api/v1/xuanshi/{action}",
                             f"web/src-tauri/src/lib.rs::universal_backend_rpc endpoint=xuanshi/{action}",
                             f"web/src-tauri/src/native_commands.rs::xuanshi_rpc action={action}"],
-            "tests": [f"rust/horosa-core/tests/{test}",
-                      "rust/horosa-service/src/xuanshi_http_tests.rs::all_26_queries_are_reachable_and_match_independent_reference_results"],
+            "tests": [f"rust/xuanyu-core/tests/{test}",
+                      "rust/xuanyu-service/src/xuanshi_http_tests.rs::all_26_queries_are_reachable_and_match_independent_reference_results"],
             "reports": [f"docs/verification/{report}", "docs/verification/2026-11-16-backend-xuanshi.md"],
             "fixtures": [],
             "notes": "真实只读数据库查询；HTTP/Tauri 与资源部署边界及专项结果见报告。",
@@ -685,21 +809,17 @@ def enrich(inventory):
     return result
 
 
-def proposed(original, audit_row, override):
+def proposed(audit_row, override):
     prior = old_audit(audit_row)
-    symbol = original["symbol"]
     status = audit_row["status"]
-    if symbol in CALC_OUT_OF_SCOPE | PATTERN_OUT_OF_SCOPE:
-        reason = CALC_REASON if symbol in CALC_OUT_OF_SCOPE else PATTERN_REASON
-        return {"status": "out-of-scope", "engine": [], "entrypoints": [], "tests": [], "reports": [],
-                "fixtures": [], "notes": reason, "historicalAudit": prior, "generatedBy": MARKER}
+    if override is not None:
+        replay = {"replayMode": override["replayMode"]} if "replayMode" in override else {}
+        return {"status": "identified", **replay, **{key: evidence_list(override[key]) for key in FIELDS},
+                "notes": override["notes"] + " 此状态只表示已登记候选实现和证据，不表示完整验证通过。",
+                "historicalAudit": prior, "evidenceOrigin": "reference-batch-candidate", "generatedBy": MARKER}
     if status == "excluded":
         return {"status": "out-of-scope", "engine": [], "entrypoints": [], "tests": [], "reports": [],
                 "fixtures": [], "notes": audit_row["notes"], "historicalAudit": prior, "generatedBy": MARKER}
-    if override is not None:
-        return {"status": "identified", **{key: evidence_list(override[key]) for key in FIELDS},
-                "notes": override["notes"] + " 此状态只表示已登记候选实现和证据，不表示完整验证通过。",
-                "historicalAudit": prior, "evidenceOrigin": "reference-batch-candidate", "generatedBy": MARKER}
     static_tests, fixtures = split_test_references(audit_row["tests"])
     has_candidate = bool(audit_row["engine"] or audit_row["entrypoints"] or static_tests)
     state = "identified" if has_candidate else "pending"
@@ -753,7 +873,7 @@ def apply(inventory, audit):
     result = copy.deepcopy(inventory)
     overrides = override_table()
     symbol_counts = Counter(row["symbol"] for row in result["entries"])
-    for symbol in set(overrides) | CALC_OUT_OF_SCOPE | PATTERN_OUT_OF_SCOPE:
+    for symbol in overrides:
         if symbol_counts[symbol] != 1:
             raise ValueError(f"expected a unique source symbol: {symbol} ({symbol_counts[symbol]})")
     for row in result["entries"]:
@@ -768,7 +888,7 @@ def apply(inventory, audit):
             continue
         if state != "pending" and current.get("generatedBy") != MARKER:
             raise ValueError(f"refusing to overwrite manually reviewed implementation: {row['id']}")
-        row["implementation"] = proposed(row, indexed[row["id"]], overrides.get(row["symbol"]))
+        row["implementation"] = proposed(indexed[row["id"]], overrides.get(row["symbol"]))
     if [{k: x[k] for k in ANCHORS} for x in result["entries"]] != [
         {k: x[k] for k in ANCHORS} for x in inventory["entries"]
     ]:

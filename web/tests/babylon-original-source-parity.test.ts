@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { sha256, occurrences, undoNormalizations } from "./helpers/vendoredSourceParity";
 import { restoreProjectDisplaySource } from "./helpers/restoreProjectDisplaySource";
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -31,31 +31,6 @@ const oracle: any = JSON.parse(
 const META = oracle.meta as any;
 const FILES = META.files as Record<string, any>;
 const ROOT = path.resolve(process.cwd(), "src/platform/babylon");
-
-const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
-
-function occurrences(text: string, needle: string): number {
-  if (!needle) return 0;
-  let n = 0;
-  let at = text.indexOf(needle);
-  while (at >= 0) {
-    n += 1;
-    at = text.indexOf(needle, at + needle.length);
-  }
-  return n;
-}
-
-/** 逆向回放声明变更：从 vendored 正文还原原版正文。 */
-function undoNormalizations(vendoredBody: string, ops: Op[], label: string): string {
-  let text = vendoredBody;
-  for (let i = ops.length - 1; i >= 0; i -= 1) {
-    const op = ops[i];
-    expect(op.op, `${label} 只登记 sub 归一化`).toBe("sub");
-    expect(occurrences(text, op.to), `${label} 逆向(${i}) 期望 ${op.count} 处 ${JSON.stringify(op.to)}`).toBe(op.count);
-    text = text.split(op.to).join(op.from);
-  }
-  return text;
-}
 
 const NS: Record<string, any> = {
   units: Units, calendar: Calendar, micro: Micro, math: MathAstro,

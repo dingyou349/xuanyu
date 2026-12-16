@@ -7,7 +7,7 @@
   },
   "profile": { "gender": "male", "date": "1990-01-01", "time": "12:00:00", "zone": "+08:00", "latitude": 30, "longitude": 120, "cityName": "杭州" },
   "preferences": {
-    "horosa.shusuan.settings.v1": { "version": 1, "values": { "canpingMethod": "gu", "canpingDayun": "mingGongQiyun", "zhengchuanSchool": "tieban" } }
+    "xuanyu.shusuan.settings.v1": { "version": 1, "values": { "canpingMethod": "gu", "canpingDayun": "mingGongQiyun", "zhengchuanSchool": "tieban" } }
   },
   "cases": {
     "shaozi": { "root": "[aria-label='邵子神数盘面']", "fields": [

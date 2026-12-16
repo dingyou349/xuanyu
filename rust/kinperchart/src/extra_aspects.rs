@@ -12,13 +12,7 @@ use serde_json::{json, Map, Value};
 
 use crate::PerChart;
 
-/// `const.LIST_SEVEN_PLANETS`。
-const SEVEN: [&str; 7] = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"];
-/// `const.LIST_SIGNS`。
-const SIGNS: [&str; 12] = [
-    "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius",
-    "Capricorn", "Aquarius", "Pisces",
-];
+use crate::dignities::{SEVEN_PLANETS as SEVEN, SIGN_LIST as SIGNS};
 /// `perchart.py:3742` `MAJOR = (0, 60, 90, 120, 180)`。
 const MAJOR: [f64; 5] = [0.0, 60.0, 90.0, 120.0, 180.0];
 /// `perchart.py:3743` `HARD = (0, 90, 180)`。
@@ -170,12 +164,12 @@ pub fn vulcan(base: &PerChart) -> Result<Option<Value>, String> {
     let mut lon: Option<f64> = None;
     let mut method = mode.to_string();
     if mode == "weston" {
-        let sidereal = horosa_ephe::chart_parameters::is_sidereal(params);
-        let (_, sidereal_mode) = horosa_ephe::chart_parameters::ayanamsa(params);
-        let flags = horosa_ephe::SWIEPH
-            | horosa_ephe::SPEED
-            | if sidereal { horosa_ephe::SIDEREAL } else { 0 };
-        let attempt = horosa_ephe::EphemerisSession::new(if sidereal { Some(sidereal_mode) } else { None })
+        let sidereal = xuanyu_ephe::chart_parameters::is_sidereal(params);
+        let (_, sidereal_mode) = xuanyu_ephe::chart_parameters::ayanamsa(params);
+        let flags = xuanyu_ephe::SWIEPH
+            | xuanyu_ephe::SPEED
+            | if sidereal { xuanyu_ephe::SIDEREAL } else { 0 };
+        let attempt = xuanyu_ephe::EphemerisSession::new(if sidereal { Some(sidereal_mode) } else { None })
             .and_then(|session| session.planet(jd, 55, flags));
         match attempt {
             Ok(xx) => lon = Some(xx[0].rem_euclid(360.0)),

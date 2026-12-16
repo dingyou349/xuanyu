@@ -1,0 +1,430 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ==========================================================================
+   玄语 · 星运移动端 Apple HIG 专属设计层（< 768px）
+   - 精简无重复双层顶栏与技法胶囊水平轻扫反馈
+   - 主限法统一液态玻璃底部悬浮操作岛
+   - Apple Maps 风格极简三档手势抽屉（单行头 + 去红杠 + 去重复大标题）
+   - iOS 底部 Action Sheet 选项选择器与全量 ≥44px 触控热区守卫
+   ========================================================================== */
+
+@media (min-width: 768px) {
+  .pd-mobile-floating-dock {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  /* ── 1. 星运移动端焦点防遮挡与紧凑顶栏去重 ── */
+  .xuanyu-direction-super-board {
+    scroll-padding-bottom: calc(88px + var(--xy-safe-bottom, 0px));
+  }
+
+  .mobile-direction-ribbon-bar[data-phone-bar="true"] {
+    padding: 4px 0 8px;
+    gap: 6px;
+    border: 0;
+    border-bottom: 1px solid var(--xy-hairline);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .mobile-direction-ribbon-bar[data-phone-bar="true"] .all-techniques-btn[data-picker-only] {
+    min-height: var(--xy-touch, 44px);
+    height: var(--xy-touch, 44px);
+    padding: 0 12px;
+    border-radius: var(--xy-radius-lg);
+    border-color: var(--xy-hairline-strong);
+    background: var(--xy-surface);
+    box-shadow: inset 0 1px 0 var(--xy-specular-top);
+    touch-action: pan-y;
+    transition: transform 180ms var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1)), background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .mobile-direction-ribbon-bar[data-phone-bar="true"] .all-techniques-btn[data-swiping="true"] {
+    transition: none;
+    border-color: color-mix(in srgb, var(--xy-accent) 44%, var(--xy-hairline-strong));
+    background: var(--xy-surface-raised);
+  }
+
+  .mobile-direction-ribbon-bar[data-phone-bar="true"] .direction-current-technique {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .mobile-direction-ribbon-bar[data-phone-bar="true"] .direction-current-technique strong {
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--xy-text);
+  }
+
+  .mobile-direction-ribbon-bar[data-phone-bar="true"] .direction-current-technique small {
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--xy-text-muted);
+    letter-spacing: 0.01em;
+  }
+
+  .mobile-direction-ribbon-bar[data-phone-bar="true"] .direction-current-technique small::after {
+    content: none;
+  }
+
+  .direction-mobile-icon-btn {
+    flex: 0 0 var(--xy-touch, 44px);
+    width: var(--xy-touch, 44px);
+    height: var(--xy-touch, 44px);
+    min-width: var(--xy-touch, 44px);
+    min-height: var(--xy-touch, 44px);
+    border-radius: var(--xy-radius-lg);
+    border-color: var(--xy-hairline-strong);
+    background: var(--xy-surface);
+    color: var(--xy-text-secondary);
+    box-shadow: inset 0 1px 0 var(--xy-specular-top);
+    touch-action: manipulation;
+    transition: transform 110ms var(--xy-ease-snap, ease), background-color 140ms ease, color 140ms ease;
+  }
+
+  .direction-mobile-icon-btn:active:not(:disabled) {
+    transform: scale(0.95);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+
+  /* ── 2. 主限法统一液态玻璃底部悬浮操作岛 & 44px 触控标准 ── */
+  .xuanyu-pd-workspace {
+    padding-bottom: calc(88px + var(--xy-safe-bottom, 0px));
+  }
+
+  .xuanyu-pd-workspace .mobile-pd-compact-ribbon.is-phone {
+    padding: 2px 0 6px;
+    border-bottom: 0;
+  }
+
+  .xuanyu-pd-workspace .mobile-pd-compact-ribbon.is-phone .pd-mobile-view-options {
+    min-height: var(--xy-touch, 44px);
+    padding: 2px;
+    border-radius: var(--xy-radius-lg);
+  }
+
+  .xuanyu-pd-workspace .mobile-pd-compact-ribbon.is-phone .view-toggle-btn {
+    min-height: var(--xy-touch, 44px);
+    height: var(--xy-touch, 44px);
+    font-size: 13px;
+    border-radius: calc(var(--xy-radius-lg) - 3px);
+  }
+
+  .xuanyu-pd-workspace .pd-mobile-floating-dock {
+    z-index: var(--xy-z-dock);
+    left: 0;
+    right: 0;
+    bottom: calc(var(--xy-safe-bottom, 0px) + 12px);
+    width: fit-content;
+    max-width: calc(100vw - 24px);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 5px;
+    border: 1px solid var(--xy-hairline-strong);
+    border-radius: var(--xy-radius-full);
+    background: color-mix(in srgb, var(--xy-surface-raised) var(--xy-liquid-glass-pill-tint, 78%), transparent);
+    -webkit-backdrop-filter: blur(18px) var(--xy-liquid-glass-tone, saturate(180%));
+    backdrop-filter: blur(18px) var(--xy-liquid-glass-tone, saturate(180%));
+    box-shadow: inset 0 1px 0 var(--xy-specular-top), var(--xy-shadow-floating);
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    transition: transform 260ms var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1)), opacity 200ms var(--xy-ease-snap, ease);
+  }
+
+  .xuanyu-pd-workspace .pd-mobile-floating-dock[data-tucked="true"] {
+    transform: translate3d(0, calc(100% + 28px + var(--xy-safe-bottom, 0px)), 0);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .xuanyu-pd-workspace .pd-mobile-floating-dock .pd-dock-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    height: var(--xy-touch, 44px);
+    min-height: var(--xy-touch, 44px);
+    min-width: var(--xy-touch, 44px);
+    padding: 0 14px;
+    gap: 5px;
+    border: 0;
+    border-radius: var(--xy-radius-full);
+    background: transparent;
+    color: var(--xy-text);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .xuanyu-pd-workspace .pd-mobile-floating-dock .pd-dock-btn.is-active,
+  .xuanyu-pd-workspace .pd-mobile-floating-dock .pd-dock-btn.is-dirty,
+  .xuanyu-pd-workspace .pd-mobile-floating-dock .pd-dock-btn.has-ext {
+    color: var(--xy-accent);
+  }
+
+  .xuanyu-pd-workspace .filter-pill,
+  .xuanyu-pd-workspace .age-jump-btn,
+  .xuanyu-pd-workspace .pd-filter-reset-btn {
+    min-height: var(--xy-touch, 44px);
+    min-width: var(--xy-touch, 44px);
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+
+  /* ── 3. 星运工具抽屉：iOS 分组行列表 ── */
+  .direction-tools-list {
+    gap: 0;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface);
+    overflow: hidden;
+  }
+
+  .direction-tools-list button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: var(--xy-touch, 44px);
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .direction-tools-list button + button {
+    border-top: 1px solid var(--xy-hairline);
+  }
+
+  .direction-tools-list button:active {
+    background: var(--xy-surface-sunken);
+  }
+
+  /* ── 4. 星运内 Apple Maps 极简三档手势抽屉（仅作用域在星运移动端） ── */
+  .xuanyu-direction-super-board .xy-mobile-workbench-overlay .xy-sheet-detent-bar,
+  .direction-mobile-minimal-sheet .xy-sheet-detent-bar {
+    display: none;
+  }
+
+  .direction-mobile-minimal-sheet .xy-overlay-head {
+    padding: 2px 14px 10px;
+    gap: 8px;
+  }
+
+  .direction-mobile-minimal-sheet .xy-overlay-head h2 {
+    font-family: var(--xy-font-ui);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .direction-mobile-minimal-sheet .xy-overlay-head h2::before {
+    content: none;
+    display: none;
+  }
+
+  /* 隐藏抽屉正文里与抽屉标题重复的一级标题，收口「口径说明」为克制胶囊 */
+  .direction-mobile-minimal-sheet .timed-predictive-heading > h3,
+  .direction-mobile-minimal-sheet .zr-side-heading > h2,
+  .direction-mobile-minimal-sheet .pdchart-heading > div > h2,
+  .direction-mobile-minimal-sheet .direction-ephemeris-head > h3 {
+    display: none;
+  }
+
+  .direction-mobile-minimal-sheet .timed-predictive-heading {
+    justify-content: flex-end;
+    margin-bottom: 4px;
+  }
+
+  .direction-mobile-minimal-sheet .timed-predictive-heading details summary,
+  .direction-mobile-minimal-sheet .zr-side-heading summary,
+  .direction-mobile-minimal-sheet .pdchart-heading summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-surface);
+    color: var(--xy-text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  /* 修复抽屉内相位表「六合」等 2 字相位被折成两行的问题 */
+  .direction-mobile-minimal-sheet .timed-predictive-table-scroll th:nth-child(2),
+  .direction-mobile-minimal-sheet .timed-predictive-table-scroll td:nth-child(2) {
+    white-space: nowrap;
+    width: 20%;
+  }
+
+  .direction-mobile-minimal-sheet .timed-predictive-table-scroll th:nth-child(1) {
+    width: 26%;
+  }
+
+  .direction-mobile-minimal-sheet .timed-predictive-table-scroll th:nth-child(3) {
+    width: 34%;
+  }
+
+  .direction-mobile-minimal-sheet .timed-predictive-table-scroll th:nth-child(4) {
+    width: 20%;
+  }
+
+  /* ── 5. 本命基准 & 主限法参数 / 扩展 / 列设置：原生 iOS 底部手势 Sheet ── */
+  .direction-mobile-sheet-dialog.pd-modal-dialog,
+  .direction-mobile-sheet-dialog.mobile-drawer-sheet,
+  .direction-mobile-sheet-dialog.pd-modal-dialog.small {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-top: 1px solid var(--xy-hairline-strong);
+    border-radius: 20px 20px 0 0;
+    background: var(--xy-surface-raised);
+    --drawer-content-max-height: min(92dvh, calc(var(--xy-overlay-visible-height, 100dvh) - 12px));
+  }
+
+  .direction-mobile-sheet-dialog .direction-mobile-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+    padding: 4px 12px 10px 16px;
+    border-bottom: 1px solid var(--xy-hairline);
+    background: transparent;
+  }
+
+  .direction-mobile-sheet-dialog .direction-mobile-sheet-head h4,
+  .direction-mobile-sheet-dialog .direction-mobile-sheet-head h3 {
+    margin: 0;
+    font-family: var(--xy-font-ui);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--xy-text);
+  }
+
+  .direction-mobile-sheet-dialog .direction-mobile-sheet-close {
+    width: var(--xy-touch, 44px);
+    height: var(--xy-touch, 44px);
+    min-width: var(--xy-touch, 44px);
+    min-height: var(--xy-touch, 44px);
+    border-radius: var(--xy-radius-full);
+    color: var(--xy-text-secondary);
+  }
+
+  .direction-mobile-sheet-dialog .modal-body-list,
+  .direction-mobile-sheet-dialog .modal-body-grid,
+  .direction-mobile-sheet-dialog .drawer-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 16px;
+  }
+
+  .direction-mobile-sheet-dialog .direction-radix-form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .direction-mobile-sheet-dialog .modal-body-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .direction-mobile-sheet-dialog .orb-input-group input,
+  .direction-mobile-sheet-dialog .drawer-item input,
+  .direction-mobile-sheet-dialog .pd-text-input,
+  .direction-mobile-sheet-dialog .pd-number-input {
+    min-height: var(--xy-touch, 44px);
+    font-size: 16px;
+  }
+
+  .direction-mobile-sheet-dialog [role="combobox"],
+  .direction-mobile-sheet-dialog .direction-radix-city-btn,
+  .direction-mobile-sheet-dialog .modal-checkbox-row,
+  .direction-mobile-sheet-dialog .mobile-pd-extra-actions button {
+    min-height: var(--xy-touch, 44px);
+  }
+
+  .direction-mobile-sheet-dialog .modal-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 4px;
+    font-size: 14.5px;
+  }
+
+  .direction-mobile-sheet-dialog .direction-radix-inline-toggle {
+    min-height: var(--xy-touch, 44px);
+    padding: 0 10px;
+  }
+
+  .direction-mobile-sheet-dialog .modal-footer,
+  .direction-mobile-sheet-dialog .drawer-footer {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 16px calc(12px + var(--xy-safe-bottom, 0px) + var(--xy-overlay-inset-bottom, 0px));
+    border-top: 1px solid var(--xy-hairline);
+    background: var(--xy-surface-raised);
+  }
+
+  .direction-mobile-sheet-dialog .modal-footer button,
+  .direction-mobile-sheet-dialog .drawer-footer button {
+    min-height: var(--xy-touch, 44px);
+    padding: 0 18px;
+    font-size: 15px;
+    border-radius: var(--xy-radius-lg);
+  }
+
+  .direction-mobile-sheet-dialog .drawer-footer .drawer-submit-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-direction-ribbon-bar[data-phone-bar="true"] .all-techniques-btn[data-picker-only],
+  .direction-mobile-icon-btn,
+  .xuanyu-pd-workspace .pd-mobile-floating-dock {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .xuanyu-pd-workspace .pd-mobile-floating-dock {
+    background: var(--xy-surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+}

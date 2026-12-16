@@ -22,7 +22,7 @@ interface BookmarkStore {
 
 declare global {
   interface Window {
-    __horosaXuanshiBM?: BookmarkStore;
+    __xuanyuXuanshiBM?: BookmarkStore;
   }
 }
 
@@ -40,7 +40,7 @@ function safeParseStorage(key: string): BookmarkRecord[] {
   }
 }
 
-function safeStringifyStorage(key: string, val: any): void {
+function safeStringifyStorage(key: string, val: unknown): void {
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(key, JSON.stringify(val));
@@ -57,11 +57,11 @@ function store(): BookmarkStore {
     }
     return _ssrStore;
   }
-  if (!window.__horosaXuanshiBM) {
+  if (!window.__xuanyuXuanshiBM) {
     const v = safeParseStorage(BM_KEY);
-    window.__horosaXuanshiBM = { list: v, subs: new Set() };
+    window.__xuanyuXuanshiBM = { list: v, subs: new Set() };
   }
-  return window.__horosaXuanshiBM;
+  return window.__xuanyuXuanshiBM;
 }
 
 function read(): BookmarkRecord[] {

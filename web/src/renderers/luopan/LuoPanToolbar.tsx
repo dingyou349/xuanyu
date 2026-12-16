@@ -1,5 +1,6 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
 import React from "react";
+import type { MarkerItem } from "./luopanConstants";
 
 export interface LuoPanToolbarProps {
   customFloorPlanImg: string | null;
@@ -8,7 +9,7 @@ export interface LuoPanToolbarProps {
   activeToolMode: "normal" | "door" | "place";
   setActiveToolMode: React.Dispatch<React.SetStateAction<"normal" | "door" | "place">>;
   handleAddMarker: () => void;
-  setMarkers: React.Dispatch<React.SetStateAction<any[]>>;
+  setMarkers: React.Dispatch<React.SetStateAction<MarkerItem[]>>;
   handleClearMarkers: () => void;
   handleExportPng: () => void;
   onOpenEngine: () => void;
@@ -91,9 +92,9 @@ export function LuoPanToolbar({
       </div>
 
       <div className="toolbar-selector-mid">
-        <span className="fengshui-legacy-mode">盘法：纳气盘法（简化几何）</span>
+        <span className="fengshui-legacy-mode">盘法：户型方位标注</span>
         <ShadcnButton unstyled type="button" className="fengshui-btn-action" onClick={onOpenEngine}>
-          改用引擎画布
+          返回纳气主画布
         </ShadcnButton>
       </div>
 

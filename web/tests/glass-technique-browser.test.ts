@@ -23,9 +23,9 @@ async function capture(extra: string[] = [], mobile = false) {
 }
 describe.skipIf(!browser)("technique glass in Chromium", () => {
   beforeAll(async () => {
-    profile = mkdtempSync(join(tmpdir(), "horosa-glass-technique-"));
+    profile = mkdtempSync(join(tmpdir(), "xuanyu-glass-technique-"));
     const cacheRoot = process.platform === "win32" ? realpathSync(resolve("node_modules")) : realpathSync(tmpdir());
-    cacheDirectory = mkdtempSync(join(cacheRoot, "horosa-technique-vite-"));
+    cacheDirectory = mkdtempSync(join(cacheRoot, "xuanyu-technique-vite-"));
     server = await createServer({ cacheDir: cacheDirectory, configFile: "vite.config.ts", logLevel: "error", clearScreen: false,
       optimizeDeps: { entries: ["tests/fixtures/glass-technique-browser.tsx"], include: ["lunar-javascript", "use-sync-external-store/shim"] }, server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
       plugins: [{ name: "glass-technique-fixture", configureServer(vite) {
@@ -62,12 +62,12 @@ describe.skipIf(!browser)("technique glass in Chromium", () => {
     if (cacheDirectory && existsSync(cacheDirectory)) {
       const root = process.platform === "win32" ? realpathSync(resolve("node_modules")) : realpathSync(tmpdir());
       const actual = realpathSync(cacheDirectory);
-      if (dirname(actual) !== root || !basename(actual).startsWith("horosa-technique-vite-")) throw Error("Unexpected test cache: " + actual);
+      if (dirname(actual) !== root || !basename(actual).startsWith("xuanyu-technique-vite-")) throw Error("Unexpected test cache: " + actual);
       rmSync(actual, { recursive: true, force: true });
     }
     if (profile) {
       const base = resolve(realpathSync(tmpdir())), actual = resolve(realpathSync(profile));
-      if (actual.startsWith(base + sep) && actual.slice(base.length + 1).startsWith("horosa-glass-technique-")) rmSync(actual, { recursive: true, force: true });
+      if (actual.startsWith(base + sep) && actual.slice(base.length + 1).startsWith("xuanyu-glass-technique-")) rmSync(actual, { recursive: true, force: true });
     }
   }, 30000);
   it("keeps input surfaces solid and theme-aware through scrolling and theme changes", () => {

@@ -1,7 +1,6 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
-import { LuoPanDial } from "../src/renderers/LuoPanDial";
-import { chooseSelectValue } from "./helpers/select";
+import { LuoPanDial } from "../src/renderers/luopan/LuoPanDial";
 
 /**
  * 风水户型盘（严禁造假口径）：
@@ -38,7 +37,7 @@ describe("风水户型盘：底图与标记不得造假", () => {
 
   it("默认不预置任何标记", () => {
     render(<LuoPanDial />);
-    chooseSelectValue("风水工作台", "geometry");
+    fireEvent.click(screen.getByRole("button", { name: "轻量方位标注" }));
     expect(document.querySelectorAll(".floorplan-marker-badge")).toHaveLength(0);
     // 判定页在无标记时只能明确说明尚未放置
     fireEvent.click(screen.getByText("判定"));
@@ -52,14 +51,14 @@ describe("风水户型盘：底图与标记不得造假", () => {
 
   it("无户型图时放置标记不会凭空产生标记（避免伪造底图上的坐标）", () => {
     render(<LuoPanDial />);
-    chooseSelectValue("风水工作台", "geometry");
+    fireEvent.click(screen.getByRole("button", { name: "轻量方位标注" }));
     fireEvent.click(within(screen.getByRole("toolbar", { name: "户型标注工具栏（简化几何）" })).getByRole("button", { name: "放置标记" }));
     expect(document.querySelectorAll(".floorplan-marker-badge")).toHaveLength(0);
   });
 
   it("上传真实户型图后，标记方位由点击坐标计算（顶部正中 → 正北 坎宫）", async () => {
     render(<LuoPanDial />);
-    chooseSelectValue("风水工作台", "geometry");
+    fireEvent.click(screen.getByRole("button", { name: "轻量方位标注" }));
     uploadFloorPlan();
 
     const svg = await screen.findByLabelText("户型图堪舆底图");

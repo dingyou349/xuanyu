@@ -1,5 +1,6 @@
 /* The site has its own reset and editorial typography. */
-@layer theme, utilities;
+@layer theme, tokens, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "../../../shared/design/tailwind-colors.css";
+@import "../../../shared/design/tailwind-design-tokens.css";
 @import "tailwindcss/utilities.css" layer(utilities);

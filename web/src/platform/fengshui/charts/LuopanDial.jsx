@@ -10,8 +10,9 @@
 // 环由 fengshuiData.LUOPAN_LAYERS 声明式驱动（勿硬编码层数）；可见层按声明宽度等比重铺满全盘，
 // 故关掉几层时余层自动加宽、不留空环。文字沿半径排布（内→外逐字），即传统罗盘读法。
 // 亮/暗双主题(--fs-* 令牌带兜底色，无 JS 主题分支)。
-import React, { useMemo, useRef, useCallback, useState } from 'react';
+import React, { useMemo, useRef, useCallback, useState, useEffect } from 'react';
 import { LUOPAN_LAYERS, NEEDLE_OFFSET } from '../fengshuiData.js';
+import { haptic } from '../../../mobile/mobileHaptics';
 
 const JX_FILL = {
 	good: 'var(--fs-good-bg,rgba(46,156,90,.16))',
@@ -63,19 +64,21 @@ function RadialText({ cx, cy, rIn, rOut, deg, text, fs, fill, weight }) {
 }
 
 // 天池：磁针（红头指北）+ 海底十字子午线 + 两点。
-function TianChi({ cx, cy, r }) {
+function TianChi({ cx, cy, r, needleDeg = 0 }) {
 	const nR = r * 0.72;
 	return (
 		<g>
-			<circle cx={cx} cy={cy} r={r} fill="var(--horosa-surface-raised,rgba(255,255,255,.55))"
-				stroke="var(--fs-gold,#c0883a)" strokeWidth={1.2} strokeOpacity={0.7} />
-			<line x1={cx} y1={cy - r * 0.86} x2={cx} y2={cy + r * 0.86} stroke="var(--fs-grid,rgba(127,140,170,.5))" strokeWidth={0.9} />
-			<line x1={cx - r * 0.86} y1={cy} x2={cx + r * 0.86} y2={cy} stroke="var(--fs-grid,rgba(127,140,170,.32))" strokeWidth={0.7} />
-			<circle cx={cx} cy={cy - r * 0.44} r={r * 0.075} fill="var(--fs-grid,rgba(127,140,170,.7))" />
-			<circle cx={cx} cy={cy + r * 0.44} r={r * 0.075} fill="var(--fs-grid,rgba(127,140,170,.7))" />
-			<path d={`M ${cx} ${cy - nR} L ${cx + r * 0.11} ${cy} L ${cx} ${cy + r * 0.1} L ${cx - r * 0.11} ${cy} Z`} fill="var(--fs-bad,#c0392b)" />
-			<path d={`M ${cx} ${cy + nR} L ${cx + r * 0.1} ${cy} L ${cx} ${cy + r * 0.1} L ${cx - r * 0.1} ${cy} Z`} fill="var(--fs-text,#8a8f9a)" opacity={0.75} />
-			<circle cx={cx} cy={cy} r={r * 0.07} fill="var(--horosa-surface-raised,#fff)" stroke="var(--fs-grid,rgba(127,140,170,.6))" strokeWidth={0.8} />
+			<circle cx={cx} cy={cy} r={r} fill="var(--horosa-surface-raised,var(--xy-surface-raised))"
+				stroke="var(--fs-gold,var(--xy-gold))" strokeWidth={1.2} strokeOpacity={0.7} />
+			<line x1={cx} y1={cy - r * 0.86} x2={cx} y2={cy + r * 0.86} stroke="var(--fs-grid,var(--xy-border-strong))" strokeWidth={0.9} />
+			<line x1={cx - r * 0.86} y1={cy} x2={cx + r * 0.86} y2={cy} stroke="var(--fs-grid,var(--xy-border-strong))" strokeWidth={0.7} opacity={0.65} />
+			<circle cx={cx} cy={cy - r * 0.44} r={r * 0.075} fill="var(--fs-grid,var(--xy-border-strong))" />
+			<circle cx={cx} cy={cy + r * 0.44} r={r * 0.075} fill="var(--fs-grid,var(--xy-border-strong))" />
+			<g className="horosa-fs-luopan-needle" style={{ transformOrigin: `${cx}px ${cy}px`, transform: `rotate(${needleDeg}deg)` }}>
+				<path d={`M ${cx} ${cy - nR} L ${cx + r * 0.11} ${cy} L ${cx} ${cy + r * 0.1} L ${cx - r * 0.11} ${cy} Z`} fill="var(--fs-bad,var(--xy-danger))" />
+				<path d={`M ${cx} ${cy + nR} L ${cx + r * 0.1} ${cy} L ${cx} ${cy + r * 0.1} L ${cx - r * 0.1} ${cy} Z`} fill="var(--fs-text,var(--xy-text))" opacity={0.75} />
+			</g>
+			<circle cx={cx} cy={cy} r={r * 0.07} fill="var(--horosa-surface-raised,var(--xy-surface-raised))" stroke="var(--fs-grid,var(--xy-border-strong))" strokeWidth={0.8} />
 		</g>
 	);
 }
@@ -85,9 +88,23 @@ export default function LuopanDial({ deg = 0, zuoShan = null, xiangShan = null, 
 	const cx = size / 2; const cy = size / 2;
 	const R = size / 2 - 6;
 	const svgRef = useRef(null);
-	// hover 只驱动一层薄覆盖（高亮描边 + 读数气泡），不进 rings 的 useMemo 依赖 →
+	// hover / tap 只驱动一层薄覆盖（高亮描边 + 读数气泡），不进 rings 的 useMemo 依赖 →
 	// 指针在 400+ 扇区上移动时静态环不重算。
 	const [hover, setHover] = useState(null);
+	const [pinnedTap, setPinnedTap] = useState(false);
+	const [dragging, setDragging] = useState(false);
+	const dragRef = useRef({ active: false, pointerId: null, bucket15: null, bucket30: null });
+	const d = norm(deg);
+	const [spinDeg, setSpinDeg] = useState(d);
+	const prevNormRef = useRef(d);
+	useEffect(() => {
+		const prev = prevNormRef.current;
+		const delta = ((d - prev + 540) % 360) - 180;
+		prevNormRef.current = d;
+		if (Math.abs(delta) > 0.0001) {
+			setSpinDeg((cur) => cur + delta);
+		}
+	}, [d]);
 	const visKeys = Array.isArray(layers) && layers.length ? layers : LUOPAN_LAYERS.map((l)=>l.key);
 	const visSig = visKeys.join(',');
 
@@ -105,9 +122,9 @@ export default function LuopanDial({ deg = 0, zuoShan = null, xiangShan = null, 
 		});
 	}, [visSig, R]);
 
-	// 静态环（与游标解耦，游标动时不重算）。
+	// 静态环（与游标解耦，游标动时不重算；天池单独渲染以响应磁针回正动画）。
 	const rings = useMemo(()=>laid.map((l)=>{
-		if (l.type === 'text') { return <TianChi key={l.key} cx={cx} cy={cy} r={l.rOut} />; }
+		if (l.type === 'text') { return null; }
 		if (l.type === 'tick') {
 			const ticks = [];
 			for (let d = 0; d < 360; d += 5) {
@@ -169,14 +186,9 @@ export default function LuopanDial({ deg = 0, zuoShan = null, xiangShan = null, 
 		);
 	}), [laid, cx, cy, size, zuoShan, xiangShan]);
 
-	// 游标（随 deg 重渲）。
-	const d = norm(deg);
-	const [gx, gy] = polar(cx, cy, R, d);
-	const [bx, by] = polar(cx, cy, R * 0.9, d);
 	// 游标自天池外缘起，不穿过磁针盘心。
 	const chi = laid.find((l)=>l.type === 'text');
 	const cursorR0 = chi ? chi.rOut : 0;
-	const [cx0, cy0] = polar(cx, cy, cursorR0, d);
 
 	// 指针位置 → {deg, r}（svg 用户坐标）。
 	const ptOf = useCallback((e)=>{
@@ -189,68 +201,150 @@ export default function LuopanDial({ deg = 0, zuoShan = null, xiangShan = null, 
 		return { deg: norm(Math.atan2(px, -py) * 180 / Math.PI), r: Math.hypot(px, py) };
 	}, [size, cx, cy]);
 
-	const handleClick = useCallback((e)=>{
-		if (!onDegChange) { return; }
-		const p = ptOf(e);
-		// 天池区不改度数 —— 禁区半径用实际天池外缘(cursorR0,随层组布局变),
-		//  曾硬编 R*0.12:默认层组天池实际 0.235R(之间点击仍跳度数)、满层 0.1R(误伤邻环)。
-		// 天池层可被关闭(cursorR0=0):盘心附近 atan2 对像素极敏感,保底 0.06R 死区。
-		const clickDead = cursorR0 > 0 ? cursorR0 : R * 0.06;
-		if (!p || p.r < clickDead) { return; }
-		onDegChange(+p.deg.toFixed(2));
-	}, [onDegChange, ptOf, cursorR0, R]);
-
-	// hover：命中哪一环、该环在该角度读到哪一格。
-	const handleMove = useCallback((e)=>{
-		const p = ptOf(e);
-		if (!p) { return; }
+	const inspectAt = useCallback((p)=>{
+		if (!p) { return null; }
 		const l = laid.find((x)=>p.r >= x.rIn && p.r <= x.rOut);
-		if (!l || l.type === 'text') { setHover(null); return; }
+		if (!l || l.type === 'text') { return null; }
 		const cell = (l.cells || []).find((c)=>{
 			const span = norm(c.deg1 - c.deg0) || 360;
 			return norm(p.deg - c.deg0) < span;
 		});
-		setHover({ key: l.key, label: l.label, rIn: l.rIn, rOut: l.rOut, deg: p.deg, cell: cell || null, approx: !!l.approx });
-	}, [ptOf, laid]);
-	const handleLeave = useCallback(()=>setHover(null), []);
+		const mainLayer = laid.find((x)=>x.main && Array.isArray(x.cells) && x.cells.length) || LUOPAN_LAYERS.find((x)=>x.main && Array.isArray(x.cells));
+		const mountainCell = cell || (mainLayer ? (mainLayer.cells || []).find((c)=>{
+			const span = norm(c.deg1 - c.deg0) || 360;
+			return norm(p.deg - c.deg0) < span;
+		}) : null);
+		return { key: l.key, label: l.label, rIn: l.rIn, rOut: l.rOut, deg: p.deg, cell: mountainCell || null, approx: !!l.approx };
+	}, [laid]);
+
+	const fireDetentHaptic = useCallback((angleDeg)=>{
+		const b15 = Math.floor(norm(angleDeg) / 15);
+		const b30 = Math.floor(norm(angleDeg) / 30);
+		if (dragRef.current.bucket30 !== null && dragRef.current.bucket30 !== b30) {
+			haptic('light');
+		} else if (dragRef.current.bucket15 !== null && dragRef.current.bucket15 !== b15) {
+			haptic('selection');
+		}
+		dragRef.current.bucket15 = b15;
+		dragRef.current.bucket30 = b30;
+	}, []);
+
+	const handleClick = useCallback((e)=>{
+		const p = ptOf(e);
+		const clickDead = cursorR0 > 0 ? cursorR0 : R * 0.06;
+		if (!p || p.r < clickDead) {
+			if (pinnedTap) { setPinnedTap(false); setHover(null); }
+			return;
+		}
+		const hit = inspectAt(p);
+		if (hit) {
+			setHover(hit);
+			setPinnedTap(true);
+		}
+		if (!onDegChange) { return; }
+		fireDetentHaptic(p.deg);
+		onDegChange(+p.deg.toFixed(2));
+	}, [onDegChange, ptOf, cursorR0, R, inspectAt, fireDetentHaptic, pinnedTap]);
+
+	const handlePointerDown = useCallback((e)=>{
+		const p = ptOf(e);
+		const clickDead = cursorR0 > 0 ? cursorR0 : R * 0.06;
+		if (!p || p.r < clickDead) {
+			if (pinnedTap) { setPinnedTap(false); setHover(null); }
+			return;
+		}
+		const hit = inspectAt(p);
+		if (hit) {
+			setHover(hit);
+			if (e.pointerType !== 'mouse') { setPinnedTap(true); }
+		}
+		if (!onDegChange) { return; }
+		dragRef.current = {
+			active: true,
+			pointerId: e.pointerId,
+			bucket15: Math.floor(norm(p.deg) / 15),
+			bucket30: Math.floor(norm(p.deg) / 30),
+		};
+		setDragging(true);
+		try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch {}
+		onDegChange(+p.deg.toFixed(2));
+	}, [ptOf, cursorR0, R, inspectAt, onDegChange, pinnedTap]);
+
+	const handlePointerMove = useCallback((e)=>{
+		const p = ptOf(e);
+		if (!p) { return; }
+		if (dragRef.current.active && onDegChange) {
+			fireDetentHaptic(p.deg);
+			onDegChange(+p.deg.toFixed(2));
+			const hit = inspectAt(p);
+			if (hit) { setHover(hit); }
+			return;
+		}
+		if (e.pointerType === 'mouse' && !pinnedTap) {
+			setHover(inspectAt(p));
+		}
+	}, [ptOf, onDegChange, fireDetentHaptic, inspectAt, pinnedTap]);
+
+	const handlePointerUp = useCallback((e)=>{
+		if (!dragRef.current.active) { return; }
+		dragRef.current.active = false;
+		setDragging(false);
+		try { e.currentTarget.releasePointerCapture?.(e.pointerId); } catch {}
+	}, []);
+
+	// hover：命中哪一环、该环在该角度读到哪一格。
+	const handleMove = useCallback((e)=>{
+		if (dragRef.current.active || pinnedTap) { return; }
+		const p = ptOf(e);
+		if (!p) { return; }
+		setHover(inspectAt(p));
+	}, [ptOf, inspectAt, pinnedTap]);
+	const handleLeave = useCallback(()=>{
+		if (!pinnedTap) { setHover(null); }
+	}, [pinnedTap]);
 
 	return (
-		<svg ref={svgRef} viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block', cursor: onDegChange ? 'crosshair' : 'default' }}
-			className="horosa-fs-luopan" onClick={handleClick} onMouseMove={handleMove} onMouseLeave={handleLeave}>
-			<circle cx={cx} cy={cy} r={R} fill="var(--horosa-surface,rgba(127,140,170,.045))" stroke="none" />
+		<svg ref={svgRef} viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block', touchAction: onDegChange ? 'none' : undefined, userSelect: 'none', cursor: dragging ? 'grabbing' : (onDegChange ? 'grab' : 'default') }}
+			className="horosa-fs-luopan" data-compass-deg={d.toFixed(1)} data-dragging={dragging ? 'true' : 'false'}
+			onClick={handleClick} onMouseMove={handleMove} onMouseLeave={handleLeave}
+			onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp}>
+			<circle cx={cx} cy={cy} r={R} fill="var(--horosa-surface,var(--xy-surface))" stroke="none" />
 			{rings}
-			{/* hover：该环内外缘描金 + 命中格描边 */}
+			{chi ? <TianChi cx={cx} cy={cy} r={chi.rOut} needleDeg={-spinDeg} /> : null}
+			{/* hover / tap：该环内外缘描金 + 命中格描边 */}
 			{hover ? (
 				<g pointerEvents="none">
-					<circle cx={cx} cy={cy} r={hover.rIn} fill="none" stroke="var(--fs-gold,#c0883a)" strokeWidth={1.2} strokeOpacity={0.9} />
-					<circle cx={cx} cy={cy} r={hover.rOut} fill="none" stroke="var(--fs-gold,#c0883a)" strokeWidth={1.2} strokeOpacity={0.9} />
+					<circle cx={cx} cy={cy} r={hover.rIn} fill="none" stroke="var(--fs-gold,var(--xy-gold))" strokeWidth={1.2} strokeOpacity={0.9} />
+					<circle cx={cx} cy={cy} r={hover.rOut} fill="none" stroke="var(--fs-gold,var(--xy-gold))" strokeWidth={1.2} strokeOpacity={0.9} />
 					{hover.cell ? (
 						<path d={sectorPath(cx, cy, hover.rIn, hover.rOut, hover.cell.deg0, hover.cell.deg1)}
-							fill="var(--fs-gold-bg,rgba(184,134,47,.13))" stroke="var(--fs-gold,#c0883a)" strokeWidth={1.1} />
+							fill="var(--fs-gold-bg,rgba(184,134,47,.13))" stroke="var(--fs-gold,var(--xy-gold))" strokeWidth={1.1} />
 					) : null}
 				</g>
 			) : null}
-			<circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--fs-gold,#c0883a)" strokeWidth={1.6} strokeOpacity={0.6} />
-			{/* 度数游标 */}
-			<line x1={cx0} y1={cy0} x2={gx} y2={gy} stroke="var(--fs-bad,#c0392b)" strokeWidth={1.4} strokeOpacity={0.85} />
-			<circle cx={gx} cy={gy} r={3.2} fill="var(--fs-bad,#c0392b)" />
-			<g transform={`translate(${bx},${by})`}>
-				<rect x={-24} y={-11} width={48} height={22} rx={11} fill="var(--fs-bad,#c0392b)" opacity={0.92} />
-				<text x={0} y={0} fontSize={12} textAnchor="middle" dominantBaseline="central" fill="#fff" fontWeight={700}>{d.toFixed(1)}°</text>
+			<circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--fs-gold,var(--xy-gold))" strokeWidth={1.6} strokeOpacity={0.6} />
+			{/* 度数游标（沿圆弧弹性旋转，跨 0°/360° 走最短路径） */}
+			<g className="horosa-fs-luopan-cursor" style={{ transformOrigin: `${cx}px ${cy}px`, transform: `rotate(${spinDeg}deg)` }} pointerEvents="none">
+				<line x1={cx} y1={cy - cursorR0} x2={cx} y2={cy - R} stroke="var(--fs-bad,var(--xy-danger))" strokeWidth={1.4} strokeOpacity={0.85} />
+				<circle cx={cx} cy={cy - R} r={3.2} fill="var(--fs-bad,var(--xy-danger))" />
+				<g transform={`translate(${cx},${cy - R * 0.9}) rotate(${-spinDeg})`}>
+					<rect x={-24} y={-11} width={48} height={22} rx={11} fill="var(--fs-bad,var(--xy-danger))" opacity={0.94} />
+					<text x={0} y={0} fontSize={12} textAnchor="middle" dominantBaseline="central" fill="var(--xy-accent-contrast,#fff)" fontWeight={700}>{d.toFixed(1)}°</text>
+				</g>
 			</g>
-			{/* hover 读数气泡：悬停哪一环就报该环在该角度的读数（盘心下方固定位，不跟指针跑、不遮环） */}
+			{/* hover / tap 读数气泡：悬停或点按哪一环就报该环在该角度的读数（盘心下方固定位，不遮环） */}
 			{hover ? (()=>{
 				const t1 = `${hover.label}　${hover.deg.toFixed(1)}°`;
 				const t2 = hover.cell ? `${hover.cell.label}${hover.cell.positional ? ` · ${hover.cell.positional}` : ''}${hover.cell.nayin ? ` · ${hover.cell.nayin.name}` : ''}${hover.cell.kong ? ' · 空亡' : ''}` : '—';
 				const w = Math.max(t1.length, t2.length) * 13 + 26;
 				return (
-					<g pointerEvents="none" transform={`translate(${cx},${cy + R * 0.34})`}>
+					<g data-testid="luopan-readout" pointerEvents="none" transform={`translate(${cx},${cy + R * 0.34})`}>
 						<rect x={-w / 2} y={-19} width={w} height={40} rx={10}
-							fill="var(--horosa-surface-raised,rgba(255,255,255,.96))" stroke="var(--fs-gold,#c0883a)" strokeWidth={1} />
-						<text x={0} y={-6} fontSize={12} textAnchor="middle" fill="var(--fs-muted,#9aa)">{t1}</text>
+							fill="var(--horosa-surface-raised,var(--xy-surface-raised))" stroke="var(--fs-gold,var(--xy-gold))" strokeWidth={1} />
+						<text x={0} y={-6} fontSize={12} textAnchor="middle" fill="var(--fs-muted,var(--xy-text-secondary))">{t1}</text>
 						<text x={0} y={12} fontSize={13.5} textAnchor="middle" fontWeight={760}
-							fill={hover.cell && hover.cell.jx === 'bad' ? 'var(--fs-bad,#c0392b)' : (hover.cell && hover.cell.jx === 'good' ? 'var(--fs-good,#2e9c5a)' : 'var(--fs-text,#888)')}>{t2}</text>
-						{hover.approx ? <text x={0} y={30} fontSize={10.5} textAnchor="middle" fill="var(--fs-muted,#9aa)">等分示意·非盈缩实度</text> : null}
+							fill={hover.cell && hover.cell.jx === 'bad' ? 'var(--fs-bad,var(--xy-danger))' : (hover.cell && hover.cell.jx === 'good' ? 'var(--fs-good,var(--xy-success))' : 'var(--fs-text,var(--xy-text))')}>{t2}</text>
+						{hover.approx ? <text x={0} y={30} fontSize={10.5} textAnchor="middle" fill="var(--fs-muted,var(--xy-text-secondary))">等分示意·非盈缩实度</text> : null}
 					</g>
 				);
 			})() : null}

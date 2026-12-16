@@ -256,16 +256,19 @@ describe("星运3类推进与行星返照",()=>{
   expect(native.invoke.mock.calls.length).toBe(n);
  });
  it("星运一级工作台的三个真实替换页都从导航可到达",async()=>{
-  render(<AstroDirectBoard chart={chart}/>);
-  for(const key of ["ephemeris","progressions","returntimeline"]){
-   const mapping:{[x:string]:string}={
-    ephemeris:"长周期高精度天文星历",progressions:"一日代一年的次限推进",
-    returntimeline:"各大行星回归周期时间轴"
-   };
-   fireEvent.click(screen.getAllByTitle(mapping[key])[0]);
-   const label={ephemeris:"星历",progressions:"次限推运面板",
-    returntimeline:"回归轴太阳月亮返照时间轴"}[key]!;
-   await waitFor(()=>expect(screen.getAllByLabelText(label).find(element=>!element.closest('[hidden]'))).toBeVisible());
-  }
+  vi.stubGlobal("matchMedia",(query:string)=>({media:query,matches:query.includes("min-width: 1024px"),addEventListener:vi.fn(),removeEventListener:vi.fn(),addListener:vi.fn(),removeListener:vi.fn(),dispatchEvent:vi.fn()}));
+  try{
+   render(<AstroDirectBoard chart={chart}/>);
+   for(const key of ["ephemeris","progressions","returntimeline"]){
+    const mapping:{[x:string]:string}={
+     ephemeris:"长周期高精度天文星历",progressions:"一日代一年的次限推进",
+     returntimeline:"各大行星回归周期时间轴"
+    };
+    fireEvent.click(screen.getAllByTitle(mapping[key])[0]);
+    const label={ephemeris:"星历",progressions:"次限推运面板",
+     returntimeline:"回归轴太阳月亮返照时间轴"}[key]!;
+    await waitFor(()=>expect(screen.getAllByLabelText(label).find(element=>!element.closest('[hidden]'))).toBeVisible());
+   }
+  }finally{vi.unstubAllGlobals();}
  });
 });

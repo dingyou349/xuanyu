@@ -1,0 +1,416 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ============================================================================
+ * 塔罗全幅五幕沉浸占卜仪式台主骨架：
+ * 顶栏与步骤轨、Act 1 静心设问、Act 4 无裁切弧形扇面与移动端触屏滑览预览卡
+ * ============================================================================ */
+
+.tarot-ritual-stage {
+  min-height: clamp(540px, calc(100svh - 144px), 780px);
+  justify-content: space-between;
+  padding: 18px 22px;
+  gap: 12px;
+}
+
+.tarot-ritual-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tarot-ritual-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--tarot-foil-gold);
+}
+
+/* ---------- 仪式四幕进度轨 ---------- */
+.tarot-ritual-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarot-ritual-step-item {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--tarot-altar-text-muted);
+}
+
+.tarot-ritual-step-item.is-current {
+  color: var(--tarot-foil-gold);
+  font-weight: 500;
+}
+
+.tarot-ritual-step-item.is-done {
+  color: var(--tarot-altar-text-secondary);
+}
+
+.tarot-ritual-step-btn,
+.tarot-ritual-step-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.tarot-ritual-step-item.is-current .tarot-ritual-step-label {
+  border-color: var(--tarot-foil-gold-line);
+  background: var(--tarot-foil-gold-soft);
+}
+
+.tarot-ritual-step-btn {
+  cursor: pointer;
+  transition: border-color var(--xy-fast) var(--xy-ease), color var(--xy-fast) var(--xy-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tarot-ritual-step-btn:hover {
+    border-color: var(--tarot-foil-gold-line);
+    color: var(--tarot-altar-text);
+  }
+}
+
+.tarot-ritual-step-btn:focus-visible {
+  outline: 2px solid var(--tarot-foil-gold);
+  outline-offset: 1px;
+}
+
+.tarot-ritual-step-num {
+  font-family: var(--xy-font-mono);
+  font-size: 11.5px;
+  opacity: 0.78;
+}
+
+/* ---------- 仪式主舞台居中区与 Act 1 设问 ---------- */
+.tarot-ritual-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.tarot-ritual-step-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.tarot-ritual-headline {
+  margin: 0;
+  font-family: var(--xy-font-display);
+  font-size: clamp(21px, 2.5vw, 29px);
+  font-weight: 600;
+  color: var(--tarot-altar-text);
+  letter-spacing: 0.04em;
+}
+
+.tarot-ritual-subtitle {
+  margin: 0;
+  max-width: 660px;
+  font-family: var(--xy-font-prose);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--tarot-altar-text-secondary);
+}
+
+.tarot-ritual-intent-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 620px;
+}
+
+.tarot-ritual-question-field {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: var(--xy-radius-lg);
+  border: 1px solid var(--tarot-foil-gold-line);
+  background: var(--tarot-altar-well);
+  color: var(--tarot-altar-text);
+  font-size: 15.5px;
+  text-align: center;
+  outline: none;
+  transition: border-color var(--xy-fast) var(--xy-ease), box-shadow var(--xy-fast) var(--xy-ease);
+}
+
+.tarot-ritual-question-field::placeholder {
+  color: var(--tarot-altar-text-muted);
+}
+
+.tarot-ritual-question-field:focus {
+  border-color: var(--tarot-foil-gold);
+  box-shadow: 0 0 0 2px var(--tarot-foil-gold-soft);
+}
+
+.tarot-ritual-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+}
+
+.tarot-ritual-chip {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid transparent;
+  background: color-mix(in oklab, var(--tarot-altar-well) 82%, transparent);
+  color: var(--tarot-altar-text-secondary);
+  font-size: 12.5px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: border-color var(--xy-fast) var(--xy-ease), background-color var(--xy-fast) var(--xy-ease), color var(--xy-fast) var(--xy-ease);
+}
+
+.tarot-ritual-chip.is-active {
+  border-color: var(--tarot-foil-gold);
+  background: var(--tarot-foil-gold-soft);
+  color: var(--tarot-altar-text);
+  font-weight: 500;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tarot-ritual-chip:hover {
+    border-color: var(--tarot-foil-gold);
+    background: var(--tarot-foil-gold-soft);
+    color: var(--tarot-altar-text);
+  }
+}
+
+.tarot-ritual-start-btn {
+  min-height: 38px;
+  padding: 0 18px;
+  font-size: 13.5px;
+}
+
+.tarot-ritual-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 780px;
+}
+
+.tarot-ritual-slot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--tarot-foil-gold);
+  background: var(--tarot-foil-gold-soft);
+  color: var(--tarot-altar-text);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ---------- Act 4 · 无裁切弧形牌扇 + 磁吸邻牌避让 ---------- */
+.tarot-ritual-fan-viewport {
+  width: 100%;
+  max-width: 1020px;
+  padding: 46px 28px 42px;
+  overflow: visible;
+}
+
+.tarot-ritual-fan-arc {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 158px;
+  padding: 8px 24px 6px;
+}
+
+.tarot-fan-card-btn {
+  position: relative;
+  flex: 0 0 68px;
+  width: 68px;
+  height: 114px;
+  margin-left: -38px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+  transform-origin: center 145%;
+  transform: translate3d(var(--fan-nudge, 0px), var(--fan-drop, 0px), 0) rotate(var(--fan-angle, 0deg));
+  transition: transform 0.24s var(--xy-ease-spring), opacity 0.24s var(--xy-ease), filter 0.2s var(--xy-ease);
+  box-shadow: var(--tarot-fan-shadow);
+}
+
+.tarot-fan-card-btn:first-child {
+  margin-left: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tarot-fan-card-btn:hover:not(:disabled) {
+    z-index: var(--tarot-layer-fan-hover);
+    transform: translate3d(0, calc(var(--fan-drop, 0px) - 28px), 0) rotate(var(--fan-angle, 0deg)) scale(1.1);
+    filter: drop-shadow(0 0 14px var(--tarot-fan-glow));
+  }
+}
+
+.tarot-fan-card-btn.is-scrub-active:not(:disabled),
+.tarot-fan-card-btn:focus-visible {
+  z-index: var(--tarot-layer-fan-focus);
+  outline: 2px solid var(--tarot-foil-gold);
+  outline-offset: 2px;
+  transform: translate3d(0, calc(var(--fan-drop, 0px) - 32px), 0) rotate(0deg) scale(1.14);
+  filter: drop-shadow(0 0 16px var(--tarot-fan-glow));
+}
+
+.tarot-fan-card-btn.is-picked {
+  opacity: 0;
+  transform: translate3d(0, calc(var(--fan-drop, 0px) - 62px), 0) rotate(0deg) scale(0.76);
+  pointer-events: none;
+}
+
+.tarot-fan-scroll-cue {
+  margin: -18px 0 0;
+  font-size: 11.5px;
+  color: var(--tarot-altar-text-muted);
+}
+
+.tarot-fan-touch-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 10px 12px;
+  border-radius: var(--xy-radius-lg);
+  border: 1px solid var(--tarot-foil-gold-line);
+  background: var(--tarot-altar-well);
+  text-align: left;
+  box-shadow: var(--tarot-card-shadow);
+}
+
+.tarot-fan-touch-preview-card {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 86px;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: var(--tarot-card-shadow);
+}
+
+.tarot-fan-touch-preview-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tarot-fan-touch-preview-copy strong {
+  font-family: var(--xy-font-display);
+  font-size: 14px;
+  color: var(--tarot-altar-text);
+}
+
+.tarot-fan-touch-preview-copy span {
+  font-size: 12px;
+  color: var(--tarot-altar-text-secondary);
+}
+
+.tarot-fan-touch-confirm-btn {
+  flex: 0 0 auto;
+  min-height: var(--xy-touch);
+  padding: 0 14px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--tarot-foil-gold);
+  background: var(--tarot-foil-gold);
+  color: var(--tarot-foil-gold-contrast);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tarot-ritual-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--tarot-altar-inner-line);
+}
+
+@media (max-width: 1023px) {
+  .tarot-ritual-fan-viewport {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding: 44px 18px 44px;
+  }
+
+  .tarot-ritual-fan-arc {
+    width: max-content;
+    margin: 0 auto;
+    padding: 12px 26px 14px;
+    touch-action: pan-x;
+  }
+}
+
+@supports not (scrollbar-width: none) {
+  .tarot-ritual-fan-viewport::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .tarot-ritual-stage {
+    min-height: clamp(460px, calc(100svh - 134px), 680px);
+    padding: 14px 12px;
+  }
+
+  .tarot-ritual-chip {
+    min-height: 36px;
+    padding: 0 12px;
+  }
+
+  .tarot-fan-card-btn {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 106px;
+    margin-left: -26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarot-fan-card-btn,
+  .tarot-ritual-question-field,
+  .tarot-ritual-step-btn {
+    transition: none;
+  }
+}
+}

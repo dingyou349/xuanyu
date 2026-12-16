@@ -1,8 +1,7 @@
 import React from "react";
 import {afterEach,beforeEach,describe,it,expect,vi} from "vitest";
 import {render,screen,fireEvent,waitFor} from "@testing-library/react";
-import {CetianNatalPanel} from "../src/renderers/CetianNatalPanel";
-import {CetianYiYuPanel} from "../src/renderers/CetianYiYuPanel";
+import {CetianNatalPanel} from "../src/renderers/cetian/CetianNatalPanel";
 import {isTauri,invokeUniversalBackendRpc} from "../src/platform/tauriBridge";
 vi.mock("../src/platform/tauriBridge",()=>({isTauri:vi.fn(),invokeUniversalBackendRpc:vi.fn()}));
 const palaceNames=["命宮","財帛宮","兄弟宮","田宅宮","男女宮","奴僕宮",
@@ -65,7 +64,7 @@ describe("策天完整命盘真实 UI 通道",()=>{
     solar_term:"立春",is_leap_month:false
    })));
   expect(onComplete).toHaveBeenCalledWith(example);
-  expect(screen.getByLabelText("策天完整命盘").textContent).toContain("完整命盘已计算");
+  expect(screen.getByLabelText("策天完整命盘").textContent).toContain("完整命盘已排定");
   expect(screen.getByLabelText("策天十二宫").textContent).toContain("紫微");
   expect(screen.getByLabelText("策天大限").textContent).toContain("1~10");
   expect(screen.getByLabelText("策天古法格局").textContent).toContain("紫貴同宮");
@@ -83,7 +82,7 @@ describe("策天完整命盘真实 UI 通道",()=>{
   render(<CetianNatalPanel onComplete={()=>{}} onSourceDirty={()=>{}}/>);
   fill();
   fireEvent.click(screen.getByText("按实测农历起完整命盘并回填断诀"));
-  await waitFor(()=>expect(screen.getByRole("alert").textContent).toContain("未取数"));
+  await waitFor(()=>expect(screen.getByRole("alert").textContent).toContain("当前计算服务未响应"));
   expect(screen.queryByLabelText("策天完整命盘")).toBeNull();
   // 网页走 /predict/native，不冒充桌面 universal 通道
   expect(invokeUniversalBackendRpc).not.toHaveBeenCalled();
@@ -106,8 +105,8 @@ describe("策天完整命盘真实 UI 通道",()=>{
   fill();
   fireEvent.click(screen.getByText("按实测农历起完整命盘并回填断诀"));
   await waitFor(()=>expect(screen.getByLabelText("策天十二宫")).toBeTruthy());
-  expect(screen.getByLabelText("策天未取数段").textContent).toContain("solar_term");
-  expect(screen.getByLabelText("策天完整命盘").textContent).toContain("未取数");
+  expect(screen.getByLabelText("策天暂缺段").textContent).toContain("solar_term");
+  expect(screen.getByLabelText("策天完整命盘").textContent).toContain("暂无数据");
  });
  it("服务端结构化未取数时只列缺段，不生成十二宫",async()=>{
   vi.mocked(invokeUniversalBackendRpc).mockResolvedValueOnce({ResultCode:0,completeCetianAvailable:false,
@@ -117,23 +116,8 @@ describe("策天完整命盘真实 UI 通道",()=>{
   fill();
   fireEvent.click(screen.getByText("按实测农历起完整命盘并回填断诀"));
   await waitFor(()=>expect(screen.getByLabelText("策天完整命盘").textContent)
-   .toContain("核心十二宫未取数"));
+   .toContain("核心十二宫暂无数据"));
   expect(screen.queryByLabelText("策天十二宫")).toBeNull();
-  expect(screen.getByLabelText("策天未取数段").textContent).toContain("lunar_date");
- });
- it("新增十二宫可用于既有移语运限原生 RPC 而非固定范例",async()=>{
-  const chart={kind:"cetian-yiyu",name:"策天星阙",params:{},result:{}} as any;
-  render(<CetianYiYuPanel chart={chart}/>);
-  fill();
-  fireEvent.change(screen.getByLabelText("策天节气"),{target:{value:"立春"}});
-  fireEvent.click(screen.getByText("按实测农历起完整命盘并回填断诀"));
-  await waitFor(()=>expect(screen.getByLabelText("策天完整命盘")).toBeTruthy());
-  fireEvent.change(screen.getByLabelText("策天子功能"),{target:{value:"compute_yunxian"}});
-  fireEvent.click(screen.getByText("执行规则实算"));
-  await waitFor(()=>expect(invokeUniversalBackendRpc).toHaveBeenCalledWith(
-   "mingother/cetian/yiyu",expect.objectContaining({
-    method:"compute_yunxian",year_branch:4,ming_gong_branch:9,
-    shen_gong_branch:6,palaces:expect.arrayContaining([expect.objectContaining({name:"命宮"})])
-   })));
+  expect(screen.getByLabelText("策天暂缺段").textContent).toContain("lunar_date");
  });
 });

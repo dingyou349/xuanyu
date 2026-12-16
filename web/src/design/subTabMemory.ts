@@ -15,7 +15,7 @@ import { TECHNIQUE_MENU } from "./techniqueMenu";
  * 接线由 web-shell 一行调用完成（见 `.artifacts/survey/e3b-p2-handoff.md`）。
  */
 
-const STORAGE_PREFIX = "horosa.subtab.";
+const STORAGE_PREFIX = "xuanyu.subtab.";
 
 /** 组（= 菜单 id）→ 合法子页签 id 列表，顺序即首档。 */
 export const SUBTAB_LEGAL: Readonly<Record<string, readonly string[]>> = (() => {

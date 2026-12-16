@@ -31,19 +31,20 @@ describe("新 IA：首页 / 技法 / 更多 / 我的", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
-    localStorage.clear();
   });
 
-  it("移动首页展示常用技法，并可从技法入口进入工作台", async () => {
+  it("移动首页可切至底栏并经「排盘」进入万象技法库打开工作台", async () => {
     stubCatalog();
     render(<App />);
 
-    const quick = screen.getByRole("region", { name: "我的常用" });
-    expect(within(quick).getByRole("heading", { name: "我的常用" })).toBeVisible();
-    const nav = screen.getByRole("navigation", { name: "主导航" });
-    expect(within(nav).getByRole("button", { name: "万象" })).toBeVisible();
+    fireEvent.click(screen.getByRole("tab", { name: "实盘" }));
+    const nav = await screen.findByRole("navigation", { name: "主导航" });
+    expect(within(nav).getByRole("button", { name: "排盘" })).toBeVisible();
+    fireEvent.click(within(nav).getByRole("button", { name: "排盘" }));
+    await waitFor(() => expect(window.location.hash).toBe("#techniques"));
 
-    fireEvent.click(within(quick).getByRole("button", { name: "占星" }));
+    const library = await screen.findByRole("region", { name: "技法库" });
+    fireEvent.click(within(library).getByRole("button", { name: "占星" }));
     await waitFor(() => expect(window.location.hash).toBe("#chart/result"));
     expect(await screen.findByRole("heading", { name: "占星星盘" })).toBeVisible();
   });
@@ -68,44 +69,47 @@ describe("新 IA：首页 / 技法 / 更多 / 我的", () => {
     stubCatalog();
     render(<App />);
 
-    const nav = screen.getByRole("navigation", { name: "主导航" });
-    expect(within(nav).getAllByRole("button").map(item => item.textContent)).toEqual(["观象", "万象", "问策", "历典", "我的"]);
-    fireEvent.click(within(nav).getByRole("button", { name: "万象" }));
+    fireEvent.click(screen.getByRole("tab", { name: "实盘" }));
+    const nav = await screen.findByRole("navigation", { name: "主导航" });
+    expect(within(nav).getAllByRole("button").map(item => item.getAttribute("aria-label") || item.textContent)).toEqual([
+      "问策",
+      "排盘",
+      "灵枢指令盘与随身问策",
+      "历典",
+      "档案",
+    ]);
+    fireEvent.click(within(nav).getByRole("button", { name: "排盘" }));
     await waitFor(() => expect(window.location.hash).toBe("#techniques"));
 
     fireEvent.click(screen.getByRole("button", { name: "打开更多" }));
-    expect(screen.getByRole("dialog", { name: "更多" })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "更多与偏好" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "关闭" }));
 
-    fireEvent.click(screen.getByRole("button", { name: /名人星盘数据库/ }));
+    fireEvent.click(within(nav).getByRole("button", { name: "历典" }));
+    await waitFor(() => expect(window.location.hash).toBe("#lidian"));
+    fireEvent.click(await screen.findByRole("button", { name: /名人星盘/ }, { timeout: 10000 }));
     await waitFor(() => expect(window.location.hash).toBe("#astrodata"));
   });
 
-  it("保存空快捷栏后仍可重开，恢复默认使用完整的初始快捷项", async () => {
+  it("技法切换器可移除与重新收藏常用技法并持久化至本机", async () => {
     stubCatalog();
-    window.location.hash = "#home";
-    localStorage.setItem("horosa.custom_shortcuts", JSON.stringify(["astrology"]));
+    window.location.hash = "#chart/input";
+    localStorage.setItem("xuanyu.custom_shortcuts", JSON.stringify(["astrology"]));
 
     const first = render(<App />);
-    const shortcuts = await screen.findByRole("region", { name: "我的常用" });
-    expect(within(shortcuts).getByRole("button", { name: "占星" })).toBeVisible();
-    fireEvent.click(within(shortcuts).getByRole("button", { name: "编辑快捷" }));
-    const editor = await screen.findByRole("dialog", { name: "编辑常用技法" });
-    const astrology = within(editor).getByRole("checkbox", { name: "占星" });
-    expect(astrology).toBeChecked();
-    fireEvent.click(astrology);
-    fireEvent.click(within(editor).getByRole("button", { name: "完成保存" }));
-    expect(localStorage.getItem("horosa.custom_shortcuts")).toBe("[]");
+    fireEvent.click(screen.getByRole("button", { name: "导航：切换技法与页面" }));
+    const picker = await screen.findByRole("dialog", { name: "切换技法" });
+    const unpinBtn = within(picker).getByTitle("从我的常用移除「占星」");
+    fireEvent.click(unpinBtn);
+    expect(localStorage.getItem("xuanyu.custom_shortcuts")).toBe("[]");
     first.unmount();
 
     render(<App />);
-    const restored = await screen.findByRole("region", { name: "我的常用" });
-    expect(within(restored).getAllByRole("button").map((button) => button.textContent?.trim())).toEqual(["编辑快捷"]);
-    fireEvent.click(within(restored).getByRole("button", { name: "编辑快捷" }));
-    const resetEditor = await screen.findByRole("dialog", { name: "编辑常用技法" });
-    fireEvent.click(within(resetEditor).getByRole("button", { name: "恢复默认" }));
-    expect(JSON.parse(localStorage.getItem("horosa.custom_shortcuts") ?? "null")).toEqual([
-      "astrology", "bazi", "ziwei", "shusuan", "qimen", "guazhan", "tarot", "fengshui", "fenzhi", "planetarium",
-    ]);
+    fireEvent.click(screen.getByRole("button", { name: "导航：切换技法与页面" }));
+    const reopened = await screen.findByRole("dialog", { name: "切换技法" });
+    const pinBtn = within(reopened).getByTitle("收藏到我的常用「占星」");
+    fireEvent.click(pinBtn);
+    expect(JSON.parse(localStorage.getItem("xuanyu.custom_shortcuts") ?? "null")).toEqual(["astrology"]);
   });
 
   it("我的设置可切换墨夜/宣纸并持久化", async () => {
@@ -117,7 +121,7 @@ describe("新 IA：首页 / 技法 / 更多 / 我的", () => {
     fireEvent.click(screen.getByRole("radio", { name: /宣纸/ }));
 
     await waitFor(() => expect(document.documentElement.getAttribute("data-theme")).toBe("paper"));
-    expect(localStorage.getItem("horosa-theme")).toBe("paper");
+    expect(localStorage.getItem("xuanyu-theme")).toBe("paper");
   });
 
   it("工作台可打开技法切换抽屉并切换到八字", async () => {
@@ -127,7 +131,7 @@ describe("新 IA：首页 / 技法 / 更多 / 我的", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "导航：切换技法与页面" }));
     const picker = await screen.findByRole("dialog", { name: "切换技法" });
-    fireEvent.click(within(picker).getByRole("button", { name: /八字/ }));
+    fireEvent.click(within(picker).getAllByRole("button", { name: /^八字$/ })[0]);
 
     await waitFor(() =>
       expect(screen.getByRole("heading", { name: "四柱八字" })).toBeVisible());

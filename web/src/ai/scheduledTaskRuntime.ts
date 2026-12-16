@@ -1,5 +1,5 @@
 import { api, applicationApiBase, currentChatAccessToken, getSession, isSessionCurrent } from '../api';
-import { getStoredAiMode, getStoredCustomConfig } from '../aiModelService';
+import { customFinalRoute, getStoredAiMode, loadCustomApiProfiles, resolveCustomApiSelection, resolveDefaultAiMode } from '../aiModelService';
 import { streamAiText } from './piTextCompletion';
 import type { AiStatus, Session } from '../types';
 import { loadAdvancedSettings } from './aiWorkspaceStore';
@@ -10,10 +10,9 @@ import type { ScheduledTask } from './scheduledTaskStore';
 import { scheduledQuestion } from './scheduledSky';
 import { zeriReminderResult } from './scheduledZeri';
 import { loadScheduledSource, prepareScheduledSourceContext } from './scheduledSource';
+import { scheduledOwner } from './scheduledOwner';
 
-export function scheduledOwner(session: Session | null | undefined): string {
-  return session?.user.id ? `account:${session.user.id}` : 'anonymous';
-}
+export { scheduledOwner };
 function checkOwner(owner: string, generation: number, signal?: AbortSignal) {
   if (signal?.aborted || !isSessionCurrent(generation) || scheduledOwner(getSession()) !== owner)
     throw new DOMException('会话已变化', 'AbortError');
@@ -21,17 +20,23 @@ function checkOwner(owner: string, generation: number, signal?: AbortSignal) {
 
 export async function loadCurrentScheduledRuntime(owner: string, generation: number, signal?: AbortSignal) {
   checkOwner(owner, generation, signal);
-  const mode = getStoredAiMode(getSession() ? 'server' : 'platform'), custom = getStoredCustomConfig(), routing = readModelRouting();
+  const mode = getStoredAiMode(resolveDefaultAiMode(Boolean(getSession()))), routing = readModelRouting();
+  const { state: providers } = loadCustomApiProfiles();
+  const custom = resolveCustomApiSelection(providers);
   if (!routing.valid) throw new ScheduledExecutionError('模型方案数据损坏，请检查本机存储。');
   const advanced = loadAdvancedSettings();
   let status: AiStatus | null = null;
   if (mode === 'server') {
+    if (!getSession()) {
+      throw new ScheduledExecutionError('请先登录后再使用服务端模型。');
+    }
     try { status = await api<AiStatus>('/ai/status'); }
     catch { checkOwner(owner, generation, signal); throw new ScheduledExecutionError('无法读取服务端模型状态，请检查登录和网络。'); }
   }
   checkOwner(owner, generation, signal);
   const runtime = await buildScheduledRuntime({ owner, mode, custom, apiBase: applicationApiBase, status,
-    route: routing.state.routes.final || {}, sampling: { temperature: advanced.temperature, topP: advanced.topP,
+    providerId: providers.selection?.legacyFinal ? undefined : providers.selection?.providerId,
+    route: customFinalRoute(routing.state.routes.final, providers.selection), sampling: { temperature: advanced.temperature, topP: advanced.topP,
       thinkingLevel: advanced.thinkingLevel, stopSequences: advanced.stopSequences.split(/\r?\n/).map(value => value.trim()).filter(Boolean),
       frequencyPenalty: advanced.frequencyPenalty, presencePenalty: advanced.presencePenalty, jsonOutput: advanced.jsonOutput } });
   checkOwner(owner, generation, signal);

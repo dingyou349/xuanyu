@@ -33,7 +33,7 @@ export default class ProgressReporter {
     this.fd = undefined;
     this.completed = 0; this.failed = 0;
     this.started = Date.now(); this.lastPrinted = 0;
-    const configured = this.options.file || process.env.HOROSA_TEST_PROGRESS_FILE;
+    const configured = this.options.file || process.env.XUANYU_TEST_PROGRESS_FILE;
     // A supplied path belongs to the first round. Further watch rounds get
     // independent run directories; earlier evidence is never overwritten.
     const file = configured && !existsSync(configured) ? configured :

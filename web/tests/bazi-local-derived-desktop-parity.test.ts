@@ -55,7 +55,7 @@ describe("八字派生段：核心 + 原版前端引擎补齐", () => {
     expect(bazi.localDerived?.fields).toEqual(
       expect.arrayContaining(["wuxing", "wuxingStat", "gejuYongShen", "fenYe"]),
     );
-    expect(bazi.localDerived?.note).toContain("本地前端引擎");
+    expect(bazi.localDerived?.note).toContain("本地排盘引擎");
   });
 
   it("本地引擎与核心四柱不一致时拒绝合并（fail closed），并记录原因", () => {
@@ -65,7 +65,7 @@ describe("八字派生段：核心 + 原版前端引擎补齐", () => {
     const bazi = merged.result.bazi;
     expect(bazi.wuxingStat).toBeUndefined();
     expect(bazi.localDerived?.skipped).toBe("pillar-mismatch");
-    expect(bazi.localDerived?.note).toContain("拒绝合并");
+    expect(bazi.localDerived?.note).toContain("已保留主盘核心结果");
   });
 
   it("表单 options 里的口径（藏干版本等）透传给本地引擎，不被静默退回缺省", () => {

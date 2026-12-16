@@ -1,8 +1,14 @@
 import React from "react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-import { AstroWheel } from "../src/renderers/AstroWheel";
-import { AstroDualWheel } from "../src/renderers/AstroDualWheel";
+import { AstroWheel } from "../src/renderers/astro/AstroWheel";
+import { AstroDualWheel } from "../src/renderers/astro/AstroDualWheel";
+import { writeAstroWheelVisualStyle } from "../src/renderers/astro/astroWheelVisualStore";
+
+beforeEach(() => {
+  localStorage.clear();
+  writeAstroWheelVisualStyle("classical");
+});
 import {
   calculateAspectLines,
   synthesizeHouses,

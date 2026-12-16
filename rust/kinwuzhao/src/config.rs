@@ -5,7 +5,7 @@
 //! （下文简写 `config.py:行`）。
 //!
 //! 唯一不复刻底层两件事：天干地支历的星历（旧核心用 sxtwl + ephem），
-//! 这里用全仓唯一口径 `horosa_bazi::kin_civil_calendar::compute_calendar`
+//! 这里用全仓唯一口径 `xuanyu_bazi::kin_civil_calendar::compute_calendar`
 //! （寿星表定朔 + Swiss 定气），已用旧核心 Python oracle 逐例验证一致（见 tests）。
 use serde_json::{json, Value};
 
@@ -215,10 +215,10 @@ pub fn gangzhi(date: &str, time: &str, zone: &str) -> Result<Calendar, String> {
 /// Wuzhao's lateZi=0 follows the selected day pillar, including after23=1.
 pub fn gangzhi_with_boundary(date: &str, time: &str, zone: &str, after23: bool, late_zi: bool) -> Result<Calendar, String> {
     let (hh, mm) = split_hm(time);
-    let input=horosa_bazi::kin_civil_calendar::date_time_parts(&json!({"date":date,"time":time}))?;
+    let input=xuanyu_bazi::kin_civil_calendar::date_time_parts(&json!({"date":date,"time":time}))?;
     if !(1..=9999).contains(&input.0){
-        let p=horosa_bazi::kin_civil_calendar::extreme_pillars(&json!({"date":date,"time":time,"zone":"+08:00","after23NewDay":after23,"lateZiHourUseNextDay":after23 || late_zi}))?;
-        let lunar=horosa_bazi::kin_civil_calendar::source_sxtwl_lunar_date(input.0,input.1,input.2)?;
+        let p=xuanyu_bazi::kin_civil_calendar::extreme_pillars(&json!({"date":date,"time":time,"zone":"+08:00","after23NewDay":after23,"lateZiHourUseNextDay":after23 || late_zi}))?;
+        let lunar=xuanyu_bazi::kin_civil_calendar::source_sxtwl_lunar_date(input.0,input.1,input.2)?;
         let month=lunar["month"].as_i64().ok_or("source lunar month missing")?;
         let day=lunar["day"].as_i64().ok_or("source lunar day missing")?;
         let year=lunar["year"].as_i64().ok_or("source lunar year missing")?;
@@ -233,29 +233,15 @@ pub fn gangzhi_with_boundary(date: &str, time: &str, zone: &str, after23: bool, 
         "date": date, "time": time, "zone": zone,
         "after23NewDay": after23, "lateZiHourUseNextDay": after23 || late_zi,
     });
-    let cal = horosa_bazi::kin_civil_calendar::compute_calendar(&sol)?;
-    // 年月柱按 sxtwl 的交节分钟，solarTerm 继续沿用 PyEphem 节气口径。
-    let (y, mut m) = if let Some(pillars) =
-        horosa_bazi::kin_civil_calendar::exact_jie_year_month(date, time)?
+    let cal = xuanyu_bazi::kin_civil_calendar::compute_calendar(&sol)?;
+    // 年月柱：1900..=9999 按 sxtwl 精确交节时刻（含 jie_eve_fix）；
+    // v3.16.1: 1..1900 改走 sun_year_month（太阳视黄经定节气月与立春年）。
+    let (y, m) = if let Some(pillars) =
+        xuanyu_bazi::kin_civil_calendar::exact_jie_year_month(date, time)?
     {
         pillars
     } else {
-        let year_month_date = if hh == 23 && after23 {
-            let civil = horosa_ephe::civil_calendar::parts_from_jd(
-                horosa_ephe::civil_calendar::julday_display(input.0, input.1, input.2, 0.0) + 1.0,
-            );
-            civil["date"].as_str().ok_or("next civil date missing")?.to_owned()
-        } else {
-            date.to_owned()
-        };
-        let day_cal = horosa_bazi::kin_civil_calendar::compute_calendar(&json!({
-            "date": year_month_date, "time": "23:59:59", "zone": zone,
-            "after23NewDay": 1, "lateZiHourUseNextDay": 1,
-        }))?;
-        (
-            part_str(&day_cal["pillars"], "year")?,
-            part_str(&day_cal["pillars"], "month")?,
-        )
+        xuanyu_bazi::kin_civil_calendar::sun_year_month(date, time, 8.0)?
     };
     let d = part_str(&cal["pillars"], "day")?;
     let h = part_str(&cal["pillars"], "hour")?;
@@ -274,21 +260,8 @@ pub fn gangzhi_with_boundary(date: &str, time: &str, zone: &str, after23: bool, 
         .and_then(|x| x.as_i64())
         .ok_or_else(|| "calendar missing lunar.day".to_string())?;
 
-    // config.py:41-42 `year < 1900 → find_lunar_month(yTG)[lunar_date_d(...)["月"]]`
-    // 年份取自**公曆** year（不是農曆年）。
-    let greg_year = input.0 as i64;
-    if greg_year < 1900 {
-        // 保真复刻：`dict.get(负数)` → None（闰月时月柱为空），旧核心会得到 null。
-        let table = find_lunar_month(&y).ok_or_else(|| "find_lunar_month miss".to_string())?;
-        m = if lmonth >= 1 && lmonth <= 12 {
-            table[(lmonth - 1) as usize].clone()
-        } else {
-            String::new()
-        };
-    }
-
     // config.py:216-219 `zi = gangzhi1(year, month, day, 0, 0)[3]`：00:00 的時柱（未进次日）。
-    let zi_cal = horosa_bazi::kin_civil_calendar::compute_calendar(&json!({
+    let zi_cal = xuanyu_bazi::kin_civil_calendar::compute_calendar(&json!({
         "date": date, "time": "00:00:00", "zone": zone,
         "after23NewDay": 1, "lateZiHourUseNextDay": 1,
     }))?;
@@ -338,4 +311,51 @@ pub fn gan_index(c: &str) -> Option<usize> {
 }
 pub fn zhi_index(c: &str) -> Option<usize> {
     DI_ZHI.iter().position(|x| *x == c)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Upstream `vendor/test_month_pillar_boundary.py` (`kinwuzhao.config`).
+    #[test]
+    fn test_wuzhao_month_pillar_boundary_v3161() {
+        let cases = [
+            ("1850-02-08", "12:00:00", "庚戌", "戊寅"),
+            ("1682-09-04", "12:00:00", "壬戌", "戊申"),
+            ("1785-06-10", "12:00:00", "乙巳", "壬午"),
+            ("1600-08-07", "12:00:00", "庚子", "癸未"),
+            ("1917-12-07", "12:00:00", "丁巳", "辛亥"),
+            ("1917-12-08", "00:00:00", "丁巳", "辛亥"),
+            ("1917-12-08", "00:02:00", "丁巳", "壬子"),
+            ("1927-09-08", "12:00:00", "丁卯", "戊申"),
+            ("1927-09-08", "23:30:00", "丁卯", "戊申"),
+            ("1927-09-09", "00:06:00", "丁卯", "己酉"),
+            ("1917-12-06", "23:30:00", "丁巳", "辛亥"),
+            ("1927-09-07", "23:30:00", "丁卯", "戊申"),
+        ];
+        for (date, time, want_y, want_m) in cases {
+            let cal = gangzhi(date, time, "+08:00").unwrap();
+            assert_eq!(cal.pillars[0], want_y, "wuzhao year {date} {time}");
+            assert_eq!(cal.pillars[1], want_m, "wuzhao month {date} {time}");
+        }
+    }
+
+    /// Upstream `test_vendor_hour_pillar_ephem_rounding.py`.
+    #[test]
+    fn test_wuzhao_hour_branch_follows_clock_hour() {
+        for year in [1, 800, 1500, 1700, 2083, 2099, 5000] {
+            for hour in (1u32..23).step_by(2) {
+                let date = format!("{year:04}-07-22");
+                let time = format!("{hour:02}:30:00");
+                let want = DI_ZHI[((hour + 1) / 2 % 12) as usize];
+                let cal = gangzhi(&date, &time, "+08:00").unwrap();
+                assert!(
+                    cal.pillars[3].ends_with(want),
+                    "wuzhao {date} {time}: got {}, want branch {want}",
+                    cal.pillars[3]
+                );
+            }
+        }
+    }
 }

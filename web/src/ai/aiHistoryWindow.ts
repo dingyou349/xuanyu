@@ -1,15 +1,22 @@
 import type { ChatMessage } from "../aiModelService";
 import type { AiAdvancedSettings } from "./aiWorkspaceStore";
+import { withoutEvidenceMarkers } from "./turnEvidence";
 
 // These are estimates used only for choosing a history window, not for billing
 // or for guaranteeing that a request fits a particular provider's limit.
 const MODEL_WINDOWS: ReadonlyArray<[string, number]> = [
   ["claude-", 200_000], ["gpt-6", 1_050_000], ["gpt-5", 400_000],
-  ["gpt-4.1", 1_000_000], ["gpt-4o", 128_000], ["o3", 200_000],
-  ["gemini-", 1_048_576], ["deepseek", 131_072], ["kimi", 262_144],
-  ["qwen", 131_072], ["glm", 131_072], ["llama", 131_072],
-  ["mistral", 131_072], ["grok", 262_144],
+  ["gpt-4.1", 1_000_000], ["gpt-4o", 128_000], ["o3", 200_000], ["o4", 200_000],
+  ["gemini-", 1_048_576], ["deepseek", 131_072], ["kimi", 262_144], ["k3", 262_144],
+  ["qwen", 131_072], ["glm-5", 200_000], ["glm", 131_072], ["minimax", 200_000],
+  ["llama", 131_072], ["mistral", 131_072], ["grok", 262_144], ["mimo", 131_072],
+  ["step-5", 200_000], ["doubao", 131_072],
 ];
+
+export function estimateModelContextWindow(model?: string): number {
+  const name = (model || "").trim().toLowerCase();
+  return MODEL_WINDOWS.find(([match]) => name.includes(match))?.[1] ?? 128_000;
+}
 
 export function estimateHistoryTokens(text: string): number {
   const value = String(text || "").trim();
@@ -22,7 +29,7 @@ export function estimateHistoryTokens(text: string): number {
   return Math.ceil(cjk / 1.6 + (value.length - cjk) / 4);
 }
 
-export function historyBudgetForModel(model?: string): number {
+function historyBudgetForModel(model?: string): number {
   const name = (model || "").trim().toLowerCase();
   const windowSize = MODEL_WINDOWS.find(([match]) => name.includes(match))?.[1];
   return windowSize ? Math.max(4000, Math.min(16000, Math.round(windowSize * 0.1))) : 6000;
@@ -34,7 +41,8 @@ export function historyMessageContent(message: ChatMessage, includeSources = fal
   const partner = name(message.mountedSources?.partner);
   const source = includeSources && message.role === "user" && self
     ? `【该历史提问挂载：本人 ${self}${partner ? ` · 对方 ${partner}` : ""}；与本轮挂载区分】\n` : "";
-  return source + (message.partial ? `[该回答因中断未完成。]\n${message.content}` : message.content);
+  const content = message.role === "assistant" ? withoutEvidenceMarkers(message.content) : message.content;
+  return source + (message.partial ? `[该回答因中断未完成。]\n${content}` : content);
 }
 
 export function selectHistory(messages: ChatMessage[], prompt: string, settings: AiAdvancedSettings, model?: string) {

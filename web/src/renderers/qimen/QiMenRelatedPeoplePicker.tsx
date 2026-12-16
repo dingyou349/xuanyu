@@ -39,14 +39,14 @@ export function QiMenRelatedPeoplePicker({ people, onChange, disabled = false }:
     `${person.name} ${person.yearGan}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   const selected = new Set(people.map((person) => person.cid));
   return (
-    <details className="horosa-dunjia-select-field is-wide" onToggle={(event) => {
+    <details className="xuanyu-dunjia-select-field is-wide" onToggle={(event) => {
       if (event.currentTarget.open) void load();
       else sequence.current += 1;
     }}>
       <summary>相关人员（已选 {people.length}）</summary>
       <div style={{ display: "grid", gap: 6 }}>
         <label>查找命盘
-          <ShadcnInput unstyled aria-label="查找相关人员" className="horosa-dunjia-input" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <ShadcnInput unstyled aria-label="查找相关人员" className="xuanyu-dunjia-input" value={query} onChange={(event) => setQuery(event.target.value)} />
         </label>
         {status === "loading" && <span role="status">正在读取命盘库…</span>}
         {status === "error" && <div role="alert">命盘库读取失败：{error} <ShadcnButton unstyled type="button" onClick={() => void load()}>重试</ShadcnButton></div>}
@@ -57,7 +57,7 @@ export function QiMenRelatedPeoplePicker({ people, onChange, disabled = false }:
               <Checkbox checked={selected.has(person.cid)} disabled={disabled} onCheckedChange={(checked) => {
                 onChange(checked ? [...people, person] : people.filter((item) => item.cid !== person.cid));
               }} />
-              {person.name || "未命名"} · {person.yearGan ? `${person.yearGan}年` : "生年干未取数"}
+              {person.name || "未命名"} · {person.yearGan ? `${person.yearGan}年` : "生年干暂无数据"}
             </label>
           ))}
         </div>

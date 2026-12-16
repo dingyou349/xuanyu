@@ -25,17 +25,6 @@ export function mainlineMessages(messages: ChatMessage[]): ChatMessage[] {
   return messages.filter(item => !item.supersededBy || !ids.has(item.supersededBy));
 }
 
-export function pruneRewriteLinks(messages: ChatMessage[]): ChatMessage[] {
-  const ids = new Set(messages.map(item => item.id));
-  return messages.map(item => {
-    if ((!item.supersededBy || ids.has(item.supersededBy)) && (!item.rewriteOf || ids.has(item.rewriteOf))) return item;
-    const copy = { ...item };
-    if (copy.supersededBy && !ids.has(copy.supersededBy)) delete copy.supersededBy;
-    if (copy.rewriteOf && !ids.has(copy.rewriteOf)) delete copy.rewriteOf;
-    return copy;
-  });
-}
-
 export function buildReviewMessages(system: string, question: string, answer: string, hasData: boolean) {
   const instruction = [
     '【回答审阅】请检查回答中的事实矛盾、夸大、漏项和缺乏依据的判断，不要把语气差异当成错误。',
@@ -48,22 +37,24 @@ export function buildReviewMessages(system: string, question: string, answer: st
 
 export function parseAnswerReview(text: string): Pick<AnswerReview, 'verdict' | 'summary' | 'issues'> | null {
   const clean = text.replace(/```(?:json)?/gi, '').trim();
-  let raw: any;
+  let raw: unknown;
   try { raw = JSON.parse(clean); } catch {
     const start = clean.indexOf('{'), end = clean.lastIndexOf('}');
     try { raw = start >= 0 && end > start ? JSON.parse(clean.slice(start, end + 1)) : null; } catch { return null; }
   }
-  if (!raw || typeof raw !== 'object' || !['ok', 'issues'].includes(raw.verdict)
-      || typeof raw.summary !== 'string' || !Array.isArray(raw.issues)) return null;
+  const rec = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null;
+  if (!rec || !['ok', 'issues'].includes(String(rec.verdict))
+      || typeof rec.summary !== 'string' || !Array.isArray(rec.issues)) return null;
   const issues: AnswerReview['issues'] = [];
-  for (const item of raw.issues.slice(0, 12)) {
-    if (!item || typeof item !== 'object' || !Object.prototype.hasOwnProperty.call(REVIEW_LABELS, item.kind)
+  for (const itemRaw of rec.issues.slice(0, 12)) {
+    const item = itemRaw && typeof itemRaw === 'object' ? (itemRaw as Record<string, unknown>) : null;
+    if (!item || typeof item.kind !== 'string' || !Object.prototype.hasOwnProperty.call(REVIEW_LABELS, item.kind)
         || typeof item.reason !== 'string' || !item.reason.trim() || typeof item.quote !== 'string'
         || typeof item.severity !== 'number' || !Number.isFinite(item.severity)) return null;
-    issues.push({ kind: item.kind, quote: item.quote.trim().slice(0, 120), reason: item.reason.trim().slice(0, 300),
+    issues.push({ kind: item.kind as ReviewKind, quote: item.quote.trim().slice(0, 120), reason: item.reason.trim().slice(0, 300),
       severity: Math.max(1, Math.min(3, Math.round(item.severity))) });
   }
-  return { verdict: issues.length ? 'issues' : raw.verdict, summary: raw.summary.trim().slice(0, 400), issues };
+  return { verdict: issues.length ? 'issues' : (rec.verdict as 'ok' | 'issues'), summary: rec.summary.trim().slice(0, 400), issues };
 }
 
 export function buildRewriteDirective(answer: string, review: AnswerReview): string {

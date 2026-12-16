@@ -10,14 +10,14 @@ import { IDBFactory } from 'fake-indexeddb';
 
 // api.ts captures its HTTP origin at module initialization.
 const base = vi.hoisted(() => {
-  const url = process.env.HOROSA_MOUNT_TEST_URL;
-  if (url) window.HOROSA_API_BASE_URL = url;
+  const url = process.env.XUANYU_MOUNT_TEST_URL;
+  if (url) window.XUANYU_API_BASE_URL = url;
   return url;
 });
-beforeAll(() => { if (base) window.HOROSA_API_BASE_URL = base; });
+beforeAll(() => { if (base) window.XUANYU_API_BASE_URL = base; });
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); __resetTechniqueSnapshots(); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); history.replaceState(null, '', '/'); });
-afterAll(() => { delete window.HOROSA_API_BASE_URL; });
+afterAll(() => { delete window.XUANYU_API_BASE_URL; });
 
 async function choose(label: string, option: string) {
   fireEvent.click(screen.getByRole('combobox', { name: label }));
@@ -32,7 +32,7 @@ it.runIf(Boolean(base))('saves the visible Taiyi result and edited options throu
       options: { style: 2, tn: 2, sex: 0, timeBasis: 'direct', after23NewDay: 0, lateZiHourUseNextDay: 0, gameTheory: 0 } }, result: {} } as any;
   const viewId = 'taiyi-topbar-complete';
   expect(saveWorkbenchView(viewId, { chart, provenance: { origin: 'anonymous' } })).toBe(true);
-  history.replaceState({ horosa: { page: 'chart', step: 'result', menu: 'taiyi', viewId } }, '', '/#chart/result/taiyi');
+  history.replaceState({ xuanyu: { page: 'chart', step: 'result', menu: 'taiyi', viewId } }, '', '/#chart/result/taiyi');
   const save = vi.spyOn(archiveRepository, 'saveLocal').mockResolvedValue({ id: 'saved-taiyi-v314' } as any);
   const view = render(<App />);
   await screen.findByTestId('taiyi-backend-conclusion', {}, { timeout: 20_000 });
@@ -58,7 +58,7 @@ it.runIf(Boolean(base))('saves the visible Taiyi result and edited options throu
   expect(exported.text).toContain('日计太乙');
   const restoredId = 'taiyi-topbar-restored';
   expect(saveWorkbenchView(restoredId, { chart: saved as any, provenance: { origin: 'anonymous' } })).toBe(true);
-  history.replaceState({ horosa: { page: 'chart', step: 'result', menu: 'taiyi', viewId: restoredId } }, '', '/#chart/result/taiyi');
+  history.replaceState({ xuanyu: { page: 'chart', step: 'result', menu: 'taiyi', viewId: restoredId } }, '', '/#chart/result/taiyi');
   const network = vi.spyOn(globalThis, 'fetch');
   render(<App />);
   await screen.findByTestId('taiyi-backend-conclusion');
@@ -67,8 +67,8 @@ it.runIf(Boolean(base))('saves the visible Taiyi result and edited options throu
   expect(network.mock.calls.filter(([url]) => String(url).includes('/charts/calculate'))).toEqual([]);
   vi.stubGlobal('indexedDB', new IDBFactory());
   fireEvent.click(within(screen.getByTestId('topbar-actions')).getByRole('button', { name: '问 AI' }));
-  fireEvent.click(await screen.findByRole('button', { name: '挂载设置 (1)' }, { timeout: 30_000 }));
-  const preview = within(await screen.findByRole('dialog', { name: '挂载设置' })).getByRole('region', { name: '本轮挂载上下文预览' });
+  fireEvent.click(await screen.findByRole('button', { name: '关联设置 (1)' }, { timeout: 30_000 }));
+  const preview = within(await screen.findByRole('dialog', { name: '关联设置' })).getByRole('region', { name: '本轮参考资料预览' });
   await waitFor(() => expect(preview).toHaveTextContent('已就绪'));
   expect(preview).toHaveTextContent('真太阳时');
   expect(preview).toHaveTextContent('日计太乙');
@@ -81,7 +81,7 @@ it.runIf(Boolean(base))('opens AI with the edited time while a Taiyi replacement
     params: { date: '2020-06-01', time: '12:34:56', zone: '+08:00', latitude: 30, longitude: 120, gender: 'female',
       options: { style: 2, tn: 2, sex: 0, timeBasis: 'trueSolar', after23NewDay: 0, lateZiHourUseNextDay: 0, gameTheory: 0 } }, result: {} } as any;
   expect(saveWorkbenchView('taiyi-pending', { chart, provenance: { origin: 'anonymous' } })).toBe(true);
-  history.replaceState({ horosa: { page: 'chart', step: 'result', menu: 'taiyi', viewId: 'taiyi-pending' } }, '', '/#chart/result/taiyi');
+  history.replaceState({ xuanyu: { page: 'chart', step: 'result', menu: 'taiyi', viewId: 'taiyi-pending' } }, '', '/#chart/result/taiyi');
   render(<App />);
   await screen.findByTestId('taiyi-backend-conclusion', {}, { timeout: 20_000 });
   vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => {}));
@@ -93,8 +93,8 @@ it.runIf(Boolean(base))('opens AI with the edited time while a Taiyi replacement
   expect(copied.mock.calls[0][0]).toContain('12:38:56');
   expect(copied.mock.calls[0][0]).not.toContain('[太乙盘]');
   fireEvent.click(within(screen.getByTestId('topbar-actions')).getByRole('button', { name: '问 AI' }));
-  fireEvent.click(await screen.findByRole('button', { name: '挂载设置 (1)' }, { timeout: 30_000 }));
-  const preview = within(await screen.findByRole('dialog', { name: '挂载设置' })).getByRole('region', { name: '本轮挂载上下文预览' });
+  fireEvent.click(await screen.findByRole('button', { name: '关联设置 (1)' }, { timeout: 30_000 }));
+  const preview = within(await screen.findByRole('dialog', { name: '关联设置' })).getByRole('region', { name: '本轮参考资料预览' });
   await waitFor(() => expect(preview).toHaveTextContent('12:38:56'));
   expect(preview).not.toHaveTextContent('[太乙盘]');
 }, 90_000);

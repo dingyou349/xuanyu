@@ -71,7 +71,7 @@ function mulberry32(a: number): () => number {
   };
 }
 
-export function drawRandomCards(
+function drawRandomCards(
   count: number,
   allowReversed = true,
   seed?: number
@@ -159,33 +159,33 @@ export function getCardArtUrl(card: TarotCardDefinition, school = "RWS"): string
   // Marseille (TdM - Nicolas Conver 1760, 22 Majors)
   if (schoolLower === "marseille" && card.arcana === "major") {
     const sid = SID_MAP[card.id];
-    if (sid) return `tarot-art/tdm/${sid}.jpg`;
+    if (sid) return `tarot-art/tdm/${sid}.webp`;
   }
 
   // Wirth (Oswald Wirth 1889, 22 Majors)
   if (schoolLower === "wirth" && card.arcana === "major") {
     const sid = SID_MAP[card.id];
-    if (sid) return `tarot-art/wirth/${sid}.jpg`;
+    if (sid) return `tarot-art/wirth/${sid}.webp`;
   }
 
   // Egyptian (Falconnier 1896, 22 Majors)
   if (schoolLower === "egyptian" && card.arcana === "major") {
     const sid = SID_MAP[card.id];
-    if (sid) return `tarot-art/egyptian/${sid}.jpg`;
+    if (sid) return `tarot-art/egyptian/${sid}.webp`;
   }
 
   // RWS (Pamela Colman Smith 1909 - 78 Full Cards)
   if (card.arcana === "major") {
     const idx = MAJOR_ID_ORDER.indexOf(card.id);
     if (idx !== -1) {
-      return `tarot-art/rws/ar${String(idx).padStart(2, "0")}.jpg`;
+      return `tarot-art/rws/ar${String(idx).padStart(2, "0")}.webp`;
     }
   } else if (card.suit) {
     const sCode = SUIT_CODES[card.suit];
     if (sCode) {
       for (const [rank, rCode] of Object.entries(RANK_CODES)) {
         if (card.id.startsWith(rank)) {
-          return `tarot-art/rws/${sCode}${rCode}.jpg`;
+          return `tarot-art/rws/${sCode}${rCode}.webp`;
         }
       }
     }

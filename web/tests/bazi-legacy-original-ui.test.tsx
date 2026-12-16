@@ -4,9 +4,9 @@ import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { chooseSelectValue } from "./helpers/select";
-import { BaZiResultStudio } from "../src/components/result/BaZiResultStudio";
-import { BaZiLegacyBoard, BaZiLegacyInfoPanel, legacyGanzi, legacyGods, legacyRelationRows } from "../src/renderers/BaZiLegacyOriginal";
-import { DEFAULT_BAZI_OPT } from "../src/renderers/baziSettings/baziSettingsConstants";
+import { BaZiStudio } from "../src/renderers/bazi/BaZiStudio";
+import { BaZiLegacyBoard, BaZiLegacyInfoPanel, legacyGanzi, legacyGods, legacyRelationRows } from "../src/renderers/bazi/BaZiLegacyOriginal";
+import { DEFAULT_BAZI_OPT } from "../src/renderers/bazi/settings/baziSettingsConstants";
 
 // Directly decoded PC original JS output in frozen bazi-ui-oracle.json.
 const original = JSON.parse(readFileSync(resolve(process.cwd(),"src-tauri/test-data/bazi-ui-oracle.json"),"utf8"));
@@ -24,16 +24,16 @@ const baseline = sourceNode(original.cases.find((x:any)=>x.id==="baseline").expe
 const opt = {...DEFAULT_BAZI_OPT,uiMode:"legacy" as const};
 describe("八字旧星阙界面：Windows BaZiLegacyView.js 源盘核销",()=>{
   it("点击界面样式对应的旧版呈现，主盘和信息栏从现代样式切换",()=>{
-    const {container,rerender}=render(<BaZiResultStudio
+    const {container,rerender}=render(<BaZiStudio
       baziResult={baseline} columns={baseline.fourColumns} chartName="原版盘"
       chartParams={{date:"1990-05-18",time:"23:30:00",timeAlg:0}}
       baziChartStyle="fine" setBaziChartStyle={vi.fn()}
       baziOpt={{...DEFAULT_BAZI_OPT}} setBaziOpt={vi.fn()}
       showMobileSettingsDrawer={false} setShowMobileSettingsDrawer={vi.fn()}
     />);
-    expect(container.querySelector(".horosa-bazi-fine-chart")).toBeTruthy();
-    expect(container.querySelector(".horosa-bazi-legacy-main")).toBeNull();
-    rerender(<BaZiResultStudio
+    expect(container.querySelector(".xuanyu-bazi-fine-chart")).toBeTruthy();
+    expect(container.querySelector(".xuanyu-bazi-legacy-main")).toBeNull();
+    rerender(<BaZiStudio
       baziResult={baseline} columns={baseline.fourColumns} chartName="原版盘"
       chartParams={{date:"1990-05-18",time:"23:30:00",timeAlg:0}}
       baziChartStyle="fine" setBaziChartStyle={vi.fn()}
@@ -42,12 +42,12 @@ describe("八字旧星阙界面：Windows BaZiLegacyView.js 源盘核销",()=>{
     />);
     expect(screen.getByLabelText("八字旧盘主盘")).toBeTruthy();
     expect(screen.getByLabelText("八字旧盘八信息页签")).toBeTruthy();
-    expect(container.querySelector(".horosa-bazi-fine-chart")).toBeNull();
-    expect(container.querySelector(".horosa-bazi-main-flow-slot")).toBeNull();
+    expect(container.querySelector(".xuanyu-bazi-fine-chart")).toBeNull();
+    expect(container.querySelector(".xuanyu-bazi-main-flow-slot")).toBeNull();
   });
   it("旧盘四柱与胎命身宫直接对应独立源实际输出；旧天干地支关系精确取源",()=>{
     const {container}=render(<BaZiLegacyBoard bazi={baseline} opt={opt} name="金标人物"/>);
-    const cards=Array.from(container.querySelectorAll(".horosa-bazi-legacy-pillar"));
+    const cards=Array.from(container.querySelectorAll(".xuanyu-bazi-legacy-pillar"));
     const keys=["year","month","day","time","tai","ming","shen","ming12"];
     expect(cards).toHaveLength(keys.length);
     keys.forEach((key,i)=>{
@@ -55,7 +55,7 @@ describe("八字旧星阙界面：Windows BaZiLegacyView.js 源盘核销",()=>{
       const gz=key==="ming12"?item?.zhi:legacyGanzi(item);
       expect(cards[i]?.textContent).toContain(gz || "");
     });
-    expect(container.querySelectorAll(".horosa-bazi-legacy-direction-sections>section")).toHaveLength(baseline.direction.length);
+    expect(container.querySelectorAll(".xuanyu-bazi-legacy-direction-sections>section")).toHaveLength(baseline.direction.length);
     for (const key of ["ganHe","ziXing","ziHe6"]) {
       expect(JSON.stringify(baseline.fourColumns[key]).length).toBeGreaterThan(2);
     }
@@ -90,17 +90,17 @@ describe("八字旧星阙界面：Windows BaZiLegacyView.js 源盘核销",()=>{
   });
   it("旧盘显示开关和神煞源分组只影响显示，不篡改本命或卦释源数据",()=>{
     const {container,rerender}=render(<BaZiLegacyBoard bazi={baseline} opt={{...opt,showShenSha:false,onlyZiGanShen:true}}/>);
-    expect(container.querySelector(".horosa-bazi-legacy-pillar")?.textContent).not.toContain("神煞");
-    expect(container.querySelector(".horosa-bazi-legacy-pillar")?.textContent).not.toContain("地支");
-    expect(container.querySelector(".horosa-bazi-legacy-pillar")?.textContent).toContain(baseline.fourColumns.year.ganziPhase);
+    expect(container.querySelector(".xuanyu-bazi-legacy-pillar")?.textContent).not.toContain("神煞");
+    expect(container.querySelector(".xuanyu-bazi-legacy-pillar")?.textContent).not.toContain("地支");
+    expect(container.querySelector(".xuanyu-bazi-legacy-pillar")?.textContent).toContain(baseline.fourColumns.year.ganziPhase);
     rerender(<BaZiLegacyBoard bazi={baseline} opt={{...opt,showShenSha:true,onlyZiGanShen:false}}/>);
-    const first=container.querySelector(".horosa-bazi-legacy-pillar");
+    const first=container.querySelector(".xuanyu-bazi-legacy-pillar");
     expect(first?.textContent).toContain("地支");
     if (legacyGods(baseline.fourColumns.year,opt).length) expect(first?.textContent).toContain("神煞");
   });
   it("旧版空源不捏造运限或卦象",()=>{
     const {container}=render(<BaZiLegacyBoard bazi={{fourColumns:baseline.fourColumns,direction:[]}} opt={opt}/>);
-    expect(container.textContent).toContain("原生结果暂无大运资料");
+    expect(container.textContent).toContain("暂无大运资料");
     expect(container.textContent).not.toContain("八岁起运");
   });
 });

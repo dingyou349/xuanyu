@@ -1,16 +1,23 @@
 import { numericTimeBasisOptions, TRUE_DIRECT_TIME_OPTIONS } from "../../components/time/civilTimeOptions";
-import { Button as ShadcnButton } from "@/components/ui/button";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import * as BZSE from "../../platform/zeri/baziZeriScanEngine.js";
 import * as BZSNAP from "../../platform/zeri/baziZeriSnapshot.js";
 import { buildLocalBaziResult } from "../../platform/zeri/baziLunarLocal.js";
 import { baziZeriSchemeStore } from "../../platform/zeri/schemeStore.js";
 import { ConditionBuilder } from "./ConditionBuilder";
-import { geoParamsOf, zeriScanAdoptPayload, ZeriScanWorkbench, type ZeriScanFrozen } from "./ZeriScanWorkbench";
+import {
+  geoParamsOf,
+  pickZeriSearchMoment,
+  ZeriScanWorkbench,
+  type ZeriScanFrozen,
+  type ZeriScanRow,
+  type ZeriScanSchemeRecord,
+  type ZeriSnapshotBuilderInput,
+} from "./ZeriScanWorkbench";
 import { restoreZeriNatalOptions, ZeriNatalSection, type ZeriNatalOptions, type ZeriNatalInput } from "./ZeriNatalSection";
 import { ZERI_CONDITION_REGISTRIES, type ZeriUiNode } from "./zeriRegistries";
-import { ZERI_C, ZeriKV, ZeriNotFetched, ZeriSection, ZeriSelect } from "./zeriUi";
-import { DEFAULT_ZERI_ZONE, notFetchedLine, useZeriAiSnapshot, useZeriConditionTree, zeriDateTimeOf, zeriGeoFromChart, zeriPreviewTime, type ZeriAdoptPayload, type ZeriPanelProps } from "./zeriPanelBits";
+import { ZERI_C, ZeriKV, ZeriNotFetched, ZeriPreviewBanner, ZeriSection, ZeriSelect } from "./zeriUi";
+import { DEFAULT_ZERI_ZONE, notFetchedLine, useZeriAiSnapshot, useZeriCompactOptions, useZeriConditionTree, useZeriPreviewContext, zeriGeoFromChart, type ZeriAdoptPayload, type ZeriPanelProps } from "./zeriPanelBits";
 
 /**
  * 八字择日分册（原版 BaziZeriMain + BaziZeriWorkbench 的移动端等价物）。
@@ -22,7 +29,7 @@ import { DEFAULT_ZERI_ZONE, notFetchedLine, useZeriAiSnapshot, useZeriConditionT
  */
 
 interface BaziPanelOptions extends ZeriNatalOptions {
-  [key: string]: any;
+  [key: string]: unknown;
   timeAlg: number;
   after23NewDay: number;
   lateZiHourUseNextDay: number;
@@ -57,24 +64,20 @@ export function restoreBaziZeriOptions(current: Partial<BaziPanelOptions>, saved
 export function BaziZeriPanel(props: ZeriPanelProps & { compact?: boolean; initialScanOptions?: Record<string, unknown>; onPickSearch?: (payload: ZeriAdoptPayload, options: Record<string, unknown>) => void }) {
   const registry = ZERI_CONDITION_REGISTRIES.bazi;
   const { tree, setTree, outcome } = useZeriConditionTree(registry);
-  const [options, setOptions] = useState<BaziPanelOptions>(() => restoreBaziZeriOptions(BAZI_DEFAULT_OPTIONS, props.initialScanOptions));
-  const initialOptionsKey = JSON.stringify(props.initialScanOptions || {});
-  useEffect(() => {
-    if (props.compact) setOptions(previous => restoreBaziZeriOptions(previous, props.initialScanOptions));
-  }, [initialOptionsKey, props.compact]);
+  const [options, setOptions] = useZeriCompactOptions<BaziPanelOptions>(
+    BAZI_DEFAULT_OPTIONS,
+    props.initialScanOptions,
+    props.compact,
+    (prev, incoming) => restoreBaziZeriOptions(prev, incoming),
+  );
   const [previewState, setPreviewState] = useState<{ moment: string; geo: ZeriScanFrozen["geo"]; options: Record<string, unknown> } | null>(null);
   const previewMoment = previewState?.moment ?? null;
   const [scanSnap, setScanSnap] = useState<string | null>(null);
   const natalControls = <ZeriNatalSection title="用事人本命" options={options} resolve={resolveNatal}
     onChange={patch => setOptions(previous => ({ ...previous, ...patch }))} />;
 
-  const hostCtx = zeriDateTimeOf(props);
   const hostGeo = useMemo(() => zeriGeoFromChart(props.chart), [props.chart]);
-  const preview = previewMoment ? zeriPreviewTime(previewMoment) : null;
-  const ctx = useMemo(
-    () => (preview ? zeriDateTimeOf({ dateStr: preview.dateStr, timeStr: preview.timeStr, zone: previewState?.geo.zone || props.zone }) : hostCtx),
-    [preview?.dateStr, preview?.timeStr, previewState?.geo.zone, hostCtx, props.zone],
-  );
+  const ctx = useZeriPreviewContext(props, previewMoment, previewState?.geo.zone);
   const effectiveOptions = useMemo(
     () => previewState ? restoreBaziZeriOptions(BAZI_DEFAULT_OPTIONS, previewState.options) : options,
     [previewState, options],
@@ -163,6 +166,20 @@ export function BaziZeriPanel(props: ZeriPanelProps & { compact?: boolean; initi
     </div>
   );
 
+  const workbenchProps = {
+    label: "八字择日", registry, uiTree: tree, options: options as unknown as Record<string, unknown>,
+    defaultGeo: hostGeo, seedDate: props.dateStr, runScan: BZSE.scanBazi, explainAt: BZSE.explainBaziAt,
+    badgeColumns: [{ label: "柱", pick: (row: ZeriScanRow) => String(row.pillarText || "—") }],
+    schemeStore: baziZeriSchemeStore, schemeFileLabel: "八字择日方案",
+    onLoadScheme: (rec: ZeriScanSchemeRecord) => setOptions(previous => restoreBaziZeriOptions(previous, restoreZeriNatalOptions(rec.config))),
+    onTreeChange: (next: ZeriUiNode) => setTree(next),
+    snapshotBuilder: (f: ZeriSnapshotBuilderInput) => BZSNAP.buildBaziZeriSnapshotExtra({
+      cfg: f.cfg, geo: f.geo, natal: f.options._natal || null, tree: f.uiTree,
+      results: f.results, truncated: f.truncated, explainAt: f.explainAt,
+    }),
+    onSnapshotText: setScanSnap,
+  };
+
   if (props.compact) {
     const fields: Array<{ key: keyof BaziPanelOptions; label: string; choices: Array<{ value: string | number; label: string; disabled?: boolean }>; fallback: string | number }> = [
       { key: "timeAlg", label: "时间算法", choices: numericTimeBasisOptions(), fallback: 0 },
@@ -172,11 +189,6 @@ export function BaziZeriPanel(props: ZeriPanelProps & { compact?: boolean; initi
       { key: "phaseType", label: "长生", choices: [{ value: 0, label: "火土同（阴阳同序）" }, { value: 1, label: "水土同（阴阳同序）" }, { value: 2, label: "阳顺阴逆" }], fallback: 0 },
       { key: "tianyiSchool", label: "天医口径", choices: [{ value: "xieji", label: "协纪" }, { value: "ziping", label: "子平" }], fallback: "xieji" },
     ];
-    const pick = (moment: string, frozen?: ZeriScanFrozen) => {
-      if (!frozen) return;
-      const payload = zeriScanAdoptPayload(moment, frozen.geo, props.zone);
-      if (payload) props.onPickSearch?.(payload, frozen.options);
-    };
     return <div className="bazi-zeri-search">
       <details className="qimen-zeri-params"><summary>编辑参数</summary><div className="qimen-zeri-param-grid">
         {fields.map(field => <label key={String(field.key)}><span>{field.label}</span><ZeriSelect label={`找局${field.label}`} width="100%"
@@ -186,35 +198,22 @@ export function BaziZeriPanel(props: ZeriPanelProps & { compact?: boolean; initi
       {natalControls}
       <div className="tianxing-search-grid">
         <ZeriSection title="构造条件"><ConditionBuilder registry={registry} tree={tree} compact onChange={(next: ZeriUiNode) => setTree(next)} /></ZeriSection>
-        <ZeriSection title="搜索与结果"><ZeriScanWorkbench label="八字择日" registry={registry} uiTree={tree} options={options}
-          defaultGeo={hostGeo} zone={props.zone || DEFAULT_ZERI_ZONE} seedDate={props.dateStr} compact
-          runScan={BZSE.scanBazi} explainAt={BZSE.explainBaziAt} badgeColumns={[{ label: "柱", pick: row => String(row.pillarText || "—") }]}
-          schemeStore={baziZeriSchemeStore} schemeFileLabel="八字择日方案"
-          onLoadScheme={rec => setOptions(previous => restoreBaziZeriOptions(previous, restoreZeriNatalOptions(rec.config)))}
-          onTreeChange={next => setTree(next)} onPreviewMoment={pick}
-          onAdoptMoment={(payload, frozen) => props.onPickSearch?.(payload, frozen?.options || {})}
-          snapshotBuilder={f => BZSNAP.buildBaziZeriSnapshotExtra({ cfg: f.cfg, geo: f.geo, natal: f.options._natal || null, tree: f.uiTree,
-            results: f.results, truncated: f.truncated, explainAt: f.explainAt })} onSnapshotText={setScanSnap} /></ZeriSection>
+        <ZeriSection title="搜索与结果"><ZeriScanWorkbench {...workbenchProps} zone={props.zone || DEFAULT_ZERI_ZONE} compact
+          onPreviewMoment={(moment, frozen) => pickZeriSearchMoment(moment, frozen, props.zone, props.onPickSearch)}
+          onAdoptMoment={(payload, frozen) => props.onPickSearch?.(payload, frozen?.options || {})} /></ZeriSection>
       </div>
     </div>;
   }
 
   return (
     <div style={{ padding: 12 }}>
-      {previewMoment ? (
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", border: `1px solid ${ZERI_C.accent}`, background: ZERI_C.chip, borderRadius: 8, padding: "6px 10px", marginBottom: 10, fontSize: 12 }}>
-          <span style={{ color: ZERI_C.accent }}>找局预览：{previewMoment}（沿用当次扫描的口径和地点，未回写宿主）</span>
-          <ShadcnButton unstyled type="button" onClick={() => setPreviewState(null)} style={{ fontSize: 12, padding: "2px 10px", borderRadius: 8, border: `1px solid ${ZERI_C.border}`, background: "transparent", color: ZERI_C.text, cursor: "pointer" }}>
-            返回宿主时刻
-          </ShadcnButton>
-        </div>
-      ) : null}
+      <ZeriPreviewBanner moment={previewMoment} note="按所选口径与地点临时预览，未切换当前主盘时刻" onClear={() => setPreviewState(null)} />
 
-      <ZeriSection title="八字四柱" hint="buildLocalNongliLite 本地引擎（与八字主盘同源）">
+      <ZeriSection title="八字四柱" hint="按所选时刻即时排定八字四柱">
         {!ctx ? (
-          <ZeriNotFetched label="八字四柱" reason="缺 dateStr/timeStr 参数（需提供 dateStr/timeStr 参数）" />
+          <ZeriNotFetched label="八字四柱" reason="请先填写日期与时刻" />
         ) : !pan ? (
-          <ZeriNotFetched label="八字四柱" reason="该时刻供数返回空（lunar 域外或参数非法）" />
+          <ZeriNotFetched label="八字四柱" reason="所选日期超出支持范围或参数无效" />
         ) : (
           <>
             {paramSelects(effectiveOptions, !!previewState)}
@@ -237,41 +236,35 @@ export function BaziZeriPanel(props: ZeriPanelProps & { compact?: boolean; initi
             })}
             <ZeriKV label="农历" value={`${pan.nongli?.year || ""}年${pan.nongli?.month || ""}${pan.nongli?.day || ""}${pan.nongli?.leap ? "（闰）" : ""}`} />
             <ZeriKV label="节气" value={`${pan.nongli?.jieqi || ""}　${pan.nongli?.jiedelta || ""}`} />
-            <ZeriKV label="相位类型" value={pan.phaseType ?? "—"} />
+            <ZeriKV
+              label="长生口径"
+              value={
+                pan.phaseType === 0
+                  ? "火土同（阴阳同序）"
+                  : pan.phaseType === 1
+                    ? "水土同（阴阳同序）"
+                    : pan.phaseType === 2
+                      ? "阳顺阴逆"
+                      : "—"
+              }
+            />
           </>
         )}
       </ZeriSection>
 
-      <ZeriSection title="择时条件" hint="四柱/神煞/长生/旬空/纳音 · 条件注册表">
+      <ZeriSection title="择时条件" hint="四柱、神煞、长生、旬空、纳音等条件组合">
         <ConditionBuilder registry={registry} tree={tree} onChange={(next: ZeriUiNode) => setTree(next)} />
       </ZeriSection>
 
-      <ZeriSection title="找局工作台" hint="时间范围/地点/参数 → 逐时辰找局（本地引擎）→ 结果表 → 点击结果行本面板内起盘预览">
+      <ZeriSection title="找局工作台" hint="设定起止时间、地点与条件，逐时辰筛选吉时并预览盘面">
         <ZeriScanWorkbench
-          label="八字择日"
-          registry={registry}
-          uiTree={tree}
-          options={options as unknown as Record<string, unknown>}
+          {...workbenchProps}
           paramsSlot={<>{paramSelects(options, false, "找局")}{natalControls}</>}
-          defaultGeo={hostGeo}
           zone={ctx?.zone || props.zone || DEFAULT_ZERI_ZONE}
-          seedDate={props.dateStr}
-          runScan={BZSE.scanBazi}
-          explainAt={BZSE.explainBaziAt}
-          badgeColumns={[{ label: "柱", pick: (row) => String(row.pillarText || "—") }]}
-          schemeStore={baziZeriSchemeStore}
-          schemeFileLabel="八字择日方案"
-          onLoadScheme={rec => setOptions(previous => restoreBaziZeriOptions(previous, restoreZeriNatalOptions(rec.config)))}
-          onTreeChange={(next) => setTree(next)}
           onPreviewMoment={(moment, frozen) => setPreviewState(moment && frozen ? {
             moment, geo: { ...frozen.geo }, options: { ...frozen.options },
           } : null)}
           onAdoptMoment={props.onAdoptMoment}
-          snapshotBuilder={(f) => BZSNAP.buildBaziZeriSnapshotExtra({
-            cfg: f.cfg, geo: f.geo, natal: f.options._natal || null, tree: f.uiTree,
-            results: f.results, truncated: f.truncated, explainAt: f.explainAt,
-          })}
-          onSnapshotText={setScanSnap}
         />
       </ZeriSection>
     </div>

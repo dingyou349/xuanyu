@@ -1,9 +1,0 @@
-HorosaCJK subset fonts used by the local PDF export
-
-Derived from Noto Sans CJK SC, copyright 2014-2021 Adobe
-(http://www.adobe.com/), with Reserved Font Name "Source".
-Noto is a trademark of Google LLC.
-Source: https://github.com/notofonts/noto-cjk
-
-These files are a subset and TrueType outline conversion distributed under the
-SIL Open Font License 1.1. The complete license is in HorosaCJK-OFL.txt.

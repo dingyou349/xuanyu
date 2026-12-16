@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "referenceRevision": "3c71f9d45a8d393ee18bfb9a300a5547b1f06b99",
+  "pythonSource": "astropy/websrv/webdianjisrv.py",
+  "sourceClass": "DianJiSrv",
+  "routes": {
+    "catalog": [
+      ["complete-catalog", ["default"], {}]
+    ],
+    "book": [
+      ["full-book", ["default"], {"id":"kr5a0301"}],
+      ["missing-id", ["invalid"], {}]
+    ],
+    "chapter": [
+      ["full-both-layers", ["default"], {"id":"kr5a0301","idx":0,"layer":"both"}],
+      ["base-layer", ["nondefault"], {"id":"kr5a0301","idx":0,"layer":"base"}],
+      ["unknown-chapter", ["invalid"], {"id":"kr5a0301","idx":9999}]
+    ],
+    "search": [
+      ["variants", ["default"], {"q":"天乙贵人","q_any":["天乙貴人"],"limit":10,"per_book":3}],
+      ["body-and-offset", ["nondefault"], {"q":"水","book":"kr5a0301","body_only":true,"sort":"book","offset":7,"limit":7}],
+      ["zero-limit-defaults", ["boundary"], {"q":"水","limit":0,"per_book":0}]
+    ],
+    "about": [
+      ["licenses-and-sources", ["default"], {}]
+    ],
+    "scan": [
+      ["unknown-file", ["default","invalid"], {"file":"unknown.pdf","page":1}],
+      ["invalid-page-on-unknown-file", ["boundary"], {"file":"unknown.pdf","page":0}]
+    ],
+    "figures_status": [
+      ["empty-profile", ["default"], {}]
+    ],
+    "figure": [
+      ["unknown-figure", ["default","invalid"], {"book":"shuilong","img":"aabbccdd.png"}]
+    ]
+  },
+  "statefulRoutes": ["figure_put", "figures_remove"]
+}

@@ -45,11 +45,11 @@ export function eclLonToEq(lam, eps){
 }
 
 /** MC 黄经:RA=RAMC 的黄道点 */
-export function mcLon(ramc, eps){
+function mcLon(ramc, eps){
 	return eclLonOfRa(ramc, eps);
 }
 /** ASC 黄经(东地平升点)标准式 */
-export function ascLon(ramc, phi, eps){
+function ascLon(ramc, phi, eps){
 	const r = ramc * D2R; const p = phi * D2R; const e = eps * D2R;
 	return norm360(Math.atan2(Math.cos(r), -(Math.sin(r) * Math.cos(e) + Math.tan(p) * Math.sin(e))) * R2D);
 }

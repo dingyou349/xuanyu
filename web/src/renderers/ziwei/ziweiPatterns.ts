@@ -1,6 +1,7 @@
 import GE_PATTERNS from "../../platform/ziwei/tables/ziweige.json";
 import starLightJson from "../../platform/ziwei/tables/ziweistarlight.json";
 import { SI_HUA_MAP } from "./ziweiConstants";
+import { asZiWeiChartLike, extractStarName, type ZiWeiChartLike, type ZiWeiHouseLike } from "./ziweiTypes";
 
 const HUA_IDX: Record<string, number> = { 禄: 0, 权: 1, 科: 2, 忌: 3 };
 const STAR_FIELDS = [
@@ -38,6 +39,15 @@ export interface ZiWeiPatternResult {
   breakers?: ZiWeiPatternCondition[];
 }
 
+interface ZiWeiPatternRuleDef {
+  category?: string;
+  duanyi?: string;
+  source_ref?: string;
+  logic?: string;
+  conditions?: ZiWeiPatternCondition[];
+  breakers?: ZiWeiPatternCondition[];
+}
+
 const HUA_NAMES: Record<string, string> = {
   禄: "化禄",
   权: "化权",
@@ -62,6 +72,8 @@ export function opToText(cond?: ZiWeiPatternCondition): string {
       return (cond.conditions || []).map(opToText).filter(Boolean).join("；或 ");
     case "inMing":
       return `${cond.star}坐命宫`;
+    case "inBody":
+      return `${cond.star}坐身宫`;
     case "inTrine":
       return `${cond.star}会照命宫三方四正`;
     case "inTrineAny":
@@ -108,38 +120,41 @@ export function opToText(cond?: ZiWeiPatternCondition): string {
 }
 
 interface EvaluationContext {
-  chart: any;
+  chart: ZiWeiChartLike;
   life: number;
   trine: Set<number>;
   idx: (star: string) => number;
+  housesOf: (star: string) => Set<number>;
   zhiOf: (houseIdx: number) => string | null;
   sandwich: (center: number, a: string, b: string) => boolean;
   huaHouse: (hua: string) => number;
 }
 
-function buildCtx(chart: any): EvaluationContext {
+function buildCtx(chart: ZiWeiChartLike): EvaluationContext {
+  const houses: readonly ZiWeiHouseLike[] = chart.houses || [];
   let life = chart.lifeHouseIndex;
   if (life == null || life < 0) {
-    const found = (chart.houses || []).findIndex(
-      (h: any) => h && (h.isLife || String(h.name || "").includes("命"))
+    const found = houses.findIndex(
+      (h) => Boolean(h && (h.isLife || String(h.name || "").includes("命"))),
     );
     life = found >= 0 ? found : 0;
   }
-  const yearGan =
-    chart.yearGan ||
-    (chart.nongli?.yearGanZi ? chart.nongli.yearGanZi.charAt(0) : "甲");
+  const nongliYearGanZi =
+    typeof chart.nongli === "object" && chart.nongli ? chart.nongli.yearGanZi : undefined;
+  const yearGan = chart.yearGan || (nongliYearGanZi ? nongliYearGanZi.charAt(0) : "甲");
 
   const starIdx: Record<string, number> = {};
-  const houses = chart.houses || [];
+  const starHouses: Record<string, Set<number>> = {};
   for (let i = 0; i < 12; i++) {
-    const h = houses[i] || {};
+    const h: ZiWeiHouseLike = houses[i] || {};
     STAR_FIELDS.forEach((f) => {
       const arr = h[f] || [];
-      arr.forEach((s: any) => {
-        const rawName = typeof s === "string" ? s : s?.name || "";
+      arr.forEach((s) => {
+        const rawName = extractStarName(s);
         const nm = rawName.charAt(0) === "副" ? rawName.slice(1) : rawName;
         if (nm) {
           starIdx[nm] = i;
+          (starHouses[nm] = starHouses[nm] || new Set<number>()).add(i);
         }
       });
     });
@@ -152,6 +167,7 @@ function buildCtx(chart: any): EvaluationContext {
     (life + 6) % 12,
   ]);
   const idx = (star: string) => (starIdx[star] == null ? -1 : starIdx[star]);
+  const housesOf = (star: string) => starHouses[star] || new Set<number>();
   const zhiOf = (houseIdx: number) => {
     const gz = houses[houseIdx]?.ganzi;
     return gz ? gz.charAt(1) : null;
@@ -170,22 +186,33 @@ function buildCtx(chart: any): EvaluationContext {
     return idx(hua4[hi]);
   };
 
-  return { chart, life, trine, idx, zhiOf, sandwich, huaHouse };
+  return { chart, life, trine, idx, housesOf, zhiOf, sandwich, huaHouse };
 }
 
-function evalCond(cond: any, ctx: EvaluationContext): boolean {
+type CondListField = "stars" | "others" | "branches" | "gans" | "huas" | "levels";
+
+function readCondList(cond: ZiWeiPatternCondition, field: CondListField): string[] {
+  const val = cond[field];
+  return Array.isArray(val) ? val.map(String) : [];
+}
+
+function evalCond(
+  cond: ZiWeiPatternCondition | null | undefined,
+  ctx: EvaluationContext,
+): boolean {
   if (!cond) return false;
   const op = String(cond.op);
-  const list = (k: string) =>
-    Array.isArray(cond[k]) ? cond[k].map(String) : [];
+  const list = (k: CondListField) => readCondList(cond, k);
 
   switch (op) {
     case "and":
-      return (cond.conditions || []).every((c: any) => evalCond(c, ctx));
+      return (cond.conditions || []).every((c) => evalCond(c, ctx));
     case "or":
-      return (cond.conditions || []).some((c: any) => evalCond(c, ctx));
+      return (cond.conditions || []).some((c) => evalCond(c, ctx));
     case "inMing":
       return ctx.idx(String(cond.star)) === ctx.life;
+    case "inBody":
+      return ctx.chart.bodyHouseIndex != null && ctx.idx(String(cond.star)) === ctx.chart.bodyHouseIndex;
     case "inTrine":
       return ctx.trine.has(ctx.idx(String(cond.star)));
     case "inTrineAny": {
@@ -210,9 +237,15 @@ function evalCond(cond: any, ctx: EvaluationContext): boolean {
       return first >= 0;
     }
     case "sameAnyOf": {
-      const base = ctx.idx(String(cond.star));
-      if (base < 0) return false;
-      return list("others").some((s) => ctx.idx(s) === base);
+      // v3.16.0: 按「星落宫的集合」求交（截空/旬空正副两支都算）
+      const base = ctx.housesOf(String(cond.star));
+      if (!base.size) return false;
+      return list("others").some((s) => {
+        for (const i of ctx.housesOf(s)) {
+          if (base.has(i)) return true;
+        }
+        return false;
+      });
     }
     case "mingZhi": {
       const mz = ctx.zhiOf(ctx.life);
@@ -246,7 +279,7 @@ function evalCond(cond: any, ctx: EvaluationContext): boolean {
       return lt != null && list("levels").indexOf(lt) >= 0;
     }
     case "mingNoMainStar":
-      return (ctx.chart.houses[ctx.life]?.starsMain || []).length === 0;
+      return (ctx.chart.houses?.[ctx.life]?.starsMain || []).length === 0;
     case "huaMing":
       return ctx.huaHouse(String(cond.hua)) === ctx.life;
     case "huaTrineAll":
@@ -290,13 +323,14 @@ function evalCond(cond: any, ctx: EvaluationContext): boolean {
 /**
  * 自动识别紫微格局（完全对齐星阙端 1:1 规则）
  */
-export function detectPatterns(chart: any): ZiWeiPatternResult[] {
+export function detectPatterns(rawChart: unknown): ZiWeiPatternResult[] {
   const res: ZiWeiPatternResult[] = [];
+  const chart = asZiWeiChartLike(rawChart);
   if (!chart || !chart.houses || chart.houses.length < 12) {
     return res;
   }
   const ctx = buildCtx(chart);
-  const patternsTable = GE_PATTERNS as Record<string, any>;
+  const patternsTable = GE_PATTERNS as unknown as Record<string, ZiWeiPatternRuleDef>;
 
   Object.keys(patternsTable).forEach((name) => {
     const rule = patternsTable[name];
@@ -305,13 +339,13 @@ export function detectPatterns(chart: any): ZiWeiPatternResult[] {
     const logic = rule.logic || "AND";
     const hit =
       String(logic).toUpperCase() === "OR"
-        ? conds.some((c: any) => evalCond(c, ctx))
-        : conds.every((c: any) => evalCond(c, ctx));
+        ? conds.some((c) => evalCond(c, ctx))
+        : conds.every((c) => evalCond(c, ctx));
     if (!hit) return;
 
     let broken = false;
     if (Array.isArray(rule.breakers)) {
-      broken = rule.breakers.some((b: any) => evalCond(b, ctx));
+      broken = rule.breakers.some((b) => evalCond(b, ctx));
     }
     res.push({
       name,

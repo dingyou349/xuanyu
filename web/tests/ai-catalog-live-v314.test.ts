@@ -11,13 +11,13 @@ import type { QuickMountDraft } from '../src/ai/quickMount';
 import type { AshtakootaSide } from '../src/platform/relative/ashtakoota';
 import { withRelocationReferenceClock } from './support/relocationV314';
 
-const base = process.env.HOROSA_MOUNT_TEST_URL;
-const v315 = process.env.HOROSA_AI_REFERENCE_VERSION === 'v3.15.0';
+const base = process.env.XUANYU_MOUNT_TEST_URL;
+const v315 = process.env.XUANYU_AI_REFERENCE_VERSION === 'v3.15.0';
 const expectedCommit = v315 ? 'b4c252f0d8aa7844c2983baf4bc727f72e2670fc' : reference.source.commit;
 const version = v315 ? 'v3.15.0' : 'v3.14.0';
-const referenceFile = process.env.HOROSA_AI_MOUNT_REFERENCE ?? resolve(process.cwd(),
+const referenceFile = process.env.XUANYU_AI_MOUNT_REFERENCE ?? resolve(process.cwd(),
   `tests/fixtures/ai-mount-bodies-${v315 ? 'v315' : 'v314'}.json.gz`);
-if (process.env.HOROSA_AI_MOUNT_REFERENCE && !base) throw Error('AI mount verification requires a local calculation gateway');
+if (process.env.XUANYU_AI_MOUNT_REFERENCE && !base) throw Error('AI mount verification requires a local calculation gateway');
 type SavedCaseInput = Parameters<typeof import('./support/aiMountSavedReference').buildSavedReferenceCandidate>[0]['candidateInput'];
 type ReferenceBody = { scope: 'chart' | 'case'; key: string; status: string; content: string; bodySha256: string;
   saved?: { withoutRecord: string; candidateInput: SavedCaseInput } };
@@ -32,7 +32,7 @@ type ReferenceCapture = { version: number; provenance: { commit: string; clock: 
 const digest = (body: string) => createHash('sha256').update(body).digest('hex');
 const captured: ReferenceCapture | null = base ? JSON.parse(gunzipSync(readFileSync(referenceFile)).toString('utf8')) : null;
 const recordedBodies = new Map(captured?.bodies.map(row => [`${row.scope}/${row.key}`, row]));
-const additionalFile = process.env.HOROSA_AI_MOUNT_BOUNDARIES;
+const additionalFile = process.env.XUANYU_AI_MOUNT_BOUNDARIES;
 const additional: ReferenceCapture | null = base && v315 && additionalFile
   ? JSON.parse(gunzipSync(readFileSync(additionalFile)).toString('utf8')) : null;
 const comparison: Array<Record<string, unknown>> = [];
@@ -168,7 +168,7 @@ describe.runIf(Boolean(base))(`${version} entire AI catalogue through the real w
       vi.stubGlobal('fetch', (url: RequestInfo | URL, init?: RequestInit) =>
         fetch(url, withRelocationReferenceClock(url, init, clock)));
     }
-    window.HOROSA_API_BASE_URL = base;
+    window.XUANYU_API_BASE_URL = base;
     localStorage.clear();
     sessionStorage.clear();
     ({ prepareSingleTechniqueResults: prepareSingle, preparePairTechniqueResults: preparePair } = await import('../src/ai/pairComputation'));
@@ -184,8 +184,8 @@ describe.runIf(Boolean(base))(`${version} entire AI catalogue through the real w
   afterAll(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
-    delete window.HOROSA_API_BASE_URL;
-    if (process.env.HOROSA_AI_MOUNT_NO_REPORT === '1' || (v315 && process.env.HOROSA_AI_MOUNT_REPORT !== '1')) return;
+    delete window.XUANYU_API_BASE_URL;
+    if (process.env.XUANYU_AI_MOUNT_NO_REPORT === '1' || (v315 && process.env.XUANYU_AI_MOUNT_REPORT !== '1')) return;
     const directory = resolve(process.cwd(), '../target/reference-ai-mount');
     mkdirSync(directory, { recursive: true });
     writeFileSync(resolve(directory, v315 ? 'comparison-v315.json.gz' : 'comparison.json.gz'),
@@ -260,7 +260,7 @@ describe.runIf(Boolean(base))(`${version} entire AI catalogue through the real w
         const input = variant.candidateInput as ReferencePair;
         const chart = (p: ReferencePartner, id: string) => {
           const source = buildQuickMountSource('natal', { ...p, cityName: '', gender: p.gender === 0 ? 'female' : 'male' }, id);
-          source.params = { ...p, ...source.params };
+          source.params = { ...p, ...source.params, gender: source.params.gender ?? (p.gender === 0 ? 'female' : 'male') };
           return source;
         };
         const a = chart(input.self, 'synthetic-pair-boundary-a'), b = chart(input.partner, 'synthetic-pair-boundary-b');

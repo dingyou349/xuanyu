@@ -8,7 +8,7 @@ import { Input as ShadcnInput } from "@/components/ui/input";
  */
 import {useEffect,useMemo,useState} from "react";
 import {invokeAstroPredictiveNative} from "./astroPredictiveNativeRpc";
-import {XQCheckbox} from '../components/xq-ui/XQCheckbox';
+import {CheckboxField} from '../components/shared/CheckboxField';
 type Event={jd:number;date:string;time:string;datetime:string;type:string;
  body?:string;toSign?:string;direction?:string;phase?:string;
  transitBody?:string;natalPoint?:string;aspect?:number;orb?:number;
@@ -82,7 +82,7 @@ export function SwissEphemerisEvents({year,month,zone,valid}:{year:number;month:
   return()=>{gone=true};
  },[expanded,valid,from,next,zone,planets]);
  return <section aria-label="入座留站朔望事件时间轴">
-  <XQCheckbox className="direction-month-extension-toggle" ariaLabel="计算星历事件" checked={expanded} onChange={setExpanded}
+  <CheckboxField className="direction-month-extension-toggle" ariaLabel="计算星历事件" checked={expanded} onChange={setExpanded}
    label="计算黄道入座、顺逆留站、朔望月相精确事件"/>
   {expanded&&<>
    <fieldset aria-label="事件计算星体选择" style={{display:"flex",gap:8,flexWrap:"wrap"}}>

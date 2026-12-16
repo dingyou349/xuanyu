@@ -1,7 +1,7 @@
 # kintieban 移植说明（铁板神数 · 扣入法典）
 
 本 crate 是 **kinastro 铁板神数（tieban）** 的 Rust 金标移植。契约装配层在
-`rust/horosa-engine/src/contract/tieban.rs`；本 crate 只负责**数据表 + 算法**，
+`rust/xuanyu-engine/src/contract/tieban.rs`；本 crate 只负责**数据表 + 算法**，
 不负责 sections / snapshot / capabilities 等展示层结构。
 
 ## 唯一真源（逐行对照）

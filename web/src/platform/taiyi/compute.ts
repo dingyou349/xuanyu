@@ -37,9 +37,157 @@ export interface TaiyiComputeParams {
   tn?: number;
   /** 命法性别：0 女 1 男 */
   sex?: number;
-  /** 流派六轴（可选） */
+  /** 流派五轴（可选；旧存案中的 shijiCoord 自动忽略） */
   school?: Record<string, string>;
   nongli?: TaiyiNongli;
+  options?: Record<string, unknown>;
+}
+
+export interface TaiyiKook {
+  text: string;
+  yinYang?: string;
+  num?: number | string;
+  year?: string;
+  [key: string]: unknown;
+}
+
+export interface TaiyiPalaceRow {
+  palace: string;
+  items?: string[];
+  [key: string]: unknown;
+}
+
+export interface TaiyiBranchRow {
+  branch: string;
+  items?: string[];
+  [key: string]: unknown;
+}
+
+export interface TaiyiGanZhi {
+  year?: string;
+  month?: string;
+  day?: string;
+  time?: string;
+  [key: string]: unknown;
+}
+
+export interface TaiyiPanOptions {
+  styleLabel?: string;
+  methodLabel?: string;
+  methodSource?: string;
+  accumLabel?: string;
+  sexLabel?: string;
+  [key: string]: unknown;
+}
+
+export interface TaiyiSectionRow {
+  label?: unknown;
+  value?: unknown;
+  sourceKey?: unknown;
+}
+
+export interface TaiyiSection {
+  title?: unknown;
+  rows?: TaiyiSectionRow[];
+}
+
+export interface TaiyiPan {
+  style?: number;
+  styleForPan?: number;
+  tn?: number;
+  tnForPan?: number;
+  sex?: string;
+  zhao?: string;
+  dateStr?: string;
+  timeStr?: string;
+  clockTime?: string;
+  realSunTime?: string;
+  calculationTime?: string;
+  lunarText?: string;
+  jiedelta?: string;
+  jieqi?: string;
+  ganzhi?: TaiyiGanZhi;
+  accNum?: number;
+  jiyuan?: string;
+  jiyuanByYear?: string;
+  kook: TaiyiKook;
+  taishui?: string;
+  hegod?: string;
+  jigod?: string;
+  sf?: string;
+  skyeyes?: string;
+  se?: string;
+  taiyiNum?: number;
+  taiyiPalace: string;
+  homeCal?: number;
+  awayCal?: number;
+  setCal?: number;
+  homeGeneral?: number;
+  homeVGen?: number;
+  awayGeneral?: number;
+  awayVGen?: number;
+  setGeneral?: number;
+  setVGen?: number;
+  homeGeneralPalace?: string;
+  homeVGenPalace?: string;
+  awayGeneralPalace?: string;
+  awayVGenPalace?: string;
+  setGeneralPalace?: string;
+  setVGenPalace?: string;
+  kingbase?: string;
+  officerbase?: string;
+  pplbase?: string;
+  fgd?: string;
+  skyyi?: string;
+  earthyi?: string;
+  zhifu?: string;
+  flyfu?: string;
+  wufuNum?: number;
+  wufuPalace?: string;
+  kingfu?: string;
+  taijun?: string;
+  flybird?: string;
+  threewindNum?: number;
+  threewindPalace?: string;
+  fivewindNum?: number;
+  fivewindPalace?: string;
+  eightwindNum?: number;
+  eightwindPalace?: string;
+  bigyoNum?: number;
+  bigyoPalace?: string;
+  smyoNum?: number;
+  smyoPalace?: string;
+  palaceMarks?: Record<string, string>;
+  palace16: TaiyiPalaceRow[];
+  palaces?: TaiyiPalaceRow[];
+  branch12?: TaiyiBranchRow[];
+  sections?: TaiyiSection[];
+  raw?: Record<string, unknown>;
+  options?: TaiyiPanOptions;
+  _schoolNote?: string;
+  [key: string]: unknown;
+}
+
+interface LunarJieQiLike {
+  getName?: () => string;
+  getSolar?: () => unknown;
+}
+
+interface LunarLike {
+  getPrevJieQi?: (wholeDay?: boolean) => LunarJieQiLike | null;
+  getPrevJie?: () => LunarJieQiLike | null;
+  getYearInGanZhi: () => string;
+  getYearInGanZhiByLiChun?: () => string;
+  getMonthInGanZhi: () => string;
+  getDayInGanZhi: () => string;
+  getTimeInGanZhi: () => string;
+  getMonth: () => number;
+  getDay: () => number;
+}
+
+interface SolarLike {
+  getLunar: () => LunarLike;
+  subtract?: (other: unknown) => number;
 }
 
 function fakeField(date: string, time: string) {
@@ -61,20 +209,20 @@ export function buildTaiyiNongli(date: string, time: string): TaiyiNongli | null
   if (!parsed || parsed.year < 1 || parsed.year > 9999) return null;
   const { year: y, month: m, day: d } = parsed;
   const [hh, mm, ss] = String(time || "00:00:00").split(":").map(Number);
-  const solar = Solar.fromYmdHms(y, m, d, hh || 0, mm || 0, ss || 0);
+  const solar = Solar.fromYmdHms(y, m, d, hh || 0, mm || 0, ss || 0) as SolarLike;
   const lunar = solar.getLunar();
-  const prev = (lunar as any).getPrevJieQi ? (lunar as any).getPrevJieQi(false) : (lunar as any).getPrevJie();
+  const prev = lunar.getPrevJieQi ? lunar.getPrevJieQi(false) : lunar.getPrevJie?.();
   const prevSolar = prev && prev.getSolar ? prev.getSolar() : null;
-  const dayDiff = prevSolar && (solar as any).subtract ? (solar as any).subtract(prevSolar) : 0;
+  const dayDiff = prevSolar && solar.subtract ? solar.subtract(prevSolar) : 0;
   return {
-    year: (lunar as any).getYearInGanZhi(),
-    yearJieqi: (lunar as any).getYearInGanZhiByLiChun ? (lunar as any).getYearInGanZhiByLiChun() : (lunar as any).getYearInGanZhi(),
-    monthGanZi: (lunar as any).getMonthInGanZhi(),
-    dayGanZi: (lunar as any).getDayInGanZhi(),
-    time: (lunar as any).getTimeInGanZhi(),
+    year: lunar.getYearInGanZhi(),
+    yearJieqi: lunar.getYearInGanZhiByLiChun ? lunar.getYearInGanZhiByLiChun() : lunar.getYearInGanZhi(),
+    monthGanZi: lunar.getMonthInGanZhi(),
+    dayGanZi: lunar.getDayInGanZhi(),
+    time: lunar.getTimeInGanZhi(),
     minute: "",
-    monthInt: Math.abs((lunar as any).getMonth()),
-    dayInt: (lunar as any).getDay(),
+    monthInt: Math.abs(lunar.getMonth()),
+    dayInt: lunar.getDay(),
     jieqi: prev && prev.getName ? prev.getName() : "",
     jiedelta: prev && prev.getName ? `${prev.getName()}后第${Math.max(1, dayDiff + 1)}天` : "",
   };
@@ -83,25 +231,45 @@ export function buildTaiyiNongli(date: string, time: string): TaiyiNongli | null
 export interface TaiyiComputeResult {
   ok: boolean;
   error?: string;
+  reason?: string;
   engine: "taiyi-original-source";
-  pan?: any;
+  pan?: TaiyiPan;
   nongli?: TaiyiNongli;
 }
 
+export const TAIYI_ACCUM_BEFORE_EPOCH_REASON = Core.TAIYI_ACCUM_BEFORE_EPOCH_REASON;
+
+/** 从后端结果或异常中提取「所选计式在该日期之前没有积数」的结构化中文原因。 */
+export function extractTaiyiEpochRefusal(value: unknown): string | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const target = record.reason === TAIYI_ACCUM_BEFORE_EPOCH_REASON
+    ? record
+    : (record.result && typeof record.result === "object" && (record.result as Record<string, unknown>).reason === TAIYI_ACCUM_BEFORE_EPOCH_REASON)
+      ? (record.result as Record<string, unknown>)
+      : null;
+  if (!target) return null;
+  const text = String(target.message ?? target.Result ?? "").trim();
+  return text || Core.TAIYI_ACCUM_BEFORE_EPOCH_MESSAGE;
+}
+
 /** 真实太乙排盘：十六宫、主客定算、神煞、断法、数理、格局、纳音、命法与流派覆盖。 */
-export function computeTaiyiPan(params: TaiyiComputeParams): TaiyiComputeResult {
+export function computeTaiyiPan(params: TaiyiComputeParams | Record<string, unknown>): TaiyiComputeResult {
   // 表单选项写入 params.options（见 useTechniqueCalculation/completeModuleDirectory），
   // 顶层键为面板直调与旧档案兼容；离线路径此前只读顶层会静默忽略表单选择。
+  const rawParams = params as Record<string, unknown>;
   const param = (key: string): unknown => {
-    const opts = (params as any).options;
-    return opts && opts[key] !== undefined ? opts[key] : (params as any)[key];
+    const opts = rawParams.options && typeof rawParams.options === "object" && !Array.isArray(rawParams.options)
+      ? (rawParams.options as Record<string, unknown>)
+      : undefined;
+    return opts && opts[key] !== undefined ? opts[key] : rawParams[key];
   };
   const date = String(params.date || "").replace(/\//g, "-").split(" ")[0];
   const time = String(params.time || "00:00:00");
-  if (!/^\d{1,5}-\d{1,2}-\d{1,2}$/.test(date)) {
+  if (!/^-?\d{1,5}-\d{1,2}-\d{1,2}$/.test(date)) {
     return { ok: false, engine: "taiyi-original-source", error: "太乙排盘需要真实公历日期" };
   }
-  const nongli = params.nongli || buildTaiyiNongli(date, time);
+  const nongli = (params.nongli as TaiyiNongli | undefined) || buildTaiyiNongli(date, time);
   if (!nongli) {
     return { ok: false, engine: "taiyi-original-source", error: "太乙排盘需要可用的农历四柱输入" };
   }
@@ -114,10 +282,14 @@ export function computeTaiyiPan(params: TaiyiComputeParams): TaiyiComputeResult 
     tn: tnParam === undefined ? 0 : Number(tnParam),
     sex: sexParam === undefined ? 1 : Number(sexParam),
   };
-  let pan: any;
+  let pan: TaiyiPan | null | undefined;
   try {
-    pan = Core.calcTaiyiPanFromKintaiyi(fields, nongli, options);
+    pan = Core.calcTaiyiPanFromKintaiyi(fields, nongli, options) as TaiyiPan | null | undefined;
   } catch (error) {
+    const refusal = extractTaiyiEpochRefusal(error);
+    if (refusal) {
+      return { ok: false, engine: "taiyi-original-source", nongli, reason: TAIYI_ACCUM_BEFORE_EPOCH_REASON, error: refusal };
+    }
     return { ok: false, engine: "taiyi-original-source", nongli, error: `太乙引擎计算失败：${error instanceof Error ? error.message : String(error)}` };
   }
   if (!pan || typeof pan !== "object") {
@@ -126,9 +298,8 @@ export function computeTaiyiPan(params: TaiyiComputeParams): TaiyiComputeResult 
   const schoolParam = param("school") as Record<string, unknown> | undefined;
   if (schoolParam) {
     try {
-      // 原版 applyTaiyiSchool 返回 { pan, overrides, geoSuan }：取其中的盘面本体。
-      const applied = School.applyTaiyiSchool(pan, { ...School.DEFAULT_TAIYI_SCHOOL, ...schoolParam });
-      pan = applied?.pan ?? applied;
+      const applied = School.applyTaiyiSchool(pan, School.normalizeTaiyiSchool(schoolParam)) as { pan?: TaiyiPan } | TaiyiPan | null;
+      pan = (applied && typeof applied === "object" && "pan" in applied && applied.pan ? applied.pan : applied) as TaiyiPan;
     } catch {
       /* 流派覆盖失败时保留基础盘，由界面提示 */
     }

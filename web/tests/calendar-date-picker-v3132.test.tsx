@@ -18,7 +18,7 @@ function showDay(date: string) {
 }
 
 describe("3.13.2 黄历日期选择", () => {
-  beforeEach(() => { __resetAiSnapshots(); __resetTechniqueSnapshots(); localStorage.removeItem("horosa.calendar.tongshu"); });
+  beforeEach(() => { __resetAiSnapshots(); __resetTechniqueSnapshots(); localStorage.removeItem("xuanyu.calendar.tongshu"); });
   afterEach(() => vi.useRealTimers());
 
   it("黄历按月和年调整日期，并按时区返回此刻", () => {

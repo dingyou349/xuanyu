@@ -64,7 +64,7 @@ export interface SuZhanFields {
 }
 
 /** 与生成脚本 scripts/generate-suzhan-original-source-oracle.cjs 同式的格式串。 */
-export function formatSuzhanMoment(date: string, time: string, fmt: string): string {
+function formatSuzhanMoment(date: string, time: string, fmt: string): string {
   if (fmt === "YYYY-MM-DD") return date;
   if (fmt === "HH:mm:ss") return time;
   if (fmt === "YYYY-MM-DD HH:mm:ss") return `${date} ${time}`;
@@ -75,25 +75,35 @@ function timeValue(date: string, time: string) {
   return { format: (fmt: string) => formatSuzhanMoment(date, time, fmt) };
 }
 
+export interface SuZhanPlainField {
+  __suzhanField?: string;
+  value?: unknown;
+}
+
+const isPlainField = (value: unknown): value is SuZhanPlainField =>
+  Boolean(value) && typeof value === "object";
+
 /** 金标夹具里字段包的 JSON 形态 → 运行期字段包（date/time 只暴露 format）。 */
-export function rehydrateSuzhanFields(plain: Record<string, any>): SuZhanFields {
-  const out: Record<string, any> = {};
-  const date = `${plain?.date?.value ?? ""}`;
-  const time = `${plain?.time?.value ?? ""}`;
+export function rehydrateSuzhanFields(plain: Record<string, unknown>): SuZhanFields {
+  const out: Record<string, unknown> = {};
+  const dateField = isPlainField(plain?.date) ? plain.date : undefined;
+  const timeField = isPlainField(plain?.time) ? plain.time : undefined;
+  const date = `${dateField?.value ?? ""}`;
+  const time = `${timeField?.value ?? ""}`;
   for (const [key, field] of Object.entries(plain || {})) {
-    if (field && field.__suzhanField === "date") out[key] = { value: timeValue(date, time) };
-    else if (field && field.__suzhanField === "time") out[key] = { value: timeValue(date, time) };
-    else out[key] = { value: (field as any)?.value };
+    if (isPlainField(field) && field.__suzhanField === "date") out[key] = { value: timeValue(date, time) };
+    else if (isPlainField(field) && field.__suzhanField === "time") out[key] = { value: timeValue(date, time) };
+    else out[key] = { value: isPlainField(field) ? field.value : undefined };
   }
   return out as SuZhanFields;
 }
 
 /** 面板输入 → 原版字段包（与生成脚本同一 JSON 形态，供金标回放同源）。 */
-export function suzhanFieldsJson(
+function suzhanFieldsJson(
   birth: SuZhanBirth,
   options: SuZhanOptions,
   engineFacts?: { hsys?: number; zodiacal?: number },
-): Record<string, any> {
+): Record<string, SuZhanPlainField> {
   const plain = {
     date: birth.date,
     time: birth.time,

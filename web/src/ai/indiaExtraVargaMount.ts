@@ -3,7 +3,7 @@ import { buildAstroSnapshotContent } from './original/astro/astroAiSnapshot';
 import { INDIA_MOUNT_VARGA_OPTIONS } from './original/eastern/AstroConst';
 import { pickIndiaVargaBriefLines } from './original/eastern/indiaSnapshot';
 
-type Data = Record<string, any>;
+type Data = Record<string, unknown>;
 type Calculator = (params: Data, signal?: AbortSignal) => Promise<{ result?: Data }>;
 
 /** Starque caps the normalized selection before removing the already mounted main chart. */

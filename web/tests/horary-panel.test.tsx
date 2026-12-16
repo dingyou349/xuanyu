@@ -31,10 +31,10 @@ beforeEach(() => {
 });
 
 describe("卜卦面板 · 未取数（fail-closed）", () => {
-  it("无 chart：显式未取数、不画判定、不注册快照", () => {
+  it("无 chart：显式暂无数据、不画判定、不注册快照", () => {
     const view = render(<HoraryPanel />);
-    const status = screen.getByLabelText("卜卦未取数");
-    expect(status.textContent).toContain("未取数");
+    const status = screen.getByLabelText("卜卦暂无数据");
+    expect(status.textContent).toContain("暂无数据");
     expect(status.textContent).toContain("排盘结果");
     expect(status).not.toHaveTextContent(/\/chart|Result|未传入 chart/);
     expect(view.container.textContent).not.toContain("undefined");
@@ -42,10 +42,10 @@ describe("卜卦面板 · 未取数（fail-closed）", () => {
     expect(screen.queryByLabelText("卜卦裁决")).toBeNull();
   });
 
-  it("chart 非原版排盘结果（缺星体/宫位）：未取数并说明缺什么，不冒充完整判定", () => {
+  it("chart 非原版排盘结果（缺星体/宫位）：暂无数据并说明缺什么，不冒充完整判定", () => {
     const view = render(<HoraryPanel chart={{ chart: { objects: [], houses: [] } }} />);
-    const status = screen.getByLabelText("卜卦未取数");
-    expect(status.textContent).toContain("未取数");
+    const status = screen.getByLabelText("卜卦暂无数据");
+    expect(status.textContent).toContain("暂无数据");
     expect(status.textContent).toMatch(/星体|宫位/);
     expect(collectAiSnapshots()).toHaveLength(0);
     expect(view.container.textContent).not.toContain("undefined");
@@ -53,7 +53,7 @@ describe("卜卦面板 · 未取数（fail-closed）", () => {
 
   it("calculate_chart 外壳 { kind, result } 会解包为真实排盘结果", () => {
     render(<HoraryPanel chart={{ kind: "astrology", result: RESULT }} />);
-    expect(screen.queryByLabelText("卜卦未取数")).toBeNull();
+    expect(screen.queryByLabelText("卜卦暂无数据")).toBeNull();
     expect(screen.getByLabelText("卜卦裁决")).toBeTruthy();
   });
 });

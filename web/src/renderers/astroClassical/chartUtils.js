@@ -27,6 +27,13 @@ export function signedDelta(a, b){
 export function signIndexOfLon(lon){ return Math.floor(norm360(lon) / 30); }
 export function degInSign(lon){ return norm360(lon) % 30; }
 
+export function chartYearFromFacts(facts){
+	const p = facts && facts.result && facts.result.params;
+	const ds = p && (p.birth || p.date);
+	if(ds){ const m = String(ds).match(/(-?\d{3,4})/); if(m){ return Number(m[1]); } }
+	return 2000;
+}
+
 // 'House7' → 7
 export function houseNumFromId(id){
 	const m = /House\s*(\d+)/i.exec(String(id || ''));

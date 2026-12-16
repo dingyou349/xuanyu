@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 type InspectorTarget = { target: HTMLElement | null; onAvailable: (available: boolean) => void };
 
 /** On a phone the same inspector is hosted in the workbench's details sheet. */
-export const RelativeInspectorTarget = createContext<InspectorTarget | null>(null);
+const RelativeInspectorTarget = createContext<InspectorTarget | null>(null);
 
 export function RelativeInspector({ children }: { children: ReactNode }) {
   const context = useContext(RelativeInspectorTarget);

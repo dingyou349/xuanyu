@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation & Guides
+    url: https://github.com/dingyou349/xuanyu/tree/main/docs
+    about: Browse architecture docs, legal notices, and self-hosting guides.
+  - name: Upstream Horosa / XingQue (星阙)
+    url: https://github.com/Horace-Maxwell/Horosa-Windows
+    about: Upstream reference repository for traditional chart calculation standards.

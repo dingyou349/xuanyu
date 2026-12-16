@@ -14,3 +14,31 @@ export function longitudeText(value:number) {
   const minutes = Math.round(normalizeLongitude(value)*60) % 21600;
   return `${SIGN_NAMES[Math.floor(minutes/1800)]} ${Math.floor(minutes%1800/60)}°${String(minutes%60).padStart(2,"0")}′`;
 }
+export function auxTableHighlightProps<T = unknown>(
+  highlight: {
+    selectedId?: string | null;
+    hoveredId?: string | null;
+    toggleSelect?: (id: string) => void;
+    hover?: (id: string | null) => void;
+    onSelect?: (id: string) => void;
+    onHover?: (id: string | null) => void;
+  },
+  getKey: (row: T) => string = (row) => {
+    if (row && typeof row === "object" && "id" in row) {
+      const id = (row as { id?: unknown }).id;
+      return typeof id === "string" ? id : String(id ?? "");
+    }
+    return "";
+  },
+) {
+  const onSelect = highlight.toggleSelect ?? highlight.onSelect;
+  const onHover = highlight.hover ?? highlight.onHover;
+  return {
+    getRowKey: getKey,
+    getHighlightKey: getKey,
+    selectedKey: highlight.selectedId,
+    hoveredKey: highlight.hoveredId,
+    onSelectRow: onSelect ? (_r: unknown, key: string | null) => { if (key) onSelect(key); } : undefined,
+    onHoverRow: onHover ? (_r: unknown, key: string | null) => onHover(key) : undefined,
+  };
+}

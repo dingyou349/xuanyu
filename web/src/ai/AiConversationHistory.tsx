@@ -1,13 +1,14 @@
-import { OverlayShell } from "@/components/shared/OverlayShell";
+import { OverlayShell } from "@/components/ui/overlay-chrome";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { LiquidTabIndicator } from "@/components/ui/liquid-tab-indicator";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { NativeSelect as ShadcnNativeSelect } from "@/components/ui/native-select";
 import { useEffect, useMemo, useState, type RefObject } from "react";
-import { Archive, ArchiveRestore, Ellipsis, MessageSquarePlus, Star, X } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Archive, ArchiveRestore, ChevronDown, Download, Ellipsis, MessageSquarePlus, Star, X } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { ChatSession } from "../aiModelService";
+import type { InterchangeExportFormat } from "../archive/interchangeExport";
 import type { ConversationSyncSnapshot } from "./aiConversationSync";
 import { Dialog, DialogOverlay, DialogPopup, DialogPortal } from "../components/ui/dialog";
 import { resolveSolarTerm } from "../design/solarTerms";
@@ -36,7 +37,7 @@ interface HistoryProps {
   onNew: () => void;
   onSelect: (session: ChatSession) => void;
   onSetFlags: (id: string, flags: { favorite?: boolean; archived?: boolean }) => boolean | void;
-  onExport?: (ids: string[]) => Promise<void>;
+  onExport?: (ids: string[], format?: InterchangeExportFormat) => Promise<void>;
   sync?: ConversationSyncSnapshot | null;
   anonymousCount?: number;
   onRetry?: () => void;
@@ -63,6 +64,10 @@ function historyMetadata(session: ChatSession) {
   }
   return { sources, cases };
 }
+
+const EXPORT_FORMATS = [
+  ["json", "导出 JSON"], ["csv", "导出 CSV"], ["ndjson", "导出 NDJSON"], ["md", "导出 Markdown"],
+] as const;
 
 export function AiConversationHistory({ sessions, activeId, onNew, onSelect, onSetFlags, onExport, sync, anonymousCount = 0, onRetry, onImport, onClose }: HistoryProps & { onClose?: () => void }) {
   const [query, setQuery] = useState("");
@@ -126,7 +131,7 @@ export function AiConversationHistory({ sessions, activeId, onNew, onSelect, onS
     <nav className="ai-conversation-history" aria-label={sync ? "账号对话历史" : "本机对话历史"}>
       <div className="ai-history-head">
         <div className="ai-history-heading">对话</div>
-        <ShadcnButton unstyled type="button" className="ai-history-new" onClick={onNew}>
+        <ShadcnButton type="button" variant="outline" size="sm" className="ai-history-new" onClick={onNew}>
           <MessageSquarePlus size={16} aria-hidden="true" />
           <span>新对话</span>
         </ShadcnButton>
@@ -139,31 +144,33 @@ export function AiConversationHistory({ sessions, activeId, onNew, onSelect, onS
         <ShadcnInput  type="search" aria-label="搜索对话" placeholder="搜索对话" value={query} onChange={(event) => setQuery(event.target.value)} />
       </label>
       <div className="ai-history-filters xy-has-tab-indicator" aria-label="对话筛选">
-        <ShadcnButton unstyled type="button" aria-pressed={view === "recent"} onClick={() => setView("recent")}>最近</ShadcnButton>
-        <ShadcnButton unstyled type="button" aria-pressed={view === "favorite"} onClick={() => setView("favorite")}>收藏</ShadcnButton>
-        <ShadcnButton unstyled type="button" aria-pressed={view === "archived"} onClick={() => setView("archived")}>归档</ShadcnButton>
+        <ShadcnButton type="button" variant="ghost" size="xs" aria-pressed={view === "recent"} onClick={() => setView("recent")}>最近</ShadcnButton>
+        <ShadcnButton type="button" variant="ghost" size="xs" aria-pressed={view === "favorite"} onClick={() => setView("favorite")}>收藏</ShadcnButton>
+        <ShadcnButton type="button" variant="ghost" size="xs" aria-pressed={view === "archived"} onClick={() => setView("archived")}>归档</ShadcnButton>
         <LiquidTabIndicator />
       </div>
-      <details className="ai-history-more-filters">
-        <summary>更多筛选</summary>
-        <div>
-          <ShadcnNativeSelect  aria-label="接口筛选" value={provider} onChange={event => setProvider(event.target.value)}>
-            <option value="">全部接口</option><option value="server">服务端</option>
-            <option value="custom">自定义接口</option><option value="platform">本机规则引擎</option>
-          </ShadcnNativeSelect>
-          <ShadcnNativeSelect  aria-label="模型筛选" value={model} onChange={event => setModel(event.target.value)}>
-            <option value="">全部模型</option>{options.models.map(value => <option key={value} value={value}>{value}</option>)}
-          </ShadcnNativeSelect>
-          <ShadcnNativeSelect  aria-label="案例筛选" value={caseName} onChange={event => setCaseName(event.target.value)}>
-            <option value="">全部案例</option>{options.cases.map(value => <option key={value} value={value}>{value}</option>)}
-          </ShadcnNativeSelect>
-          <small>按已记录的信息筛选；旧对话未记录的字段无法筛选。案例按名称匹配。</small>
-        </div>
-      </details>
-      <ShadcnButton unstyled type="button" className="ai-history-manage" aria-pressed={managing}
-        onClick={() => { setManaging(value => !value); setSelectedIds([]); }}>
-        {managing ? "完成批量管理" : "批量管理"}
-      </ShadcnButton>
+      <div className="ai-history-tools">
+        <details className="ai-history-more-filters">
+          <summary>更多筛选</summary>
+          <div>
+            <ShadcnNativeSelect aria-label="服务来源" value={provider} onChange={event => setProvider(event.target.value)}>
+              <option value="">全部服务</option><option value="server">云端模型</option>
+              <option value="custom">自定义模型</option>
+            </ShadcnNativeSelect>
+            <ShadcnNativeSelect  aria-label="模型筛选" value={model} onChange={event => setModel(event.target.value)}>
+              <option value="">全部模型</option>{options.models.map(value => <option key={value} value={value}>{value}</option>)}
+            </ShadcnNativeSelect>
+            <ShadcnNativeSelect  aria-label="案例筛选" value={caseName} onChange={event => setCaseName(event.target.value)}>
+              <option value="">全部案例</option>{options.cases.map(value => <option key={value} value={value}>{value}</option>)}
+            </ShadcnNativeSelect>
+            <small>按已记录的信息筛选；旧对话未记录的字段无法筛选。案例按名称匹配。</small>
+          </div>
+        </details>
+        <ShadcnButton type="button" variant="ghost" size="xs" className="ai-history-manage" aria-pressed={managing}
+          onClick={() => { setManaging(value => !value); setSelectedIds([]); }}>
+          {managing ? "完成批量管理" : "批量管理"}
+        </ShadcnButton>
+      </div>
       {managing && <div className="ai-history-batch" aria-label="批量管理对话">
         <label className="ai-history-batch-select-all">
           <Checkbox aria-label="全选当前结果" checked={allSelected} disabled={!visible.length}
@@ -171,17 +178,40 @@ export function AiConversationHistory({ sessions, activeId, onNew, onSelect, onS
           全选当前结果 · 已选 {selectedVisible.length}
         </label>
         <div className="ai-history-batch-actions">
-          <ShadcnButton unstyled type="button" disabled={!selectedVisible.length} onClick={() => applyToSelection({ favorite: true })}>批量收藏</ShadcnButton>
-          <ShadcnButton unstyled type="button" disabled={!selectedVisible.length} onClick={() => applyToSelection({ favorite: false })}>取消收藏</ShadcnButton>
-          <ShadcnButton unstyled type="button" disabled={!selectedVisible.length} onClick={() => applyToSelection({ archived: true })}>批量归档</ShadcnButton>
-          <ShadcnButton unstyled type="button" disabled={!selectedVisible.length} onClick={() => applyToSelection({ archived: false })}>取消归档</ShadcnButton>
-          <ShadcnButton unstyled type="button" disabled={!selectedVisible.length || !onExport || exporting} onClick={async () => {
-            if (!onExport) return;
-            setExporting(true);
-            try { await onExport(selectedVisible.map(session => session.id)); } finally { setExporting(false); }
-          }}>{exporting ? "正在导出" : "批量导出"}</ShadcnButton>
+          <ShadcnButton type="button" variant="outline" size="xs" disabled={!selectedVisible.length} onClick={() => applyToSelection({ favorite: true })}>批量收藏</ShadcnButton>
+          <ShadcnButton type="button" variant="outline" size="xs" disabled={!selectedVisible.length} onClick={() => applyToSelection({ favorite: false })}>取消收藏</ShadcnButton>
+          <ShadcnButton type="button" variant="outline" size="xs" disabled={!selectedVisible.length} onClick={() => applyToSelection({ archived: true })}>批量归档</ShadcnButton>
+          <ShadcnButton type="button" variant="outline" size="xs" disabled={!selectedVisible.length} onClick={() => applyToSelection({ archived: false })}>取消归档</ShadcnButton>
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger
+              disabled={!selectedVisible.length || !onExport || exporting}
+              render={<ShadcnButton type="button" variant="outline" size="xs" />}
+            >
+              <span>{exporting ? "正在导出" : "批量导出"}</span>
+              <ChevronDown size={12} aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent aria-label="选择批量导出格式">
+              {EXPORT_FORMATS.map(([fmt, label]) => (
+                <DropdownMenuItem
+                  key={fmt}
+                  onClick={async () => {
+                    if (!onExport) return;
+                    setExporting(true);
+                    try {
+                      await onExport(selectedVisible.map((session) => session.id), fmt);
+                    } finally {
+                      setExporting(false);
+                    }
+                  }}
+                >
+                  <Download size={14} aria-hidden="true" />
+                  {label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-        <small>导出包含所选对话内容的 JSON 文件。</small>
+        <small>支持导出所选对话为 JSON / CSV / NDJSON / Markdown。</small>
       </div>}
       <div className="ai-history-scroll">
       {visible.length ? (
@@ -199,9 +229,11 @@ export function AiConversationHistory({ sessions, activeId, onNew, onSelect, onS
                     <Checkbox aria-label={`选择对话 ${session.title || "未命名对话"}`}
                       checked={selectedIds.includes(session.id)} onCheckedChange={checked => setSelected(session.id, checked)} />
                   </label>}
-                  <ShadcnButton unstyled
+                  <ShadcnButton
                     type="button"
-                    className="ai-history-select"
+                    variant="ghost"
+                    size="sm"
+                    className="ai-history-select justify-start"
                     title={session.title || "未命名对话"}
                     aria-current={activeId === session.id ? "true" : undefined}
                     onClick={() => onSelect(session)}
@@ -210,7 +242,7 @@ export function AiConversationHistory({ sessions, activeId, onNew, onSelect, onS
                   </ShadcnButton>
                   <DropdownMenu modal={false}>
                     <DropdownMenuTrigger aria-label={`对话操作 ${session.title || "未命名对话"}`}
-                      render={<ShadcnButton unstyled type="button" className="ai-history-row-action" />}>
+                      render={<ShadcnButton type="button" variant="ghost" size="icon-sm" className="ai-history-row-action" />}>
                       <Ellipsis size={17} aria-hidden="true" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="ai-history-row-menu" aria-label={`对话操作 ${session.title || "未命名对话"}`}>
@@ -222,6 +254,22 @@ export function AiConversationHistory({ sessions, activeId, onNew, onSelect, onS
                         {session.archived ? <ArchiveRestore size={15} aria-hidden="true" /> : <Archive size={15} aria-hidden="true" />}
                         {session.archived ? "恢复" : "归档"}
                       </DropdownMenuItem>
+                      {onExport && (
+                        <>
+                          <DropdownMenuSeparator />
+                          {EXPORT_FORMATS.map(([fmt, label]) => (
+                            <DropdownMenuItem
+                              key={fmt}
+                              onClick={() => {
+                                void onExport([session.id], fmt);
+                              }}
+                            >
+                              <Download size={14} aria-hidden="true" />
+                              {label}
+                            </DropdownMenuItem>
+                          ))}
+                        </>
+                      )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </li>
@@ -239,23 +287,25 @@ export function AiConversationHistory({ sessions, activeId, onNew, onSelect, onS
           : sync.status === "cloud-full" ? `云端存储空间暂不足，${sync.pendingCount} 条待同步内容保存在本机。`
           : sync.pendingCount ? `${sync.pendingCount} 条待同步` : "账号对话已同步"}</p>
         {sync.conflictCount > 0 && <p>其他设备有更新，本机修改已保留为冲突副本。</p>}
-        {["offline", "limit-reached", "cloud-full"].includes(sync.status) && <ShadcnButton unstyled type="button" onClick={onRetry}>重试同步</ShadcnButton>}
-        {anonymousCount > 0 && <ShadcnButton unstyled type="button" onClick={onImport}>导入本机对话（{anonymousCount}）</ShadcnButton>}
+        {["offline", "limit-reached", "cloud-full"].includes(sync.status) && <ShadcnButton type="button" variant="outline" size="xs" onClick={onRetry}>重试同步</ShadcnButton>}
+        {anonymousCount > 0 && <ShadcnButton type="button" variant="outline" size="xs" onClick={onImport}>导入本机对话（{anonymousCount}）</ShadcnButton>}
       </div>}
     </nav>
   );
 }
 
-export function AiConversationDrawer({ open, onClose, finalFocus, ...history }: HistoryProps & {
+export function AiConversationDrawer({ open, onClose, finalFocus, light = false, ...history }: HistoryProps & {
   open: boolean;
   onClose: () => void;
   finalFocus?: RefObject<HTMLButtonElement | null>;
+  /** 手机问策全屏页是独立浅色域，抽屉跟着同一套令牌走。 */
+  light?: boolean;
 }) {
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
       <DialogPortal>
         <DialogOverlay unstyled className="ai-history-overlay" />
-        <DialogPopup className="ai-history-drawer" data-xy-motion="side-left" aria-label="对话历史" finalFocus={finalFocus}><OverlayShell variant="plain" bodyClassName="ai-history-body">
+        <DialogPopup className={`ai-history-drawer${light ? " wm-sheet" : ""}`} data-xy-motion="side-left" aria-label="对话历史" finalFocus={finalFocus}><OverlayShell variant="plain" bodyClassName="ai-history-body">
           <AiConversationHistory {...history} onClose={onClose} onNew={() => { history.onNew(); onClose(); }} onSelect={(session) => { history.onSelect(session); onClose(); }} />
         </OverlayShell></DialogPopup>
       </DialogPortal>

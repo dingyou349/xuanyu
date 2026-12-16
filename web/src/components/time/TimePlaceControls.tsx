@@ -2,12 +2,12 @@ import { useRef, useState } from "react";
 import { CityPickerModal } from "../CityPickerModal";
 import { CivilPlaceField, CivilTimeGroup, CivilTimeStepper } from "./CivilTimeControls";
 import { DivinationTimeField, type DivinationMoment } from "../../renderers/horary/DivinationTimeField";
-import { chartZoneCurrentCivil } from "../../renderers/astroOriginalRadixParams";
+import { chartZoneCurrentCivil } from "./civilZone";
 import { shiftAstroCivilTime, type AstroCivilStep } from "../../renderers/astroSettings/astroCivilStep";
-import { liuyaoCoordinate } from "../../platform/coordinateDegrees";
-export { liuyaoCoordinate } from "../../platform/coordinateDegrees";
+import { parseCoordinateDegrees } from "../../platform/coordinateDegrees";
+export { parseCoordinateDegrees } from "../../platform/coordinateDegrees";
 
-export type LiuYaoTimePlaceValue = DivinationMoment & {
+export type TimePlaceValue = DivinationMoment & {
   longitude?: string | number;
   latitude?: string | number;
   cityName: string;
@@ -15,16 +15,16 @@ export type LiuYaoTimePlaceValue = DivinationMoment & {
 
 export type TimePlaceAction = "edit" | "quick" | "step" | "now" | "location" | "confirm";
 
-export function TimePlaceControls({ value, onChange, label = "六爻", className = "xy-liuyao-card xy-liuyao-time-place",
+export function TimePlaceControls({ value, onChange, label = "排盘", className = "xy-liuyao-card xy-liuyao-time-place",
   showLocation = true, showZone = true, showStep = true, showApply = true, heading = showLocation ? "时间与地点" : null,
   onApply, initialStep = "4m", stepOptions }: {
-  value: LiuYaoTimePlaceValue;
-  onChange: (value: LiuYaoTimePlaceValue, action: TimePlaceAction) => void;
+  value: TimePlaceValue;
+  onChange: (value: TimePlaceValue, action: TimePlaceAction) => void;
   label?: string;
   className?: string;
   referenceView?: boolean;
   heading?: string | null;
-  onApply?: (value: LiuYaoTimePlaceValue) => void;
+  onApply?: (value: TimePlaceValue) => void;
   showLocation?: boolean;
   showZone?: boolean;
   showStep?: boolean;
@@ -37,7 +37,7 @@ export function TimePlaceControls({ value, onChange, label = "六爻", className
   const [error, setError] = useState("");
   const latest = useRef(value);
   latest.current = value;
-  const change = (next: LiuYaoTimePlaceValue, action: TimePlaceAction) => {
+  const change = (next: TimePlaceValue, action: TimePlaceAction) => {
     latest.current = next;
     setError("");
     if (action === "confirm" && onApply) onApply(next);
@@ -53,7 +53,7 @@ export function TimePlaceControls({ value, onChange, label = "六爻", className
     catch { setError("时区无效，无法取此刻。请检查时区后重试。"); }
   };
   const hasMoment = Boolean(value.date && value.time && value.zone);
-  const latitude = liuyaoCoordinate(value.latitude, "latitude"), longitude = liuyaoCoordinate(value.longitude, "longitude");
+  const latitude = parseCoordinateDegrees(value.latitude, "latitude"), longitude = parseCoordinateDegrees(value.longitude, "longitude");
 
   return <section className={`${className} civil-time-place`} aria-label={`${label}${showLocation ? "时间与地点" : "时间控制"}`}>
     {heading && <h4>{heading}</h4>}

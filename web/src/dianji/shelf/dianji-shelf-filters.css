@@ -1,0 +1,174 @@
+@layer components {
+/* 典籍书架：行内交叉计数筛选、已筛条、四眼线装封面与六列可排序书目表（全量 --xy-* 令牌）。 */
+
+.xy-dj-filter-stack { display: flex; flex-direction: column; gap: 8px; }
+.xy-dj-filters-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  padding: 8px 12px; border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-md); background: var(--xy-surface);
+}
+.xy-dj-flab { font-size: 12px; color: var(--xy-text-muted); white-space: nowrap; }
+.xy-dj-ftags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.xy-dj-ftag {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 0 9px;
+  border: 1px solid var(--xy-border); border-radius: var(--xy-radius-full);
+  background: transparent; color: var(--xy-text-secondary); font-size: 12px;
+  white-space: nowrap; cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+.xy-dj-ftag i { font-style: normal; font-size: 11px; color: var(--xy-text-muted); }
+.xy-dj-ftag.is-on {
+  border-color: var(--xy-accent); background: var(--xy-accent-soft);
+  color: var(--xy-accent); font-weight: 600;
+}
+.xy-dj-ftag.is-on i { color: var(--xy-accent); }
+.xy-dj-fsep { flex: 0 0 auto; width: 1px; height: 18px; background: var(--xy-border); }
+.xy-dj-fselects { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.xy-dj-fdd {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 8px;
+  border: 1px solid transparent; border-radius: var(--xy-radius-sm);
+}
+.xy-dj-fdd.is-on {
+  border-color: color-mix(in srgb, var(--xy-accent) 45%, var(--xy-border));
+  background: var(--xy-accent-soft);
+}
+
+/* Active filter token bar (已筛) */
+.xy-dj-fon {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 7px 12px;
+  border: 1px solid color-mix(in srgb, var(--xy-accent) 42%, var(--xy-border));
+  border-radius: var(--xy-radius-md); background: var(--xy-accent-soft); font-size: 12px;
+}
+.xy-dj-fon-label { font-weight: 600; color: var(--xy-accent); letter-spacing: 0.06em; }
+.xy-dj-ftok {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 24px; padding: 0 4px 0 9px;
+  border: 1px solid var(--xy-border); border-radius: var(--xy-radius-full);
+  background: var(--xy-surface); color: var(--xy-text);
+}
+.xy-dj-ftok b { font-family: var(--xy-font-serif); font-weight: 600; }
+.xy-dj-ftok small { margin-left: 3px; font-size: 11px; color: var(--xy-text-muted); }
+.xy-dj-ftok button {
+  display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px;
+  padding: 0; border: 0; border-radius: var(--xy-radius-full);
+  background: transparent; color: var(--xy-text-muted); cursor: pointer;
+}
+.xy-dj-fon-count { color: var(--xy-text-secondary); }
+.xy-dj-fon-clear {
+  margin-left: auto; border: 0; background: transparent;
+  color: var(--xy-accent); font-size: 12px; font-weight: 600; cursor: pointer;
+}
+
+/* 4-hole silk thread-bound folio book card (flattened, zero nested box border) */
+.xy-dj-book-card-bound { display: flex; flex-direction: row; padding: 0; overflow: hidden; }
+.xy-dj-book-card-inner {
+  flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column;
+  justify-content: space-between; gap: 12px; padding: 16px 15px 12px 18px;
+}
+.xy-dj-cover-slip {
+  display: block; max-width: 100%; padding: 0 0 0 11px;
+  border: 0; border-left: 2px solid color-mix(in srgb, var(--xy-accent) 46%, var(--xy-border));
+  border-radius: 0; background: transparent;
+}
+.xy-dj-cover-note {
+  display: block; margin-top: 3px; font-family: var(--xy-font-serif);
+  font-size: 11.5px; line-height: 1.45; color: var(--xy-text-muted); overflow-wrap: break-word;
+}
+.xy-dj-cover-binding {
+  position: relative; flex: 0 0 14px; border-left: 1px solid var(--xy-hairline, var(--xy-border));
+  background: color-mix(in srgb, var(--xy-surface-sunken) 42%, transparent);
+}
+.xy-dj-cover-binding i {
+  position: absolute; left: 5px; width: 3px; height: 3px; margin-top: -1.5px;
+  border-radius: var(--xy-radius-full); background: var(--xy-text-muted); opacity: 0.42;
+}
+.xy-dj-cover-binding i::after {
+  content: ""; position: absolute; left: 3px; top: 1px; width: 6px; height: 1px;
+  background: var(--xy-text-muted); opacity: 0.42;
+}
+.xy-dj-cover-binding i:nth-child(1) { top: 15%; }
+.xy-dj-cover-binding i:nth-child(2) { top: 38%; }
+.xy-dj-cover-binding i:nth-child(3) { top: 61%; }
+.xy-dj-cover-binding i:nth-child(4) { top: 84%; }
+
+/* Completeness shape + tone chips */
+.xy-dj-comp-ic { flex: 0 0 auto; display: inline-block; }
+.xy-dj-comp-plain {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11.5px; color: var(--xy-text-muted); white-space: nowrap;
+}
+.xy-dj-comp-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px;
+  border: 1px solid var(--xy-border); border-radius: var(--xy-radius-full);
+  font-size: 11px; white-space: nowrap;
+}
+.xy-dj-comp-chip.is-good {
+  border-color: color-mix(in srgb, var(--xy-success) 42%, var(--xy-border));
+  background: color-mix(in srgb, var(--xy-success) 10%, transparent);
+  color: var(--xy-success);
+}
+.xy-dj-comp-chip.is-warn {
+  border-color: color-mix(in srgb, var(--xy-warning) 48%, var(--xy-border));
+  background: color-mix(in srgb, var(--xy-warning) 12%, transparent);
+  color: var(--xy-warning);
+}
+.xy-dj-comp-chip.is-info {
+  border-style: dashed; border-color: var(--xy-border-strong);
+  background: var(--xy-surface-sunken); color: var(--xy-text-secondary);
+}
+
+/* 6-Column sortable shelf table */
+.xy-dj-table { table-layout: fixed; }
+.xy-dj-table thead th { position: sticky; top: 0; z-index: 2; padding: 6px; }
+.xy-dj-table th.is-num, .xy-dj-table td.is-num { text-align: right; white-space: nowrap; }
+.xy-dj-table .is-c-title { width: 34%; }
+.xy-dj-table .is-c-author { width: auto; }
+.xy-dj-table .is-c-cat { width: 6.5em; white-space: nowrap; }
+.xy-dj-table .is-c-comp { width: 8.5em; }
+.xy-dj-table .is-c-chars { width: 7.2em; }
+.xy-dj-table .is-c-vol { width: 5.2em; }
+.xy-dj-table .is-c-act { width: 4.5em; text-align: right; }
+.xy-dj-table.is-tight .is-c-title { width: 42%; }
+.xy-dj-table.is-tighter .is-c-title { width: 54%; }
+.xy-dj-sort-btn {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px;
+  border: 0; border-radius: var(--xy-radius-sm); background: transparent;
+  color: var(--xy-text-muted); font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.xy-dj-table th.is-num .xy-dj-sort-btn { flex-direction: row-reverse; }
+.xy-dj-table th.is-sorted .xy-dj-sort-btn { color: var(--xy-accent); font-weight: 600; }
+.xy-dj-table-group th {
+  padding: 12px 12px 6px; background: var(--xy-surface-sunken);
+  border-bottom: 1px solid var(--xy-border); text-align: left;
+}
+.xy-dj-table-group th span {
+  font-family: var(--xy-font-serif); font-size: 13.5px; font-weight: 600;
+  color: var(--xy-text); letter-spacing: 0.04em;
+}
+.xy-dj-table-group th i {
+  margin-left: 8px; font-style: normal; font-size: 11px; font-weight: 400; color: var(--xy-text-muted);
+}
+.xy-dj-table tbody tr[data-book] { cursor: pointer; }
+.xy-dj-table tbody tr.is-zebra td {
+  background: color-mix(in srgb, var(--xy-surface-sunken) 48%, transparent);
+}
+.xy-dj-table-title-btn {
+  display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px;
+  padding: 0; border: 0; background: transparent; color: var(--xy-text);
+  font-family: var(--xy-font-serif); text-align: left; cursor: pointer;
+}
+.xy-dj-table-t { font-weight: 600; font-size: 14px; }
+.xy-dj-table-note { font-size: 11.5px; color: var(--xy-text-muted); }
+.xy-dj-table-dy { color: var(--xy-text-muted); }
+
+@media (hover: hover) and (pointer: fine) {
+  .xy-dj-ftag:hover { border-color: var(--xy-accent); color: var(--xy-text); }
+  .xy-dj-ftok button:hover { background: var(--xy-surface-sunken); color: var(--xy-text); }
+  .xy-dj-fon-clear:hover { text-decoration: underline; }
+  .xy-dj-sort-btn:hover { background: var(--xy-surface); color: var(--xy-text); }
+  .xy-dj-table-title-btn:hover { color: var(--xy-accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-dj-ftag { transition: none; }
+}
+}

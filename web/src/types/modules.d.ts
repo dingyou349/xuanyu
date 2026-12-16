@@ -19,6 +19,7 @@ declare module '*/DunJiaCalc' {
   }
   export const PAIPAN_OPTIONS: OptionItem[];
   export const QIJU_METHOD_OPTIONS: OptionItem[];
+  export const QIJU_METHOD_SHIJIA_OPTIONS: OptionItem[];
   export const SCHOOL_OPTIONS: OptionItem[];
   export const CHART_CATEGORY_OPTIONS: OptionItem[];
   export const YUEJIA_QIJU_OPTIONS: OptionItem[];
@@ -39,10 +40,14 @@ declare module '*/DunJiaCalc' {
   export function birthToYearGan(birth: string): string;
   export function qijuMethodOptionsFor(paiPanType: number): OptionItem[];
   export function qijuMethodSelectValue(paiPanType: number, qijuMethod: string): string;
+  export function qijuMethodOptionPatch(key: string, nextVal: unknown, curOptions?: Record<string, any>): Record<string, any>;
+  export function applyQijuMethodPatch(prev: Record<string, any> | null | undefined, next: Record<string, any> | null | undefined, meta?: Record<string, any>): Record<string, any>;
+  export function godsPresetApplies(options?: Record<string, any>): boolean;
+  export function resolveCurrentJieqi(nongli: any, dtParts: any, jieqiYearSeeds?: any, zone?: string): string;
   export function calcDunJia(fields: any, nongli: any, options: any, context?: any): any;
   export function panAnGan(mode: string, context: Record<string, unknown>): Record<string, string> | null;
   export function resolveJiGong(mode: string, yinYang: string, solarTerm: string): string;
-  export { jiGanRows, tuiYanRows, jiGanLines, tuiYanLines, TUIYAN_VIEW_OPTIONS, TUIYAN_GONG_OPTIONS } from '../platform/qimen/qimenOverlays.js';
+  export { jiGanRows, tuiYanRows, jiGanLines, tuiYanLines, anGanLines, TUIYAN_VIEW_OPTIONS, TUIYAN_GONG_OPTIONS } from '../platform/qimen/qimenOverlays.js';
   export function normalizeKinqimenData(backend: Record<string, unknown>, fallback: any, options: any, nongli: unknown): any;
   /** 路由单一真值源（参考端逐字移植）：盘家是否走后端、本地专有口径键、节气种子判据。 */
   export function isKinqimenMode(paiPanType: any): boolean;

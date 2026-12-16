@@ -196,7 +196,7 @@ pub fn analyze(raw: &Value) -> Option<Value> {
     add_row(&mut matrix, 3, -away_strength * 0.3);
     let (doors, generals) = (text(get("推三門具不具")), text(get("推五將發不發")));
     let mut disposition = if doors.contains("三門具") { -0.4 } else if doors.contains("三門不具") { 0.3 } else { 0.0 };
-    disposition += if generals.contains("五將不發") { -0.5 } else if generals.contains("五將發") { 0.4 } else { 0.0 };
+    disposition += if generals.contains("不發") || generals.contains("不出中門") { -0.5 } else if generals.contains("五將發") { 0.4 } else { 0.0 };
     if disposition > 0.0 {
         add_row(&mut matrix, 0, disposition * 0.5); add_row(&mut matrix, 1, disposition * 0.5);
     } else {

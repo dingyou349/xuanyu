@@ -191,6 +191,7 @@ describe("星运主限表 genuine Rust five-field Windows source response",()=>{
  it('从顺逆界限向运切换 Release 时清理 pdtype 2/3，不把旧上升时值模式送入释放框架',async()=>{
    const fromTerm={...chart,params:{...chart.params,pdtype:3,pdFramework:'aspect'}};
    render(<AstroPrimaryDirectionTable chart={fromTerm}/>);
+   fireEvent.click(screen.getByRole('button',{name:'更多参数'}));
    const direction=screen.getByRole('combobox',{name:'主限方向'});
    expect(direction).toHaveAttribute('data-value','3');
    chooseSelectElementValue(screen.getByLabelText('主限计算框架'),'release');
@@ -275,6 +276,7 @@ describe("星运主限表 genuine Rust five-field Windows source response",()=>{
   await waitFor(()=>expect(native.invoke).toHaveBeenCalledWith(
     'astro_predictive_native',expect.objectContaining({params:
       expect.objectContaining({pdtype:3,termsVariant:3,pdTerms:0})})));
+  fireEvent.click(screen.getByRole('button',{name:'更多参数'}));
   const choice=screen.getByRole('combobox',{name:'主限方向'});
   expect(choice).toHaveAttribute('data-value','3');
   fireEvent.click(screen.getByRole('button',{name:/扩展/}));
@@ -309,6 +311,7 @@ describe("星运主限表 genuine Rust five-field Windows source response",()=>{
  });
  it("主限自定义时钥真实可编辑，不能用默认1度静默替代",async()=>{
   render(<AstroPrimaryDirectionTable chart={chart} chartParams={params}/>);
+  fireEvent.click(screen.getByRole('button',{name:'更多参数'}));
   const field=screen.getByRole('combobox',{name:'主限时间钥匙'});
   expect(field).toBeTruthy();
   chooseSelectElementValue(field,"User");
@@ -390,7 +393,7 @@ describe("星运主限表 genuine Rust five-field Windows source response",()=>{
    const changed={...first,zone:"-07:00",hsys:0,lon:-99,
     siderealAyanamsa:"krishnamurti_vp291"};
    rerender(<AstroPrimaryDirectionTable chart={original} chartParams={changed}/>);
-   await waitFor(()=>expect(screen.getByRole("alert")).toHaveTextContent(/与已排星盘不一致/));
+   await waitFor(()=>expect(screen.getByRole("alert")).toHaveTextContent(/与当前星盘不一致/));
    expect(native.invoke.mock.calls.length).toBe(calls);
    const recalculated={...chart,params:{...chart.params,...changed}};
    rerender(<AstroPrimaryDirectionTable chart={recalculated} chartParams={changed}/>);

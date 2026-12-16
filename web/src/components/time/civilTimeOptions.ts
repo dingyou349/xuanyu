@@ -17,7 +17,7 @@ export function civilStepOptions(supported: readonly AstroCivilStep[] = REFERENC
 
 /** These catalogs preserve wire values; never coerce one engine's protocol into another. */
 export const TRUE_DIRECT_TIME_OPTIONS = [{value:0,label:"真太阳时"},{value:1,label:"直接时间"}];
-export const NUMERIC_TIME_BASIS_OPTIONS: {value:number;label:string;disabled?:boolean}[] = [
+const NUMERIC_TIME_BASIS_OPTIONS: {value:number;label:string;disabled?:boolean}[] = [
   TRUE_DIRECT_TIME_OPTIONS[0], {value:3,label:"平太阳时"}, TRUE_DIRECT_TIME_OPTIONS[1],
   {value:2,label:"春分定卯时（未实现）",disabled:true},
 ];

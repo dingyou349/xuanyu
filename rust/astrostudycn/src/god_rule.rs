@@ -20,23 +20,21 @@ use std::sync::OnceLock;
 
 const GODS_JSON: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../rust/horosa-bazi/resources/bazi/gods.json"
+    "/../../rust/xuanyu-bazi/resources/bazi/gods.json"
 ));
 const PHASE_JSON: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../rust/horosa-bazi/resources/bazi/wuxingphase.json"
+    "/../../rust/xuanyu-bazi/resources/bazi/wuxingphase.json"
 ));
 const TAISUI_JSON: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../rust/horosa-bazi/resources/bazi/taisui.json"
+    "/../../rust/xuanyu-bazi/resources/bazi/taisui.json"
 ));
 
 /// `fourZhuMap` 的七柱（顺序与旧 `GodsHelper.Zhus` 概念一致；仅用于遍历，不参与排序）。
 const ZHU_NAMES: [&str; 7] = ["年", "月", "日", "时", "胎", "命", "身"];
 const ZHU_FIELDS: [&str; 7] = ["year", "month", "day", "time", "tai", "ming", "shen"];
-const BRANCHES: [&str; 12] = [
-    "子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥",
-];
+use xuanyu_core::shared_primitives::BRANCHES;
 
 /// 旧 `GodsHelper.findGods` 里五个特殊 pass 的调用序（`GodsHelper.java:168-172`）。
 const SPECIAL_ORDER: [&str; 5] = ["缺奇", "反吟", "伏吟", "岁殿", "斗杓"];

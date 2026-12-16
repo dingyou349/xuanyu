@@ -1,12 +1,12 @@
 import React from 'react';
-import {afterEach,beforeEach,expect,it,vi} from 'vitest';
-import {cleanup,fireEvent,render,screen,within} from '@testing-library/react';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 vi.mock('../src/renderers/astroClassical/AstroDispositorPanel',()=>({AstroDispositorPanel:()=>null}));
 vi.mock('../src/renderers/astroClassical/AstroClassicalPanels',()=>({AstroClassicalPanels:()=>null}));
 vi.mock('../src/renderers/astroClassical/AstroLifespanPanel',()=>({AstroLifespanPanel:()=>null}));
 vi.mock('../src/renderers/astroClassical/AstroDodecaPanel',()=>({AstroDodecaPanel:()=>null}));
 import {ChartDisplayOptions} from '../src/renderers/astroSettings/ChartDisplayOptions';
-import {AstroInfoDeck} from '../src/renderers/AstroInfoDeck';
+import {AstroInfoDeck} from '../src/renderers/astro/AstroInfoDeck';
 import {chooseSelectValue} from './helpers/select';
 
 const planets=[
@@ -27,7 +27,6 @@ const chart={result:{chart:{objects:planets,houses:[],isDiurnal:true},
   {beneficiary:'Venus',supplier:'Mars',supplierRulerShip:['exalt']},
  ],abnormal:[{beneficiary:'Jupiter',supplier:'Saturn',supplierRulerShip:['term'],beneficiaryDignity:['ruler']}]}}};
 beforeEach(()=>localStorage.clear());
-afterEach(()=>{cleanup();localStorage.clear();});
 
 it('行星列表密度切换即时生效、保留逆行和持久设置',()=>{
  render(<><ChartDisplayOptions includeGlobalOptions={false}/><AstroInfoDeck chartData={chart} persistNatalSnapshot={false} referenceTabsOnly/></>);
@@ -38,10 +37,12 @@ it('行星列表密度切换即时生效、保留逆行和持久设置',()=>{
  chooseSelectValue('行星列表密度','degreeOnly');
  expect(screen.queryByLabelText('A日信息')).not.toBeInTheDocument();
  expect(screen.getByText(/白羊 15˚30′/)).toBeInTheDocument();
- expect(screen.getByText(/金牛 18˚15′ ℞/)).toBeInTheDocument();
+ const moonDegRow=screen.getByText(/金牛 18˚15′/).closest('.deck-planet-degree-row') as HTMLElement;
+ expect(moonDegRow).toBeInTheDocument();
+ expect(moonDegRow.querySelector('[data-motion-id="retrograde"]')).toBeInTheDocument();
  expect(JSON.parse(localStorage.getItem('globalSetup')||'{}').planetListStyle).toBe('degreeOnly');
  chooseSelectValue('行星列表密度','glyphOnly');
- expect(screen.getByTitle('日')).toHaveTextContent('Aa');
+ expect(screen.getByTitle('日').querySelector('[data-planet-id="Sun"]')).toBeInTheDocument();
  expect(screen.queryByText(/白羊 15˚30′/)).not.toBeInTheDocument();
  chooseSelectValue('行星列表密度','full');
  expect(screen.getByLabelText('A日信息')).toBeInTheDocument();

@@ -10,6 +10,7 @@ use tauri_plugin_opener::OpenerExt;
 use tokio::sync::Semaphore;
 
 static XUANSHI_RESOURCE_ERROR: OnceLock<String> = OnceLock::new();
+static DIANJI_RESOURCE_ERROR: OnceLock<String> = OnceLock::new();
 
 fn universal_capacity() -> Arc<Semaphore> {
     static CAPACITY: OnceLock<Arc<Semaphore>> = OnceLock::new();
@@ -56,6 +57,10 @@ pub(crate) fn record_resource_error(message: String) {
     let _ = XUANSHI_RESOURCE_ERROR.set(message);
 }
 
+pub(crate) fn record_dianji_resource_error(message: String) {
+    let _ = DIANJI_RESOURCE_ERROR.set(message);
+}
+
 async fn query_xuanshi(action: String, payload: Value) -> Result<Value, String> {
     if let Some(error) = XUANSHI_RESOURCE_ERROR.get() {
         return Err(error.clone());
@@ -63,9 +68,21 @@ async fn query_xuanshi(action: String, payload: Value) -> Result<Value, String> 
     crate::xuanshi_runtime::query(action, payload).await
 }
 
+async fn query_dianji(action: String, payload: Value) -> Result<Value, String> {
+    if let Some(error) = DIANJI_RESOURCE_ERROR.get() {
+        return Err(error.clone());
+    }
+    crate::dianji_runtime::query(action, payload).await
+}
+
 #[tauri::command]
 pub(crate) async fn xuanshi_rpc(action: String, payload: NativePayload) -> Result<Value, String> {
     query_xuanshi(action, payload.0).await
+}
+
+#[tauri::command]
+pub(crate) async fn dianji_rpc(action: String, payload: NativePayload) -> Result<Value, String> {
+    query_dianji(action, payload.0).await
 }
 
 #[tauri::command]
@@ -76,6 +93,9 @@ pub(crate) async fn universal_backend_rpc(
     let clean = endpoint.trim_start_matches('/');
     if let Some(action) = clean.strip_prefix("xuanshi/") {
         return query_xuanshi(action.to_owned(), payload.0).await;
+    }
+    if let Some(action) = clean.strip_prefix("dianji/") {
+        return query_dianji(action.to_owned(), payload.0).await;
     }
     run_universal(universal_capacity(), move || {
         crate::universal_backend_rpc(endpoint, Some(payload.0))
@@ -100,95 +120,67 @@ fn trusted_oauth_authorization_url(url: &str, endpoints: [&str; 2]) -> bool {
         })
 }
 
-fn trusted_github_authorization_url(url: &str) -> bool {
-    trusted_oauth_authorization_url(
-        url,
-        [
-            "https://github.com/login/oauth/authorize",
-            "https://github.com:443/login/oauth/authorize",
-        ],
-    )
+macro_rules! oauth_provider {
+    ($trusted_fn:ident, $open_fn:ident, $provider:literal, [$ep1:literal, $ep2:literal $(,)?]) => {
+        fn $trusted_fn(url: &str) -> bool {
+            trusted_oauth_authorization_url(url, [$ep1, $ep2])
+        }
+
+        #[tauri::command]
+        pub(crate) async fn $open_fn(
+            window: tauri::WebviewWindow,
+            url: String,
+        ) -> Result<(), String> {
+            open_oauth_authorization(window, url, $trusted_fn, $provider).await
+        }
+    };
 }
 
-fn trusted_google_authorization_url(url: &str) -> bool {
-    trusted_oauth_authorization_url(
-        url,
-        [
-            "https://accounts.google.com/o/oauth2/v2/auth",
-            "https://accounts.google.com:443/o/oauth2/v2/auth",
-        ],
-    )
-}
-
-fn trusted_discord_authorization_url(url: &str) -> bool {
-    trusted_oauth_authorization_url(
-        url,
-        [
-            "https://discord.com/oauth2/authorize",
-            "https://discord.com:443/oauth2/authorize",
-        ],
-    )
-}
-
-fn trusted_qq_authorization_url(url: &str) -> bool {
-    trusted_oauth_authorization_url(
-        url,
-        [
-            "https://graph.qq.com/oauth2.0/authorize",
-            "https://graph.qq.com:443/oauth2.0/authorize",
-        ],
-    )
-}
-
-fn trusted_linux_do_authorization_url(url: &str) -> bool {
-    trusted_oauth_authorization_url(
-        url,
-        [
-            "https://connect.linux.do/oauth2/authorize",
-            "https://connect.linux.do:443/oauth2/authorize",
-        ],
-    )
-}
-
-#[tauri::command]
-pub(crate) async fn open_github_authorization(
-    window: tauri::WebviewWindow,
-    url: String,
-) -> Result<(), String> {
-    open_oauth_authorization(window, url, trusted_github_authorization_url, "GitHub").await
-}
-
-#[tauri::command]
-pub(crate) async fn open_google_authorization(
-    window: tauri::WebviewWindow,
-    url: String,
-) -> Result<(), String> {
-    open_oauth_authorization(window, url, trusted_google_authorization_url, "Google").await
-}
-
-#[tauri::command]
-pub(crate) async fn open_discord_authorization(
-    window: tauri::WebviewWindow,
-    url: String,
-) -> Result<(), String> {
-    open_oauth_authorization(window, url, trusted_discord_authorization_url, "Discord").await
-}
-
-#[tauri::command]
-pub(crate) async fn open_qq_authorization(
-    window: tauri::WebviewWindow,
-    url: String,
-) -> Result<(), String> {
-    open_oauth_authorization(window, url, trusted_qq_authorization_url, "QQ").await
-}
-
-#[tauri::command]
-pub(crate) async fn open_linux_do_authorization(
-    window: tauri::WebviewWindow,
-    url: String,
-) -> Result<(), String> {
-    open_oauth_authorization(window, url, trusted_linux_do_authorization_url, "LINUX DO").await
-}
+oauth_provider!(
+    trusted_github_authorization_url,
+    open_github_authorization,
+    "GitHub",
+    [
+        "https://github.com/login/oauth/authorize",
+        "https://github.com:443/login/oauth/authorize",
+    ]
+);
+oauth_provider!(
+    trusted_google_authorization_url,
+    open_google_authorization,
+    "Google",
+    [
+        "https://accounts.google.com/o/oauth2/v2/auth",
+        "https://accounts.google.com:443/o/oauth2/v2/auth",
+    ]
+);
+oauth_provider!(
+    trusted_discord_authorization_url,
+    open_discord_authorization,
+    "Discord",
+    [
+        "https://discord.com/oauth2/authorize",
+        "https://discord.com:443/oauth2/authorize",
+    ]
+);
+oauth_provider!(
+    trusted_qq_authorization_url,
+    open_qq_authorization,
+    "QQ",
+    [
+        "https://graph.qq.com/oauth2.0/authorize",
+        "https://graph.qq.com:443/oauth2.0/authorize",
+    ]
+);
+oauth_provider!(
+    trusted_linux_do_authorization_url,
+    open_linux_do_authorization,
+    "LINUX DO",
+    [
+        "https://connect.linux.do/oauth2/authorize",
+        "https://connect.linux.do:443/oauth2/authorize",
+    ]
+);
 
 async fn open_oauth_authorization(
     window: tauri::WebviewWindow,
@@ -214,7 +206,7 @@ mod tests {
     use super::*;
     use serde_json::json;
     mod source_protocol_cases {
-        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../rust/horosa-service/src/reference_protocol_cases.rs"));
+        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../rust/xuanyu-service/src/reference_protocol_cases.rs"));
     }
     use std::{
         sync::{mpsc, Condvar, Mutex},
@@ -227,7 +219,7 @@ mod tests {
     #[test]
     fn github_authorization_requires_the_canonical_https_endpoint() {
         let endpoint = "https://github.com/login/oauth/authorize";
-        let authorization = format!("{endpoint}?client_id=fixture&state=synthetic&redirect_uri=https%3A%2F%2Fhorosa.example");
+        let authorization = format!("{endpoint}?client_id=fixture&state=synthetic&redirect_uri=https%3A%2F%2Fxuanyu.example");
         let longest = format!("{endpoint}?{}", "q".repeat(4095 - endpoint.len()));
         assert!(trusted_github_authorization_url(&authorization));
         assert!(trusted_github_authorization_url(&authorization.replace("github.com", "github.com:443")));
@@ -529,8 +521,8 @@ mod tests {
     fn final_sky_protocols_preserve_source_errors_through_the_native_wrapper() {
         let _guard = COMMAND_TEST_LOCK.lock().unwrap_or_else(|error| error.into_inner());
         for (language, bytes) in [
-            ("python", &include_bytes!("../../../rust/horosa-contract/test-data/technique-http-python-sky-relative.json.gz")[..]),
-            ("java", &include_bytes!("../../../rust/horosa-contract/test-data/technique-http-java-sky-relative.json.gz")[..]),
+            ("python", &include_bytes!("../../../rust/xuanyu-contract/test-data/technique-http-python-sky-relative.json.gz")[..]),
+            ("java", &include_bytes!("../../../rust/xuanyu-contract/test-data/technique-http-java-sky-relative.json.gz")[..]),
         ] {
             let source: Value = serde_json::from_reader(flate2::read::GzDecoder::new(bytes)).unwrap();
             for original in ["/jdn/date", "/jdn/num", "/germany/midpoint", "/modern/relative", "/chart3d/state", "/planetarium/state"] {
@@ -558,7 +550,7 @@ mod tests {
     fn final_scan_protocols_reach_the_registered_native_wrapper() {
         let _guard = COMMAND_TEST_LOCK.lock().unwrap_or_else(|error| error.into_inner());
         let source: Value = serde_json::from_reader(flate2::read::GzDecoder::new(
-            &include_bytes!("../../../rust/horosa-contract/test-data/technique-http-python-scans-final.json.gz")[..],
+            &include_bytes!("../../../rust/xuanyu-contract/test-data/technique-http-python-scans-final.json.gz")[..],
         )).unwrap();
         for flag in ["complete", "sourceUnchanged", "runtimeUnchanged", "inputsUnchanged"] {
             assert_eq!(source["meta"][flag], true, "source recording {flag}");
@@ -616,10 +608,10 @@ mod tests {
         ];
         let mut checked = 0;
         for (language, bytes, selected) in [
-            ("python", &include_bytes!("../../../rust/horosa-contract/test-data/technique-http-python-india-final.json.gz")[..], &selected[..]),
-            ("java", &include_bytes!("../../../rust/horosa-contract/test-data/technique-http-java-india-final.json.gz")[..], &selected[..]),
-            ("python", &include_bytes!("../../../rust/horosa-contract/test-data/technique-http-python-india-events.json.gz")[..], &event_selected[..]),
-            ("java", &include_bytes!("../../../rust/horosa-contract/test-data/technique-http-java-india-events.json.gz")[..], &event_selected[..]),
+            ("python", &include_bytes!("../../../rust/xuanyu-contract/test-data/technique-http-python-india-final.json.gz")[..], &selected[..]),
+            ("java", &include_bytes!("../../../rust/xuanyu-contract/test-data/technique-http-java-india-final.json.gz")[..], &selected[..]),
+            ("python", &include_bytes!("../../../rust/xuanyu-contract/test-data/technique-http-python-india-events.json.gz")[..], &event_selected[..]),
+            ("java", &include_bytes!("../../../rust/xuanyu-contract/test-data/technique-http-java-india-events.json.gz")[..], &event_selected[..]),
         ] {
             let source: Value = serde_json::from_reader(flate2::read::GzDecoder::new(bytes)).unwrap();
             for flag in ["complete", "sourceUnchanged", "runtimeUnchanged", "inputsUnchanged"] {
@@ -653,6 +645,81 @@ mod tests {
     }
 
     #[test]
+    fn final_acg_protocols_and_legacy_consumers_reach_the_registered_native_wrapper() {
+        use sha2::{Digest, Sha256};
+        let _guard = COMMAND_TEST_LOCK.lock().unwrap_or_else(|error| error.into_inner());
+        fn decimal(number: &serde_json::Number) -> (bool, String, i64) {
+            let text = number.to_string().to_ascii_lowercase();
+            let (mantissa, exponent) = text.split_once('e').unwrap_or((&text, "0"));
+            let places = mantissa.split_once('.').map_or(0, |(_, tail)| tail.len()) as i64;
+            let mut digits = mantissa.trim_start_matches('-').replace('.', "").trim_start_matches('0').to_owned();
+            if digits.is_empty() { return (false, "0".into(), 0); }
+            let mut exponent = exponent.parse::<i64>().unwrap() - places;
+            while digits.ends_with('0') { digits.pop(); exponent += 1; }
+            (text.starts_with('-'), digits, exponent)
+        }
+        fn exact(expected: &Value, actual: &Value, path: &str) {
+            match (expected, actual) {
+                (Value::Number(a), Value::Number(b)) => assert_eq!(decimal(a), decimal(b), "{path}"),
+                (Value::Object(a), Value::Object(b)) => {
+                    assert_eq!(a.len(), b.len(), "{path}: keys");
+                    for (key, value) in a { exact(value, b.get(key).unwrap(), &format!("{path}/{key}")); }
+                }
+                (Value::Array(a), Value::Array(b)) => {
+                    assert_eq!(a.len(), b.len(), "{path}: length");
+                    for (index, (a, b)) in a.iter().zip(b).enumerate() { exact(a, b, &format!("{path}/{index}")); }
+                }
+                _ => assert_eq!(expected, actual, "{path}"),
+            }
+        }
+        let compressed = include_bytes!("../test-data/reference-acg-transport-v315.json.gz");
+        let reader = std::io::BufReader::new(flate2::read::GzDecoder::new(&compressed[..]));
+        let source: Value = serde_json::from_reader(reader).expect("complete current ACG observations");
+        assert_eq!(source["referenceRevision"], "b4c252f0d8aa7844c2983baf4bc727f72e2670fc");
+        assert_eq!(source["complete"], true);
+        let cases = source["cases"].as_array().unwrap();
+        assert_eq!(cases.len(), 12);
+        let mut endpoints = std::collections::HashSet::new();
+        for row in cases {
+            let id = row["id"].as_str().unwrap();
+            let language = row["source"].as_str().unwrap().strip_suffix("-direct").unwrap();
+            assert!(matches!(language, "java" | "python"));
+            for (field, hash) in [("requestText", "requestSha256"), ("decodedText", "decodedSha256")] {
+                let bytes = row[field].as_str().unwrap().as_bytes();
+                let digest = Sha256::digest(bytes).iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+                assert_eq!(digest, row[hash].as_str().unwrap());
+            }
+            let action = row["endpoint"].as_str().unwrap().trim_start_matches('/');
+            let endpoint = format!("reference/{language}/{action}");
+            let input: Value = serde_json::from_str(row["requestText"].as_str().unwrap()).unwrap();
+            let recorded: Value = serde_json::from_str(row["decodedText"].as_str().unwrap()).unwrap();
+            let expected = if language == "python" { json!({"ResultCode":0,"Result":recorded}) } else { recorded.clone() };
+            if row["httpStatus"] != 200 {
+                let error = invoke_universal(&endpoint, &input).expect_err("source rejection");
+                exact(&json!({"httpStatus":row["httpStatus"],"body":recorded}),
+                    &serde_json::from_str(&error).expect("complete source error"), &endpoint);
+            } else {
+                exact(&expected, &invoke_universal(&endpoint, &input).unwrap(), &format!("{endpoint}/{id}"));
+            }
+            let workbench_source = if action == "location/acgevent" { "java" } else { "python" };
+            if language == workbench_source {
+                if row["httpStatus"] != 200 {
+                    assert_eq!(invoke_universal(action, &input).expect_err("event rejection"),
+                        recorded["Result"].as_str().unwrap());
+                } else if recorded["err"] == "param error" {
+                    assert!(!invoke_universal(action, &input).expect_err("workbench input rejection").trim().is_empty());
+                } else {
+                    let mut workbench = expected;
+                    workbench["completeAcgAvailable"] = json!(false);
+                    exact(&workbench, &invoke_universal(action, &input).unwrap(), action);
+                }
+            }
+            endpoints.insert(endpoint);
+        }
+        assert_eq!(endpoints.len(), 6);
+    }
+
+    #[test]
     fn java_and_python_protocols_reach_the_registered_native_command() {
         let _guard = COMMAND_TEST_LOCK.lock().unwrap_or_else(|error| error.into_inner());
         let mut differences = Vec::new();
@@ -677,15 +744,15 @@ mod tests {
             .lock()
             .unwrap_or_else(|error| error.into_inner());
         let liureng: Value = serde_json::from_str(include_str!(
-            "../../../rust/horosa-cnyibu/test-data/backend-liureng-runyear-original.json"
+            "../../../rust/xuanyu-cnyibu/test-data/backend-liureng-runyear-original.json"
         ))
         .unwrap();
         let pd: Value = serde_json::from_str(include_str!(
-            "../../../rust/horosa-western/test-data/backend-pd-parameters-original.json"
+            "../../../rust/xuanyu-western/test-data/backend-pd-parameters-original.json"
         ))
         .unwrap();
         let python_chart: Value = serde_json::from_str(include_str!(
-            "../../../rust/horosa-western/test-data/backend-chart3d-source-oracle.json"
+            "../../../rust/xuanyu-western/test-data/backend-chart3d-source-oracle.json"
         ))
         .unwrap();
         let liureng = source_case(&liureng, "id", "birth-before-lichun");
@@ -726,11 +793,11 @@ mod tests {
             serde_json::from_reader(flate2::read::GzDecoder::new(bytes)).unwrap()
         };
         let predictive = load(include_bytes!(
-            "../../../rust/horosa-contract/test-data/backend-predictive-python-original.json.gz"));
+            "../../../rust/xuanyu-contract/test-data/backend-predictive-python-original.json.gz"));
         let modern = load(include_bytes!(
-            "../../../rust/horosa-contract/test-data/backend-modern-relative-original.json.gz"));
+            "../../../rust/xuanyu-contract/test-data/backend-modern-relative-original.json.gz"));
         let gods = load(include_bytes!(
-            "../../../rust/horosa-contract/test-data/backend-liureng-gods-original.json.gz"));
+            "../../../rust/xuanyu-contract/test-data/backend-liureng-gods-original.json.gz"));
         let mut cases = Vec::new();
         for (endpoint, name) in [
             ("predict/python/profection", "profection-date-only-python-default"),
@@ -743,7 +810,7 @@ mod tests {
         let row = source_case(&modern, "name", "default-comparison");
         cases.push(("modern/python/relative", row["request"].clone(), row["expected"].clone()));
         let java = load(include_bytes!(
-            "../../../rust/horosa-contract/test-data/backend-modern-relative-java-original.json.gz"));
+            "../../../rust/xuanyu-contract/test-data/backend-modern-relative-java-original.json.gz"));
         for id in ["comparison-default", "time-space-string-mode", "inner-era-flag", "gps-single-chart"] {
             let row = source_case(&java, "id", id);
             assert_eq!(row["ok"], true, "Java source case {id}");
@@ -761,6 +828,60 @@ mod tests {
     }
 
     #[test]
+    fn final_chart_predict_protocols_keep_complete_results_and_errors_in_the_native_wrapper() {
+        use sha2::{Digest, Sha256};
+        let _guard = COMMAND_TEST_LOCK.lock().unwrap_or_else(|error| error.into_inner());
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let manifest: Value = serde_json::from_reader(std::fs::File::open(
+            root.join("scripts/audit/manifests/backend-chart-predict-captures.json")).unwrap()).unwrap();
+        let coverage: Value = serde_json::from_reader(std::fs::File::open(
+            root.join("docs/verification/reference-technique-coverage.json")).unwrap()).unwrap();
+        let mut selected = std::collections::BTreeMap::<String, Vec<(String, usize)>>::new();
+        let mut sources = 0;
+        for entry in coverage["entries"].as_array().unwrap() {
+            if manifest["counts"].get(entry["sourceId"].as_str().unwrap()).is_none() { continue; }
+            sources += 1;
+            for scenario in ["default", "invalid"] {
+                let case = entry["cases"].as_array().unwrap().iter().find(|case|
+                    case["scenarios"].as_array().unwrap().iter().any(|tag| tag == scenario)).unwrap();
+                selected.entry(case["recording"]["path"].as_str().unwrap().into()).or_default()
+                    .push((entry["candidate"]["endpoint"].as_str().unwrap().into(),
+                        case["recording"]["index"].as_u64().unwrap() as usize));
+            }
+        }
+        assert_eq!(sources, 37);
+        let mut checked = 0;
+        for (path, cases) in selected {
+            let file = manifest["recordings"].as_array().unwrap().iter().find(|file| file["path"] == path).unwrap();
+            let bytes = std::fs::read(root.join(&path)).unwrap();
+            let digest = Sha256::digest(&bytes).iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+            assert_eq!(digest, file["sha256"].as_str().unwrap());
+            let capture: Value = serde_json::from_reader(std::io::BufReader::new(
+                flate2::read::GzDecoder::new(bytes.as_slice()))).unwrap();
+            for (endpoint, index) in cases {
+                let row = &capture["cases"][index];
+                let input: Value = serde_json::from_str(row["requestText"].as_str().unwrap()).unwrap();
+                let response: Value = serde_json::from_str(row["decodedText"].as_str().unwrap()).unwrap();
+                let expected = if endpoint.starts_with("reference/python/") {
+                    json!({"ResultCode":0,"Result":response})
+                } else { response };
+                let actual = match invoke_universal(&endpoint, &input) {
+                    Ok(value) => { assert_eq!(row["httpStatus"], 200); value },
+                    Err(error) => {
+                        let failure: Value = serde_json::from_str(&error).unwrap();
+                        assert_eq!(failure["httpStatus"], row["httpStatus"]);
+                        failure["body"].clone()
+                    }
+                };
+                assert_eq!(source_protocol_cases::first_difference(&expected, &actual, &endpoint, 0.0),
+                    None, "{endpoint} {}", row["id"]);
+                checked += 1;
+            }
+        }
+        assert_eq!(checked, 74);
+    }
+
+    #[test]
     fn legacy_flat_chart3d_and_explicit_java_endpoint_match_recorded_java_results() {
         let _guard = COMMAND_TEST_LOCK
             .lock()
@@ -768,7 +889,7 @@ mod tests {
         // These are full responses captured from the reference Java service;
         // its jar's correspondence to the checked-in source was not verified.
         let java: Value = serde_json::from_str(include_str!(
-            "../../../rust/horosa-western/test-data/backend-chart3d-java-candidate.json"
+            "../../../rust/xuanyu-western/test-data/backend-chart3d-java-candidate.json"
         ))
         .unwrap();
         for id in ["java-aspects-json", "java-normalized-helio"] {

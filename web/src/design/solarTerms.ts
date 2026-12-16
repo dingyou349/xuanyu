@@ -7,14 +7,14 @@
  * 运行时把「当前节气」解析出来，写到根元素的 data-term / data-season 与
  * --xy-term-* 变量上，CSS 只消费变量，不再出现任何节气分支。
  *
- * 时刻来源：交节时刻必须实算，不用近似日。前端用 lunar-javascript 求当前所处节气
- * （与 baziJiedelta.ts 同一口径，东八区本地时刻）。每个节气再按交节进度细分
- * 初候 / 二候 / 三候，构成完整的七十二候。
+ * 时刻来源：交节时刻必须实算，不用近似日。前端使用轻量纯天文视黄经求解器
+ * （solarTermAstron.ts，精度亚分钟级且零重包依赖）求当前所处节气。每个节气再按
+ * 交节进度细分初候 / 二候 / 三候，构成完整的七十二候。
  *
  * 时令偏好：`auto` 随实算交节流转，`pinned` 驻留品鉴指定节气，`quiet` 静默素雅；
  * 偏好持久化在 localStorage，并通过 window 事件广播给所有消费方。
  */
-import { Solar } from "lunar-javascript";
+import { computeSolarTermBounds } from "./solarTermAstron";
 
 export type SeasonId = "spring" | "summer" | "autumn" | "winter";
 
@@ -58,8 +58,8 @@ export interface SolarTermPreference {
   pinnedTermName: string | null;
 }
 
-export const SOLAR_TERM_PREF_STORAGE_KEY = "horosa.solar-term.pref";
-export const SOLAR_TERM_PREF_EVENT = "horosa:solar-term-pref-changed";
+export const SOLAR_TERM_PREF_STORAGE_KEY = "xuanyu.solar-term.pref";
+export const SOLAR_TERM_PREF_EVENT = "xuanyu:solar-term-pref-changed";
 
 const DEFAULT_PREFERENCE: SolarTermPreference = { mode: "auto", pinnedTermName: null };
 
@@ -142,7 +142,7 @@ export const SOLAR_TERMS: readonly SolarTermDef[] = TERM_SEEDS.map((item) => {
 
 const BY_NAME = new Map(SOLAR_TERMS.map((item) => [item.name, item]));
 
-export function solarTermByName(name: string | null | undefined): SolarTermDef | null {
+function solarTermByName(name: string | null | undefined): SolarTermDef | null {
   if (!name) return null;
   return BY_NAME.get(name.trim()) ?? null;
 }
@@ -173,30 +173,8 @@ export interface SolarTermState {
 
 const FALLBACK_DATE = { year: 2026, month: 3, day: 20 };
 
-function localSolar(date: Date) {
-  return Solar.fromYmdHms(
-    date.getFullYear(),
-    date.getMonth() + 1,
-    date.getDate(),
-    date.getHours(),
-    date.getMinutes(),
-    date.getSeconds(),
-  );
-}
-
-function toDate(solar: { getYear(): number; getMonth(): number; getDay(): number; getHour(): number; getMinute(): number; getSecond(): number }): Date {
-  return new Date(
-    solar.getYear(),
-    solar.getMonth() - 1,
-    solar.getDay(),
-    solar.getHour(),
-    solar.getMinute(),
-    solar.getSecond(),
-  );
-}
-
 /** 按本节气进度分候：前三之一为初候，中三之一为二候，其余为三候。 */
-export function pentadForProgress(term: SolarTermDef, progress: number): PentadInfo {
+function pentadForProgress(term: SolarTermDef, progress: number): PentadInfo {
   const order: 1 | 2 | 3 = progress < 1 / 3 ? 1 : progress < 2 / 3 ? 2 : 3;
   const label = order === 1 ? "初候" : order === 2 ? "二候" : "三候";
   return { order, label, name: term.pentads[order - 1] };
@@ -208,15 +186,12 @@ export function pentadForProgress(term: SolarTermDef, progress: number): PentadI
  */
 export function resolveSolarTerm(date: Date = new Date()): SolarTermState | null {
   try {
-    const lunar = localSolar(date).getLunar();
-    const prev = lunar.getPrevJieQi(true);
-    const next = lunar.getNextJieQi(true);
-    if (!prev || !next) return null;
-    const current = solarTermByName(prev.getName());
-    const nextTerm = solarTermByName(next.getName());
+    const bounds = computeSolarTermBounds(date);
+    if (!bounds) return null;
+    const current = SOLAR_TERMS[bounds.index];
+    const nextTerm = SOLAR_TERMS[bounds.nextIndex];
     if (!current || !nextTerm) return null;
-    const startedAt = toDate(prev.getSolar());
-    const nextAt = toDate(next.getSolar());
+    const { startedAt, nextAt } = bounds;
     const spanMs = nextAt.getTime() - startedAt.getTime();
     const intoMs = Math.max(0, date.getTime() - startedAt.getTime());
     const progress = spanMs > 0 ? Math.min(1, intoMs / spanMs) : 0;
@@ -361,7 +336,7 @@ export function applySolarTermTheme(
 }
 
 /** 供 React 层使用：一次解析 + 写入，返回可渲染的状态。 */
-export function readSolarTerm(date: Date = new Date()): SolarTermState {
+function readSolarTerm(date: Date = new Date()): SolarTermState {
   return resolveSolarTerm(date) ?? fallbackSolarTerm();
 }
 
@@ -382,6 +357,6 @@ export function formatTermMoment(date: Date): string {
 }
 
 /** 公历月对应的月令名（寅月 = 2 月），与节气表口径一致。 */
-export function lunarMonthLabel(date: Date): string {
+function lunarMonthLabel(date: Date): string {
   return `${MONTH_LABEL[(date.getMonth() + 11) % 12]}月`;
 }

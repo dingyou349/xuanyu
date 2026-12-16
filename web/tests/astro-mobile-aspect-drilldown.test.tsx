@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { AstroMobileDataDeck } from "../src/components/result/AstroMobileDataDeck";
+import { AstroMobileDataDeck } from "../src/renderers/astro/AstroMobileDataDeck";
 
 const objects = [
   { id: "Sun", lon: 0, house: 1 },
@@ -22,8 +22,8 @@ describe("手机端行星相位下钻", () => {
       } },
     } }} />);
 
-    expect(screen.getByText("☉")).toBeInTheDocument();
     const sun = screen.getByRole("button", { name: /太阳.*查看相位/ });
+    expect(sun.querySelector('[data-planet-id="Sun"]')).toBeInTheDocument();
     expect(sun.querySelector('[data-zodiac-sign="Aries"]')).toBeInTheDocument();
     expect(sun).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(sun);
@@ -32,7 +32,7 @@ describe("手机端行星相位下钻", () => {
     expect(within(sunAspects).getAllByRole("listitem")).toHaveLength(2);
     expect(within(sunAspects).getByText("月亮")).toBeInTheDocument();
     expect(within(sunAspects).getByText("入相")).toBeInTheDocument();
-    expect(within(sunAspects).getByText("1°30′")).toBeInTheDocument();
+    expect(within(sunAspects).getByText("1°30′00″")).toBeInTheDocument();
     expect(within(sunAspects).getByText("火星")).toBeInTheDocument();
     expect(within(sunAspects).getByText("正合")).toBeInTheDocument();
     expect(within(sunAspects).getByText("60°")).toBeInTheDocument();

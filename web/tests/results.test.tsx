@@ -38,17 +38,14 @@ it("固定核心chart.objects黄经绘盘而非猜测planets字段", async () =>
       onSave={() => {}}
     />,
   );
-  const wheel = screen.getByRole("group", { name: /实际行星黄经/ });
+  fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
+  const wheel = screen.getByRole("group", { name: /本命占星星盘/ });
   expect(within(wheel).getByRole("button", { name: /太阳/ })).toBeVisible();
   const deck = screen.getByRole("region", { name: "命盘资料" });
-  const summary = within(deck).getByText("更多资料与快捷功能");
-  const details = summary.closest("details")!;
-  expect(details).not.toHaveAttribute("open");
-  fireEvent.click(summary);
-  const degrees = within(details).getByRole("region", { name: "核心行星黄经" });
-  expect(within(degrees).getByText("280.48°")).toBeVisible();
-  expect(within(degrees).getByText("328.79°")).toBeVisible();
-  expect(within(degrees).queryByText("42.00°")).not.toBeInTheDocument();
+  fireEvent.click(within(deck).getByRole("tab", { name: "行星" }));
+  expect(within(deck).getByText(/10°28/)).toBeVisible();
+  expect(within(deck).getByText(/28°47/)).toBeVisible();
+  expect(within(deck).queryByText(/12°00/)).not.toBeInTheDocument();
 });
 it("四柱默认显示简盘并提取真实天干地支，且支持切换至细盘", async () => {
   localStorage.removeItem("baziChartStyle");
@@ -72,8 +69,9 @@ it("四柱默认显示简盘并提取真实天干地支，且支持切换至细�
       theme="moonlit"
     />,
   );
-  // 原版 BaZi.js 未保存盘式时默认简盘
-  expect(screen.getByRole("radio", { name: "简盘" })).toHaveClass("is-active");
+  // 切换至专业研盘后默认简盘，且支持切换至细盘
+  fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
+  expect(screen.getByRole("radio", { name: "简盘" })).toHaveAttribute("aria-checked", "true");
   expect(screen.getByText("年柱")).toBeVisible();
   expect(screen.getAllByText("己")[0]).toBeVisible();
   expect(screen.getAllByText("巳")[0]).toBeVisible();
@@ -83,7 +81,7 @@ it("四柱默认显示简盘并提取真实天干地支，且支持切换至细�
 
   // Switch to fine chart: adds 纳音/空亡 rows
   fireEvent.click(screen.getByRole("radio", { name: "细盘" }));
-  expect(screen.getByRole("radio", { name: "细盘" })).toHaveClass("is-active");
+  expect(screen.getByRole("radio", { name: "细盘" })).toHaveAttribute("aria-checked", "true");
   expect(screen.getByText("纳音")).toBeVisible();
   expect(screen.getByText("空亡")).toBeVisible();
 });
@@ -109,6 +107,7 @@ it("紫微提取实际宫名与主星", async () => {
       onSave={() => {}}
     />,
   );
+  fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
   expect(screen.getByRole("heading", { name: "命宫" })).toBeVisible();
   expect(screen.getByText(/天梁 · 旺 · 科/)).toBeVisible();
 });

@@ -75,13 +75,13 @@ const NumberFieldContext = createContext<{
 } | null>(null)
 
 const numberFieldGroupVariants = cva(
-  "relative flex w-full justify-between border border-input data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive focus-within:has-aria-invalid:border-destructive focus-within:has-aria-invalid:ring-destructive/20 dark:focus-within:has-aria-invalid:ring-destructive/40 rounded-lg bg-transparent dark:bg-input/30 transition-colors focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-3",
+  "relative flex w-full justify-between overflow-hidden border border-xy-control-border bg-xy-surface-sunken text-xy-text shadow-[var(--xy-control-shadow-well)] transition-[background-color,border-color,box-shadow] duration-[130ms] ease-(--xy-ease-snap) hover:not-data-disabled:border-[var(--xy-control-border-hover,var(--xy-border-strong))] focus-within:bg-xy-surface-raised focus-within:border-xy-accent focus-within:shadow-[inset_0_1px_0_var(--xy-specular-top)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--xy-control-focus,var(--xy-focus)) data-disabled:pointer-events-none data-disabled:opacity-45 data-disabled:shadow-none aria-invalid:border-xy-danger focus-within:has-aria-invalid:border-xy-danger focus-within:has-aria-invalid:outline-xy-danger",
   {
     variants: {
       size: {
-        sm: "h-7 text-sm",
-        default: "h-8 text-sm",
-        lg: "h-9 text-sm",
+        sm: "h-8 rounded-sm text-[12.5px]",
+        default: "h-9 rounded-md text-[13px]",
+        lg: "h-10 rounded-md text-sm",
       },
     },
     defaultVariants: {
@@ -91,17 +91,13 @@ const numberFieldGroupVariants = cva(
 )
 
 const numberFieldButtonVariants = cva(
-  "relative flex shrink-0 cursor-pointer items-center justify-center transition-colors pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 hover:bg-accent",
+  "relative flex shrink-0 cursor-pointer items-center justify-center bg-xy-control-surface text-xy-text-secondary transition-[background-color,color] duration-[110ms] ease-(--xy-ease-snap) pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 hover:bg-[var(--xy-control-hover,var(--xy-surface-raised))] hover:text-xy-text active:bg-xy-accent-soft active:text-xy-accent first:border-r first:border-xy-border last:border-l last:border-xy-border",
   {
     variants: {
-      // Ladders restored from the pre-rename source. Rhea was added after they
-      // were written, so its rungs are new: rhea tracks nova here because the
-      // shadcn Input is h-8 px-2.5 in both sheets, where luma is h-9 px-3.
       size: {
-        sm: ["px-1.5", "[&_svg:not([class*='size-'])]:size-3.5"],
-        default:
-          ["px-2", "[&_svg:not([class*='size-'])]:size-4"],
-        lg: ["px-2.5", "[&_svg:not([class*='size-'])]:size-4"],
+        sm: ["px-2", "[&_svg:not([class*='size-'])]:size-3.5"],
+        default: ["px-2.5", "[&_svg:not([class*='size-'])]:size-4"],
+        lg: ["px-3", "[&_svg:not([class*='size-'])]:size-4"],
       },
     },
     defaultVariants: {

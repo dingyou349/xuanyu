@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../components/ui/button';
-import { XQToastNotice } from '../components/xq-ui/XQToast';
-import { SCHEDULED_TASK_CHANNEL, SCHEDULED_TASK_EVENT, type ScheduledNotice, type ScheduledTaskStore } from './scheduledTaskStore';
-import { GOAL_TASK_CHANNEL, GOAL_TASK_EVENT, type GoalTaskStore } from './goalTaskStore';
+import { ToastNotice } from '../components/shared/ToastHost';
+import { SCHEDULED_TASK_CHANNEL_SPEC, type ScheduledNotice, type ScheduledTaskStore } from './scheduledTaskStore';
+import { GOAL_TASK_CHANNEL_SPEC, type GoalTaskStore } from './goalTaskStore';
 import { TaskDesktopSettings } from './TaskDesktopSettings';
+import { sortTaskNotices, subscribeTaskChannels } from './taskStoreBase';
 
 interface Props {
   owner: string;
@@ -26,10 +27,10 @@ export function ScheduledNotices({ owner, store, goalStore, isCurrent }: Props) 
       if (alive.current && (!isCurrent || isCurrent()) && version === revision.current) {
         setData(previous => {
           const oldRows = previous?.owner === owner ? previous.rows : [];
-          const rows: NoticeRow[] = [
+          const rows: NoticeRow[] = sortTaskNotices([
             ...(scheduled.status === 'fulfilled' ? scheduled.value.map(item => ({ ...item, source: 'scheduled' as const })) : oldRows.filter(item => item.source === 'scheduled')),
             ...(goals.status === 'fulfilled' ? goals.value.map(item => ({ ...item, source: 'goal' as const })) : oldRows.filter(item => item.source === 'goal')),
-          ].sort((a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id));
+          ]);
           return { owner, rows, unavailable: scheduled.status === 'rejected' && (!goalStore || goals.status === 'rejected') };
         });
         if (scheduled.status === 'rejected' || goals.status === 'rejected') setError('无法读取部分任务通知，请检查本机存储。');
@@ -42,15 +43,9 @@ export function ScheduledNotices({ owner, store, goalStore, isCurrent }: Props) 
   useEffect(() => {
     alive.current = true; inFlight.current = null; setBusy(false);
     void refresh();
-    const changed = () => { void refresh(); };
-    window.addEventListener(SCHEDULED_TASK_EVENT, changed);
-    if (goalStore) window.addEventListener(GOAL_TASK_EVENT, changed);
-    const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(SCHEDULED_TASK_CHANNEL);
-    if (channel) channel.onmessage = changed;
-    const goalChannel = goalStore && typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(GOAL_TASK_CHANNEL) : null;
-    if (goalChannel) goalChannel.onmessage = changed;
-    return () => { alive.current = false; revision.current++; window.removeEventListener(SCHEDULED_TASK_EVENT, changed);
-      window.removeEventListener(GOAL_TASK_EVENT, changed); channel?.close(); goalChannel?.close(); };
+    const specs = goalStore ? [SCHEDULED_TASK_CHANNEL_SPEC, GOAL_TASK_CHANNEL_SPEC] : [SCHEDULED_TASK_CHANNEL_SPEC];
+    const unsubscribe = subscribeTaskChannels(specs, () => { void refresh(); });
+    return () => { alive.current = false; revision.current++; unsubscribe(); };
   }, [refresh, goalStore]);
 
   async function markRead(row: NoticeRow | 'all') {
@@ -71,7 +66,7 @@ export function ScheduledNotices({ owner, store, goalStore, isCurrent }: Props) 
   const rows = data?.owner === owner ? data.rows : [];
   const unread = rows.filter(row => !row.read).length;
   return <section aria-label="通知" className="ai-task-notices">
-    <XQToastNotice message={error} tone="danger" onConsumed={() => setError('')} />
+    <ToastNotice message={error} tone="danger" onConsumed={() => setError('')} />
     <div className="ai-task-heading"><h3>通知 {unread > 0 && <small>{unread} 条未读</small>}</h3>
       {unread > 0 && <Button unstyled type="button" disabled={busy} onClick={() => void markRead('all')}>全部已读</Button>}
     </div>

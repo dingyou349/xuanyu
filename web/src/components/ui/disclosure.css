@@ -1,0 +1,97 @@
+@layer components {
+  .xy-disclosure {
+    interpolate-size: allow-keywords;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-r-inset, 10px);
+    background: var(--xy-surface);
+    color: var(--xy-text);
+  }
+
+  .xy-disclosure[data-surface="plain"] {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .xy-disclosure-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 12px;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--xy-text);
+    border-radius: inherit;
+    transition: background-color var(--xy-fast, 160ms) var(--xy-ease-snap, ease), color var(--xy-fast, 160ms) var(--xy-ease-snap, ease);
+  }
+
+  .xy-disclosure-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .xy-disclosure-summary:focus-visible {
+    outline: 2px solid var(--xy-control-focus, var(--xy-focus));
+    outline-offset: -2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .xy-disclosure-summary:hover {
+      background: var(--xy-surface-sunken);
+    }
+  }
+
+  .xy-disclosure-chevron {
+    flex: none;
+    color: var(--xy-text-muted);
+    transition: transform var(--xy-fast, 160ms) var(--xy-ease-spring, ease);
+  }
+
+  .xy-disclosure[open] > .xy-disclosure-summary .xy-disclosure-chevron {
+    transform: rotate(90deg);
+  }
+
+  .xy-disclosure-body {
+    padding: 0 12px 12px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--xy-text-secondary);
+  }
+
+  @supports selector(details::details-content) {
+    .xy-disclosure::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size var(--xy-base, 240ms) var(--xy-ease-spring, ease),
+        opacity var(--xy-fast, 160ms) var(--xy-ease, ease),
+        content-visibility var(--xy-base, 240ms);
+      transition-behavior: allow-discrete;
+    }
+
+    .xy-disclosure[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .xy-disclosure-summary {
+      min-height: var(--xy-touch, 44px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-disclosure-summary,
+    .xy-disclosure-chevron,
+    .xy-disclosure::details-content {
+      transition: none;
+    }
+  }
+}

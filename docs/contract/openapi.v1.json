@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Horosa 云边缘 API（/api/v1）",
+    "title": "玄语云边缘 API（/api/v1）",
     "version": "1.0.0",
-    "summary": "维护中的 Horosa Web API 契约。",
+    "summary": "维护中的玄语 Web API 契约。",
     "description": "此契约最初从已退役的 Spring 服务提取，现作为维护中的 API 快照使用。paths 按 method 和 path 描述云端操作；x-pc-source-surface 保留历史端点台账。x-source、历史控制器名称及说明仅用于追溯，不表示当前实现位置。请求和响应标为 opaque 的端点不推断字段；运行行为须以当前 Node/Rust 测试和接口为准。"
   },
   "servers": [
@@ -88,11 +88,14 @@
         ],
         "responses": {
           "200": {
-            "description": "由 backend/src/main/java/com/horosa/mobile/AdminController.java:48 的 orders() 返回（Object）；形状未从 Java 类型推断，标记为 opaque。",
+            "description": "当前可见的订单列表。",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OpaqueJson"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Order"
+                  }
                 }
               }
             }
@@ -148,7 +151,7 @@
       "post": {
         "operationId": "postAdminOrdersByIdRefund",
         "summary": "OrderController#refund",
-        "description": "历史记录（不代表当前实现）：Spring 实现：backend/src/main/java/com/horosa/mobile/OrderController.java:71。参数与返回均为 JsonNode/Map/Object，未做字段推断；行为以该 Java 实现为准（Node 边缘需 1:1 复刻）。",
+        "description": "申请整单退款或查询已提交的退款。订单只在退款确认成功后变为 REFUNDED。",
         "tags": [
           "admin"
         ],
@@ -174,11 +177,11 @@
         ],
         "responses": {
           "200": {
-            "description": "由 backend/src/main/java/com/horosa/mobile/OrderController.java:71 的 refund() 返回（Object）；形状未从 Java 类型推断，标记为 opaque。",
+            "description": "订单状态。已收款待开通的订单可继续查询进度，请勿重复支付。退款进度取自 refundStatus。",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OpaqueJson"
+                  "$ref": "#/components/schemas/Order"
                 }
               }
             }
@@ -926,7 +929,7 @@
         ],
         "responses": {
           "200": {
-            "description": "由 backend/src/main/java/com/horosa/mobile/AiController.java:27 的 chat() 返回（ResponseEntity<StreamingResponseBody>）；形状未从 Java 类型推断，标记为 opaque。",
+            "description": "首个有效输出到达后开始发送。正常结束发送 [DONE]。输出中断时发送 error 事件并结束，不发送 [DONE]。",
             "content": {
               "text/event-stream": {
                 "schema": {
@@ -967,6 +970,16 @@
           },
           "500": {
             "description": "统一错误体 { code, message }（backend/src/main/java/com/horosa/mobile/ApiError.java:32）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "服务商在有效输出前报错或返回空内容。使用积分时退回预扣。",
             "content": {
               "application/json": {
                 "schema": {
@@ -1399,12 +1412,37 @@
                     "registrationRequiresCode": {
                       "type": "boolean"
                     },
+                    "usernameEnabled": {
+                      "type": "boolean",
+                      "description": "登录与注册入口是否开放纯用户名模式（当前默认关闭，仅通过邮箱注册或登录）。"
+                    },
                     "emailVerified": {
                       "type": "boolean"
+                    },
+                    "hasPassword": {
+                      "type": "boolean"
+                    },
+                    "canChangePassword": {
+                      "type": "boolean"
+                    },
+                    "canChangeEmail": {
+                      "type": "boolean"
+                    },
+                    "canManageUsername": {
+                      "type": "boolean",
+                      "description": "当前已登录账号是否可在个人中心自定义设置或修改唯一用户名 @username（独立于登录/注册入口开关）。"
                     },
                     "accountMergeAvailable": {
                       "type": "boolean",
                       "description": "仅对当前会话有可关联的第三方登录方式时返回。"
+                    },
+                    "turnstileRequired": {
+                      "type": "boolean",
+                      "description": "服务端是否要求匿名注册及匿名邮箱发码通过 Cloudflare Turnstile 验证。"
+                    },
+                    "turnstileSiteKey": {
+                      "type": "string",
+                      "description": "当 turnstileRequired 为 true 时返回的 Cloudflare Turnstile 公开站点密钥。"
                     }
                   },
                   "required": [
@@ -1480,6 +1518,10 @@
                         "type": "string",
                         "format": "email",
                         "maxLength": 254
+                      },
+                      "turnstileToken": {
+                        "type": "string",
+                        "maxLength": 2048
                       }
                     },
                     "required": [
@@ -1498,6 +1540,10 @@
                         "type": "string",
                         "format": "email",
                         "maxLength": 254
+                      },
+                      "turnstileToken": {
+                        "type": "string",
+                        "maxLength": 2048
                       }
                     },
                     "required": [
@@ -1516,6 +1562,10 @@
                         "type": "string",
                         "format": "email",
                         "maxLength": 254
+                      },
+                      "turnstileToken": {
+                        "type": "string",
+                        "maxLength": 2048
                       }
                     },
                     "required": [
@@ -1540,6 +1590,40 @@
                       "password"
                     ],
                     "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "purpose": {
+                        "const": "set-password"
+                      }
+                    },
+                    "required": [
+                      "purpose"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "purpose": {
+                        "const": "change-email"
+                      },
+                      "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                      },
+                      "password": {
+                        "type": "string",
+                        "maxLength": 256
+                      }
+                    },
+                    "required": [
+                      "purpose",
+                      "email"
+                    ],
+                    "additionalProperties": false
                   }
                 ]
               }
@@ -1556,11 +1640,11 @@
                   "properties": {
                     "expiresIn": {
                       "type": "integer",
-                      "const": 600
+                      "minimum": 1
                     },
                     "retryAfter": {
                       "type": "integer",
-                      "const": 60
+                      "minimum": 1
                     }
                   },
                   "required": [
@@ -1593,7 +1677,17 @@
             }
           },
           "403": {
-            "description": "当前密码或账号验证不符合要求",
+            "description": "当前密码、人机验证或账号验证不符合要求",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "目标邮箱已被其他账号使用",
             "content": {
               "application/json": {
                 "schema": {
@@ -1702,15 +1796,15 @@
                       "displayName": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 40
+                        "maxLength": 40,
+                        "description": "选填昵称；留空时由服务端自动按邮箱前缀生成。"
                       }
                     },
                     "required": [
                       "purpose",
                       "email",
                       "code",
-                      "password",
-                      "displayName"
+                      "password"
                     ],
                     "additionalProperties": false
                   },
@@ -1756,6 +1850,52 @@
                     },
                     "required": [
                       "purpose",
+                      "code"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "purpose": {
+                        "const": "set-password"
+                      },
+                      "code": {
+                        "type": "string",
+                        "pattern": "^[0-9]{6}$"
+                      },
+                      "password": {
+                        "type": "string",
+                        "minLength": 8,
+                        "maxLength": 72
+                      }
+                    },
+                    "required": [
+                      "purpose",
+                      "code",
+                      "password"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "purpose": {
+                        "const": "change-email"
+                      },
+                      "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                      },
+                      "code": {
+                        "type": "string",
+                        "pattern": "^[0-9]{6}$"
+                      }
+                    },
+                    "required": [
+                      "purpose",
+                      "email",
                       "code"
                     ],
                     "additionalProperties": false
@@ -2025,6 +2165,16 @@
                 }
               }
             }
+          },
+          "413": {
+            "description": "合并后的档案数量或所占空间超过上限，双方档案保持原状。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "x-surface": "mobile-bff",
@@ -2139,6 +2289,16 @@
                 }
               }
             }
+          },
+          "413": {
+            "description": "合并后的档案数量或所占空间超过上限，双方档案保持原状。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "x-surface": "mobile-bff",
@@ -2193,15 +2353,10 @@
                     "linuxdoLinked": {
                       "type": "boolean"
                     },
-                    "googleBrowserOrigin": {
-                      "type": "string",
-                      "format": "uri",
-                      "description": "启用 Google 网页自动登录的浏览器来源。"
-                    },
                     "oauthBrowserOrigin": {
                       "type": "string",
                       "format": "uri",
-                      "description": "允许第三方网页自动登录的 HTTPS 来源。"
+                      "description": "默认网页授权回跳来源。"
                     },
                     "desktopOAuthReturn": {
                       "type": "boolean",
@@ -2288,6 +2443,12 @@
                   },
                   "desktopReturn": {
                     "$ref": "#/components/schemas/OAuthDesktopReturn"
+                  },
+                  "webReturnUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 128,
+                    "description": "网页同源回跳地址（与 desktopReturn 互斥）。"
                   }
                 },
                 "required": [
@@ -2532,10 +2693,30 @@
                     "type": "string",
                     "pattern": "^[A-Za-z0-9_-]{43}$"
                   },
-                  "completionCode": {
+                  "emailRegistration": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "description": "当 GitHub 未返回已验证邮箱时，首次创建玄语账号需提交已发送的邮箱验证码完成绑定。",
+                    "properties": {
+                      "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                      },
+                      "code": {
+                        "type": "string",
+                        "pattern": "^[0-9]{6}$"
+                      }
+                    },
+                    "required": [
+                      "email",
+                      "code"
+                    ]
+                  },
+                  "returnTicket": {
                     "type": "string",
-                    "pattern": "^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{12}$",
-                    "description": "回调页显示的确认码。查询授权状态时可省略。"
+                    "pattern": "^[A-Za-z0-9_-]{43}$",
+                    "description": "回跳页或桌面端回环自动送回的一次性 256 位授权回执。跨浏览器一键确认轮询时可省略。"
                   }
                 },
                 "required": [
@@ -2559,7 +2740,7 @@
                         "status": {
                           "enum": [
                             "pending",
-                            "confirmation-required",
+                            "email-verification-required",
                             "linked"
                           ]
                         }
@@ -2740,6 +2921,12 @@
                   },
                   "desktopReturn": {
                     "$ref": "#/components/schemas/OAuthDesktopReturn"
+                  },
+                  "webReturnUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 128,
+                    "description": "网页同源回跳地址（与 desktopReturn 互斥）。"
                   }
                 },
                 "required": [
@@ -2984,10 +3171,30 @@
                     "type": "string",
                     "pattern": "^[A-Za-z0-9_-]{43}$"
                   },
-                  "completionCode": {
+                  "emailRegistration": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "description": "当 Google 未返回已验证邮箱时，首次创建玄语账号需提交已发送的邮箱验证码完成绑定。",
+                    "properties": {
+                      "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                      },
+                      "code": {
+                        "type": "string",
+                        "pattern": "^[0-9]{6}$"
+                      }
+                    },
+                    "required": [
+                      "email",
+                      "code"
+                    ]
+                  },
+                  "returnTicket": {
                     "type": "string",
-                    "pattern": "^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{12}$",
-                    "description": "回调页显示的确认码。查询授权状态或使用同一浏览器完成 Google 登录时可省略。"
+                    "pattern": "^[A-Za-z0-9_-]{43}$",
+                    "description": "回跳页或桌面端回环自动送回的一次性 256 位授权回执。跨浏览器一键确认轮询时可省略。"
                   }
                 },
                 "required": [
@@ -3011,7 +3218,7 @@
                         "status": {
                           "enum": [
                             "pending",
-                            "confirmation-required",
+                            "email-verification-required",
                             "linked"
                           ]
                         }
@@ -3326,6 +3533,932 @@
         ]
       }
     },
+    "/api/v1/auth/logout-all": {
+      "post": {
+        "operationId": "postAuthLogoutAll",
+        "summary": "注销当前账号在全部设备上的活跃会话",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "全部活跃会话已注销",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "revokedCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "revokedCount"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数不正确",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要账号验证",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务处理失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
+      }
+    },
+    "/api/v1/auth/sessions": {
+      "get": {
+        "operationId": "getAuthSessions",
+        "summary": "查询当前账号的已登录活跃设备会话列表",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "活跃设备会话列表（当前设备排首位）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sessions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "current": {
+                            "type": "boolean"
+                          },
+                          "deviceLabel": {
+                            "type": "string"
+                          },
+                          "platform": {
+                            "type": "string"
+                          },
+                          "authMethod": {
+                            "type": "string"
+                          },
+                          "location": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "lastSeenAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "expiresAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "current",
+                          "deviceLabel",
+                          "platform",
+                          "authMethod",
+                          "location",
+                          "createdAt",
+                          "lastSeenAt",
+                          "expiresAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "sessions",
+                    "total"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数不正确",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要账号验证",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务处理失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
+      }
+    },
+    "/api/v1/auth/sessions/revoke-others": {
+      "post": {
+        "operationId": "postAuthSessionsRevokeOthers",
+        "summary": "注销除当前设备外的全部其他活跃会话",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "其他设备会话已注销",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "revokedCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "revokedCount"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数不正确",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要账号验证",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务处理失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
+      }
+    },
+    "/api/v1/auth/sessions/{id}": {
+      "delete": {
+        "operationId": "deleteAuthSessionById",
+        "summary": "下线当前账号名下的指定设备会话",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "指定设备会话已下线",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "revokedCurrent": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "revokedCurrent"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数不正确",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要账号验证",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "会话不存在或已下线",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务处理失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
+      }
+    },
+    "/api/v1/auth/oauth/github": {
+      "delete": {
+        "operationId": "deleteAuthOAuthGithub",
+        "summary": "解绑当前账号的 GitHub 第三方登录",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "currentPassword": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "解绑成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unlinked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "unlinked"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数不正确",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要账号验证",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前密码不正确或需重新登录后操作",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "未绑定该第三方登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "无法解绑唯一登录方式",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务处理失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
+      }
+    },
+    "/api/v1/auth/oauth/google": {
+      "delete": {
+        "operationId": "deleteAuthOAuthGoogle",
+        "summary": "解绑当前账号的 Google 第三方登录",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "currentPassword": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "解绑成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unlinked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "unlinked"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数不正确",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要账号验证",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前密码不正确或需重新登录后操作",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "未绑定该第三方登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "无法解绑唯一登录方式",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务处理失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
+      }
+    },
+    "/api/v1/auth/oauth/discord": {
+      "delete": {
+        "operationId": "deleteAuthOAuthDiscord",
+        "summary": "解绑当前账号的 Discord 第三方登录",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "currentPassword": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "解绑成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unlinked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "unlinked"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数不正确",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要账号验证",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前密码不正确或需重新登录后操作",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "未绑定该第三方登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "无法解绑唯一登录方式",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务处理失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
+      }
+    },
+    "/api/v1/auth/oauth/qq": {
+      "delete": {
+        "operationId": "deleteAuthOAuthQq",
+        "summary": "解绑当前账号的 QQ 第三方登录",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "currentPassword": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "解绑成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unlinked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "unlinked"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数不正确",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要账号验证",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前密码不正确或需重新登录后操作",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "未绑定该第三方登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "无法解绑唯一登录方式",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务处理失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
+      }
+    },
+    "/api/v1/auth/oauth/linuxdo": {
+      "delete": {
+        "operationId": "deleteAuthOAuthLinuxdo",
+        "summary": "解绑当前账号的 LINUX DO 第三方登录",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "currentPassword": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "解绑成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unlinked": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "unlinked"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数不正确",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要账号验证",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前密码不正确或需重新登录后操作",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "未绑定该第三方登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "无法解绑唯一登录方式",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务处理失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
+      }
+    },
     "/api/v1/auth/refresh": {
       "post": {
         "operationId": "postAuthRefresh",
@@ -3408,6 +4541,276 @@
           },
           "description": "任意 JSON 对象（@RequestBody JsonNode，字段由该 Java 实现的 Input.fields 白名单校验，本契约不臆造字段）"
         }
+      }
+    },
+    "/api/v1/auth/password": {
+      "post": {
+        "operationId": "postAuthPassword",
+        "summary": "已登录账号验证当前密码并修改登录密码，撤销其他旧会话并签发新会话",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "currentPassword": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "newPassword": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 72
+                  }
+                },
+                "required": [
+                  "currentPassword",
+                  "newPassword"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "密码修改成功并签发新会话",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "object"
+                    },
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "refreshToken": {
+                      "type": "string"
+                    },
+                    "expiresIn": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "user",
+                    "accessToken",
+                    "refreshToken",
+                    "expiresIn"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入参数无效或新旧密码一致",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要账号验证",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前密码错误或账号不允许通过此入口改密",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "操作过于频繁",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务处理失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "密码修改服务暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
+      }
+    },
+    "/api/v1/auth/username": {
+      "post": {
+        "operationId": "postAuthUsername",
+        "summary": "已登录账号绑定或修改唯一用户名（首次绑定免密码，修改已绑定用户名需校验当前密码）",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 24,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{2,23}$"
+                  },
+                  "currentPassword": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "username"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "用户名更新成功并返回最新用户信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "user"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入参数无效或用户名未变化",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要账号验证",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前密码错误或账号不允许通过此入口修改用户名",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "此用户名已被占用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "操作过于频繁",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务处理失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "用户名服务暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
       }
     },
     "/api/v1/auth/register": {
@@ -4060,7 +5463,7 @@
       "get": {
         "operationId": "getChartsSummaries",
         "summary": "ChartController#summaries",
-        "description": "按创建时间和档案 ID 降序返回当前账号的档案摘要数组。默认返回前 100 条。使用分页参数可以继续读取较早的档案。",
+        "description": "按创建时间和档案 ID 降序返回当前账号的档案摘要数组。缺少创建时间的旧档案排在最前，同组按 ID 降序。默认返回前 100 条。满页时将末条的 nextCursor 原样作为下一页的 cursor，可在前页档案被删除后继续读取。返回不足 limit 条时已读完。",
         "tags": [
           "charts"
         ],
@@ -4096,16 +5499,42 @@
               "maximum": 9007199254740991,
               "default": 0
             },
-            "description": "本页之前跳过的摘要条数。"
+            "description": "本页之前跳过的摘要条数。兼容旧客户端，不能与 cursor 同时指定。"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "description": "上一页末条的 nextCursor，标记创建时间（保留微秒精度）和档案 ID。只读取排序位置严格在它之后的档案。不能与 offset 同时指定。"
           }
         ],
         "responses": {
           "200": {
-            "description": "档案摘要数组。",
+            "description": "档案摘要数组。满页时末条摘要含字符串 nextCursor，下一页可能为空。",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OpaqueJson"
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "nextCursor": {
+                        "type": "string",
+                        "description": "仅在满页时由最后一条摘要提供。"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -4295,6 +5724,83 @@
             "bearerAuth": []
           }
         ]
+      },
+      "patch": {
+        "operationId": "patchMe",
+        "summary": "修改当前登录用户的显示昵称",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "displayName"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新后的当前账号资料",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpaqueJson"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "昵称格式不符合要求",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要账号验证",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务处理失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
       }
     },
     "/api/v1/auth/oauth/discord/start": {
@@ -4334,6 +5840,12 @@
                   },
                   "desktopReturn": {
                     "$ref": "#/components/schemas/OAuthDesktopReturn"
+                  },
+                  "webReturnUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 128,
+                    "description": "网页同源回跳地址（与 desktopReturn 互斥）。"
                   }
                 },
                 "required": [
@@ -4588,10 +6100,30 @@
                     "type": "string",
                     "pattern": "^[A-Za-z0-9_-]{43}$"
                   },
-                  "completionCode": {
+                  "emailRegistration": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "description": "当 Discord 未返回已验证邮箱时，首次创建玄语账号需提交已发送的邮箱验证码完成绑定。",
+                    "properties": {
+                      "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                      },
+                      "code": {
+                        "type": "string",
+                        "pattern": "^[0-9]{6}$"
+                      }
+                    },
+                    "required": [
+                      "email",
+                      "code"
+                    ]
+                  },
+                  "returnTicket": {
                     "type": "string",
-                    "pattern": "^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{12}$",
-                    "description": "回调页显示的确认码。查询授权状态时可省略。"
+                    "pattern": "^[A-Za-z0-9_-]{43}$",
+                    "description": "回跳页或桌面端回环自动送回的一次性 256 位授权回执。跨浏览器一键确认轮询时可省略。"
                   }
                 },
                 "required": [
@@ -4615,7 +6147,7 @@
                         "status": {
                           "enum": [
                             "pending",
-                            "confirmation-required",
+                            "email-verification-required",
                             "linked"
                           ]
                         }
@@ -4801,6 +6333,12 @@
                     "type": "string",
                     "const": "mobile",
                     "description": "请求 QQ 的手机授权页面。"
+                  },
+                  "webReturnUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 128,
+                    "description": "网页同源回跳地址（与 desktopReturn 互斥）。"
                   }
                 },
                 "required": [
@@ -5045,11 +6583,6 @@
                     "type": "string",
                     "pattern": "^[A-Za-z0-9_-]{43}$"
                   },
-                  "completionCode": {
-                    "type": "string",
-                    "pattern": "^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{12}$",
-                    "description": "回调页显示的确认码。查询授权状态时可省略。"
-                  },
                   "emailRegistration": {
                     "type": "object",
                     "additionalProperties": false,
@@ -5070,21 +6603,16 @@
                       "code"
                     ]
                   },
-                  "continueWithoutEmail": {
-                    "const": true,
-                    "description": "服务端允许时，使用已验证的第三方身份创建未绑定邮箱的账号。"
+                  "returnTicket": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$",
+                    "description": "回跳页或桌面端回环自动送回的一次性 256 位授权回执。跨浏览器一键确认轮询时可省略。"
                   }
                 },
                 "required": [
                   "attemptId",
                   "verifier"
-                ],
-                "not": {
-                  "required": [
-                    "emailRegistration",
-                    "continueWithoutEmail"
-                  ]
-                }
+                ]
               }
             }
           }
@@ -5102,14 +6630,9 @@
                         "status": {
                           "enum": [
                             "pending",
-                            "confirmation-required",
                             "email-verification-required",
                             "linked"
                           ]
-                        },
-                        "emailOptional": {
-                          "const": true,
-                          "description": "授权已通过，可直接登录或验证邮箱。"
                         }
                       },
                       "required": [
@@ -5288,6 +6811,12 @@
                   },
                   "desktopReturn": {
                     "$ref": "#/components/schemas/OAuthDesktopReturn"
+                  },
+                  "webReturnUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 128,
+                    "description": "网页同源回跳地址（与 desktopReturn 互斥）。"
                   }
                 },
                 "required": [
@@ -5532,11 +7061,6 @@
                     "type": "string",
                     "pattern": "^[A-Za-z0-9_-]{43}$"
                   },
-                  "completionCode": {
-                    "type": "string",
-                    "pattern": "^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{12}$",
-                    "description": "回调页显示的确认码。查询授权状态时可省略。"
-                  },
                   "emailRegistration": {
                     "type": "object",
                     "additionalProperties": false,
@@ -5557,21 +7081,16 @@
                       "code"
                     ]
                   },
-                  "continueWithoutEmail": {
-                    "const": true,
-                    "description": "服务端允许时，使用已验证的第三方身份创建未绑定邮箱的账号。"
+                  "returnTicket": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$",
+                    "description": "回跳页或桌面端回环自动送回的一次性 256 位授权回执。跨浏览器一键确认轮询时可省略。"
                   }
                 },
                 "required": [
                   "attemptId",
                   "verifier"
-                ],
-                "not": {
-                  "required": [
-                    "emailRegistration",
-                    "continueWithoutEmail"
-                  ]
-                }
+                ]
               }
             }
           }
@@ -5589,14 +7108,9 @@
                         "status": {
                           "enum": [
                             "pending",
-                            "confirmation-required",
                             "email-verification-required",
                             "linked"
                           ]
-                        },
-                        "emailOptional": {
-                          "const": true,
-                          "description": "授权已通过，可直接登录或验证邮箱。"
                         }
                       },
                       "required": [
@@ -6170,11 +7684,14 @@
         ],
         "responses": {
           "200": {
-            "description": "由 backend/src/main/java/com/horosa/mobile/OrderController.java:30 的 list() 返回（Object）；形状未从 Java 类型推断，标记为 opaque。",
+            "description": "当前可见的订单列表。",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OpaqueJson"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Order"
+                  }
                 }
               }
             }
@@ -6245,11 +7762,11 @@
         ],
         "responses": {
           "200": {
-            "description": "由 backend/src/main/java/com/horosa/mobile/OrderController.java:24 的 create() 返回（Object）；形状未从 Java 类型推断，标记为 opaque。",
+            "description": "订单状态。已收款待开通的订单可继续查询进度，请勿重复支付。退款进度取自 refundStatus。",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OpaqueJson"
+                  "$ref": "#/components/schemas/Order"
                 }
               }
             }
@@ -6352,11 +7869,11 @@
         ],
         "responses": {
           "200": {
-            "description": "由 backend/src/main/java/com/horosa/mobile/OrderController.java:35 的 get() 返回（Object）；形状未从 Java 类型推断，标记为 opaque。",
+            "description": "订单状态。已收款待开通的订单可继续查询进度，请勿重复支付。退款进度取自 refundStatus。",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OpaqueJson"
+                  "$ref": "#/components/schemas/Order"
                 }
               }
             }
@@ -6506,6 +8023,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "付款前发现历史权益时间异常时返回 MEMBERSHIP_DATA_INCOMPLETE，不发起渠道支付。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         },
         "x-surface": "mobile-bff",
@@ -6539,7 +8066,7 @@
       "post": {
         "operationId": "postOrdersByIdSync",
         "summary": "OrderController#sync",
-        "description": "历史记录（不代表当前实现）：Spring 实现：backend/src/main/java/com/horosa/mobile/OrderController.java:60。参数与返回均为 JsonNode/Map/Object，未做字段推断；行为以该 Java 实现为准（Node 边缘需 1:1 复刻）。",
+        "description": "查询付款或已申请的微信退款状态。已收款待开通的订单会重试发放权益。",
         "tags": [
           "orders"
         ],
@@ -6565,11 +8092,11 @@
         ],
         "responses": {
           "200": {
-            "description": "由 backend/src/main/java/com/horosa/mobile/OrderController.java:60 的 sync() 返回（Object）；形状未从 Java 类型推断，标记为 opaque。",
+            "description": "订单状态。已收款待开通的订单可继续查询进度，请勿重复支付。退款进度取自 refundStatus。",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OpaqueJson"
+                  "$ref": "#/components/schemas/Order"
                 }
               }
             }
@@ -7175,6 +8702,801 @@
         },
         "security": []
       }
+    },
+    "/api/v1/auth/oauth/github/approve": {
+      "post": {
+        "operationId": "postAuthOAuthGithubApprove",
+        "summary": "跨浏览器一键确认或取消 GitHub 授权",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "attemptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "returnTicket": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                  },
+                  "action": {
+                    "enum": [
+                      "approve",
+                      "cancel"
+                    ]
+                  }
+                },
+                "required": [
+                  "attemptId",
+                  "returnTicket",
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "跨浏览器授权确认或取消结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "approved",
+                        "cancelled"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
+      }
+    },
+    "/api/v1/auth/oauth/google/approve": {
+      "post": {
+        "operationId": "postAuthOAuthGoogleApprove",
+        "summary": "跨浏览器一键确认或取消 Google 授权",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "attemptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "returnTicket": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                  },
+                  "action": {
+                    "enum": [
+                      "approve",
+                      "cancel"
+                    ]
+                  }
+                },
+                "required": [
+                  "attemptId",
+                  "returnTicket",
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "跨浏览器授权确认或取消结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "approved",
+                        "cancelled"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
+      }
+    },
+    "/api/v1/auth/oauth/discord/approve": {
+      "post": {
+        "operationId": "postAuthOAuthDiscordApprove",
+        "summary": "跨浏览器一键确认或取消 Discord 授权",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "attemptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "returnTicket": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                  },
+                  "action": {
+                    "enum": [
+                      "approve",
+                      "cancel"
+                    ]
+                  }
+                },
+                "required": [
+                  "attemptId",
+                  "returnTicket",
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "跨浏览器授权确认或取消结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "approved",
+                        "cancelled"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
+      }
+    },
+    "/api/v1/auth/oauth/qq/approve": {
+      "post": {
+        "operationId": "postAuthOAuthQqApprove",
+        "summary": "跨浏览器一键确认或取消 QQ 授权",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "attemptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "returnTicket": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                  },
+                  "action": {
+                    "enum": [
+                      "approve",
+                      "cancel"
+                    ]
+                  }
+                },
+                "required": [
+                  "attemptId",
+                  "returnTicket",
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "跨浏览器授权确认或取消结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "approved",
+                        "cancelled"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
+      }
+    },
+    "/api/v1/auth/oauth/linuxdo/approve": {
+      "post": {
+        "operationId": "postAuthOAuthLinuxdoApprove",
+        "summary": "跨浏览器一键确认或取消 LINUX DO 授权",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "attemptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "returnTicket": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                  },
+                  "action": {
+                    "enum": [
+                      "approve",
+                      "cancel"
+                    ]
+                  }
+                },
+                "required": [
+                  "attemptId",
+                  "returnTicket",
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "跨浏览器授权确认或取消结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "approved",
+                        "cancelled"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "账号接口错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "x-surface": "mobile-bff",
+        "x-shape": "opaque"
+      }
     }
   },
   "components": {
@@ -7268,6 +9590,57 @@
           "port",
           "token"
         ]
+      },
+      "Order": {
+        "type": "object",
+        "required": [
+          "id",
+          "productId",
+          "productName",
+          "amountFen",
+          "createdAt",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "amountFen": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "FULFILLMENT_PENDING",
+              "PAID",
+              "CLOSED",
+              "REFUNDED"
+            ],
+            "description": "FULFILLMENT_PENDING 表示已收款，等待发放权益。"
+          },
+          "refundStatus": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "PROCESSING",
+              "ABNORMAL",
+              "CLOSED",
+              "SUCCESS"
+            ],
+            "description": "未申请退款时省略。退款关闭或异常不代表已退款。"
+          }
+        }
       }
     }
   },
@@ -7280,11 +9653,11 @@
       "baselineGeneratedAt": "2026-10-22T16:38:50.963Z"
     },
     "counts": {
-      "operations": 64,
-      "paths": 57,
+      "operations": 81,
+      "paths": 73,
       "proxyRoutes": 1,
       "baselineEndpoints": 162,
-      "frozenSurfaceTotal": 226
+      "frozenSurfaceTotal": 243
     },
     "conventions": {
       "operationId": "<httpMethod><PascalPath>，路径去掉 /api/v1 前缀后拼接（如 postChartsCalculate）",

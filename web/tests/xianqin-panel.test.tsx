@@ -156,13 +156,13 @@ describe("xianqin 面板 · 缺时间/缺数据显式「未取数」，绝不伪
   it("无 dateStr/timeStr/chart → 未取数，不渲染任何起禽结果", () => {
     const { container } = render(<XianQinPanel />);
     const html = container.innerHTML;
-    expect(html).toContain("未取数");
+    expect(html).toContain("暂无数据");
     expect(html).not.toContain("起禽推导");
     expect(container.querySelector('[role="img"]')).toBeNull();
   });
   it("dateStr 非法 → 未取数", () => {
     const { container } = render(<XianQinPanel dateStr="不是日期" timeStr="12:00:00" />);
-    expect(container.innerHTML).toContain("未取数");
+    expect(container.innerHTML).toContain("暂无数据");
   });
   it("chart.params.date/time 兜底（无显式 props）→ 真实起禽", () => {
     const { container } = render(<XianQinPanel chart={{ params: { date: "2008-01-01", time: "12:30:00", gender: "男" } }} />);
@@ -176,11 +176,11 @@ describe("xianqin 面板 · 缺时间/缺数据显式「未取数」，绝不伪
     expect(html).toContain("亢金龙"); // 日禽（BC 真值，原版金标）
     expect(html).toContain("角木蛟"); // 年禽
     expect(html).toContain("牛金牛"); // 时禽（旬头位移加）
-    expect(container.querySelector('[data-xq-chip="月禽"]')!.textContent).toContain("未取数");
+    expect(container.querySelector('[data-xq-chip="月禽"]')!.textContent).toContain("暂无数据");
     fireEvent.click(TAB("投胎"));
     expect(container.querySelector('[data-xq-toutai="missing"]')).not.toBeNull();
     expect(container.querySelector('[data-xq-toutai="ok"]')).toBeNull();
-    expect(container.innerHTML).toContain("未取数");
+    expect(container.innerHTML).toContain("暂无数据");
   });
   it("lunarMonth 桥注入（域外）→ 月禽/投胎得真值（不再未取数）", () => {
     const { container } = render(<XianQinPanel dateStr="-12026-07-19" timeStr="12:00:00" lunarMonth={3} />);

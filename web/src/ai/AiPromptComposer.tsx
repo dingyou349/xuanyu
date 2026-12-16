@@ -3,12 +3,14 @@ import { Input as ShadcnInput } from "@/components/ui/input";
 import React, { type ReactNode, type RefObject } from "react";
 import { ArrowUp, Square } from "lucide-react";
 import type { AiJob, AiPreview, ChartSummary, Session } from "../types";
-import { XQCheckbox } from "../components/xq-ui";
+import { CheckboxField } from "../components/shared";
 import { AiCommandTextarea } from './AiCommandTextarea';
 import { AiCard } from './AiCard';
 import { AiMiniButton } from './AiMiniButton';
-import type {CommandContext} from './commandSupport';
-import {findCommand,parseSlashInput} from './commandSupport';
+import type { CommandContext } from './commandSupport';
+import { findCommand, parseSlashInput } from './commandSupport';
+import type { MentionSourceContext } from './composerMentions';
+import './ai-composer-history.css';
 
 export interface AiPromptComposerProps {
   sources: ChartSummary[];
@@ -23,8 +25,6 @@ export interface AiPromptComposerProps {
   onSetConsent: (consent: boolean) => void;
   question: string;
   onSetQuestion: (q: string) => void;
-  template: "general" | "focus";
-  onSetTemplate: (t: "general" | "focus") => void;
   isStreaming: boolean;
   onSendStreamChat: (customPrompt?: string) => void;
   onStopStream?: () => void;
@@ -36,7 +36,8 @@ export interface AiPromptComposerProps {
   /** 发送前上下文构建失败（例如模版语法错误）时阻止发送。 */
   sendDisabled?: boolean;
   sendDisabledReason?: string;
-  commandContext?:CommandContext;
+  commandContext?: CommandContext;
+  mentionContext?: MentionSourceContext;
   modelControls?: ReactNode;
   toolControls?: ReactNode;
   enterSends?: boolean;
@@ -57,8 +58,6 @@ export const AiPromptComposer: React.FC<AiPromptComposerProps> = ({
   onSetConsent,
   question,
   onSetQuestion,
-  template,
-  onSetTemplate,
   isStreaming,
   onSendStreamChat,
   onStopStream,
@@ -70,6 +69,7 @@ export const AiPromptComposer: React.FC<AiPromptComposerProps> = ({
   sendDisabled = false,
   sendDisabledReason,
   commandContext={},
+  mentionContext,
   modelControls,
   toolControls,
   enterSends = true,
@@ -94,7 +94,7 @@ export const AiPromptComposer: React.FC<AiPromptComposerProps> = ({
       <div className="ai-floating-input-dock">
         <div className="ai-input-capsule-box">
           <AiCommandTextarea inputRef={inputRef} value={question} onChange={onSetQuestion} onSend={submitMessage}
-            disabled={blocked} context={commandContext} enterSends={enterSends} submitWithModifier={Boolean(canSteer)}
+            disabled={blocked} context={commandContext} mentionContext={mentionContext} enterSends={enterSends} submitWithModifier={Boolean(canSteer)}
             label={steering ? "补充要求" : undefined} placeholder={steering ? "补充本轮研判要求…" : undefined} />
           <div className="ai-composer-actions">
             {isStreaming ? (
@@ -105,13 +105,6 @@ export const AiPromptComposer: React.FC<AiPromptComposerProps> = ({
               <>
                 {modelControls}
                 {toolControls}
-                <AiMiniButton
-                  className="ai-composer-template"
-                  onClick={() => onSetTemplate(template === "general" ? "focus" : "general")}
-                  title="点击切换解读模板（综合解读 / 专项聚焦）"
-                >
-                  {template === "general" ? "综合" : "聚焦"}
-                </AiMiniButton>
               </>
             )}
             <div className="ai-composer-submit">
@@ -124,9 +117,11 @@ export const AiPromptComposer: React.FC<AiPromptComposerProps> = ({
               )}
               {(!isStreaming || steering || readOnlyCommand) && (
                 <ShadcnButton unstyled type="button" className="ai-send-round-btn"
+                  data-steering={canSteer || undefined}
                   disabled={!question.trim() || blocked} onClick={submitMessage}
                   title={blocked && !isStreaming ? sendDisabledReason : sendLabel} aria-label={sendLabel}>
-                  <ArrowUp size={17} aria-hidden="true" />
+                  <span className="ai-send-label" aria-hidden="true">{canSteer ? "补充" : "发送"}</span>
+                  <ArrowUp size={16} strokeWidth={2.25} aria-hidden="true" />
                 </ShadcnButton>
               )}
             </div>
@@ -141,40 +136,28 @@ export const AiPromptComposer: React.FC<AiPromptComposerProps> = ({
     <AiCard
       title="命盘存档共享对比"
       actions={
-        <span style={{ fontSize: 11, color: "var(--xy-text-muted)" }}>
+        <span className="xy-ai-inspector-hint">
           可选择 1–4 份存档
         </span>
       }
     >
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 180, overflowY: "auto" }}>
+      <div className="xy-ai-inspector-list">
         {sources.map((source) => {
           const isSelected = ids.includes(source.id!);
           const disabled = busy || isJobActive || (!isSelected && ids.length >= 4);
           return (
             <label
               key={source.id}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "6px 10px",
-                borderRadius: 8,
-                background: "var(--xy-surface-raised)",
-                border: "1px solid var(--xy-border)",
-                cursor: disabled ? "not-allowed" : "pointer",
-              }}
+              className={`xy-ai-inspector-source${disabled ? " is-disabled" : ""}`}
             >
-              <div style={{ display: "flex", flexDirection: "column" }}>
-                <span style={{ fontSize: 12.5, fontWeight: 500, color: "var(--xy-text)" }}>
-                  {source.name}
-                </span>
-                <span style={{ fontSize: 10.5, color: "var(--xy-text-muted)" }}>
+              <div className="xy-ai-inspector-source-copy">
+                <span className="xy-ai-inspector-source-name">{source.name}</span>
+                <span className="xy-ai-inspector-source-meta">
                   {source.kind} · {source.params.date}
                 </span>
               </div>
               <div>
-                <XQCheckbox
+                <CheckboxField
                   aria-label={source.name}
                   checked={isSelected}
                   disabled={disabled}
@@ -186,10 +169,10 @@ export const AiPromptComposer: React.FC<AiPromptComposerProps> = ({
         })}
 
         {!sources.length && (
-          <p style={{ fontSize: 12, color: "var(--xy-text-muted)", margin: "4px 0" }}>
+          <p className="xy-ai-inspector-empty">
             {session
               ? "暂无本人存档，排盘后点击保存即可在此多盘联合分析。"
-              : "免登录模式下，已为您就绪内置技法引擎，可直接在右侧发起实时研判！"}
+              : "免登录状态下可直接体验内置排盘与问策，在右侧即可发起实时研判。"}
           </p>
         )}
       </div>
@@ -197,7 +180,7 @@ export const AiPromptComposer: React.FC<AiPromptComposerProps> = ({
       {serviceConfigured === false && <p role="status" className="ai-side-hint">存档分析服务尚未配置，暂时无法提交分析。</p>}
 
       {parent && (
-        <div style={{ fontSize: 11.5, color: "var(--xy-gold)", padding: "4px 8px", borderRadius: 6, background: "var(--xy-term-wash)" }}>
+        <div className="xy-ai-inspector-parent">
           追问来源：{parent.question}
         </div>
       )}
@@ -213,60 +196,39 @@ export const AiPromptComposer: React.FC<AiPromptComposerProps> = ({
 
       {/* 事实预览确认区 */}
       {preview && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8, borderTop: "1px solid var(--xy-border)", paddingTop: 10 }}>
+        <div className="xy-ai-inspector-section">
           {Array.isArray(preview.sourceSummaries) &&
             preview.sourceSummaries.map((s) => (
-              <div key={s.chartId} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <div style={{ fontSize: 11.5, color: "var(--xy-text-secondary)" }}>
+              <div key={s.chartId} className="xy-ai-inspector-fact">
+                <div className="xy-ai-inspector-fact-title">
                   {s.label} · {s.coreVersion}
                 </div>
-                <pre
-                  style={{
-                    margin: 0,
-                    padding: 8,
-                    borderRadius: 6,
-                    background: "var(--xy-surface-sunken)",
-                    fontSize: 11,
-                    whiteSpace: "pre-wrap",
-                    wordBreak: "break-all",
-                    maxHeight: 120,
-                    overflowY: "auto",
-                  }}
-                >
-                  {s.facts}
-                </pre>
+                <pre className="xy-ai-inspector-fact-pre">{s.facts}</pre>
               </div>
             ))}
           {(preview.truncated || preview.sourceSummaries?.some((s) => s.truncated)) && (
-            <div style={{ fontSize: 11.5, color: "var(--gold-light)" }}>事实已截断</div>
+            <div className="xy-ai-inspector-warn">事实已截断</div>
           )}
-          <div style={{ fontSize: 11.5, color: "var(--xy-text-secondary)" }}>
+          <div className="xy-ai-inspector-fact-title">
             指纹: {preview.previewHash}
           </div>
         </div>
       )}
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, borderTop: "1px solid var(--xy-border)", paddingTop: 10 }}>
-        <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12 }}>
-          <span style={{ color: "var(--xy-text-secondary)" }}>分析问题</span>
-          <ShadcnInput 
+      <div className="xy-ai-inspector-section">
+        <label className="xy-ai-inspector-field">
+          <span>分析问题</span>
+          <ShadcnInput
             type="text"
             aria-label="分析问题"
             value={question}
             onChange={(e) => onSetQuestion(e.target.value)}
             placeholder="输入针对所选存档的分析问题..."
-            style={{
-              padding: "6px 10px",
-              borderRadius: 8,
-              border: "1px solid var(--xy-border-strong)",
-              background: "var(--xy-surface-sunken)",
-              color: "var(--xy-text)",
-              fontSize: 12.5,
-            }}
+            className="xy-ai-inspector-input"
           />
         </label>
 
-        <XQCheckbox
+        <CheckboxField
           aria-label="同意将预览中的命盘数据发送给 AI 服务"
           label="同意将预览中的命盘数据发送给 AI 服务"
           checked={consent}
@@ -278,7 +240,7 @@ export const AiPromptComposer: React.FC<AiPromptComposerProps> = ({
           block
           disabled={!canSubmit}
           onClick={onSubmit}
-          style={{ background: "var(--xy-accent)", color: "var(--xy-accent-contrast)", fontWeight: 600 }}
+          className="xy-ai-inspector-submit"
         >
           提交分析
         </AiMiniButton>

@@ -1,0 +1,1295 @@
+{
+  "nodes": [
+    {
+      "id": "隋文帝",
+      "weight": 75
+    },
+    {
+      "id": "佛图澄",
+      "weight": 62
+    },
+    {
+      "id": "刘劭",
+      "weight": 61
+    },
+    {
+      "id": "宋文帝",
+      "weight": 48
+    },
+    {
+      "id": "孙权",
+      "weight": 34
+    },
+    {
+      "id": "刘浚",
+      "weight": 29
+    },
+    {
+      "id": "刘濬",
+      "weight": 29
+    },
+    {
+      "id": "石虎",
+      "weight": 29
+    },
+    {
+      "id": "嘉靖帝",
+      "weight": 27
+    },
+    {
+      "id": "徽宗",
+      "weight": 27
+    },
+    {
+      "id": "王鹦鹉",
+      "weight": 26
+    },
+    {
+      "id": "严道育",
+      "weight": 25
+    },
+    {
+      "id": "吴范",
+      "weight": 24
+    },
+    {
+      "id": "玄宗",
+      "weight": 24
+    },
+    {
+      "id": "隋炀帝",
+      "weight": 23
+    },
+    {
+      "id": "石勒",
+      "weight": 22
+    },
+    {
+      "id": "林灵素",
+      "weight": 20
+    },
+    {
+      "id": "石宣",
+      "weight": 20
+    },
+    {
+      "id": "卜者",
+      "weight": 18
+    },
+    {
+      "id": "高宗",
+      "weight": 18
+    },
+    {
+      "id": "太子杨勇",
+      "weight": 16
+    },
+    {
+      "id": "石韬",
+      "weight": 16
+    },
+    {
+      "id": "张果",
+      "weight": 14
+    },
+    {
+      "id": "杨素",
+      "weight": 13
+    },
+    {
+      "id": "庾季才",
+      "weight": 12
+    },
+    {
+      "id": "文宣帝",
+      "weight": 12
+    },
+    {
+      "id": "杜后",
+      "weight": 12
+    },
+    {
+      "id": "王远知",
+      "weight": 11
+    },
+    {
+      "id": "赵达",
+      "weight": 11
+    },
+    {
+      "id": "陶仲文",
+      "weight": 11
+    },
+    {
+      "id": "僧一行",
+      "weight": 10
+    },
+    {
+      "id": "刘备",
+      "weight": 10
+    },
+    {
+      "id": "太子勇",
+      "weight": 10
+    },
+    {
+      "id": "宋景业",
+      "weight": 10
+    },
+    {
+      "id": "徐之才",
+      "weight": 10
+    },
+    {
+      "id": "世祖",
+      "weight": 9
+    },
+    {
+      "id": "关羽",
+      "weight": 9
+    },
+    {
+      "id": "太武帝",
+      "weight": 9
+    },
+    {
+      "id": "姚广孝",
+      "weight": 9
+    },
+    {
+      "id": "桑道茂",
+      "weight": 9
+    },
+    {
+      "id": "武后",
+      "weight": 9
+    },
+    {
+      "id": "萧吉",
+      "weight": 9
+    },
+    {
+      "id": "郭黑略",
+      "weight": 9
+    },
+    {
+      "id": "高德政",
+      "weight": 9
+    },
+    {
+      "id": "高洋",
+      "weight": 9
+    },
+    {
+      "id": "刘灵助",
+      "weight": 8
+    },
+    {
+      "id": "刘贵妃",
+      "weight": 8
+    },
+    {
+      "id": "周武帝",
+      "weight": 8
+    },
+    {
+      "id": "太宗",
+      "weight": 8
+    },
+    {
+      "id": "尔朱荣",
+      "weight": 8
+    },
+    {
+      "id": "德宗",
+      "weight": 8
+    },
+    {
+      "id": "明崇俨",
+      "weight": 8
+    },
+    {
+      "id": "李淳风",
+      "weight": 8
+    },
+    {
+      "id": "杜淹",
+      "weight": 8
+    },
+    {
+      "id": "玉真公主",
+      "weight": 8
+    },
+    {
+      "id": "王早",
+      "weight": 8
+    },
+    {
+      "id": "王迥质",
+      "weight": 8
+    },
+    {
+      "id": "萧华",
+      "weight": 8
+    },
+    {
+      "id": "袁天纲",
+      "weight": 8
+    },
+    {
+      "id": "袁珙",
+      "weight": 8
+    },
+    {
+      "id": "严善思",
+      "weight": 7
+    },
+    {
+      "id": "刘晖",
+      "weight": 7
+    },
+    {
+      "id": "唐太宗",
+      "weight": 7
+    },
+    {
+      "id": "武则天",
+      "weight": 7
+    },
+    {
+      "id": "燕王朱棣",
+      "weight": 7
+    },
+    {
+      "id": "田忠良",
+      "weight": 7
+    },
+    {
+      "id": "石邃",
+      "weight": 7
+    },
+    {
+      "id": "章怀太子",
+      "weight": 7
+    },
+    {
+      "id": "苏威",
+      "weight": 7
+    },
+    {
+      "id": "蔡京",
+      "weight": 7
+    },
+    {
+      "id": "高熲",
+      "weight": 7
+    },
+    {
+      "id": "世俗信众",
+      "weight": 6
+    },
+    {
+      "id": "东阳公主",
+      "weight": 6
+    },
+    {
+      "id": "何竦",
+      "weight": 6
+    },
+    {
+      "id": "侯景",
+      "weight": 6
+    },
+    {
+      "id": "僧慧",
+      "weight": 6
+    },
+    {
+      "id": "元淹",
+      "weight": 6
+    },
+    {
+      "id": "公孙滕",
+      "weight": 6
+    },
+    {
+      "id": "其妻",
+      "weight": 6
+    },
+    {
+      "id": "卢太翼",
+      "weight": 6
+    },
+    {
+      "id": "吕后",
+      "weight": 6
+    },
+    {
+      "id": "吕后疾病",
+      "weight": 6
+    },
+    {
+      "id": "吕岱",
+      "weight": 6
+    },
+    {
+      "id": "吕才",
+      "weight": 6
+    },
+    {
+      "id": "吴广",
+      "weight": 6
+    },
+    {
+      "id": "太祖",
+      "weight": 6
+    },
+    {
+      "id": "奚永洛",
+      "weight": 6
+    },
+    {
+      "id": "女巫严道育",
+      "weight": 6
+    },
+    {
+      "id": "张子信",
+      "weight": 6
+    },
+    {
+      "id": "张胄玄",
+      "weight": 6
+    },
+    {
+      "id": "戍卒",
+      "weight": 6
+    },
+    {
+      "id": "成祖",
+      "weight": 6
+    },
+    {
+      "id": "杨玄感",
+      "weight": 6
+    },
+    {
+      "id": "枋头夜袭者",
+      "weight": 6
+    },
+    {
+      "id": "殷礼",
+      "weight": 6
+    },
+    {
+      "id": "汉王谅",
+      "weight": 6
+    },
+    {
+      "id": "潘淑妃",
+      "weight": 6
+    },
+    {
+      "id": "潘璋",
+      "weight": 6
+    },
+    {
+      "id": "王劭",
+      "weight": 6
+    },
+    {
+      "id": "琅邪王",
+      "weight": 6
+    },
+    {
+      "id": "赵王如意",
+      "weight": 6
+    },
+    {
+      "id": "邹文腾",
+      "weight": 6
+    },
+    {
+      "id": "郭勋",
+      "weight": 6
+    },
+    {
+      "id": "金忠",
+      "weight": 6
+    },
+    {
+      "id": "闞泽",
+      "weight": 6
+    },
+    {
+      "id": "陆法和",
+      "weight": 6
+    },
+    {
+      "id": "陈天兴",
+      "weight": 6
+    },
+    {
+      "id": "陈胜",
+      "weight": 6
+    }
+  ],
+  "edges": [
+    {
+      "source": "佛图澄",
+      "target": "石勒",
+      "weight": 13
+    },
+    {
+      "source": "吴范",
+      "target": "孙权",
+      "weight": 13
+    },
+    {
+      "source": "佛图澄",
+      "target": "石虎",
+      "weight": 12
+    },
+    {
+      "source": "刘劭",
+      "target": "宋文帝",
+      "weight": 12
+    },
+    {
+      "source": "徽宗",
+      "target": "林灵素",
+      "weight": 11
+    },
+    {
+      "source": "嘉靖帝",
+      "target": "陶仲文",
+      "weight": 9
+    },
+    {
+      "source": "严道育",
+      "target": "刘劭",
+      "weight": 8
+    },
+    {
+      "source": "刘劭",
+      "target": "刘浚",
+      "weight": 8
+    },
+    {
+      "source": "刘劭",
+      "target": "刘濬",
+      "weight": 8
+    },
+    {
+      "source": "刘浚",
+      "target": "刘濬",
+      "weight": 8
+    },
+    {
+      "source": "佛图澄",
+      "target": "石宣",
+      "weight": 7
+    },
+    {
+      "source": "刘劭",
+      "target": "王鹦鹉",
+      "weight": 7
+    },
+    {
+      "source": "刘浚",
+      "target": "宋文帝",
+      "weight": 7
+    },
+    {
+      "source": "刘濬",
+      "target": "宋文帝",
+      "weight": 7
+    },
+    {
+      "source": "严道育",
+      "target": "宋文帝",
+      "weight": 6
+    },
+    {
+      "source": "杨素",
+      "target": "隋文帝",
+      "weight": 6
+    },
+    {
+      "source": "王劭",
+      "target": "隋文帝",
+      "weight": 6
+    },
+    {
+      "source": "世祖",
+      "target": "田忠良",
+      "weight": 5
+    },
+    {
+      "source": "佛图澄",
+      "target": "石韬",
+      "weight": 5
+    },
+    {
+      "source": "石宣",
+      "target": "石虎",
+      "weight": 5
+    },
+    {
+      "source": "石宣",
+      "target": "石韬",
+      "weight": 5
+    },
+    {
+      "source": "萧吉",
+      "target": "隋文帝",
+      "weight": 5
+    },
+    {
+      "source": "佛图澄",
+      "target": "郭黑略",
+      "weight": 4
+    },
+    {
+      "source": "僧一行",
+      "target": "玄宗",
+      "weight": 4
+    },
+    {
+      "source": "唐太宗",
+      "target": "李淳风",
+      "weight": 4
+    },
+    {
+      "source": "太子勇",
+      "target": "隋文帝",
+      "weight": 4
+    },
+    {
+      "source": "姚广孝",
+      "target": "袁珙",
+      "weight": 4
+    },
+    {
+      "source": "宋文帝",
+      "target": "王鹦鹉",
+      "weight": 4
+    },
+    {
+      "source": "宋景业",
+      "target": "徐之才",
+      "weight": 4
+    },
+    {
+      "source": "庾季才",
+      "target": "隋文帝",
+      "weight": 4
+    },
+    {
+      "source": "张果",
+      "target": "玄宗",
+      "weight": 4
+    },
+    {
+      "source": "德宗",
+      "target": "桑道茂",
+      "weight": 4
+    },
+    {
+      "source": "明崇俨",
+      "target": "高宗",
+      "weight": 4
+    },
+    {
+      "source": "杨玄感",
+      "target": "隋炀帝",
+      "weight": 4
+    },
+    {
+      "source": "世俗信众",
+      "target": "吕才",
+      "weight": 3
+    },
+    {
+      "source": "世俗信众",
+      "target": "太宗",
+      "weight": 3
+    },
+    {
+      "source": "严善思",
+      "target": "武则天",
+      "weight": 3
+    },
+    {
+      "source": "严道育",
+      "target": "刘浚",
+      "weight": 3
+    },
+    {
+      "source": "严道育",
+      "target": "刘濬",
+      "weight": 3
+    },
+    {
+      "source": "严道育",
+      "target": "王鹦鹉",
+      "weight": 3
+    },
+    {
+      "source": "佛图澄",
+      "target": "杜后",
+      "weight": 3
+    },
+    {
+      "source": "佛图澄",
+      "target": "石邃",
+      "weight": 3
+    },
+    {
+      "source": "关羽",
+      "target": "孙权",
+      "weight": 3
+    },
+    {
+      "source": "刘备",
+      "target": "吴范",
+      "weight": 3
+    },
+    {
+      "source": "刘备",
+      "target": "孙权",
+      "weight": 3
+    },
+    {
+      "source": "刘晖",
+      "target": "隋文帝",
+      "weight": 3
+    },
+    {
+      "source": "刘浚",
+      "target": "王鹦鹉",
+      "weight": 3
+    },
+    {
+      "source": "刘濬",
+      "target": "王鹦鹉",
+      "weight": 3
+    },
+    {
+      "source": "刘贵妃",
+      "target": "徽宗",
+      "weight": 3
+    },
+    {
+      "source": "刘贵妃",
+      "target": "林灵素",
+      "weight": 3
+    },
+    {
+      "source": "吕才",
+      "target": "太宗",
+      "weight": 3
+    },
+    {
+      "source": "太子杨勇",
+      "target": "杨素",
+      "weight": 3
+    },
+    {
+      "source": "太子杨勇",
+      "target": "隋文帝",
+      "weight": 3
+    },
+    {
+      "source": "姚广孝",
+      "target": "燕王朱棣",
+      "weight": 3
+    },
+    {
+      "source": "孙权",
+      "target": "赵达",
+      "weight": 3
+    },
+    {
+      "source": "宋景业",
+      "target": "高德政",
+      "weight": 3
+    },
+    {
+      "source": "宋景业",
+      "target": "高洋",
+      "weight": 3
+    },
+    {
+      "source": "徐之才",
+      "target": "高德政",
+      "weight": 3
+    },
+    {
+      "source": "徐之才",
+      "target": "高洋",
+      "weight": 3
+    },
+    {
+      "source": "徽宗",
+      "target": "蔡京",
+      "weight": 3
+    },
+    {
+      "source": "杜后",
+      "target": "石宣",
+      "weight": 3
+    },
+    {
+      "source": "杜后",
+      "target": "石虎",
+      "weight": 3
+    },
+    {
+      "source": "杜后",
+      "target": "石韬",
+      "weight": 3
+    },
+    {
+      "source": "武后",
+      "target": "高宗",
+      "weight": 3
+    },
+    {
+      "source": "石勒",
+      "target": "郭黑略",
+      "weight": 3
+    },
+    {
+      "source": "石虎",
+      "target": "石韬",
+      "weight": 3
+    },
+    {
+      "source": "章怀太子",
+      "target": "高宗",
+      "weight": 3
+    },
+    {
+      "source": "苏威",
+      "target": "隋文帝",
+      "weight": 3
+    },
+    {
+      "source": "隋文帝",
+      "target": "高熲",
+      "weight": 3
+    },
+    {
+      "source": "高德政",
+      "target": "高洋",
+      "weight": 3
+    },
+    {
+      "source": "东阳公主",
+      "target": "刘劭",
+      "weight": 2
+    },
+    {
+      "source": "东阳公主",
+      "target": "女巫严道育",
+      "weight": 2
+    },
+    {
+      "source": "东阳公主",
+      "target": "王鹦鹉",
+      "weight": 2
+    },
+    {
+      "source": "严善思",
+      "target": "武后",
+      "weight": 2
+    },
+    {
+      "source": "严道育",
+      "target": "潘淑妃",
+      "weight": 2
+    },
+    {
+      "source": "何竦",
+      "target": "元淹",
+      "weight": 2
+    },
+    {
+      "source": "何竦",
+      "target": "太子杨勇",
+      "weight": 2
+    },
+    {
+      "source": "何竦",
+      "target": "邹文腾",
+      "weight": 2
+    },
+    {
+      "source": "佛图澄",
+      "target": "僧慧",
+      "weight": 2
+    },
+    {
+      "source": "佛图澄",
+      "target": "枋头夜袭者",
+      "weight": 2
+    },
+    {
+      "source": "侯景",
+      "target": "陆法和",
+      "weight": 2
+    },
+    {
+      "source": "僧一行",
+      "target": "李淳风",
+      "weight": 2
+    },
+    {
+      "source": "僧慧",
+      "target": "石虎",
+      "weight": 2
+    },
+    {
+      "source": "僧慧",
+      "target": "石邃",
+      "weight": 2
+    },
+    {
+      "source": "元淹",
+      "target": "太子杨勇",
+      "weight": 2
+    },
+    {
+      "source": "元淹",
+      "target": "邹文腾",
+      "weight": 2
+    },
+    {
+      "source": "公孙滕",
+      "target": "殷礼",
+      "weight": 2
+    },
+    {
+      "source": "公孙滕",
+      "target": "赵达",
+      "weight": 2
+    },
+    {
+      "source": "公孙滕",
+      "target": "闞泽",
+      "weight": 2
+    },
+    {
+      "source": "关羽",
+      "target": "吴范",
+      "weight": 2
+    },
+    {
+      "source": "关羽",
+      "target": "潘璋",
+      "weight": 2
+    },
+    {
+      "source": "其妻",
+      "target": "奚永洛",
+      "weight": 2
+    },
+    {
+      "source": "其妻",
+      "target": "张子信",
+      "weight": 2
+    },
+    {
+      "source": "其妻",
+      "target": "琅邪王",
+      "weight": 2
+    },
+    {
+      "source": "刘劭",
+      "target": "女巫严道育",
+      "weight": 2
+    },
+    {
+      "source": "刘劭",
+      "target": "潘淑妃",
+      "weight": 2
+    },
+    {
+      "source": "刘劭",
+      "target": "陈天兴",
+      "weight": 2
+    },
+    {
+      "source": "刘备",
+      "target": "吕岱",
+      "weight": 2
+    },
+    {
+      "source": "刘晖",
+      "target": "张胄玄",
+      "weight": 2
+    },
+    {
+      "source": "刘晖",
+      "target": "杨素",
+      "weight": 2
+    },
+    {
+      "source": "刘灵助",
+      "target": "尔朱荣",
+      "weight": 2
+    },
+    {
+      "source": "刘贵妃",
+      "target": "蔡京",
+      "weight": 2
+    },
+    {
+      "source": "卜者",
+      "target": "吕后",
+      "weight": 2
+    },
+    {
+      "source": "卜者",
+      "target": "吕后疾病",
+      "weight": 2
+    },
+    {
+      "source": "卜者",
+      "target": "吴广",
+      "weight": 2
+    },
+    {
+      "source": "卜者",
+      "target": "戍卒",
+      "weight": 2
+    },
+    {
+      "source": "卜者",
+      "target": "赵王如意",
+      "weight": 2
+    },
+    {
+      "source": "卜者",
+      "target": "陈胜",
+      "weight": 2
+    },
+    {
+      "source": "卢太翼",
+      "target": "太子勇",
+      "weight": 2
+    },
+    {
+      "source": "卢太翼",
+      "target": "汉王谅",
+      "weight": 2
+    },
+    {
+      "source": "卢太翼",
+      "target": "隋文帝",
+      "weight": 2
+    },
+    {
+      "source": "吕后",
+      "target": "吕后疾病",
+      "weight": 2
+    },
+    {
+      "source": "吕后",
+      "target": "赵王如意",
+      "weight": 2
+    },
+    {
+      "source": "吕后疾病",
+      "target": "赵王如意",
+      "weight": 2
+    },
+    {
+      "source": "吕岱",
+      "target": "吴范",
+      "weight": 2
+    },
+    {
+      "source": "吕岱",
+      "target": "孙权",
+      "weight": 2
+    },
+    {
+      "source": "吴广",
+      "target": "戍卒",
+      "weight": 2
+    },
+    {
+      "source": "吴广",
+      "target": "陈胜",
+      "weight": 2
+    },
+    {
+      "source": "吴范",
+      "target": "潘璋",
+      "weight": 2
+    },
+    {
+      "source": "周武帝",
+      "target": "庾季才",
+      "weight": 2
+    },
+    {
+      "source": "周武帝",
+      "target": "隋文帝",
+      "weight": 2
+    },
+    {
+      "source": "嘉靖帝",
+      "target": "郭勋",
+      "weight": 2
+    },
+    {
+      "source": "太子勇",
+      "target": "汉王谅",
+      "weight": 2
+    },
+    {
+      "source": "太子勇",
+      "target": "萧吉",
+      "weight": 2
+    },
+    {
+      "source": "太子杨勇",
+      "target": "邹文腾",
+      "weight": 2
+    },
+    {
+      "source": "太武帝",
+      "target": "王早",
+      "weight": 2
+    },
+    {
+      "source": "太祖",
+      "target": "成祖",
+      "weight": 2
+    },
+    {
+      "source": "奚永洛",
+      "target": "张子信",
+      "weight": 2
+    },
+    {
+      "source": "奚永洛",
+      "target": "琅邪王",
+      "weight": 2
+    },
+    {
+      "source": "女巫严道育",
+      "target": "王鹦鹉",
+      "weight": 2
+    },
+    {
+      "source": "姚广孝",
+      "target": "金忠",
+      "weight": 2
+    },
+    {
+      "source": "孙权",
+      "target": "潘璋",
+      "weight": 2
+    },
+    {
+      "source": "宋文帝",
+      "target": "潘淑妃",
+      "weight": 2
+    },
+    {
+      "source": "宋文帝",
+      "target": "陈天兴",
+      "weight": 2
+    },
+    {
+      "source": "庾季才",
+      "target": "苏威",
+      "weight": 2
+    },
+    {
+      "source": "庾季才",
+      "target": "高熲",
+      "weight": 2
+    },
+    {
+      "source": "张子信",
+      "target": "琅邪王",
+      "weight": 2
+    },
+    {
+      "source": "张果",
+      "target": "玉真公主",
+      "weight": 2
+    },
+    {
+      "source": "张果",
+      "target": "王迥质",
+      "weight": 2
+    },
+    {
+      "source": "张果",
+      "target": "萧华",
+      "weight": 2
+    },
+    {
+      "source": "张胄玄",
+      "target": "杨素",
+      "weight": 2
+    },
+    {
+      "source": "张胄玄",
+      "target": "隋文帝",
+      "weight": 2
+    },
+    {
+      "source": "戍卒",
+      "target": "陈胜",
+      "weight": 2
+    },
+    {
+      "source": "文宣帝",
+      "target": "陆法和",
+      "weight": 2
+    },
+    {
+      "source": "明崇俨",
+      "target": "武后",
+      "weight": 2
+    },
+    {
+      "source": "明崇俨",
+      "target": "章怀太子",
+      "weight": 2
+    },
+    {
+      "source": "李淳风",
+      "target": "袁天纲",
+      "weight": 2
+    },
+    {
+      "source": "杜淹",
+      "target": "袁天纲",
+      "weight": 2
+    },
+    {
+      "source": "枋头夜袭者",
+      "target": "石勒",
+      "weight": 2
+    },
+    {
+      "source": "枋头夜袭者",
+      "target": "郭黑略",
+      "weight": 2
+    },
+    {
+      "source": "林灵素",
+      "target": "蔡京",
+      "weight": 2
+    },
+    {
+      "source": "武后",
+      "target": "章怀太子",
+      "weight": 2
+    },
+    {
+      "source": "殷礼",
+      "target": "赵达",
+      "weight": 2
+    },
+    {
+      "source": "殷礼",
+      "target": "闞泽",
+      "weight": 2
+    },
+    {
+      "source": "汉王谅",
+      "target": "隋文帝",
+      "weight": 2
+    },
+    {
+      "source": "燕王朱棣",
+      "target": "袁珙",
+      "weight": 2
+    },
+    {
+      "source": "燕王朱棣",
+      "target": "金忠",
+      "weight": 2
+    },
+    {
+      "source": "玄宗",
+      "target": "玉真公主",
+      "weight": 2
+    },
+    {
+      "source": "玄宗",
+      "target": "王迥质",
+      "weight": 2
+    },
+    {
+      "source": "玄宗",
+      "target": "萧华",
+      "weight": 2
+    },
+    {
+      "source": "玉真公主",
+      "target": "王迥质",
+      "weight": 2
+    },
+    {
+      "source": "玉真公主",
+      "target": "萧华",
+      "weight": 2
+    },
+    {
+      "source": "王远知",
+      "target": "隋炀帝",
+      "weight": 2
+    },
+    {
+      "source": "王远知",
+      "target": "高宗",
+      "weight": 2
+    },
+    {
+      "source": "王迥质",
+      "target": "萧华",
+      "weight": 2
+    },
+    {
+      "source": "王鹦鹉",
+      "target": "陈天兴",
+      "weight": 2
+    },
+    {
+      "source": "石虎",
+      "target": "石邃",
+      "weight": 2
+    },
+    {
+      "source": "苏威",
+      "target": "高熲",
+      "weight": 2
+    },
+    {
+      "source": "袁珙",
+      "target": "金忠",
+      "weight": 2
+    },
+    {
+      "source": "赵达",
+      "target": "闞泽",
+      "weight": 2
+    },
+    {
+      "source": "隋文帝",
+      "target": "隋炀帝",
+      "weight": 2
+    }
+  ],
+  "count": 108,
+  "edgeCount": 171
+}

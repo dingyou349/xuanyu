@@ -2,7 +2,7 @@ import { chooseSelectOption } from "./helpers/select";
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { SuZhanPanel } from "../src/renderers/SuZhanPanel";
+import { SuZhanPanel } from "../src/renderers/suzhan/SuZhanPanel";
 import { fetchSuzhanNongli } from "../src/platform/suzhan/adapters";
 import { invokeRustBackend, invokeUniversalBackendRpc, isTauri, calculateChartNative } from "../src/platform/tauriBridge";
 import { collectAiSnapshots } from "../src/ai/snapshotRegistry";
@@ -132,8 +132,8 @@ describe("宿盘面板 · 真实原生取数与未取数诚实性", () => {
     const { container } = render(<SuZhanPanel birth={BIRTH} />);
     await waitFor(() => expect(screen.getByRole("note").textContent).toMatch(/不完整/));
     expect(container.querySelectorAll("[data-suzhan-mansion]")).toHaveLength(28);
-    expect(screen.getByTestId("suzhan-snapshot").textContent).toBe("未取数");
-    expect(screen.getByText("宫宿：未取数")).toBeTruthy();
+    expect(screen.getByTestId("suzhan-snapshot").textContent).toBe("暂无数据");
+    expect(screen.getByText("宫宿：暂无数据")).toBeTruthy();
   });
 
   it("盘内完整农历优先并可绘制圆盘，不另算四柱", async () => {
@@ -196,10 +196,10 @@ describe("宿盘面板 · 真实原生取数与未取数诚实性", () => {
   });
 
   it("随共享盘面显示设置切换星曜度数，且不重新取盘", async () => {
-    const { container } = render(<SuZhanPanel birth={BIRTH} />);
+    const { container, rerender } = render(<SuZhanPanel birth={BIRTH} chartDisplay={[8192]} />);
     await waitFor(() => expect(container.querySelector("svg.suzhan-board-svg")?.textContent).toMatch(/\d+º/));
     expect(invokeRustBackend).toHaveBeenCalledTimes(1);
-    act(() => writeChartDisplay([]));
+    rerender(<SuZhanPanel birth={BIRTH} chartDisplay={[]} />);
     await waitFor(() => expect(container.querySelector("svg.suzhan-board-svg")?.textContent).not.toMatch(/\d+º/));
     expect(invokeRustBackend).toHaveBeenCalledTimes(1);
   });
@@ -265,8 +265,8 @@ describe("宿盘面板 · 真实原生取数与未取数诚实性", () => {
     vi.mocked(isTauri).mockReturnValue(false);
     vi.mocked(invokeRustBackend).mockRejectedValue(new Error("本地占星计算失败（HTTP 502）"));
     const { container } = render(<SuZhanPanel birth={BIRTH} />);
-    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/^取数失败：/));
-    expect(screen.getByRole("status").textContent).toContain("HTTP 502");
+    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/^计算暂未完成：/));
+    expect(screen.getByRole("status").textContent).toContain("当前服务响应较慢或暂未就绪");
     expect(container.querySelector("svg.suzhan-board-svg")).toBeNull();
   });
 
@@ -281,14 +281,14 @@ describe("宿盘面板 · 真实原生取数与未取数诚实性", () => {
   it("原生返回缺宿界/缺入宿时显式取数失败（带引擎真实原因），绝不画空盘", async () => {
     vi.mocked(invokeRustBackend).mockResolvedValue({ chart: { chart: { objects: [], houses: [] } } } as any);
     const { container } = render(<SuZhanPanel birth={BIRTH} />);
-    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/^取数失败：/));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/^计算暂未完成：/));
     expect(container.querySelector("svg.suzhan-board-svg")).toBeNull();
 
     vi.mocked(invokeRustBackend).mockResolvedValue({
       chart: { chart: { ...nativeResponse(0).chart.chart, objects: nativeResponse(0).chart.chart.objects.map((o) => ({ ...o, su28: undefined })) } },
     } as any);
     const second = render(<SuZhanPanel birth={BIRTH} />);
-    await waitFor(() => expect(screen.getAllByRole("status").some((el) => /取数失败：/.test(el.textContent || ""))).toBe(true));
+    await waitFor(() => expect(screen.getAllByRole("status").some((el) => /计算暂未完成：/.test(el.textContent || ""))).toBe(true));
     expect(second.container.querySelector("svg.suzhan-board-svg")).toBeNull();
   });
 
@@ -331,14 +331,14 @@ describe("宿盘面板 · 真实原生取数与未取数诚实性", () => {
 
   it("缺少起盘输入时不发请求，状态明确未取数", async () => {
     render(<SuZhanPanel />);
-    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/未取数/));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/暂无数据/));
     expect(invokeRustBackend).not.toHaveBeenCalled();
   });
 
   it("吉凶无真实来源时显式未取数（不补造神煞）", async () => {
     render(<SuZhanPanel birth={BIRTH} />);
-    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/原生实算/));
-    expect(screen.getByText(/果老神煞.*未随附|未随附该表/)).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/排盘完成/));
+    expect(screen.getByText(/当前盘面暂未附带果老神煞表/)).toBeTruthy();
   });
 
   it("宿主提供真实果老神煞表时按地支列出吉/凶/中", async () => {

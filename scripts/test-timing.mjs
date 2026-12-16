@@ -74,7 +74,7 @@ function run() {
     console.log(`\n▸ 第 ${i + 1}/${options.repeat} 次`);
     const start = performance.now();
     const result = spawnSync(process.execPath, args, { cwd: web, stdio: "inherit", windowsHide: true,
-      env: { ...process.env, HOROSA_TEST_PROGRESS_FILE: artifacts.progress } });
+      env: { ...process.env, XUANYU_TEST_PROGRESS_FILE: artifacts.progress } });
     const wall = performance.now() - start;
     elapsed.push(wall);
     if (result.error) console.error(`Vitest 启动失败：${result.error.message}`);

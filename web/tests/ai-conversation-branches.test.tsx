@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { AIPanel } from '../src/AIPanel';
 import { getChatSessions, saveChatSessions, SESSIONS_STORAGE_KEY, type ChatSession } from '../src/aiModelService';
+import { openAiHistory } from './helpers/aiWorkspaceNavigation';
 
 const source: ChatSession = {
   id: 'source', title: '原对话', createdAt: 1, updatedAt: 100, persona: '请用清晰的语言',
@@ -34,16 +35,17 @@ it('从最新消息分叉时保留原对话，并为分支消息和摘要建立�
   expect(branch.messages.map(item => item.content)).toEqual(source.messages.map(item => item.content));
   expect(branch.messages.every(item => !source.messages.some(original => original.id === item.id))).toBe(true);
   expect(branch.compact?.throughId).toBe(branch.messages[1].id);
-  expect(await screen.findByRole('button', { name: '原对话（分支）' })).toHaveAttribute('aria-current', 'true');
+  const history = await openAiHistory();
+  expect(await within(history).findByRole('button', { name: '原对话（分支）' })).toHaveAttribute('aria-current', 'true');
 
-  fireEvent.click(screen.getByRole('button', { name: '原对话' }));
+  fireEvent.click(within(history).getByRole('button', { name: '原对话' }));
   expect(screen.getByText('第二个回答')).toBeVisible();
 });
 
 it('从压缩范围内的消息分叉时只复制该消息之前的内容，并移除不再适用的摘要', async () => {
   saveChatSessions([source]);
   render(<AIPanel currentChart={null} />);
-  fireEvent.click(screen.getAllByRole('button', { name: '从此消息创建分支' })[0]);
+  fireEvent.click(screen.getAllByRole('button', { name: '从此提问创建分支' })[0]);
   const branch = getChatSessions().find(item => item.id !== source.id)!;
   expect(branch.messages.map(item => item.content)).toEqual(['第一个问题']);
   expect(branch.compact).toBeUndefined();
@@ -105,7 +107,7 @@ it('保存自动继续设置失败时显示错误，不假装已开启', async (
   const dialog = await screen.findByRole('dialog', { name: '继续对话' });
   const original = Storage.prototype.setItem;
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
-    if (key.startsWith('horosa.ai.resume.v1.')) throw new Error('quota');
+    if (key.startsWith('xuanyu.ai.resume.v1.')) throw new Error('quota');
     return original.call(this, key, value);
   });
   const toggle = within(dialog).getByRole('checkbox', { name: '启动时继续上次选择' });
@@ -114,10 +116,11 @@ it('保存自动继续设置失败时显示错误，不假装已开启', async (
   expect(toggle).not.toBeChecked();
 });
 
-it('上次选择已归档时，不自动打开其他对话冒充它', () => {
+it('上次选择已归档时，不自动打开其他对话冒充它', async () => {
   saveChatSessions([{ ...source, archived: true }, { ...source, id: 'another', title: '另一个', archived: false }]);
-  localStorage.setItem('horosa.ai.resume.v1.anonymous', JSON.stringify({ enabled: true, lastId: source.id }));
+  localStorage.setItem('xuanyu.ai.resume.v1.anonymous', JSON.stringify({ enabled: true, lastId: source.id }));
   render(<AIPanel currentChart={null} />);
   expect(screen.queryByText('第二个回答')).toBeNull();
-  expect(screen.getByRole('button', { name: '另一个' })).not.toHaveAttribute('aria-current');
+  const history = await openAiHistory();
+  expect(within(history).getByRole('button', { name: '另一个' })).not.toHaveAttribute('aria-current');
 });

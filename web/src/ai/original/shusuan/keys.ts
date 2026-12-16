@@ -49,7 +49,7 @@ export const SHUSUAN_B_KEYS: readonly ShusuanSnapshotKey[] = [
     label: "一掌经",
     panel: "renderers/yizhangjing/YiZhangJingPanel.tsx",
     sourceRelPath: "components/yizhangjing/YiZhangJingMain.js",
-    sourceSha256: "（builder 取自 utils/yizhangjingReport.js，本仓已逐字随包于 platform/yizhangjing，金标 tests/yizhangjing-engine.golden.test.ts）",
+    sourceSha256: "（builder 取自 utils/yizhangjingReport.js，已内置于 platform/yizhangjing，金标 tests/yizhangjing-engine.golden.test.ts）",
     builder: "buildYizhangjingSnapshotText（platform/yizhangjing/index.ts 逐字随包）",
     status: "wired",
   },
@@ -122,11 +122,11 @@ export const SHUSUAN_B_KEYS: readonly ShusuanSnapshotKey[] = [
     panel: "renderers/qizheng/QiZhengGuolaoAncientPanel.tsx（古法原生端点面板）",
     sourceRelPath: "components/guolao/GuoLaoChartMain.js",
     sourceSha256: "—",
-    builder: "（原版 pan.snapshot 由 GuoLaoChartMain 计算层装配，本仓无对应移植件）",
+    builder: "（参考盘面 pan.snapshot 由 GuoLaoChartMain 计算层装配，本地无对应移植件）",
     status: "no-producer",
     note:
       "事实：原版 guolao 键的正文是 GuoLaoChartMain 内部 pan.snapshot（含庙旺/化曜/神煞等装配）；"
-      + "本仓古法面板取原生端点数据、未移植该装配层。按任务口径「数据不足不写键」→ 本批不落 guolao 键并登记原因。",
+      + "古法面板取原生端点数据、未移植该装配层。按任务口径「数据不足不写键」→ 本批不落 guolao 键并登记原因。",
   },
 ];
 

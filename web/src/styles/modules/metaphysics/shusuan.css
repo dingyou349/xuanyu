@@ -1,306 +1,231 @@
 @reference "../../tailwind.css";
-
-/* ==========================================================================
-   HOROSA · 数算工作台 (KinAstro ShuSuan 1:1 星阙端设计)
-   ========================================================================== */
-
+@layer components {
 .shusuan-page-root {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
-  color: var(--text-primary);
+  min-width: 0;
+  color: var(--xy-text);
 }
-
 .shusuan-technique-tabs { width: 100%; min-width: 0; }
 
-.horosa-kinastro-grid > .shusuan-school-panel:not([hidden]) {
-  display: grid;
-  grid-column: span 2;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 12px;
+/* Compact top horizontal 9-school bar + inline Zhengchuan 5-subschool bar */
+.shusuan-school-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.shusuan-school-bar {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 3px 5px;
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+@supports not (scrollbar-width: none){
+.shusuan-school-bar::-webkit-scrollbar { display: none; }
+}
+.shusuan-school-bar [role="tablist"] {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+  min-width: max-content;
+  width: 100%;
+}
+.shusuan-school-bar [role="tab"] {
+  flex: 1 0 auto;
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: var(--xy-radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-align: center;
+  justify-content: center;
+  transition:
+    background-color 160ms var(--xy-ease-spring, ease),
+    border-color 160ms var(--xy-ease-spring, ease),
+    color 160ms var(--xy-ease-spring, ease);
+}
+.shusuan-school-bar[data-compact="true"] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.shusuan-school-bar[data-compact="true"] > * {
+  width: 100%;
+}
+.shusuan-zhengchuan-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface-sunken);
+}
+.shusuan-zhengchuan-subbar-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--xy-text-muted);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.shusuan-zhengchuan-subbar-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+.shusuan-zhengchuan-subbtn {
+  min-height: 28px;
+  padding-inline: 10px;
+  font-size: 12px;
+  transition:
+    background-color 160ms var(--xy-ease-spring, ease),
+    border-color 160ms var(--xy-ease-spring, ease),
+    color 160ms var(--xy-ease-spring, ease);
+}
+
+@keyframes shusuanPanelReveal {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.xuanyu-kinastro-grid > .xy-workbench-stage {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
 }
-
-.shusuan-school-panel[hidden] { display: none; }
-.shusuan-school-panel > .horosa-kinastro-board:only-child { grid-column: 1 / -1; }
-
-.shusuan-top-banner {
-  @apply flex justify-between items-center;
-  padding: 10px 16px;
-  border-radius: 8px;
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.35));
-}
-
-.shusuan-top-banner-title {
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--gold-primary);
-  letter-spacing: 0.5px;
-}
-
-.shusuan-top-banner-sub {
-  font-size: 11px;
-  color: var(--text-secondary);
-  margin-top: 2px;
-}
-
-/* 4 栏布局：左侧设置 + 中间主舞台 + 右侧信息面板 + 最右侧垂直 9 技法切换 Rail */
-.horosa-kinastro-grid {
+.xuanyu-kinastro-grid .shusuan-school-panel:not([hidden]) {
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr) 280px var(--xy-technique-rail-width);
-  gap: 12px;
-  min-height: 640px;
+  flex: 1 1 0;
+  grid-template-columns: minmax(0, 1fr) clamp(310px, 27vw, 376px);
+  gap: var(--xy-workbench-gap, 12px);
+  min-width: 0;
+  min-height: 0;
+  animation: shusuanPanelReveal 180ms var(--xy-ease-spring, ease-out) both;
 }
-
-@media (max-width: 1180px) {
-  .horosa-kinastro-grid {
-    grid-template-columns: 250px minmax(0, 1fr) 250px var(--xy-technique-rail-width);
+.xuanyu-kinastro-grid .shusuan-school-panel:not([hidden]):not(:has(> .shusuan-inspector-container)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.shusuan-school-panel[hidden] { display: none; }
+.shusuan-school-panel > .xuanyu-kinastro-board:only-child { grid-column: 1 / -1; }
+html body .xuanyu-kinastro-grid.xy-workbench {
+  display: grid;
+  grid-template-columns: var(--xy-workbench-settings, 260px) minmax(0, 1fr);
+  gap: var(--xy-workbench-gap, 10px);
+  min-height: 0;
+}
+@media (min-width: 1024px) {
+  .xuanyu-kinastro-grid[data-workbench-height="fill"] > .shusuan-options-shell,
+  .xuanyu-kinastro-grid[data-workbench-height="fill"] > .xy-workbench-stage,
+  .xuanyu-kinastro-grid[data-workbench-height="fill"] .shusuan-school-panel:not([hidden]) {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
   }
-  .horosa-kinastro-grid > .shusuan-school-panel:not([hidden]) {
-    grid-template-columns: minmax(0, 1fr) 250px;
+  .xuanyu-kinastro-grid[data-workbench-height="fill"] .shusuan-school-panel:not([hidden]) > .xuanyu-kinastro-board,
+  .xuanyu-kinastro-grid[data-workbench-height="fill"] .shusuan-school-panel:not([hidden]) > .shusuan-inspector-container {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
-
-@media (max-width: 960px) {
-  .horosa-kinastro-grid {
+@media (max-width: 1023px) {
+  html body .xuanyu-kinastro-grid.xy-workbench,
+  .xuanyu-kinastro-grid .shusuan-school-panel:not([hidden]) {
     display: flex;
     flex-direction: column;
+    overflow: visible;
   }
-  .horosa-kinastro-grid > .shusuan-school-panel:not([hidden]) {
-    display: flex;
-    flex-direction: column;
-  }
+  .xuanyu-kinastro-grid > .xy-workbench-stage { overflow: visible; }
+  .xuanyu-kinastro-grid > [data-technique-rail-slot="top"] { order: -2; }
+  .xuanyu-kinastro-board { order: -1; }
+  .shusuan-inspector-container { order: 1; }
+  .shusuan-options-shell { order: 2; }
 }
-
-/* ==========================================
-   中主舞台 (Center Stage) 1:1 图2
-   ========================================== */
-.horosa-kinastro-board {
-  background: var(--bg-surface-elevated, radial-gradient(ellipse at top, #141c2c 0%, #090e17 100%));
-  border: 1.5px solid var(--border-gold, rgba(212, 175, 55, 0.38));
-  border-radius: 12px;
+.xuanyu-kinastro-board {
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--xy-radius-lg);
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  box-shadow: var(--shadow-card, 0 18px 44px rgba(0, 0, 0, 0.25));
+  box-shadow: none;
   overflow-y: auto;
 }
-
-.horosa-huangji-board-header {
+.xuanyu-huangji-board-header {
   @apply flex justify-between items-end flex-wrap;
   gap: 8px;
-  border-bottom: 1px solid var(--border-gold, rgba(212, 175, 55, 0.18));
+  border-bottom: 1px solid var(--xy-border);
   padding-bottom: 8px;
 }
-
-.horosa-taixuan-title {
+.xuanyu-taixuan-title {
   margin: 0;
   font-size: clamp(18px, 2.5vw, 22px);
   font-weight: 800;
   font-family: var(--font-serif);
-  color: var(--gold-primary);
+  color: var(--xy-accent);
   letter-spacing: 1.5px;
 }
-
-.horosa-huangji-board-time {
-  font-size: 12px;
-  color: var(--text-tertiary);
-  font-family: var(--font-mono, monospace);
-}
-
-/* 六格指标网格 (Meta Grid) */
-.horosa-kinastro-meta-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.horosa-kinastro-meta-grid > div {
-  background: var(--bg-surface, rgba(18, 26, 42, 0.7));
-  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
-  border-radius: 8px;
+.xuanyu-huangji-board-time { font-size: 12px; color: var(--xy-text-muted); font-family: var(--font-mono, monospace); }
+.xuanyu-kinastro-meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.xuanyu-kinastro-meta-grid > div {
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
   padding: 8px 12px;
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
-
-.horosa-kinastro-meta-grid > div span {
-  font-size: 11px;
-  color: var(--text-tertiary);
-}
-
-.horosa-kinastro-meta-grid > div strong {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--text-primary);
-  letter-spacing: 0.5px;
-}
-
-/* 四柱卡片网格 (Pillar Grid) */
-.horosa-kinastro-pillar-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.horosa-shenyishu-pillar-card {
-  background: var(--bg-surface, rgba(18, 26, 42, 0.75));
-  border: 1.5px solid var(--border-gold, rgba(212, 175, 55, 0.35));
-  border-radius: 8px;
-  padding: 8px 10px;
-  @apply text-center flex flex-col;
-  gap: 4px;
-}
-
-.horosa-shenyishu-pillar-card span {
-  font-size: 11px;
-  color: var(--text-tertiary);
-}
-
-.horosa-shenyishu-pillar-card strong {
-  font-size: clamp(17px, 4vw, 20px);
-  font-weight: 800;
-  font-family: var(--font-serif);
-  color: var(--gold-primary);
-  letter-spacing: 2px;
-}
-
-/* 特征卡片网格 (Feature Grid) */
-.horosa-kinastro-feature-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.horosa-kinastro-text-card {
-  background: var(--bg-surface, rgba(18, 26, 42, 0.7));
-  border: 1.2px solid var(--border-gold, rgba(212, 175, 55, 0.25));
-  border-radius: 8px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.horosa-kinastro-text-card span {
-  font-size: 11px;
-  color: var(--gold-primary);
-  font-weight: 700;
-}
-
-.horosa-kinastro-text-card strong {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1.45;
-}
-
-.horosa-kinastro-text-card p {
-  margin: 0;
-  font-size: 11px;
-  color: var(--text-secondary);
-  line-height: 1.4;
-}
-
-/* 鬼谷分定经 6部网格 */
-.horosa-kinastro-fendjing-verse-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.horosa-kinastro-fendjing-verse-grid > div {
-  background: var(--bg-surface, rgba(18, 26, 42, 0.6));
-  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
-  border-radius: 8px;
-  padding: 8px 10px;
-}
-
-.horosa-kinastro-fendjing-verse-grid > div span {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--gold-primary);
-}
-
-.horosa-kinastro-fendjing-verse-grid > div p {
-  margin: 4px 0 0;
-  font-size: 11px;
-  color: var(--text-secondary);
-  line-height: 1.45;
-}
-
-/* 铁板神数 12 宫位卡片 */
-.horosa-kinastro-tieban-palace-strip {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.horosa-kinastro-tieban-palace-strip > div {
-  background: var(--bg-surface, rgba(18, 26, 42, 0.65));
-  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.22));
-  border-radius: 8px;
-  padding: 8px 10px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.horosa-kinastro-tieban-palace-strip > div:hover,
-.horosa-kinastro-tieban-palace-strip > div.is-selected {
-  border-color: var(--gold-primary);
-  background: var(--bg-surface-hover, rgba(26, 38, 62, 0.8));
-}
-
-.horosa-kinastro-tieban-palace-strip > div span {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--gold-primary);
-}
-
-.horosa-kinastro-tieban-palace-strip > div strong {
-  float: right;
-  font-size: 11px;
-  color: var(--starlight-cyan);
-}
-
-.horosa-kinastro-tieban-palace-strip > div p {
-  margin: 4px 0 0;
-  font-size: 11px;
-  color: var(--text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* ==========================================
-   左侧设置面板 (Options Panel)
-   ========================================== */
+.xuanyu-kinastro-meta-grid > div span { font-size: 11px; color: var(--xy-text-muted); }
+.xuanyu-kinastro-meta-grid > div strong { font-size: 15px; font-weight: 800; color: var(--xy-text); letter-spacing: 0.5px; }
 .shusuan-options-shell {
-  @apply flex min-w-0 min-h-0;
+  @apply flex min-w-0 min-h-0 overflow-hidden;
   container-type: inline-size;
   container-name: shusuan-options;
   border: 1px solid var(--xy-border);
   border-radius: var(--xy-radius-md);
 }
-
 .shusuan-options-container {
   isolation: isolate;
   display: flex;
-  flex: 1;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--xy-text);
+}
+.shusuan-options-scroll {
+  display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
   min-height: 0;
-  padding: 14px;
+  padding: 12px 12px 14px;
   overflow-y: auto;
-  color: var(--xy-text);
+  overscroll-behavior: contain;
 }
-
 .shusuan-options-title {
   font-size: 13px;
   font-weight: 800;
@@ -311,10 +236,8 @@
   align-items: center;
   gap: 6px;
 }
-
 .shusuan-time-section { display: flex; flex-direction: column; gap: 6px; }
-.shusuan-date-time { display: flex; flex-wrap: wrap; gap: 6px; }
-.shusuan-time-field, .shusuan-pillar-field {
+.shusuan-pillar-field {
   box-sizing: border-box;
   min-width: 0;
   min-height: 32px;
@@ -324,155 +247,49 @@
   color: var(--xy-text);
   font: inherit;
   font-size: 12px;
+  width: 100%;
+  padding: 4px 2px;
+  text-align: center;
+  font-weight: 700;
 }
-.shusuan-time-field { flex: 1 1 140px; width: 100%; padding: 5px 8px; }
-.shusuan-pillar-field { width: 100%; padding: 4px 2px; text-align: center; font-weight: 700; }
-.shusuan-time-field:focus, .shusuan-pillar-field:focus {
-  background: var(--xy-glass-control);
-  border-color: var(--xy-focus);
-}
-.shusuan-time-field:focus-visible, .shusuan-pillar-field:focus-visible {
-  outline: 2px solid var(--xy-focus);
-  outline-offset: 2px;
-}
-.shusuan-local-step { display: flex; flex-direction: column; gap: 4px; color: var(--xy-text-secondary); font-size: 12px; }
-.shusuan-step-controls {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  align-items: center;
-}
-.shusuan-step-btn { min-width: 0; min-height: 32px; padding-inline: 2px; font-size: 12px; }
+.shusuan-pillar-field:focus { background: var(--xy-glass-control); border-color: var(--xy-focus); }
+.shusuan-pillar-field:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
 .shusuan-options-divider { border-top: 1px solid var(--xy-border); margin: 4px 0; }
-.shusuan-section-title { @apply m-0 text-xs font-semibold; color: var(--xy-text); }
+.shusuan-section-title {
+  @apply m-0 text-xs font-semibold;
+  color: var(--xy-text);
+}
 .shusuan-field-label { color: var(--xy-text-secondary); font-size: 12px; }
 .shusuan-options-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .shusuan-pillar-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
 .shusuan-options-actions {
-  @apply sticky w-full pt-2;
-  z-index: var(--xy-z-navigation);
-  bottom: 0;
-  margin-top: auto;
-  padding-bottom: 6px;
-  border-top: 1px solid var(--xy-border);
-  background: var(--xy-surface-sunken);
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface);
 }
-.shusuan-gold-submit-btn { width: 100%; min-height: 38px; }
+.shusuan-gold-submit-btn { width: 100%; min-height: 36px; }
 @container shusuan-options (min-width: 164px) {
   .shusuan-options-pair--short { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container shusuan-options (min-width: 301px) {
   .shusuan-options-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-/* ==========================================
-   右侧信息面板 (Inspector Panel)
-   ========================================== */
 .shusuan-inspector-container {
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px;
-  background: var(--bg-surface-elevated, rgba(16, 24, 38, 0.65));
-  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
-  border-radius: 10px;
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--xy-radius-md);
   overflow-y: auto;
 }
-
-.shusuan-inspector-header {
-  border-bottom: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
-  padding-bottom: 6px;
-}
-
-.shusuan-inspector-title {
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--gold-primary);
-}
-
-.shusuan-inspector-sub {
-  font-size: 10.5px;
-  color: var(--text-tertiary);
-  margin-top: 2px;
-}
-
-.shusuan-subtab-strip {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--border-subtle, rgba(212, 175, 55, 0.15));
-  padding-bottom: 6px;
-}
-
-.shusuan-subtab-strip .shusuan-subtab-btn:focus-visible {
-  outline: 2px solid var(--xy-focus, var(--gold-primary));
-  outline-offset: 2px;
-}
-
-.xct-reading-tabs [role="tab"]:focus-visible,
 .xianqin-subtabs [role="tab"]:focus-visible {
-  outline: 2px solid var(--xy-focus, var(--gold-primary));
+  outline: 2px solid var(--xy-focus, var(--xy-accent));
   outline-offset: 2px;
 }
-
-.shusuan-subtab-btn {
-  background: transparent;
-  border: none;
-  border-radius: 6px;
-  padding: 4px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-tertiary);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-}
-
-.shusuan-subtab-btn:hover {
-  color: var(--text-primary);
-}
-
-.shusuan-subtab-btn.is-active {
-  background: var(--gold-glow, rgba(212, 175, 55, 0.25));
-  color: var(--gold-primary);
-  font-weight: 700;
-}
-
-.horosa-huangji-info-card {
-  background: var(--bg-surface, rgba(18, 26, 42, 0.6));
-  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin-bottom: 8px;
-}
-
-.horosa-huangji-info-heading {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--gold-primary);
-  border-bottom: 1px solid var(--border-subtle, rgba(212, 175, 55, 0.15));
-  padding-bottom: 4px;
-  margin-bottom: 6px;
-}
-
-.horosa-huangji-info-row {
-  @apply flex justify-between items-center;
-  font-size: 11px;
-  padding: 2.5px 0;
-}
-
-.horosa-huangji-info-row span {
-  color: var(--text-tertiary);
-}
-
-.horosa-huangji-info-row strong {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-/* ==========================================
-   底栏快捷工具条 (Bottom Dock)
-   ========================================== */
 @media (min-width: 768px) {
   .shusuan-page-root > .technique-quick-functions {
     @apply m-0;
@@ -489,364 +306,131 @@
     color: var(--xy-accent);
   }
 }
-.shusuan-bottom-dock {
-  @apply flex justify-between items-center flex-wrap;
-  gap: 8px;
-  min-width: 0;
-  padding: 8px 14px;
-  border-radius: 10px;
-  background: var(--xy-glass-surface);
-  border: 1px solid var(--xy-border);
+@media (max-width: 767px), (pointer: coarse) {
+  .shusuan-school-bar [role="tab"],
+  .shusuan-zhengchuan-subbtn {
+    min-height: var(--xy-touch, 44px);
+    padding-inline: 12px;
+  }
 }
-.shusuan-dock-title { display: flex; align-items: center; gap: 6px; color: var(--xy-text); font-size: 12px; font-weight: 700; }
-.shusuan-dock-controls { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; overflow-x: auto; }
-.shusuan-dock-button { flex: 0 0 auto; min-height: 32px; white-space: nowrap; }
-
 @media (max-width: 767px) {
-  .shusuan-time-field, .shusuan-pillar-field { min-height: 44px; font-size: 16px; }
-  .shusuan-step-btn, .shusuan-gold-submit-btn, .shusuan-dock-button { min-width: 44px; min-height: 44px; }
-  .shusuan-page-root .shusuan-bottom-dock { display: none; }
-  .shusuan-page-root .horosa-kinastro-grid.xy-mobile-workbench { min-height: 0; }
-  .shusuan-mobile-overlay .shusuan-options-shell,
-  .shusuan-mobile-overlay .shusuan-inspector-container { width: 100%; min-width: 0; }
-  .shusuan-mobile-overlay .shusuan-options-shell { border: 0; background: transparent; }
-  .shusuan-mobile-overlay .shusuan-options-container { overflow: visible; padding: 0; }
-  .shusuan-mobile-overlay .shusuan-options-title { display: none; }
-  .shusuan-mobile-overlay .shusuan-inspector-container { overflow: visible; }
-  .shusuan-mobile-overlay [role="tablist"] { max-width: 100%; overflow-x: auto; }
-}
-@media (forced-colors: active) {
-  .shusuan-dock-button[aria-pressed="true"] {
-    forced-color-adjust: none;
-    color: HighlightText;
-    background: Highlight;
-    border-color: Highlight;
+  .shusuan-pillar-field { min-height: var(--xy-touch, 44px); font-family: var(--xy-font-mono); font-size: max(16px, 1em); }
+  .shusuan-gold-submit-btn { min-width: var(--xy-touch, 44px); min-height: var(--xy-touch, 44px); }
+  .shusuan-page-root > .technique-quick-functions {
+    max-width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-inline: 6px;
+    scrollbar-width: none;
   }
-}
-
-/* ==========================================
-   移动端数算便携响应式布局 (≤ 960px)
-   ========================================== */
-@media (max-width: 1023px) {
-  .horosa-kinastro-grid { grid-template-columns: 250px minmax(0, 1fr) 250px; }
-  .horosa-kinastro-grid > [data-technique-rail-slot="top"] { grid-column: 1 / -1; order: -2; }
-}
-
-@media (max-width: 960px) {
-  .horosa-kinastro-board {
-    order: -1;
+  @supports not (scrollbar-width: none){
+  .shusuan-page-root > .technique-quick-functions::-webkit-scrollbar { display: none; }
   }
-  .shusuan-inspector-container {
-    order: 1;
-  }
-  .shusuan-options-shell {
-    order: 2;
-  }
-}
-
-@media (max-width: 640px) {
-  .horosa-kinastro-meta-grid,
-  .horosa-kinastro-feature-grid,
-  .horosa-kinastro-fendjing-verse-grid,
-  .horosa-kinastro-tieban-palace-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* ==========================================
-   Kinastro 原生源面板（鬼谷分定经/北极/南极/蠢子）
-   ========================================== */
-.kinastro-native-board {
-  gap: 14px;
-}
-
-.kinastro-native-head {
-  @apply flex justify-between items-start flex-wrap;
-  gap: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
-}
-
-.kinastro-native-head > div:first-child {
-  min-width: min(100%, 320px);
-  flex: 1 1 340px;
-}
-
-.kinastro-native-head > div:first-child > span {
-  font-size: 11px;
-  letter-spacing: 1.2px;
-  color: var(--gold-primary);
-  text-transform: uppercase;
-}
-
-.kinastro-native-head h2 {
-  margin: 5px 0 6px;
-  font-family: var(--font-serif);
-  font-size: clamp(20px, 2.6vw, 26px);
-  color: var(--gold-primary);
-  line-height: 1.25;
-}
-
-.kinastro-native-head p {
-  margin: 0;
-  max-width: 72ch;
-  font-size: 12px;
-  line-height: 1.65;
-  color: var(--text-secondary);
-}
-
-.kinastro-native-head-meta {
-  @apply flex flex-col items-end;
-  gap: 3px;
-  font-size: 11.5px;
-  color: var(--text-tertiary);
-  text-align: right;
-}
-
-.kinastro-native-head-meta strong {
-  font-size: 14px;
-  color: var(--text-primary);
-  font-family: var(--font-mono, monospace);
-}
-
-.kinastro-native-block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.kinastro-native-block-head {
-  @apply flex justify-between items-center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.kinastro-native-block-head h4 {
-  margin: 0;
-  font-size: 13px;
-  color: var(--gold-primary);
-  letter-spacing: 0.5px;
-}
-
-.kinastro-native-block-head > span {
-  font-size: 11px;
-  color: var(--text-tertiary);
-}
-
-.kinastro-native-section-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.kinastro-native-section-card {
-  min-width: 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.22));
-  background: var(--bg-surface, rgba(18, 26, 42, 0.65));
-}
-
-.kinastro-native-section-card h5 {
-  margin: 0 0 6px;
-  font-size: 12px;
-  color: var(--gold-primary);
-}
-
-.kinastro-native-section-card dl {
-  @apply m-0 flex flex-col;
-  gap: 3px;
-}
-
-.kinastro-native-section-card dl > div {
-  display: flex;
-  gap: 8px;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 11.5px;
-}
-
-.kinastro-native-section-card dt {
-  flex: 0 0 auto;
-  color: var(--text-tertiary);
-}
-
-.kinastro-native-section-card dd {
-  margin: 0;
-  min-width: 0;
-  text-align: right;
-  color: var(--text-primary);
-  overflow-wrap: anywhere;
-}
-
-.kinastro-native-section-card p {
-  margin: 0;
-  font-size: 11.5px;
-  line-height: 1.6;
-  color: var(--text-secondary);
-}
-
-.kinastro-native-text-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.kinastro-native-text-card {
-  min-width: 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
-  background: var(--bg-surface, rgba(18, 26, 42, 0.6));
-}
-
-.kinastro-native-text-card span {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--gold-primary);
-}
-
-.kinastro-native-text-card p {
-  margin: 0;
-  font-size: 11.5px;
-  line-height: 1.6;
-  color: var(--text-secondary);
-  overflow-wrap: anywhere;
-}
-
-.kinastro-native-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-  border-radius: 8px;
-  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
-  background: var(--bg-surface, rgba(18, 26, 42, 0.55));
-  -webkit-overflow-scrolling: touch;
-}
-
-.kinastro-native-table:not([data-slot="table"]) {
-  border-collapse: collapse;
-  font-size: 11.5px;
-}
-
-.kinastro-native-table {
-  width: 100%;
-  min-width: 560px;
-}
-
-.kinastro-native-table:not([data-slot="table"]) th, .kinastro-native-table:not([data-slot="table"]) td {
-  padding: 7px 9px;
-  border-bottom: 1px solid var(--border-subtle, rgba(212, 175, 55, 0.12));
-  vertical-align: top;
-  overflow-wrap: anywhere;
-}
-
-.kinastro-native-table th,
-.kinastro-native-table td {
-  text-align: left;
-}
-
-.kinastro-native-table:not([data-slot="table"]) th {
-  background: var(--bg-surface-elevated);
-  color: var(--gold-primary);
-  font-weight: 700;
-}
-
-.kinastro-native-table th {
-  @apply sticky top-0 whitespace-nowrap;
-  z-index: 1;
-}
-
-.kinastro-native-table:not([data-slot="table"]) tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.kinastro-native-table:not([data-slot="table"]) td {
-  color: var(--text-secondary);
-}
-
-.kinastro-native-table td.is-long {
-  min-width: 220px;
-  line-height: 1.55;
-}
-
-.kinastro-native-chips {
-  @apply flex flex-wrap items-center;
-  gap: 6px;
-}
-
-.kinastro-native-chips > span {
-  font-size: 11px;
-  color: var(--text-tertiary);
-}
-
-.kinastro-native-chips code {
-  padding: 2px 7px;
-  border-radius: 999px;
-  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.28));
-  background: var(--gold-glow, rgba(212, 175, 55, 0.1));
-  color: var(--gold-primary);
-  font-size: 11px;
-}
-
-.kinastro-native-source {
-  margin: 0;
-  font-size: 11.5px;
-  line-height: 1.6;
-  color: var(--text-tertiary);
-}
-
-.kinastro-native-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.kinastro-native-actions button {
-  padding: 4px 10px;
-  font-size: 11px;
-}
-
-.kinastro-native-snapshot {
-  margin: 0;
-  max-height: 420px;
-  overflow: auto;
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
-  background: var(--xy-surface);
-  color: var(--text-secondary);
-  font-family: var(--font-mono, monospace);
-  font-size: 11px;
-  line-height: 1.65;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 960px) {
-  .kinastro-native-section-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  .kinastro-native-head {
-    flex-direction: column;
-  }
-  .kinastro-native-head > div:first-child {
+  .shusuan-page-root > .technique-quick-functions .technique-quick-function {
     flex: 0 0 auto;
-    min-width: 0;
+    white-space: nowrap;
   }
-  .kinastro-native-head-meta {
-    align-items: flex-start;
-    text-align: left;
+  .shusuan-page-root .xuanyu-kinastro-grid.xy-mobile-workbench { min-height: 0; }
+  .shusuan-page-root .xuanyu-kinastro-board {
+    padding: 12px 12px calc(88px + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--xy-radius-md);
   }
-  .kinastro-native-section-grid,
-  .kinastro-native-text-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .shusuan-mobile-overlay .shusuan-options-shell, .shusuan-mobile-overlay .shusuan-inspector-container { width: 100%; min-width: 0; }
+  .shusuan-mobile-overlay .shusuan-options-shell { border: 0; background: transparent; overflow: visible; }
+  .shusuan-mobile-overlay .shusuan-options-container { overflow: visible; padding: 0; gap: 10px; }
+  .shusuan-mobile-overlay .shusuan-options-scroll { overflow: visible; padding: 0; }
+  .shusuan-mobile-overlay .shusuan-options-actions { position: sticky; bottom: 0; padding: 10px 0 4px; background: var(--xy-surface-raised); }
+  .shusuan-mobile-overlay .shusuan-options-title { display: none; }
+  .shusuan-mobile-overlay .shusuan-options-scroll > :where(section, fieldset) {
+    padding: 12px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface);
+    box-shadow: inset 0 1px 0 var(--xy-specular-top);
   }
-  .kinastro-native-table {
-    min-width: 480px;
+  .shusuan-mobile-overlay .shusuan-inspector-container { overflow: visible; }
+  .shusuan-mobile-overlay [role="tablist"] { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  @supports not (scrollbar-width: none){
+  .shusuan-mobile-overlay [role="tablist"]::-webkit-scrollbar { display: none; }
   }
+}
+@media (max-width: 639px) {
+  .xuanyu-kinastro-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.canping-board { align-self: stretch; }
+.canping-board .canping-meta { grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr)); }
+.canping-board td b { color: var(--xy-accent); font-variant-numeric: tabular-nums; }
+.canping-table-scroll { max-width: 100%; overflow-x: auto; }
+.canping-table-scroll table:not([data-slot="table"]) { border-collapse: collapse; font-size: 12px; line-height: 1.55; }
+.canping-table-scroll table {
+  @apply w-full text-sm;
+}
+.canping-table-scroll th, .canping-table-scroll td {
+  @apply border-b border-xy-border px-2 py-1.5 text-start align-top;
+}
+.canping-table-scroll th {
+  @apply font-semibold whitespace-nowrap text-xy-text-secondary;
+  background: color-mix(in srgb, var(--xy-surface-sunken) 93%, var(--xy-accent));
+}
+.canping-table-scroll td:first-child {
+  @apply tabular-nums whitespace-nowrap;
+}
+.canping-table-scroll tbody tr:nth-child(even) { background: var(--xy-surface-sunken); }
+.canping-board .canping-table-scroll td:nth-last-child(-n+2) { min-width: 8em; }
+.canping-board .canping-table-scroll td b { display: block; margin-bottom: 2px; white-space: nowrap; }
+.canping-error { color: var(--xy-text-secondary); font-size: 12px; line-height: 1.6; }
+.canping-board > * { flex-shrink: 0; }
+.canping-board > [data-slot="card"] > [data-slot="table-container"] { flex: none; }
+.zhengchuan-board { align-self: stretch; }
+.zhengchuan-board .nanji-pillars strong, .zhengchuan-board .nanji-info-card dd strong { color: var(--xy-accent); }
+.zhengchuan-board .canping-table-scroll td:first-child { color: var(--xy-text-secondary); }
+.zhengchuan-board table[aria-label="本命推算流程"] td:last-child {
+  @apply font-semibold tabular-nums text-xy-accent;
+}
+.zhengchuan-lookup [aria-current="true"] {
+  @apply rounded-md bg-xy-accent-soft;
+}
+.zhengchuan-lookup [aria-current="true"] :is(dt, dd) {
+  @apply font-semibold text-xy-accent;
+}
+.zhengchuan-year-list {
+  @apply m-0 grid list-none p-0;
+}
+.zhengchuan-year-list li {
+  @apply grid min-w-0 gap-1 px-2 py-2.5 text-sm leading-relaxed;
+  overflow-wrap: anywhere;
+}
+.zhengchuan-year-list li + li { border-top: 1px solid var(--xy-border); }
+.zhengchuan-year-list li:nth-child(even) { background: var(--xy-surface-sunken); }
+.zhengchuan-year-list li span:first-child { color: var(--xy-text-secondary); font-size: var(--xy-text-xs); font-variant-numeric: tabular-nums; }
+@container shusuan-result (min-width: 480px) {
+  .zhengchuan-board .zhengchuan-year-list li { grid-template-columns: 6em minmax(0, 1fr); align-items: baseline; }
+}
+.xuanyu-kinastro-board, .shusuan-options-shell, .shusuan-inspector-container {
+  border-color: var(--xy-hairline-strong);
+  box-shadow: var(--xy-shadow-instrument);
+}
+.xuanyu-taixuan-title { font-family: var(--xy-font-display); letter-spacing: 0.04em; }
+.xuanyu-huangji-board-time, .xuanyu-kinastro-meta-grid > div strong, .zhengchuan-year-list li span:first-child {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.xuanyu-kinastro-meta-grid > div {
+  border-color: var(--xy-hairline);
+  box-shadow: inset 0 1px 0 var(--xy-specular-top);
+}
+@media (min-width: 1024px) {
+  .shusuan-page-root .xy-dual-frame .xy-studio-quick-slot,
+  .shusuan-page-root .xy-dual-frame .xy-studio-bar-sep-quick {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shusuan-school-bar [role="tab"],
+  .shusuan-zhengchuan-subbtn {
+    transition: none;
+  }
+  .xuanyu-kinastro-grid .shusuan-school-panel:not([hidden]) {
+    animation: none;
+  }
+}
 }

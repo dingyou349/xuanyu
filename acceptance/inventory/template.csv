@@ -1,2 +1,0 @@
-id,domain,technique,subTechnique,tab,aspect,description,sourceRef,uiRef,contractRef,precisionClass,status,owner,oracleCaseIds,evidence,notes
-HB.DESTINY.EXAMPLE.INPUT.DATE,DESTINY,example,,,,INPUT,公历出生日期,astrostudyui/src/components/.../Example.js:100,,acceptance/contracts/example.contract.json#inputs.date,C3,unverified,TBD,,,示例行，复制后替换

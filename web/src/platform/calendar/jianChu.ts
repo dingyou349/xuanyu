@@ -3,6 +3,7 @@ import { DIZHI, JIANCHU_12, JIANCHU_JX } from '../fengshui/fengshuiData.js';
 import { dayCourse } from '../fengshui/zeri.js';
 import { parseCivilInputDate } from './civilCalendar';
 import { isLunarJsYearReliable } from '../zeri/lunarDomainGuard.js';
+import { parseZoneHours } from '../zeri/beijingTimeShift.js';
 
 type JianChuTone = 'good' | 'bad' | 'neutral';
 export type JianChuValue = { name: string; idx: number; jx: JianChuTone };
@@ -14,7 +15,14 @@ type Pillars = { month?: string; day?: string; time?: string };
 const toneText = { good: '吉', bad: '凶', neutral: '平' };
 const branchOf = (pillar?: string) => String(pillar ?? '').slice(-1);
 
-export function jianChuOf(start: string | undefined, end: string | undefined): JianChuValue | null {
+function monthZhiAtEndOfLocalDay(solar: ReturnType<typeof Solar.fromYmd>, tzHours: number): string {
+  const end = Solar.fromYmdHms(solar.getYear(), solar.getMonth(), solar.getDay(), 23, 59, 59);
+  const lib = Solar.fromJulianDay(end.getJulianDay() + (8 - tzHours) / 24);
+  if (!isLunarJsYearReliable(lib.getYear())) return '';
+  return lib.getLunar().getMonthZhiExact();
+}
+
+function jianChuOf(start: string | undefined, end: string | undefined): JianChuValue | null {
   const from = DIZHI.indexOf(branchOf(start));
   const to = DIZHI.indexOf(branchOf(end));
   if (from < 0 || to < 0) return null;
@@ -23,10 +31,12 @@ export function jianChuOf(start: string | undefined, end: string | undefined): J
   return { name, idx, jx: JIANCHU_JX[name as keyof typeof JIANCHU_JX] as JianChuTone };
 }
 
-/** Compare the chart's day pillar to the almanac's civil day on either side of midnight. */
-function matchingDayCourse(ganzhi: Pillars, dateStr?: string) {
+/** Compare the chart's day pillar to the almanac's civil day on either side of midnight (in the chart's local timezone). */
+function matchingDayCourse(ganzhi: Pillars, dateStr?: string, zone?: string | number) {
   const date = parseCivilInputDate(String(dateStr ?? '').trim().split(/[ T]/)[0]);
   if (!date || !ganzhi.day || !isLunarJsYearReliable(date.year)) return null;
+  const parsedTz = zone !== undefined && zone !== null && `${zone}` !== '' ? parseZoneHours(zone) : 8;
+  const tz = Number.isFinite(parsedTz) && Math.abs(parsedTz) <= 16 ? parsedTz : 8;
   try {
     const base = Solar.fromYmd(date.year, date.month, date.day);
     const monthZhi = branchOf(ganzhi.month);
@@ -35,11 +45,18 @@ function matchingDayCourse(ganzhi: Pillars, dateStr?: string) {
       const candidate = offset === 0 ? base : base.next(offset);
       const year = candidate.getYear();
       if (!isLunarJsYearReliable(year)) continue;
-      const result = dayCourse(year, candidate.getMonth(), candidate.getDay());
-      if (result.dayGanZhi !== ganzhi.day) continue;
-      // The almanac advances the month on the civil date of the new term.
-      // Earlier or later months indicate a different basis, so use the chart's pillar.
-      return !monthZhi || result.monthZhi === monthZhi || result.monthZhi === nextMonthZhi ? result : null;
+      if (tz === 8) {
+        const result = dayCourse(year, candidate.getMonth(), candidate.getDay());
+        if (result.dayGanZhi !== ganzhi.day) continue;
+        return !monthZhi || result.monthZhi === monthZhi || result.monthZhi === nextMonthZhi ? result : null;
+      }
+      const lunar = candidate.getLunar();
+      if (lunar.getDayInGanZhi() !== `${ganzhi.day}`) continue;
+      const localMonthZhi = monthZhiAtEndOfLocalDay(candidate, tz);
+      if (!localMonthZhi) return null;
+      if (monthZhi && localMonthZhi !== monthZhi && localMonthZhi !== nextMonthZhi) return null;
+      const dayVal = jianChuOf(localMonthZhi, ganzhi.day);
+      return dayVal ? { monthZhi: localMonthZhi, dayGanZhi: ganzhi.day, jianChu: dayVal } : null;
     }
   } catch {
     return null;
@@ -47,9 +64,9 @@ function matchingDayCourse(ganzhi: Pillars, dateStr?: string) {
   return null;
 }
 
-export function jianChuOfChart(ganzhi?: Pillars | null, dateStr?: string): JianChuChart {
+function jianChuOfChart(ganzhi?: Pillars | null, dateStr?: string, zone?: string | number): JianChuChart {
   const pillars = ganzhi ?? {};
-  const civil = matchingDayCourse(pillars, dateStr);
+  const civil = matchingDayCourse(pillars, dateStr, zone);
   const monthZhi = civil?.monthZhi ?? branchOf(pillars.month);
   const day = civil
     ? { ...civil.jianChu, idx: JIANCHU_12.indexOf(civil.jianChu.name) } as JianChuValue
@@ -61,8 +78,8 @@ export function jianChuText(value?: JianChuValue | null): string {
   return value ? `${value.name}（${toneText[value.jx]}）` : '—';
 }
 
-export function jianChuRing(ganzhi?: Pillars | null, dateStr?: string): JianChuRing | null {
-  const chart = jianChuOfChart(ganzhi, dateStr);
+export function jianChuRing(ganzhi?: Pillars | null, dateStr?: string, zone?: string | number): JianChuRing | null {
+  const chart = jianChuOfChart(ganzhi, dateStr, zone);
   if (!DIZHI.includes(chart.monthZhi)) return null;
   const dayZhi = branchOf(ganzhi?.day);
   const byZhi = Object.fromEntries(DIZHI.map((branch: string) => {
@@ -76,8 +93,4 @@ export function jianChuRing(ganzhi?: Pillars | null, dateStr?: string): JianChuR
 export function formatJianChuLines(value?: Pick<JianChuChart, 'day' | 'hour'> | null): string[] {
   if (!value?.day && !value?.hour) return [];
   return [`十二建星：日值${jianChuText(value.day)}、时值${jianChuText(value.hour)}（日值以节气月建起建顺数日支，交节当日按新月建；时值以日支为建顺数时支）`];
-}
-
-export function jianChuLines(ganzhi?: Pillars | null, dateStr?: string): string[] {
-  return formatJianChuLines(jianChuOfChart(ganzhi, dateStr));
 }

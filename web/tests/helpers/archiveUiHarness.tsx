@@ -24,7 +24,7 @@ export const chart: Chart = {
   calculatedAt: "2026-10-02T00:00:00Z",
   settings: { custom: { colors: ["green", "gray"] } },
 };
-export const account = (id: string): Session => ({
+const account = (id: string): Session => ({
   accessToken: `token-${id}`,
   refreshToken: `refresh-${id}`,
   expiresIn: 900,

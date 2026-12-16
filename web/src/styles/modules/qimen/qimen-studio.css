@@ -1,0 +1,2025 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ==========================================================================
+ * 奇门遁甲（QiMenStudio & QiMenJinhanStudio）
+ * 宣纸宋刻 × 素白净面 × 松墨素金 · 三态独立视觉校准
+ * ========================================================================== */
+
+:root {
+  --qimen-lucky: var(--xy-success);
+  --qimen-lucky-soft: color-mix(in srgb, var(--xy-success) 11%, transparent);
+  --qimen-danger: var(--xy-danger);
+  --qimen-danger-soft: color-mix(in srgb, var(--xy-danger) 11%, transparent);
+  --qimen-warn: var(--xy-warning);
+  --qimen-warn-soft: color-mix(in srgb, var(--xy-warning) 11%, transparent);
+  --qimen-rumu: var(--xy-gold);
+  --qimen-kong: var(--xy-info);
+  --qimen-kong-soft: color-mix(in srgb, var(--xy-info) 11%, transparent);
+  --qimen-self-ring: var(--xy-accent);
+  --qimen-self-soft: color-mix(in srgb, var(--xy-accent) 10%, transparent);
+  --qimen-target-ring: var(--xy-seal);
+  --qimen-target-soft: color-mix(in srgb, var(--xy-seal) 10%, transparent);
+  --qimen-aux-ring: var(--xy-gold);
+}
+
+/* ── 1. 工作室顶层容器与两/三栏工作台骨架 ─────────────────────────────── */
+.qimen-studio {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  color: var(--xy-text);
+  box-sizing: border-box;
+}
+
+.qimen-workspace-shell {
+  padding: 2px 0 calc(var(--xy-safe-bottom, 0px) + 14px);
+  gap: 8px;
+}
+
+.qimen-studio-body {
+  --xy-studio-sidebar-width: 276px;
+  --xy-studio-deck-width: clamp(350px, 31vw, 430px);
+  gap: 10px;
+}
+
+.qimen-studio .qimen-paipan-quick-trigger {
+  --xy-touch: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  color: var(--xy-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  width: auto;
+}
+
+.qimen-stage-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+
+.qimen-quick-error {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid color-mix(in srgb, var(--qimen-danger) 40%, var(--xy-border));
+  background: var(--qimen-danger-soft);
+  color: var(--qimen-danger);
+  font-size: 12px;
+}
+
+/* ── 2. ~64px 精炼宋刻四柱局头眉栏 ────────────────────────────────────── */
+.qimen-masthead { gap: 4px; padding: 4px 2px 10px; box-sizing: border-box; }
+
+.qimen-masthead-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.qimen-pillars {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.qimen-pillar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  white-space: nowrap;
+}
+
+.qimen-pillar.is-anchor {
+  border-color: color-mix(in srgb, var(--xy-accent) 40%, var(--xy-border));
+  background: var(--xy-accent-soft);
+}
+
+.qimen-pillar-lbl {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--xy-text-muted);
+}
+
+.qimen-pillar-gz {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  font-family: var(--xy-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--xy-text);
+}
+
+.qimen-masthead-sep {
+  width: 1px;
+  height: 28px;
+  background: var(--xy-border);
+  flex: 0 0 auto;
+}
+
+.qimen-masthead-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.qimen-ju-seal {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: var(--xy-radius-codex, 4px);
+  background: var(--xy-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--xy-accent) 36%, var(--xy-border));
+  color: var(--xy-accent);
+  font-family: var(--xy-font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.qimen-jieqi-chip, .qimen-number-lbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--xy-text-secondary);
+  white-space: nowrap;
+}
+
+.qimen-duty-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--xy-text-secondary);
+  white-space: nowrap;
+}
+
+.qimen-duty-meta strong {
+  color: var(--xy-text);
+  font-weight: 600;
+}
+
+.qimen-masthead-sub {
+  display: flex;
+  align-items: center;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.qimen-time-telemetry {
+  white-space: nowrap;
+}
+
+.qimen-kong-xun {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.qimen-kong-xun > span {
+  white-space: nowrap;
+}
+
+.qimen-kong-xun strong {
+  color: var(--xy-text-secondary);
+  font-weight: 600;
+}
+
+.qimen-dot {
+  opacity: 0.45;
+}
+
+.qimen-board-tag {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border);
+  color: var(--xy-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.qimen-backend-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 2px;
+  border-top: 1px dashed var(--xy-border);
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--xy-text-muted);
+}
+
+/* ── 3. 用神聚焦条与主客生克速断条 ────────────────────────────────────── */
+.qimen-topic-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.qimen-topic-rail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  min-width: 0;
+}
+
+.qimen-topic-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--xy-text-muted);
+  flex-shrink: 0;
+}
+
+.qimen-topic-group {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+@media (max-width: 1023px) {
+  .qimen-topic-group {
+    padding-inline-end: 20px;
+    mask-image: linear-gradient(to right, black calc(100% - 20px), transparent);
+  }
+}
+
+@supports not (scrollbar-width: none){
+
+.qimen-topic-group::-webkit-scrollbar {
+  display: none;
+}
+}
+
+.qimen-topic-pill {
+  flex: 0 0 auto;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 9px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.qimen-topic-pill[data-checked],
+.qimen-topic-pill[aria-checked="true"] {
+  background: var(--xy-accent-soft);
+  border-color: color-mix(in srgb, var(--xy-accent) 45%, var(--xy-border));
+  color: var(--xy-accent);
+  font-weight: 600;
+}
+
+.qimen-number-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised);
+  flex-wrap: wrap;
+}
+
+.qimen-number-input {
+  flex: 1 1 180px;
+  min-width: 140px;
+  height: 32px;
+}
+
+.qimen-number-result {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--xy-radius-sm);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-size: 12px;
+}
+
+.qimen-number-result small {
+  color: var(--xy-text-secondary);
+  font-size: 11px;
+}
+
+.qimen-relation-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised);
+}
+
+.qimen-relation-banner.is-good {
+  border-color: color-mix(in srgb, var(--qimen-lucky) 42%, var(--xy-border));
+  background: color-mix(in srgb, var(--qimen-lucky) 7%, var(--xy-surface-raised));
+}
+
+.qimen-relation-banner.is-warn {
+  border-color: color-mix(in srgb, var(--qimen-warn) 42%, var(--xy-border));
+  background: color-mix(in srgb, var(--qimen-warn) 7%, var(--xy-surface-raised));
+}
+
+.qimen-relation-banner.is-bad {
+  border-color: color-mix(in srgb, var(--qimen-danger) 42%, var(--xy-border));
+  background: color-mix(in srgb, var(--qimen-danger) 7%, var(--xy-surface-raised));
+}
+
+.qimen-relation-tag {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: var(--xy-radius-sm);
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text);
+  white-space: nowrap;
+}
+
+.qimen-relation-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.qimen-relation-copy strong {
+  color: var(--xy-text);
+  font-weight: 600;
+}
+
+.qimen-relation-copy span {
+  color: var(--xy-text-secondary);
+}
+
+.qimen-relation-ai {
+  flex: 0 0 auto;
+}
+
+/* ── 4. 防撞字三层结构化洛书九宫方阵 ──────────────────────────────────── */
+.qimen-board-frame {
+  width: 100%;
+  min-width: 0;
+}
+
+.qimen-jianchu-frame {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--xy-radius-lg);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+}
+
+.qimen-jianchu-top,
+.qimen-jianchu-bottom {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.qimen-jianchu-left,
+.qimen-jianchu-right {
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.qimen-jianchu-left {
+  grid-column: 1;
+}
+
+.qimen-jianchu-center {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+}
+
+.qimen-jianchu-right {
+  grid-column: 3;
+}
+
+.qimen-jianchu-mark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--xy-text-secondary);
+}
+
+.qimen-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.qimen-cell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: stretch;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  min-height: clamp(114px, 14.5vh, 134px);
+  height: auto;
+  padding: 7px 9px 6px;
+  gap: 4px;
+  border-radius: var(--xy-radius-lg);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  box-shadow: inset 0 1px 0 var(--xy-specular-top, transparent);
+  transition: border-color 140ms ease, background-color 140ms ease, opacity 160ms ease, transform 110ms var(--xy-ease-snap, ease);
+  min-width: 0;
+  overflow: hidden;
+  white-space: normal;
+  cursor: pointer;
+  appearance: none;
+  font: inherit;
+}
+
+.qimen-cell:focus-visible {
+  outline: 2px solid var(--xy-control-focus, var(--xy-focus));
+  outline-offset: -1px;
+}
+
+.qimen-cell:active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .qimen-cell:hover {
+    border-color: var(--xy-border-strong);
+    background: color-mix(in srgb, var(--xy-accent) 4%, var(--xy-surface-raised));
+  }
+}
+
+.qimen-cell.is-selected {
+  border-color: var(--xy-accent);
+  background: color-mix(in srgb, var(--xy-accent) 8%, var(--xy-surface-raised));
+  box-shadow: inset 0 0 0 1px var(--xy-accent);
+}
+
+.qimen-cell.is-focus-self {
+  border-color: var(--qimen-self-ring);
+  background: color-mix(in srgb, var(--qimen-self-ring) 9%, var(--xy-surface-raised));
+  box-shadow: inset 0 0 0 1.5px var(--qimen-self-ring);
+}
+
+.qimen-cell.is-focus-target {
+  border-color: var(--qimen-target-ring);
+  background: color-mix(in srgb, var(--qimen-target-ring) 9%, var(--xy-surface-raised));
+  box-shadow: inset 0 0 0 1.5px var(--qimen-target-ring);
+}
+
+.qimen-cell.is-focus-aux {
+  border-color: color-mix(in srgb, var(--qimen-aux-ring) 60%, var(--xy-border));
+}
+
+.qimen-cell.is-dimmed {
+  opacity: 0.45;
+}
+
+.qimen-cell.is-kong {
+  border-style: dashed;
+}
+
+/* 顶眉区 */
+.qimen-cell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+
+.qimen-cell-god-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.qimen-cell-god {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--xy-text-secondary);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.qimen-cell-angan {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-muted);
+  white-space: nowrap;
+}
+
+.qimen-cell-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.qimen-seal-zf,
+.qimen-seal-zs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--xy-radius-codex, 4px);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.qimen-seal-zf {
+  background: color-mix(in srgb, var(--xy-gold) 18%, var(--xy-surface));
+  border: 1px solid color-mix(in srgb, var(--xy-gold) 50%, var(--xy-border));
+  color: var(--xy-gold);
+}
+
+.qimen-seal-zs {
+  background: var(--qimen-danger-soft);
+  border: 1px solid color-mix(in srgb, var(--qimen-danger) 45%, var(--xy-border));
+  color: var(--qimen-danger);
+}
+
+.qimen-badge-yima,
+.qimen-badge-kong {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.qimen-badge-kong {
+  background: var(--qimen-kong-soft);
+  color: var(--qimen-kong);
+}
+
+/* 中核区 */
+.qimen-cell-core {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.qimen-cell-star-line,
+.qimen-cell-door-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+}
+
+.qimen-cell-star {
+  font-family: var(--xy-font-display);
+  font-size: clamp(16px, 1.55vw, 20px);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--xy-text);
+  white-space: nowrap;
+}
+
+.qimen-cell-door {
+  font-family: var(--xy-font-display);
+  font-size: clamp(18px, 1.8vw, 23px);
+  font-weight: 700;
+  line-height: 1.12;
+  white-space: nowrap;
+}
+
+.qimen-matrix.is-short .qimen-cell-star {
+  font-size: clamp(20px, 2vw, 25px);
+}
+
+.qimen-matrix.is-short .qimen-cell-door {
+  font-size: clamp(23px, 2.3vw, 28px);
+}
+
+.qimen-cell-door.is-lucky {
+  color: var(--qimen-lucky);
+}
+
+.qimen-cell-door.is-danger {
+  color: var(--qimen-danger);
+}
+
+.qimen-cell-door.is-neutral {
+  color: var(--qimen-warn);
+}
+
+.qimen-cell-door[data-qimen-mark="menpo"] {
+  color: var(--qimen-warn);
+  text-decoration: underline wavy color-mix(in srgb, var(--qimen-warn) 65%, transparent);
+  text-underline-offset: 3px;
+}
+
+.qimen-ws-dot {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--xy-text-muted);
+}
+
+.qimen-ws-dot.is-旺 {
+  color: var(--qimen-lucky);
+}
+
+.qimen-ws-dot.is-相 {
+  color: var(--xy-accent);
+}
+
+.qimen-ws-dot.is-死 {
+  color: var(--qimen-danger);
+}
+
+.qimen-cell-stems {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  flex-shrink: 0;
+  padding-left: 8px;
+  border-left: 1px dashed var(--xy-border);
+}
+
+.qimen-stem-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.qimen-cell-tian {
+  font-family: var(--xy-font-display);
+  font-size: clamp(22px, 2.1vw, 27px);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--xy-text);
+}
+
+.qimen-cell-di {
+  font-family: var(--xy-font-display);
+  font-size: clamp(16px, 1.5vw, 20px);
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--xy-text-secondary);
+}
+
+.qimen-stem-ji {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--xy-text-muted);
+}
+
+.qimen-cell-overlay-strip {
+  display: flex;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+/* 底脚区 */
+.qimen-cell-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-top: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--xy-border) 70%, transparent);
+  min-width: 0;
+}
+
+.qimen-cell-palace {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--xy-text-secondary);
+  white-space: nowrap;
+}
+
+.qimen-cell-palace small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--xy-text-muted);
+}
+
+.qimen-cell-foot-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.qimen-cell-cs {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-secondary);
+  white-space: nowrap;
+}
+
+.qimen-harm-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.qimen-harm-dot.is-rumu {
+  background: color-mix(in srgb, var(--qimen-rumu) 14%, var(--xy-surface));
+  color: var(--qimen-rumu);
+}
+
+.qimen-role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  height: 18px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.qimen-role-badge.is-self {
+  background: var(--qimen-self-ring);
+  color: var(--xy-control-on-primary, var(--xy-accent-contrast));
+}
+
+.qimen-role-badge.is-target {
+  background: var(--qimen-target-ring);
+  color: var(--xy-accent-contrast);
+}
+
+.qimen-role-badge.is-aux {
+  background: var(--xy-surface-sunken);
+  border: 1px solid color-mix(in srgb, var(--qimen-aux-ring) 45%, var(--xy-border));
+  color: var(--qimen-aux-ring);
+}
+
+/* 活态中五宫太极定盘局眼 */
+.qimen-center-hub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  background: var(--xy-surface);
+  border-style: double;
+  border-width: 1px;
+  border-color: var(--xy-border-strong);
+}
+
+.qimen-center-ju {
+  font-family: var(--xy-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--xy-accent);
+  letter-spacing: 0.06em;
+}
+
+.qimen-center-stem-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.qimen-center-stem-char {
+  font-family: var(--xy-font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--xy-text);
+}
+
+.qimen-center-he {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--xy-text-secondary);
+}
+
+.qimen-center-jigong {
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
+.qimen-center-angan {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-secondary);
+}
+
+.qimen-center-alerts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.qimen-center-alert {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* 六害语义点染 */
+.qimen-studio [data-qimen-mark="jixing"] { --qimen-mark: var(--qimen-danger); }
+.qimen-studio [data-qimen-mark="rumu"] { --qimen-mark: var(--qimen-rumu); }
+.qimen-studio [data-qimen-mark="both"] { --qimen-mark: color-mix(in srgb, var(--qimen-danger) 62%, var(--qimen-kong)); }
+.qimen-studio [data-qimen-mark="menpo"] { --qimen-mark: var(--qimen-warn); }
+.qimen-studio [data-qimen-mark="kongwang"] { --qimen-mark: var(--qimen-kong); }
+.qimen-studio [data-qimen-mark="yima"] { --qimen-mark: var(--qimen-warn); }
+.qimen-studio [data-qimen-mark] { color: var(--qimen-mark); }
+
+/* ── 5. 后天八卦方位圆盘（SVG）────────────────────────────────────────── */
+.qimen-compass-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 6px;
+  border-radius: var(--xy-radius-lg);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised);
+  box-sizing: border-box;
+}
+
+.qimen-compass-svg {
+  width: min(100%, 444px);
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+.qimen-compass-ring-outer {
+  fill: var(--xy-surface);
+  stroke: var(--xy-border-strong);
+  stroke-width: 1.5;
+}
+
+.qimen-compass-ring-hairline {
+  fill: none;
+  stroke: var(--xy-border);
+  stroke-width: 0.9;
+}
+
+.qimen-compass-ring-inner {
+  fill: var(--xy-surface-raised);
+  stroke: var(--xy-border-strong);
+  stroke-width: 1.2;
+}
+
+.qimen-compass-rotator {
+  transform-origin: 280px 280px;
+  transition: transform 380ms var(--xy-ease-spring);
+}
+.qimen-compass-rotator.is-spinning {
+  animation: qimen-compass-settle 380ms var(--xy-ease-spring);
+}
+.qimen-matrix.is-ju-entering .qimen-cell {
+  animation: qimen-ju-settle 240ms var(--xy-ease-spring);
+}
+@keyframes qimen-compass-settle {
+  from { transform: rotate(-18deg); opacity: 0.86; }
+  to { transform: rotate(0deg); opacity: 1; }
+}
+@keyframes qimen-ju-settle {
+  from { opacity: 0.72; transform: scale(0.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+.qimen-compass-sector {
+  cursor: pointer;
+  transition: opacity 160ms var(--xy-ease-snap), transform 200ms var(--xy-ease-spring);
+  outline: none;
+}
+
+.qimen-compass-sector:focus-visible .qimen-compass-wedge {
+  stroke: var(--xy-focus);
+  stroke-width: 2.2;
+}
+
+.qimen-compass-wedge {
+  fill: var(--xy-surface-raised);
+  stroke: var(--xy-border);
+  stroke-width: 1;
+  transition: fill 130ms ease, stroke 130ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) { .qimen-compass-sector:hover .qimen-compass-wedge { fill: color-mix(in srgb, var(--xy-accent) 6%, var(--xy-surface-raised)); } }
+.qimen-compass-sector.is-selected .qimen-compass-wedge {
+  fill: color-mix(in srgb, var(--xy-accent) 11%, var(--xy-surface-raised));
+  stroke: var(--xy-accent);
+  stroke-width: 1.8;
+}
+
+.qimen-compass-sector.is-focus-self .qimen-compass-wedge {
+  fill: var(--qimen-self-soft);
+  stroke: var(--qimen-self-ring);
+  stroke-width: 2;
+}
+
+.qimen-compass-sector.is-focus-target .qimen-compass-wedge {
+  fill: var(--qimen-target-soft);
+  stroke: var(--qimen-target-ring);
+  stroke-width: 2;
+}
+
+.qimen-compass-sector.is-dimmed {
+  opacity: 0.6;
+}
+
+:root[data-theme="ink"] .qimen-compass-sector.is-dimmed {
+  opacity: 0.68;
+}
+
+.qimen-compass-sector.is-kong .qimen-compass-wedge {
+  stroke-dasharray: 4 3;
+}
+
+.qimen-compass-dir-arc {
+  fill: var(--xy-surface-sunken);
+  stroke: var(--xy-border);
+  stroke-width: 0.8;
+}
+
+.qimen-compass-dir-arc.is-door-lucky {
+  fill: var(--qimen-lucky-soft);
+}
+
+.qimen-compass-dir-arc.is-door-danger {
+  fill: var(--qimen-danger-soft);
+}
+
+.qimen-compass-dir-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--xy-text-secondary);
+}
+
+.qimen-compass-god {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--xy-text-secondary);
+}
+
+.qimen-compass-badges {
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--xy-accent);
+}
+
+.qimen-compass-star {
+  font-family: var(--xy-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--xy-text);
+}
+
+.qimen-compass-door {
+  font-family: var(--xy-font-display);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.qimen-compass-door.is-lucky { fill: var(--qimen-lucky); }
+.qimen-compass-door.is-danger { fill: var(--qimen-danger); }
+.qimen-compass-door.is-neutral { fill: var(--qimen-warn); }
+
+.qimen-compass-stems {
+  font-family: var(--xy-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--xy-text);
+}
+
+.qimen-compass-stems .is-jixing { fill: var(--qimen-danger); }
+.qimen-compass-stems .is-rumu { fill: var(--qimen-rumu); }
+.qimen-compass-stem-slash { fill: var(--xy-text-muted); font-size: 11px; }
+.qimen-compass-di { fill: var(--xy-text-secondary); }
+
+.qimen-compass-role-bg {
+  fill: var(--xy-surface-sunken);
+  stroke: var(--xy-border-strong);
+  stroke-width: 0.8;
+}
+
+.qimen-compass-role.is-self .qimen-compass-role-bg {
+  fill: var(--qimen-self-ring);
+  stroke: none;
+}
+
+.qimen-compass-role.is-target .qimen-compass-role-bg {
+  fill: var(--qimen-target-ring);
+  stroke: none;
+}
+
+.qimen-compass-role-txt {
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--xy-text);
+}
+
+.qimen-compass-role.is-self .qimen-compass-role-txt,
+.qimen-compass-role.is-target .qimen-compass-role-txt {
+  fill: var(--xy-accent-contrast);
+}
+
+.qimen-compass-relation-line {
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+}
+
+.qimen-compass-relation-line.is-good { stroke: var(--qimen-lucky); }
+.qimen-compass-relation-line.is-neutral { stroke: var(--xy-accent); }
+.qimen-compass-relation-line.is-warn { stroke: var(--qimen-warn); }
+.qimen-compass-relation-line.is-bad { stroke: var(--qimen-danger); }
+
+.qimen-compass-node-self { fill: var(--qimen-self-ring); }
+.qimen-compass-node-target { fill: var(--qimen-target-ring); }
+
+.qimen-compass-hub {
+  cursor: pointer;
+  outline: none;
+}
+
+.qimen-compass-hub-bg {
+  fill: var(--xy-surface);
+  stroke: var(--xy-border-strong);
+  stroke-width: 1.3;
+}
+
+.qimen-compass-hub.is-selected .qimen-compass-hub-bg {
+  stroke: var(--xy-accent);
+  stroke-width: 2;
+}
+
+.qimen-compass-hub-ju {
+  font-family: var(--xy-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  fill: var(--xy-accent);
+}
+
+.qimen-compass-hub-meta {
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--xy-text);
+}
+
+.qimen-compass-hub-sub {
+  font-size: 10.5px;
+  fill: var(--xy-text-muted);
+}
+
+/* ── 6. 盘下自适应时辰步进条与图例 ────────────────────────────────────── */
+
+.qimen-time-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 5px 10px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised);
+}
+
+.qimen-stepper-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.qimen-stepper-readout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.qimen-stepper-readout strong {
+  color: var(--xy-accent);
+  font-weight: 700;
+}
+
+.qimen-stepper-clock {
+  color: var(--xy-text-secondary);
+}
+
+.qimen-legend-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.qimen-legend-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 21px;
+  padding: 0 7px;
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--qimen-mark, var(--xy-border)) 35%, var(--xy-border));
+  background: color-mix(in srgb, var(--qimen-mark, var(--xy-surface)) 9%, var(--xy-surface-raised));
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── 7. 右栏简明/专业判读舱与可点万物类象精判卡 ───────────────────────── */
+
+.qimen-pro-deck { gap: 10px; min-width: 0; padding: 10px; }
+
+.qimen-pro-tabs-wrap {
+  display: block;
+  min-width: 0;
+}
+
+.qimen-pro-body {
+  min-width: 0;
+}
+
+.qimen-verdict-headline {
+  margin: 0 0 6px;
+  font-family: var(--xy-font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--xy-text);
+  line-height: 1.4;
+}
+
+.qimen-verdict-summary,
+.qimen-plain-copy,
+.qimen-muted-copy {
+  margin: 0;
+  font-family: var(--xy-font-prose);
+  font-size: 14px;
+  line-height: 1.72;
+  color: var(--xy-text-secondary);
+}
+
+.qimen-muted-copy {
+  color: var(--xy-text-muted);
+  font-size: 13px;
+}
+
+.qimen-verdict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.qimen-bullet-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--xy-font-prose);
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--xy-text-secondary);
+}
+
+.qimen-topic-card {
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.qimen-topic-card strong {
+  font-size: 12.5px;
+  color: var(--xy-text);
+}
+
+.qimen-topic-card span {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--xy-text-muted);
+}
+
+.qimen-topic-card.is-active {
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+}
+
+.qimen-topic-card.is-active strong {
+  color: var(--xy-accent);
+}
+
+.qimen-palace-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.qimen-palace-chip {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 6px;
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.qimen-palace-chip.is-active {
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-weight: 700;
+}
+
+/* 可点万物类象词典 */
+.qimen-xiang-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-sunken);
+}
+
+.qimen-xiang-bar-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--xy-text-muted);
+}
+
+.qimen-xiang-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.qimen-xiang-chip small {
+  font-size: 10px;
+  color: var(--xy-text-muted);
+}
+
+.qimen-xiang-chip.is-active {
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+.qimen-xiang-popover {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid color-mix(in srgb, var(--xy-accent) 36%, var(--xy-border));
+  background: var(--xy-surface-raised);
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.qimen-xiang-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--xy-accent);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--xy-border);
+}
+
+.qimen-xiang-close {
+  border: 0;
+  background: transparent;
+  color: var(--xy-text-muted);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.qimen-xiang-sec-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--xy-text);
+  margin-bottom: 2px;
+}
+
+.qimen-xiang-mark {
+  background: transparent;
+  color: var(--qimen-danger);
+  font-weight: 600;
+}
+
+.qimen-spec-row {
+  display: grid;
+  grid-template-columns: 60px auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  font-size: 12px;
+}
+
+.qimen-spec-k {
+  color: var(--xy-text-muted);
+  font-weight: 600;
+}
+
+.qimen-spec-row small {
+  color: var(--xy-text-secondary);
+  font-size: 11.5px;
+  text-align: right;
+}
+
+.qimen-door-pill {
+  font-weight: 700;
+}
+
+.qimen-door-pill.is-lucky { color: var(--qimen-lucky); }
+.qimen-door-pill.is-danger { color: var(--qimen-danger); }
+.qimen-door-pill.is-neutral { color: var(--qimen-warn); }
+
+.qimen-interaction-box {
+  padding: 9px 11px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+}
+
+.qimen-interaction-box.is-ausp {
+  border-color: color-mix(in srgb, var(--qimen-lucky) 35%, var(--xy-border));
+  background: var(--qimen-lucky-soft);
+}
+
+.qimen-interaction-box.is-inausp {
+  border-color: color-mix(in srgb, var(--qimen-danger) 35%, var(--xy-border));
+  background: var(--qimen-danger-soft);
+}
+
+.qimen-interaction-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+}
+
+.qimen-verdict-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--xy-radius-full);
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text-secondary);
+}
+
+.qimen-verdict-badge.is-good {
+  border-color: color-mix(in srgb, var(--qimen-lucky) 42%, var(--xy-border));
+  background: var(--qimen-lucky-soft);
+  color: var(--qimen-lucky);
+}
+
+.qimen-verdict-badge.is-bad {
+  border-color: color-mix(in srgb, var(--qimen-danger) 42%, var(--xy-border));
+  background: var(--qimen-danger-soft);
+  color: var(--qimen-danger);
+}
+
+.qimen-verdict-badge.is-warn {
+  border-color: color-mix(in srgb, var(--qimen-warn) 42%, var(--xy-border));
+  background: var(--qimen-warn-soft);
+  color: var(--qimen-warn);
+}
+
+.qimen-caution-card {
+  border-color: color-mix(in srgb, var(--qimen-danger) 28%, var(--xy-border));
+}
+
+/* AI 问策模板卡 */
+
+.qimen-ai-prompt-card { gap: 4px; padding: 10px 11px; text-align: left; cursor: pointer; }
+
+@media (hover: hover) and (pointer: fine) { .qimen-ai-prompt-card:hover { border-color: var(--xy-accent); background: var(--xy-accent-soft); } }
+.qimen-ai-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--xy-text);
+}
+
+.qimen-ai-prompt-card span {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--xy-text-secondary);
+}
+
+/* 专业舱：警报、六害、格局、旺衰、神煞、化解、原典全文 */
+
+.qimen-alert-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 10px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+  font-size: 12px;
+}
+
+.qimen-alert-row.is-warn {
+  border-color: color-mix(in srgb, var(--qimen-warn) 42%, var(--xy-border));
+  background: var(--qimen-warn-soft);
+}
+
+.qimen-alert-row.is-danger {
+  border-color: color-mix(in srgb, var(--qimen-danger) 42%, var(--xy-border));
+  background: var(--qimen-danger-soft);
+}
+
+.qimen-alert-row strong {
+  color: var(--xy-text);
+}
+
+.qimen-alert-row span {
+  color: var(--xy-text-secondary);
+  line-height: 1.45;
+}
+
+.qimen-harms-row,
+.qimen-patterns-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.qimen-lbl {
+  color: var(--xy-text-muted);
+  font-weight: 600;
+}
+
+.qimen-harm-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid color-mix(in srgb, var(--qimen-mark, var(--xy-border)) 35%, var(--xy-border));
+  background: color-mix(in srgb, var(--qimen-mark, var(--xy-surface)) 10%, var(--xy-surface-raised));
+  font-size: 11.5px;
+}
+
+.qimen-harm-chip.is-clean {
+  border-color: color-mix(in srgb, var(--qimen-lucky) 35%, var(--xy-border));
+  background: var(--qimen-lucky-soft);
+  color: var(--qimen-lucky);
+}
+
+.qimen-pattern-card {
+  padding: 8px 10px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised);
+}
+
+.qimen-pattern-card.is-auspicious {
+  border-color: color-mix(in srgb, var(--qimen-lucky) 32%, var(--xy-border));
+  background: color-mix(in srgb, var(--qimen-lucky) 6%, var(--xy-surface-raised));
+}
+
+.qimen-pattern-card.is-inauspicious {
+  border-color: color-mix(in srgb, var(--qimen-danger) 32%, var(--xy-border));
+  background: color-mix(in srgb, var(--qimen-danger) 6%, var(--xy-surface-raised));
+}
+
+.qimen-pattern-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+}
+
+.qimen-pattern-palace {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--xy-accent);
+}
+
+.qimen-pattern-desc {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--xy-text-secondary);
+}
+
+.qimen-empty-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--xy-text-muted);
+  text-align: center;
+  padding: 12px 6px;
+}
+
+.qimen-ws-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+  font-size: 12px;
+}
+
+.qimen-ws-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--xy-text-secondary);
+}
+
+.qimen-ws-palace {
+  color: var(--xy-text-muted);
+  font-weight: 600;
+}
+
+.qimen-ws-val {
+  margin-left: 2px;
+}
+
+.qimen-ws-val.is-旺 { color: var(--qimen-lucky); }
+.qimen-ws-val.is-相 { color: var(--xy-accent); }
+.qimen-ws-val.is-囚 { color: var(--qimen-warn); }
+.qimen-ws-val.is-死 { color: var(--qimen-danger); }
+
+.qimen-shensha-group + .qimen-shensha-group {
+  padding-top: 8px;
+  border-top: 1px dashed var(--xy-border);
+}
+
+.qimen-shensha-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--xy-text-muted);
+  margin-bottom: 4px;
+}
+
+.qimen-shensha-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px 8px;
+  font-size: 12px;
+}
+
+.qimen-shensha-item {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+}
+
+.qimen-shensha-name {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.qimen-shensha-name.is-lucky { color: var(--qimen-lucky); }
+.qimen-shensha-name.is-danger { color: var(--qimen-danger); }
+.qimen-shensha-name.is-neutral { color: var(--xy-text); }
+
+.qimen-shensha-val {
+  color: var(--xy-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qimen-resolution-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.qimen-resolution-row small {
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+.qimen-source-pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text);
+  font-family: var(--xy-font-mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+  max-height: 460px;
+  overflow: auto;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+/* ── 8. 参数控制台（4 分区无二级弹窗） ────────────────────────────────── */
+
+.qimen-set-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--xy-text);
+}
+
+.qimen-set-subtitle {
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+  margin-top: 2px;
+}
+
+.qimen-set-card { gap: 8px; padding: 10px 2px; min-width: 0; }
+.qimen-set-card:first-child { border-top: 0; padding-top: 4px; }
+
+.qimen-set-card-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--xy-text-secondary);
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--xy-border);
+}
+
+.qimen-set-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 桌面 276px 固定参数栏内改单列，确保所有下拉项全称清晰不截断 */
+.xy-studio-pinned-col .qimen-set-grid,
+[data-workbench-settings="pinned"] .qimen-set-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.qimen-set-wide-field {
+  grid-column: 1 / -1;
+}
+
+.qimen-set-pro-gateway {
+  background: var(--xy-surface);
+}
+
+.qimen-pending-note {
+  font-size: 11.5px;
+  color: var(--qimen-warn);
+}
+
+.qimen-settings-root .xy-liuyao-time-place {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+
+.qimen-inspector-readings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-inline: 2px;
+}
+
+.qimen-inspector-readings > section {
+  padding-inline: 2px;
+}
+
+/* ── 9. 金函日家九宫与案例面板 ────────────────────────────────────────── */
+.qimen-jinhan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.qimen-jinhan-cell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: clamp(120px, 16vh, 156px);
+  height: auto;
+  padding: 9px 10px;
+  gap: 6px;
+  border-radius: var(--xy-radius-lg);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+  appearance: none;
+  font: inherit;
+}
+
+.qimen-jinhan-cell:focus-visible {
+  outline: 2px solid var(--xy-control-focus, var(--xy-focus));
+  outline-offset: -1px;
+}
+
+.qimen-jinhan-cell.is-selected {
+  border-color: var(--xy-accent);
+  background: color-mix(in srgb, var(--xy-accent) 8%, var(--xy-surface-raised));
+}
+
+.qimen-jinhan-cell.is-center {
+  background: var(--xy-surface);
+}
+
+.qimen-jinhan-cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.qimen-jinhan-dir {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--xy-text-muted);
+}
+
+.qimen-jinhan-badges {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.qimen-pattern-badge,
+.qimen-jinhan-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.qimen-relation-banner.is-good .qimen-relation-tag,
+.qimen-pattern-badge.is-auspicious,
+.qimen-jinhan-badge.is-daji {
+  background: var(--qimen-lucky-soft);
+  color: var(--qimen-lucky);
+}
+
+.qimen-relation-banner.is-warn .qimen-relation-tag,
+.qimen-badge-yima,
+.qimen-harm-dot.is-menpo,
+.qimen-center-alert.is-warn {
+  background: var(--qimen-warn-soft);
+  color: var(--qimen-warn);
+}
+
+.qimen-relation-banner.is-bad .qimen-relation-tag,
+.qimen-harm-dot.is-jixing,
+.qimen-center-alert.is-danger,
+.qimen-pattern-badge.is-inauspicious,
+.qimen-jinhan-badge.is-xishen {
+  background: var(--qimen-danger-soft);
+  color: var(--qimen-danger);
+}
+
+.qimen-jinhan-cell-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.qimen-jinhan-door,
+.qimen-jinhan-star {
+  font-family: var(--xy-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--xy-text);
+}
+
+.qimen-jinhan-door.is-auspicious,
+.qimen-jinhan-star.is-auspicious {
+  color: var(--qimen-lucky);
+}
+
+.qimen-jinhan-cell-foot {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--xy-text-secondary);
+  text-align: right;
+}
+
+.qimen-jinhan-case-panel {
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface-raised);
+  padding: 10px;
+}
+
+.qimen-jinhan-case-panel summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--xy-text);
+}
+
+.qimen-jinhan-case-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ── 10. 移动端与平板响应式流式布局（零重叠、零横向溢出） ─────────────── */
+@media (max-width: 1023px) {
+  .qimen-masthead-main {
+    flex-wrap: wrap;
+  }
+  .qimen-masthead-sep {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .qimen-studio .qimen-paipan-quick-trigger { --xy-touch: 44px; min-height: 44px; height: 44px; font-size: 13px; }
+  .qimen-topic-pill { min-height: 44px; height: 44px; padding: 0 12px; font-size: 13px; }
+  .qimen-masthead { padding: 7px 9px; }
+  .qimen-pillars { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .qimen-pillar { justify-content: center; padding: 3px 4px; }
+  .qimen-pillar-gz { font-size: 14.5px; }
+  .qimen-board-tag { display: none; }
+  .qimen-matrix { gap: 4px; }
+  .qimen-cell { min-height: 124px; padding: 5px 5px 6px; gap: 2px; border-radius: var(--xy-radius-md); }
+  .qimen-center-hub { padding: 5px 4px; gap: 2px; }
+  .qimen-center-ju { font-size: 11px; line-height: 1.2; white-space: nowrap; }
+  .qimen-center-stem-char { font-size: 16px; }
+  .qimen-center-he { font-size: 11px; }
+  .qimen-center-jigong { font-size: 10.5px; white-space: nowrap; }
+  .qimen-center-alert { font-size: 11px; padding: 1px 4px; }
+  .qimen-cell-top { gap: 2px; }
+  .qimen-cell-god-wrap { gap: 2px; overflow: hidden; }
+  .qimen-cell-god { font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; }
+  .qimen-cell-angan { font-size: 9px; padding: 0 2px; }
+  .qimen-cell-marks { gap: 2px; }
+  .qimen-seal-zf, .qimen-seal-zs { min-width: 15px; height: 15px; padding: 0 2px; font-size: 9.5px; }
+  .qimen-cell-core { gap: 4px; }
+  .qimen-cell-star { font-size: 12.5px; }
+  .qimen-cell-door { font-size: 14px; }
+  .qimen-cell-tian { font-size: 16.5px; }
+  .qimen-cell-di { font-size: 12.5px; }
+  .qimen-cell-stems { padding-left: 4px; }
+  .qimen-cell-foot { flex-wrap: wrap; row-gap: 2px; column-gap: 3px; padding-top: 3px; }
+  .qimen-cell-palace { font-size: 11px; gap: 2px; flex-shrink: 0; }
+  .qimen-cell-palace svg, .qimen-cell-palace small { display: none; }
+  .qimen-cell-foot-right { gap: 2px; flex: 1 1 auto; justify-content: flex-end; }
+  .qimen-harm-dot { width: 14px; height: 14px; font-size: 9px; }
+  .qimen-role-badge { height: 14px; padding: 0 3px; font-size: 9px; }
+  .qimen-cell-cs { font-size: 9px; padding: 0 3px; }
+  .qimen-badge-yima span, .qimen-badge-kong span { display: none; }
+  .qimen-badge-yima, .qimen-badge-kong { height: 15px; padding: 0 2px; }
+  .qimen-time-stepper { padding: 6px 8px; gap: 6px; }
+  .qimen-stepper-controls { width: 100%; justify-content: space-between; }
+  .qimen-stepper-clock { display: none; }
+  .qimen-stepper-right { width: 100%; justify-content: flex-end; }
+  .qimen-mobile-inspector-dock { margin-top: 2px; }
+  .qimen-topic-grid { grid-template-columns: minmax(0, 1fr); }
+  .qimen-shensha-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qimen-set-grid { grid-template-columns: minmax(0, 1fr); }
+  .qimen-jinhan-grid { gap: 5px; }
+  .qimen-jinhan-cell { min-height: 108px; padding: 6px; }
+  .qimen-jinhan-door, .qimen-jinhan-star { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qimen-compass-rotator, .qimen-compass-sector, .qimen-compass-wedge, .qimen-cell { transition: none; }
+  .qimen-compass-rotator.is-spinning, .qimen-matrix.is-ju-entering .qimen-cell { animation: none; }
+}
+}

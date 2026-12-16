@@ -178,7 +178,7 @@ export function buildJinkouSnapshotFromResult(
   opts?: { chartParams?: unknown },
 ): string | null {
   if (!result || typeof result !== "object") return null;
-  const r = result as Record<string, any>;
+  const r = result;
   const rows = Array.isArray(r.rows) ? r.rows : [];
   const hasReal =
     rows.length > 0 ||
@@ -186,10 +186,10 @@ export function buildJinkouSnapshotFromResult(
     (r.sections && typeof r.sections === "object" && Object.keys(r.sections).length > 0);
   if (!hasReal) return null;
 
-  const params: Record<string, any> = {
-    ...(opts?.chartParams && typeof opts.chartParams === "object" ? (opts.chartParams as Record<string, any>) : {}),
-    ...(r.params && typeof r.params === "object" ? r.params : {}),
-    ...(r.fields && typeof r.fields === "object" ? r.fields : {}),
+  const params: Record<string, unknown> = {
+    ...(opts?.chartParams && typeof opts.chartParams === "object" ? (opts.chartParams as Record<string, unknown>) : {}),
+    ...(r.params && typeof r.params === "object" ? (r.params as Record<string, unknown>) : {}),
+    ...(r.fields && typeof r.fields === "object" ? (r.fields as Record<string, unknown>) : {}),
   };
   const date = String(params.date ?? params.dateStr ?? "").trim();
   const time = String(params.time ?? params.timeStr ?? "").trim();

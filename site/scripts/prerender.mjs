@@ -10,7 +10,7 @@ const templatePath = path.join(distDir, "index.html");
 const ssrEntry = path.join(siteRoot, ".ssr", "entry-server.js");
 const themeColors = Object.fromEntries(parseThemes().map(({ id, colors }) => [id, colors]));
 
-const origin = (process.env.SITE_ORIGIN || "https://horosa.example").replace(/\/+$/, "");
+const origin = (process.env.SITE_ORIGIN || "https://xuanyu.app").replace(/\/+$/, "");
 try {
   const parsed = new URL(origin);
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error("unsupported protocol");
@@ -18,7 +18,7 @@ try {
   throw new Error(`SITE_ORIGIN is not a valid absolute URL: ${origin}`);
 }
 if (!process.env.SITE_ORIGIN) {
-  console.warn("SITE_ORIGIN is not set; using reserved fallback https://horosa.example for canonical URLs.");
+  console.warn("SITE_ORIGIN is not set; using default production origin https://xuanyu.app for canonical URLs.");
 }
 
 const {
@@ -66,7 +66,7 @@ function headFor(page, locale) {
     `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
     alternates,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="${escapeHtml(locale === "zh" ? "玄语 Horosa" : "Xuanyu Horosa")}" />`,
+    `<meta property="og:site_name" content="${escapeHtml(locale === "zh" ? "玄语" : "Xuanyu")}" />`,
     `<meta property="og:title" content="${escapeHtml(seo.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(seo.description)}" />`,
     `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
@@ -82,8 +82,7 @@ function headFor(page, locale) {
     `<meta name="twitter:description" content="${escapeHtml(seo.description)}" />`,
     `<meta name="twitter:image" content="${escapeHtml(ogImage)}" />`,
     `<meta name="twitter:image:alt" content="${escapeHtml(seo.title)}" />`,
-    `<meta name="theme-color" content="${escapeHtml(themeColors.ink.bg)}" media="(prefers-color-scheme: dark)" />`,
-    `<meta name="theme-color" content="${escapeHtml(themeColors.paper.bg)}" media="(prefers-color-scheme: light)" />`,
+    `<meta name="theme-color" content="${escapeHtml(themeColors.ink.bg)}" />`,
     `<script type="application/ld+json">${escapeJsonLd(jsonLd)}</script>`,
   ];
   return { head: lines.filter(Boolean).join("\n    "), seo, canonical };
@@ -97,10 +96,10 @@ async function writeRoute(page, locale, pagePath) {
   const { head } = headFor(page, locale);
   const lang = locale === "zh" ? "zh-CN" : "en";
   let html = template
-    .replace('<html lang="zh-CN">', `<html lang="${lang}">`)
+    .replace('<html lang="zh-CN" data-theme="ink"', `<html lang="${lang}" data-theme="ink"`)
     .replace("<!-- seo-head -->", head)
     .replace('<div id="root"></div>', `<div id="root">${result.html}</div>`);
-  if (!html.includes(`<html lang="${lang}">`)) throw new Error(`Could not set html lang for ${pagePath}`);
+  if (!html.includes(`<html lang="${lang}" data-theme="ink"`)) throw new Error(`Could not set html lang for ${pagePath}`);
 
   const relative = pagePath === "/" ? "index.html" : path.join(pagePath.slice(1), "index.html");
   const target = path.join(distDir, relative);
@@ -119,7 +118,7 @@ for (const page of INDEXABLE_PAGES) {
 const notFound = render("/404.html");
 const notFoundHead = PAGE_SEO["not-found"].zh;
 const notFoundHtml = template
-  .replace('<html lang="zh-CN">', '<html lang="zh-CN">')
+  .replace('<html lang="zh-CN" data-theme="ink"', '<html lang="zh-CN" data-theme="ink"')
   .replace(
     "<!-- seo-head -->",
     [
@@ -131,7 +130,7 @@ const notFoundHtml = template
   .replace('<div id="root"></div>', `<div id="root">${notFound.html}</div>`);
 await writeFile(path.join(distDir, "404.html"), notFoundHtml, "utf8");
 
-const today = "2026-10-21";
+const today = "2026-12-05";
 const manifest = {
   origin,
   generatedAt: new Date().toISOString(),

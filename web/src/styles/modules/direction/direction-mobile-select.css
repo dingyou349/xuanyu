@@ -1,0 +1,236 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ==========================================================================
+   玄语 · 星运移动端 iOS Action Sheet 选项器 & 全量 ≥44px 触控守卫（< 768px）
+   ========================================================================== */
+
+@media (max-width: 767px) {
+  /* ── 1. iOS 底部 Action Sheet 选项器（FieldSelectMobileSheet） ── */
+  .xy-mobile-select-trigger {
+    min-height: var(--xy-touch, 44px);
+    touch-action: manipulation;
+  }
+
+  .xy-mobile-select-sheet {
+    width: 100%;
+    max-width: 100%;
+    border: 0;
+    border-top: 1px solid var(--xy-hairline-strong);
+    border-radius: 20px 20px 0 0;
+    background: var(--xy-surface-raised);
+    --drawer-content-max-height: min(82dvh, calc(var(--xy-overlay-visible-height, 100dvh) - 24px));
+  }
+
+  .xy-mobile-select-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+    padding: 4px 12px 10px 16px;
+    border-bottom: 1px solid var(--xy-hairline);
+  }
+
+  .xy-mobile-select-head h4 {
+    margin: 0;
+    font-family: var(--xy-font-ui);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--xy-text);
+  }
+
+  .xy-mobile-select-close {
+    width: var(--xy-touch, 44px);
+    height: var(--xy-touch, 44px);
+    min-width: var(--xy-touch, 44px);
+    min-height: var(--xy-touch, 44px);
+    border-radius: var(--xy-radius-full);
+    color: var(--xy-text-secondary);
+  }
+
+  .xy-mobile-select-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 10px 14px 4px;
+  }
+
+  .xy-mobile-select-search-icon {
+    position: absolute;
+    left: 26px;
+    color: var(--xy-text-muted);
+    pointer-events: none;
+  }
+
+  .xy-mobile-select-search-input {
+    width: 100%;
+    min-height: var(--xy-touch, 44px);
+    padding: 0 38px 0 36px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface-sunken);
+    color: var(--xy-text);
+    font-size: 16px;
+    outline: none;
+  }
+
+  .xy-mobile-select-search-input:focus-visible {
+    border-color: var(--xy-accent);
+  }
+
+  .xy-mobile-select-search-clear {
+    position: absolute;
+    right: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: var(--xy-radius-full);
+    background: transparent;
+    color: var(--xy-text-muted);
+    cursor: pointer;
+  }
+
+  .xy-mobile-select-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 14px calc(16px + var(--xy-safe-bottom, 0px) + var(--xy-overlay-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .xy-mobile-select-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .xy-mobile-select-group-label {
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--xy-text-muted);
+  }
+
+  .xy-mobile-select-group-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface);
+    overflow: hidden;
+  }
+
+  .xy-mobile-select-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: var(--xy-touch, 44px);
+    padding: 10px 14px;
+    border: 0;
+    background: transparent;
+    color: var(--xy-text);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 120ms ease;
+  }
+
+  .xy-mobile-select-option + .xy-mobile-select-option {
+    border-top: 1px solid var(--xy-hairline);
+  }
+
+  .xy-mobile-select-option:active:not(:disabled) {
+    background: var(--xy-surface-sunken);
+  }
+
+  .xy-mobile-select-option.is-selected {
+    background: color-mix(in srgb, var(--xy-accent-soft) 56%, var(--xy-surface));
+    color: var(--xy-accent);
+    font-weight: 600;
+  }
+
+  .xy-mobile-select-option:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .xy-mobile-select-option-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .xy-mobile-select-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    flex-shrink: 0;
+    color: var(--xy-accent);
+  }
+
+  .xy-mobile-select-empty {
+    margin: 0;
+    padding: 28px 16px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--xy-text-muted);
+  }
+
+  /* ── 2. 星运移动端全量 ≥44px 触控热区守卫 ── */
+  :is(.xuanyu-direction-super-board, .direction-mobile-minimal-sheet) :is(
+    [role="combobox"],
+    .civil-time-controls button,
+    .civil-time-controls input,
+    .timed-predictive-steppers button,
+    .givenyear-step-bar button,
+    .direction-mobile-ephemeris-types [role="tab"],
+    .direction-ephemeris-views [role="tab"],
+    .direction-ephemeris-nav button,
+    .zr-level-bar button,
+    .pd-quick-filter-strip button
+  ) {
+    min-height: var(--xy-touch, 44px);
+    touch-action: manipulation;
+  }
+
+  :is(.xuanyu-direction-super-board, .direction-mobile-minimal-sheet) :is(
+    .civil-time-controls input,
+    .timed-predictive-controls input,
+    .direction-ephemeris-controls input
+  ) {
+    font-size: 16px;
+  }
+
+  :is(.xuanyu-direction-super-board, .direction-mobile-minimal-sheet) :is(
+    .direction-mobile-ephemeris-types [role="tab"],
+    .direction-ephemeris-views [role="tab"]
+  ) {
+    padding: 8px 12px;
+    font-size: 13.5px;
+    line-height: 1.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-mobile-select-option {
+    transition: none;
+  }
+}
+}

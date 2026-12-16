@@ -2,7 +2,7 @@ import type { SiteCopy } from "../content/types";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useThemeMode } from "../theme";
 import type { ThemeMode } from "../theme";
-import { MonitorIcon, MoonIcon, SunIcon } from "./Icons";
+import { BookOpenIcon, MoonIcon, SunIcon } from "./Icons";
 
 interface Props {
   copy: SiteCopy;
@@ -11,18 +11,19 @@ interface Props {
 
 const OPTIONS: Array<{
   mode: ThemeMode;
-  icon: typeof MonitorIcon;
-  labelKey: "themeSystem" | "themeInk" | "themePaper";
+  icon: typeof MoonIcon;
+  labelKey: "themeInk" | "themePaper" | "themeSnow";
 }> = [
-  { mode: "system", icon: MonitorIcon, labelKey: "themeSystem" },
   { mode: "ink", icon: MoonIcon, labelKey: "themeInk" },
-  { mode: "paper", icon: SunIcon, labelKey: "themePaper" },
+  { mode: "paper", icon: BookOpenIcon, labelKey: "themePaper" },
+  { mode: "snow", icon: SunIcon, labelKey: "themeSnow" },
 ];
 
 export function ThemeToggle({ copy, variant = "compact" }: Props) {
   const { mode, setMode } = useThemeMode();
   return (
     <RadioGroup
+      liquidTabs
       className={`theme-toggle theme-toggle--${variant}`}
       aria-label={copy.actions.theme}
       value={mode}

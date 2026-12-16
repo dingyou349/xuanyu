@@ -1,63 +1,140 @@
-/* Semantic colours come from the generated theme-colors.css; the website keeps
-   its editorial typography, layout and translucent decoration here. */
-:root {
-  --xy-font-display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
-  --xy-font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-  --xy-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+/* 玄语官网布局、字体与光学表面令牌（语义主色统一继承自生成的 theme-colors.css，默认松墨，覆盖 松墨 / 宣纸 / 素白 三主题） */
+@layer tokens {
+:root,
+:root[data-theme="ink"] {
+  /* 三分法黄金字体分工：标题与长文走霞鹜文楷，界面控件走清晰无衬线，古籍引语走思源宋体，精密数值走等宽字体 */
+  --site-font-display: "LXGW WenKai Screen", "SF Pro Display", "Noto Serif SC Variable", "Songti SC", "PingFang SC", "Noto Sans SC Variable", sans-serif;
+  --site-font-prose: "LXGW WenKai Screen", "Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --site-font-ui: "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC Variable", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --site-font-serif: "Noto Serif SC Variable", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --site-font-mono: "SF Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans SC Variable", "PingFang SC", monospace;
+  --xy-font-display: var(--site-font-display);
+  --xy-font-prose: var(--site-font-prose);
+  --xy-font-ui: var(--site-font-ui);
+  --xy-font-mono: var(--site-font-mono);
 
-  --site-max: 1200px;
-  --site-gutter: clamp(20px, 5vw, 56px);
-  --site-header-h: 76px;
-  --site-radius: 5px;
-  --site-radius-lg: 10px;
-  --site-font-display: var(--xy-font-display);
-  --site-font-ui: var(--xy-font-ui);
-  --site-font-mono: var(--xy-font-mono);
+  /* Apple 同心圆角层级与基础投影（与主应用 ui-contract / tokens 同源） */
+  --xy-r-chip: 7px;
+  --xy-r-control: 8px;
+  --xy-r-segment: 10px;
+  --xy-r-card: 14px;
+  --xy-r-dialog: 16px;
+  --xy-r-sheet: 20px;
+  --xy-r-pill: 999px;
+  --xy-radius-sm: var(--xy-r-control);
+  --xy-radius-md: var(--xy-r-segment);
+  --xy-radius-lg: var(--xy-r-card);
+  --xy-radius-xl: var(--xy-r-sheet);
+  --xy-radius-full: var(--xy-r-pill);
+  --xy-shadow-instrument: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 10px rgba(0, 0, 0, 0.36);
+  --xy-shadow-floating: 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 24px 60px rgba(0, 0, 0, 0.66), 0 6px 18px rgba(0, 0, 0, 0.36);
+
+  /* 站点版心与全局栏尺度 */
+  --site-max: 1180px;
+  --site-gutter: clamp(20px, 4.8vw, 48px);
+  --site-header-h: 52px;
+  --site-radius: var(--xy-r-card);
+  --site-radius-lg: 24px;
+  --site-radius-bento: 28px;
+
   --site-line: var(--xy-border);
   --site-line-strong: var(--xy-border-strong);
   --site-card: var(--xy-surface);
-  --site-card-strong: var(--xy-surface-raised);
   --site-subtle: var(--xy-surface-sunken);
-  --site-accent: var(--xy-accent);
   --site-accent-soft: var(--xy-accent-soft);
   --site-accent-contrast: var(--xy-accent-contrast);
-  --site-success-soft: rgba(56, 106, 79, 0.1);
-  --site-warning-soft: rgba(138, 100, 35, 0.1);
-  --site-danger-soft: rgba(154, 58, 44, 0.08);
-  --site-scrim: rgba(20, 16, 12, 0.56);
-  --site-background-pattern: radial-gradient(circle at 1px 1px, rgba(23, 27, 24, 0.055) 1px, transparent 1.5px);
-  --site-pattern-size: 22px 22px;
+
+  /* 语义柔底与遮罩 */
+  --site-success-soft-light: color-mix(in oklab, var(--xy-success) 11%, transparent);
+  --site-success-soft-dark: color-mix(in oklab, var(--xy-success) 15%, transparent);
+  --site-warning-soft-light: color-mix(in oklab, var(--xy-warning) 11%, transparent);
+  --site-warning-soft-dark: color-mix(in oklab, var(--xy-warning) 15%, transparent);
+  --site-danger-soft-light: color-mix(in oklab, var(--xy-danger) 10%, transparent);
+  --site-danger-soft-dark: color-mix(in oklab, var(--xy-danger) 15%, transparent);
+  --site-scrim-light: rgba(16, 18, 20, 0.48);
+  --site-scrim-dark: rgba(0, 0, 0, 0.72);
+  --site-success-soft: var(--site-success-soft-dark);
+  --site-warning-soft: var(--site-warning-soft-dark);
+  --site-danger-soft: var(--site-danger-soft-dark);
+  --site-scrim: var(--site-scrim-dark);
+
+  /* Keynote 暗室舞台与日食金翠光晕（松墨默认态） */
+  --site-hero-bg: var(--xy-bg-deep);
+  --site-eclipse-gold: color-mix(in oklab, var(--xy-accent) 24%, transparent);
+  --site-eclipse-emerald: color-mix(in oklab, var(--xy-success) 11%, transparent);
+  --site-eclipse-ring: color-mix(in oklab, var(--xy-accent) 30%, transparent);
+  --site-emerald-accent: var(--xy-success);
+  --site-glass-pill: color-mix(in oklab, var(--xy-surface-raised) 74%, transparent);
+  --site-bezel-bg: var(--xy-surface);
+  --site-bezel-rim: rgba(255, 255, 255, 0.14);
+  --site-bezel-inner: rgba(255, 255, 255, 0.07);
+
+  /* Apple Bento 光学表面令牌（暗室默认态） */
+  --lux-border-outer: rgba(255, 255, 255, 0.10);
+  --lux-border-inner: rgba(255, 255, 255, 0.06);
+  --lux-specular-top: rgba(255, 255, 255, 0.09);
+  --lux-sheen-glow: color-mix(in oklab, var(--xy-accent) 10%, transparent);
+  --lux-sheen-edge: color-mix(in oklab, var(--xy-accent) 34%, transparent);
+  --lux-gold-muted: color-mix(in oklab, var(--xy-accent) 78%, transparent);
+  --lux-elevation-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px rgba(0, 0, 0, 0.44);
+  --lux-elevation-vitrine: 0 42px 112px rgba(0, 0, 0, 0.80), 0 0 0 1px rgba(255, 255, 255, 0.10);
+  --lux-plate-bg: linear-gradient(180deg, var(--xy-surface-raised) 0%, var(--xy-surface) 100%);
+  --lux-plate-bg-live: linear-gradient(155deg, var(--xy-surface-raised) 0%, var(--xy-surface) 55%, var(--xy-bg) 100%);
+  --lux-gold-text-grad: linear-gradient(180deg, var(--xy-text) 0%, var(--xy-text) 56%, var(--xy-accent) 100%);
 }
 
-:root[data-theme="ink"] {
-  --site-accent-contrast: var(--xy-bg-deep);
-  --site-success-soft: rgba(127, 183, 154, 0.1);
-  --site-warning-soft: rgba(208, 168, 92, 0.1);
-  --site-danger-soft: rgba(217, 119, 87, 0.1);
-  --site-scrim: rgba(0, 0, 0, 0.66);
-  --site-background-pattern: radial-gradient(circle at 1px 1px, rgba(241, 237, 227, 0.045) 1px, transparent 1.5px);
-  --site-pattern-size: 24px 24px;
+:root[data-theme="paper"] {
+  --xy-shadow-instrument: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 1px 2px rgba(20, 26, 24, 0.05);
+  --xy-shadow-floating: 0 0 0 1px rgba(20, 26, 24, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 16px 36px rgba(20, 26, 24, 0.09), 0 2px 8px rgba(20, 26, 24, 0.04);
+  --site-success-soft: var(--site-success-soft-light);
+  --site-warning-soft: var(--site-warning-soft-light);
+  --site-danger-soft: var(--site-danger-soft-light);
+  --site-scrim: var(--site-scrim-light);
+
+  /* Keynote 舞台与日食光晕（宣纸暖调态） */
+  --site-hero-bg: var(--xy-bg);
+  --site-eclipse-gold: color-mix(in oklab, var(--xy-gold) 12%, transparent);
+  --site-eclipse-emerald: color-mix(in oklab, var(--xy-accent) 10%, transparent);
+  --site-eclipse-ring: color-mix(in oklab, var(--xy-accent) 14%, transparent);
+  --site-emerald-accent: var(--xy-accent);
+  --site-glass-pill: color-mix(in oklab, var(--xy-surface-raised) 82%, transparent);
+  --site-bezel-bg: var(--xy-text);
+  --site-bezel-rim: color-mix(in oklab, var(--xy-text) 14%, transparent);
+  --site-bezel-inner: rgba(255, 255, 255, 0.10);
+
+  /* Apple Bento 光学表面令牌（宣纸态） */
+  --lux-border-outer: color-mix(in oklab, var(--xy-text) 9%, transparent);
+  --lux-border-inner: color-mix(in oklab, var(--xy-text) 5%, transparent);
+  --lux-specular-top: rgba(255, 255, 255, 0.90);
+  --lux-sheen-glow: color-mix(in oklab, var(--xy-accent) 7%, transparent);
+  --lux-sheen-edge: color-mix(in oklab, var(--xy-text) 16%, transparent);
+  --lux-gold-muted: var(--xy-text-muted);
+  --lux-elevation-card: 0 1px 2px rgba(20, 26, 24, 0.04), 0 14px 36px rgba(20, 26, 24, 0.055);
+  --lux-elevation-vitrine: 0 32px 92px rgba(20, 26, 24, 0.14), 0 6px 20px rgba(20, 26, 24, 0.06);
+  --lux-plate-bg: var(--xy-surface-raised);
+  --lux-plate-bg-live: linear-gradient(165deg, var(--xy-surface-raised) 0%, var(--xy-accent-soft) 100%);
+  --lux-gold-text-grad: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --site-accent-contrast: var(--xy-bg-deep);
-    --site-success-soft: rgba(127, 183, 154, 0.1);
-    --site-warning-soft: rgba(208, 168, 92, 0.1);
-    --site-danger-soft: rgba(217, 119, 87, 0.1);
-    --site-scrim: rgba(0, 0, 0, 0.66);
-    --site-background-pattern: radial-gradient(circle at 1px 1px, rgba(241, 237, 227, 0.045) 1px, transparent 1.5px);
-    --site-pattern-size: 24px 24px;
-  }
+:root[data-theme="paper"][data-xuanyu-tone="snow"] {
+  --site-hero-bg: var(--xy-bg);
+  --site-eclipse-gold: color-mix(in oklab, var(--xy-accent) 9%, transparent);
+  --site-eclipse-emerald: color-mix(in oklab, var(--xy-success) 9%, transparent);
+  --lux-specular-top: rgba(255, 255, 255, 0.96);
+  --lux-elevation-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 14px 36px rgba(0, 0, 0, 0.055);
+  --lux-elevation-vitrine: 0 32px 92px rgba(15, 23, 21, 0.14), 0 6px 20px rgba(15, 23, 21, 0.06);
+  --lux-plate-bg: var(--xy-surface-raised);
+  --lux-plate-bg-live: linear-gradient(165deg, var(--xy-surface-raised) 0%, var(--xy-accent-soft) 100%);
 }
 
 .site--en {
-  --site-font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
-  --site-font-ui: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --site-font-display: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", "LXGW WenKai Screen", "Noto Sans SC Variable", sans-serif;
+  --site-font-ui: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", "LXGW WenKai Screen", "Noto Sans SC Variable", sans-serif;
 }
 
 @media (min-width: 768px) {
   :root {
-    --site-gutter: clamp(32px, 5vw, 56px);
+    --site-gutter: clamp(32px, 4.8vw, 56px);
   }
+}
 }

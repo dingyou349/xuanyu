@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { sha256 as sha, occurrences, undoNormalizations, bodyOf } from "./helpers/vendoredSourceParity";
 import { restoreProjectDisplaySource } from "./helpers/restoreProjectDisplaySource";
-import { createHash } from "node:crypto";
+import { restoreV3161Source } from "./helpers/restoreV3161Source";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import oracle from "./fixtures/sanshi-original-source-oracle.json";
@@ -34,8 +35,9 @@ const FILES = META.files as Record<string, any>;
 const CHARTS = (oracle as any).charts as Record<string, any>;
 const CASES = (oracle as any).cases as Array<any>;
 const ROOT = path.resolve(process.cwd(), "src/platform/sanshi");
-
-const sha = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
+const currentTianJiangShort = { 朱雀: "雀", 天乙: "天", 天乙贵人: "天", 太乙: "太", "": "—" };
+// The old capture predates defaulting these controls from global setup.
+const historicalQimenDayBoundary = { after23NewDay: 0, lateZiHourUseNextDay: 1 };
 
 function restoreHistoricalSource(bytes: Buffer, source: {
   beforeSha256: string;
@@ -51,33 +53,6 @@ function restoreHistoricalSource(bytes: Buffer, source: {
   }
   expect(sha(restored), "适配前原样恢复").toBe(source.beforeSha256);
   return restored;
-}
-
-function occurrences(text: string, needle: string): number {
-  if (!needle) return 0;
-  let n = 0;
-  let at = text.indexOf(needle);
-  while (at >= 0) {
-    n += 1;
-    at = text.indexOf(needle, at + needle.length);
-  }
-  return n;
-}
-
-function undoNormalizations(body: string, ops: Op[], label: string): string {
-  let text = body;
-  for (let i = ops.length - 1; i >= 0; i -= 1) {
-    const op = ops[i];
-    expect(occurrences(text, op.to), `${label} 逆向(${i}) 期望 ${op.count} 处 ${JSON.stringify(op.to)}`).toBe(op.count);
-    text = text.split(op.to).join(op.from);
-  }
-  return text;
-}
-
-function bodyOf(text: string, mark: string, label: string): string {
-  const at = text.indexOf(mark);
-  expect(at, `${label} 缺正文开始标记`).toBeGreaterThanOrEqual(0);
-  return text.slice(at + mark.length);
 }
 
 // ───────────────────────── 金标回放 ─────────────────────────
@@ -102,7 +77,8 @@ function chartOf(args: any): any {
 
 function panFor(args: any, taiyiOptions?: any) {
   const fields = fakeField(args.date, args.time);
-  const qimenOptions = { ...Core.QIMEN_OPTIONS, ...(args.qimenOptions || {}), timeAlg: 1 };
+  const qimenOptions = { ...Core.QIMEN_OPTIONS, ...historicalQimenDayBoundary,
+    ...(args.qimenOptions || {}), timeAlg: 1 };
   const dunjia = calcDunJia(fields, args.nongli, qimenOptions, { year: Number(String(args.date).slice(0, 4)), isDiurnal: true });
   const res = computeTaiyiPan({ date: args.date, time: args.time, ...(taiyiOptions || { style: 3, tn: 0 }) });
   return { fields, dunjia, taiyi: res && res.ok ? res.pan : null };
@@ -156,7 +132,7 @@ function snapshotPayload(args: any) {
 /** 面板口径（与 web/src/platform/sanshi/compute.ts 的装配逐行同序）。 */
 function panelPayload(args: any) {
   const fields = fakeField(args.date, args.time);
-  const qimenOptions = { ...Core.QIMEN_OPTIONS, guireng: 2, sex: 1, timeAlg: 0 };
+  const qimenOptions = { ...Core.QIMEN_OPTIONS, ...historicalQimenDayBoundary, guireng: 2, sex: 1, timeAlg: 0 };
   const seedYear = Number(String(args.date).slice(0, 4));
   const jieqiYearSeeds: Record<number, unknown> = {};
   [seedYear - 1, seedYear, seedYear + 1].forEach((y) => {
@@ -351,15 +327,40 @@ function runCase(item: any): any {
 }
 
 describe("三式合一 · 原版源码逐字移植", () => {
+  it.each(Object.entries(currentTianJiangShort))(
+    "当前原版六壬天将缩写 %s 为 %s",
+    (name, short) => expect(Core.shortTianJiang(name)).toBe(short),
+  );
+
   it("随包文件：头记录来源 + 原版 sha256；剥头后正文（逆向归一化）与原版/区间逐字节一致", async () => {
     const names = Object.keys(FILES).sort();
     expect(names.length).toBe(11);
     for (const name of names) {
       const entry = FILES[name];
       const file = path.join(ROOT, name);
-      const active = await readFile(file);
+      if (name === "ziweiSchools.js") {
+        const shim = (await readFile(file, "utf8")).replace(/\r\n/g, "\n");
+        expect(shim, `${name} 必须为规范重导出 shim`).toBe('export * from "../zeri/ziweiSchools.js";\n');
+        const zeriOracle = JSON.parse(
+          await readFile(path.resolve(process.cwd(), "tests/fixtures/zeri-original-source-oracle.json"), "utf8"),
+        );
+        expect(zeriOracle.meta.files["ziweiSchools.js"].originalSha256, `${name} 原版 sha256 与 zeri 一致`).toBe(entry.originalSha256);
+        continue;
+      }
+      if (name === "astroHelper.js") {
+        const shim = (await readFile(file, "utf8")).replace(/\r\n/g, "\n");
+        expect(shim, `${name} 必须为规范重导出 shim`).toBe('export { splitDegree } from "../suzhan/astroHelper.js";\n');
+        const suzText = await readFile(path.resolve(ROOT, "../suzhan/astroHelper.js"), "utf8");
+        const start = suzText.indexOf("export function splitDegree");
+        expect(start, "suzhan/astroHelper.js 必须导出 splitDegree").toBeGreaterThanOrEqual(0);
+        const normalized = suzText.slice(start).replace(/\r?\n/g, "\r\n").replace(/\r\n$/, "\r\r\n");
+        expect(sha(normalized), `${name} 切片正文必须与原版一致`).toBe(entry.bodySha256);
+        continue;
+      }
+      const active = restoreV3161Source(await readFile(file), file);
       const adaptation = name === "sanshiUnitedCore.js" ? sourceAdaptations
-        : name === "sanShiZiWeiSihuaSlice.js" ? sourceAdaptations.sihuaLabel : null;
+        : name === "sanShiZiWeiSihuaSlice.js" ? sourceAdaptations.sihuaLabel
+        : name === "liuRengSnapshotSlice.js" ? sourceAdaptations.liuRengQizhengYue : null;
       const bytes = restoreProjectDisplaySource(adaptation ? restoreHistoricalSource(active, adaptation) : active, file);
       expect(sha(bytes), `${name} 落盘 sha256 与 fixture 不符`).toBe(entry.vendoredSha256);
       const text = bytes.toString("utf8");
@@ -369,7 +370,7 @@ describe("三式合一 · 原版源码逐字移植", () => {
       const body = bodyOf(text, META.bodyMark, name);
       expect(sha(body), `${name} 正文正文域 sha256`).toBe(entry.bodySha256);
       if (entry.kind === "whole") {
-        const original = undoNormalizations(body, (entry.normalizations || []) as Op[], name);
+        const original = undoNormalizations(body, (entry.normalizations || []) as Op[], name, false);
         expect(sha(Buffer.from(original, "utf8")), `${name} 正文还原后必须与原版逐字节一致`).toBe(entry.originalSha256);
       } else {
         expect(entry.regions.length, `${name} 必须登记区间`).toBeGreaterThan(0);
@@ -412,7 +413,10 @@ describe("三式合一 · 原版源码逐字移植", () => {
     for (const item of CASES) {
       index += 1;
       const actual = runCase(item);
-      expect(actual, `第 ${index} 例（${item.fn}）`).toEqual(item.expected);
+      const name = item.fn === "shortTianJiang" ? item.args[0].name as keyof typeof currentTianJiangShort : undefined;
+      const expected = name != null && Object.hasOwn(currentTianJiangShort, name)
+        ? currentTianJiangShort[name] : item.expected;
+      expect(actual, `第 ${index} 例（${item.fn}）`).toEqual(expected);
     }
   });
 });

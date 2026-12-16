@@ -1,6 +1,6 @@
 //! 旧 Spring BFF 契约还原：`bazi`（八字）与 `ziwei`（紫微斗数）两个 kind。
 //!
-//! 入参/出参口径与 `rust/horosa-engine/src/contract/mod.rs` 的 `java_args` 一致：
+//! 入参/出参口径与 `rust/xuanyu-engine/src/contract/mod.rs` 的 `java_args` 一致：
 //! - 入参是旧 Spring 的 params 字典（`date/time/zone/latitude/longitude/gender/hsys/zodiacal` +
 //!   平铺后的 `options`），本 crate 用一个纯函数把经纬度转成旧 Java 的 `"39n54"`/`"116e24"` 形式；
 //! - 出参是旧 BFF `result` 载荷（不含 `kind/name/params` 外壳）。
@@ -9,10 +9,10 @@
 //! `pub fn legacy(kind: &str, v: &Value) -> Result<Value, String>`。
 //!
 //! 算法来源（provenance）：
-//! - 历法层（真太阳时/儒略日/农历/节气/四柱）：`horosa_bazi::bazi_calendar` —— 参考 Java
+//! - 历法层（真太阳时/儒略日/农历/节气/四柱）：`xuanyu_bazi::bazi_calendar` —— 参考 Java
 //!   `astrostudy/{helper/NongliHelper,JdnHelper,model/NongLi,model/RealSunTimeOffset}` 的同口径移植，
 //!   星历为 Swiss 2.10.03（全仓单一口径）。
-//! - 四柱/十神/神煞/旺衰/调候/大运流年：`horosa_bazi::{bazi_columns,bazi_analysis,bazi_interpretation}`。
+//! - 四柱/十神/神煞/旺衰/调候/大运流年：`xuanyu_bazi::{bazi_columns,bazi_analysis,bazi_interpretation}`。
 //! - 紫微斗数（宫序/星曜落宫/ziweiIndex）：本 crate 内逐字移植 Java
 //!   `astrostudycn/{model/ZiWeiChart,model/ZiWeiHouse,model/ZiWeiStar,model/ZiWeiPattern,helper/ZiWeiHelper}`，
 //!   **不复用**前端 JS 口径的 `web/src-tauri/src/ziwei_engine.rs`（宫序/落宫/ziweiIndex 均不同）。

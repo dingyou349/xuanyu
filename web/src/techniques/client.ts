@@ -44,6 +44,6 @@ export function projectTechniqueText(result: TechniqueResult, selectedTitles?: r
     ...(!result.complete && !missing.length ? ['[结果不完整]\n请核对计算来源和提示后重试。'] : [])].filter(Boolean).join('\n\n');
 }
 
-export function techniqueResultMatches(result: TechniqueResult, technique: PilotTechnique, input: TechniqueInput): boolean {
+function techniqueResultMatches(result: TechniqueResult, technique: PilotTechnique, input: TechniqueInput): boolean {
   return result.technique === technique && canonicalTechniqueInput(result.input) === canonicalTechniqueInput(input);
 }

@@ -27,21 +27,21 @@
 //!     跳过 virPoints（`virtualPointReceiveAsp=false` 默认）与阿拉伯点；`asplist = MAJOR_ASPECTS + [45]`；
 //!     `Obvious = Exact ∪ {Applicative/Separative/None 中 orb ≤ MAX_MINOR_ASP_ORB}`。
 //!   - `:2323-2341 getImmediateAspects`：候选同 `objlists`（去 virPoints），`MAJOR_ASPECTS`。
-//!   - `:3001-3074 getSignAspects`：候选 = 七政 +（非传统）三王 = 10；`res[objA]=[]` 恒先置；
+//!   - `getSignAspects`：候选为七政及非传统盘三王，只为实际存在的行星创建条目；
 //!     宫位差 0/2/3/4/6/8/9/10 → 0/60/90/120/180/120/90/60，按 asp 升序排序。
 use serde_json::{json, Map, Value};
 
 /// `const.MAJOR_ASPECTS`。
 pub const MAJOR_ASPECTS: [f64; 5] = [0.0, 60.0, 90.0, 120.0, 180.0];
 /// `aspects.MAX_MINOR_ASP_ORB`。
-const MAX_MINOR_ASP_ORB: f64 = 3.0;
+pub(crate) const MAX_MINOR_ASP_ORB: f64 = 3.0;
 /// `aspects.MAX_EXACT_ORB`。
 const MAX_EXACT_ORB: f64 = 0.3;
 /// `aspects._BY_ASPECT_ORBS`（`aspects.py:50`）：byAspect 轨制的按相位封顶表。
-const BY_ASPECT_ORBS: [(i64, f64); 5] =
+pub(crate) const BY_ASPECT_ORBS: [(i64, f64); 5] =
     [(0, 8.0), (180, 8.0), (90, 8.0), (120, 8.0), (60, 4.0)];
-/// `aspects._LUM_BONUS_IDS`（`aspects.py:51`）：发光体/四轴才有 `luminaryOrbBonus` 加成。
-const LUM_BONUS_IDS: [&str; 4] = ["Sun", "Moon", "Asc", "MC"];
+/// `aspects._LUM_BONUS_IDS`（v3.16.0：仅日、月有 `luminaryOrbBonus` 加成，不含无自身轨的 Asc/MC）。
+const LUM_BONUS_IDS: [&str; 2] = ["Sun", "Moon"];
 
 const APPLICATIVE: &str = "Applicative";
 const SEPARATIVE: &str = "Separative";
@@ -86,7 +86,7 @@ const SIGN_NAMES: [&str; 12] = [
 ///
 /// 参考侧是**模块级全局** + push/pop 临界区；Rust 侧改成显式传值，避免跨请求串味。
 /// 常量表 `BY_ASPECT_ORBS/LUM_BONUS_IDS/MAX_MINOR_ASP_ORB` 与
-/// `horosa_western::election_scan_support` 的同名表同源（`aspects.py:37-51`），
+/// `xuanyu_western::election_scan_support` 的同名表同源（`aspects.py:37-51`），
 /// **只有这一份**语义，别再加第三份同义表。
 #[derive(Clone, Copy, Debug)]
 pub struct OrbPolicy {
@@ -126,10 +126,10 @@ impl OrbPolicy {
         OrbPolicy { mode, lum_bonus: bonus }
     }
 
-    /// `aspects.py:83-89 _effOrb`：只有 `Sun/Moon/Asc/MC` 按 bonus 放大。
-    fn eff_orb(&self, obj: &Obj) -> f64 {
+    /// `aspects.py:83-89 _effOrb`（v3.16.0）：日、月且自身轨 > 0 才按 bonus 放大。
+    pub(crate) fn eff_orb(&self, obj: &Obj) -> f64 {
         let o = obj.orb();
-        if self.lum_bonus > 0.0 && LUM_BONUS_IDS.contains(&obj.id.as_str()) {
+        if self.lum_bonus > 0.0 && o > 0.0 && LUM_BONUS_IDS.contains(&obj.id.as_str()) {
             return o * (1.0 + self.lum_bonus);
         }
         o
@@ -187,6 +187,11 @@ impl Obj {
         self.kind == "Planet"
     }
     fn orb(&self) -> f64 {
+        // The four angles are flatlib GenericObjects. Their orb is -1,
+        // including when simpleAsp averages the orbs of the two points.
+        if matches!(self.id.as_str(), "Asc" | "Desc" | "MC" | "IC") {
+            return -1.0;
+        }
         self.orb_override.unwrap_or_else(|| orb_of(&self.id) * self.orb_scale.unwrap_or(1.0))
     }
     fn movement(&self) -> &'static str {
@@ -216,7 +221,12 @@ fn objs_from(chart_objects: &[Value]) -> Vec<Obj> {
                 signlon: o["signlon"].as_f64()?,
                 lonspeed: o["lonspeed"].as_f64().unwrap_or(0.0),
                 kind: o["type"].as_str().unwrap_or("Generic").to_string(),
-                orb_override: o.get("_orbOverride").and_then(Value::as_f64),
+                // chart.pars uses GenericObject.orb() == -1, independently
+                // of Object's per-body overrides and scale. Pars Fortuna in
+                // chart.objects is an Object and has its own speed fields.
+                orb_override: if o["type"] == "Arabic Part" && o.get("lonspeed").is_none() {
+                    Some(-1.0)
+                } else { o.get("_orbOverride").and_then(Value::as_f64) },
                 orb_scale: o.get("_orbScale").and_then(Value::as_f64),
             })
         })
@@ -372,6 +382,25 @@ fn get_aspect(obj1: &Obj, obj2: &Obj, asp_list: &[f64], policy: &OrbPolicy, simp
         passive_in_orb,
         active_movement,
         passive_movement,
+    }
+}
+
+/// `chartdynamics._vocApplying` 用：返回 `(orb.abs(), movement)`（只要求 `asp.exists()` 且 movement 为 Applicative / Exact，不额外卡 `role.inOrb`）。
+pub(crate) fn voc_applying_pair(
+    obj: &Obj,
+    other: &Obj,
+    policy: &OrbPolicy,
+    simple_asp: bool,
+) -> Option<(f64, &'static str)> {
+    let props = get_aspect(obj, other, &MAJOR_ASPECTS, policy, simple_asp);
+    if props.typ == -1.0 {
+        return None;
+    }
+    let (_, movement) = role_of(&props, &obj.id)?;
+    if movement == APPLICATIVE || movement == EXACT {
+        Some((props.orb.abs(), movement))
+    } else {
+        None
     }
 }
 
@@ -569,12 +598,9 @@ pub fn get_immediate_aspects(
     Value::Object(res)
 }
 
-/// `perchart.getSignAspects()`（`signAsp`）：键恒为 10 行星，按宫位差映射并按 asp 升序。
+/// `perchart.getSignAspects()`（`signAsp`）：只包含盘中行星，按宫位差映射并按 asp 升序。
 pub fn get_sign_aspects(objs: &[Obj], tradition: bool) -> Value {
-    const SIGNS: [&str; 12] = [
-        "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio",
-        "Sagittarius", "Capricorn", "Aquarius", "Pisces",
-    ];
+    use crate::dignities::SIGN_LIST as SIGNS;
     let mut planets: Vec<&str> = vec!["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"];
     if !tradition {
         planets.extend(["Uranus", "Neptune", "Pluto"]);
@@ -582,33 +608,32 @@ pub fn get_sign_aspects(objs: &[Obj], tradition: bool) -> Value {
     let sign_idx = |o: &Obj| SIGNS.iter().position(|s| *s == o.sign);
     let mut res = Map::new();
     for obj_a in &planets {
+        let Some(a) = find(objs, obj_a) else { continue };
         let mut list: Vec<Value> = Vec::new();
-        if let Some(a) = find(objs, obj_a) {
-            if let Some(ia) = sign_idx(a) {
-                for obj_b in &planets {
-                    if obj_a == obj_b {
-                        continue;
-                    }
-                    let Some(b) = find(objs, obj_b) else { continue };
-                    let Some(ib) = sign_idx(b) else { continue };
-                    let mut delta = (ia as i64) - (ib as i64);
-                    if delta < 0 {
-                        delta += 12;
-                    }
-                    let asp = match delta {
-                        0 => Some(0),
-                        2 => Some(60),
-                        3 => Some(90),
-                        4 => Some(120),
-                        6 => Some(180),
-                        8 => Some(120),
-                        9 => Some(90),
-                        10 => Some(60),
-                        _ => None,
-                    };
-                    if let Some(asp) = asp {
-                        list.push(json!({ "asp": asp, "id": obj_b }));
-                    }
+        if let Some(ia) = sign_idx(a) {
+            for obj_b in &planets {
+                if obj_a == obj_b {
+                    continue;
+                }
+                let Some(b) = find(objs, obj_b) else { continue };
+                let Some(ib) = sign_idx(b) else { continue };
+                let mut delta = (ia as i64) - (ib as i64);
+                if delta < 0 {
+                    delta += 12;
+                }
+                let asp = match delta {
+                    0 => Some(0),
+                    2 => Some(60),
+                    3 => Some(90),
+                    4 => Some(120),
+                    6 => Some(180),
+                    8 => Some(120),
+                    9 => Some(90),
+                    10 => Some(60),
+                    _ => None,
+                };
+                if let Some(asp) = asp {
+                    list.push(json!({ "asp": asp, "id": obj_b }));
                 }
             }
         }
@@ -620,8 +645,12 @@ pub fn get_sign_aspects(objs: &[Obj], tradition: bool) -> Value {
 
 /// chart 的 `chart.objects` → `Obj` 列表（供 lib.rs 各 getter 复用）。
 pub fn objects_of(chart: &Value) -> Vec<Obj> {
-    chart["chart"]["objects"]
+    let mut objects = chart["chart"]["objects"]
         .as_array()
         .map(|list| objs_from(list))
-        .unwrap_or_default()
+        .unwrap_or_default();
+    // flatlib.Chart.get also searches chart.pars. These remain targets when
+    // virtualPointReceiveAsp is enabled, even though they have no own buckets.
+    if let Some(lots) = chart["lots"].as_array() { objects.extend(objs_from(lots)); }
+    objects
 }

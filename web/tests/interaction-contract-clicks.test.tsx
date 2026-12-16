@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import App from "../src/App";
 import { TECHNIQUE_MENU } from "../src/design/techniqueMenu";
 import { DIRECTION_TECHNIQUES } from "../src/direction/directionConstants";
@@ -14,7 +14,6 @@ vi.mock("../src/ResultPanel", async (importOriginal) => {
       ? <actual.ResultPanel {...props} />
       : <div data-testid="result-panel-stub">结果面板占位</div> };
 });
-
 
 /**
  * E11 交互契约 · 子页签逐档点击。
@@ -62,9 +61,7 @@ function mainText(): string {
 }
 
 afterEach(() => {
-  cleanup();
   vi.unstubAllGlobals();
-  sessionStorage.clear();
 });
 
 describe("交互契约 · 工作台子页签逐档点击", () => {

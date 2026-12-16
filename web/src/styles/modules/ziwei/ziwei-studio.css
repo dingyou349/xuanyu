@@ -1,0 +1,231 @@
+@reference "tailwindcss";
+@layer components {
+
+/* 紫微工作台核心骨架：顶栏、双栏/三栏布局、素白/宣纸/墨夜表面适配。
+ * 细粒度面板样式拆分至 ziwei-tokens / ziwei-board / ziwei-luck / ziwei-inspector / ziwei-panels / ziwei-settings-mobile。 */
+
+:root[data-theme="paper"][data-xuanyu-tone="snow"] .ziwei-studio-root {
+  --ziwei-surface-tint: var(--xy-surface-raised);
+}
+
+.ziwei-container,
+.ziwei-container.ziwei-studio-root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.ziwei-command-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--xy-text);
+  white-space: nowrap;
+}
+
+.ziwei-studio-root .ziwei-preset-quick-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px 0 10px;
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  color: var(--xy-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  width: auto;
+}
+
+.ziwei-luck-notice {
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: var(--xy-radius-sm);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-size: 12px;
+}
+
+.xuanyu-ziwei-dual-toggle-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--xy-surface);
+  padding: 2px;
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid var(--xy-border-strong);
+}
+
+.xuanyu-dual-toggle-btn {
+  padding: 3px 10px;
+  border-radius: var(--xy-radius-codex);
+  font-size: 11.5px;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: var(--xy-text-muted);
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .xuanyu-dual-toggle-btn:hover {
+    color: var(--xy-accent);
+  }
+}
+
+.xuanyu-dual-toggle-btn.is-active {
+  background: var(--xy-accent);
+  color: var(--xy-accent-contrast);
+  font-weight: 700;
+}
+
+/* 主体网格：仅在宽容器 >= 920px 启用两栏 / 三栏；窄容器与首页分屏实盘自动满幅单栏叠排 */
+@container xy-studio (min-width: 920px) {
+  .ziwei-studio-body.is-two-col {
+    grid-template-columns: minmax(0, 1fr) 368px;
+  }
+
+  .ziwei-studio-body.is-three-col {
+    grid-template-columns: 276px minmax(0, 1fr) 348px;
+  }
+}
+
+@container xy-studio (min-width: 1320px) {
+  .ziwei-studio-body.is-two-col {
+    grid-template-columns: minmax(0, 1fr) minmax(420px, 480px);
+    gap: 12px;
+  }
+
+  .ziwei-studio-body.is-three-col {
+    grid-template-columns: 272px minmax(0, 1fr) minmax(380px, 420px);
+    gap: 12px;
+  }
+}
+
+@container xy-studio (min-width: 1600px) {
+  .ziwei-studio-body.is-two-col {
+    grid-template-columns: minmax(0, 1fr) minmax(480px, 560px);
+    gap: 14px;
+  }
+
+  .ziwei-studio-body.is-three-col {
+    grid-template-columns: 292px minmax(0, 1fr) minmax(420px, 460px);
+    gap: 14px;
+  }
+}
+
+.ziwei-workspace-shell .xy-studio-pinned-col {
+  padding: 10px;
+  background: var(--xy-surface);
+  --xy-scroll-pad-block: 10px;
+  --xy-scroll-pad-inline: 10px;
+}
+
+.ziwei-workspace-shell .xy-studio-pinned-col .ziwei-settings-sidebar {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.ziwei-workspace-shell .ziwei-reading-deck {
+  position: static;
+  max-height: none;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ziwei-board-stage,
+.ziwei-board-stage-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+}
+
+.ziwei-board-frame {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  overflow: hidden;
+}
+
+.ziwei-grid-matrix-wrapper,
+.ziwei-board-frame .ziwei-grid-matrix-wrapper {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  overflow: hidden;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* 简明模式极轻单行术语微注 */
+.ziwei-term-strip-quiet {
+  padding: 1px 4px;
+  min-height: 22px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+/* 移动端副信息条（承接命局标签、晚子时双盘与笔记入口，保持顶栏严格 2 槽） */
+.ziwei-mobile-substrip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 2px 4px;
+}
+
+.ziwei-mobile-note-btn {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ziwei-mobile-note-btn:hover {
+    border-color: var(--xy-accent);
+    color: var(--xy-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xuanyu-dual-toggle-btn {
+    transition: none;
+  }
+}
+}

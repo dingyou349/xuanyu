@@ -4,7 +4,10 @@ import { AiMaterialsPanel } from '../src/ai/AiMaterialsPanel';
 import { createMaterialRecord, loadMaterials, saveMaterials } from '../src/ai/aiWorkspaceStore';
 
 const { extractMaterialFile } = vi.hoisted(() => ({ extractMaterialFile: vi.fn() }));
-vi.mock('../src/ai/aiMaterialFileImport', () => ({ extractMaterialFile }));
+vi.mock('../src/ai/aiMaterialFileImport', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/ai/aiMaterialFileImport')>()),
+  extractMaterialFile,
+}));
 beforeEach(() => { localStorage.clear(); vi.resetAllMocks(); });
 
 it('导入解析期间另一窗口修改资料时，不覆盖新资料', async () => {

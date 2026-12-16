@@ -1,0 +1,142 @@
+@layer components {
+.technique-quick-functions {
+  display: flex;
+  flex: 0 0 auto;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--xy-space-1);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-bottom: var(--xy-space-2);
+  padding: var(--xy-space-1);
+  border: 1px solid var(--xy-border);
+  border-radius: 999px;
+  background: var(--xy-surface);
+  overflow-x: auto;
+  scroll-padding-inline: var(--xy-space-2);
+}
+
+.technique-quick-functions .technique-quick-function {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.technique-quick-functions .technique-quick-function[aria-pressed="true"],
+.technique-quick-functions .technique-quick-function[aria-expanded="true"] {
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+/* Inline variant embedded inside StudioCommandBar: borderless ghost utility links */
+.technique-quick-functions.is-inline,
+.xy-studio-quick-slot .technique-quick-functions {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.technique-quick-functions.is-inline .technique-quick-function,
+.xy-studio-quick-slot .technique-quick-functions .technique-quick-function {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.technique-quick-functions.is-inline .technique-quick-function:last-child,
+.xy-studio-quick-slot .technique-quick-functions .technique-quick-function:last-child {
+  color: var(--xy-accent);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .technique-quick-functions .technique-quick-function:hover:not(:disabled) {
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+}
+
+.technique-quick-functions .technique-quick-function:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: -2px;
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  .technique-quick-functions:not(.is-inline) {
+    gap: 3px;
+    margin-bottom: 6px;
+    padding: 2px 4px;
+    border-color: var(--xy-hairline);
+    background: var(--xy-surface-sunken);
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%);
+  }
+  @supports not (scrollbar-width: none) {
+  .technique-quick-functions:not(.is-inline)::-webkit-scrollbar {
+    display: none;
+  }
+  }
+  .technique-quick-functions:not(.is-inline) .technique-quick-function {
+    min-height: var(--xy-touch);
+    height: var(--xy-touch);
+    min-width: var(--xy-touch);
+    padding: 0 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .technique-quick-functions:not(.is-inline) .technique-quick-function:is([aria-pressed="true"], [aria-expanded="true"]) {
+    border-color: color-mix(in srgb, var(--xy-accent) 42%, var(--xy-hairline));
+    background: var(--xy-surface-raised);
+    color: var(--xy-accent);
+    font-weight: 600;
+  }
+  .technique-quick-functions.is-inline .technique-quick-function,
+  .xy-studio-quick-slot .technique-quick-functions .technique-quick-function {
+    height: var(--xy-touch);
+    min-height: var(--xy-touch);
+    min-width: var(--xy-touch);
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}
+
+@media (forced-colors: active) {
+  .technique-quick-functions .technique-quick-function:is([aria-pressed="true"], [aria-expanded="true"]) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .technique-quick-functions .technique-quick-function:is([aria-pressed="true"], [aria-expanded="true"]):focus-visible {
+    outline-color: HighlightText;
+  }
+}
+}

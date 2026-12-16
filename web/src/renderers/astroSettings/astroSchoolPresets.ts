@@ -203,7 +203,7 @@ const DEFAULT_ORBS: Record<string, number> = {
 };
 const MOIETY_OVERRIDES: Record<string, number> = { Venus: 7 };
 
-export function aspectModelFromOrbs(orbs: Record<string, unknown> | null | undefined): "whole" | "degree" | "custom" {
+function aspectModelFromOrbs(orbs: Record<string, unknown> | null | undefined): "whole" | "degree" | "custom" {
   if (!orbs || typeof orbs !== "object") return "whole";
   const changed = Object.keys(orbs).filter(key => DEFAULT_ORBS[key] === undefined || Number(orbs[key]) !== DEFAULT_ORBS[key]);
   const moietyKeys = Object.keys(MOIETY_OVERRIDES);
@@ -231,13 +231,3 @@ export function currentSchoolPreset(settings: PresetSettingsView | undefined): s
   });
 }
 
-export default {
-  SCHOOL_PRESETS,
-  SCHOOL_PRESET_OPTIONS,
-  SCHOOL_PRESET_DEFAULT,
-  SCHOOL_PRESET_CUSTOM,
-  normalizeSchoolPreset,
-  presetOf,
-  zodiacSelectValue,
-  currentSchoolPreset,
-};

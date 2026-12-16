@@ -12,7 +12,7 @@
 import { DI_ZI, SI_HUA_MAP } from "./ziweiConstants";
 import { ZIWEI_SIHUA_CUSTOM_STORAGE_KEY, ZIWEI_BRIGHTNESS_CUSTOM_STORAGE_KEY,
   notifyZiweiCustomSettingsChanged } from '../../platform/zeri/ziweiCustomSettings';
-export { ZIWEI_SIHUA_CUSTOM_STORAGE_KEY, ZIWEI_BRIGHTNESS_CUSTOM_STORAGE_KEY } from '../../platform/zeri/ziweiCustomSettings';
+;
 
 export type SiHuaTuple = [string, string, string, string];
 export type SiHuaTable = Record<string, SiHuaTuple>;
@@ -23,12 +23,12 @@ export type Gan = (typeof GAN_LIST)[number];
 
 /** 庙旺九档（与原版 BRIGHTNESS_GRADES 同口径） */
 export const BRIGHTNESS_GRADES = ["庙", "旺", "得", "地", "利", "平", "闲", "不", "陷"] as const;
-export type BrightnessGrade = (typeof BRIGHTNESS_GRADES)[number];
+type BrightnessGrade = (typeof BRIGHTNESS_GRADES)[number];
 
 export const SI_HUA_NAMES = ["禄", "权", "科", "忌"] as const;
 
 /** 原版十干四化各派差异（顺序 禄/权/科/忌；未列干支沿用通行表）。 */
-export const SI_HUA_SCHOOL_OVERRIDES: Record<string, Partial<Record<string, SiHuaTuple>>> = {
+const SI_HUA_SCHOOL_OVERRIDES: Record<string, Partial<Record<string, SiHuaTuple>>> = {
   beipai: {},
   zhongzhou: {
     戊: ["贪狼", "太阴", "太阳", "天机"],
@@ -57,7 +57,7 @@ export function siHuaTableFor(school: string): SiHuaTable {
 }
 
 /** 一行的严格清洗：必须 4 个非空字符串且互不重复；否则返回 null。 */
-export function cleanSihuaRow(raw: unknown): SiHuaTuple | null {
+function cleanSihuaRow(raw: unknown): SiHuaTuple | null {
   if (!Array.isArray(raw) || raw.length !== 4) return null;
   const names = raw.map((item) => (typeof item === "string" ? item.trim() : ""));
   if (names.some((name) => !name)) return null;
@@ -143,7 +143,7 @@ function parseStoredJson(raw: unknown): { value: unknown; failed: boolean } {
  * - 全无合法行 → null（调用侧回退通用表并提示）；
  * - 物理行内重复星名按非法行处理（避免保存校验绕过）。
  */
-export function normalizeStoredSihuaTable(raw: unknown): {
+function normalizeStoredSihuaTable(raw: unknown): {
   table: SiHuaTable | null;
   repaired: boolean;
 } {
@@ -183,35 +183,29 @@ function getLocalStorage(): Storage | null {
   }
 }
 
-export function loadSihuaCustomFromStorage(
+function readCustomTableFromStorage<T>(
+  key: string,
+  normalizer: (raw: unknown) => { table: T | null; repaired: boolean },
   storage?: Storage | null,
-): CustomTableReadResult<SiHuaTable> {
+): CustomTableReadResult<T> {
   const store = storage === undefined ? getLocalStorage() : storage;
   if (!store) return { table: null, invalid: false, repaired: false, present: false };
   let raw: string | null;
   try {
-    raw = store.getItem(ZIWEI_SIHUA_CUSTOM_STORAGE_KEY);
+    raw = store.getItem(key);
   } catch {
     return { table: null, invalid: false, repaired: false, present: false };
   }
   if (raw === null) return { table: null, invalid: false, repaired: false, present: false };
-  const normalized = normalizeStoredSihuaTable(raw);
-  return {
-    table: normalized.table,
-    invalid: normalized.table === null,
-    repaired: normalized.repaired,
-    present: true,
-  };
+  const normalized = normalizer(raw);
+  return { table: normalized.table, invalid: normalized.table === null, repaired: normalized.repaired, present: true };
 }
 
-export function saveSihuaCustomToStorage(
-  table: SiHuaTable,
-  storage?: Storage | null,
-): boolean {
+function writeCustomTableToStorage(key: string, table: unknown, storage?: Storage | null): boolean {
   const store = storage === undefined ? getLocalStorage() : storage;
   if (!store) return false;
   try {
-    store.setItem(ZIWEI_SIHUA_CUSTOM_STORAGE_KEY, JSON.stringify(table));
+    store.setItem(key, JSON.stringify(table));
     try { notifyZiweiCustomSettingsChanged(); } catch { /* Storage has already succeeded. */ }
     return true;
   } catch {
@@ -219,15 +213,27 @@ export function saveSihuaCustomToStorage(
   }
 }
 
+export function loadSihuaCustomFromStorage(storage?: Storage | null): CustomTableReadResult<SiHuaTable> {
+  return readCustomTableFromStorage(ZIWEI_SIHUA_CUSTOM_STORAGE_KEY, normalizeStoredSihuaTable, storage);
+}
+
+export function saveSihuaCustomToStorage(table: SiHuaTable, storage?: Storage | null): boolean {
+  return writeCustomTableToStorage(ZIWEI_SIHUA_CUSTOM_STORAGE_KEY, table, storage);
+}
+
 /** 读取期归一：非法格丢弃；任一格被丢弃标记 repaired；零有效格 → null。 */
-export function normalizeStoredBrightnessTable(raw: unknown): {
-  table: StarLightTable | null;
-  repaired: boolean;
-} {
+function scanBrightnessTable(
+  raw: unknown,
+  strictErrors?: string[],
+): { table: StarLightTable | null; repaired: boolean } {
   const parsed = parseStoredJson(raw);
-  if (parsed.failed) return { table: null, repaired: false };
+  if (parsed.failed) {
+    strictErrors?.push("配置格式有误，请检查括号、引号与逗号后重试");
+    return { table: null, repaired: false };
+  }
   const obj = parsed.value;
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+    strictErrors?.push("自定义亮度表必须是 { 星曜: { 地支: 亮度 } } 形式的对象");
     return { table: null, repaired: false };
   }
 
@@ -236,7 +242,13 @@ export function normalizeStoredBrightnessTable(raw: unknown): {
   for (const rawStar of Object.keys(obj as Record<string, unknown>)) {
     const star = rawStar.trim();
     const row = (obj as Record<string, unknown>)[rawStar];
-    if (!star || !row || typeof row !== "object" || Array.isArray(row)) {
+    if (!star) {
+      strictErrors?.push("星曜名不可为空");
+      repaired = true;
+      continue;
+    }
+    if (!row || typeof row !== "object" || Array.isArray(row)) {
+      strictErrors?.push(`星曜「${star}」必须是 { 地支: 亮度 } 对象`);
       repaired = true;
       continue;
     }
@@ -245,57 +257,46 @@ export function normalizeStoredBrightnessTable(raw: unknown): {
       const branch = rawBranch.trim();
       const rawGrade = (row as Record<string, unknown>)[rawBranch];
       const grade = typeof rawGrade === "string" ? rawGrade.trim() : "";
-      if (DI_ZI.includes(branch) && (BRIGHTNESS_GRADES as readonly string[]).includes(grade)) {
-        clean[branch] = grade;
-      } else {
+      if (!DI_ZI.includes(branch)) {
+        strictErrors?.push(`星曜「${star}」的地支「${rawBranch}」不合法（应为子、丑…亥）`);
         repaired = true;
+        continue;
       }
+      if (!(BRIGHTNESS_GRADES as readonly string[]).includes(grade)) {
+        strictErrors?.push(`星曜「${star}」在「${branch}」的亮度「${String(rawGrade)}」不合法（应为 庙/旺/得/地/利/平/闲/不/陷）`);
+        repaired = true;
+        continue;
+      }
+      clean[branch] = grade;
     }
     if (Object.keys(clean).length > 0) {
       out[star] = clean;
     } else {
+      strictErrors?.push(`星曜「${star}」未填写任何有效亮度`);
       repaired = true;
     }
   }
 
-  if (Object.keys(out).length === 0) return { table: null, repaired: false };
+  if (Object.keys(out).length === 0) {
+    if (strictErrors && strictErrors.length === 0) strictErrors.push("自定义亮度表为空，请至少填写一颗星曜的亮度");
+    return { table: null, repaired: false };
+  }
   return { table: out, repaired };
 }
 
-export function loadBrightnessCustomFromStorage(
-  storage?: Storage | null,
-): CustomTableReadResult<StarLightTable> {
-  const store = storage === undefined ? getLocalStorage() : storage;
-  if (!store) return { table: null, invalid: false, repaired: false, present: false };
-  let raw: string | null;
-  try {
-    raw = store.getItem(ZIWEI_BRIGHTNESS_CUSTOM_STORAGE_KEY);
-  } catch {
-    return { table: null, invalid: false, repaired: false, present: false };
-  }
-  if (raw === null) return { table: null, invalid: false, repaired: false, present: false };
-  const normalized = normalizeStoredBrightnessTable(raw);
-  return {
-    table: normalized.table,
-    invalid: normalized.table === null,
-    repaired: normalized.repaired,
-    present: true,
-  };
+function normalizeStoredBrightnessTable(raw: unknown): {
+  table: StarLightTable | null;
+  repaired: boolean;
+} {
+  return scanBrightnessTable(raw);
 }
 
-export function saveBrightnessCustomToStorage(
-  table: StarLightTable,
-  storage?: Storage | null,
-): boolean {
-  const store = storage === undefined ? getLocalStorage() : storage;
-  if (!store) return false;
-  try {
-    store.setItem(ZIWEI_BRIGHTNESS_CUSTOM_STORAGE_KEY, JSON.stringify(table));
-    try { notifyZiweiCustomSettingsChanged(); } catch { /* Storage has already succeeded. */ }
-    return true;
-  } catch {
-    return false;
-  }
+export function loadBrightnessCustomFromStorage(storage?: Storage | null): CustomTableReadResult<StarLightTable> {
+  return readCustomTableFromStorage(ZIWEI_BRIGHTNESS_CUSTOM_STORAGE_KEY, normalizeStoredBrightnessTable, storage);
+}
+
+export function saveBrightnessCustomToStorage(table: StarLightTable, storage?: Storage | null): boolean {
+  return writeCustomTableToStorage(ZIWEI_BRIGHTNESS_CUSTOM_STORAGE_KEY, table, storage);
 }
 
 export type BrightnessValidation =
@@ -311,55 +312,8 @@ export type BrightnessValidation =
  */
 export function validateBrightnessTable(raw: unknown): BrightnessValidation {
   const errors: string[] = [];
-  const parsed = parseStoredJson(raw);
-  if (parsed.failed) {
-    return { ok: false, errors: ["JSON 解析失败，请检查括号、引号与逗号后重试"] };
-  }
-  const obj = parsed.value;
-  if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
-    return { ok: false, errors: ["自定义亮度表必须是 { 星曜: { 地支: 亮度 } } 形式的对象"] };
-  }
-
-  const table: StarLightTable = {};
-  for (const rawStar of Object.keys(obj as Record<string, unknown>)) {
-    const star = rawStar.trim();
-    if (!star) {
-      errors.push("星曜名不可为空");
-      continue;
-    }
-    const row = (obj as Record<string, unknown>)[rawStar];
-    if (!row || typeof row !== "object" || Array.isArray(row)) {
-      errors.push(`星曜「${star}」必须是 { 地支: 亮度 } 对象`);
-      continue;
-    }
-    const clean: Record<string, string> = {};
-    for (const rawBranch of Object.keys(row as Record<string, unknown>)) {
-      const branch = rawBranch.trim();
-      const rawGrade = (row as Record<string, unknown>)[rawBranch];
-      const grade = typeof rawGrade === "string" ? rawGrade.trim() : "";
-      if (!DI_ZI.includes(branch)) {
-        errors.push(`星曜「${star}」的地支「${rawBranch}」不合法（应为子、丑…亥）`);
-        continue;
-      }
-      if (!(BRIGHTNESS_GRADES as readonly string[]).includes(grade)) {
-        errors.push(
-          `星曜「${star}」在「${branch}」的亮度「${String(rawGrade)}」不合法（应为 庙/旺/得/地/利/平/闲/不/陷）`,
-        );
-        continue;
-      }
-      clean[branch] = grade;
-    }
-    if (Object.keys(clean).length === 0) {
-      errors.push(`星曜「${star}」未填写任何有效亮度`);
-      continue;
-    }
-    table[star] = clean;
-  }
-
-  if (errors.length === 0 && Object.keys(table).length === 0) {
-    errors.push("自定义亮度表为空，请至少填写一颗星曜的亮度");
-  }
-  if (errors.length > 0) return { ok: false, errors: errors.slice(0, 20) };
+  const { table } = scanBrightnessTable(raw, errors);
+  if (errors.length > 0 || !table) return { ok: false, errors: errors.slice(0, 20) };
   return { ok: true, table };
 }
 

@@ -145,25 +145,33 @@ export function sequenceFuturePerfect(facts, a, b){
 
 // 完成度三分（3 大征象：上升星/月亮/事件守护星，免受 凶/逆/燃/陷 的数量）
 // opts.exemptCombust(可选):燃烧豁免的征象星键([Q-296/T-281] 合日即所求时不因燃烧判不安全);缺省=现状。
+export const THIRDS_SHARED_NOTE = '同一颗星身兼两职，按职位各计一份：它安全，两份都算安全；不安全，两份都不算';
 export function completionThirds(facts, sigKeys, opts){
 	const safe = [];
 	const unsafe = [];
 	const exempt = (opts && Array.isArray(opts.exemptCombust)) ? opts.exemptCombust : [];
-	sigKeys.filter(Boolean).forEach((k) => {
+	const given = sigKeys.filter(Boolean);
+	const keys = given.filter((k, i) => given.indexOf(k) === i);
+	const okOf = {};
+	keys.forEach((k) => {
 		const p = facts.planets[k];
 		if(!p) return;
 		const ok = !p.retro && (p.combustion !== 'combust' || exempt.indexOf(k) >= 0) && p.dignityScore > -4;
+		okOf[k] = ok;
 		(ok ? safe : unsafe).push(k);
 	});
-	const n = safe.length;
-	const total = safe.length + unsafe.length;
+	const roles = given.filter((k) => Object.prototype.hasOwnProperty.call(okOf, k));
+	const n = roles.filter((k) => okOf[k]).length;
+	const total = roles.length;
 	let fraction = 'none';
 	if(total > 0){
 		if(n === total && total >= 3) fraction = 'all';
 		else if(n >= 2) fraction = '2/3';
 		else if(n === 1) fraction = '1/3';
 	}
-	return { safe, unsafe, count: n, total, fraction };
+	const out = { safe, unsafe, count: n, total, fraction };
+	if(keys.length < given.length){ out.sharedStar = true; out.stars = safe.length + unsafe.length; }
+	return out;
 }
 
 // 主分析：sigA=问卜者征象星, sigB=事项征象星
@@ -173,6 +181,11 @@ export function analyzePerfection(facts, sigA, sigB, opts){
 	const result = { perfects: false, method: null, translator: null, collector: null, ease: null, byWhom: null, destroyed: false, destruction: null, detail, aspect: null };
 	if(!sigA || !sigB || !facts.planets[sigA] || !facts.planets[sigB]){
 		detail.push('征象星不全，无法判断完成法。');
+		return result;
+	}
+	if(sigA === sigB){
+		result.sameSignificator = true;
+		detail.push(`同主一星：不以两星成相论 —— 命主与事项主同为 ${cn(sigA)}，一颗星不能与自己成相、传光或汇集，完成法不适用；看这颗星本身的状态与月亮。`);
 		return result;
 	}
 	const pA = facts.planets[sigA];

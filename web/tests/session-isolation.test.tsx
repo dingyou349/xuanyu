@@ -18,7 +18,7 @@ const session = (id: string): Session => ({
   expiresIn: 900,
   user: {
     id,
-    email: `${id}@horosa.test`,
+    email: `${id}@xuanyu.test`,
     displayName: id,
     role: "USER",
     status: "ACTIVE",
@@ -93,7 +93,7 @@ it("A刷新失败后在原档案页登录B不会显示A缓存", async () => {
       name: /登录 \/ 注册/,
     })[0],
   );
-  fireEvent.change(screen.getByLabelText("邮箱"), {
+  fireEvent.change(await screen.findByLabelText("邮箱"), {
     target: { value: b.user.email },
   });
   fireEvent.change(screen.getByLabelText("密码"), {
@@ -211,8 +211,8 @@ it("会员账户更换后丢弃旧订单及权益延迟响应", async () => {
 
 it.each(["link", "qr"])("生成%s后退出与新登录清除支付凭据", async (type) => {
   setSession(a);
-  vi.stubGlobal("HorosaNative", undefined);
-  vi.stubGlobal("HorosaBridge", undefined);
+  vi.stubGlobal("XuanyuNative", undefined);
+  vi.stubGlobal("XuanyuBridge", undefined);
   vi.stubGlobal("fetch", async (url: string) => {
     if (url.endsWith("/pay"))
       return Response.json({
@@ -249,8 +249,8 @@ it.each(["link", "qr"])("生成%s后退出与新登录清除支付凭据", async
 
 it("迟到支付响应不能为下一账号生成支付凭据", async () => {
   setSession(a);
-  vi.stubGlobal("HorosaNative", undefined);
-  vi.stubGlobal("HorosaBridge", undefined);
+  vi.stubGlobal("XuanyuNative", undefined);
+  vi.stubGlobal("XuanyuBridge", undefined);
   const pending = deferred<Response>(),
     entered = deferred<void>();
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {

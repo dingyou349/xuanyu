@@ -9,16 +9,17 @@ const TRIGRAMS={
   "艮":{name:"艮",yao:[0,0,1]}, "坤":{name:"坤",yao:[0,0,0]},
 } as const;
 type Trigram=typeof TRIGRAMS[keyof typeof TRIGRAMS];
+// v3.16.0: 天干按纳甲（《钦定协纪辨方书》卷一〈纳甲〉）、地支按二十四方位（《御定星历考原》卷一）。
 const GAN_GUA:Record<string,Trigram>={
-  "甲":TRIGRAMS.乾,"乙":TRIGRAMS.坤,"丙":TRIGRAMS.离,
-  "丁":TRIGRAMS.兑,"戊":TRIGRAMS.坎,"己":TRIGRAMS.艮,
+  "甲":TRIGRAMS.乾,"乙":TRIGRAMS.坤,"丙":TRIGRAMS.艮,
+  "丁":TRIGRAMS.兑,"戊":TRIGRAMS.坎,"己":TRIGRAMS.离,
   "庚":TRIGRAMS.震,"辛":TRIGRAMS.巽,"壬":TRIGRAMS.乾,"癸":TRIGRAMS.坤,
 };
 const ZHI_GUA:Record<string,Trigram>={
-  "子":TRIGRAMS.坎,"丑":TRIGRAMS.艮,"寅":TRIGRAMS.震,
-  "卯":TRIGRAMS.震,"辰":TRIGRAMS.巽,"巳":TRIGRAMS.离,
-  "午":TRIGRAMS.离,"未":TRIGRAMS.坤,"申":TRIGRAMS.兑,
-  "酉":TRIGRAMS.兑,"戌":TRIGRAMS.乾,"亥":TRIGRAMS.坎,
+  "子":TRIGRAMS.坎,"丑":TRIGRAMS.艮,"寅":TRIGRAMS.艮,
+  "卯":TRIGRAMS.震,"辰":TRIGRAMS.巽,"巳":TRIGRAMS.巽,
+  "午":TRIGRAMS.离,"未":TRIGRAMS.坤,"申":TRIGRAMS.坤,
+  "酉":TRIGRAMS.兑,"戌":TRIGRAMS.乾,"亥":TRIGRAMS.乾,
 };
 function fromYao(three:readonly number[]):Trigram {
   return Object.values(TRIGRAMS).find(t=>t.yao.every((n,i)=>n===three[i])) || TRIGRAMS.乾;

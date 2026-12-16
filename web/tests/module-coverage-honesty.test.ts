@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COMPLETE_MODULE_DIRECTORY } from "../src/components/moduleForm/completeModuleDirectory";
+import { COMPLETE_MODULE_DIRECTORY } from "../src/components/module-form/completeModuleDirectory";
 
 /**
  * 模块目录标称 = 真实能力。
@@ -30,7 +30,7 @@ describe("模块目录标称必须与真实能力一致（严禁虚标）", () =
     expect(m!.coverage).toBe("partial-core");
     // 已实算部分必须如实说明来源（引擎逐字移植），剩余边界也必须写明
     expect(m!.coverageNote || "").toMatch(/本地历法实算|本地实算/);
-    expect(m!.coverageNote || "").toMatch(/域外（BC\/万年后）农历月桥未取数/);
+    expect(m!.coverageNote || "").toMatch(/公元前与万年后的超范围农历月暂不提供/);
     // 事盘存档已由 renderers/xianqin/XianQinCaseArchive.tsx 接入，不得再声称缺失
     expect(m!.coverageNote || "").not.toMatch(/事盘存档回写/);
   });

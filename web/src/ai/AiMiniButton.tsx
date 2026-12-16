@@ -1,12 +1,7 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
+import { cn } from "@/design/cn";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-/**
- * AI 面板里的小胶囊按钮：4 个文件里 13 处都是同一串
- * <button type="button" className="ai-mini-pill-btn" …>。
- * 只统一外壳（类名、type、禁用态语义），样式仍由 ai.css 的 .ai-mini-pill-btn 决定。
- * tone 只影响文字色：danger=朱砂（取消/删除）、accent=金色（追问问答等业务强调）。
- */
 export interface AiMiniButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
   tone?: "default" | "danger" | "accent";
@@ -16,12 +11,9 @@ export interface AiMiniButtonProps extends ButtonHTMLAttributes<HTMLButtonElemen
   outlined?: boolean;
 }
 
-const toneColor: Record<NonNullable<AiMiniButtonProps["tone"]>, string | undefined> = {
-  default: undefined,
-  danger: "var(--xy-danger)",
-  accent: "var(--xy-gold)",
-};
-
+/**
+ * AI 面板小胶囊按钮：直接复用 `ui/button` (`variant="pill" | "destructive" | "gold"`)。
+ */
 export function AiMiniButton({
   children,
   tone = "default",
@@ -32,23 +24,24 @@ export function AiMiniButton({
   type = "button",
   ...props
 }: AiMiniButtonProps) {
-  const color = toneColor[tone];
+  const variant = tone === "danger" ? "destructive" : tone === "accent" ? "gold" : "pill";
   return (
-    <ShadcnButton unstyled
+    <ShadcnButton
       {...props}
       type={type}
-      className={className ? `ai-mini-pill-btn ${className}` : "ai-mini-pill-btn"}
-      style={{
-        ...(color ? { color } : null),
-        ...(tone === "accent" ? { fontWeight: 600 } : null),
-        ...(block ? { width: "100%", padding: "6px 0" } : null),
-        ...(outlined ? { border: "1px solid var(--xy-border-strong)" } : null),
-        ...style,
-      }}
+      variant={variant}
+      size="xs"
+      className={cn(
+        "ai-mini-pill-btn rounded-full",
+        tone === "accent" && "font-semibold",
+        block && "w-full py-1.5",
+        outlined && "border-xy-border-strong",
+        className
+      )}
+      style={style}
     >
       {children}
     </ShadcnButton>
   );
 }
 
-export default AiMiniButton;

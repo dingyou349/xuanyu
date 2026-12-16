@@ -1,8 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { render } from "@testing-library/react";
 import { SolarTermHead } from "../src/ai/AiSolarTermChrome";
-import { HomeHero } from "../src/pages/home/HomeHero";
 import {
   SOLAR_TERMS,
   SOLAR_TERM_PREF_STORAGE_KEY,
@@ -21,10 +20,6 @@ describe("二十四节气七十二候与时令偏好", () => {
     document.documentElement.removeAttribute("data-season");
     document.documentElement.removeAttribute("data-term-mode");
     document.documentElement.style.cssText = "";
-  });
-
-  afterEach(() => {
-    localStorage.clear();
   });
 
   it("24 节气各配完整三候（共 72 候）及中国传统色雅称", () => {
@@ -108,24 +103,6 @@ describe("二十四节气七十二候与时令偏好", () => {
     expect(header.container.textContent).not.toContain("交节");
   });
 
-  it("首页节气行只在 auto 实算态展示交节时刻", () => {
-    const renderHero = () =>
-      render(createElement(HomeHero, {
-        onBrowse: () => {},
-      }));
-
-    saveSolarTermPref({ mode: "auto", pinnedTermName: null });
-    const auto = renderHero();
-    expect(auto.container.querySelector(".xy-term-line")?.textContent).toContain("交节");
-    auto.unmount();
-
-    saveSolarTermPref({ mode: "pinned", pinnedTermName: "白露" });
-    const pinned = renderHero();
-    const line = pinned.container.querySelector(".xy-term-line")?.textContent ?? "";
-    expect(line).toContain("白露");
-    expect(line).not.toContain("交节");
-  });
-
   it("applySolarTermTheme 在 quiet 模式下关闭宣彩晕染并写入 data-term-mode", () => {
     const state = fallbackSolarTerm();
     const root = document.createElement("div");
@@ -145,7 +122,7 @@ describe("二十四节气七十二候与时令偏好", () => {
 import { applySurfaceMood, surfaceMoodForPage } from "../src/shell/appearance";
 
 describe("双场域渲染协议 (seasonal / studio)", () => {
-  it("排盘与 3D 天文馆自动进入纯净 studio 场域，其余根页面保持 seasonal 时令场域", () => {
+  it("排盘与二级沉浸页自动进入纯净 studio 场域，其余一级根页面保持 seasonal 时令场域", () => {
     expect(surfaceMoodForPage("home")).toBe("seasonal");
     expect(surfaceMoodForPage("techniques")).toBe("seasonal");
     expect(surfaceMoodForPage("lidian")).toBe("seasonal");
@@ -153,6 +130,10 @@ describe("双场域渲染协议 (seasonal / studio)", () => {
     expect(surfaceMoodForPage("profile")).toBe("seasonal");
     expect(surfaceMoodForPage("chart")).toBe("studio");
     expect(surfaceMoodForPage("planetarium")).toBe("studio");
+    expect(surfaceMoodForPage("dianji")).toBe("studio");
+    expect(surfaceMoodForPage("verify")).toBe("studio");
+    expect(surfaceMoodForPage("astrodata")).toBe("studio");
+    expect(surfaceMoodForPage("xuanshi")).toBe("studio");
 
     const root = document.createElement("div");
     applySurfaceMood("seasonal", root);

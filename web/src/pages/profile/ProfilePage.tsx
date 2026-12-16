@@ -1,6 +1,7 @@
+import "@/styles/modules/profile/profile-styles";
 import { Button as ShadcnButton } from "@/components/ui/button";
-import { HolographicLayers, useHolographicMotion } from "@/components/ui/holographic-surface";
-import { Activity, useEffect, useId, useRef, useState } from "react";
+import { Activity, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Plus, RefreshCw, UserCheck } from "lucide-react";
 import type { Session, SavedCalculation, ResultProvenance } from "../../types";
 import type { UserProfile } from "../../profile/profileManager";
 import type { ProfileEditorEntry } from "../../profile/ProfileModal";
@@ -10,10 +11,13 @@ import {
   setActiveProfileId,
   deleteProfile,
   saveProfile,
+  toggleProfilePin,
+  duplicateProfile,
+  touchProfileLastUsed,
 } from "../../profile/profileManager";
+import { computeProfileAstroPreview } from "../../profile/profileAstroPreview";
 import { sageToUserProfile, type SageCase } from "../../profile/sageCaseData";
 import { flushProfilesToBackend, getProfileBackendError } from "../../profile/profileBackend";
-import { XQPageHeader } from "../../components/xq-ui";
 import { TabNavigation } from "@/components/ui/tab-navigation";
 import { ProfileIdentity } from "./ProfileIdentity";
 import { ProfileBirthProfiles } from "./ProfileBirthProfiles";
@@ -22,7 +26,6 @@ import { ProfileSages } from "./ProfileSages";
 import { ProfileSettings } from "./ProfileSettings";
 import { ProfileAttribution } from "./ProfileAttribution";
 import type { ThemeId } from "../../design/tokens";
-import "./profile-redesign.css";
 
 type ProfileTab = "profiles" | "charts" | "sages" | "settings";
 
@@ -37,15 +40,30 @@ export interface ProfilePageProps {
   onLogin: () => void;
   onLogout: () => Promise<void>;
   onOpen: (chart: SavedCalculation, provenance: ResultProvenance) => void;
+  onAskCase?: (chart: SavedCalculation, provenance: ResultProvenance) => void;
   onSave: (chart: SavedCalculation, provenance: ResultProvenance) => void;
   onSwitchProfile?: (profile: UserProfile) => void;
   onSelectForChart?: (profile: UserProfile, preferredKind?: string) => void;
+  onCompareProfiles?: (primary: UserProfile, secondary: UserProfile) => void;
+  onAskProfile?: (profile: UserProfile) => void;
   onOpenProfileModal: (entry?: ProfileEditorEntry) => void;
   onThemeChange: (theme: ThemeId) => void;
   onOpenAbout: () => void;
   onOpenLegal: () => void;
   notice?: (message: string) => void;
   onOpenMore?: () => void;
+  onOpenMember?: () => void;
+}
+
+function consumeRequestedProfileTab(): ProfileTab | null {
+  try {
+    const raw = sessionStorage.getItem("xuanyu.profile.requestedTab");
+    if (raw === "profiles" || raw === "charts" || raw === "sages" || raw === "settings") {
+      sessionStorage.removeItem("xuanyu.profile.requestedTab");
+      return raw;
+    }
+  } catch { /* ignore */ }
+  return null;
 }
 
 export function ProfilePage({
@@ -59,24 +77,38 @@ export function ProfilePage({
   onLogin,
   onLogout,
   onOpen,
+  onAskCase,
   onSave,
   onSwitchProfile,
   onSelectForChart,
+  onCompareProfiles,
+  onAskProfile,
   onOpenProfileModal,
   onThemeChange,
   onOpenAbout,
   onOpenLegal,
   notice,
   onOpenMore,
+  onOpenMember,
 }: ProfilePageProps) {
   const page = useRef<HTMLDivElement>(null);
-  useHolographicMotion(page);
-  const [tab, setTab] = useState<ProfileTab>(defaultTab);
-  const [visited, setVisited] = useState<Set<ProfileTab>>(() => new Set([defaultTab]));
+  const [tab, setTab] = useState<ProfileTab>(() => consumeRequestedProfileTab() ?? defaultTab);
+  const [visited, setVisited] = useState<Set<ProfileTab>>(() => new Set([tab]));
   const showTab = (next: ProfileTab) => {
     setTab(next);
-    setVisited((previous) => previous.has(next) ? previous : new Set([...previous, next]));
+    setVisited((previous) => (previous.has(next) ? previous : new Set([...previous, next])));
   };
+  useEffect(() => {
+    const onTabRequest = (event: Event) => {
+      const next = (event as CustomEvent<ProfileTab | undefined>).detail;
+      if (next === "profiles" || next === "charts" || next === "sages" || next === "settings") {
+        setTab(next);
+        setVisited((previous) => (previous.has(next) ? previous : new Set([...previous, next])));
+      }
+    };
+    window.addEventListener("xuanyu:profile-tab", onTabRequest);
+    return () => window.removeEventListener("xuanyu:profile-tab", onTabRequest);
+  }, []);
   const tabsId = useId();
   const profileTabs: { value: ProfileTab; label: string; id: string; controlsId: string }[] = [
     { value: "profiles", label: "用户档案", id: `${tabsId}-profiles-tab`, controlsId: `${tabsId}-profiles-panel` },
@@ -86,7 +118,20 @@ export function ProfilePage({
   ];
   const [profiles, setProfiles] = useState<UserProfile[]>(getStoredProfiles);
   const [activeId, setActiveId] = useState<string>(getActiveProfileId);
+  const resolvedActiveId = activeProfile?.id || activeId;
   const [storageWarning, setStorageWarning] = useState<string | null>(getProfileBackendError);
+
+  const activePreview = useMemo(
+    () =>
+      computeProfileAstroPreview({
+        date: activeProfile.date,
+        time: activeProfile.time,
+        longitude: activeProfile.longitude,
+        zone: activeProfile.zone,
+        isDst: activeProfile.isDst,
+      }),
+    [activeProfile.date, activeProfile.time, activeProfile.longitude, activeProfile.zone, activeProfile.isDst],
+  );
 
   useEffect(() => {
     const sync = () => {
@@ -103,20 +148,55 @@ export function ProfilePage({
       } else if (detail?.synced) setStorageWarning(null);
     };
     window.addEventListener("storage", sync);
-    window.addEventListener("horosa:active_profile_changed", sync);
-    window.addEventListener("horosa:profiles_changed", sync);
-    window.addEventListener("horosa:profile-storage", storage);
+    window.addEventListener("xuanyu:active_profile_changed", sync);
+    window.addEventListener("xuanyu:profiles_changed", sync);
+    window.addEventListener("xuanyu:profile-storage", storage);
     return () => {
       window.removeEventListener("storage", sync);
-      window.removeEventListener("horosa:active_profile_changed", sync);
-      window.removeEventListener("horosa:profiles_changed", sync);
-      window.removeEventListener("horosa:profile-storage", storage);
+      window.removeEventListener("xuanyu:active_profile_changed", sync);
+      window.removeEventListener("xuanyu:profiles_changed", sync);
+      window.removeEventListener("xuanyu:profile-storage", storage);
     };
   }, [notice]);
+
+  // Workbench keyboard shortcuts: `/` focuses visible search, `n` creates profile
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const container = page.current;
+      if (!container || container.offsetParent === null) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (event.key === "/") {
+        const searchInput = container.querySelector<HTMLInputElement>(
+          '[role="tabpanel"]:not([hidden]) input[type="search"], [role="tabpanel"]:not([hidden]) input[aria-label*="搜索"]',
+        );
+        if (searchInput) {
+          event.preventDefault();
+          searchInput.focus();
+          searchInput.select();
+        }
+      } else if ((event.key === "n" || event.key === "N") && tab === "profiles") {
+        event.preventDefault();
+        onOpenProfileModal("new");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [tab, onOpenProfileModal]);
 
   const selectProfile = (profile: UserProfile) => {
     setActiveProfileId(profile.id);
     setActiveId(profile.id);
+    void touchProfileLastUsed(profile.id);
     onSwitchProfile?.(profile);
     notice?.(`已切换当前档案：${profile.name}`);
   };
@@ -126,17 +206,49 @@ export function ProfilePage({
     onSelectForChart?.(profile);
   };
 
-  const removeProfile = async (profile: UserProfile) => {
-    if (profiles.length <= 1) { notice?.("至少保留一个生辰档案"); return; }
+  const handleTogglePin = async (profile: UserProfile) => {
     try {
-      if (!(await deleteProfile(profile.id, profile))) throw new Error("浏览器存储不可用，此更改仅保留在当前页面");
+      const updated = await toggleProfilePin(profile.id);
+      if (updated) {
+        setProfiles(getStoredProfiles());
+        notice?.(updated.pinned ? `已置顶档案：${updated.name}` : `已取消置顶：${updated.name}`);
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setStorageWarning(message);
+      notice?.(message);
+    }
+  };
+
+  const handleDuplicate = async (profile: UserProfile) => {
+    try {
+      const cloned = await duplicateProfile(profile);
+      setProfiles(getStoredProfiles());
+      notice?.(`已复制档案副本：${cloned.name}`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setStorageWarning(message);
+      notice?.(message);
+    }
+  };
+
+  const removeProfile = async (profile: UserProfile) => {
+    if (profiles.length <= 1) {
+      notice?.("至少保留一个生辰档案");
+      return;
+    }
+    try {
+      if (!(await deleteProfile(profile.id, profile))) {
+        throw new Error("浏览器存储不可用，此更改仅保留在当前页面");
+      }
       setProfiles(getStoredProfiles());
       setActiveId(getActiveProfileId());
       notice?.(`已删除档案：${profile.name}`);
     } catch (error) {
       setProfiles(getStoredProfiles());
       const message = error instanceof Error ? error.message : String(error);
-      setStorageWarning(message); notice?.(message);
+      setStorageWarning(message);
+      notice?.(message);
     }
   };
 
@@ -156,46 +268,28 @@ export function ProfilePage({
     try {
       const profile = sageToUserProfile(sage);
       const expected = getStoredProfiles().find((item) => item.id === profile.id) ?? null;
-      if (!(await saveProfile(profile, expected))) throw new Error("浏览器存储不可用，资料仅保留在当前页面");
+      if (!(await saveProfile(profile, expected))) {
+        throw new Error("浏览器存储不可用，资料仅保留在当前页面");
+      }
       setProfiles(getStoredProfiles());
-      notice?.(`已成功将【${sage.nameZh}】先贤档案导入至您的常用档案库`);
+      notice?.(`已成功将【${sage.nameZh}】先贤档案导入至你的常用档案库`);
     } catch (error) {
       setProfiles(getStoredProfiles());
       const message = error instanceof Error ? error.message : String(error);
-      setStorageWarning(message); notice?.(message);
+      setStorageWarning(message);
+      notice?.(message);
     }
   };
 
   return (
-    <div ref={page} className="xy-profile">
-      <XQPageHeader
-        eyebrow="玄语 · 本机档案"
-        title="我的"
-        description="管理生辰档案、命盘存档、先贤案例与外观设置。"
-        actions={<ShadcnButton unstyled type="button" className="xy-btn xy-btn-secondary xy-btn-sm" onClick={() => onOpenProfileModal()}>管理档案</ShadcnButton>}
-      />
-
-      {storageWarning && (
-        <div role="alert" className="xy-profile-storage-warning">
-          <span>{storageWarning}</span>{" "}
-          <ShadcnButton unstyled type="button" className="xy-btn xy-btn-secondary xy-btn-sm" onClick={flushProfilesToBackend}>重试同步</ShadcnButton>
-        </div>
-      )}
-
-      <div className="xy-profile-layout">
-        <div className="xy-profile-rail">
-          <ProfileIdentity
-            session={session}
-            activeProfile={activeProfile}
-            busy={busy}
-            onLogin={onLogin}
-            onLogout={() => void onLogout()}
-          />
-
-          <div className="xy-profile-tabs">
+    <div ref={page} className="xy-profile xy-profile-ledger xy-archive-workbench">
+      {/* Compact 48px Linear/Notion-style Codex Command Bar */}
+      <header className="xy-aw-topbar" aria-label="档案工作台导航">
+        <div className="xy-aw-topbar-left">
+          <h1 className="xy-aw-page-title">档案</h1>
+          <div className="xy-profile-tabs xy-aw-domain-tabs">
             <TabNavigation
               aria-label="我的板块"
-              holographic
               value={tab}
               onValueChange={(value) => showTab(value as ProfileTab)}
               items={profileTabs}
@@ -203,30 +297,100 @@ export function ProfilePage({
           </div>
         </div>
 
-        <div className="xy-profile-content" data-profile-tab={tab}>
-          {profileTabs.map((item) => (
-            <div key={item.value} role="tabpanel" id={item.controlsId} aria-labelledby={item.id} hidden={tab !== item.value}>
-              {visited.has(item.value) && <Activity mode={tab === item.value ? "visible" : "hidden"}>
+        <div className={`xy-aw-topbar-right${tab === "settings" ? " max-md:hidden!" : ""}`}>
+          <button
+            type="button"
+            className="xy-aw-active-pill"
+            aria-label={`当前主档案：${activeProfile.name}`}
+            title="点击编辑当前主档案"
+            onClick={() => onOpenProfileModal(activeProfile)}
+          >
+            <UserCheck size={13} aria-hidden="true" className="text-xy-accent shrink-0" />
+            <span className="xy-aw-active-name">主盘：{activeProfile.name}</span>
+            {activePreview ? (
+              <span className="xy-aw-active-bazi hidden xl:inline" aria-hidden="true">
+                {activePreview.baziLine}
+              </span>
+            ) : null}
+            <span className="xy-aw-active-meta xy-telemetry-num hidden md:inline">
+              {activeProfile.date}
+              {activeProfile.cityName ? ` · ${activeProfile.cityName}` : ""}
+            </span>
+          </button>
+
+          <ShadcnButton
+            type="button"
+            variant="default"
+            size="sm"
+            className="xy-aw-create-btn max-md:h-(--xy-touch) max-md:min-h-(--xy-touch)"
+            onClick={() => onOpenProfileModal("new")}
+          >
+            <Plus size={14} aria-hidden="true" />
+            <span>新建档案</span>
+          </ShadcnButton>
+        </div>
+      </header>
+
+      {storageWarning && (
+        <div role="alert" className="xy-profile-storage-warning">
+          <span>{storageWarning}</span>
+          <ShadcnButton
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={flushProfilesToBackend}
+          >
+            <RefreshCw size={13} aria-hidden="true" />
+            <span>重试同步</span>
+          </ShadcnButton>
+        </div>
+      )}
+
+      {/* Full-Width Main Workspace Canvas */}
+      <div className="xy-profile-content xy-aw-body" data-profile-tab={tab}>
+        {profileTabs.map((item) => (
+          <div
+            key={item.value}
+            role="tabpanel"
+            id={item.controlsId}
+            aria-labelledby={item.id}
+            hidden={tab !== item.value}
+            className="xy-aw-panel"
+          >
+            {visited.has(item.value) && (
+              <Activity mode={tab === item.value ? "visible" : "hidden"}>
                 {item.value === "profiles" ? (
                   <ProfileBirthProfiles
                     profiles={profiles}
-                    activeId={activeId}
+                    activeId={resolvedActiveId}
                     onSelect={selectProfile}
                     onEdit={onOpenProfileModal}
                     onDelete={removeProfile}
+                    onTogglePin={handleTogglePin}
+                    onDuplicate={handleDuplicate}
                     onUseForChart={useForChart}
+                    onCompareProfiles={onCompareProfiles}
+                    onAskProfile={onAskProfile}
                     onAdd={() => onOpenProfileModal("new")}
                     onOpenSages={() => showTab("sages")}
+                    notice={notice}
                   />
                 ) : null}
 
                 {item.value === "charts" ? (
-                  <ProfileArchive session={session} generation={generation} onLogin={onLogin} onOpen={onOpen} onSave={onSave} />
+                  <ProfileArchive
+                    session={session}
+                    generation={generation}
+                    onLogin={onLogin}
+                    onOpen={onOpen}
+                    onAskCase={onAskCase}
+                    onSave={onSave}
+                  />
                 ) : null}
 
                 {item.value === "sages" ? (
                   <ProfileSages
-                    activeProfileId={activeId}
+                    activeProfileId={resolvedActiveId}
                     userProfilesCount={profiles.length}
                     onSelectForChart={selectSageForChart}
                     onSetAsActiveProfile={setSageAsActive}
@@ -236,30 +400,37 @@ export function ProfilePage({
                 ) : null}
 
                 {item.value === "settings" ? (
-                  <ProfileSettings
-                    theme={theme}
-                    onThemeChange={onThemeChange}
-                    version={appVersion}
-                    onOpenAbout={onOpenAbout}
-                    onOpenLegal={onOpenLegal}
-                  />
+                  <div className="xy-aw-settings-grid">
+                    <div className="xy-aw-settings-account">
+                      <ProfileIdentity
+                        session={session}
+                        activeProfile={activeProfile}
+                        busy={busy}
+                        onLogin={onLogin}
+                        onLogout={() => void onLogout()}
+                        onOpenMember={onOpenMember}
+                        onOpenMore={onOpenMore}
+                      />
+                    </div>
+                    <div className="xy-aw-settings-prefs">
+                      <ProfileSettings
+                        theme={theme}
+                        onThemeChange={onThemeChange}
+                        version={appVersion}
+                        onOpenAbout={onOpenAbout}
+                        onOpenLegal={onOpenLegal}
+                      />
+                      <div className="mt-8">
+                        <ProfileAttribution />
+                      </div>
+                    </div>
+                  </div>
                 ) : null}
-              </Activity>}
-            </div>
-          ))}
-        </div>
+              </Activity>
+            )}
+          </div>
+        ))}
       </div>
-
-      {onOpenMore && <section className="xy-profile-more" aria-label="更多资料与服务">
-        <h2>更多资料与服务</h2>
-        <div className="xy-holographic-slot grid w-fit max-w-full">
-          <ShadcnButton unstyled type="button" className="xy-btn xy-btn-secondary xy-holographic-card" onClick={onOpenMore}>
-            <HolographicLayers />
-            数据库、玄学史与会员
-          </ShadcnButton>
-        </div>
-      </section>}
-      <ProfileAttribution />
     </div>
   );
 }

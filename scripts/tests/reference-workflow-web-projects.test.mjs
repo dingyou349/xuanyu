@@ -8,7 +8,7 @@ import { inventory } from '../test-maintenance/discovery.mjs';
 import { buildVitestCommand } from '../test-maintenance/runner.mjs';
 
 test('an existing Web source test is actually collected, classified and accepted by the maintenance runner', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'horosa-reference-web-source-'));
+  const root = mkdtempSync(join(tmpdir(), 'xuanyu-reference-web-source-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const web = join(root, 'web');
   const name = 'web/src/utils/calendar.test.ts';

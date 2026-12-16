@@ -9,14 +9,14 @@ import { buildAstroSnapshotContent } from './original/astro/astroAiSnapshot';
 import { buildRelativeSnapshotText } from './original/misc/relativeSnapshot';
 import { canonicalSourceValue } from './sourceIdentity';
 
-type Data = Record<string, any>;
+type Data = Record<string, unknown>;
 type Kind = 'relative' | 'synastry' | 'composite';
 type Birth = { date: string; time: string; zone: string; lat: number; lon: number };
 export type RelativeMountExtra = 'timespace' | 'marks';
 type Options = {
   signal?: AbortSignal;
-  native?: (method: string, params: Data) => Promise<any>;
-  pc?: (operation: string, params: Data) => Promise<any>;
+  native?: (method: string, params: Data) => Promise<unknown>;
+  pc?: (operation: string, params: Data) => Promise<unknown>;
   ashtakoota?: FetchAshtakootaScore;
   extras?: readonly RelativeMountExtra[];
   /** Keep the captured source's sexagesimal coordinates in report headers. */
@@ -24,6 +24,7 @@ type Options = {
   /** The isolated tool assembles complete pieces without bursting the core. */
   serial?: boolean;
 };
+const asRec = (v: unknown): Data => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Data) : {});
 type Piece = { name: string; tab: 'Comp' | 'Composite' | 'Synastry' | 'TimeSpace' | 'Marks' | 'Score'; result: Data } |
   { name: '八重合'; tab: 'Ashtakoota'; result: ScoredAshtakootaPair };
 export type RelativeMountSection = {
@@ -63,10 +64,10 @@ function birthOf(source: Data): Birth {
     lat: coordinate(source.lat ?? source.latitude, 'lat'), lon: coordinate(source.lon ?? source.longitude, 'lon') };
 }
 function validateChart(chart: Data, birth: Birth, settings: Data, allowHouseFallback = false): void {
-  const p = chart?.params;
+  const p = asRec(chart.params);
   const expectedTime = civilInputMomentWallMs(`${birth.date} ${birth.time}`);
-  const actualTime = civilInputMomentWallMs(p?.birth);
-  if (!object(p) || !Number.isFinite(actualTime) || actualTime !== expectedTime || p.zone !== birth.zone ||
+  const actualTime = civilInputMomentWallMs(p.birth);
+  if (!object(chart.params) || !Number.isFinite(actualTime) || actualTime !== expectedTime || p.zone !== birth.zone ||
       Math.abs(coordinate(p.lat, 'lat') - birth.lat) > 1e-7 || Math.abs(coordinate(p.lon, 'lon') - birth.lon) > 1e-7 ||
       (Number(p.hsys) !== Number(settings.hsys) && !(allowHouseFallback && chart.compositeHouseNote)) ||
       p.zodiacal == null || sidereal(p.zodiacal) !== sidereal(settings.zodiacal) ||
@@ -75,36 +76,41 @@ function validateChart(chart: Data, birth: Birth, settings: Data, allowHouseFall
   validateChartShape(chart);
 }
 function validateChartShape(chart: Data): void {
-  const c = chart?.chart;
-  if (!object(c)) throw Error('关系盘缺少盘面数据');
+  const c = asRec(chart.chart);
+  if (!object(chart.chart)) throw Error('关系盘缺少盘面数据');
   const objects = c.objects, houses = c.houses;
+  const declParallel = asRec(chart.declParallel);
   if (!Array.isArray(objects) || !Array.isArray(houses) || houses.length !== 12 ||
-      new Set(houses.map((h: Data) => h?.id)).size !== 12 || new Set(objects.map((o: Data) => o?.id)).size !== objects.length ||
-      houses.some((h: Data) => !/^House(?:[1-9]|1[0-2])$/.test(String(h?.id)) || !Number.isFinite(h.lon)) ||
-      !['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Asc','MC'].every(id => objects.some((o: Data) => o?.id === id && Number.isFinite(o.lon))) ||
-      !object(chart.aspects) || !object(chart.declParallel) || !object(chart.declParallel.contraParallel))
+      new Set(houses.map((h: unknown) => asRec(h).id)).size !== 12 || new Set(objects.map((o: unknown) => asRec(o).id)).size !== objects.length ||
+      houses.some((rawH: unknown) => { const h = asRec(rawH); return !/^House(?:[1-9]|1[0-2])$/.test(String(h.id)) || typeof h.lon !== 'number' || !Number.isFinite(h.lon); }) ||
+      !['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Asc','MC'].every(id => objects.some((rawO: unknown) => { const o = asRec(rawO); return o.id === id && typeof o.lon === 'number' && Number.isFinite(o.lon); })) ||
+      !object(chart.aspects) || !object(chart.declParallel) || !object(declParallel.contraParallel))
     throw Error('关系盘缺少完整星体、宫位或盘面数据');
 }
 function normalizedChart(chart: Data): Data {
-  const contra = chart.declParallel?.contraParallel;
-  if (!object(contra)) return chart;
+  const declParallel = asRec(chart.declParallel);
+  const contra = asRec(declParallel.contraParallel);
+  if (!object(declParallel.contraParallel)) return chart;
   const keys = [...ORDER.filter(key => Object.hasOwn(contra, key)), ...Object.keys(contra).filter(key => !ORDER.includes(key))];
-  return { ...chart, declParallel: { ...chart.declParallel, contraParallel: Object.fromEntries(keys.map(key => [key, contra[key]])) } };
+  return { ...chart, declParallel: { ...declParallel, contraParallel: Object.fromEntries(keys.map(key => [key, contra[key]])) } };
 }
 function compareBodies(raw: Data, full: Data): void {
+  const rawObjs = Array.isArray(asRec(raw.chart).objects) ? (asRec(raw.chart).objects as unknown[]) : [];
+  const fullObjs = Array.isArray(asRec(full.chart).objects) ? (asRec(full.chart).objects as unknown[]) : [];
   for (const id of ['Sun', 'Moon', 'Asc', 'MC']) {
-    const a = raw?.chart?.objects?.find((p: Data) => p.id === id)?.lon;
-    const b = full?.chart?.objects?.find((p: Data) => p.id === id)?.lon;
-    if (!Number.isFinite(a) || !Number.isFinite(b) || Math.abs(((a - b + 540) % 360) - 180) > 0.0003)
+    const a = asRec(rawObjs.find((p: unknown) => asRec(p).id === id)).lon;
+    const b = asRec(fullObjs.find((p: unknown) => asRec(p).id === id)).lon;
+    if (typeof a !== 'number' || typeof b !== 'number' || !Number.isFinite(a) || !Number.isFinite(b) || Math.abs(((a - b + 540) % 360) - 180) > 0.0003)
       throw Error('比较盘与双盘正文的星位不一致');
   }
 }
-async function realPc(operation: string, params: Data): Promise<any> {
-  const envelope: any = await pcOperation({ version: 1, operation, params });
-  if (envelope?.operation !== operation || canonicalSourceValue(envelope?.input) !== canonicalSourceValue(params) ||
-      Number(envelope?.response?.ResultCode) !== 0 || !envelope?.response?.Result)
+async function realPc(operation: string, params: Data): Promise<unknown> {
+  const envelope = asRec(await pcOperation({ version: 1, operation, params }));
+  const response = asRec(envelope.response);
+  if (envelope.operation !== operation || canonicalSourceValue(envelope.input) !== canonicalSourceValue(params) ||
+      Number(response.ResultCode) !== 0 || !response.Result)
     throw Error('关系盘服务返回的请求或结果不匹配');
-  return envelope.response.Result;
+  return response.Result;
 }
 const realNative = (method: string, params: Data) => invokeAstroPredictiveNative('astro_predictive_native', { method, params });
 
@@ -131,65 +137,70 @@ export async function computeRelativeMount(a: Data, b: Data, kind: Kind, options
   cancelled(options.signal);
   if (!['relative', 'synastry', 'composite'].includes(kind)) throw Error('未知关系盘类型');
   const inner = birthOf(a), outer = birthOf(b);
-  const settings: Data = { ...relativeComparisonOptions(a), hsys: a.hsys ?? 1, zodiacal: a.zodiacal ?? 0, siderealAyanamsa: a.siderealAyanamsa ?? '' };
-  if (!Number.isInteger(Number(settings.hsys)) || Number(settings.hsys) < 0 || Number(settings.hsys) > 24 || ![0, 1, '0', '1'].includes(settings.zodiacal))
+  const settings: Data = { ...relativeComparisonOptions(a as Parameters<typeof relativeComparisonOptions>[0]), hsys: a.hsys ?? 1, zodiacal: a.zodiacal ?? 0, siderealAyanamsa: a.siderealAyanamsa ?? '' };
+  if (!Number.isInteger(Number(settings.hsys)) || Number(settings.hsys) < 0 || Number(settings.hsys) > 24 || ![0, 1, '0', '1'].includes(settings.zodiacal as string | number))
     throw Error('关系盘宫制或黄道设置无效');
   const params = { ...settings, inner, outer };
   const native = options.native || realNative, pc = options.pc || realPc;
   const formatChart = (chart: Data, source: Data) => {
     const normalized = normalizedChart(chart);
     if (!options.referenceCoordinates) return normalized;
-    return { ...normalized, params: { ...normalized.params,
-      lat: source.lat ?? normalized.params.lat, lon: source.lon ?? normalized.params.lon } };
+    const normParams = asRec(normalized.params);
+    return { ...normalized, params: { ...normParams,
+      lat: source.lat ?? normParams.lat, lon: source.lon ?? normParams.lon } };
   };
   const compare = async (): Promise<Piece> => {
-    const [raw, fullInner, fullOuter] = await Promise.all([
+    const [rawVal, fullInnerVal, fullOuterVal] = await Promise.all([
       native('relative_compare', params),
       pc('astro.relative.chart', { ...inner, ...settings }),
       pc('astro.relative.chart', { ...outer, ...settings }),
     ]);
     cancelled(options.signal);
-    if (!object(raw) || !Array.isArray(raw.inToOutAsp) || !Array.isArray(raw.outToInAsp)) throw Error('比较盘缺少真实互摄相位');
+    const raw = asRec(rawVal), fullInner = asRec(fullInnerVal), fullOuter = asRec(fullOuterVal);
+    if (!object(rawVal) || !Array.isArray(raw.inToOutAsp) || !Array.isArray(raw.outToInAsp)) throw Error('比较盘缺少真实互摄相位');
     validateChart(fullInner, inner, settings); validateChart(fullOuter, outer, settings);
-    compareBodies(raw.inner, fullInner); compareBodies(raw.outer, fullOuter);
+    compareBodies(asRec(raw.inner), fullInner); compareBodies(asRec(raw.outer), fullOuter);
     return { name: '比较盘', tab: 'Comp', result: { ...raw, inner: formatChart(fullInner, a), outer: formatChart(fullOuter, b) } };
   };
   const derived = async (code: 1 | 2): Promise<Piece> => {
-    const result = await pc('astro.relative', { ...params, relative: code });
+    const result = asRec(await pc('astro.relative', { ...params, relative: code }));
     cancelled(options.signal);
     if (code === 1) {
       validateChart(result, inner, settings, true);
       return { name: '组合盘', tab: 'Composite', result: formatChart(result, a) };
     }
-    validateChart(result?.inner, inner, settings); validateChart(result?.outer, outer, settings);
-    return { name: '影响盘', tab: 'Synastry', result: { ...result, inner: formatChart(result.inner, a), outer: formatChart(result.outer, b) } };
+    const resInner = asRec(result.inner), resOuter = asRec(result.outer);
+    validateChart(resInner, inner, settings); validateChart(resOuter, outer, settings);
+    return { name: '影响盘', tab: 'Synastry', result: { ...result, inner: formatChart(resInner, a), outer: formatChart(resOuter, b) } };
   };
   const score = async (): Promise<Piece> => {
-    const result = await native('relative_score_auto', params);
+    const resultVal = await native('relative_score_auto', params);
+    const result = asRec(resultVal);
     cancelled(options.signal);
-    if (!object(result) || !Number.isFinite(result.score) || result.score < 0 || result.score > 100 ||
+    if (!object(resultVal) || typeof result.score !== 'number' || !Number.isFinite(result.score) || result.score < 0 || result.score > 100 ||
         !Array.isArray(result.highlights) || !Array.isArray(result.challenges)) throw Error('关系量化没有返回真实评分');
     return { name: '关系量化', tab: 'Score', result };
   };
   const extra = async (code: 3 | 4): Promise<Piece> => {
-    const response = await invokeUniversalBackendRpc('reference/java/modern/relative', { ...params, relative: code });
+    const response = asRec(await invokeUniversalBackendRpc('reference/java/modern/relative', { ...params, relative: code }));
     cancelled(options.signal);
-    if (response?.ResultCode !== 0 || !response.Result) throw Error('关系盘未返回请求的派生盘');
-    const result = response.Result;
+    if (response.ResultCode !== 0 || !response.Result) throw Error('关系盘未返回请求的派生盘');
+    const result = asRec(response.Result);
     if (code === 3) {
       validateChartShape(result);
       return { name: '时空中点盘', tab: 'TimeSpace', result: normalizedChart(result) };
     }
-    validateChartShape(result.inner);
-    validateChartShape(result.outer);
-    return { name: '马克斯盘', tab: 'Marks', result: { ...result, inner: normalizedChart(result.inner), outer: normalizedChart(result.outer) } };
+    const resInner = asRec(result.inner), resOuter = asRec(result.outer);
+    validateChartShape(resInner);
+    validateChartShape(resOuter);
+    return { name: '马克斯盘', tab: 'Marks', result: { ...result, inner: normalizedChart(resInner), outer: normalizedChart(resOuter) } };
   };
   const eightfold = async (): Promise<Piece> => {
     const person = ({ date, time, zone, lat, lon }: Birth) => ({ date, time, zone, latitude: lat, longitude: lon });
     const pair: RelativePair = { a: person(inner), b: person(outer) };
-    const side = () => ashtakootaSideForPair(pair, a.gender, b.gender);
+    const side = () => ashtakootaSideForPair(pair, a.gender as string | undefined, b.gender as string | undefined);
     const maleSide = side();
-    const result = await requestAshtakootaScore(pair, settings.siderealAyanamsa, maleSide, options.ashtakoota);
+    const result = await requestAshtakootaScore(pair, String(settings.siderealAyanamsa ?? ''), maleSide, options.ashtakoota);
     cancelled(options.signal);
     if (side() !== maleSide) throw Error('八重合男方设置已变化，请重新计算');
     return { name: '八重合', tab: 'Ashtakoota', result };

@@ -1,0 +1,377 @@
+/* 玄语官网共享展示原语：浑天仪纹饰、页首标题与 Apple 手风琴 FAQ */
+@reference "./tailwind.css";
+@layer components {
+  /* =========================================================
+     Astrolabe, seals and ornaments
+     ========================================================= */
+
+  .astrolabe {
+    @apply block w-full h-auto overflow-visible;
+    color: var(--xy-text);
+  }
+
+  .astrolabe text {
+    font-family: var(--site-font-display);
+  }
+
+  .astrolabe__ring {
+    fill: none;
+    stroke: var(--site-line-strong);
+    stroke-width: 1;
+  }
+
+  .astrolabe__ring--thin {
+    stroke-width: 0.7;
+    opacity: 0.72;
+  }
+
+  .astrolabe__ring--faint {
+    opacity: 0.36;
+  }
+
+  .astrolabe__rotate-slow line,
+  .astrolabe__rotate-fast line {
+    stroke: var(--site-line-strong);
+    stroke-width: 0.7;
+    opacity: 0.55;
+  }
+
+  .astrolabe .astrolabe__ray {
+    stroke: var(--xy-accent);
+    opacity: 0.22;
+  }
+
+  .astrolabe__axis {
+    stroke: var(--site-line-strong);
+    stroke-width: 0.7;
+    opacity: 0.62;
+  }
+
+  .astrolabe__axis--soft {
+    opacity: 0.3;
+  }
+
+  .astrolabe__star {
+    fill: var(--xy-gold);
+    opacity: 0.75;
+  }
+
+  .astrolabe__glyph {
+    fill: var(--xy-text-secondary);
+    font-size: 15px;
+    opacity: 0.82;
+  }
+
+  .astrolabe__stem {
+    fill: var(--xy-text-muted);
+    font-size: 11px;
+    opacity: 0.78;
+  }
+
+  .astrolabe__rotate-slow,
+  .astrolabe__rotate-fast {
+    transform-origin: 260px 260px;
+  }
+
+  .rule-mark {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    width: 56px;
+    padding-top: 24px;
+  }
+
+  .rule-mark span {
+    display: block;
+    height: 1px;
+    background: var(--site-line-strong);
+  }
+
+  .rule-mark span:nth-child(1) {
+    width: 28px;
+  }
+
+  .rule-mark span:nth-child(2) {
+    width: 12px;
+  }
+
+  .rule-mark span:nth-child(3) {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--xy-accent);
+  }
+
+  .star-field {
+    @apply absolute inset-0 pointer-events-none overflow-hidden;
+  }
+
+  .star-field__dot {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: var(--xy-text-secondary);
+    opacity: 0.34;
+  }
+
+  .star-field__dot--1 { top: 17%; left: 8%; }
+  .star-field__dot--2 { top: 31%; left: 46%; width: 1px; height: 1px; }
+  .star-field__dot--3 { top: 12%; left: 76%; opacity: 0.2; }
+  .star-field__dot--4 { top: 72%; left: 12%; width: 1px; height: 1px; }
+  .star-field__dot--5 { top: 64%; left: 89%; opacity: 0.18; }
+
+  /* =========================================================
+     Section headings and page heroes (Apple Gallery Rhythm)
+     ========================================================= */
+
+  .section-heading {
+    position: relative;
+    padding-top: 12px;
+  }
+
+  .section-heading__meta {
+    @apply flex items-center justify-between;
+    gap: 20px;
+  }
+
+  .section-heading__index {
+    color: var(--xy-text-muted);
+    font-family: var(--site-font-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  .section-heading__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.72fr);
+    gap: 18px 6vw;
+    align-items: end;
+    margin-top: 16px;
+  }
+
+  .section-heading h2 {
+    max-width: 780px;
+    font-size: clamp(28px, 3.8vw, 48px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+
+  .section-heading p {
+    color: var(--xy-text-secondary);
+    font-size: 16px;
+    line-height: 1.65;
+    max-width: 60ch;
+  }
+
+  .section-heading__action {
+    margin-top: 24px;
+  }
+
+  .section-heading--left .section-heading__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-hero {
+    padding-top: clamp(56px, 7vw, 96px);
+    padding-bottom: clamp(36px, 4.5vw, 56px);
+  }
+
+  .page-hero__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .page-hero__index {
+    color: var(--xy-text-muted);
+    font-family: var(--site-font-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+  }
+
+  .page-hero__rule {
+    margin-top: clamp(28px, 3.6vw, 44px);
+  }
+
+  .page-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+    gap: 20px 5vw;
+    align-items: end;
+    margin-top: 20px;
+  }
+
+  .page-hero h1 {
+    max-width: 880px;
+    font-size: clamp(36px, 4.8vw, 62px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+  }
+
+  .page-hero__title-line {
+    display: block;
+    text-wrap: balance;
+  }
+
+  .site--en .page-hero h1 {
+    max-width: 820px;
+    font-size: clamp(34px, 4.5vw, 58px);
+  }
+
+  .page-hero__support > p {
+    color: var(--xy-text-secondary);
+    font-size: 16px;
+    line-height: 1.68;
+    max-width: 60ch;
+  }
+
+  .page-hero .page-hero__counts {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--site-line);
+    color: var(--xy-text-muted);
+    font-family: var(--site-font-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  .page-hero--compact {
+    padding-top: 48px;
+    padding-bottom: 36px;
+  }
+
+  .legal-updated {
+    margin-top: 18px;
+    color: var(--xy-text-muted);
+    font-family: var(--site-font-mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+
+  /* =========================================================
+     Apple Minimalist Accordion FAQ
+     ========================================================= */
+
+  .faq-list {
+    margin-top: 0;
+    border-top: 1px solid var(--site-line);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--site-line);
+  }
+
+  .faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 68px;
+    padding: 18px 0;
+    cursor: pointer;
+    list-style: none;
+    transition: color var(--xy-fast) var(--xy-ease);
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .faq-item summary:hover .faq-item__question {
+      color: var(--xy-accent);
+    }
+
+    .faq-item summary:hover .faq-item__toggle {
+      background: color-mix(in oklab, var(--xy-text) 6%, transparent);
+      color: var(--xy-text);
+    }
+  }
+
+  .faq-item__index {
+    display: none;
+  }
+
+  .faq-item__question {
+    flex: 1;
+    font-family: var(--site-font-display);
+    font-size: clamp(17px, 1.5vw, 20px);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.36;
+    color: var(--xy-text);
+    transition: color var(--xy-fast) var(--xy-ease);
+  }
+
+  .faq-item__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    color: var(--xy-text-muted);
+    flex: 0 0 auto;
+    transition:
+      background-color 180ms var(--xy-ease),
+      color 180ms var(--xy-ease);
+  }
+
+  .faq-item__icon {
+    flex: 0 0 auto;
+    color: currentColor;
+    transition: transform 240ms var(--xy-ease-spring), color 200ms var(--xy-ease);
+  }
+
+  .faq-item[open] .faq-item__icon {
+    transform: rotate(45deg);
+    color: var(--xy-accent);
+  }
+
+  .faq-item__answer {
+    padding: 0 0 24px;
+  }
+
+  .faq-item__answer p {
+    max-width: 65ch;
+    color: var(--xy-text-secondary);
+    font-size: 15px;
+    line-height: 1.72;
+  }
+
+  @media (max-width: 960px) {
+    .page-hero__grid,
+    .section-heading__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .page-hero__support {
+      max-width: 65ch;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .page-hero {
+      padding-top: 44px;
+    }
+
+    .page-hero h1 {
+      font-size: clamp(32px, 9vw, 46px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .disclosure-toggle,
+    .disclosure-toggle svg {
+      transition: none;
+    }
+  }
+}

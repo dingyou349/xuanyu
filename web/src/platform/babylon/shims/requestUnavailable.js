@@ -24,5 +24,5 @@ export default async function request(url, opts = {}) {
 		}
 		return { Result: res.Result };
 	}
-	throw new Error(`该功能本版未提供：巴比伦链路 ${path || "(空路径)"}（本仓只接线 /astroextra/ephemeris，fail-closed 不估算）`);
+	throw new Error(`当前版本暂不支持该项计算：${path || "空路径"}`);
 }

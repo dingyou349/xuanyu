@@ -26,7 +26,7 @@ import { TONGSHU_TERMS, TONGSHU_TERM_CATEGORIES, yongshiVerdict } from "../src/p
  *  · 用事宜忌 = tongshuData.yongshiVerdict（原版判据）。
  * 面板不得出现写死读数；流派/参数控件必须与注册表一致。
  */
-const STORAGE_KEY = "horosa.calendar.tongshu";
+const STORAGE_KEY = "xuanyu.calendar.tongshu";
 const chart = { kind: "calendar", params: { date: "2026-06-21" } };
 
 beforeEach(() => {
@@ -46,8 +46,8 @@ describe("黄历四视图 · 补「农历」视图", () => {
   it("四个黄历页签可直达，年度吉日榜从老黄历打开", () => {
     renderBoard();
     const list = screen.getByRole("tablist", { name: "黄历视图" });
-    expect(list).toHaveAttribute("aria-orientation", "vertical");
-    expect(list.closest('[data-workbench-rail]')).toHaveAttribute('data-workbench-rail', 'right');
+    expect(list).not.toHaveAttribute("aria-orientation", "vertical");
+    expect(list.closest('[data-workbench-rail]')).toHaveAttribute('data-workbench-rail', 'top');
     const tabs = within(list);
     expect(tabs.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["农历", "老黄历", "通书择日", "日子馆"]);
     expect(screen.getByRole("button", { name: "年度吉日榜" })).toBeVisible();

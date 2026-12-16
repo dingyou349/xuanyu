@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ElectionPanel } from "../src/renderers/election/ElectionPanel";
@@ -74,7 +74,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  cleanup();
   __resetAiSnapshots();
 });
 
@@ -191,7 +190,9 @@ describe("择日合参 · 回归盘与主限（真实端点）", () => {
     clickHeshen();
     fireEvent.click(screen.getByRole("button", { name: "拉主限命中" }));
     await waitFor(() => {
-      expect(screen.getByRole("alert").textContent).toContain("primary_direction");
+      const alertText = screen.getByRole("alert").textContent;
+      expect(alertText).toContain("主限计算暂未完成");
+      expect(alertText).toContain("predict service down");
     });
     expect(document.body.textContent).not.toContain("±240 日内最近");
   });
@@ -249,7 +250,7 @@ describe("择日合参 · 时势盘（真实星历 + 逐事件排盘）", () => 
     clickHeshen();
     fireEvent.click(screen.getByRole("button", { name: "拉时势盘合参" }));
     await waitFor(() => {
-      expect(screen.getByRole("alert").textContent).toContain("astroextra/ephemeris");
+      expect(screen.getByRole("alert").textContent).toContain("朔望星历数据暂未就绪");
     });
     expect(document.body.textContent).not.toContain("事件时刻：");
   });

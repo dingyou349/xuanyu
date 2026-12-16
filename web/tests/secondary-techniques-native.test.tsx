@@ -2,7 +2,7 @@ import React from "react";
 import {beforeEach,describe,expect,it,vi} from "vitest";
 import {fireEvent,render,screen,waitFor} from "@testing-library/react";
 import {TaiYiNativeBoard} from "../src/renderers/taiyi/TaiYiNativeBoard";
-import {TaiYiSourceDerivedPanel} from "../src/renderers/TaiYiSourceDerivedPanel";
+import {TaiYiSourceDerivedPanel} from "../src/renderers/taiyi/TaiYiSourceDerivedPanel";
 import {isTauri,invokeUniversalBackendRpc} from "../src/platform/tauriBridge";
 
 /**

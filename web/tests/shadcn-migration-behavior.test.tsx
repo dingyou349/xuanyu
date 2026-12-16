@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { XQTabs } from "../src/components/xq-ui/XQTabs";
-import { useBodyScrollLock } from "../src/components/xq-ui/useBodyScrollLock";
+import { TabPanelGroup } from "../src/components/shared/TabPanelGroup";
+import { useBodyScrollLock } from "../src/hooks/useBodyScrollLock";
 
 const items = [
   { key: "one", label: "本命", children: "本命内容" },
@@ -15,7 +15,7 @@ describe("共享页签交互", () => {
     const changed = vi.fn();
     function Demo() {
       const [value, setValue] = useState("one");
-      return <XQTabs activeKey={value} items={items} onChange={key => { changed(key); setValue(key); }} />;
+      return <TabPanelGroup activeKey={value} items={items} onChange={key => { changed(key); setValue(key); }} />;
     }
     render(<Demo />);
     fireEvent.click(screen.getByRole("tab", { name: "推运" }));
@@ -28,7 +28,7 @@ describe("共享页签交互", () => {
     const changed = vi.fn();
     function Demo() {
       const [value, setValue] = useState("one");
-      return <XQTabs activeKey={value} items={items} onChange={key => { changed(key); setValue(key); }} />;
+      return <TabPanelGroup activeKey={value} items={items} onChange={key => { changed(key); setValue(key); }} />;
     }
     render(<Demo />);
     const first = screen.getByRole("tab", { name: "本命" });

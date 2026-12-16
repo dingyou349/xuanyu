@@ -29,7 +29,7 @@ describe("数算 · 铁板框架面板", () => {
 
   it("缺四柱显式未取数（不补造框架）", () => {
     render(<TiebanFrameworkPanel pillars={null} />);
-    expect(screen.getByText(/未取数/)).toBeTruthy();
+    expect(screen.getByText(/暂无数据/)).toBeTruthy();
   });
 
   it("注册 AI 快照 tieban.framework（真实框架文本）", () => {
@@ -43,7 +43,7 @@ describe("数算 · 铁板框架面板", () => {
   it("条文库随包，秘传层如实标注仍未实现", () => {
     render(<TiebanFrameworkPanel pillars={pillars} />);
     const panel = screen.getByLabelText("铁板神数框架层");
-    expect(panel).toHaveTextContent("条文库已随包");
-    expect(panel).toHaveTextContent("秘传层");
+    expect(panel).toHaveTextContent("内置 12,000 条传统条文库");
+    expect(panel).toHaveTextContent("古籍秘传未公开部分");
   });
 });

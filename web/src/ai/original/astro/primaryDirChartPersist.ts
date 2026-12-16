@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * 主限法盘（primarydirchart）AI 快照的本仓持久化桥（task-19）。
  *
@@ -20,19 +19,25 @@ import { sourceSignature } from '../../sourceIdentity';
 import { buildPrimaryDirChartSnapshotText } from './primaryDirChartSnapshot';
 import moment from './momentShim';
 
+type UnknownRecord = Record<string, unknown>;
+
+function asRecord(value: unknown): UnknownRecord {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as UnknownRecord) : {};
+}
+
 export interface PrimaryDirChartSnapshotInput {
   /** 本命盘（`{chart:{…},params:{…}}` 或裸 chart）。 */
-  chart?: any;
+  chart?: unknown;
   /** 本命参数（用于 [星盘信息] 段：birth/lon/lat/zone/zodiacal/hsys）。 */
-  chartParams?: Record<string, any>;
+  chartParams?: UnknownRecord;
   /** 主限设置（原版 params：pdMethod/pdTimeKey/direction）。 */
-  pdOptions?: Record<string, any>;
+  pdOptions?: UnknownRecord;
   /** 真实主限弧（度）。 */
   arc?: number | null;
   /** 真实事件日期时间（`YYYY-MM-DD HH:mm:ss` 或 `YYYY-MM-DD`）。 */
   dateText?: string | null;
   /** 主限法盘（外圈）原生星位：`{chart:{objects,houses}}`；缺则按原版语义写「无」。 */
-  dirChart?: any;
+  dirChart?: unknown;
 }
 
 /** 是否具备可入快照的真实主限事件（弧有限 + 有真实日期）。 */
@@ -45,13 +50,14 @@ export function hasRealPrimaryDirChartEvent(input: PrimaryDirChartSnapshotInput 
 /** 生成 primarydirchart 快照正文（逐字移植的 buildSnapshotText）。 */
 export function buildPrimaryDirChartSnapshotTextFor(input: PrimaryDirChartSnapshotInput): string {
   if (!hasRealPrimaryDirChartEvent(input)) return "";
-  const source = input.chart?.result || input.chart || {};
+  const chartRec = asRecord(input.chart);
+  const source = asRecord(chartRec.result ?? input.chart);
   const chartObj = {
     ...source,
     chart: source.chart || source,
     params: {
       ...(input.chartParams || {}),
-      ...(source.params || {}),
+      ...asRecord(source.params),
       ...(input.pdOptions || {}),
     },
   };

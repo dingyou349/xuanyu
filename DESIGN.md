@@ -1,172 +1,46 @@
----
-version: alpha
-name: Horosa Mobile
-description: 以星阙工作台为布局参考、以观象为视觉基调的宣纸与墨夜排盘界面。
-colors:
-  paper-canvas: "#F1E8DA"
-  paper-canvas-deep: "#E0D3BF"
-  paper-surface: "#FBF8F1"
-  paper-raised: "#FFFCF6"
-  paper-border: "#CDBB9D"
-  paper-border-strong: "#9A8157"
-  paper-text: "#172A26"
-  paper-text-secondary: "#3F5149"
-  paper-text-muted: "#4D5B53"
-  primary: "#175B4D"
-  primary-fill: "#12463D"
-  primary-soft: "#D2E0D6"
-  paper-hero: "#0D3029"
-  paper-foil: "#DEC28A"
-  seal: "#9A3A2F"
-  paper-gold: "#74501E"
-  paper-success: "#2B5F43"
-  paper-warning: "#764A1C"
-  paper-danger: "#963A2F"
-  ink-canvas: "#050607"
-  ink-canvas-deep: "#030405"
-  ink-surface: "#090B0E"
-  ink-raised: "#0D1014"
-  ink-text: "#EFE4D2"
-  ink-text-secondary: "#D6C7B0"
-  ink-text-muted: "#928B82"
-  ink-accent: "#E7BD75"
-  ink-accent-fill: "#D8AD63"
-  on-primary: "#FFF8EB"
-  ink-gold: "#E7BD75"
-  ink-success: "#7FB79A"
-  ink-warning: "#D0A85C"
-  ink-danger: "#D97757"
-typography:
-  headline:
-    fontFamily: "Songti SC, Noto Serif SC, Source Han Serif SC, STSong, SimSun, Georgia, serif"
-    fontSize: "44px"
-    fontWeight: 500
-    lineHeight: 1.2
-    letterSpacing: "0.04em"
-  title:
-    fontFamily: "Songti SC, Noto Serif SC, Source Han Serif SC, STSong, SimSun, Georgia, serif"
-    fontSize: "20px"
-    fontWeight: 500
-    lineHeight: 1.3
-  body:
-    fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Text, PingFang SC, Hiragino Sans GB, Noto Sans SC, Microsoft YaHei, Segoe UI, sans-serif"
-    fontSize: "15px"
-    lineHeight: 1.65
-  label:
-    fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Text, PingFang SC, Hiragino Sans GB, Noto Sans SC, Microsoft YaHei, Segoe UI, sans-serif"
-    fontSize: "13px"
-    fontWeight: 600
-  mono:
-    fontFamily: "ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace"
-rounded:
-  sm: "6px"
-  md: "8px"
-  lg: "14px"
-  xl: "20px"
-  full: "999px"
-spacing:
-  "1": "4px"
-  "2": "8px"
-  "3": "12px"
-  "4": "16px"
-  "5": "20px"
-  "6": "24px"
-  "8": "32px"
-  "10": "40px"
-  "14": "56px"
-components:
-  button-primary:
-    backgroundColor: "{colors.primary-fill}"
-    textColor: "{colors.on-primary}"
-    rounded: "{rounded.md}"
-    height: "40px"
-  button-secondary:
-    backgroundColor: "{colors.paper-surface}"
-    textColor: "{colors.paper-text}"
-    rounded: "{rounded.md}"
-    height: "40px"
-  card:
-    backgroundColor: "{colors.paper-surface}"
-    textColor: "{colors.paper-text}"
-    rounded: "{rounded.lg}"
-    padding: "{spacing.5}"
-    border: "1px solid {colors.paper-border}"
-  field:
-    backgroundColor: "{colors.paper-canvas-deep}"
-    textColor: "{colors.paper-text}"
-    rounded: "{rounded.md}"
-    height: "42px"
-  seal:
-    backgroundColor: "{colors.seal}"
-    textColor: "{colors.on-primary}"
-    rounded: "{rounded.sm}"
-    size: "34px"
-  hero:
-    backgroundColor: "{colors.paper-hero}"
-    textColor: "#FFF8E8"
-    rounded: "{rounded.lg}"
----
+# 玄语（Xuanyu）设计规范
 
-# Design System: Horosa Mobile
+更新：2026-12-16
 
-## Overview
+## 方向
+面向普通人与小白用户的安静纸墨阅读空间（参考 **组合 A：`01 静水书房` 开场 + `03 素笺精读` 长文阅读与白话原盘抽屉**）：打开即入单栏居中舒展阅读面，专业原盘与 29 门深度术数按需平滑展开，零术语压迫、零多框堆叠（用户确认）。
 
-**设计方向：清晰的纸上工作台。** 排盘是长时间、信息密集的操作：保留星阙参考端的分栏、技法导航和关键选项位置，视觉基调对齐「观象 · 东方术数工作台」—— 宣纸底、玄青主色、朱砂点睛，用细线与留白建立 Horosa 自身的辨识度。盘面、结果和设置优先；东方质感来自文字、比例与克制的细节。
+## 品牌资产（不动）
+- **名称与徽标**：「玄语」中文名号与日冕/朱砂印徽标（`web/src/components/shared/BrandMark.tsx`、`site/src/components/BrandMark.tsx`）（用户确认）。
+- **核心能力**：全部 29 门中西术数、66 项细分视角、186 部离线古籍与 59,199 份案例能力完整保留，绝不因降噪删减计算深度（用户确认）。
+- **三套主题名**：`宣纸`（`paper` + `xuan`，**主应用默认**）、`素白`（`paper` + `snow`）、`松墨`（`ink`，夜间暗房），全部由 `shared/design/tokens.ts` 单源驱动（用户确认）。
+- **阅读主字体**：自托管霞鹜文楷 `LXGW WenKai Screen`（`web/src/styles/asyncFonts.ts`）（用户确认）。
 
-本文件是项目级设计参考；前端补充约束见 [web/DESIGN.md](web/DESIGN.md)，产品背景见 [web/PRODUCT.md](web/PRODUCT.md)。它描述目标和已存在的设计令牌，并不表示所有页面都已完成对齐。通用语义色以 `shared/design/tokens.ts` 为源，Web 其他样式变量和主题切换见 `web/src/styles/v2/tokens.css` 与 `web/src/shell/appearance.ts`；`.impeccable/design.json` 中的渐阶仅用于预览，不是新增应用色值。
+## 语义角色
+主色、表面与字族唯一真值源位于 `shared/design/tokens.ts` 与 `web/src/styles/v2/tokens.css`（由 `scripts/audit/gen-tokens.mjs` 同步至 `web/` 与 `site/`）。
 
-## Colors
+- **表面与留白**：`--xy-bg` 为主画布（宣纸默认 `#FAF8F3`，明度 ≥ 97%）；`--xy-surface-sunken` 仅用于可收起侧栏与右侧按需伴随抽屉；`--xy-surface` / `--xy-surface-raised` 仅用于单屏 1–2 处聚焦书写/弹层表面，禁止满屏铺设带框白卡或框里套框（用户确认）。
+- **主色与语义色**：`--xy-accent` / `--xy-accent-fill`（宣纸宋瓷青）只用于主按钮、当前导航项与关键行动链接，单屏高饱和主色占比 `< 5%`；`--xy-seal`（朱砂）仅用于印章点睛、日元标记与少数强调；常规状态一律使用中性文字，禁止同屏堆叠多枚彩色胶囊（Agent 推断）。
+- **字体双轨与字号底线**：`--xy-font-display` 与 `--xy-font-prose` 使用 `LXGW WenKai Screen` 承载主标题、AI 长文解读与古籍正文（正文 16–17px，行高 1.82–1.88，最佳阅读行宽 660–720px）；`--xy-font-ui` 使用清朗无衬线承载导航与控件；`--xy-font-mono` 配合 `tabular-nums` 承载日期、度数与干支刻度。**全站禁止 `< 11px` 极小字**，正文/辅助字对比度均 `≥ 4.5:1`（用户确认）。
+- **形状与阴影**：统一使用 `--xy-radius-sm` / `--xy-radius-md` / `--xy-radius-lg` / `--xy-radius-full` 四档圆角；静态阴影仅留给真实浮层、弹窗与单一聚焦输入舱，普通区块只用留白与 `1px` 发丝线 `--xy-hairline` 分隔（Agent 推断）。
+- **动效**：以原生 CSS 与 `--xy-ease`（`cubic-bezier(0.22, 1, 0.36, 1)`）为主，侧栏收放采用不挤压文字的平移/裁切过渡；严禁大按钮或卡片在悬停时产生非等比宽高拉伸；`@media (prefers-reduced-motion: reduce)` 下清零位移缩放并保留柔和淡入淡出（Agent 推断）。
 
-宣纸用暖纸色（`#F2EDE3`）、象牙白卡面（`#FCF9F3`）和浅色浮层（`#FFFEFA`）分开画布、内容和弹出层。主要操作用玄青底（`#214D43`）配浅色字，选中项用浅青底（`#D7E5DB`）。朱砂（`#9B3E2E`）标出印章和章节，浅金衬出卷首和玻璃边缘。墨夜以近黑底（`#050607`）、米白文字（`#EFE4D2`）与暖金（`#E7BD75`）形成层次，暖金用于主要操作、选中与焦点。成功、警告和错误沿用各自的语义色，并配合文字或图标表达状态。
+## 全局导航与渐进展开（`web/` 主应用）
+- **桌面端（`≥ 1024px`）**：采用可一键收起的轻侧栏（`web/src/shell/AppShell.tsx`、`web/src/shell/QuietStudySidebar.tsx`，展开 `236px`，点击收起为 `0px` 无干扰纯阅读），左栏收纳「开始新问策 + 问策/排盘/历典/星社/档案 5 大空间 + 最近对话 + 底部档案/三主题快切/账号」，取消多重横向顶栏堆叠（用户确认）。
+- **移动端（`< 1024px`）**：全面对标 Claude / ChatGPT 手机端，采用无底栏极简三段顶栏（左「侧栏抽屉」· 中「当前空间/命盘胶囊」· 右「原盘 Artifact 触发器 + 新对话」）+ 左边缘右滑呼出统一左侧抽屉（收纳检索、主空间、按时间分组对话历史、底部命盘/三色纸质/账号）+ 单胶囊 `+` 悬浮输入舱（`16px` 防缩放自适应高度 + 紧贴键盘零跳动）+ 可拖拽半屏/全屏 Artifact 原盘抽屉 + 全屏声波球语音问策；所有可点击控件热区 `≥ 44×44px`（用户确认）。
+- **零阻断进门**：新用户首次打开直入 `#home` 阅读首页，不弹出阻断式 3 步全屏模糊引导；生辰完善改为温和非阻断轻提示（用户确认）。
+- **白话优先，原盘按需**：`#home` 默认居中单栏问策，专业原盘默认收起，点击右上「查看我的原盘」或提问出结果后平滑滑出右侧「白话速览」伴随栏，内置「展开完整专业原盘」直达完整干支/星盘/四化视图（用户确认）。
 
-组件使用 `--xy-*` 语义变量，shadcn 语义色通过 `web/src/styles/tailwind.css` 映射到同一套变量。前言中的组件色值以宣纸主题为样本，实际组件须跟随当前主题。亮色的“素白”是运行时可选色调，不应被文档中的宣纸样本覆盖。星体、五行和盘面符号使用其业务语义色，不为了装饰统一染色。
+## 分领域边界（`web/` vs `site/`）
+- **`web/` 主应用工作区**：严格执行本规范的宣纸默认、可收起轻侧栏、单栏居中阅读与渐进展开（用户确认）。
+- **`site/` 品牌官网**：沿用已通过 `tasteskill` 门禁的 8 屏营销版式（`site/src/styles/taste-system.css`、`site/src/pages/Home.tsx`），共用 `shared/design/tokens.ts` 令牌并执行 `oil-motion-effect` 动效工程底线（用户确认）。
 
+## 可用组件与样板页面
+- 共享基础组件：`web/src/components/ui/button.tsx`、`web/src/components/ui/dialog.tsx`、`web/src/components/ui/tabs.tsx`、`web/src/components/ui/badge.tsx`（新页面一律复用，禁止另起一套控件或裸 HEX）（Agent 推断）。
+- 样板页面：`web/src/pages/observatory/DualCoreObservatory.tsx` 与 `web/src/ai/hub/AgentOpeningStage.tsx`（`#home` 静水书房与素笺精读样板）（用户确认）。
 
-参考端夜色的普通工作台角色为：底面 `#050607`、面板 `#090B0E`、抬升面 `#0D1014`、强调 `#E7BD75`、正文 `#EFE4D2`、次要正文 `#D6C7B0`、提示 `#928B82`。兼容的 `--horosa-*` 与 `--xq-*` 普通颜色以 `shared/design/theme-aliases.json` 为单一清单，首帧 CSS 与运行时都引用 `--xy-*`；局部面板不得再覆盖成独立的旧色。色调切换继续沿引用生效。图表、语义徽章和深底 hero 保留各自前景与背景的配对。
+## 用户取舍
+- 2026-12-16：定位明确面向普通人与小白用户、追求最舒适阅读体验；选定组合 A（`01 静水书房` 开场 + `03 素笺精读` 长文与右侧白话速览抽屉），默认温润宣纸浅底、可收起轻侧栏、霞鹜文楷双轨、取消阻断式 3 步新手引导弹窗（用户确认）。
 
-## Typography
+## 不要做
+- 不在首页或普通人默认视图直接摊开密密麻麻的藏干/纳音/十二长生表格、黄经度数或 token 预算数字（用户确认）。
+- 不在同一页面堆叠多层顶部工具条、超过 2 处带框投影面板、超过 1 个实心主按钮，或同屏重复彩色状态胶囊（Agent 推断）。
+- 不使用裸 `!important`、页面专属选择器侵入共享组件、装饰性全大写英文副标或虚构编号 VOL.01（Agent 推断）。
 
-界面正文与控件使用系统无衬线字体，保证中文、数字和密集表格可读；标题使用现有中文衬线字体，一级标题随视口在 28px 至 44px 间缩放。经纬度、时间、度分秒和表格数值优先保持对齐。盘面专用占星符号继续使用项目已有字体或图形资源，不能用视觉相似的字符替代其含义。
-
-## Layout
-
-桌面工作台按参考页面保留设置、盘面、信息或技法导航的层次，允许内容根据模块需要分栏；不要为了统一模板改变操作顺序。移动端调整为可读的纵向顺序或明确的局部滚动，保留全部关键设置和结果，考虑安全区与底部导航。触控目标按项目的 `--xy-touch`（44px）设计。
-
-一级根页面为五栏 `观象 | 万象 | ✦ 问策 | 历典 | 我的`，二级沉浸页（`#chart/*`、`#planetarium`）隐藏根底栏并由沉浸顶栏接管；两档场域由 `data-surface-mood="seasonal|studio"` 区分，根页面保留节气宣彩渐晕，排盘台与天文馆回到纯净画布。`<1024px` 下每页只允许一条顶部条。
-
-间距、页面边距与断点沿用现有令牌；排盘网格和长表格可使用更紧凑的领域布局，但不可遮挡文字或造成整个页面的意外横向溢出。
-
-## Elevation & Depth
-
-主要通过底面、表面和细边框区分层级；卡片采用 Solid Glass 的边缘高光与克制投影，弹窗可使用更高的现有层次。卡片和内容保持不透明、清晰，不添加背景模糊或炫光；卡片保留 1px 实线边框与原布局，嵌套卡片只保留边缘。万象的节气卷首以两枚同心描边圆点缀，宣纸用深玉青，素白用冰川灰，墨夜用暖黑。动效只用于解释状态变化，遵守减少动态效果的系统偏好。
-
-## Shapes
-
-按钮、输入与常规面板沿用现有圆角和细边框。观象式三处标志性形态：印章（34px 方章、内描边双阴影）、章节标题前的 15px 短横、底部导航选中项的 4px 圆点；宣纸使用朱砂，墨夜使用暖金。盘面网格、轮盘、线条和符号服从图表语义与参考端结构，不把所有内容改成装饰性卡片。
-
-## Components
-
-- **控件：** 优先复用 `web/src/components/ui/` 中的 shadcn/Base UI 组件；按钮直接使用共享 `Button`，已移除按钮兼容包装；其余既有控件按需从 `web/src/components/xq-ui/` 迁移。按钮和 Tab 使用圆润轮廓、克制的边缘高光与清晰的选中和按下状态。主操作保留主题强调色，输入和内容表面保持可读。单选下拉共用主题样式，NativeSelect 保留真实表单字段并在支持的浏览器里定制原生菜单。按钮、输入、选择器和对话框须保留标签、禁用、错误、可见焦点及键盘行为。节气刻线只保留在时令卷首与历典的器物骨架（`--xy-term-*`、`.xy-song-frame`）里，不作为按钮或 Tab 的常规装饰。
-- **材质**沿用 Solid Glass 的上游样式及 MIT 许可。项目通过 `web/src/styles/v2/solid-glass-adapter.css` 适配边缘和阴影，并沿用当前主题色。共享 Card 默认使用 `solid-glass`，嵌套内容保留内缘。导航栏与覆盖动态画布的少量工具条或读数可用轻微模糊。图表主体、字段和弹窗内容使用清晰的实底。减少透明度、高对比度或强制颜色时使用不透明表面。
-- **导航：** 清楚标示当前模块与子技法，保持状态和返回路径。长名称可截断，但应在可用位置保留完整名称。
-- **全局材质覆盖：** 共享表单、分段选择、滑块与滚轮、列表和表格外框、空态与骨架屏、通知、导航、设置面板及业务弹层统一接入 Solid Glass。边缘、控件、卡片和浮层分级管理；定位容器、遮罩与盘面图形保持原结构，数值输入只处理外框，嵌套内容不叠加抬升。高对比度、减少透明度和强制颜色使用统一降级。
-- **盘面与结果：** 优先显示真实计算和真实存档状态；加载、空结果和错误应明确，不以演示数据替代实际结果。
-- **弹层：** 控制焦点和返回焦点；嵌套菜单在弹层中仍须可见、可点选，并能逐层用 Escape 关闭。
-
-## Do's and Don'ts
-
-### Do
-
-- 对照星阙参考端核查每个模块的布局、名称和选项，再做适配。
-- 复用主题变量、既有组件和真实业务数据；在宣纸、墨夜与窄屏下验证。
-- 为长文本、加载、空状态、错误和键盘操作保留清楚的反馈。
-
-### Don't
-
-- 不在卡片、盘面和正文叠加背景模糊或无业务意义的装饰。
-- 不套用外部品牌的标识、专有字体、配色或营销页结构来替代本项目的工作台设计。
-- 不因视觉改造而改变计算、存档、状态恢复或输入语义。
-
-本文件采用 [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) 的项目根目录 `DESIGN.md` 用法，并参考其文档组织方式；上游 Claude 示例和 MIT 许可留存在 [docs/design-references/awesome-design-md](docs/design-references/awesome-design-md/)。该示例仅供查阅，本文件和用户的当前要求才用于本项目设计。
-
-2026-11-16 的共享化实施保留本设计方向。通用字段、信息卡、键值、反馈、普通表格、浮层定位和响应式机制按 [UI 共享层契约](docs/architecture/ui-sharing.md) 归属；颜色以 shared tokens 为源，尺寸/层级与断点另有受控清单。领域保留计算、状态、来源与几何，存量候选有迁移基线，不把基线视为全站迁移完成。
+## 待迁移
+- 当前五大主空间（问策 `#home`、排盘 `#techniques`、历典 `#lidian`、星社 `#community`、档案 `#profile`）、全部十类术数详情工作台（八字、占星、塔罗、奇门、六爻、大六壬、七政四余、印占、合盘、辅盘）与品牌官网 `site/` 均已完成宣纸阅读体系与动效门禁迁移；后续仅按需深化小众离线工具弹窗与历史兼容浮层。

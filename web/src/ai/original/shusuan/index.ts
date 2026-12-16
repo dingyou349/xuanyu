@@ -53,7 +53,7 @@ export const SHUSUAN_A_NO_SOURCE_KEYS: readonly ShusuanSnapshotKey[] = [] as con
 /** 原版 `pan.sections` 的条目形状（见 kinAstroSnapshot.ts 的 buildSnapshotText）。 */
 export type OriginalSnapshotSection = { title: string; rows: Array<{ label: string; value: unknown }> };
 
-type AnyRecord = Record<string, any>;
+type UnknownRecord = Record<string, unknown>;
 
 /** 把任意值转成可读文本（与 adapter 的「只搬形状」一致；空值一律 '—'，不做数值推算）。 */
 function show(value: unknown): string {
@@ -63,7 +63,7 @@ function show(value: unknown): string {
     return parts.length ? parts.join("、") : "—";
   }
   if (typeof value === "object") {
-    const parts = Object.entries(value as AnyRecord)
+    const parts = Object.entries(value as UnknownRecord)
       .map(([k, v]) => {
         const text = show(v);
         return text === "—" ? "" : `${k}：${text}`;
@@ -75,7 +75,7 @@ function show(value: unknown): string {
 }
 
 type ShaoziNatal = {
-  reading?: AnyRecord;
+  reading?: UnknownRecord;
   verses?: Record<string, { num?: unknown; text?: unknown }>;
 };
 type ShaoziFoundations = {
@@ -91,18 +91,18 @@ type ShaoziFoundations = {
  * `sections` 形状，再交原版 `buildSnapshotText` 排版。此处只做字段搬运与拼行，不做任何推算。
  */
 export function shaoziSectionsFromResult(native: ShaoziNatal, foundations?: ShaoziFoundations): OriginalSnapshotSection[] {
-  const reading = (native?.reading || {}) as AnyRecord;
+  const reading = (native?.reading || {}) as UnknownRecord;
   const verses = (native?.verses || {}) as Record<string, { num?: unknown; text?: unknown }>;
-  const xt = (reading.xianTian || {}) as AnyRecord;
-  const dress = (reading.dress || {}) as AnyRecord;
-  const yaos = Array.isArray(dress.yaos) ? (dress.yaos as AnyRecord[]) : [];
+  const xt = (reading.xianTian || {}) as UnknownRecord;
+  const dress = (reading.dress || {}) as UnknownRecord;
+  const yaos = Array.isArray(dress.yaos) ? (dress.yaos as UnknownRecord[]) : [];
   const sections: OriginalSnapshotSection[] = [];
 
   const start: OriginalSnapshotSection = {
     title: "起数",
     rows: [
       { label: "流派", value: reading.school },
-      { label: "先天卦", value: (xt.gua as AnyRecord | undefined)?.name },
+      { label: "先天卦", value: (xt.gua as UnknownRecord | undefined)?.name },
       { label: "先天六爻", value: xt.lines },
     ],
   };
@@ -122,7 +122,7 @@ export function shaoziSectionsFromResult(native: ShaoziNatal, foundations?: Shao
     sections.push({
       title: "卦身与六爻",
       rows: [
-        { label: "卦名", value: (dress.gua as AnyRecord | undefined)?.name },
+        { label: "卦名", value: (dress.gua as UnknownRecord | undefined)?.name },
         { label: "宫", value: dress.palace },
         { label: "宫卦序", value: dress.palaceType },
         ...yaos.map((y, i) => ({
@@ -165,7 +165,7 @@ export function shaoziSectionsFromResult(native: ShaoziNatal, foundations?: Shao
 export function buildShaoziSnapshotText(native: ShaoziNatal | null | undefined, foundations?: ShaoziFoundations): string | null {
   if (!native || !native.reading || !Object.keys(native.reading).length) return null;
   const sections = shaoziSectionsFromResult(native, foundations);
-  const text = buildKinAstroSnapshotText({ sections } as AnyRecord);
+  const text = buildKinAstroSnapshotText({ sections } as UnknownRecord);
   return typeof text === "string" && text.trim() ? text.trim() : null;
 }
 

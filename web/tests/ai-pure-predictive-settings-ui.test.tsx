@@ -3,7 +3,7 @@ import {openAiTechniqueDetails,closeAiTechniqueDetails} from './helpers/aiWorksp
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AIPanel } from '../src/AIPanel';
 import * as api from '../src/api';
-import { streamChatCompletion } from '../src/aiModelService';
+import { getDefaultCustomConfig, saveStoredCustomConfig, setStoredAiMode, streamChatCompletion } from '../src/aiModelService';
 import { __resetTechniqueSnapshots } from '../src/ai/techniqueSnapshots';
 import { saveKeypointsMode } from '../src/direction/keypointsSettings';
 import { classicalGlobalValue, setClassicalChartGlobal } from '../src/renderers/astroClassical/classicalChartGlobals.js';
@@ -14,11 +14,13 @@ vi.mock('../src/aiModelService', async original => ({ ...await original<typeof i
 
 const fixture = oracle.cases.find(item => item.key === 'keypoints' && item.name === 'soul')!;
 const source = { ...fixture.source, name: '测试命盘', kind: 'astrology', calculationId: 'settings-ui', result: fixture.chart };
-const preview = () => document.querySelector('.ai-context-preview-pre')?.textContent || '';
+const preview = () => screen.getByRole('region', { name: '本轮参考资料预览' }).textContent || '';
 const previousSystem = classicalGlobalValue('triplicity');
 
 beforeEach(() => {
   localStorage.clear(); sessionStorage.clear(); __resetTechniqueSnapshots();
+  setStoredAiMode('custom');
+  saveStoredCustomConfig(getDefaultCustomConfig());
   vi.mocked(streamChatCompletion).mockClear();
   vi.stubGlobal('fetch', vi.fn(async () => Response.json([])));
 });

@@ -8,13 +8,14 @@ export const READ_ONLY_PLAN_TOOLS = [
 ] as const;
 
 export type ReadOnlyPlanTool = (typeof READ_ONLY_PLAN_TOOLS)[number]['name'];
+export type PlanStepTool = ReadOnlyPlanTool | 'search_zeri';
 export interface ReadOnlyPlan {
   summary: string;
-  steps: Array<{ purpose: string; tool: ReadOnlyPlanTool | null; writes: false }>;
+  steps: Array<{ purpose: string; tool: PlanStepTool | null; writes: false }>;
   risks: string[];
   questions: string[];
 }
-export interface PlanToolData { tool: ReadOnlyPlanTool; label: string; content: string }
+export interface PlanToolData { tool: PlanStepTool; label: string; content: string }
 export interface PlanDataSource {
   sourceText: string;
   sourceEnabled: boolean;
@@ -47,7 +48,7 @@ export function buildPlanMessages(goal: string): AiRequestMessage[] {
 }
 
 /** Validate model output before exposing an approval button; never interpret model text as code. */
-export function parseReadOnlyPlan(text: string): ReadOnlyPlan {
+export function parseReadOnlyPlan(text: string, allowLocalElection = false): ReadOnlyPlan {
   if (typeof text !== 'string' || text.length > 30_000) throw Error('模型返回的计划过长');
   const raw = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   let parsed: unknown;
@@ -61,10 +62,11 @@ export function parseReadOnlyPlan(text: string): ReadOnlyPlan {
     const row = item as Record<string, unknown>;
     const purpose = clean(row.purpose, 200);
     const tool = row.tool;
-    if (!purpose || row.writes !== false || (tool !== null && (typeof tool !== 'string' || !toolNames.has(tool))))
+    if (!purpose || row.writes !== false || (tool !== null && (typeof tool !== 'string' ||
+        (!toolNames.has(tool) && !(allowLocalElection && tool === 'search_zeri')))))
       throw Error('计划包含不支持的工具、写入或无效步骤，未执行');
     if (Object.keys(row).some(key => !['purpose', 'tool', 'writes'].includes(key))) throw Error('计划包含不支持的工具参数，未执行');
-    return { purpose, tool: tool as ReadOnlyPlanTool | null, writes: false as const };
+    return { purpose, tool: tool as PlanStepTool | null, writes: false as const };
   });
   return { summary, steps, risks: stringList(value.risks, 5), questions: stringList(value.questions, 3) };
 }
@@ -76,7 +78,7 @@ function limited(text: string, max: number): string {
 
 /** Capture exactly what the approval dialog and the execution request both use. */
 export function preparePlanData(plan: ReadOnlyPlan, source: PlanDataSource): PlanToolData[] {
-  const names = [...new Set(plan.steps.map(step => step.tool).filter((name): name is ReadOnlyPlanTool => name !== null))];
+  const names = [...new Set(plan.steps.map(step => step.tool).filter((name): name is ReadOnlyPlanTool => name !== null && name !== 'search_zeri'))];
   return names.map(tool => {
     const label = READ_ONLY_PLAN_TOOLS.find(item => item.name === tool)!.label;
     if (tool === 'get_current_context') return { tool, label, content: source.sourceEnabled ? limited(source.sourceText, 40_000) || '当前没有可用的命盘或技法数据。' : '用户已关闭命盘与技法上下文，本次未读取。' };

@@ -1,4 +1,4 @@
-// scripts/e2e/smoke.test.mjs —— 只测 cloud-smoke.mjs 自身的可计算部分（不真起 cloud-node；
+// scripts/e2e/smoke.test.mjs —— 只测 cloud-smoke.mjs 自身的可计算部分（不真起 xuanyu-cloud；
 // 真起服务由 m0.sh 里的 node scripts/e2e/cloud-smoke.mjs 负责）。
 // 用法：node --test scripts/e2e/smoke.test.mjs
 import assert from "node:assert/strict";
@@ -21,9 +21,9 @@ import {
   validateExpectations,
 } from "./cloud-smoke.mjs";
 
-test("契约 41 个 operation 与期望表一一对应（无缺/无多/无重）", () => {
+test("契约 66 个 operation 与期望表一一对应（无缺/无多/无重）", () => {
   const { operations } = readContract(new URL("../..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
-  assert.equal(CONTRACT_OPERATIONS, 41);
+  assert.equal(CONTRACT_OPERATIONS, 66);
   assert.equal(operations.length, CONTRACT_OPERATIONS);
   const coverage = checkCoverage(operations, EXPECTATIONS);
   assert.equal(coverage.contractCount, CONTRACT_OPERATIONS);
@@ -32,15 +32,20 @@ test("契约 41 个 operation 与期望表一一对应（无缺/无多/无重）
   assert.deepEqual(coverage.duplicates, []);
 });
 
-test("期望表自洽：分类只允许四类，且类→状态码/code 固定", () => {
+test("期望表自洽：分类固定，且类→状态码/code 固定", () => {
   assert.deepEqual(validateExpectations(EXPECTATIONS), []);
-  const allowed = ["public", "auth", "external", "validation"];
+  const allowed = ["public", "auth", "external", "standalone", "admin-blocked", "validation"];
   for (const expectation of EXPECTATIONS) assert.ok(allowed.includes(expectation.cls), expectation.op);
   const count = (cls) => EXPECTATIONS.filter((e) => e.cls === cls).length;
-  assert.deepEqual([count("public"), count("auth"), count("external"), count("validation")], [3, 29, 7, 2]);
-  // 需外部依赖的 4 个 code 合法值：CORE / PAYMENT 两个是契约内要求，PC_SOURCE 是同一 503 门族
+  assert.deepEqual(
+    [count("public"), count("auth"), count("external"), count("standalone"), count("admin-blocked"), count("validation")],
+    [3, 27, 23, 6, 5, 2],
+  );
   const externalCodes = new Set(EXPECTATIONS.filter((e) => e.cls === "external").map((e) => e.code));
-  assert.deepEqual([...externalCodes].sort(), ["CORE_NOT_CONFIGURED", "PAYMENT_NOT_CONFIGURED", "PC_SOURCE_NOT_CONFIGURED"]);
+  assert.deepEqual(
+    [...externalCodes].sort(),
+    ["ACCOUNT_MERGE_UNAVAILABLE", "AUTH_THROTTLE_UNAVAILABLE", "EMAIL_AUTH_DISABLED", "OAUTH_NOT_CONFIGURED", "ORDER_STORAGE_UNAVAILABLE", "PAYMENT_NOT_CONFIGURED"],
+  );
 });
 
 test("负向探针覆盖 404 与 405", () => {
@@ -71,7 +76,7 @@ test("parseFlags：默认值、显式覆盖与非法输入", () => {
 });
 
 test("pickFreePort 避开默认服务端口且端口可用", async () => {
-  assert.deepEqual(RESERVED_PORTS, [8088, 8090, 8091, 8092]);
+  assert.deepEqual(RESERVED_PORTS, [8088, 8090, 8091, 8092, 18090]);
   const port = await pickFreePort();
   assert.ok(Number.isInteger(port) && port > 0 && port < 65536, String(port));
   assert.ok(!RESERVED_PORTS.includes(port), String(port));

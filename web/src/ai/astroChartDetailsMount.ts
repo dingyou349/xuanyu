@@ -3,7 +3,7 @@ import { validDetails, validPerfections } from '../renderers/deck/astroChartDeta
 import { chartDetailRequestFields, chartDetailSettingsFor } from '../renderers/deck/astroChartDetailSettings';
 import { buildChartDetailsText as formatChartDetailsText } from './astroChartDetailsText';
 
-type Data = Record<string, any>;
+type Data = Record<string, unknown>;
 export const buildChartDetailsText = formatChartDetailsText;
 
 function waitForDetails<T>(request: Promise<T>, signal?: AbortSignal): Promise<T> {
@@ -56,10 +56,12 @@ export async function loadAstroChartDetails(params: Data, signal?: AbortSignal):
   if (details.status !== 'fulfilled' || !validDetails(details.value, settings.detailVariant, settings.detailMidpoint, settings.detailMundo, settings.detailLunar)) {
     return { content, complete: false };
   }
-  const perfectionValue: any = perfections.status === 'fulfilled' ? perfections.value : null;
+  const perfectionValue = perfections.status === 'fulfilled' ? perfections.value : null;
   const hasPerfections = validPerfections(perfectionValue);
-  const text = formatChartDetailsText({ ...details.value, faces: settings.detailFaces, variant: settings.detailVariant,
-    ...(hasPerfections ? { perfections: perfectionValue.perfections } : {}) });
+  const detailsRec = details.value as Data;
+  const perfectionRec = (perfectionValue ?? {}) as Data;
+  const text = formatChartDetailsText({ ...detailsRec, faces: settings.detailFaces, variant: settings.detailVariant,
+    ...(hasPerfections ? { perfections: perfectionRec.perfections } : {}) });
   if (!text) return { content, complete: false };
   return { content: `${text}${hasPerfections ? '' : '\n成相表暂不可用，请重试。'}`, complete: hasPerfections };
 }

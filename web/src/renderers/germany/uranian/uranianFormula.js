@@ -32,7 +32,7 @@ const KNOWN_IDS = [...new Set(Object.values(ALIASES).concat(AstroConst.LIST_URAN
 	[AstroConst.EAST_POINT, AstroConst.VERTEX, AstroConst.SOUTH_NODE].filter(Boolean)))];
 
 /** 「名字 → id」表(全名、英文 id、简称;拉丁字母不分大小写),含当前点集里的其余点。 */
-export function formulaNameTable(points){
+function formulaNameTable(points){
 	const ids = new Set(KNOWN_IDS.concat((points || []).map((p)=>p.id)));
 	const table = {};
 	ids.forEach((id)=>{
@@ -79,7 +79,7 @@ function tokenize(src, names){
  * @param formula 公式文本(繁体界面照屏幕输入的「太陽+月亮」先折回简体写法再认名;opts.fold 可替换折回函数)
  * @param points [{ id, lon }](盘上的本命点集)
  */
-export function evaluateFormula(formula, points, opts){
+function evaluateFormula(formula, points, opts){
 	const fold = opts && typeof opts.fold === 'function' ? opts.fold : scriptMatchKey;
 	const src = fold(`${formula || ''}`).trim();
 	if(!src){ return { ok: false, error: '' }; }

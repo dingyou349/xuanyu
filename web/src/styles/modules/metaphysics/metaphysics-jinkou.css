@@ -1,0 +1,171 @@
+@reference "tailwindcss";
+@layer components {
+.jinkou-card { background: var(--xy-surface); color: var(--xy-text); border-color: var(--xy-border); }
+.jinkou-birth-actions, .jinkou-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.jinkou-birth-actions span { flex: 1 1 100px; min-width: 0; overflow-wrap: anywhere; }
+.jinkou-info-stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.jinkou-info-card { min-width: 0; overflow-wrap: anywhere; }
+.jinkou-info-card p { margin: 0 0 .55rem; line-height: 1.55; }
+.jinkou-info-rows { margin: 0; }
+.jinkou-info-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .35rem 0;
+  border-bottom: 1px solid var(--xy-border);
+}
+.jinkou-info-rows dt { color: var(--xy-text-muted); flex: 0 0 auto; }
+.jinkou-info-rows dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.jinkou-note { padding: .45rem 0; border-bottom: 1px solid var(--xy-border); }
+.jinkou-note strong { color: var(--xy-text); }
+.jinkou-note p { margin: .2rem 0 0; color: var(--xy-text-secondary); }
+.jinkou-god-group h5 { margin: .45rem 0; font-weight: 600; }
+.jinkou-chain { padding-left: 1.3rem; line-height: 1.55; }
+.jinkou-table-wrap { width: 100%; overflow-x: auto; }
+.jinkou-table:not([data-slot="table"]) { border-collapse: collapse; font-size: inherit; }
+.jinkou-table { width: 100%; }
+.jinkou-table:not([data-slot="table"]) th, .jinkou-table:not([data-slot="table"]) td { padding: .35rem; border-bottom: 1px solid var(--xy-border); }
+.jinkou-table th, .jinkou-table td { text-align: left; min-width: 3.5em; }
+.jinkou-table:not([data-slot="table"]) th { color: var(--xy-text-muted); font-weight: 600; }
+.jinkou-empty { color: var(--xy-text-muted); }
+@media (max-width: 420px) {
+  .jinkou-topic-controls { grid-template-columns: minmax(0, 1fr); }
+}
+.jinkou-section { padding: 0; }
+.jinkou-workspace, .jinkou-rail, .jinkou-deck, .jinkou-stage { gap: 8px; }
+.jinkou-rail, .jinkou-deck { padding: 12px; border: 1px solid var(--xy-border); border-radius: 8px; background: var(--xy-surface); }
+.jinkou-column-title { margin: 0 0 4px; font-size: 15px; line-height: 1.4; color: var(--xy-text); }
+.jinkou-input-group { gap: 8px; }
+.jinkou-input-group .xy-side-section { margin-bottom: 0; }
+.jinkou-time-place { padding: 0 0 4px; border: 0; border-radius: 0; }
+.jinkou-time-place h4 { color: var(--xy-text); font-size: 12px; letter-spacing: 0; }
+.jinkou-controls, .jinkou-topic-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.jinkou-controls label { display: block; margin: 0; }
+.jinkou-controls > p { grid-column: 1 / -1; margin: 0; }
+.jinkou-stage { padding: 12px; border: 1px solid var(--xy-border); border-radius: 8px; background: var(--xy-surface); }
+.jinkou-stage > p { margin: 0; color: var(--xy-text-secondary); font-size: 12px; }
+.jinkou-pan { border: 1px solid var(--xy-border); padding: 14px; background: var(--xy-surface); color: var(--xy-text); }
+.jinkou-pan-heading {
+  min-height: 30px;
+  @apply flex flex-wrap justify-center;
+  gap: 4px 16px;
+  font-size: 12px;
+  text-align: center;
+}
+.jinkou-pan-top, .jinkou-pan-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; gap: 12px; }
+.jinkou-circle {
+  display: block;
+  width: 100%;
+  max-width: 330px;
+  margin: auto;
+  overflow: visible;
+  color: var(--xy-text);
+}
+.jinkou-circle-line { fill: none; stroke: var(--xy-text-secondary); stroke-width: 1; }
+.jinkou-circle-highlight { fill: var(--xy-accent); opacity: .32; }
+.jinkou-circle text { text-anchor: middle; dominant-baseline: central; fill: var(--xy-text); }
+.jinkou-circle-branch { font-size: 21px; font-weight: 600; }
+.jinkou-circle text.jinkou-circle-general { font-size: 13px; fill: var(--xy-accent); font-weight: 600; }
+.jinkou-circle-center { font-size: 15px; font-weight: 600; }
+.jinkou-pan-empty {
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  color: var(--xy-text-muted);
+  text-align: center;
+}
+.jinkou-lessons { display: grid; grid-template-columns: 4fr 3fr; gap: 8px; min-width: 0; }
+.jinkou-lesson-group { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--xy-border); }
+.jinkou-pass-group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.jinkou-lesson {
+  @apply min-w-0 flex flex-col items-center justify-around text-center;
+  border-right: 1px solid var(--xy-border);
+}
+.jinkou-lesson:last-child { border-right: 0; }
+.jinkou-lesson > span {
+  width: 100%;
+  min-height: 42px;
+  display: grid;
+  place-items: center;
+  border-bottom: 1px solid var(--xy-border);
+  font-size: 11px;
+}
+.jinkou-lesson > strong { color: var(--xy-accent); font-size: clamp(14px, 1.5vw, 23px); line-height: 1.1; overflow-wrap: anywhere; }
+.jinkou-lesson > b { font-size: clamp(17px, 1.7vw, 26px); line-height: 1.15; overflow-wrap: anywhere; }
+.jinkou-lesson > small { font-size: 11px; color: var(--xy-text-secondary); overflow-wrap: anywhere; }
+.jinkou-pan-bottom { margin-top: 12px; }
+.jinkou-pan table:not([data-slot="table"]) { border-collapse: collapse; font-size: 12px; }
+.jinkou-pan table { width: 100%; table-layout: fixed; }
+.jinkou-pan th, .jinkou-pan td { border: 1px solid var(--xy-border); padding: 5px 3px; text-align: center; overflow-wrap: anywhere; }
+.jinkou-pan th { background: var(--xy-surface-raised); font-weight: 600; }
+.jinkou-pan tr.is-yong td { color: var(--xy-accent); font-weight: 600; }
+.jinkou-god-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-content: start; }
+.jinkou-god-grid section { min-width: 0; border: 1px solid var(--xy-border); font-size: 11px; }
+.jinkou-god-grid h5 {
+  margin: 0;
+  padding: 4px;
+  text-align: center;
+  background: var(--xy-surface-raised);
+  border-bottom: 1px solid var(--xy-border);
+}
+.jinkou-god-grid section > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 3px 4px;
+  overflow-wrap: anywhere;
+}
+.jinkou-god-grid section > p { margin: 4px; text-align: center; color: var(--xy-text-muted); }
+@media (min-width: 1200px) {
+  .jinkou-pan-top { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+}
+@media (max-width: 650px) {
+  .jinkou-pan { padding: 8px; }
+  .jinkou-pan-top, .jinkou-pan-bottom { grid-template-columns: 1fr; }
+  .jinkou-lessons { min-height: 190px; }
+  .jinkou-god-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 360px) {
+  .jinkou-controls, .jinkou-topic-controls { grid-template-columns: 1fr; }
+}
+.jinkou-controls [data-slot="select-trigger"], .jinkou-topic-controls [data-slot="select-trigger"] { gap: 3px; padding-inline: 6px; }
+.jinkou-controls [data-slot="select-trigger"] > span:first-child, .jinkou-topic-controls [data-slot="select-trigger"] > span:first-child {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.25;
+  text-align: left;
+}
+.jinkou-birth-time { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.jinkou-birth-time h4 { margin: 0; color: var(--xy-text); font-size: 12px; }
+.jinkou-relation-diagram {
+  @apply block w-full h-auto;
+  max-width: 320px;
+  margin: 0 auto 8px;
+}
+.jinkou-relation-ring, .jinkou-relation-node { fill: none; stroke: var(--xy-border); stroke-width: 1.2; }
+.jinkou-relation-node.is-selected { fill: var(--xy-surface-raised); stroke: var(--xy-accent); }
+.jinkou-relation-diagram line { stroke-width: 2.2; opacity: .85; }
+.jinkou-relation-he { stroke: var(--xy-success); }
+.jinkou-relation-chong { stroke: var(--xy-seal); }
+.jinkou-relation-other { stroke: var(--xy-warning); }
+.jinkou-relation-branch, .jinkou-relation-label { fill: var(--xy-text-secondary); font-size: 15px; }
+.jinkou-relation-label { font-size: 12px; }
+.jinkou-time-place, .jinkou-birth-time { display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 767px) {
+  .jinkou-mobile-overlay .jinkou-column-title { display: none; }
+  .jinkou-section:has(.xy-mobile-workbench) { border: 0; background: transparent; }
+  .jinkou-stage { padding: 8px; }
+  .jinkou-stage-actions { display: flex; justify-content: flex-end; }
+  .jinkou-stage-actions button { min-height: 44px; }
+  .jinkou-chart-viewport { width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; }
+  .jinkou-chart-viewport.is-zoomed .jinkou-pan { width: 620px; }
+  .jinkou-mobile-overlay .jinkou-rail, .jinkou-mobile-overlay .jinkou-deck { padding: 0; border: 0; background: transparent; }
+}
+}

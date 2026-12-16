@@ -1,11 +1,19 @@
 import { toMatchKey } from '../locale/scriptConvert/hantConverter.js';
 
-type Data = Record<string, any>;
+type Data = Record<string, unknown>;
+const asRec = (v: unknown): Data => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Data) : {});
 const STEMS = Array.from('甲乙丙丁戊己庚辛壬癸');
 const BRANCHES = Array.from('子丑寅卯辰巳午未申酉戌亥');
-const value = (pan: Data, section: string, label: string): string | undefined =>
-  pan.sections.find((item: Data) => item.title === section)?.rows?.find((row: Data) => row.label === label)?.value;
-const rows = (pan: Data, section: string): Data[] => pan.sections.find((item: Data) => item.title === section)?.rows || [];
+const value = (pan: Data, section: string, label: string): string | undefined => {
+  const sec = (Array.isArray(pan.sections) ? pan.sections.map(asRec) : []).find((item) => item.title === section);
+  const secRows = sec && Array.isArray(sec.rows) ? sec.rows.map(asRec) : [];
+  const rowVal = secRows.find((row) => row.label === label)?.value;
+  return typeof rowVal === 'string' ? rowVal : undefined;
+};
+const rows = (pan: Data, section: string): Data[] => {
+  const sec = (Array.isArray(pan.sections) ? pan.sections.map(asRec) : []).find((item) => item.title === section);
+  return sec && Array.isArray(sec.rows) ? sec.rows.map(asRec) : [];
+};
 const norm = (input: unknown): string => toMatchKey(String(input ?? '').trim());
 const equal = (actual: unknown, expected: unknown) => actual != null && norm(actual) === norm(expected);
 const present = (input: unknown) => input != null && input !== '';
@@ -34,7 +42,7 @@ export function validateKinastroOptions(kind: string, pan: Data, params: Data, d
     check(get('起盘', '刻法') === (manual ? '手动指定' : '自动换算'));
     check(Number(/^\d+/.exec(get('起盘', '刻') || '')?.[0]) === ke);
     const code = String(params.beijiLookupCode || '').replace(/[^0-9]/g, '').slice(0, 4);
-    const codeRow = rows(pan, '条文检索').find(row => /^(?:代码|代碼) /.test(row.label));
+    const codeRow = rows(pan, '条文检索').find(row => /^(?:代码|代碼) /.test(String(row.label || '')));
     check(code.length === 4 ? codeRow?.label === `代码 ${code}` || codeRow?.label === `代碼 ${code}` : !codeRow);
     const keyword = String(params.beijiKeyword || '').trim();
     const keywordRow = get('条文检索', '关键词');
@@ -62,11 +70,12 @@ export function validateKinastroOptions(kind: string, pan: Data, params: Data, d
       }
       if (present(params.nanjiDayGan)) check(dayPillar[0] === params.nanjiDayGan);
       if (present(params.nanjiDayZhi)) {
-        const gan = STEMS.indexOf(dayPillar[0]), zhi = BRANCHES.indexOf(params.nanjiDayZhi);
-        if (gan >= 0 && zhi >= 0 && gan % 2 === zhi % 2) check(dayPillar[1] === params.nanjiDayZhi);
+        const zhiStr = String(params.nanjiDayZhi);
+        const gan = STEMS.indexOf(dayPillar[0]), zhi = BRANCHES.indexOf(zhiStr);
+        if (gan >= 0 && zhi >= 0 && gan % 2 === zhi % 2) check(dayPillar[1] === zhiStr);
         else {
           const note = get('四柱', '日柱说明') || '';
-          check(note.includes('阴阳不合') && note.includes(params.nanjiDayZhi) && (!present(params.nanjiDayGan) || dayPillar === `${params.nanjiDayGan}日`));
+          check(note.includes('阴阳不合') && note.includes(zhiStr) && (!present(params.nanjiDayGan) || dayPillar === `${params.nanjiDayGan}日`));
         }
       }
       if (present(params.nanjiHourZhi)) check(get('四柱', '时柱')?.[1] === params.nanjiHourZhi);
@@ -74,11 +83,12 @@ export function validateKinastroOptions(kind: string, pan: Data, params: Data, d
     const section = params.nanjiSection || get('起盘', '宫部');
     check(equal(get('条文查询', '宫部'), section));
     const canonicalXiu: Record<string, string> = { 氐: '氏', 嘴: '觜', 翌: '翼' };
-    const xiu = canonicalXiu[params.nanjiXiu] || params.nanjiXiu || '角';
+    const xiuKey = String(params.nanjiXiu || '');
+    const xiu = canonicalXiu[xiuKey] || params.nanjiXiu || '角';
     check(equal(get('条文查询', '密码'), `${params.nanjiJianchu || '建'}${xiu}`));
-    // Reference zh-cn display folds this password's final 乾 to 干.
-    const password = params.nanjiPasswordCode === '花牌同乾' ? '花牌同干' : params.nanjiPasswordCode || '海異山同';
-    check(equal(get('密码', '密码'), password) && equal(get('星图推演', '密码'), password));
+    const password = params.nanjiPasswordCode || '海異山同';
+    const matchesPassword = (value: unknown) => equal(value, password) || (password === '花牌同乾' && equal(value, '花牌同干'));
+    check(matchesPassword(get('密码', '密码')) && matchesPassword(get('星图推演', '密码')));
     const chart = get('星图推演', '星图');
     const degree = get('星图推演', '宿度');
     check(present(chart) && Number(chart) === Number(params.nanjiChart ?? 1));
@@ -87,12 +97,12 @@ export function validateKinastroOptions(kind: string, pan: Data, params: Data, d
   }
 
   if (kind === 'chunzi') {
-    const keMode = params.chunziKeMode || 'auto';
+    const keMode = String(params.chunziKeMode || 'auto');
     const ke = keMode === 'none' ? '不取' : `${keMode === 'manual' && present(params.chunziKe) ? Number(params.chunziKe) : Math.floor(elapsed / 12) + 1}刻`;
-    check(get('起盘', '刻法') === ({ auto: '自动换算', manual: '手动指定', none: '不取刻数' } as Data)[keMode]);
+    check(get('起盘', '刻法') === ({ auto: '自动换算', manual: '手动指定', none: '不取刻数' } as Record<string, string>)[keMode]);
     check(get('起盘', '刻') === ke);
-    const lunarMode = params.chunziLunarMode || 'auto';
-    check(get('起盘', '月日匹配') === ({ auto: '随当前日期', manual: '手动月日', none: '关闭' } as Data)[lunarMode]);
+    const lunarMode = String(params.chunziLunarMode || 'auto');
+    check(get('起盘', '月日匹配') === ({ auto: '随当前日期', manual: '手动月日', none: '关闭' } as Record<string, string>)[lunarMode]);
     if (lunarMode === 'none') check(get('起盘', '农历月日') === '不取');
     if (lunarMode === 'manual') check(get('起盘', '农历月日') === `${params.chunziLunarMonth ?? date[1]}月${params.chunziLunarDay ?? Math.min(30, date[2])}日`);
     check(get('起盘', '显示数量') === `${params.chunziResultLimit ?? 20}条`);

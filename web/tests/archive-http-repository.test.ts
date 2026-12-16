@@ -58,8 +58,8 @@ afterEach(() => {
 });
 
 describe("browser archive handoff", () => {
-  const bridgeKey = "horosa.archive.sqliteBridge.v1:handoff-test";
-  const pendingKey = "horosa.archive.browserEditsPending.v1";
+  const bridgeKey = "xuanyu.archive.sqliteBridge.v1:handoff-test";
+  const pendingKey = "xuanyu.archive.browserEditsPending.v1";
 
   async function openBrowserArchive() {
     vi.resetModules();
@@ -93,7 +93,7 @@ describe("browser archive handoff", () => {
     if (trashed) await archiveRepository.restoreLocal(saved.id);
     expect((await archiveRepository.rollbackLocal(saved.id, versions[0].versionId)).name).toBe(saved.name);
     expect(getArchiveStorageMode()).toBe("indexeddb");
-    expect(getArchiveStorageWarning()).toContain("版本史");
+    expect(getArchiveStorageWarning()).toContain("历史修改记录");
     expect(localStorage.getItem(bridgeKey)).toBeNull();
     expect(calls).toEqual([]);
   });
@@ -113,8 +113,8 @@ describe("browser archive handoff", () => {
     const calls = mockFetch(() => ({ body: [] }));
 
     expect((await archiveRepository.listVersionsLocal(saved.id))[0].record.name).toBe(saved.name);
-    expect(getArchiveStorageWarning()).toContain("版本史");
-    await expect(switchArchiveToSqlite("synthetic-pending")).rejects.toThrow(/版本史/);
+    expect(getArchiveStorageWarning()).toContain("历史修改记录");
+    await expect(switchArchiveToSqlite("synthetic-pending")).rejects.toThrow(/历史修改记录/);
     expect(localStorage.getItem(pendingKey)).toBe("synthetic-pending");
     expect((await archiveRepository.getLocal(saved.id))?.name).toBe("变更已提交");
     expect(getArchiveStorageMode()).toBe("indexeddb");
@@ -219,12 +219,19 @@ describe("SQLite HTTP archive repository", () => {
     await expect(repository.listLocal()).rejects.toThrow(/database is locked/);
   });
 
-  it("keeps trashed charts out of active reads while preserving them in backup export", async () => {
+  it("reads the entire repository including trash even when a complete backup would be too large", async () => {
     const trashed = { ...record, deletedAt: "2026-10-22T04:00:00.000Z" };
-    mockFetch((call) => ({ body: call.url.endsWith("/backups/export") ? { records: [trashed] } : trashed }));
+    const records = Array.from({ length: 1000 }, (_, i) => ({
+      ...record, id: `${i.toString(16).padStart(8, "0")}-0000-4000-8000-000000000000`,
+    }));
+    mockFetch(({ url }) => {
+      if (url.endsWith("/backups/export?format=records")) return { body: { records: [...records, trashed] } };
+      if (url.endsWith("/backups/export")) return { status: 413, body: { code: "EXPORT_LIMIT_EXCEEDED" } };
+      return { body: trashed };
+    });
     const repository = createHttpArchiveRepository();
     await expect(repository.getLocal(record.id)).resolves.toBeUndefined();
-    expect(await repository.getAllLocal()).toEqual([trashed]);
+    expect(await repository.getAllLocal()).toEqual([...records, trashed]);
   });
 
   it("rejects successful HTTP responses that omit records or fail to acknowledge every import", async () => {

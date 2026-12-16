@@ -1,5 +1,5 @@
 import React from "react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 
 const { calculateChartNative } = vi.hoisted(() => ({ calculateChartNative: vi.fn() }));
@@ -9,6 +9,9 @@ vi.mock("../src/platform/tauriBridge", () => ({
 
 import { UranianDialPanel } from "../src/renderers/germany/UranianDialPanel";
 import { composeShort } from "../src/renderers/astroClassical/uranianMeanings.js";
+import { resetStudioPreferencesForTest } from "../src/hooks/useStudioPreferences";
+
+beforeEach(() => { resetStudioPreferencesForTest({ auxiliary: { mode: "pro", pinned: true } }); });
 
 const params = { date: "1990-01-01", time: "12:00:00", zone: "+08:00", latitude: 30, longitude: 120 };
 const quant = { midpoints: [], tnp: [], declination: { decls: {}, parallel: [], contraParallel: [] } };

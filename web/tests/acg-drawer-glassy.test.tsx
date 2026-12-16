@@ -1,9 +1,8 @@
 import React, { useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { XQDrawer } from "../src/platform/acg/xq-ui.jsx";
 
-afterEach(cleanup);
 function Demo({maskClosable=true}: {maskClosable?:boolean}) {
   const [open,setOpen]=useState(false), [draft,setDraft]=useState("初始设置");
   return <><button onClick={()=>setOpen(true)}>打开地图设置</button>

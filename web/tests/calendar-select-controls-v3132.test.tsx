@@ -5,7 +5,7 @@ import { CalendarAlmanacBoard } from "../src/renderers/calendar/CalendarAlmanacB
 import { RiziDayPanel } from "../src/renderers/calendar/RiziDayPanel";
 import { chooseOpenOption, chooseSelectValue, openSelect } from "./helpers/select";
 
-beforeEach(() => localStorage.removeItem("horosa.calendar.tongshu"));
+beforeEach(() => localStorage.removeItem("xuanyu.calendar.tongshu"));
 
 it("通书流派和分组用事使用统一选择控件，并联动盘面和持久设置", () => {
   const view = render(<CalendarAlmanacBoard chart={{ kind: "calendar", params: { date: "2026-06-21" } }} />);
@@ -19,7 +19,7 @@ it("通书流派和分组用事使用统一选择控件，并联动盘面和持�
   expect(screen.getByLabelText("董公用事宜忌").textContent).toContain("「出行」");
   chooseSelectValue("通书择日法", "sanyuan");
   chooseSelectValue("通书命主生年", "丙午");
-  expect(JSON.parse(localStorage.getItem("horosa.calendar.tongshu") || "{}")).toMatchObject({ school: "sanyuan", mingYear: "丙午", event: "出行" });
+  expect(JSON.parse(localStorage.getItem("xuanyu.calendar.tongshu") || "{}")).toMatchObject({ school: "sanyuan", mingYear: "丙午", event: "出行" });
   view.unmount();
   render(<CalendarAlmanacBoard chart={{ kind: "calendar", params: { date: "2026-06-21" } }} />);
   fireEvent.click(screen.getByRole("tab", { name: "通书择日" }));

@@ -52,17 +52,6 @@ const readIfExists = (rel: string): string => {
 };
 
 describe("星运技法 barrel 不再导出无消费方的固定假表", () => {
-  it("techniquePanels barrel 不导出 HarmonicKeyPointsPanel / PersianDirectedPanel", async () => {
-    const barrel: Record<string, unknown> = await import(
-      "../src/direction/techniquePanels"
-    );
-    expect(barrel.HarmonicKeyPointsPanel).toBeUndefined();
-    expect(barrel.PersianDirectedPanel).toBeUndefined();
-    // 有真实实现的原生面板仍须保留导出
-    expect(barrel.PrimaryDirChartPanel).toBeDefined();
-    expect(barrel.PrimaryDirSpherePanel).toBeDefined();
-  });
-
   it("固定谐波示例表与固定波斯年表源码已删除", () => {
     const chrono = readIfExists("src/direction/panels/chronocratorPanels.tsx");
     expect(chrono).not.toContain("本命盘命中示例");
@@ -71,26 +60,6 @@ describe("星运技法 barrel 不再导出无消费方的固定假表", () => {
     const persian = readIfExists("src/direction/panels/primaryDirectionPanels.tsx");
     expect(persian).not.toContain("波斯古典断语");
     expect(persian).not.toContain("PersianDirectedPanel");
-  });
-
-  it("chronocratorPanels 其余六面板（固定示例数据、无消费方）亦不再导出或存在", async () => {
-    const barrel: Record<string, unknown> = await import(
-      "../src/direction/techniquePanels"
-    );
-    for (const name of [
-      "PlanetaryArcPanel",
-      "DecennialsPanel",
-      "PlanetaryAgesPanel",
-      "YearSystem129Panel",
-      "BalbillusPanel",
-      "TriplicityRulersPanel",
-    ]) {
-      expect(barrel[name], name).toBeUndefined();
-    }
-    // 真实实现的面板（原生/原版源码移植）仍须保留
-    expect(barrel.SecondaryProgressionPanel).toBeDefined();
-    expect(barrel.EphemerisPanel).toBeDefined();
-    expect(barrel.ReturnTimelinePanel).toBeDefined();
   });
 
   it("chronocratorPanels.tsx 整文件已删除（内容全为固定示例面板）", () => {

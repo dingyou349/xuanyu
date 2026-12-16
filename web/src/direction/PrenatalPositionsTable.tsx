@@ -31,7 +31,7 @@ export function PrenatalPositionsTable({objects,symbol}:{objects:Point[];symbol:
  if(!rows.length)return null;
  return <section className="prenatal-card" aria-label="朔望盘位置详情">
   <h3>朔望盘位置</h3><p>左图那一刻各星的座度、宫位与逆行</p>
-  <SharedTable density="compact" className="horosa-pd-pixel-table" aria-label="朔望盘位置">
+  <SharedTable density="compact" className="xuanyu-pd-pixel-table" aria-label="朔望盘位置">
    <thead><tr><th scope="col">点</th><th scope="col">位置</th><th scope="col">宫</th><th scope="col">逆行</th></tr></thead>
    <tbody>{rows.map(item=><tr key={item.id}>
     <th scope="row">{symbol(item.id!)} {AstroTxtMsg[item.id!]||item.id}</th>

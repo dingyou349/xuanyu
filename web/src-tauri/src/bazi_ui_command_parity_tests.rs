@@ -9,7 +9,7 @@ mod native_ui_request_parity {
     #[test]
     fn official_bazi_nested_options_four_original_late_zi_methods_exact() {
         let fixture: Value =
-            serde_json::from_str(include_str!("../test-data/bazi-lunar-oracle.json"))
+            serde_json::from_str(include_str!("../../../rust/xuanyu-shusuan/test-data/bazi-lunar-oracle.json"))
                 .expect("unmodified Windows Bazi calendar Goldens");
         let entries = fixture["cases"].as_array().unwrap();
         let mut covered = std::collections::HashSet::new();

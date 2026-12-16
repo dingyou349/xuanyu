@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { XQField, XQInputNumber, XQSearch, XQSideSection } from "../src/components/xq-ui";
+import { FormField, NumberInput, SearchInput, SidebarSection } from "../src/components/shared";
 import { NumberDraftInput } from "../src/components/ui/number-field";
 
 describe("统一基础控件的使用契约", () => {
@@ -90,7 +90,7 @@ describe("统一基础控件的使用契约", () => {
     const search = vi.fn();
     function Example() {
       const [value, setValue] = useState("北京");
-      return <XQSearch aria-label="搜索地点" value={value} onChange={(event) => setValue(event.target.value)} onSearch={search} />;
+      return <SearchInput aria-label="搜索地点" value={value} onChange={(event) => setValue(event.target.value)} onSearch={search} />;
     }
     render(<Example />);
     const input = screen.getByRole("textbox", { name: "搜索地点" });
@@ -102,7 +102,7 @@ describe("统一基础控件的使用契约", () => {
 
   it("非受控搜索保留初始内容并在回车时提交修改后的值", () => {
     const search = vi.fn();
-    render(<XQSearch aria-label="搜索技法" defaultValue="本命" onSearch={search} />);
+    render(<SearchInput aria-label="搜索技法" defaultValue="本命" onSearch={search} />);
     const input = screen.getByRole("textbox", { name: "搜索技法" });
     expect(input).toHaveValue("本命");
     fireEvent.change(input, { target: { value: "推运" } });
@@ -111,10 +111,10 @@ describe("统一基础控件的使用契约", () => {
   });
 
   it("字段保留清晰的标签，并把提示和错误关联到输入控件", () => {
-    const view = render(<XQField label="地点" name="location" hint="输入出生城市" />);
+    const view = render(<FormField label="地点" name="location" hint="输入出生城市" />);
     let input = screen.getByRole("textbox", { name: "地点" });
     expect(input).toHaveAccessibleDescription("输入出生城市");
-    view.rerender(<XQField label="地点" name="location" error="请选择城市" hint="输入出生城市" />);
+    view.rerender(<FormField label="地点" name="location" error="请选择城市" hint="输入出生城市" />);
     input = screen.getByRole("textbox", { name: "地点" });
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input).toHaveAccessibleDescription("请选择城市");
@@ -122,13 +122,13 @@ describe("统一基础控件的使用契约", () => {
   });
 
   it("自定义字段控件仍可通过字段标签访问", () => {
-    render(<XQField label="备注" name="note"><textarea /></XQField>);
+    render(<FormField label="备注" name="note"><textarea /></FormField>);
     expect(screen.getByRole("textbox", { name: "备注" })).toBeInTheDocument();
   });
 
   it("数值输入的步进操作遵守上下限并通知调用方", () => {
     const onChange = vi.fn();
-    render(<XQInputNumber aria-label="时区偏移" defaultValue={1} min={0} max={2} onChange={onChange} />);
+    render(<NumberInput aria-label="时区偏移" defaultValue={1} min={0} max={2} onChange={onChange} />);
     const input = screen.getByRole("spinbutton", { name: "时区偏移" });
     fireEvent.click(screen.getByRole("button", { name: "增加数值" }));
     expect(input).toHaveValue(2);
@@ -139,7 +139,7 @@ describe("统一基础控件的使用契约", () => {
   });
 
   it("折叠按钮关联其面板，关闭后仍保留面板内未提交的数据", () => {
-    render(<XQSideSection title="基本参数"><label>备注<input defaultValue="初始" /></label></XQSideSection>);
+    render(<SidebarSection title="基本参数"><label>备注<input defaultValue="初始" /></label></SidebarSection>);
     const trigger = screen.getByRole("button", { name: "基本参数" });
     const panelId = trigger.getAttribute("aria-controls");
     expect(panelId).toBeTruthy();

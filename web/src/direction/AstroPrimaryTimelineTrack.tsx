@@ -6,20 +6,55 @@ import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
 import type {PdEventRow} from "./primaryDirectionEngine";
 import {primaryTimelineRowSummary} from "./astroPrimaryTimelineSummary";
 import {
- TL_ZOOM_MIN,TL_ZOOM_MAX,TL_PAD_X,TL_DIRECT_HEX,
- TL_CONVERSE_HEX,clampZoom,fitPxPerYear,layoutPrimaryTimeline
+ TL_ZOOM_MIN,TL_ZOOM_MAX,TL_PAD_X,
+ clampZoom,fitPxPerYear,layoutPrimaryTimeline,
+ type GlyphSegment
 } from "./astroPrimaryTimelineLayout";
+import {writeStorage} from "./directionPanelHelpers";
+import {
+ AspectSvgIcon,PlanetSvgIcon,ZodiacSvgIcon,
+ resolveAspectGlyph,resolvePlanetGlyph,resolveZodiacSign
+} from "../components/shared";
+
+function renderTimelineChipSegments(
+ segs:GlyphSegment[],centerX:number,centerY:number,fill:string
+){
+ const items=segs.map(seg=>{
+  if(seg.astro){
+   if(resolvePlanetGlyph(seg.t))return {kind:"planet" as const,t:seg.t,w:11.5};
+   if(resolveAspectGlyph(seg.t))return {kind:"aspect" as const,t:seg.t,w:11};
+   if(resolveZodiacSign(seg.t))return {kind:"zodiac" as const,t:seg.t,w:11.5};
+  }
+  const ch=Array.from(seg.t);
+  let w=0;
+  for(const c of ch)w+=c.charCodeAt(0)>127?10.5:7;
+  return {kind:"text" as const,t:seg.t,w:Math.max(6,w)};
+ });
+ const totalW=items.reduce((acc,it)=>acc+it.w,0);
+ let cursor=centerX-totalW/2;
+ return items.map((it,i)=>{
+  const cx=cursor+it.w/2;
+  cursor+=it.w;
+  if(it.kind==="planet")
+   return <PlanetSvgIcon key={i} planet={it.t} x={cx} y={centerY} size={11.5} color={fill}/>;
+  if(it.kind==="aspect")
+   return <AspectSvgIcon key={i} aspect={it.t} x={cx} y={centerY} size={10.5} color={fill}/>;
+  if(it.kind==="zodiac")
+   return <ZodiacSvgIcon key={i} sign={it.t} x={cx} y={centerY} size={11.5} color={fill}/>;
+  return <text key={i} x={cx} y={centerY+3.8} textAnchor="middle" fill={fill} fontSize={11.2}>{it.t}</text>;
+ });
+}
 
 type Props={
  rows:PdEventRow[];birthMs:number;axisYears:number;selectedSeq?:number;
-  disabled?:boolean;age:number;onAge:(age:number)=>void;
-  onPreviewAge:(age:number)=>void;
+ disabled?:boolean;age:number;onAge:(age:number)=>void;
+ onPreviewAge:(age:number)=>void;
  onSelect:(row:PdEventRow,play?:boolean)=>void;
  ageOf:(row:PdEventRow,birthMs:number)=>number;
 };
 type ZoomAnchor={age:number;vx:number};
 export function AstroPrimaryTimelineTrack({
-  rows,birthMs,axisYears,selectedSeq,disabled=false,age,onAge,onPreviewAge,onSelect,ageOf
+ rows,birthMs,axisYears,selectedSeq,disabled=false,age,onAge,onPreviewAge,onSelect,ageOf
 }:Props){
  const host=useRef<HTMLDivElement>(null);
  const wheelRef=useRef<(e:WheelEvent)=>void>(()=>{});
@@ -51,8 +86,7 @@ export function AstroPrimaryTimelineTrack({
   }
   const z=next===null?null:clampZoom(next);
   setZoom(z);
-  try{localStorage.setItem("horosa.pdsphere.tlZoom",
-   z===null?"":String(z));}catch{}
+  writeStorage("horosa.pdsphere.tlZoom",z===null?"":String(z));
  };
  useLayoutEffect(()=>{
   if(pendingAnchor.current&&host.current){
@@ -103,34 +137,32 @@ export function AstroPrimaryTimelineTrack({
   clearDrag();onSelect(ev.row,true);
  };
  const activeSeq=selectedSeq;
- const sub=laid.chipMode?22:11;
- return <div aria-label="主限G4双泳道生命时间轴"
-  style={{background:"var(--xy-surface)",borderRadius:6,marginTop:8,
-   color:"var(--xy-text-secondary)",fontSize:11}}>
-  <div className="primary-sky-track-controls" style={{display:"flex",alignItems:"center",gap:8,
-   flexWrap:"wrap",padding:"6px 8px"}}>
-   <div className="primary-sky-zoom" style={{display:"flex",alignItems:"center",gap:6}}>
-    缩放
+ const directColor="var(--pd-lane-direct, var(--xy-accent))";
+ const converseColor="var(--pd-lane-converse, var(--xy-warning))";
+ const todayColor="var(--pd-lane-today, var(--xy-seal))";
+ const svgH=laid.chipMode?164:138;
+ return <div aria-label="主限G4双泳道生命时间轴" className="pd-timeline-track">
+  <div className="primary-sky-track-controls">
+   <div className="primary-sky-zoom">
+    <span>缩放</span>
     <Slider thumbLabel="主限时间轴缩放每年像素" min={TL_ZOOM_MIN} max={TL_ZOOM_MAX} step={.5}
      value={Math.max(TL_ZOOM_MIN,Math.min(TL_ZOOM_MAX,ppy))}
      onValueChange={value=>setTlZoom(value)}/>
    </div>
-   <span aria-label="主限时间轴缩放密度">{ppy.toFixed(1)} px/年</span>
-   <ShadcnButton unstyled type="button" onClick={()=>setTlZoom(null)}>适配</ShadcnButton>
-   <span data-lod={laid.chipMode?"chip":"dot"}>
+   <span aria-label="主限时间轴缩放密度" className="xy-telemetry-num">{ppy.toFixed(1)} px/年</span>
+   <ShadcnButton unstyled type="button" className="pd-timeline-fit-btn" onClick={()=>setTlZoom(null)}>适配</ShadcnButton>
+   <span data-lod={laid.chipMode?"chip":"dot"} className="pd-timeline-lod-pill">
     {laid.chipMode?"事件章":"密度色点"}
    </span>
-   <span style={{color:TL_DIRECT_HEX}}>● 顺向</span>
-   <span style={{color:TL_CONVERSE_HEX}}>● 逆向</span>
-   <small>Ctrl/⌘＋滚轮缩放；滚轮横移</small>
+   <span className="pd-timeline-legend-direct">● 顺向</span>
+   <span className="pd-timeline-legend-converse">● 逆向</span>
+   <small className="pd-timeline-gesture-hint">Ctrl/⌘＋滚轮缩放；滚轮横移</small>
   </div>
-  <div ref={host} aria-label="主限时间轴横向滚动视口"
-   style={{overflowX:"auto",overflowY:"hidden",width:"100%",
-    touchAction:"pan-x pan-y",borderTop:"1px solid #273349"}}>
+  <div ref={host} aria-label="主限时间轴横向滚动视口" className="pd-timeline-viewport">
    <svg role="img" aria-label="主限顺逆双泳道三车道"
-    width={laid.contentW} height={166}
-    style={{display:"block",maxWidth:"none",touchAction:"pan-x pan-y",
-     cursor:disabled||!hasRows?"default":"ew-resize"}}
+    className={`pd-timeline-svg${disabled||!hasRows?' is-disabled':''}`}
+    width={laid.contentW} height={svgH} viewBox={`0 0 ${laid.contentW} ${svgH}`}
+    style={{width:laid.contentW,height:svgH,maxWidth:'none',touchAction:dragAge!==null?'none':'pan-x pan-y'}}
     onPointerDown={e=>{
      if(disabled||!hasRows)return;
      e.preventDefault();pointerActive.current=true;
@@ -158,61 +190,56 @@ export function AstroPrimaryTimelineTrack({
     <rect x={TL_PAD_X-8} y={laid.directTop-5}
      width={laid.contentW-TL_PAD_X*2+16}
      height={laid.laneH+10} rx={6}
-     fill={TL_DIRECT_HEX} fillOpacity=".06"
-     stroke={TL_DIRECT_HEX} strokeOpacity=".18"/>
+     fill={directColor} fillOpacity=".07"
+     stroke={directColor} strokeOpacity=".22"/>
     <rect x={TL_PAD_X-8} y={laid.converseTop-5}
      width={laid.contentW-TL_PAD_X*2+16}
      height={laid.laneH+10} rx={6}
-     fill={TL_CONVERSE_HEX} fillOpacity=".05"
-     stroke={TL_CONVERSE_HEX} strokeOpacity=".16"/>
+     fill={converseColor} fillOpacity=".06"
+     stroke={converseColor} strokeOpacity=".2"/>
     <line x1={TL_PAD_X} x2={laid.contentW-TL_PAD_X}
-     y1={laid.axisY} y2={laid.axisY} stroke="#55688a"/>
+     y1={laid.axisY} y2={laid.axisY} stroke="var(--xy-border-strong)"/>
     {Array.from({length:Math.floor(axisYears/laid.tickStep)+1},
      (_,i)=>i*laid.tickStep).map(a=>{
       const x=TL_PAD_X+a*ppy;
       return <g key={"tick"+a}>
-       <line x1={x} x2={x} y1={11} y2={158}
-        stroke="#3d4f6e" strokeOpacity=".32"/>
-       <text x={x} y={laid.axisY-7} fontSize={10.5}
-        fill="#a8bcd8" textAnchor="middle">{a}</text>
+       <line x1={x} x2={x} y1={11} y2={svgH-8}
+        stroke="var(--xy-border)" strokeOpacity=".55"/>
+       <text x={x} y={laid.axisY-6} fontSize={10.5}
+        fill="var(--xy-text-muted)" className="xy-telemetry-num" textAnchor="middle">{a}</text>
       </g>;
-    })}
+     })}
     {Number.isFinite(birthMs)&&(()=>{
      const today=(Date.now()-birthMs)/(365.2425*86400000);
      if(today<0||today>axisYears)return null;
      const x=TL_PAD_X+today*ppy;
      return <g aria-label="主限时间轴今日位置">
-      <line x1={x} x2={x} y1={4} y2={155}
-       stroke="#ff6b6b" strokeDasharray="4 3"/>
-      <text x={x} y={10} textAnchor="middle" fill="#ff6b6b">今</text>
+      <line x1={x} x2={x} y1={6} y2={svgH-6}
+       stroke={todayColor} strokeDasharray="4 3" strokeWidth={1.2}/>
+      <text x={x} y={11} fontSize={10} fontWeight={600} textAnchor="middle" fill={todayColor}>今</text>
      </g>;
     })()}
     {dragAge!==null&&<line
      x1={TL_PAD_X+dragAge*ppy} x2={TL_PAD_X+dragAge*ppy}
-     y1={5} y2={155} stroke="#c3d3ee"/>}
+     y1={6} y2={svgH-6} stroke="var(--xy-accent)" strokeWidth={1.2}/>}
     {laid.events.map(ev=>{
      const active=ev.row.seq===activeSeq;
      const hovered=ev.row.seq===hoverSeq;
-     const color=ev.conv?TL_CONVERSE_HEX:TL_DIRECT_HEX;
+     const color=ev.conv?converseColor:directColor;
      const dot= !laid.chipMode||(ev.overflow&&!active);
      const node=dot?
       <circle cx={ev.x} cy={ev.y+(laid.chipMode?9:0)}
        r={active?ev.r+2.4:hovered?ev.r+1.6:ev.overflow?2.2:ev.r}
        fill={color}
        fillOpacity={active||hovered?1:ev.overflow?.5:ev.op}
-       stroke={active?"#fff":"none"} strokeWidth={active?1.6:0}/>:
+       stroke={active?"var(--xy-surface)":"none"} strokeWidth={active?1.8:0}/>:
       <g>
        <rect x={ev.x-ev.w/2} y={ev.y} rx={4} width={ev.w}
-        height={18} fill={color}
-        fillOpacity={active?.5:hovered?.3:.2}
-        stroke={color} strokeOpacity={active?.95:.7}
+        height={18} fill={active?color:"var(--xy-surface)"}
+        fillOpacity={active?.95:hovered?.95:.9}
+        stroke={color} strokeOpacity={active?1:.75}
         strokeWidth={active?1.6:1.1}/>
-       <text x={ev.x} y={ev.y+13} textAnchor="middle"
-        fill={active?"#fff":color} fontSize={12.5}>
-        {ev.segs.map((seg,i)=><tspan key={i}
-         style={seg.astro?{fontFamily:"ywastrochart"}:{}}>
-         {seg.t}</tspan>)}
-       </text>
+       {renderTimelineChipSegments(ev.segs,ev.x,ev.y+9,active?"var(--xy-accent-contrast)":color)}
       </g>;
      return <g key={ev.row.seq}
       data-seq={ev.row.seq}

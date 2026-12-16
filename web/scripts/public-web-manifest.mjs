@@ -41,8 +41,8 @@ export function astrodataControlPaths(html) {
 
 export function validateReleaseManifest(manifest) {
   const sourceName = manifest?.sourceFile === undefined
-    ? /^source\/horosa-[a-f0-9]{12,40}-source\.tar\.gz$/
-    : /^source\/horosa-[a-f0-9]{40}-source\.tar\.gz$/;
+    ? /^source\/xuanyu-[a-f0-9]{12,40}-source\.tar\.gz$/
+    : /^source\/xuanyu-[a-f0-9]{40}-source\.tar\.gz$/;
   if (manifest?.schema !== 1 || typeof manifest.version !== "string" || !/^[a-f0-9]{24}$/.test(manifest.version) ||
       typeof manifest.source !== "string" || !sourceName.test(manifest.source) ||
       (manifest.sourceFile !== undefined && !isReleaseDescription(manifest.sourceFile)) ||
@@ -59,7 +59,7 @@ export function validateReleaseManifest(manifest) {
     if (!Object.hasOwn(manifest.files, name)) throw new Error(`公网发布文件清单缺少 ${name}`);
   }
   const files = Object.keys(manifest.files);
-  if (!files.some(name => /^engine\/[a-f0-9]{24}-horosa\.wasm$/.test(name)) ||
+  if (!files.some(name => /^engine\/[a-f0-9]{24}-xuanyu\.wasm$/.test(name)) ||
       !files.some(name => /^assets\/.+\.js$/.test(name)) || !files.some(name => /^assets\/.+\.css$/.test(name))) {
     throw new Error("公网发布文件清单缺少 WASM、JS 或 CSS");
   }

@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * 占星「次要推运族」AI 快照的本仓持久化桥（task-20 批次一）。
  *
@@ -25,14 +24,29 @@ import { buildPlanetaryArcSnapshotText } from './planetaryArcSnapshot';
 import { buildJaynesProgSnapshotText } from './jaynesProgSnapshot';
 import { buildExtraReturnsSnapshotText } from './extraReturnsSnapshot';
 
+type UnknownRecord = Record<string, unknown>;
+
+function asRecord(value: unknown): UnknownRecord {
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as UnknownRecord) : {};
+}
+
+export interface MinorChartObject {
+  chart: UnknownRecord;
+  params: UnknownRecord;
+  lots: unknown;
+}
+
 /** 本仓 chart → 原版 chartObj（`{chart, params}`）。 */
-export function minorChartObjectOf(chart: any) {
-  const inner = chart?.result?.chart || chart?.chart;
-  if (!inner || !Array.isArray(inner.objects) || inner.objects.length === 0) return null;
+export function minorChartObjectOf(chart: unknown): MinorChartObject | null {
+  const chartRec = asRecord(chart);
+  const resultRec = asRecord(chartRec.result);
+  const innerRaw = resultRec.chart ?? chartRec.chart;
+  const inner = asRecord(innerRaw);
+  if (!innerRaw || !Array.isArray(inner.objects) || inner.objects.length === 0) return null;
   return {
     chart: inner,
-    params: { ...(chart?.params || {}), ...((chart?.result || {}).params || {}) },
-    lots: chart?.result?.lots ?? chart?.lots ?? inner.lots,
+    params: { ...asRecord(chartRec.params), ...asRecord(resultRec.params) },
+    lots: resultRec.lots ?? chartRec.lots ?? inner.lots,
   };
 }
 
@@ -47,35 +61,38 @@ export type MinorSnapshotKey =
   | 'extrareturns';
 
 /** 三个 async 键的**原生结果 → 原版形状**适配（逐条登记，见各函数注释）。 */
-export function planetaryArcResultOf(native: any) {
-  if (!native || !native.chart || !Array.isArray(native.chart.objects)) return null;
-  // 契约层 arc_snapshot（rust/horosa-contract/src/astro_predictive.rs:568-631）：
+export function planetaryArcResultOf(native: unknown) {
+  const rec = asRecord(native);
+  const chart = asRecord(rec.chart);
+  if (!rec.chart || !Array.isArray(chart.objects)) return null;
+  // 契约层 arc_snapshot（rust/xuanyu-contract/src/astro_predictive.rs:568-631）：
   //   {date, arcSource, chart:{objects,aspects}, natalChart:{chart:{hsys,houses,objects,...}}, lots}
   // 相位挂在 chart 下、虚点在顶层。只有结果本身含宫头时才输出宫头；
   // 本命宫头不能替代参考端时段盘中不存在的宫头。
   // 兼容旧形状的顶层 aspects；两条路都取不到相位的盘不写快照。
-  const aspects = Array.isArray(native.chart.aspects)
-    ? native.chart.aspects
-    : Array.isArray(native.aspects) ? native.aspects : null;
+  const aspects = Array.isArray(chart.aspects)
+    ? chart.aspects
+    : Array.isArray(rec.aspects) ? rec.aspects : null;
   if (!aspects) return null;
   return {
     chart: {
-      objects: native.chart.objects,
-      houses: Array.isArray(native.chart.houses) ? native.chart.houses : [],
+      objects: chart.objects,
+      houses: Array.isArray(chart.houses) ? chart.houses : [],
       aspects,
     },
-    lots: native.lots,
+    lots: rec.lots,
   };
 }
 
-export function jaynesProgResultOf(native: any) {
+export function jaynesProgResultOf(native: unknown) {
   // 原生 DeclinationProgressionResult：{natalDeclinations, methods:[{method,natalDeclinations,
   // declinations,parallels,progressedDate}]} —— 与原版 /astroextra/jaynesprog 回包同构，直传。
-  if (!native || !Array.isArray(native.methods)) return null;
-  return native;
+  const rec = asRecord(native);
+  if (!native || !Array.isArray(rec.methods)) return null;
+  return rec;
 }
 
-export function extraReturnsResultsOf(byBody: Record<string, any> | null | undefined) {
+export function extraReturnsResultsOf(byBody: UnknownRecord | null | undefined) {
   // 原生 /astroextra/planetreturn 每体回包（含 returns:[{which,date,time,passes,natalLon}]）按体名入 map；
   // 原版 builder 以 BODIES[].key（Saturn/Jupiter/Node）取用。
   if (!byBody || typeof byBody !== 'object') return null;
@@ -84,23 +101,26 @@ export function extraReturnsResultsOf(byBody: Record<string, any> | null | undef
   return byBody;
 }
 
-const BUILDERS: Record<MinorSnapshotKey, (chartObj: any, opts: any, extra?: any) => string> = {
-  balbillus: buildBalbillusSnapshotText,
-  triplicityrulers: buildTriplicityRulersSnapshotText,
-  keypoints: buildKeypointsSnapshotText,
-  lunationphase: buildLunationPhaseSnapshotText,
-  persiandirected: buildPersianDirectedSnapshotText,
-  planetaryarc: buildPlanetaryArcSnapshotText,
-  jaynesprog: buildJaynesProgSnapshotText,
-  extrareturns: buildExtraReturnsSnapshotText,
+type MinorBuilderFn = (chartObj: MinorChartObject, opts?: UnknownRecord, extra?: unknown) => string;
+
+const BUILDERS: Record<MinorSnapshotKey, MinorBuilderFn> = {
+  balbillus: buildBalbillusSnapshotText as MinorBuilderFn,
+  triplicityrulers: buildTriplicityRulersSnapshotText as MinorBuilderFn,
+  keypoints: buildKeypointsSnapshotText as MinorBuilderFn,
+  lunationphase: buildLunationPhaseSnapshotText as MinorBuilderFn,
+  persiandirected: buildPersianDirectedSnapshotText as MinorBuilderFn,
+  planetaryarc: buildPlanetaryArcSnapshotText as MinorBuilderFn,
+  jaynesprog: buildJaynesProgSnapshotText as MinorBuilderFn,
+  extrareturns: ((chartObj: MinorChartObject, _opts?: UnknownRecord, extra?: unknown) =>
+    buildExtraReturnsSnapshotText(chartObj, extra)) as MinorBuilderFn,
 };
 
 /** 生成快照正文；无真实盘/构建失败/空文本 → ''。`extra` = 三个 async 键的原生结果（见上方适配器）。 */
 export function buildMinorSnapshotText(
   key: MinorSnapshotKey,
-  chart: any,
-  opts?: Record<string, any>,
-  extra?: any,
+  chart: unknown,
+  opts?: UnknownRecord,
+  extra?: unknown,
 ): string {
   const chartObj = minorChartObjectOf(chart);
   if (!chartObj) return '';
@@ -109,8 +129,7 @@ export function buildMinorSnapshotText(
   try {
     // 不 trim：原版 builder 的返回值（含尾部换行）就是快照正文，逐字节保留；
     // 「是否为空」单独用 trim 判定。
-    // 注意：extrareturns 的原版签名是 (chartObj)，取数结果由 results 入参顶替 → 第二个实参必须是 results。
-    const raw = `${(key === 'extrareturns' ? builder(chartObj, extra) : builder(chartObj, opts, extra)) || ''}`;
+    const raw = `${builder(chartObj, opts, extra) || ''}`;
     return raw.trim() ? raw : '';
   } catch {
     return '';
@@ -120,10 +139,10 @@ export function buildMinorSnapshotText(
 /** 保存该键快照；无真实盘/空文本 → null 且不覆盖旧值。 */
 export function saveMinorSnapshot(
   key: MinorSnapshotKey,
-  chart: any,
-  opts?: Record<string, any>,
-  extra?: any,
-  extraMeta?: Record<string, unknown>,
+  chart: unknown,
+  opts?: UnknownRecord,
+  extra?: unknown,
+  extraMeta?: UnknownRecord,
 ): TechniqueSnapshotRecord | null {
   const text = buildMinorSnapshotText(key, chart, opts, extra);
   if (!text) return null;

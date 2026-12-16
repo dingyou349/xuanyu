@@ -9,8 +9,10 @@ vi.mock("../src/platform/tauriBridge", () => ({
   isTauri: () => false,
 }));
 
-import { AuxiliaryChartBoard } from "../src/renderers/AuxiliaryChartBoard";
+import { AuxiliaryChartBoard } from "../src/renderers/auxiliary/AuxiliaryChartBoard";
+import { writeAstroWheelVisualStyle } from "../src/renderers/astro/astroWheelVisualStore";
 import { saveUranianDisplay } from "../src/ai/original/astro/UranianDialStyle";
+import { resetStudioPreferencesForTest } from "../src/hooks/useStudioPreferences";
 
 const birth = { date: "2000-01-01", time: "12:00:00", zone: "+08:00", latitude: 39, longitude: 116 };
 const natal = { kind: "astrology", params: birth, result: { chart: { objects: [
@@ -29,6 +31,8 @@ const chooseFrame = async (label: string) => {
 describe("量化六宫框与参考端点集", () => {
   beforeEach(() => {
     localStorage.clear(); sessionStorage.clear(); calculateChartNative.mockReset();
+    resetStudioPreferencesForTest({ auxiliary: { mode: "pro", pinned: true } });
+    writeAstroWheelVisualStyle("classical");
     saveUranianDisplay({ showHouseFrames: true });
     calculateChartNative.mockImplementation(async ({ kind }: any) => kind === "germany" ? quant : natal);
   });
@@ -51,7 +55,7 @@ describe("量化六宫框与参考端点集", () => {
     expect(await screen.findByRole("img", { name: "子午局六宫框轮盘" })).toBeVisible();
     const cupido = within(screen.getByRole("table")).getByText("丘比特").closest("tr")!;
     expect(cupido.cells[1].textContent).toContain("20°00′");
-    expect(cupido.cells[2].textContent).toBe("1");
+    expect(cupido.cells[2].textContent).toBe("1宫·角");
   });
 
   it("缩略全览同时展示六个实际框，并保留当前框的落宫表", async () => {
@@ -68,13 +72,13 @@ describe("量化六宫框与参考端点集", () => {
     await chooseFrame("太阳局");
     expect(screen.getByRole("img", { name: "太阳局六宫框轮盘" })).toBeVisible();
     expect(screen.getByText(/^2 宫头：/).textContent).not.toBe(before);
-    expect(within(screen.getByRole("table")).getByText("太阳").closest("tr")!.cells[2].textContent).toBe("4");
+    expect(within(screen.getByRole("table")).getByText("太阳").closest("tr")!.cells[2].textContent).toBe("4宫·角");
     fireEvent.click(screen.getByRole("switch", { name: "缩略全览（六框小轮）" }));
     for (const label of ["子午局", "上升局", "太阳局", "月亮局", "交点局", "地球局"]) {
       expect(screen.getByRole("img", { name: `${label}六宫框轮盘` })).toBeVisible();
     }
     const sun = within(screen.getByRole("table")).getByText("太阳").closest("tr")!;
-    expect(sun.cells[2].textContent).toBe("4");
+    expect(sun.cells[2].textContent).toBe("4宫·角");
   });
 
   it("缩略轮的星体和虚星随主题取色，缩放后虚星笔画仍清晰", async () => {
@@ -90,13 +94,15 @@ describe("量化六宫框与参考端点集", () => {
     fireEvent.click(screen.getByRole("switch", { name: "缩略全览（六框小轮）" }));
     const wheel = screen.getByRole("img", { name: "子午局六宫框轮盘" });
     const titles = Array.from(wheel.querySelectorAll("title"));
-    const sun = titles.find(title => title.textContent?.includes("太阳"))!.parentElement!.querySelector("text")!;
-    const cupido = titles.find(title => title.textContent?.includes("丘比特"))!.parentElement!.querySelector("path")!;
+    const sunGroup = titles.find(title => title.textContent?.includes("太阳"))!.parentElement!;
+    const sunGlyph = sunGroup.querySelector('[data-planet-id="Sun"]')!;
+    const cupidoGroup = titles.find(title => title.textContent?.includes("丘比特"))!.parentElement!;
+    const cupidoGlyph = cupidoGroup.querySelector('[data-planet-id="Cupido"]')!;
     expect(wheel.style.color).toContain("--xy-text");
-    expect(sun).toHaveAttribute("fill", "currentColor");
-    expect(sun).toHaveAttribute("font-size", "9");
-    expect(cupido).toHaveAttribute("stroke", "currentColor");
-    expect(cupido).toHaveAttribute("vector-effect", "non-scaling-stroke");
+    expect(sunGlyph).toHaveAttribute("fill", "currentColor");
+    expect(sunGlyph).toHaveAttribute("data-glyph-size");
+    expect(cupidoGlyph).toHaveAttribute("fill", "currentColor");
+    expect(cupidoGlyph).toHaveAttribute("data-glyph-size");
   });
 
   it("缩略轮随桌面可用空间放大，并限制最大尺寸", async () => {
@@ -135,7 +141,7 @@ describe("量化六宫框与参考端点集", () => {
     }
   });
 
-  it("六宫框开关即时控制页签，并在关闭当前页时回到行星中点", () => {
+  it("六宫框页签作为一级视图常驻可见，不因关闭盘面六宫框线开关而隐藏", () => {
     const chart = { kind: "astrology", params: {}, result: { chart: { objects: [
       { id: "Sun", lon: 280 }, { id: "Moon", lon: 219 }, { id: "North Node", lon: 125 },
       { id: "Asc", lon: 10, ra: 6.67486782524134 }, { id: "MC", lon: 275.62626709832205 },
@@ -143,24 +149,19 @@ describe("量化六宫框与参考端点集", () => {
     render(<AuxiliaryChartBoard chart={chart} variant="quant" />);
     fireEvent.click(screen.getByRole("tab", { name: "六宫框" }));
     act(() => { saveUranianDisplay({ showHouseFrames: false }); });
-    expect(screen.queryByRole("tab", { name: "六宫框" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("combobox", { name: "六宫框选择" })).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "六宫框" })).toBeVisible();
+    expect(screen.getByTestId("aux-sixhouses-studio")).toBeVisible();
     act(() => { saveUranianDisplay({ showHouseFrames: true }); });
     expect(screen.getByRole("tab", { name: "六宫框" })).toBeVisible();
   });
 
-  it("刷新时不恢复已关闭的六宫框页签", () => {
+  it("即使盘面六宫框线开关关闭，刷新后仍可直接恢复六宫框页签", () => {
     const chart = { kind: "astrology", params: {}, result: { chart: { objects: [] } } };
     saveUranianDisplay({ showHouseFrames: false });
-    sessionStorage.setItem("horosa.auxiliary.topTab", "sixhouses");
-    const { unmount } = render(<AuxiliaryChartBoard chart={chart} variant="quant" />);
-    expect(screen.queryByRole("tab", { name: "六宫框" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("combobox", { name: "六宫框选择" })).not.toBeInTheDocument();
-    expect(sessionStorage.getItem("horosa.auxiliary.topTab")).toBe("midpoints");
-    unmount();
-    saveUranianDisplay({ showHouseFrames: true });
+    sessionStorage.setItem("xuanyu.auxiliary.topTab", "sixhouses");
     render(<AuxiliaryChartBoard chart={chart} variant="quant" />);
     expect(screen.getByRole("tab", { name: "六宫框" })).toBeVisible();
-    expect(screen.queryByRole("combobox", { name: "六宫框选择" })).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "六宫框" })).toHaveAttribute("aria-selected", "true");
+    expect(sessionStorage.getItem("xuanyu.auxiliary.topTab")).toBe("sixhouses");
   });
 });

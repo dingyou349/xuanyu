@@ -115,7 +115,7 @@ test('the registered final coverage requires the 61 current Java observations, i
   const analysis = requirements.filter(item => item.suite === 'pc-analysis-original-params-to-java');
   assert.deepEqual(analysis.map(identity).sort(), expected);
   const recording = validateFinalRecording({
-    text: readFileSync('rust/horosa-contract/test-data/reference-final-jdn-pc-analysis-astrology.jsonl', 'utf8'),
+    text: readFileSync('rust/xuanyu-contract/test-data/reference-final-jdn-pc-analysis-astrology.jsonl', 'utf8'),
     expectedSha256: '2c4beb72aaf8eefe87434f1ca1b66164aa0855a56e76ea3081e3f8fd04661701',
   });
   assert.equal(recording.ok, true, JSON.stringify(recording.issues));
@@ -134,4 +134,16 @@ test('the registered final coverage requires the 61 current Java observations, i
       assert.deepEqual(result.gates[0].missingCoverage, [item]);
     }
   }
+});
+
+test('a selected technique source can pass locally and never certify a full profile', async () => {
+  const { summarizeProfile } = await import('../reference-test-workflow/report.mjs');
+  const results = [{ ...success('reference-techniques'), selection: ['Chart3DSrv.state'] }];
+  const gates = [testGate('reference-techniques', ['full'])];
+  const unrestricted = summarizeProfile({ profile: 'full', gates, results });
+  assert.equal(unrestricted.exitCode, 1);
+  assert.equal(unrestricted.gates[0].status, 'blocked');
+  const scoped = summarizeProfile({ profile: 'full', gates, results, selected: ['reference-techniques'] });
+  assert.equal(scoped.exitCode, 0);
+  assert.equal(scoped.scope, 'scoped');
 });

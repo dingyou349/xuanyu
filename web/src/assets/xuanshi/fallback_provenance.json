@@ -1,5 +1,22 @@
 {
-  "sources": {},
-  "slices": {},
-  "note": "Empty XuanShi assets for the public source snapshot."
+  "generatedBy": "scripts/generate-xuanshi-fallback-assets.cjs",
+  "rule": "src/xuanshi/fallbackDerive.js（切片 + *_json 解析；数值逐字照录真实库）",
+  "slices": {
+    "techniques": 12,
+    "celestialTerms": 14,
+    "dynastyTerms": 22,
+    "stories": 12,
+    "dailyPicks": 6,
+    "topFigures": 12,
+    "featuredEvents": 8,
+    "featuredCelestial": 8,
+    "mapPoints": 12,
+    "timelineSeries": 22
+  },
+  "sources": {
+    "xuanshi_core.json": "1c8771954eb23d9e3d13eada4b1d29756e03de6d28e761e21e76fab9161f8731",
+    "map_points.json": "c5bff058190594547ebfb22fe28bc1ba04f06df91ed326f9618c3ad7a1a60982",
+    "timeline_data.json": "af6913bef2436e9ee2b830c29cf10e61ced884beb3ede1636b70bac42630a4fb",
+    "facets_data.json": "47377c48ea646cb6bdfc58fe2dc05fcdd9c5440a0d33aeac6dc13643e99fec14"
+  }
 }

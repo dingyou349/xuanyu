@@ -28,7 +28,16 @@
     },
     "shims": {
       "antd.jsx": {
-        "sha256": "49fc2056f834fc981e0f5df5f0d174429bc13cfab39dcde1b209df8f8d82c1c9"
+        "sha256": "e514ef198ddc029d51efdf50a91e01099cdd45259b3714da98f183718d45576b",
+        "uiBaselineSha256": "49fc2056f834fc981e0f5df5f0d174429bc13cfab39dcde1b209df8f8d82c1c9",
+        "normalizations": [
+          {
+            "op": "sub",
+            "from": "style={{ width: span ? `${span / 24 * 100}%` : undefined, minWidth: 0, ...style }}",
+            "to": "style={{ ...(span ? { '--acg-col-w': `${span / 24 * 100}%` } : null), minWidth: 0, ...style }}",
+            "count": 1
+          }
+        ]
       },
       "xq-ui.jsx": {
         "sha256": "977657b032dce0bba03a5d3f7c792cfc90b0b97197c25ccf0bf52e62d9496040",

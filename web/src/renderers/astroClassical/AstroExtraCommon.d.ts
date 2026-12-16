@@ -24,11 +24,11 @@ export function chartRequestKey(chartObj: any, extra?: string): string;
 export function paramsRequestKey(params: any): string;
 export const cardStyle: CSSProperties;
 export const gridStyle: CSSProperties;
-export function SmallTable(props: {
-  columns: Array<{ key: string; title: ReactNode; render?: (value: any, row: any, idx?: number) => ReactNode }>;
-  rows: any[];
-  rowKey?: (row: any, idx: number) => any;
-  rowStyle?: (row: any, idx: number) => CSSProperties | undefined;
-  rowRef?: (node: any, row: any, idx: number) => void;
+export function SmallTable<Row extends object = Record<string, unknown>>(props: {
+  columns: Array<{ key: string; title: ReactNode; render?: (value: unknown, row: Row, idx?: number) => ReactNode }>;
+  rows: Row[];
+  rowKey?: (row: Row, idx: number) => string | number;
+  rowStyle?: (row: Row, idx: number) => CSSProperties | undefined;
+  rowRef?: (node: HTMLTableRowElement | null, row: Row, idx: number) => void;
   scrollX?: boolean;
 }): ReactNode;

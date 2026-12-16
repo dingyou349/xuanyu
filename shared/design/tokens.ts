@@ -9,6 +9,7 @@ export interface AppTheme {
     surface: string;
     surfaceRaised: string;
     surfaceSunken: string;
+    surfaceSubtle: string;
     border: string;
     borderStrong: string;
     text: string;
@@ -22,6 +23,7 @@ export interface AppTheme {
     accentInk: string;
     seal: string;
     gold: string;
+    info: string;
     success: string;
     warning: string;
     danger: string;
@@ -31,64 +33,97 @@ export interface AppTheme {
 
 export const APP_THEMES: Record<ThemeId, AppTheme> = {
   ink: {
-    meta: { id: "ink", name: "墨夜", enName: "Ink Night", title: "墨夜 · 黑金", isDark: true },
+    meta: { id: "ink", name: "松墨", enName: "Oriental Lacquer", title: "松墨 · 东方大漆", isDark: true },
     colors: {
-      bg: "#050607",
-      bgDeep: "#030405",
-      surface: "#090B0E",
-      surfaceRaised: "#0D1014",
-      surfaceSunken: "#07090C",
-      border: "rgba(215,173,105,0.18)",
-      borderStrong: "rgba(231,190,119,0.42)",
-      text: "#EFE4D2",
-      textSecondary: "#D6C7B0",
-      textMuted: "#928B82",
-      accent: "#E7BD75",
-      accentFill: "#D8AD63",
-      accentContrast: "#17130B",
-      accentSoft: "rgba(231,189,117,0.14)",
-      accentDeep: "#101319",
-      accentInk: "#F2CF91",
-      seal: "#D8AD63",
-      gold: "#E7BD75",
-      success: "#7FB79A",
-      warning: "#D0A85C",
-      danger: "#D97757",
-      focus: "#E7BD75",
+      bg: "#0B0A09",
+      bgDeep: "#060504",
+      surface: "#181512",
+      surfaceRaised: "#221E1A",
+      surfaceSunken: "#110F0D",
+      surfaceSubtle: "#141210",
+      border: "rgba(244, 232, 208, 0.09)",
+      borderStrong: "rgba(244, 232, 208, 0.18)",
+      text: "#F3ECE1",
+      textSecondary: "#C1B7A7",
+      textMuted: "#9D9384",
+      accent: "#E2B96E",
+      accentFill: "#DCAD5C",
+      accentContrast: "#141009",
+      accentSoft: "rgba(226, 185, 110, 0.14)",
+      accentDeep: "#17130E",
+      accentInk: "#F0D194",
+      seal: "#E0684E",
+      gold: "#EAC377",
+      info: "#6BB2E8",
+      success: "#52C99A",
+      warning: "#E6A84C",
+      danger: "#F25A6B",
+      focus: "#E2B96E",
     },
   },
   paper: {
-    meta: { id: "paper", name: "宣纸", enName: "Rice Paper", title: "宣纸 · 玄青与朱砂", isDark: false },
+    meta: { id: "paper", name: "宣纸", enName: "Song Celadon Parchment", title: "宣纸 · 温润书房", isDark: false },
     colors: {
-      bg: "#F1E8DA",
-      bgDeep: "#E0D3BF",
-      surface: "#FBF8F1",
-      surfaceRaised: "#FFFCF6",
-      surfaceSunken: "#E9DECE",
-      border: "#CDBB9D",
-      borderStrong: "#9A8157",
-      text: "#172A26",
-      textSecondary: "#3F5149",
-      textMuted: "#4D5B53",
-      accent: "#175B4D",
-      accentFill: "#12463D",
-      accentContrast: "#FFF8E8",
-      accentSoft: "#D2E0D6",
-      accentDeep: "#0D3029",
-      accentInk: "#DEC28A",
-      seal: "#9A3A2F",
-      gold: "#74501E",
-      success: "#2B5F43",
-      warning: "#764A1C",
-      danger: "#963A2F",
-      focus: "#72502D",
+      bg: "#FAF8F3",
+      bgDeep: "#ECE7DC",
+      surface: "#FDFBF7",
+      surfaceRaised: "#FFFDF9",
+      surfaceSunken: "#F3EFE6",
+      surfaceSubtle: "#F6F3EB",
+      border: "#E6E0D3",
+      borderStrong: "#CFC7B7",
+      text: "#1F1C18",
+      textSecondary: "#524C44",
+      textMuted: "#5E5850",
+      accent: "#14544D",
+      accentFill: "#14544D",
+      accentContrast: "#FAF8F3",
+      accentSoft: "#E3EFEA",
+      accentDeep: "#0B332F",
+      accentInk: "#E8C684",
+      seal: "#A63A28",
+      gold: "#7D5717",
+      info: "#1C598C",
+      success: "#1A6447",
+      warning: "#854B10",
+      danger: "#B92138",
+      focus: "#14544D",
     },
   },
+};
+
+/** 纯净画廊素白（Apple Gallery White）：`[data-theme="paper"][data-xuanyu-tone="snow"]` 的唯一真值源。 */
+export const PAPER_SNOW_COLORS: AppTheme["colors"] = {
+  bg: "#F3F4F7",
+  bgDeep: "#E6E8EE",
+  surface: "#FFFFFF",
+  surfaceRaised: "#FFFFFF",
+  surfaceSunken: "#ECEEF3",
+  surfaceSubtle: "#F0F2F6",
+  border: "#DFE2E9",
+  borderStrong: "#C5CAD5",
+  text: "#1B1C1F",
+  textSecondary: "#43454C",
+  textMuted: "#60636C",
+  accent: "#125750",
+  accentFill: "#1B1C1F",
+  accentContrast: "#FFFFFF",
+  accentSoft: "#E2EFEA",
+  accentDeep: "#0A332F",
+  accentInk: "#E8C684",
+  seal: "#B53526",
+  gold: "#7C5816",
+  info: "#19558E",
+  success: "#166246",
+  warning: "#874F12",
+  danger: "#C6243E",
+  focus: "#125750",
 };
 
 export function normalizeThemeId(value?: string | null): ThemeId {
   if (value === "ink" || value === "paper") return value;
   if (value === "moonlit" || value === "suxue") return "paper";
+  if (value === "obsidian" || value === "celadon" || value === "amethyst" || value === "ios26") return "ink";
   return "ink";
 }
 

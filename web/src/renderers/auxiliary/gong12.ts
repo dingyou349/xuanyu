@@ -59,11 +59,21 @@ export const GONG12_INPUTS: string[] = [
   ...Array.from("甲乙丙丁戊己庚辛壬癸"),
 ];
 
+interface Gong12CatalogRpcResponse {
+  ResultCode?: number;
+  Result?: Partial<Gong12Catalog> | null;
+}
+
+interface Gong12QueryRpcResponse {
+  ResultCode?: number;
+  Result?: { gong12?: Gong12QueryResult | null } | null;
+}
+
 /** 原版 `/common/gong12gods`：说明页所需的星表、星类与宫位表。 */
 export async function fetchGong12Catalog(): Promise<Gong12Catalog> {
-  const res = await invokeUniversalBackendRpc<any>("common/gong12gods", {});
+  const res = await invokeUniversalBackendRpc<Gong12CatalogRpcResponse>("common/gong12gods", {});
   if (!res || res.ResultCode !== 0 || !res.Result) {
-    throw new Error("Rust 十二串宫表读取失败（未返回 Result）");
+    throw new Error("十二串宫表读取暂未完成，请稍后重试");
   }
   const r = res.Result;
   return {
@@ -77,9 +87,9 @@ export async function fetchGong12Catalog(): Promise<Gong12Catalog> {
 
 /** 原版 `/common/gong12`：以干或支为基点查四列串宫。 */
 export async function fetchGong12Query(gz: string): Promise<Gong12QueryResult> {
-  const res = await invokeUniversalBackendRpc<any>("common/gong12", { 干支: gz });
+  const res = await invokeUniversalBackendRpc<Gong12QueryRpcResponse>("common/gong12", { 干支: gz });
   if (!res || res.ResultCode !== 0 || !res.Result?.gong12) {
-    throw new Error(`Rust 十二串宫查询失败（基点 ${gz}）`);
+    throw new Error(`十二串宫查询暂未完成（基点 ${gz}）`);
   }
-  return res.Result.gong12 as Gong12QueryResult;
+  return res.Result.gong12;
 }

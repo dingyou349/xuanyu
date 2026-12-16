@@ -1,15 +1,15 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { useMemo, useState } from "react";
 import { Solar } from "lunar-javascript";
-import { XQInput, XQSelect } from "../components/xq-ui";
+import { TextInput, FieldSelect } from "../components/shared";
 import { civilJdnOfYmd, civilMonthDays, parseCivilInputDate } from "../platform/calendar/civilCalendar";
 import { NaYin, SixtyJiaZi } from "../platform/zeri/ZWConst.js";
-import { chartZoneCurrentCivil } from "../renderers/astroOriginalRadixParams";
+import { chartZoneCurrentCivil } from "../renderers/astro/astroOriginalRadixParams";
 import { DivinationTimeField } from "../renderers/horary/DivinationTimeField";
 import { parseAstroCivilTime, shiftAstroCivilTime, type AstroCivilStep } from "../renderers/astroSettings/astroCivilStep";
 import { CivilPlaceField } from "../components/time/CivilTimeControls";
 import { CityPickerModal } from "../components/CityPickerModal";
-import { liuyaoCoordinate, type LiuYaoTimePlaceValue } from "../renderers/liuyao/LiuYaoTimePlace";
+import { parseCoordinateDegrees, type TimePlaceValue } from "../components/time/TimePlaceControls";
 import { addCivilDays, calculateHorizon, convertCelestialCoordinates, differenceCivilDays } from "./smallToolMath";
 
 export type ToolProfile = { date?: string; time?: string; zone?: string; latitude?: string | number; longitude?: string | number; cityName?: string };
@@ -26,7 +26,7 @@ export function NaYinTool() {
   const [selected, setSelected] = useState("");
   const groups = Array.from({ length: 6 }, (_, index) => SixtyJiaZi.slice(index * 10, index * 10 + 10));
   return <div className="small-tool-panel">
-    <div className="small-tool-nayin-select"><XQSelect label="选干支高亮定位" value={selected} onChange={setSelected} searchable
+    <div className="small-tool-nayin-select"><FieldSelect label="选干支高亮定位" value={selected} onChange={setSelected} searchable
       options={[{ value: "", label: "全部干支" }, ...SixtyJiaZi.map((value: string) => ({ value, label: value }))]} /></div>
     <div className="small-tool-nayin-grid" aria-label="六十甲子纳音">
       {groups.map((group: string[], index: number) => <div key={index}>{group.map(gz =>
@@ -114,8 +114,8 @@ export function DateTool({ zone }: { zone: string }) {
   return <div className="small-tool-panel small-tool-stack">
     <DateToolSelector label="起始日期" date={start} zone={zone} onChange={updateStart} />
     <div className="small-tool-row">
-      <XQSelect ariaLabel="日期计算方向" value={direction} onChange={setDirection} options={[{ value: 1, label: "增加" }, { value: -1, label: "减少" }]} />
-      <XQInput type="number" min="0" step="1" aria-label="天数" value={count} onChange={e => setCount(e.target.value)} suffix="天" />
+      <FieldSelect ariaLabel="日期计算方向" value={direction} onChange={setDirection} options={[{ value: 1, label: "增加" }, { value: -1, label: "减少" }]} />
+      <TextInput type="number" min="0" step="1" aria-label="天数" value={count} onChange={e => setCount(e.target.value)} suffix="天" />
       <ShadcnButton variant="default" onClick={() => calculate()} type="button">计算</ShadcnButton>
     </div>
     <h3>计算结果</h3>
@@ -137,9 +137,9 @@ export function CoordinateTool() {
   };
   return <div className="small-tool-panel small-tool-stack">
     <div className="small-tool-fields">
-      <XQSelect label="输入坐标" value={type} onChange={value => { setType(value); setResult(null); }} options={[{ value: "ecliptic", label: "黄道坐标" }, { value: "equatorial", label: "赤道坐标" }]} />
-      <label>经度（°）<XQInput aria-label="输入经度" type="number" min="0" max="360" step="0.001" value={lon} onChange={e => { setLon(e.target.value); setResult(null); }} /></label>
-      <label>纬度（°）<XQInput aria-label="输入纬度" type="number" min="-90" max="90" step="0.001" value={lat} onChange={e => { setLat(e.target.value); setResult(null); }} /></label>
+      <FieldSelect label="输入坐标" value={type} onChange={value => { setType(value); setResult(null); }} options={[{ value: "ecliptic", label: "黄道坐标" }, { value: "equatorial", label: "赤道坐标" }]} />
+      <label>经度（°）<TextInput aria-label="输入经度" type="number" min="0" max="360" step="0.001" value={lon} onChange={e => { setLon(e.target.value); setResult(null); }} /></label>
+      <label>纬度（°）<TextInput aria-label="输入纬度" type="number" min="-90" max="90" step="0.001" value={lat} onChange={e => { setLat(e.target.value); setResult(null); }} /></label>
     </div>
     <ShadcnButton variant="default" onClick={calculate} type="button">计算</ShadcnButton>
     <p className="small-tool-hint">按固定黄赤交角 23.44° 换算，不取日期或历元；按当日交角请用地平坐标。</p>
@@ -153,7 +153,7 @@ export function CoordinateTool() {
 
 export function HorizonTool({ profile }: { profile: ToolProfile }) {
   const zone = profile.zone || "+08:00";
-  const [place, setPlace] = useState<LiuYaoTimePlaceValue>(() => {
+  const [place, setPlace] = useState<TimePlaceValue>(() => {
     const now = currentMoment(zone);
     return { date: parseCivilInputDate(profile.date) ? String(profile.date) : now.date, time: profile.time || now.time,
       zone, latitude: profile.latitude, longitude: profile.longitude, cityName: profile.cityName || "" };
@@ -163,7 +163,7 @@ export function HorizonTool({ profile }: { profile: ToolProfile }) {
   const [result, setResult] = useState<ReturnType<typeof calculateHorizon> | null>(null), [error, setError] = useState("");
   const calculate = () => {
     try {
-      const latitude = liuyaoCoordinate(place.latitude, "latitude"), longitude = liuyaoCoordinate(place.longitude, "longitude");
+      const latitude = parseCoordinateDegrees(place.latitude, "latitude"), longitude = parseCoordinateDegrees(place.longitude, "longitude");
       if (latitude === undefined || longitude === undefined || !lon.trim() || !lat.trim()) throw new Error("请填写观测地点及坐标。");
       setResult(calculateHorizon({ ...place, latitude, longitude, coordLon: Number(lon), coordLat: Number(lat), type })); setError("");
     } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
@@ -174,23 +174,23 @@ export function HorizonTool({ profile }: { profile: ToolProfile }) {
     <h4>观测时间与地点</h4>
     {complete ? <DivinationTimeField presentation="inline" label="地平坐标" value={place}
       onCommit={next => setPlace(current => ({ ...current, ...next }))} /> :
-      <label>观测时刻<XQInput aria-label="地平坐标时刻" value={place.time}
+      <label>观测时刻<TextInput aria-label="地平坐标时刻" value={place.time}
         onChange={event => setPlace(current => ({ ...current, time: event.target.value }))} /></label>}
     <CivilPlaceField cityName={place.cityName} latitude={place.latitude} longitude={place.longitude}
       aria-label="地平坐标选择地点" onClick={() => setPickerOpen(true)} />
     <CityPickerModal staged coordinatesOnly isOpen={pickerOpen} resetOnReopen
       initialCityName={place.cityName || "当前坐标"} initialZone={place.zone}
-      initialLatitude={liuyaoCoordinate(place.latitude, "latitude")} initialLongitude={liuyaoCoordinate(place.longitude, "longitude")}
+      initialLatitude={parseCoordinateDegrees(place.latitude, "latitude")} initialLongitude={parseCoordinateDegrees(place.longitude, "longitude")}
       onCancel={() => setPickerOpen(false)} onConfirm={location => {
         setPickerOpen(false);
         setPlace(current => ({ ...current, latitude: location.latitude, longitude: location.longitude, cityName: location.fullName || location.city }));
       }} />
     <div className="small-tool-fields">
-      <label>观测经度（东正西负）<XQInput aria-label="观测经度" value={place.longitude ?? ""} onChange={e => { setPlace({ ...place, longitude: e.target.value }); }} /></label>
-      <label>观测纬度（北正南负）<XQInput aria-label="观测纬度" value={place.latitude ?? ""} onChange={e => { setPlace({ ...place, latitude: e.target.value }); }} /></label>
-      <XQSelect label="输入坐标" value={type} onChange={value => { setType(value); }} options={[{ value: "ecliptic", label: "黄道坐标" }, { value: "equatorial", label: "赤道坐标" }]} />
-      <label>经度（°）<XQInput aria-label="天体经度" type="number" min="0" max="360" step="0.001" value={lon} onChange={e => { setLon(e.target.value); }} /></label>
-      <label>纬度（°）<XQInput aria-label="天体纬度" type="number" min="-90" max="90" step="0.001" value={lat} onChange={e => { setLat(e.target.value); }} /></label>
+      <label>观测经度（东正西负）<TextInput aria-label="观测经度" value={place.longitude ?? ""} onChange={e => { setPlace({ ...place, longitude: e.target.value }); }} /></label>
+      <label>观测纬度（北正南负）<TextInput aria-label="观测纬度" value={place.latitude ?? ""} onChange={e => { setPlace({ ...place, latitude: e.target.value }); }} /></label>
+      <FieldSelect label="输入坐标" value={type} onChange={value => { setType(value); }} options={[{ value: "ecliptic", label: "黄道坐标" }, { value: "equatorial", label: "赤道坐标" }]} />
+      <label>经度（°）<TextInput aria-label="天体经度" type="number" min="0" max="360" step="0.001" value={lon} onChange={e => { setLon(e.target.value); }} /></label>
+      <label>纬度（°）<TextInput aria-label="天体纬度" type="number" min="-90" max="90" step="0.001" value={lat} onChange={e => { setLat(e.target.value); }} /></label>
     </div>
     <ShadcnButton variant="default" onClick={calculate} type="button">计算</ShadcnButton>
     {error && <p role="alert">{error}</p>}

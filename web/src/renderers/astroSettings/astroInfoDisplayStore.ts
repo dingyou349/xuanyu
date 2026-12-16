@@ -2,11 +2,11 @@ import {useSyncExternalStore} from 'react';
 import {GLOBAL_SETTINGS_EVENT,GLOBAL_SETUP_STORAGE_KEY,readRawGlobalSetup} from '../../shell/globalSettings';
 
 export type PlanetListStyle = 'full' | 'degreeOnly' | 'glyphOnly';
-export function readPlanetListStyle():PlanetListStyle {
+function readPlanetListStyle():PlanetListStyle {
  const value=readRawGlobalSetup().planetListStyle;
  return value==='degreeOnly'||value==='glyphOnly'?value:'full';
 }
-export function readOnlyRulerExaltReception():boolean {
+function readOnlyRulerExaltReception():boolean {
  const value=readRawGlobalSetup().showOnlyRulExaltReception;
  return value===1||value===true;
 }

@@ -1,7 +1,7 @@
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { FengshuiRemainderSchoolsPanel } from "../src/renderers/FengshuiRemainderSchoolsPanel";
+import { FengshuiRemainderSchoolsPanel } from "../src/renderers/luopan/FengshuiRemainderSchoolsPanel";
 import { chooseSelectValue } from "./helpers/select";
 
 beforeEach(() => {
@@ -37,9 +37,9 @@ it("参数有非法 JSON 时明确提示，切离工作台后不留下抽屉", (
   const view = render(<FengshuiRemainderSchoolsPanel active />);
   fireEvent.click(screen.getByRole("button", { name: "诸派参数" }));
   fireEvent.change(screen.getByLabelText("风水参数 九水位来去水"), { target: { value: "not-json" } });
-  expect(screen.getByText("JSON 未解析")).toBeVisible();
+  expect(screen.getByText("格式有误")).toBeVisible();
   fireEvent.click(within(screen.getByRole("dialog", { name: "诸派参数" })).getByRole("button", { name: "关闭" }));
-  expect(screen.getByRole("alert")).toHaveTextContent("JSON 尚未解析");
+  expect(screen.getByRole("alert")).toHaveTextContent("输入格式有误：九水位来去水");
   fireEvent.click(screen.getByRole("button", { name: "诸派参数" }));
   view.rerender(<FengshuiRemainderSchoolsPanel active={false} />);
   expect(screen.queryByRole("button", { name: "诸派参数" })).toBeNull();

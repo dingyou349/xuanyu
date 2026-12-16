@@ -1,9 +1,10 @@
-import { GOAL_TASK_CHANNEL, GOAL_TASK_EVENT, type GoalTaskStore } from './goalTaskStore';
-import { SCHEDULED_TASK_CHANNEL, SCHEDULED_TASK_EVENT, type ScheduledNotice, type ScheduledTaskStore } from './scheduledTaskStore';
+import { GOAL_TASK_CHANNEL_SPEC, type GoalTaskStore } from './goalTaskStore';
+import { SCHEDULED_TASK_CHANNEL_SPEC, type ScheduledNotice, type ScheduledTaskStore } from './scheduledTaskStore';
+import { subscribeTaskChannels, validTaskOwner } from './taskStoreBase';
 
-export const DESKTOP_TASK_PREF_EVENT = 'horosa:desktop-task-notification-preference';
-const KEY_PREFIX = 'horosa-ai-desktop-notifications-v1:';
-const LOCK_PREFIX = 'horosa-ai-desktop-notifications:';
+export const DESKTOP_TASK_PREF_EVENT = 'xuanyu:desktop-task-notification-preference';
+const KEY_PREFIX = 'xuanyu-ai-desktop-notifications-v1:';
+const LOCK_PREFIX = 'xuanyu-ai-desktop-notifications:';
 
 export interface DesktopNotificationEnvironment {
   storage: Pick<Storage, 'getItem' | 'setItem'>;
@@ -21,7 +22,6 @@ interface Preference {
 const empty = (): Preference => ({ version: 1, enabled: false, since: 0, seen: [], recent: [], last: {} });
 const keyFor = (owner: string) => KEY_PREFIX + encodeURIComponent(owner);
 const lockFor = (owner: string) => LOCK_PREFIX + encodeURIComponent(owner);
-function validOwner(owner: string) { return typeof owner === 'string' && owner.length > 0 && owner.length <= 256; }
 function readPreference(owner: string, env: DesktopNotificationEnvironment): Preference {
   const raw = env.storage.getItem(keyFor(owner));
   if (!raw) return empty();
@@ -44,7 +44,7 @@ function announce() {
 
 /** No permission is requested until the user enables the setting. */
 export async function setDesktopTaskNotifications(owner: string, enabled: boolean, env: DesktopNotificationEnvironment): Promise<boolean> {
-  if (!validOwner(owner) || !env.isCurrent()) return false;
+  if (!validTaskOwner(owner) || !env.isCurrent()) return false;
   if (enabled && env.permission() !== 'granted' && await env.requestPermission() !== 'granted') return false;
   if (!env.isCurrent()) return false;
   const changed = await env.withLock(lockFor(owner), async () => {
@@ -58,11 +58,11 @@ export async function setDesktopTaskNotifications(owner: string, enabled: boolea
 }
 
 export function desktopTaskNotificationsEnabled(owner: string, env: DesktopNotificationEnvironment): boolean {
-  return validOwner(owner) && env.isCurrent() && env.permission() === 'granted' && readPreference(owner, env).enabled;
+  return validTaskOwner(owner) && env.isCurrent() && env.permission() === 'granted' && readPreference(owner, env).enabled;
 }
 
 export async function sendDesktopTestNotification(owner: string, env: DesktopNotificationEnvironment): Promise<boolean> {
-  if (!validOwner(owner) || !env.isCurrent()) return false;
+  if (!validTaskOwner(owner) || !env.isCurrent()) return false;
   return env.withLock(lockFor(owner), async () => {
     if (!desktopTaskNotificationsEnabled(owner, env)) return false;
     env.show('玄语 任务提醒', '系统通知已接通。');
@@ -89,12 +89,12 @@ export class DesktopTaskNotifier {
   private stopped = false;
   private busy = false;
   private pending = false;
-  private channels: BroadcastChannel[] = [];
+  private unsubscribe: (() => void) | null = null;
   constructor(private readonly owner: string, private readonly scheduled: NoticeStore, private readonly goals: NoticeStore,
     private readonly env: DesktopNotificationEnvironment, private readonly onError?: () => void) {}
 
   async scan(): Promise<void> {
-    if (this.stopped || !validOwner(this.owner) || !this.env.isCurrent()) return;
+    if (this.stopped || !validTaskOwner(this.owner) || !this.env.isCurrent()) return;
     await this.env.withLock(lockFor(this.owner), async () => {
       if (this.stopped || !this.env.isCurrent() || this.env.permission() !== 'granted') return;
       let preference = readPreference(this.owner, this.env);
@@ -147,23 +147,20 @@ export class DesktopTaskNotifier {
   start(): void {
     if (this.started || this.stopped) return;
     this.started = true;
+    this.unsubscribe = subscribeTaskChannels([SCHEDULED_TASK_CHANNEL_SPEC, GOAL_TASK_CHANNEL_SPEC], this.changed);
     if (typeof window !== 'undefined') {
-      window.addEventListener(SCHEDULED_TASK_EVENT, this.changed); window.addEventListener(GOAL_TASK_EVENT, this.changed);
-      window.addEventListener(DESKTOP_TASK_PREF_EVENT, this.changed); window.addEventListener('storage', this.storageChanged);
-    }
-    if (typeof BroadcastChannel !== 'undefined') {
-      this.channels = [new BroadcastChannel(SCHEDULED_TASK_CHANNEL), new BroadcastChannel(GOAL_TASK_CHANNEL)];
-      this.channels.forEach(channel => { channel.onmessage = this.changed; });
+      window.addEventListener(DESKTOP_TASK_PREF_EVENT, this.changed);
+      window.addEventListener('storage', this.storageChanged);
     }
     this.changed();
   }
 
   stop(): void {
     this.stopped = true;
+    this.unsubscribe?.(); this.unsubscribe = null;
     if (typeof window !== 'undefined') {
-      window.removeEventListener(SCHEDULED_TASK_EVENT, this.changed); window.removeEventListener(GOAL_TASK_EVENT, this.changed);
-      window.removeEventListener(DESKTOP_TASK_PREF_EVENT, this.changed); window.removeEventListener('storage', this.storageChanged);
+      window.removeEventListener(DESKTOP_TASK_PREF_EVENT, this.changed);
+      window.removeEventListener('storage', this.storageChanged);
     }
-    this.channels.forEach(channel => channel.close()); this.channels = [];
   }
 }

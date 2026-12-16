@@ -24,40 +24,59 @@ import {
 	buildPredictiveBirthHeaderLines,
 } from "./predictiveBase";
 
-// 四档表迦勒底序(土→月),与 UI AstroPlanetaryAges.YEAR_BAND_ORDER 同序(组件引本文件,不可反向 import,故本地复述)。
+const astroConstMod = AstroConst as unknown as {
+	SATURN: string;
+	JUPITER: string;
+	MARS: string;
+	SUN: string;
+	VENUS: string;
+	MERCURY: string;
+	MOON: string;
+};
+const astroTxtMsg = (AstroText as unknown as { AstroTxtMsg?: Record<string, string> }).AstroTxtMsg || {};
+const planetaryYearsTable = PLANETARY_YEARS as Record<string, { least?: number; mean?: number; greater?: number; greatest?: number }>;
+
+export interface PlanetaryAgeBand {
+	planet: string;
+	from: number;
+	to: number;
+	active: boolean;
+	sign: string | null;
+	signlon: number | null;
+}
+
 const YEAR_BAND_ORDER = [
-	(AstroConst as any).SATURN,
-	(AstroConst as any).JUPITER,
-	(AstroConst as any).MARS,
-	(AstroConst as any).SUN,
-	(AstroConst as any).VENUS,
-	(AstroConst as any).MERCURY,
-	(AstroConst as any).MOON,
+	astroConstMod.SATURN,
+	astroConstMod.JUPITER,
+	astroConstMod.MARS,
+	astroConstMod.SUN,
+	astroConstMod.VENUS,
+	astroConstMod.MERCURY,
+	astroConstMod.MOON,
 ];
 
-// 托勒密「人生七阶」（Ages of Man）：固定年龄带，各由一颗古典行星主管（迦勒底序入年龄轴）。
 export const PLANETARY_AGES = [
-	{ planet: (AstroConst as any).MOON, from: 0, to: 4 },
-	{ planet: (AstroConst as any).MERCURY, from: 4, to: 14 },
-	{ planet: (AstroConst as any).VENUS, from: 14, to: 22 },
-	{ planet: (AstroConst as any).SUN, from: 22, to: 41 },
-	{ planet: (AstroConst as any).MARS, from: 41, to: 56 },
-	{ planet: (AstroConst as any).JUPITER, from: 56, to: 68 },
-	{ planet: (AstroConst as any).SATURN, from: 68, to: Infinity },
+	{ planet: astroConstMod.MOON, from: 0, to: 4 },
+	{ planet: astroConstMod.MERCURY, from: 4, to: 14 },
+	{ planet: astroConstMod.VENUS, from: 14, to: 22 },
+	{ planet: astroConstMod.SUN, from: 22, to: 41 },
+	{ planet: astroConstMod.MARS, from: 41, to: 56 },
+	{ planet: astroConstMod.JUPITER, from: 56, to: 68 },
+	{ planet: astroConstMod.SATURN, from: 68, to: Infinity },
 ];
 
-// 计算各年龄带 + 当前年龄；叠加该带主星的本命落座（仅展示，缺则留空）。
-export function buildPlanetaryAges(chartObj: any, asOf?: any): { bands: any[]; curAge: number | null } {
+export function buildPlanetaryAges(chartObj: unknown, asOf?: string | number | Date): { bands: PlanetaryAgeBand[]; curAge: number | null } {
 	const birth = civilBirthLocalDate(chartObj);
 	let curAge: number | null = null;
 	if (birth) {
 		const now = asOf ? new Date(asOf) : new Date();
 		if (Number.isFinite(now.getTime())) curAge = civilMomentYearDiff(birth, now);
 	}
-	const chart = (chartObj && chartObj.chart) ? chartObj.chart : {};
-	const objects = Array.isArray(chart.objects) ? chart.objects : [];
-	const findObj = (id: any) => objects.find((o: any) => o.id === id) || null;
-	const bands = PLANETARY_AGES.map((b) => {
+	const rec = chartObj && typeof chartObj === 'object' ? (chartObj as Record<string, unknown>) : {};
+	const chart = rec.chart && typeof rec.chart === 'object' ? (rec.chart as Record<string, unknown>) : {};
+	const objects = Array.isArray(chart.objects) ? (chart.objects as Array<{ id?: string; sign?: string; signlon?: number | null }>) : [];
+	const findObj = (id: string) => objects.find((o) => o && o.id === id) || null;
+	const bands: PlanetaryAgeBand[] = PLANETARY_AGES.map((b) => {
 		const active = curAge !== null && curAge >= b.from && (b.to === Infinity ? true : curAge < b.to);
 		const o = findObj(b.planet);
 		return {
@@ -65,25 +84,24 @@ export function buildPlanetaryAges(chartObj: any, asOf?: any): { bands: any[]; c
 			from: b.from,
 			to: b.to,
 			active,
-			sign: o ? o.sign : null,
+			sign: o && o.sign ? o.sign : null,
 			signlon: (o && o.signlon !== undefined && o.signlon !== null) ? o.signlon : null,
 		};
 	});
 	return { bands, curAge };
 }
 
-function planetTxt(id: any): string {
+function planetTxt(id: unknown): string {
 	if (id === undefined || id === null || id === '') { return '-'; }
-	return (AstroText as any).AstroTxtMsg[id] || `${id}`;
+	const key = String(id);
+	return astroTxtMsg[key] || key;
 }
 
-// AI 快照（同步，读本命盘）。无数据返回 ''（挂载显示「缺失」）。
-export function buildPlanetaryAgesSnapshotText(chartObj: any): string {
+export function buildPlanetaryAgesSnapshotText(chartObj: unknown): string {
 	if (!chartObj) { return ''; }
 	const { bands, curAge } = buildPlanetaryAges(chartObj);
 	if (!bands || !bands.length) { return ''; }
 	const lines: string[] = [];
-	// [YB] 头部盘主生辰([起盘信息];无数据 helper 自返 [],不产空段头)。
 	lines.push(...buildPredictiveBirthHeaderLines(chartObj));
 	lines.push('[行星年龄（Ages of Man）]');
 	lines.push('托勒密人生七阶：各年龄带由一颗古典行星主管，当前年龄所落之带为主运行星。');
@@ -98,14 +116,12 @@ export function buildPlanetaryAgesSnapshotText(chartObj: any): string {
 		const pos = b.sign ? `${planetTxt(b.sign)}${(b.signlon !== null) ? (' ' + Math.floor(b.signlon) + '°') : ''}` : '-';
 		lines.push(`| ${range} | ${planetTxt(b.planet)} | ${pos} | ${b.active ? '●' : ''} |`);
 	});
-	// bug 修:UI「行星年四档」表(小年/中年/大年/极大年,数据源 PLANETARY_YEARS)此前整块缺;
-	// 值同 UI 口径(Number.isFinite ? 原值 : '-'),序同 UI 迦勒底序(土→月),并入本段尾 ◆ 子块。
-	const fmtYear = (n: any) => (Number.isFinite(n) ? `${n}` : '-');
+	const fmtYear = (n: unknown) => (Number.isFinite(n) ? `${n}` : '-');
 	lines.push('');
 	lines.push('◆ 行星年四档（小年/中年/大年/极大年）');
 	lines.push('七政各有四档通用年数：小年为传统定数（七政小年之和为 129），中年为小年与大年之平均，大年为五星各自所辖界度数之和（日取 120、月取 108），极大年为传统极数。');
 	YEAR_BAND_ORDER.forEach((id) => {
-		const y = (PLANETARY_YEARS as any)[`${id}`] || {};
+		const y = planetaryYearsTable[`${id}`] || {};
 		lines.push(`${planetTxt(id)}：小年 ${fmtYear(y.least)} · 中年 ${fmtYear(y.mean)} · 大年 ${fmtYear(y.greater)} · 极大年 ${fmtYear(y.greatest)}`);
 	});
 	// [YB] 尾部 [当前时点]+[方法说明];定位行=当前年龄所落主政带(bands.active 已算好)。

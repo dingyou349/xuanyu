@@ -6,15 +6,16 @@ import { invokeCnyibuNativeResult } from "../src/renderers/cnyibuNativeRpc";
 import { cetianXiu } from "../src/renderers/cetian/cetianXiu";
 
 vi.mock("../src/renderers/cnyibuNativeRpc", () => ({ invokeCnyibuNativeResult: vi.fn() }));
-vi.mock("../src/renderers/liuyao/LiuYaoTimePlace", () => ({
-  liuyaoCoordinate: (v: unknown) => typeof v === "number" ? v : undefined,
-  LiuYaoTimePlace: ({ value, onChange, onApply }: any) => <div>
+vi.mock("../src/components/time/TimePlaceControls", () => ({
+  parseCoordinateDegrees: (v: unknown) => typeof v === "number" ? v : undefined,
+  TimePlaceControls: ({ value, onChange, onApply }: any) => <div>
     <button onClick={() => onChange({ ...value, date: "1990-01-02" }, "edit")}>修改时间</button>
     <button onClick={() => onApply ? onApply(value) : onChange(value, "confirm")}>确定时地</button>
   </div>,
 }));
 
 const names = ["命宮", "財帛宮", "兄弟宮", "田宅宮", "男女宮", "奴僕宮", "妻妾宮", "疾厄宮", "遷移宮", "官祿宮", "福德宮", "相貌宮"];
+const monkNames = ["命宮", "衣鉢宮", "徒弟宮", "本師宮", "小師宮", "人刀宮", "僧道宮", "疾厄宮", "遊行宮", "師號宮", "福德宮", "相品宮"];
 const branches = "子丑寅卯辰巳午未申酉戌亥";
 const palaces = names.map((name, index) => {
   const branch = (2 - index + 12) % 12;
@@ -31,11 +32,15 @@ async function choose(label: string, option: string) {
 }
 
 beforeEach(() => {
-  localStorage.removeItem("horosa.cetian.settings.v1");
+  localStorage.removeItem("xuanyu.cetian.settings.v1");
   localStorage.removeItem("horosa.sidebar.collapse.v1");
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   vi.mocked(invokeCnyibuNativeResult).mockImplementation(async (endpoint, p: any) => {
-    if (endpoint.endsWith("full-chart")) return full as any;
+    if (endpoint.endsWith("full-chart")) {
+      return (p.method === "book" && p.palaceNameMode === "monk"
+        ? { ...full, palaces: full.palaces.map((row, idx) => ({ ...row, name: monkNames[idx] || row.name })) }
+        : full) as any;
+    }
     switch (p.method) {
       case "compute_zayao": return [{ 天羅: p.tianluo_mode === "zhongtian" ? 5 : 2 }, {}] as any;
       case "compute_liunian": return { liunian_year: p.liunian_year, xu_sui: 37, zhuxu: { 紫微: 2 }, qisha: {}, feiku: 5, xiaoku: 6, shiqi: [], qisha_mode: p.qisha_mode } as any;
@@ -51,6 +56,37 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllGlobals(); });
 
 describe("策天飞星工作台", () => {
+  it("书法典籍按需读取，失败可重试，返回页签沿用已加载的篇目", async () => {
+    const rpc = vi.mocked(invokeCnyibuNativeResult);
+    const calculate = rpc.getMockImplementation()!;
+    let attempts = 0;
+    let finish: (value: any) => void = () => {};
+    rpc.mockImplementation((endpoint, params, options) => {
+      if (endpoint !== "cetian/texts") return calculate(endpoint, params, options);
+      if (++attempts === 1) return Promise.reject(new Error("本地服务不可达"));
+      return new Promise(resolve => { finish = resolve; });
+    });
+    render(<CetianWorkbench chart={chart} />);
+    const grid = await screen.findByRole("region", { name: "策天十二宫" });
+    fireEvent.click(screen.getByRole("tab", { name: "典籍" }));
+    const panel = () => screen.getByRole("tabpanel");
+    expect(panel()).toHaveTextContent("正命二十八宿移语");
+    expect(attempts).toBe(0);
+    fireEvent.click(within(panel()).getByRole("button", { name: "加载典籍全文" }));
+    expect(await within(panel()).findByRole("alert")).toHaveTextContent("本地服务不可达");
+    fireEvent.click(within(panel()).getByRole("button", { name: "重试" }));
+    expect(within(panel()).getByRole("button", { name: "加载中…" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("tab", { name: "概览" }));
+    finish({ texts: { zhaodan: { title: "照胆经叙跋", sections: [{ subtitle: "", body: "立命即知富贵。" }] } } });
+    fireEvent.click(screen.getByRole("tab", { name: "典籍" }));
+    const chapter = await within(panel()).findByText("照胆经叙跋");
+    fireEvent.click(chapter);
+    expect(within(panel()).getByText("立命即知富贵。")).toBeInTheDocument();
+    expect(attempts).toBe(2);
+    expect(grid).toBeVisible();
+    expect(rpc).toHaveBeenCalledWith("cetian/texts", {}, expect.anything());
+  });
+
   it("按当前公历时地起十二宫，选项影响请求和盘面", async () => {
     const change = vi.fn();
     render(<CetianWorkbench chart={chart} onRecalculate={vi.fn()} onWorkspaceOptionsChange={change} />);
@@ -67,7 +103,7 @@ describe("策天飞星工作台", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "杂曜" }));
     await waitFor(() => expect(grid).not.toHaveTextContent("天羅"));
     await choose("宫名", "僧道起法");
-    expect(grid).toHaveTextContent("衣鉢");
+    await waitFor(() => expect(screen.getByRole("region", { name: "策天十二宫" })).toHaveTextContent("衣鉢"));
     fireEvent.click(screen.getByRole("tab", { name: "宫位" }));
     expect(screen.getByRole("tabpanel")).toHaveTextContent("衣鉢宮");
     expect(screen.getByRole("tabpanel")).toHaveTextContent("太阳躔亢金龍");
@@ -124,7 +160,7 @@ describe("策天飞星工作台", () => {
     let settings = screen.getByRole("dialog", { name: "策天参数" });
     await choose("宫名", "僧道起法");
     fireEvent.click(within(settings).getByRole("button", { name: "关闭" }));
-    expect(grid).toHaveTextContent("衣鉢");
+    await waitFor(() => expect(screen.getByRole("region", { name: "策天十二宫" })).toHaveTextContent("衣鉢"));
     fireEvent.click(screen.getByRole("button", { name: "策天参数" }));
     settings = screen.getByRole("dialog", { name: "策天参数" });
     expect(within(settings).getByRole("combobox", { name: "宫名" })).toHaveAttribute("data-value", "monk");
@@ -139,6 +175,6 @@ describe("策天飞星工作台", () => {
     expect(within(details).getByRole("tab", { name: "宫位" })).toHaveAttribute("aria-selected", "true");
     fireEvent.click(within(details).getByRole("button", { name: "关闭" }));
     fireEvent.click(screen.getByRole("button", { name: "放大盘面" }));
-    expect(grid.parentElement).toHaveClass("is-zoomed");
+    expect(screen.getByRole("region", { name: "策天十二宫" }).parentElement).toHaveClass("is-zoomed");
   });
 });

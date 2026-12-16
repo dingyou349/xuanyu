@@ -50,21 +50,29 @@ import {addIndiaTableSections} from '../../indiaTablesMount';
  * result 为空/结构不对 → 返回空串 → `saveTechniqueSnapshot` 对空串**不覆盖**旧快照。
  * 严禁造假：这里只做「有没有真实结果」的判定，绝不补任何默认字段。
  */
-export function buildBaziSnapshotTextGuarded(params: any, result: any): string {
-  if (!params || !result || typeof result !== "object") return "";
-  const bazi = result.bazi;
-  if (!bazi || typeof bazi !== "object") return "";
-  const four = bazi.fourColumns;
-  if (!four || typeof four !== "object") return "";
-  return `${baziTextBuilder(params, result) || ""}`.trim();
+type UnknownRecord = Record<string, unknown>;
+
+function asRecord(value: unknown): UnknownRecord | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as UnknownRecord) : null;
 }
 
-export function buildZiWeiSnapshotTextGuarded(params: any, result: any): string {
-  if (!params || !result || typeof result !== "object") return "";
-  const chart = result.chart;
-  if (!chart || typeof chart !== "object") return "";
+export function buildBaziSnapshotTextGuarded(params: unknown, result: unknown): string {
+  const resultRec = asRecord(result);
+  if (!params || !resultRec) return "";
+  const bazi = asRecord(resultRec.bazi);
+  if (!bazi) return "";
+  const four = asRecord(bazi.fourColumns);
+  if (!four) return "";
+  return `${baziTextBuilder(params, resultRec) || ""}`.trim();
+}
+
+export function buildZiWeiSnapshotTextGuarded(params: unknown, result: unknown): string {
+  const resultRec = asRecord(result);
+  if (!params || !resultRec) return "";
+  const chart = asRecord(resultRec.chart);
+  if (!chart) return "";
   if (!Array.isArray(chart.houses) || chart.houses.length === 0) return "";
-  return `${ziweiTextBuilder(params, result) || ""}`.trim();
+  return `${ziweiTextBuilder(params, resultRec) || ""}`.trim();
 }
 
 /**
@@ -77,49 +85,55 @@ export function buildZiWeiSnapshotTextGuarded(params: any, result: any): string 
  * 可能只有 `differs` 而 `cells` 缺失 —— 此时把整段标成 `available:false`（不产出），
  * **绝不**用空数组补位造出「差异落座」假表。
  */
-export function normalizeIndiaChartForSnapshot(chartObj: any): any {
-  if (!chartObj || typeof chartObj !== "object") return chartObj;
-  let jyotish = chartObj.jyotish;
-  let normalized = chartObj;
-  const tripataki = jyotish?.tripataki;
-  if (tripataki?.byCenter && typeof tripataki.byCenter === 'object') {
-    const byCenter = Object.fromEntries(Object.entries(tripataki.byCenter).map(([key, raw]) => {
-      const center = raw as any;
-      if (!Array.isArray(center?.months)) return [key, center];
-      return [key, { ...center, months: center.months.map((month: any) =>
-        month?.index == null && Number.isInteger(month?.month) && month.month >= 1 && month.month <= 12
-          ? { ...month, index: month.month } : month) }];
+export function normalizeIndiaChartForSnapshot<T>(chartObj: T): T {
+  const chartRec = asRecord(chartObj);
+  if (!chartRec) return chartObj;
+  let jyotish = asRecord(chartRec.jyotish);
+  let normalized: UnknownRecord = chartRec;
+  const tripataki = asRecord(jyotish?.tripataki);
+  const rawByCenter = asRecord(tripataki?.byCenter);
+  if (jyotish && tripataki && rawByCenter) {
+    const byCenter = Object.fromEntries(Object.entries(rawByCenter).map(([key, raw]) => {
+      const center = asRecord(raw);
+      if (!center || !Array.isArray(center.months)) return [key, raw];
+      return [key, { ...center, months: center.months.map((rawMonth) => {
+        const month = asRecord(rawMonth);
+        return month && month.index == null && Number.isInteger(month.month) && Number(month.month) >= 1 && Number(month.month) <= 12
+          ? { ...month, index: month.month } : rawMonth;
+      }) }];
     }));
     jyotish = { ...jyotish, tripataki: { ...tripataki, byCenter } };
-    normalized = { ...chartObj, jyotish };
+    normalized = { ...chartRec, jyotish };
   }
-  const varga = jyotish?.vargaVariants;
-  if (!varga || !Array.isArray(varga.charts)) return normalized;
-  const usable = varga.charts.every(
-    (chart: any) =>
-      Array.isArray(chart?.variants) &&
-      (chart.planets || []).every(
-        (planet: any) =>
-          !planet?.differs ||
-          (Array.isArray(planet?.cells) &&
-            planet.cells.every((cell: any) => cell && typeof cell === "object")),
-      ),
-  );
-  if (usable) return normalized;
+  const varga = asRecord(jyotish?.vargaVariants);
+  if (!jyotish || !varga || !Array.isArray(varga.charts)) return normalized as T;
+  const usable = varga.charts.every((rawChart) => {
+    const chart = asRecord(rawChart);
+    const planets = Array.isArray(chart?.planets) ? chart.planets : [];
+    return Boolean(chart && Array.isArray(chart.variants) &&
+      planets.every((rawPlanet) => {
+        const planet = asRecord(rawPlanet);
+        return !planet?.differs ||
+          (Array.isArray(planet.cells) &&
+            planet.cells.every((cell) => Boolean(asRecord(cell))));
+      }));
+  });
+  if (usable) return normalized as T;
   return {
     ...normalized,
     jyotish: { ...jyotish, vargaVariants: { ...varga, available: false, charts: [] } },
-  };
+  } as T;
 }
 
-export function buildIndiaSnapshotTextGuarded(chartObj: any, fields: any, chartnum = 1, referenceInfo = false): string {
-  if (!chartObj || typeof chartObj !== "object" || !chartObj.chart) return "";
-  const text = `${indiaTextBuilder(normalizeIndiaChartForSnapshot(chartObj), fields, chartnum, null, referenceInfo) || ""}`.trim();
-  return addIndiaTableSections(text,chartObj.jyotish);
+export function buildIndiaSnapshotTextGuarded(chartObj: unknown, fields: unknown, chartnum = 1, referenceInfo = false): string {
+  const rec = asRecord(chartObj);
+  if (!rec || !rec.chart) return "";
+  const text = `${indiaTextBuilder(normalizeIndiaChartForSnapshot(rec), fields, chartnum, null, referenceInfo) || ""}`.trim();
+  return addIndiaTableSections(text, asRecord(rec.jyotish) ?? {});
 }
 
 /** Reference duplicates a western chart label in two sections; clarify the actual India settings. */
-export function indiaMountSourceNote(fields: any): string {
+export function indiaMountSourceNote(fields: unknown): string {
   return `本次印度盘实际设置：${indiaCalibreLine(fields)}。参考正文的「星盘信息」「信息」段沿用西占通用口径，印度盘的实际设置以「起盘信息」为准。`;
 }
 
@@ -128,11 +142,13 @@ export const EASTERN_SNAPSHOT_SOURCES: ReadonlyArray<{
   readonly file: string;
   readonly source: string;
   readonly sha256: string;
+  readonly referenceRevision?: string;
 }> = [
   {
     file: "baziSnapshot.ts",
     source: "components/cntradition/BaZi.js",
-    sha256: "40a4cd5f64194e5980559788e5b1ed89e067c57a85050d823b10a2950082ab5d",
+    sha256: "0d6068cfaa41df122b44104be656621a35a31ef6c97817c1c9cd105b390275d0",
+    referenceRevision: "3c71f9d45a8d393ee18bfb9a300a5547b1f06b99",
   },
   {
     file: "baziAgeText.ts",
@@ -143,11 +159,6 @@ export const EASTERN_SNAPSHOT_SOURCES: ReadonlyArray<{
     file: "baziLunarLocal.ts",
     source: "utils/baziLunarLocal.js",
     sha256: "4dab08d885efc3ae1db599080144586e72469328c1d564a058d3b55e025d71b6",
-  },
-  {
-    file: "baziShenSha.ts",
-    source: "utils/baziShenShaLocal.js",
-    sha256: "77240e69d7313c67ad1cf792c60179ea51bd290cc2cd1b3d1bf8958e8aad2934",
   },
   {
     file: "dateStrSafe.ts",
@@ -205,14 +216,15 @@ export const EASTERN_SNAPSHOT_SOURCES: ReadonlyArray<{
  * 严禁造假：只搬运真实字段；缺失字段一律留空（由 `formatHumanValue` 显示为空/`—`），
  * 不补造任何值。庙旺/化曜/神煞/格局属原版 Java Moira 规则层，本端未交付 → 不产出对应段。
  */
-export function buildQizhengkinSections(natal: any): { sections: Array<{ title: string; rows: Array<{ label: string; value: unknown }> }> } | null {
-  if (!natal || typeof natal !== "object") return null;
-  const chart = natal.chart || {};
-  const planets = Array.isArray(natal.planets) ? natal.planets : [];
-  const houses = Array.isArray(natal.houses) ? natal.houses : [];
-  const mansions = Array.isArray(natal.mansions) ? natal.mansions : [];
+export function buildQizhengkinSections(natal: unknown): { sections: Array<{ title: string; rows: Array<{ label: string; value: unknown }> }> } | null {
+  const natalRec = asRecord(natal);
+  if (!natalRec) return null;
+  const chart = asRecord(natalRec.chart) ?? {};
+  const planets = Array.isArray(natalRec.planets) ? natalRec.planets : [];
+  const houses = Array.isArray(natalRec.houses) ? natalRec.houses : [];
+  const mansions = Array.isArray(natalRec.mansions) ? natalRec.mansions : [];
   if (!planets.length) return null;
-  const input = natal.input || {};
+  const input = asRecord(natalRec.input) ?? {};
   const row = (label: string, value: unknown) => ({ label, value });
   const sections: Array<{ title: string; rows: Array<{ label: string; value: unknown }> }> = [
     {
@@ -228,15 +240,16 @@ export function buildQizhengkinSections(natal: any): { sections: Array<{ title: 
         row("上升", chart.ascendantText),
         row("中天", chart.midheavenText),
         row("立命", chart.limingText),
-        row("宿界口径", natal.mansionSystem),
-        row("星历来源", natal.source),
-        row("儒略日", natal.jd),
+        row("宿界口径", natalRec.mansionSystem),
+        row("星历来源", natalRec.source),
+        row("儒略日", natalRec.jd),
       ],
     },
     {
       title: "星曜",
-      rows: planets.map((planet: any) =>
-        row(planet?.name ?? "", {
+      rows: planets.map((rawPlanet) => {
+        const planet = asRecord(rawPlanet);
+        return row(String(planet?.name ?? ""), {
           星次: planet?.signChinese,
           西座: planet?.signWestern,
           星度: planet?.signDegreeText,
@@ -246,30 +259,36 @@ export function buildQizhengkinSections(natal: any): { sections: Array<{ title: 
           五行: planet?.element,
           状态: planet?.status,
           岐度: planet?.isQidu ? "是" : "否",
-        }),
-      ),
+        });
+      }),
     },
     {
       title: "十二宫",
-      rows: houses.map((house: any) =>
-        row(house?.name ?? "", {
+      rows: houses.map((rawHouse) => {
+        const house = asRecord(rawHouse);
+        return row(String(house?.name ?? ""), {
           地支: house?.branchName,
           星次: house?.signChinese,
           宫头: house?.cuspText,
           星曜: Array.isArray(house?.planets) ? house.planets : [],
-        }),
-      ),
+        });
+      }),
     },
-    ...mansions.slice(0, 2).map((system: any) => ({
-      title: `${system?.label || ""}宿度`,
-      rows: (Array.isArray(system?.planets) ? system.planets : []).map((planet: any) =>
-        row(planet?.name ?? "", {
-          五行: planet?.mansionElement,
-          入宿: planet?.mansionName,
-          入宿度: planet?.mansionDegree,
+    ...mansions.slice(0, 2).map((rawSystem) => {
+      const system = asRecord(rawSystem);
+      const sysPlanets = Array.isArray(system?.planets) ? system.planets : [];
+      return {
+        title: `${String(system?.label || "")}宿度`,
+        rows: sysPlanets.map((rawPlanet) => {
+          const planet = asRecord(rawPlanet);
+          return row(String(planet?.name ?? ""), {
+            五行: planet?.mansionElement,
+            入宿: planet?.mansionName,
+            入宿度: planet?.mansionDegree,
+          });
         }),
-      ),
-    })),
+      };
+    }),
   ];
   return { sections: sections.filter((section) => section.rows.length > 0) };
 }

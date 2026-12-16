@@ -1,17 +1,17 @@
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { CivilTimeStepper } from "@/components/time/CivilTimeControls";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import { useEffect, useRef, useState } from "react";
-import { XQSelect } from "../../components/xq-ui";
+import { FieldSelect } from "../../components/shared";
 import { civilMonthDays, civilYmdExists } from "../../platform/calendar/civilCalendar";
-import type { AstroCivilStep } from "../astroSettings/astroCivilStep";
+import type { AstroCivilStep } from "../shared/civilTime";
 
 type Moment = { date: string; time: string; zone: string };
 type Parts = { year: number; month: number; day: number; hour: number; minute: number; second: number; zone: string };
 type Props = { value: Moment; onCommit: (next: Moment) => void; step: AstroCivilStep;
   onStepChange: (step: AstroCivilStep) => void; onShift: (direction: 1 | -1) => void; onNow: () => void; onConfirm: () => void };
 
-const zones: [string, string][] = [
+export const AUX_TIMEZONES: [string, string][] = [
   ["+00:00", "东0区"], ["+01:00", "东1区"], ["+02:00", "东2区"], ["+03:00", "东3区"],
   ["+04:00", "东4区"], ["+04:30", "东4.5"], ["+05:00", "东5区"], ["+05:30", "东5.5"],
   ["+06:00", "东6区"], ["+07:00", "东7区"], ["+08:00", "东8区"], ["+09:00", "东9区"],
@@ -20,6 +20,7 @@ const zones: [string, string][] = [
   ["-05:00", "西5区"], ["-05:30", "西5.5"], ["-06:00", "西6区"], ["-07:00", "西7区"],
   ["-07:30", "西7.5"], ["-08:00", "西8区"], ["-09:00", "西9区"], ["-10:00", "西10"], ["-11:00", "西11"],
 ];
+const zones = AUX_TIMEZONES;
 const pad = (n: number) => String(n).padStart(2, "0");
 const numbers = (n: number) => Array.from({ length: n }, (_, i) => i);
 const branches = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
@@ -74,23 +75,23 @@ export function MidpointTimeControls({ value, onCommit, step, onStepChange, onSh
   const days = civilMonthDays(parts.year, parts.month);
   return <div className="quant-midpoint-time">
     <div className="quant-midpoint-time-grid">
-      <XQSelect ariaLabel="中点纪元" value={parts.year < 0 ? -1 : 1}
+      <FieldSelect ariaLabel="中点纪元" value={parts.year < 0 ? -1 : 1}
         onChange={era => apply({ year: Math.abs(partsRef.current?.year ?? parts.year) * era })}
         options={[{ value: 1, label: "AD" }, { value: -1, label: "BC" }]} />
       <ShadcnInput aria-label="中点年份" type="number" min="1" max="999999" value={yearDraft}
         onFocus={() => { editingYear.current = true; }} onChange={e => { editingYear.current = true; setYearDraft(e.target.value); }}
-        onBlur={flushYear} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); flushYear(); } }} />
-      <XQSelect ariaLabel="中点月份" value={parts.month} onChange={month => apply({ month })}
+        onBlur={flushYear} onKeyDown={e => { if (e.nativeEvent.isComposing || e.keyCode === 229) return; if (e.key === "Enter") { e.preventDefault(); flushYear(); } }} />
+      <FieldSelect ariaLabel="中点月份" value={parts.month} onChange={month => apply({ month })}
         options={numbers(12).map(i => ({ value: i + 1, label: `${i + 1}月` }))} />
-      <XQSelect ariaLabel="中点日期" value={parts.day} onChange={day => apply({ day })}
+      <FieldSelect ariaLabel="中点日期" value={parts.day} onChange={day => apply({ day })}
         options={days.map(day => ({ value: day, label: String(day) }))} />
-      <XQSelect ariaLabel="中点时区" value={parts.zone} onChange={zone => apply({ zone })}
+      <FieldSelect ariaLabel="中点时区" value={parts.zone} onChange={zone => apply({ zone })}
         options={zoneList.map(([zone, label]) => ({ value: zone, label }))} />
-      <XQSelect ariaLabel="中点小时" value={parts.hour} onChange={hour => apply({ hour })}
+      <FieldSelect ariaLabel="中点小时" value={parts.hour} onChange={hour => apply({ hour })}
         options={numbers(24).map(hour => ({ value: hour, label: `${hour}点${hour % 2 === 0 ? branches[hour / 2] : ""}` }))} />
-      <XQSelect ariaLabel="中点分钟" value={parts.minute} onChange={minute => apply({ minute })}
+      <FieldSelect ariaLabel="中点分钟" value={parts.minute} onChange={minute => apply({ minute })}
         options={numbers(60).map(minute => ({ value: minute, label: `${minute}分` }))} />
-      <XQSelect ariaLabel="中点秒" value={parts.second} onChange={second => apply({ second })}
+      <FieldSelect ariaLabel="中点秒" value={parts.second} onChange={second => apply({ second })}
         options={numbers(60).map(second => ({ value: second, label: `${second}秒` }))} />
     </div>
     <CivilTimeStepper label="中点" step={step} onStepChange={onStepChange} onShift={onShift}

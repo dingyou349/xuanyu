@@ -1,4 +1,5 @@
-import { OverlayShell } from "@/components/shared/OverlayShell";
+import { OverlayShell } from "@/components/ui/overlay-chrome";
+import { Icon } from "@/design/icons";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { ChatSession } from '../aiModelService';
@@ -18,12 +19,12 @@ interface AiResumeDialogProps {
 export function AiResumeDialog({ open, sessions, activeId, autoResume, notice, onAutoResumeChange, onClose, onSelect }: AiResumeDialogProps) {
   if (!open) return null;
   const recent = sessions.filter(item => item.id && !item.archived)
-    .slice().sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)).slice(0, 5);
+    .toSorted((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)).slice(0, 5);
   return <Dialog open onOpenChange={next => { if (!next) onClose(); }}>
     <DialogPortal>
       <DialogOverlay unstyled className="ai-history-overlay" />
       <DialogPopup className="ai-resume-dialog" aria-label="继续对话">
-        <OverlayShell headClassName="ai-resume-heading" bodyClassName="ai-dialog-body" title={<DialogTitle>继续对话</DialogTitle>} close={<ShadcnButton variant="ghost" size="sm" type="button" className="ai-resume-close" onClick={onClose} aria-label="关闭继续对话">关闭</ShadcnButton>}>
+        <OverlayShell headClassName="ai-resume-heading" bodyClassName="ai-dialog-body" title={<DialogTitle>继续对话</DialogTitle>} close={<ShadcnButton variant="ghost" size="sm" type="button" className="ai-resume-close" onClick={onClose} aria-label="关闭继续对话"><Icon name="close" size={17} /></ShadcnButton>}>
         <p>选择最近的对话继续。</p>
         <label className="ai-resume-preference">
           <Checkbox checked={autoResume} onCheckedChange={onAutoResumeChange} />

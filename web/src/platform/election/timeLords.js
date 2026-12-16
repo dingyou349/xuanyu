@@ -103,6 +103,13 @@ export function fractionalAge(birthStr, onStr){
 	if(a === null || b === null || b < a) return null;
 	return (b - a) / 365.2425;
 }
+export const ZR_YEAR_DAYS = 360;
+export function zrYearsAt(birthStr, onStr){
+	const a = jdnOfYmd(birthStr); const b = jdnOfYmd(onStr);
+	if(a === null || b === null || b < a) return null;
+	return (b - a) / ZR_YEAR_DAYS;
+}
+export function zrYearsToAge(y){ return y * ZR_YEAR_DAYS / 365.2425; }
 
 // 月限/日限:自年限宫起每月(≈30.44日)进一宫;日限≈2.5日/宫(月限宫内细分)。
 // 返回 {annual, monthly, daily, monthsSinceBirthday};无效返回 null。
@@ -174,11 +181,13 @@ export function zrL1AtF(lotSign, ageF){
 	}
 	return null;
 }
-export function zrL2At(lotSign, ageF){
+export function zrL2At(lotSign, ageF, peakSign){
 	const l1 = zrL1AtF(lotSign, ageF);
 	if(!l1) return null;
 	const startIdx = SIGN_ORDER.indexOf(l1.sign);
-	const monthsInto = (ageF - l1.from) * 12;
+	const monthsRaw = (ageF - l1.from) * 12;
+	const monthsInto = Math.abs(monthsRaw - Math.round(monthsRaw)) < 1e-9 ? Math.round(monthsRaw) : monthsRaw;
+	const l1Months = (l1.to - l1.from) * 12;
 	let cur = startIdx;
 	let acc = 0;
 	let loosedBond = false;
@@ -187,12 +196,12 @@ export function zrL2At(lotSign, ageF){
 		const sg = SIGN_ORDER[cur % 12];
 		const span = ZR_YEARS[sg];   // 月
 		if(monthsInto < acc + span){
-			const lotIdx = SIGN_ORDER.indexOf(lotSign);
+			const lotIdx = SIGN_ORDER.indexOf(peakSign && SIGNS[peakSign] ? peakSign : lotSign);
 			const offL2 = ((cur % 12) - lotIdx + 12) % 12;
 			const offL1 = (startIdx - lotIdx + 12) % 12;
 			return {
 				l1,
-				l2: { sign: sg, lord: SIGNS[sg].domicile, fromMonths: acc, toMonths: acc + span },
+				l2: { sign: sg, lord: SIGNS[sg].domicile, fromMonths: acc, toMonths: Math.min(acc + span, l1Months), truncated: acc + span > l1Months },
 				loosedBond,
 				l1Peak: offL1 % 3 === 0,
 				l2Peak: offL2 % 3 === 0,
@@ -201,11 +210,9 @@ export function zrL2At(lotSign, ageF){
 		acc += span;
 		steps += 1;
 		let next = (cur + 1) % 12;
-		if(steps >= 12 && next === startIdx){
-			// 解结:跑满一周将回起座 → 跳至对座续行
+		if(!loosedBond && steps >= 12 && next === startIdx){
 			next = (startIdx + 6) % 12;
 			loosedBond = true;
-			steps = 0;
 		}
 		cur = next;
 	}

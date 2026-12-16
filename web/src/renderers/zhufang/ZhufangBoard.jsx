@@ -70,7 +70,7 @@ const centerSize = (p)=>(p.small ? 30 : 44);
 const centerReach = (p)=>centerSize(p) * (p.shape === 'diamond' ? 1.1 : (p.shape === 'square' ? 1.0 : 0.9)) + 4;
 
 // 中心实形的多边形顶点(画图与标签避让同一份):方形按四角,菱形按四顶点,三角按三顶点
-export function centerPolygon(key){
+function centerPolygon(key){
 	const p = CENTER_POS[key];
 	const s = centerSize(p);
 	let rel;
@@ -100,7 +100,7 @@ const segCross = (a, b, c, d)=>{
 	return (o(a, b, c) > 0) !== (o(a, b, d) > 0) && (o(c, d, a) > 0) !== (o(c, d, b) > 0);
 };
 // 标签框与中心实形是否相交(框角在形内 / 形顶点在框内 / 边相交)
-export function boxHitsCenter(box, key){
+function boxHitsCenter(box, key){
 	const poly = centerPolygon(key);
 	const corners = [[box.x, box.y], [box.x + box.w, box.y], [box.x + box.w, box.y + box.h], [box.x, box.y + box.h]];
 	if(corners.some(([x, y])=>pointInPoly(x, y, poly))){ return true; }
@@ -134,7 +134,7 @@ function centerShape(key, defined, pal){
 
 const LABEL_H = 12;
 // 中心名字所占的框(与 centerShape 的 text 同位置同字号估算)
-export function centerLabelBox(key){
+function centerLabelBox(key){
 	const p = CENTER_POS[key];
 	const text = (HD_CENTER_CN[key] || key).replace(/\(.*\)/, '');
 	const fs = p.small ? 11 : 13;
@@ -147,7 +147,7 @@ const boxesHit = (a, b)=>a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h &
 
 // 体图通道布局(纯几何,导出供测试):同一对中心之间的几条通道对称排开,线头收到中心外沿,
 // 门号标签放在线的外侧,与其它标签、中心框都不重叠(撞了就沿线方向挪)。
-export function layoutHdChannels(channels){
+function layoutHdChannels(channels){
 	const groups = {};
 	(channels || []).forEach((ch, i)=>{
 		const key = [ch.centers[0], ch.centers[1]].sort().join('-');

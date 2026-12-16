@@ -1,0 +1,277 @@
+@layer components {
+.xy-telemetry-num {
+  font-family: var(--xy-font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1, "zero" 1;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.xy-telemetry-num--tight { letter-spacing: -0.03em; }
+.xy-telemetry-num--tracked { letter-spacing: 0.04em; }
+.xy-song-frame {
+  position: relative;
+  border: 1px solid var(--xy-hairline-strong);
+  border-radius: var(--xy-radius-lg);
+  background: var(--xy-surface);
+  box-shadow: inset 0 0 0 3px var(--xy-surface), inset 0 0 0 4px var(--xy-song-inner-line);
+}
+.xy-song-double-frame, [data-frame="song"] {
+  --xy-song-double-line: var(--xy-song-inner-line);
+  position: relative;
+  border: 1px solid var(--xy-hairline-strong);
+  border-radius: var(--xy-radius-lg);
+  background: var(--xy-surface);
+  box-shadow: var(--xy-shadow-instrument);
+  outline: 1px solid var(--xy-song-double-line);
+  outline-offset: -4px;
+}
+.xy-song-double-frame:focus-visible, [data-frame="song"]:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
+:root[data-theme="ink"] .xy-song-double-frame, :root[data-theme="ink"] [data-frame="song"] { --xy-song-double-line: rgba(227, 193, 122, 0.16); }
+:root[data-theme="paper"][data-xuanyu-tone="snow"] .xy-song-double-frame, :root[data-theme="paper"][data-xuanyu-tone="snow"] [data-frame="song"] {
+  --xy-song-double-line: rgba(11, 82, 69, 0.15);
+}
+.xy-instrument-surface {
+  position: relative;
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-lg);
+  box-shadow: var(--xy-shadow-instrument);
+  transition: border-color 180ms var(--xy-ease-spring), background-color 180ms var(--xy-ease-spring), box-shadow 200ms var(--xy-ease-spring), transform 180ms var(--xy-ease-spring);
+}
+.xy-instrument-surface--raised { background: var(--xy-surface-raised); border-color: var(--xy-hairline-strong); }
+.xy-instrument-surface--sunken { background: var(--xy-surface-sunken); border-color: var(--xy-hairline); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06); }
+:root[data-theme="ink"] .xy-instrument-surface--sunken { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.46); }
+.xy-instrument-surface--floating { background: var(--xy-surface-raised); border-color: var(--xy-hairline-strong); box-shadow: var(--xy-shadow-floating); }
+:is(a, button).xy-instrument-surface, .xy-instrument-surface--interactive, .xy-instrument-surface[data-interactive="true"] { cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button).xy-instrument-surface:hover, .xy-instrument-surface--interactive:hover, .xy-instrument-surface[data-interactive="true"]:hover {
+    background: var(--xy-surface-raised);
+    border-color: var(--xy-hairline-strong);
+    box-shadow: var(--xy-shadow-floating);
+    transform: translateY(-1px);
+  }
+}
+:is(a, button).xy-instrument-surface:active, .xy-instrument-surface--interactive:active, .xy-instrument-surface[data-interactive="true"]:active {
+  transform: scale(0.985);
+}
+:is(a, button).xy-instrument-surface:focus-visible, .xy-instrument-surface--interactive:focus-visible, .xy-instrument-surface[data-interactive="true"]:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+.xy-vernier-divider {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 9px;
+  border: 0;
+  margin: 0;
+  flex-shrink: 0;
+  pointer-events: none;
+  background-color: transparent;
+  background-image: linear-gradient(90deg, var(--xy-hairline), var(--xy-hairline)), repeating-linear-gradient( 90deg, var(--xy-tick-minor) 0 1px, transparent 1px 8px ), repeating-linear-gradient( 90deg, var(--xy-tick-major) 0 1px, transparent 1px 40px );
+  background-size: 100% 1px, 100% 5px, 100% 9px;
+  background-position: 0 center, 0 center, 0 center;
+  background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+}
+.xy-vernier-divider--subtle { height: 5px; opacity: 0.72; background-size: 100% 1px, 100% 3px, 100% 5px; }
+.xy-vernier-divider--vertical, .xy-vernier-divider[data-orientation="vertical"] {
+  width: 9px;
+  height: auto;
+  min-height: 24px;
+  align-self: stretch;
+  background-image: linear-gradient(180deg, var(--xy-hairline), var(--xy-hairline)), repeating-linear-gradient( 180deg, var(--xy-tick-minor) 0 1px, transparent 1px 8px ), repeating-linear-gradient( 180deg, var(--xy-tick-major) 0 1px, transparent 1px 40px );
+  background-size: 1px 100%, 5px 100%, 9px 100%;
+  background-position: center 0, center 0, center 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(180deg, transparent, black 8%, black 92%, transparent);
+}
+.xy-seal-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--xy-seal) 38%, transparent);
+  background: color-mix(in srgb, var(--xy-seal) 11%, transparent);
+  color: var(--xy-seal);
+  font-family: var(--xy-font-display);
+  font-size: var(--xy-text-xs);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  user-select: none;
+}
+.xy-seal-badge--solid {
+  border-color: var(--xy-seal);
+  background: var(--xy-seal);
+  color: var(--xy-accent-contrast);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.xy-seal-badge--square {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: var(--xy-radius-sm);
+  letter-spacing: 0;
+}
+.xy-seal-badge--pill { border-radius: var(--xy-radius-full); padding: 2px 9px; }
+.xy-observatory-reticle-bg {
+  position: relative;
+  background-image: radial-gradient(circle, var(--xy-reticle-dot) 1px, transparent 1px), linear-gradient(90deg, var(--xy-reticle-line) 1px, transparent 1px), linear-gradient(180deg, var(--xy-reticle-line) 1px, transparent 1px);
+  background-size: 24px 24px, 120px 120px, 120px 120px;
+  background-position: center center;
+}
+.xy-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid var(--xy-hairline-strong);
+  border-bottom-width: 2px;
+  background: var(--xy-surface-raised);
+  color: var(--xy-text-secondary);
+  font-family: var(--xy-font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 1px 0 var(--xy-specular-top);
+  vertical-align: middle;
+  white-space: nowrap;
+  user-select: none;
+}
+:root[data-theme="ink"] .xy-kbd { border-color: rgba(255, 255, 255, 0.16); border-bottom-color: rgba(0, 0, 0, 0.68); }
+
+/* ==========================================================================
+   Editorial Neo-Song Codex Shared Primitives (东方书房典籍共享原语)
+   ========================================================================== */
+
+/* 典籍卷次竖排题签：仅用于 2–6 字短题签/卷标，移动端自动回落为横排。 */
+.xy-codex-slip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: 1px solid var(--xy-hairline-strong);
+  border-radius: var(--xy-radius-codex, 4px);
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+  font-family: var(--xy-font-display);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1.1;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.xy-codex-slip--seal {
+  border-color: color-mix(in srgb, var(--xy-seal) 42%, var(--xy-hairline));
+  background: color-mix(in srgb, var(--xy-seal) 7%, var(--xy-surface));
+  color: var(--xy-seal);
+}
+
+@media (max-width: 767px) {
+  .xy-codex-slip {
+    writing-mode: horizontal-tb;
+    text-orientation: mixed;
+    padding: 2px 8px;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* 宋刻书卷章节眉题：1px 上下细墨线 + 朱砂印点 + 思源宋体章题。 */
+.xy-codex-colophon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--xy-hairline);
+  border-bottom: 1px solid var(--xy-hairline);
+}
+
+/* 宋刻鱼尾细墨分隔线：中央极微菱形印记替代重边框盒。 */
+.xy-codex-rule {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 11px;
+  border: 0;
+  margin: 0;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.xy-codex-rule::before,
+.xy-codex-rule::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--xy-hairline);
+}
+
+.xy-codex-rule-mark {
+  width: 5px;
+  height: 5px;
+  margin: 0 10px;
+  transform: rotate(45deg);
+  border: 1px solid var(--xy-hairline-strong);
+  background: var(--xy-bg);
+  flex-shrink: 0;
+}
+
+/* 无框书页横排导览条：去胶囊底槽，改以朱砂细底线标示激活态。 */
+.xy-codex-tab-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.xy-codex-tab-strip button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--xy-text-secondary);
+  font-family: var(--xy-font-display);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  transition: color var(--xy-fast, 160ms) var(--xy-ease-snap), border-color var(--xy-fast, 160ms) var(--xy-ease-snap);
+}
+
+.xy-codex-tab-strip button.is-active,
+.xy-codex-tab-strip button[aria-selected="true"] {
+  color: var(--xy-text);
+  font-weight: 600;
+  border-bottom-color: var(--xy-seal);
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-instrument-surface { transition: none; }
+  :is(a, button).xy-instrument-surface:active, .xy-instrument-surface--interactive:active, .xy-instrument-surface[data-interactive="true"]:active {
+    transform: none;
+  }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .xy-observatory-reticle-bg { background-image: none; }
+  .xy-instrument-surface, .xy-song-frame, .xy-song-double-frame, [data-frame="song"], .xy-kbd { box-shadow: none; }
+}
+}

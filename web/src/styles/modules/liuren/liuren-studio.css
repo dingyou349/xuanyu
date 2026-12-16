@@ -1,0 +1,1664 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ==========================================================================
+ * 大六壬 · 古栻朱墨 × 典籍课簿工作台（双视角 PC + 移动端重设计）
+ * 三套主题独立光学重校准：
+ *   1. 宣纸 [data-theme="paper"]
+ *   2. 雪白 [data-theme="paper"][data-xuanyu-tone="snow"]
+ *   3. 墨夜 [data-theme="ink"]
+ * ========================================================================== */
+
+:root,
+.liuren-studio,
+.liuren-settings-drawer,
+.liuren-inspector-drawer {
+  --liuren-plate-bg: var(--xy-bg-deep);
+  --liuren-cell-bg: var(--xy-surface);
+  --liuren-cell-raised: var(--xy-surface-raised);
+  --liuren-cell-sunken: var(--xy-surface-sunken);
+  --liuren-line: var(--xy-border);
+  --liuren-line-strong: var(--xy-border-strong);
+  --liuren-tian-ink: var(--xy-text);
+  --liuren-di-ink: var(--xy-text-muted);
+  --liuren-text-sub: var(--xy-text-secondary);
+  --liuren-cinnabar: var(--xy-seal);
+  --liuren-cinnabar-soft: color-mix(in srgb, var(--xy-seal) 13%, transparent);
+  --liuren-bronze: var(--xy-gold);
+  --liuren-bronze-soft: color-mix(in srgb, var(--xy-gold) 13%, transparent);
+  --liuren-kong: var(--xy-info);
+  --liuren-kong-soft: color-mix(in srgb, var(--xy-info) 13%, transparent);
+  --liuren-safe: var(--xy-success);
+  --liuren-safe-soft: color-mix(in srgb, var(--xy-success) 13%, transparent);
+  --liuren-sel-bg: color-mix(in srgb, var(--xy-accent) 12%, transparent);
+  --liuren-sel-ring: var(--xy-accent);
+  --liuren-link-bg: color-mix(in srgb, var(--xy-seal) 10%, transparent);
+  --liuren-wx-wood: var(--xy-wuxing-wood);
+  --liuren-wx-fire: var(--xy-wuxing-fire);
+  --liuren-wx-earth: var(--xy-wuxing-earth);
+  --liuren-wx-metal: var(--xy-wuxing-metal);
+  --liuren-wx-water: var(--xy-wuxing-water);
+}
+
+/* --------------------------------------------------------------------------
+ * 1. 工作台外框与三栏列宽定制（公共指挥轨与多栏骨架已收敛至 StudioCommandBar / StudioWorkspaceShell）
+ * -------------------------------------------------------------------------- */
+.liuren-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  color: var(--liuren-tian-ink);
+  --xy-studio-sidebar-width: 274px;
+  --xy-studio-deck-width: minmax(350px, 0.92fr);
+}
+
+.liuren-workspace-shell {
+  padding: 2px 0 calc(var(--xy-safe-bottom, 0px) + 16px);
+}
+
+@container xy-studio (min-width: 920px) {
+  .liuren-studio-body {
+    grid-template-columns: minmax(0, 1.3fr) minmax(350px, 0.92fr);
+    gap: 14px;
+  }
+
+  .liuren-studio-body.is-three-col {
+    grid-template-columns: 274px minmax(0, 1.25fr) minmax(340px, 0.92fr);
+  }
+}
+
+@container xy-studio (min-width: 1320px) {
+  .liuren-studio-body.is-three-col {
+    grid-template-columns: 274px minmax(0, 1fr) minmax(400px, 440px);
+    gap: 12px;
+  }
+}
+
+@container xy-studio (min-width: 1600px) {
+  .liuren-studio-body.is-three-col {
+    grid-template-columns: 292px minmax(0, 1fr) minmax(440px, 480px);
+    gap: 14px;
+  }
+}
+
+.liuren-stage-col {
+  gap: 12px;
+}
+
+.liuren-deck-col {
+  padding-right: 2px;
+}
+
+.liuren-state-box {
+  padding: 28px 20px;
+  text-align: center;
+  border: 1px solid var(--liuren-line);
+  border-radius: var(--xy-radius-lg, 10px);
+  background: var(--liuren-cell-bg);
+  color: var(--liuren-text-sub);
+  font-size: 13.5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* --------------------------------------------------------------------------
+ * 3. 课头铭牌
+ * -------------------------------------------------------------------------- */
+.liuren-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 4px 2px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  background: transparent;
+}
+
+.liuren-masthead-pillars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.liuren-pillar-badge {
+  font-family: var(--xy-font-display);
+  font-size: 15.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--liuren-tian-ink);
+}
+
+.liuren-pillar-badge strong {
+  color: var(--liuren-cinnabar);
+  font-weight: 600;
+}
+
+.liuren-masthead-time {
+  font-size: 12px;
+  color: var(--liuren-di-ink);
+}
+
+.liuren-masthead-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--liuren-text-sub);
+}
+
+/* --------------------------------------------------------------------------
+ * 4. 传课独立台（三传 + 四课）
+ * -------------------------------------------------------------------------- */
+.liuren-course-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.liuren-course-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  min-width: 0;
+}
+
+.liuren-course-block-head, .liuren-deck-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--liuren-line);
+}
+
+.liuren-course-block-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--xy-font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--liuren-tian-ink);
+}
+
+.liuren-course-block-sub {
+  font-family: var(--xy-font-ui);
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--liuren-di-ink);
+}
+
+.liuren-seal-chip {
+  font-family: var(--xy-font-display);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--xy-radius-codex, 4px);
+  color: var(--liuren-cinnabar);
+  background: var(--liuren-cinnabar-soft);
+  border: 1px solid var(--liuren-cinnabar);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+/* 三传：古法纵向初→中→末流转卡，与右侧四课四列高度齐平，全屏宽均无裁切 */
+
+.liuren-chuan-step {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-width: 0;
+}
+
+.liuren-chuan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px 6px;
+  border: 0;
+  border-radius: var(--xy-radius-sm, 6px);
+  background: var(--liuren-cell-sunken);
+  color: var(--liuren-tian-ink);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 120ms ease, transform 120ms var(--xy-ease-snap, ease);
+}
+
+.liuren-chuan-card.is-fayong {
+  border-left: 3px solid var(--liuren-cinnabar);
+}
+
+.liuren-chuan-card:active {
+  transform: scale(0.98);
+}
+
+.liuren-chuan-pos {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--liuren-di-ink);
+}
+
+.liuren-fayong-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 4px;
+  border-radius: var(--xy-radius-codex, 4px);
+  color: var(--liuren-cinnabar);
+  background: var(--liuren-cinnabar-soft);
+}
+
+.liuren-ws-tag {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 5px;
+  border-radius: var(--xy-radius-codex, 4px);
+  background: var(--liuren-cell-bg);
+  color: var(--liuren-text-sub);
+}
+
+.liuren-chuan-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.liuren-chuan-qin {
+  font-size: 12px;
+  color: var(--liuren-di-ink);
+  white-space: nowrap;
+  min-width: 28px;
+}
+
+.liuren-chuan-gz {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-family: var(--xy-font-display);
+}
+
+.liuren-chuan-dun {
+  font-size: 13.5px;
+  color: var(--liuren-di-ink);
+  font-weight: 500;
+}
+
+.liuren-chuan-dun.is-kong {
+  font-family: var(--xy-font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: var(--liuren-kong);
+  background: var(--liuren-kong-soft);
+  border: 1px dashed var(--liuren-kong);
+}
+
+.liuren-chuan-zhi {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--liuren-tian-ink);
+}
+
+.liuren-chuan-jiang {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--liuren-bronze);
+  white-space: nowrap;
+}
+
+.liuren-chuan-plain-role {
+  font-size: 11px;
+  color: var(--liuren-di-ink);
+}
+
+.liuren-chuan-badges {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.liuren-micro-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--liuren-bronze-soft);
+  color: var(--liuren-bronze);
+}
+
+.liuren-chuan-connector {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 1px 0;
+}
+
+.liuren-chuan-arrow {
+  display: inline-block;
+  transform: rotate(90deg);
+  font-size: 11px;
+  color: var(--liuren-di-ink);
+  line-height: 1;
+}
+
+.liuren-chuan-rel {
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--liuren-di-ink);
+}
+
+.liuren-chuan-rel.is-rel-生,
+.liuren-chuan-rel.is-rel-生入 {
+  color: var(--liuren-safe);
+}
+
+.liuren-chuan-rel.is-rel-克,
+.liuren-chuan-rel.is-rel-克入 {
+  color: var(--liuren-cinnabar);
+}
+
+/* 四课：正统右起四列 */
+.liuren-sike-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  height: 100%;
+}
+
+.liuren-sike-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 7px 4px;
+  border: 0;
+  border-radius: var(--xy-radius-sm, 6px);
+  background: var(--liuren-cell-sunken);
+  color: var(--liuren-tian-ink);
+  cursor: pointer;
+  min-width: 0;
+  transition: background-color 120ms ease, transform 120ms var(--xy-ease-snap, ease);
+}
+
+.liuren-sike-col.is-zei {
+  border-top: 2px solid var(--liuren-cinnabar);
+}
+
+.liuren-sike-col.is-ke {
+  border-top: 2px solid var(--liuren-bronze);
+}
+
+.liuren-sike-col:active {
+  transform: scale(0.975);
+}
+
+.liuren-sike-label {
+  font-size: 11px;
+  color: var(--liuren-di-ink);
+  white-space: nowrap;
+}
+
+.liuren-sike-jiang {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--liuren-bronze);
+  line-height: 1.2;
+}
+
+.liuren-sike-up {
+  font-family: var(--xy-font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--liuren-tian-ink);
+}
+
+.liuren-sike-down {
+  font-family: var(--xy-font-display);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--liuren-text-sub);
+  line-height: 1.1;
+}
+
+.liuren-sike-rel {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 5px;
+  border-radius: var(--xy-radius-codex, 4px);
+  white-space: nowrap;
+}
+
+.liuren-sike-rel.is-tone-bi,
+.liuren-sike-rel.is-tone-none {
+  color: var(--liuren-di-ink);
+  background: transparent;
+}
+
+/* 五行数据着色（仅在开启五行染色或七政星历卡时生效） */
+.liuren-studio [data-wx="木"] { color: var(--liuren-wx-wood); }
+.liuren-studio [data-wx="火"] { color: var(--liuren-wx-fire); }
+.liuren-studio [data-wx="土"] { color: var(--liuren-wx-earth); }
+.liuren-studio [data-wx="金"] { color: var(--liuren-wx-metal); }
+.liuren-studio [data-wx="水"] { color: var(--liuren-wx-water); }
+
+/* --------------------------------------------------------------------------
+ * 5. 十二宫经典方盘 + 中庭朱印
+ * -------------------------------------------------------------------------- */
+.liuren-board-frame {
+  padding: 0;
+  border: 1px solid var(--liuren-line-strong);
+  border-radius: var(--xy-radius-sm, 6px);
+  background: var(--liuren-line);
+  box-shadow: none;
+  overflow: hidden;
+  width: min(100%, 660px);
+  margin: 0 auto;
+}
+
+.liuren-square-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(96px, 1fr));
+  gap: 1px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.liuren-palace {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7px 8px 6px;
+  border: 0;
+  border-radius: 0;
+  background: var(--liuren-cell-bg);
+  color: var(--liuren-tian-ink);
+  cursor: pointer;
+  min-width: 0;
+  min-height: 0;
+  text-align: left;
+  transition: background-color 120ms ease, transform 120ms var(--xy-ease-snap, ease);
+}
+
+.liuren-palace.is-kong {
+  outline: 1px dashed var(--liuren-kong);
+  outline-offset: -2px;
+}
+
+.liuren-palace.is-time {
+  box-shadow: inset 0 0 0 1px var(--liuren-bronze);
+}
+
+.liuren-palace.is-chuan {
+  box-shadow: inset 0 2px 0 0 var(--liuren-cinnabar);
+}
+
+.liuren-palace.is-related {
+  background: var(--liuren-link-bg);
+  outline: 1px solid var(--liuren-cinnabar);
+  outline-offset: -1px;
+}
+
+.liuren-palace.is-selected {
+  background: var(--liuren-sel-bg);
+  outline: 1.5px solid var(--liuren-sel-ring);
+  outline-offset: -2px;
+}
+
+.liuren-palace:active {
+  transform: scale(0.98);
+}
+
+.liuren-palace-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  min-width: 0;
+}
+
+.liuren-palace-jiang {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--liuren-bronze);
+  white-space: nowrap;
+}
+
+.liuren-jiang-short {
+  display: none;
+}
+
+.liuren-palace-anchors {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.liuren-anchor {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.liuren-anchor.is-chuan {
+  background: var(--liuren-cinnabar);
+  color: var(--xy-accent-contrast);
+}
+
+.liuren-palace-up {
+  align-self: center;
+  font-family: var(--xy-font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--liuren-tian-ink);
+  margin: 2px 0;
+}
+
+.liuren-palace-bottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.liuren-palace-dun {
+  font-family: var(--xy-font-display);
+  font-size: 12px;
+  color: var(--liuren-di-ink);
+}
+
+.liuren-palace-dun.is-kong {
+  color: var(--liuren-kong);
+  font-weight: 600;
+}
+
+.liuren-palace-sub-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.liuren-sub-mark {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--liuren-bronze);
+}
+
+.liuren-palace-down {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--liuren-di-ink);
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--liuren-cell-sunken);
+}
+
+.liuren-palace-down.is-time {
+  color: var(--liuren-bronze);
+  background: var(--liuren-bronze-soft);
+  font-weight: 600;
+}
+
+/* 中宫 2×2 雅致留韵中庭 */
+.liuren-atrium {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--xy-bg);
+  box-shadow: none;
+  min-width: 0;
+}
+
+.liuren-atrium-seal {
+  font-family: var(--xy-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  padding: 3px 12px;
+  border-radius: var(--xy-radius-codex, 4px);
+  color: var(--liuren-cinnabar);
+  background: var(--liuren-cinnabar-soft);
+  border: 1.5px solid var(--liuren-cinnabar);
+}
+
+.liuren-atrium-panstyle {
+  font-family: var(--xy-font-display);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--liuren-bronze);
+  padding: 2px 8px;
+  border-radius: var(--xy-radius-codex, 4px);
+  background: var(--liuren-bronze-soft);
+}
+
+.liuren-atrium-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+}
+
+.liuren-atrium-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 8px;
+  border-radius: var(--xy-radius-sm, 6px);
+  background: var(--liuren-cell-sunken);
+  min-width: 0;
+}
+
+.liuren-atrium-fact span {
+  font-size: 11px;
+  color: var(--liuren-di-ink);
+}
+
+.liuren-atrium-fact strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--liuren-tian-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.liuren-fact-narrow {
+  display: none;
+}
+
+.liuren-atrium-summary {
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--liuren-line);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--liuren-text-sub);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+ * 6. 古栻三环圆盘 SVG
+ * -------------------------------------------------------------------------- */
+.liuren-circle-frame {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 14px;
+}
+
+.liuren-astrolabe-svg {
+  display: block;
+  width: min(100%, 480px);
+  height: auto;
+  color: var(--liuren-tian-ink);
+}
+
+.liuren-astrolabe-svg text {
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+  font-family: var(--xy-font-display);
+}
+
+.liuren-svg-bezel-outer {
+  fill: var(--liuren-cell-bg);
+  stroke: var(--liuren-line-strong);
+  stroke-width: 1.5;
+}
+
+.liuren-svg-bezel-inner {
+  fill: none;
+  stroke: var(--liuren-line);
+  stroke-width: 1;
+}
+
+.liuren-svg-center-disc {
+  fill: var(--liuren-cell-raised);
+  stroke: var(--liuren-line-strong);
+  stroke-width: 1.2;
+}
+
+.liuren-heaven-rotator {
+  transform-origin: 190px 190px;
+}
+.liuren-heaven-rotator.is-spinning {
+  animation: liuren-heaven-spin 420ms var(--xy-ease-spring);
+}
+@keyframes liuren-heaven-spin {
+  from { transform: rotate(var(--liuren-spin-from, -30deg)); }
+  to { transform: rotate(0deg); }
+}
+.liuren-board-frame {
+  transition: opacity 180ms var(--xy-ease-spring), transform 220ms var(--xy-ease-spring);
+}
+.liuren-circle-segment {
+  fill: transparent;
+  stroke: var(--liuren-line-strong);
+  stroke-width: 0.9;
+  transition: fill 120ms ease, stroke 140ms ease;
+}
+
+.liuren-circle-wedge {
+  cursor: pointer;
+  outline: none;
+}
+
+.liuren-circle-wedge.is-related .liuren-circle-segment {
+  fill: var(--liuren-link-bg);
+}
+
+.liuren-circle-wedge.is-selected .liuren-circle-segment {
+  fill: var(--liuren-sel-bg);
+  stroke: var(--liuren-sel-ring);
+  stroke-width: 1.8;
+}
+
+.liuren-circle-wedge:focus-visible .liuren-circle-segment {
+  stroke: var(--liuren-sel-ring);
+  stroke-width: 2.2;
+}
+
+.liuren-astrolabe-svg [data-highlight="true"] .liuren-circle-segment {
+  fill: var(--liuren-bronze-soft);
+  stroke: var(--liuren-bronze);
+  stroke-width: 1.5;
+}
+
+.liuren-astrolabe-svg [data-kong="true"] .liuren-circle-segment {
+  stroke-dasharray: 3 2;
+  stroke: var(--liuren-kong);
+}
+
+.liuren-circle-di {
+  fill: var(--liuren-di-ink);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.liuren-circle-tian {
+  fill: var(--liuren-tian-ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.liuren-circle-tian[data-wx="木"] { fill: var(--liuren-wx-wood); }
+.liuren-circle-tian[data-wx="火"] { fill: var(--liuren-wx-fire); }
+.liuren-circle-tian[data-wx="土"] { fill: var(--liuren-wx-earth); }
+.liuren-circle-tian[data-wx="金"] { fill: var(--liuren-wx-metal); }
+.liuren-circle-tian[data-wx="水"] { fill: var(--liuren-wx-water); }
+
+.liuren-circle-jiang {
+  fill: var(--liuren-bronze);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.liuren-circle-kong-mark {
+  fill: var(--liuren-kong);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.liuren-svg-center-day {
+  fill: var(--liuren-text-sub);
+  font-size: 11px;
+}
+
+.liuren-svg-center-seal-box {
+  fill: var(--liuren-cinnabar-soft);
+  stroke: var(--liuren-cinnabar);
+  stroke-width: 1.2;
+}
+
+.liuren-svg-center-seal-text {
+  fill: var(--liuren-cinnabar);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.liuren-svg-center-style {
+  fill: var(--liuren-bronze);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.liuren-svg-center-sub {
+  fill: var(--liuren-di-ink);
+  font-size: 11px;
+}
+
+/* --------------------------------------------------------------------------
+ * 7. 停靠 / 底弹 宫神精判卡（骨架由 StudioInspectorCard 提供，此处仅保留六壬专属徽章与内容）
+ * -------------------------------------------------------------------------- */
+.liuren-inspector-card {
+  border-color: var(--liuren-sel-ring);
+  background: var(--liuren-cell-raised);
+  color: var(--liuren-tian-ink);
+}
+
+.liuren-inspector-card .xy-inspector-eyebrow {
+  letter-spacing: 0.08em;
+  color: var(--liuren-cinnabar);
+}
+
+.liuren-inspector-jiang-pill {
+  font-family: var(--xy-font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: var(--xy-radius-full, 999px);
+  background: var(--liuren-bronze-soft);
+  color: var(--liuren-bronze);
+}
+
+.liuren-chip {
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: var(--xy-radius-sm, 6px);
+  background: var(--liuren-cell-sunken);
+  color: var(--liuren-text-sub);
+}
+
+.liuren-chip.is-cinnabar {
+  background: var(--liuren-cinnabar-soft);
+  color: var(--liuren-cinnabar);
+  font-weight: 600;
+}
+
+.liuren-chip.is-bronze {
+  background: var(--liuren-bronze-soft);
+  color: var(--liuren-bronze);
+  font-weight: 600;
+}
+
+.liuren-chip.is-kong {
+  background: var(--liuren-kong-soft);
+  color: var(--liuren-kong);
+  font-weight: 600;
+}
+
+.liuren-inspector-plain-box {
+  padding: 9px 11px;
+  border-radius: var(--xy-radius-md, 8px);
+  background: var(--liuren-cell-sunken);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.liuren-inspector-plain-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.liuren-inspector-plain-kw {
+  font-size: 11.5px;
+  color: var(--liuren-di-ink);
+}
+
+.liuren-polarity-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--xy-radius-codex, 4px);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.liuren-inspector-alert {
+  padding: 8px 10px;
+  border-radius: var(--xy-radius-md, 8px);
+  border: 1px solid var(--liuren-cinnabar);
+  background: var(--liuren-cinnabar-soft);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.liuren-inspector-alert strong {
+  color: var(--liuren-cinnabar);
+  display: block;
+  margin-bottom: 2px;
+}
+
+.liuren-inspector-alert p {
+  margin: 0;
+  color: var(--liuren-tian-ink);
+}
+
+.liuren-inspector-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--liuren-line);
+}
+
+.liuren-inspector-sec-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--liuren-bronze);
+  letter-spacing: 0.04em;
+}
+
+.liuren-inspector-body {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--liuren-tian-ink);
+  overflow-wrap: anywhere;
+}
+
+.liuren-inspector-body.liuren-is-muted {
+  color: var(--liuren-text-sub);
+}
+
+/* --------------------------------------------------------------------------
+ * 8. 双视角右侧解读舱
+ * -------------------------------------------------------------------------- */
+
+.liuren-deck-tabs {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.liuren-deck-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 2px;
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  background: transparent;
+  min-width: 0;
+}
+
+.liuren-deck-card:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.liuren-deck-card-title {
+  margin: 0;
+  font-family: var(--xy-font-display);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--liuren-tian-ink);
+}
+
+.liuren-deck-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 7px;
+  border-radius: var(--xy-radius-codex, 4px);
+  background: var(--liuren-cell-sunken);
+  color: var(--liuren-di-ink);
+  white-space: nowrap;
+}
+
+.liuren-section-divider-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--liuren-bronze);
+  padding: 2px 2px 0;
+}
+
+.liuren-mini-heading {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--liuren-tian-ink);
+  margin-top: 4px;
+}
+
+.liuren-mini-heading.is-safe { color: var(--liuren-safe); }
+.liuren-mini-heading.is-danger { color: var(--liuren-cinnabar); }
+
+.liuren-body-text {
+  margin: 0;
+  font-family: var(--xy-font-prose);
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--liuren-text-sub);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.liuren-body-text.liuren-is-muted {
+  color: var(--liuren-di-ink);
+}
+
+.liuren-hint-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--liuren-di-ink);
+}
+
+.liuren-warn-text {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--liuren-cinnabar);
+}
+
+.liuren-hint-inline {
+  font-size: 12px;
+  color: var(--liuren-di-ink);
+}
+
+.liuren-body-inline {
+  font-size: 12.5px;
+  color: var(--liuren-text-sub);
+  margin-left: 6px;
+}
+
+.liuren-accent-inline { color: var(--liuren-bronze); font-weight: 600; }
+.liuren-warn-inline { color: var(--liuren-cinnabar); font-weight: 600; }
+
+/* 快捷占事芯片 */
+
+.liuren-cat-chip {
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: var(--xy-radius-full, 999px);
+  border: 1px solid var(--liuren-line);
+  background: var(--liuren-cell-raised);
+  color: var(--liuren-text-sub);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.liuren-cat-chip.is-active {
+  border-color: var(--liuren-sel-ring);
+  background: var(--liuren-sel-bg);
+  color: var(--liuren-sel-ring);
+  font-weight: 600;
+}
+
+.liuren-plain-lead {
+  padding: 9px 11px;
+  border-left: 3px solid var(--liuren-cinnabar);
+  border-radius: 0 var(--xy-radius-md, 8px) var(--xy-radius-md, 8px) 0;
+  background: var(--liuren-cell-sunken);
+}
+
+.liuren-plain-lead strong {
+  display: block;
+  font-family: var(--xy-font-display);
+  font-size: 14px;
+  color: var(--liuren-tian-ink);
+  margin-bottom: 2px;
+}
+
+/* 三阶段走势时间轴 */
+
+.liuren-timeline-btn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--xy-radius-sm, 6px);
+  background: var(--liuren-cell-sunken);
+  color: var(--liuren-tian-ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.liuren-timeline-stage {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--liuren-cinnabar);
+}
+
+.liuren-timeline-core {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.liuren-timeline-desc {
+  margin: 0 0 0 8px;
+  font-family: var(--xy-font-prose);
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--liuren-text-sub);
+}
+
+.liuren-timeline-link {
+  margin-left: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--liuren-bronze);
+}
+
+/* 宜忌双栏 */
+
+.liuren-favor-box,
+.liuren-avoid-box {
+  padding: 8px 10px;
+  border-radius: var(--xy-radius-md, 8px);
+  background: var(--liuren-cell-sunken);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.liuren-jiang-hit-pill,
+.liuren-branch-pill {
+  padding: 3px 9px;
+  border-radius: var(--xy-radius-sm, 6px);
+  border: 1px solid var(--liuren-safe);
+  background: var(--liuren-safe-soft);
+  color: var(--liuren-safe);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.liuren-branch-pill {
+  border-color: var(--liuren-bronze);
+  background: var(--liuren-bronze-soft);
+  color: var(--liuren-bronze);
+}
+
+.liuren-jiang-miss-pill {
+  padding: 3px 9px;
+  border-radius: var(--xy-radius-sm, 6px);
+  border: 1px solid var(--liuren-line);
+  color: var(--liuren-di-ink);
+  font-size: 12px;
+}
+
+/* 旺衰、神煞、七政网格 */
+
+.liuren-ws-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border: 1px solid var(--liuren-line);
+  border-radius: var(--xy-radius-md, 8px);
+  background: var(--liuren-cell-raised);
+  cursor: pointer;
+  color: var(--liuren-tian-ink);
+}
+
+.liuren-ws-pos { font-size: 11px; color: var(--liuren-di-ink); }
+.liuren-ws-val { font-family: var(--xy-font-display); font-size: 18px; font-weight: 600; }
+.liuren-ws-val.is-ws-旺, .liuren-ws-val.is-ws-相 { color: var(--liuren-safe); }
+.liuren-ws-val.is-ws-囚, .liuren-ws-val.is-ws-死 { color: var(--liuren-cinnabar); }
+.liuren-ws-hint { font-size: 11px; color: var(--liuren-di-ink); text-align: center; }
+
+.liuren-god-grid,
+.liuren-qizheng-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 6px;
+}
+
+.liuren-god-tile,
+.liuren-qizheng-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 4px;
+  border: 1px solid var(--liuren-line);
+  border-radius: var(--xy-radius-md, 8px);
+  background: var(--liuren-cell-raised);
+  color: var(--liuren-tian-ink);
+  cursor: pointer;
+}
+
+.liuren-god-tile.is-in-course,
+.liuren-qizheng-tile.is-yue {
+  border-color: var(--liuren-bronze);
+  background: var(--liuren-bronze-soft);
+}
+
+.liuren-god-name,
+.liuren-qz-name { font-size: 11.5px; font-weight: 600; color: var(--liuren-text-sub); }
+.liuren-god-branch,
+.liuren-qz-branch { font-family: var(--xy-font-display); font-size: 18px; font-weight: 600; line-height: 1.2; }
+.liuren-qz-retro { color: var(--liuren-cinnabar); margin-left: 2px; font-weight: 700; }
+.liuren-qz-deg { font-size: 11px; color: var(--liuren-di-ink); }
+.liuren-qz-yue-tag { font-size: 11px; font-weight: 600; color: var(--liuren-cinnabar); }
+
+/* 列表行与折叠块 */
+.liuren-line-item { font-size: 12.5px; line-height: 1.65; color: var(--liuren-tian-ink); }
+.liuren-divider-block { padding-top: 6px; border-top: 1px dashed var(--liuren-line-strong); display: flex; flex-direction: column; gap: 4px; }
+
+.liuren-branch-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--xy-radius-codex, 4px);
+  border: 1px solid var(--liuren-line-strong);
+  background: var(--liuren-cell-raised);
+  color: var(--liuren-tian-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.liuren-branch-link.is-danger { color: var(--liuren-cinnabar); border-color: var(--liuren-cinnabar); }
+.liuren-branch-link.is-safe { color: var(--liuren-safe); border-color: var(--liuren-safe); }
+
+.liuren-flag-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--xy-radius-codex, 4px);
+  background: var(--liuren-bronze-soft);
+  color: var(--liuren-bronze);
+}
+
+.liuren-ws-tag.is-ws-旺,
+.liuren-ws-tag.is-ws-相,
+.liuren-sike-rel.is-tone-sheng,
+.liuren-anchor.is-nian,
+.liuren-chip.is-ws-旺,
+.liuren-chip.is-ws-相,
+.liuren-polarity-dot.is-吉 {
+  background: var(--liuren-safe-soft);
+  color: var(--liuren-safe);
+}
+
+.liuren-sike-rel.is-tone-ke,
+.liuren-anchor.is-yue,
+.liuren-anchor.is-time,
+.liuren-polarity-dot.is-中 {
+  background: var(--liuren-bronze-soft);
+  color: var(--liuren-bronze);
+}
+
+.liuren-ws-tag.is-ws-囚,
+.liuren-ws-tag.is-ws-死,
+.liuren-sike-rel.is-tone-zei,
+.liuren-anchor.is-rel,
+.liuren-chip.is-ws-囚,
+.liuren-chip.is-ws-死,
+.liuren-polarity-dot.is-凶,
+.liuren-flag-pill.is-danger {
+  background: var(--liuren-cinnabar-soft);
+  color: var(--liuren-cinnabar);
+}
+
+.liuren-deck-fold {
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  background: transparent;
+  padding: 0 2px;
+}
+
+.liuren-deck-fold > summary {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--liuren-bronze);
+  cursor: pointer;
+  list-style: none;
+}
+
+.liuren-deck-fold > summary::-webkit-details-marker { display: none; }
+.liuren-deck-fold > summary::after {
+  content: "展开";
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--liuren-di-ink);
+}
+.liuren-deck-fold[open] > summary::after { content: "收起"; }
+.liuren-deck-fold[open] > summary { border-bottom: 1px solid var(--liuren-line); }
+
+.liuren-deck-fold-body {
+  padding: 10px 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.liuren-note-box {
+  padding: 8px 10px;
+  border-radius: var(--xy-radius-md, 8px);
+  background: var(--liuren-cell-sunken);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--liuren-text-sub);
+}
+
+.liuren-bifa-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 360px;
+  overflow-y: auto;
+  border: 1px solid var(--liuren-line);
+  border-radius: var(--xy-radius-md, 8px);
+  padding: 4px 10px;
+  background: var(--liuren-cell-raised);
+}
+
+.liuren-bifa-row {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--liuren-line);
+}
+
+.liuren-bifa-row:last-child { border-bottom: 0; }
+.liuren-bifa-row-title { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--liuren-tian-ink); margin-bottom: 2px; }
+.liuren-bifa-tier { font-size: 11px; font-weight: 500; padding: 1px 5px; border-radius: 4px; background: var(--liuren-cell-sunken); color: var(--liuren-di-ink); }
+
+.liuren-xiang-card-wrap.is-selected .liuren-deck-card {
+  border-color: var(--liuren-sel-ring);
+  box-shadow: inset 0 0 0 1px var(--liuren-sel-ring);
+}
+
+.liuren-xiang-locate-btn {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: var(--xy-radius-sm, 6px);
+  border: 1px solid var(--liuren-line-strong);
+  background: var(--liuren-cell-raised);
+  color: var(--liuren-bronze);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.liuren-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12px;
+  color: var(--liuren-text-sub);
+}
+
+.liuren-kv-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--liuren-line);
+}
+.liuren-kv-row:last-child { border-bottom: 0; }
+.liuren-kv-key { color: var(--liuren-di-ink); flex: 0 0 auto; }
+.liuren-kv-val { color: var(--liuren-tian-ink); text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+
+/* 六壬速识 */
+.liuren-guide-item { padding: 8px 10px; border-radius: var(--xy-radius-md, 8px); background: var(--liuren-cell-sunken); }
+.liuren-guide-item strong { display: block; font-size: 13px; color: var(--liuren-tian-ink); margin-bottom: 3px; }
+
+.liuren-inspector-plain-text,
+.liuren-plain-lead p,
+.liuren-guide-item p {
+  margin: 0;
+  font-family: var(--xy-font-prose);
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--liuren-text-sub);
+}
+
+.liuren-glossary-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 9px;
+  border: 1px solid var(--liuren-line);
+  border-radius: var(--xy-radius-md, 8px);
+  background: var(--liuren-cell-raised);
+  color: var(--liuren-tian-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.liuren-chuan-card.is-selected,
+.liuren-sike-col.is-selected,
+.liuren-timeline-btn.is-selected,
+.liuren-ws-tile.is-selected,
+.liuren-god-tile.is-selected,
+.liuren-qizheng-tile.is-selected,
+.liuren-glossary-tile.is-selected {
+  border-color: var(--liuren-sel-ring);
+  background: var(--liuren-sel-bg);
+}
+
+.liuren-glossary-head { display: flex; align-items: center; gap: 5px; font-size: 13px; }
+.liuren-glossary-pos { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--liuren-bronze); }
+.liuren-glossary-kw { font-size: 11px; color: var(--liuren-bronze); font-weight: 500; }
+.liuren-glossary-plain { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--liuren-text-sub); }
+
+/* --------------------------------------------------------------------------
+ * 9. 分层起课参数栏
+ * -------------------------------------------------------------------------- */
+.liuren-settings-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--liuren-tian-ink);
+  min-width: 0;
+}
+
+.liuren-pinned-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--liuren-line);
+}
+
+.liuren-pinned-head h2 {
+  margin: 0;
+  font-family: var(--xy-font-display);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.liuren-drawer-pin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--xy-radius-md, 8px);
+  background: var(--liuren-cell-sunken);
+  font-size: 12px;
+  color: var(--liuren-text-sub);
+}
+
+.liuren-settings-filter-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--xy-radius-md, 8px);
+  background: var(--liuren-cell-sunken);
+  border: 1px solid var(--liuren-line);
+}
+
+.liuren-settings-filter-pill {
+  min-height: 28px;
+  border: 0;
+  border-radius: var(--xy-radius-sm, 6px);
+  background: transparent;
+  color: var(--liuren-text-sub);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.liuren-settings-filter-pill.is-active {
+  background: var(--liuren-cell-raised);
+  color: var(--liuren-tian-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.liuren-side-pair,
+.liuren-sidebar-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.liuren-options-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.liuren-number-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--liuren-text-sub);
+}
+
+.liuren-plain-pro-nudge {
+  padding: 12px 2px 4px;
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.liuren-plain-pro-nudge p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--liuren-text-sub);
+}
+
+.liuren-status-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--liuren-bronze);
+}
+
+.liuren-error-banner {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--xy-radius-sm, 6px);
+  border: 1px solid var(--liuren-cinnabar);
+  background: var(--liuren-cinnabar-soft);
+  color: var(--liuren-cinnabar);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .liuren-palace:hover,
+  .liuren-chuan-card:hover,
+  .liuren-sike-col:hover,
+  .liuren-ws-tile:hover,
+  .liuren-god-tile:hover,
+  .liuren-qizheng-tile:hover,
+  .liuren-glossary-tile:hover {
+    border-color: var(--liuren-sel-ring);
+  }
+  .liuren-circle-wedge:hover .liuren-circle-segment {
+    fill: var(--liuren-sel-bg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 10. 中屏平板（≤ 1023px）与移动端（≤ 767px）自然长卷流
+ * -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .liuren-studio-body,
+  .liuren-studio-body.is-three-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .liuren-deck-col {
+    padding-right: 0;
+  }
+  .liuren-course-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .liuren-masthead {
+    padding: 9px 11px;
+  }
+  .liuren-pillar-badge {
+    font-size: 14px;
+  }
+  .liuren-course-stage { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .liuren-course-block { padding: 9px 10px; }
+  .liuren-chuan-card { padding: 8px 10px; }
+  .liuren-chuan-zhi { font-size: 19px; }
+  .liuren-board-frame { padding: 7px; }
+  .liuren-square-grid { grid-template-rows: repeat(4, minmax(78px, 1fr)); gap: 4px; }
+  .liuren-palace { padding: 5px 5px 4px; }
+  .liuren-jiang-full { display: none; }
+  .liuren-jiang-short { display: inline; }
+  .liuren-palace-up { font-size: 21px; }
+  .liuren-atrium { padding: 7px 6px; gap: 5px; }
+  .liuren-atrium-seal { font-size: 14px; padding: 2px 7px; }
+  .liuren-atrium-facts { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .liuren-atrium-fact { flex-direction: row; align-items: center; justify-content: space-between; gap: 4px; padding: 3px 6px; }
+  .liuren-atrium-fact span { white-space: nowrap; }
+  .liuren-atrium-fact strong { font-size: 11.5px; }
+  .liuren-fact-wide { display: none; }
+  .liuren-fact-narrow { display: inline; }
+  .liuren-inspector-drawer .liuren-inspector-card { border: 0; padding: 2px 0 4px; background: transparent; }
+  .liuren-atrium-summary { display: none; }
+  .liuren-favor-avoid-grid, .liuren-jiang-glossary { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .liuren-heaven-rotator.is-spinning { animation: none; }
+  .liuren-board-frame, .liuren-chuan-card, .liuren-palace, .liuren-circle-segment { transition: none; }
+  .liuren-chuan-card:active { transform: none; }
+}
+}

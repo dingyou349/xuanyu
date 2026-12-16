@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "clean-dev-artifacts.py"
@@ -22,11 +23,12 @@ class DevArtifactCleanupTests(unittest.TestCase):
             spec = importlib.util.spec_from_file_location("dev_artifact_cleanup", SCRIPT)
             cls.cleaner = importlib.util.module_from_spec(spec)
             sys.modules[spec.name] = cls.cleaner
-            spec.loader.exec_module(cls.cleaner)
+            with patch.object(sys, "path", [str(SCRIPT.parent), *sys.path]):
+                spec.loader.exec_module(cls.cleaner)
 
     def setUp(self):
         self.assertTrue(SCRIPT.is_file(), "The dev-artifact cleanup command is missing")
-        temp = tempfile.TemporaryDirectory(prefix="horosa-cleanup-test-")
+        temp = tempfile.TemporaryDirectory(prefix="xuanyu-cleanup-test-")
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
         self.now = time.time()
@@ -65,6 +67,31 @@ class DevArtifactCleanupTests(unittest.TestCase):
             os.utime(directory, (timestamp, timestamp))
         return base
 
+    def make_incremental_session(self, crate_name, crate_hash, session_id, session_hash, *, days, extra_name=None):
+        crate_dir = self.root / f"target/debug/incremental/{crate_name}-{crate_hash}"
+        session = crate_dir / f"{session_id}-{session_hash}"
+        lock = self.file(crate_dir / f"{session_id}.lock", days=days, content="")
+        dep = self.file(session / "dep-graph.bin", days=days)
+        obj = self.file(session / ("a" * 25 + ".o"), days=days)
+        created = [dep, obj]
+        if extra_name:
+            created.append(self.file(session / extra_name, days=days))
+        timestamp = self.now - days * DAY
+        os.utime(session, (timestamp, timestamp))
+        os.utime(crate_dir, (timestamp, timestamp))
+        return session, lock, created
+
+    def make_tree(self, relative, *, days, filenames=("report.json",)):
+        base = self.root / relative
+        timestamp = self.now - days * DAY
+        files = []
+        for name in filenames:
+            path = self.file(base / name, days=days)
+            files.append(path)
+        for directory in sorted({p.parent for p in files} | {base}, key=lambda p: len(p.parts), reverse=True):
+            os.utime(directory, (timestamp, timestamp))
+        return base, files
+
     def cleanup_run(self, **options):
         options.setdefault("processes", [])
         return self.cleaner.clean_workspace(self.root, now=self.now, **options)
@@ -92,7 +119,7 @@ class DevArtifactCleanupTests(unittest.TestCase):
         alias = self.root / "target/workspace-test-artifacts/shared.exe"
         alias.parent.mkdir()
         os.link(linked[0], alias)
-        program = self.make_test_output("4444444444444444", days=30, marker="bin-horosa-service")
+        program = self.make_test_output("4444444444444444", days=30, marker="bin-xuanyu-service")
         data = self.file(".data/user.db", days=90)
         evidence = self.file(".artifacts/test-maintenance/runs/old/result.json", days=90)
 
@@ -162,3 +189,88 @@ class DevArtifactCleanupTests(unittest.TestCase):
         with binary.open("rb"):
             self.assertEqual(self.cleanup_run(apply=True, deep=True)["removed"]["files"], 0)
             self.assertTrue(binary.exists() and symbols.exists())
+
+    def test_incremental_sessions_rotate_per_crate_and_respect_compilers(self):
+        older_session, older_lock, _ = self.make_incremental_session(
+            "xuanyu_service", "0ohd9kppf25tf", "s-abc123-def456", "b" * 25, days=3,
+        )
+        latest_session, latest_lock, _ = self.make_incremental_session(
+            "xuanyu_service", "17tom0tkya17l", "s-xyz789-uvw012", "c" * 25, days=2,
+        )
+        unfamiliar_session, _, _ = self.make_incremental_session(
+            "xuanyu_service", "255ckb5v9tr03", "s-unk111-222333", "d" * 25, days=10, extra_name="unknown.dat",
+        )
+
+        # Compiler running blocks incremental cleanup
+        blocked = self.cleanup_run(apply=True, processes=[{"Name": "rustc.exe"}])
+        self.assertEqual(blocked["removed"]["files"], 0)
+        self.assertTrue(older_session.exists())
+
+        # Routine keeps latest 1 per crate (age < 7d), removes older duplicate (age >= 2d), keeps lock & unfamiliar
+        routine = self.cleanup_run(apply=True)
+        self.assertFalse(older_session.exists())
+        self.assertTrue(older_lock.exists())
+        self.assertTrue(latest_session.exists() and latest_lock.exists())
+        self.assertTrue(unfamiliar_session.exists())
+        self.assertEqual(routine["removed"]["files"], 2)
+        self.assertEqual(routine["removed"]["directories"], 1)
+
+        # Deep mode removes remaining latest session older than 1 day
+        deep = self.cleanup_run(apply=True, deep=True)
+        self.assertFalse(latest_session.exists())
+        self.assertTrue(latest_lock.exists())
+        self.assertTrue(unfamiliar_session.exists())
+        self.assertEqual(deep["removed"]["files"], 2)
+
+    def test_workspace_test_artifacts_rotate_and_protect_active_recordings(self):
+        old_consumer, _ = self.make_tree("target/workspace-test-artifacts/technique-consumers/browser-old", days=3)
+        new_consumer, _ = self.make_tree("target/workspace-test-artifacts/technique-consumers/browser-new", days=0.5)
+        old_raw, _ = self.make_tree("target/workspace-test-artifacts/source-packs/v315-old.json.raw", days=1.5)
+        new_raw, _ = self.make_tree("target/workspace-test-artifacts/source-packs/v315-new.json.raw", days=0.2)
+        runs = [
+            self.make_tree(f"target/workspace-test-artifacts/reference-test-workflow/runs/run-{i}", days=5 - i)[0]
+            for i in range(4)
+        ]
+        old_ipc = self.file("target/workspace-test-artifacts/desktop-ipc-old.json", days=4)
+        new_ipc = self.file("target/workspace-test-artifacts/desktop-ipc-new.json", days=0.5)
+        pinned_gate = self.file("target/workspace-test-artifacts/release-assurance-desktop-ipc.json", days=30)
+        ref_gz = self.file("target/workspace-test-artifacts/backend-source-cases/v315-signed-01.json.gz", days=30)
+        ref_cov = self.file("target/workspace-test-artifacts/backend-source-cases/v315-all.coverage.json", days=30)
+        manifest_protected, _ = self.make_tree(
+            "target/workspace-test-artifacts/http-behaviors/pinned-by-manifest", days=30,
+        )
+        self.file(
+            "scripts/audit/manifests/backend-active-release.json",
+            days=10,
+            content=json.dumps({
+                "coverage": "target/workspace-test-artifacts/backend-source-cases/v315-all.coverage.json",
+                "extra": "target/workspace-test-artifacts/http-behaviors/pinned-by-manifest/report.json",
+            }),
+        )
+
+        # Active replay runner blocks workspace artifact cleanup
+        blocked = self.cleanup_run(
+            apply=True,
+            processes=[{"Name": "node.exe", "CommandLine": "node scripts/audit/replay-technique-consumers.mjs --lane browser"}],
+        )
+        self.assertEqual(blocked["removed"]["files"], 0)
+        self.assertTrue(old_consumer.exists() and old_raw.exists())
+
+        # Unrelated process mentioning generic word 'final' does NOT block unrelated runs
+        routine = self.cleanup_run(
+            apply=True,
+            processes=[{"Name": "xuanyu-service.exe", "ExecutablePath": str(self.root / "target/debug/xuanyu-service.exe")}],
+        )
+        self.assertFalse(old_consumer.exists())
+        self.assertTrue(new_consumer.exists())
+        self.assertFalse(old_raw.exists())
+        self.assertTrue(new_raw.exists())
+        # runs: keep latest 3 (run-1, run-2, run-3), remove run-0 (5 days old)
+        self.assertFalse(runs[0].exists())
+        self.assertTrue(all(run.exists() for run in runs[1:]))
+        self.assertFalse(old_ipc.exists())
+        self.assertTrue(new_ipc.exists())
+        # Protected assets remain intact even in deep mode
+        self.cleanup_run(apply=True, deep=True)
+        self.assertTrue(all(p.exists() for p in (pinned_gate, ref_gz, ref_cov, manifest_protected)))
+        self.assertEqual(routine["errors"], [])

@@ -1,0 +1,93 @@
+/* Marketing Site local motion primitives built on shared/design/motion-tokens.css */
+@layer components {
+  .xy-has-tab-indicator {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .xy-has-tab-indicator > [data-slot="radio-group-item"] {
+    position: relative;
+    z-index: 1;
+  }
+
+  .xy-tab-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-surface-raised);
+    box-shadow: 0 1px 4px color-mix(in oklab, var(--xy-bg-deep) 18%, transparent);
+    border: 1px solid var(--xy-border-strong);
+    opacity: 0;
+    transform-origin: top left;
+    will-change: transform;
+  }
+
+  .xy-tab-indicator.is-ready {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .xy-tab-indicator.is-animated {
+      transition: transform var(--xy-base, 240ms) var(--xy-ease-spring);
+    }
+
+    [data-slot="dialog-overlay"] {
+      transition: opacity var(--xy-fast, 160ms) var(--xy-ease, ease);
+    }
+
+    [data-slot="dialog-overlay"][data-starting-style],
+    [data-slot="dialog-overlay"][data-ending-style] {
+      opacity: 0;
+    }
+
+    [data-xy-motion="sheet"] {
+      transition:
+        opacity var(--xy-base, 240ms) var(--xy-ease, ease),
+        transform var(--xy-base, 240ms) var(--xy-ease-spring);
+    }
+
+    [data-xy-motion="sheet"][data-starting-style],
+    [data-xy-motion="sheet"][data-ending-style] {
+      opacity: 0;
+      transform: translate3d(0, 24px, 0);
+    }
+
+    @supports (interpolate-size: allow-keywords) {
+      details {
+        interpolate-size: allow-keywords;
+      }
+    }
+
+    @supports selector(details::details-content) {
+      details::details-content {
+        opacity: 0;
+        transition: opacity var(--xy-fast, 160ms) var(--xy-ease, ease), content-visibility var(--xy-fast, 160ms);
+        transition-behavior: allow-discrete;
+      }
+      details[open]::details-content {
+        opacity: 1;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-tab-indicator.is-animated,
+    [data-slot="dialog-overlay"],
+    [data-xy-motion="sheet"] {
+      transition: opacity var(--xy-reduced-fade, 150ms) ease;
+    }
+
+    details::details-content {
+      transition: none;
+    }
+
+    [data-xy-motion="sheet"][data-starting-style],
+    [data-xy-motion="sheet"][data-ending-style] {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}

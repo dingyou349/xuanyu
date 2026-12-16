@@ -10,11 +10,12 @@ function applyAstrodataTheme(theme, paperTone) {
   const root = document.documentElement;
   root.dataset.theme = light ? 'paper' : 'ink';
   root.dataset.horosaAppearance = light ? 'light' : 'dark';
-  if (light) root.dataset.horosaTone = paperTone === 'snow' ? 'snow' : 'xuan';
-  else delete root.dataset.horosaTone;
+  if (light) root.dataset.xuanyuTone = paperTone === 'snow' ? 'snow' : 'xuan';
+  else delete root.dataset.xuanyuTone;
 }
 
 if (window.parent !== window) {
+  document.documentElement.dataset.embedded = 'true';
   const params = new URLSearchParams(location.search);
   applyAstrodataTheme(params.get('theme'), params.get('paperTone'));
   window.addEventListener('message', (event) => {
@@ -32,7 +33,8 @@ if (window.parent !== window) {
 <body>
 <div class="loading" id="loading">
   <span class="xy-spinner" aria-hidden="true"></span>
-  <div id="loadmsg" role="status">正在加载星盘数据集…</div>
+  <div id="loadmsg" role="status">正在加载名人星盘数据集…</div>
+  <div class="xy-astro-loadbar" id="loadbar" aria-hidden="true"><div class="xy-astro-loadfill" id="loadfill"></div></div>
   <div class="picker" id="picker" data-solid-glass="card" hidden>
     <p><b>请选择数据文件</b></p>
     <p>直接双击打开时浏览器不允许自动读取本地文件,选一次 <code>astrodata-aa.sqlite.gz</code> 即可。</p>
@@ -186,7 +188,17 @@ async function boot(buf){
   animateCount($('s1'),g('persons'));animateCount($('s2'),g('with_wikipedia'));animateCount($('s3'),g('categories'));
   buildSunPick();buildLegend();wireEvents();setLang('zh');renderFacet();search();
 }
-function fetchDb(u){return fetch(u).then(r=>{if(!r.ok)throw 0;$('loadmsg').textContent='正在解析…';return r.arrayBuffer();});}
+async function fetchDb(u){
+  const r=await fetch(u);
+  if(!r.ok)throw 0;
+  const totalBytes=Number(r.headers.get('content-length')||0);
+  if(!r.body||!totalBytes){$('loadmsg').textContent='正在解析星盘数据…';return r.arrayBuffer();}
+  const reader=r.body.getReader(),chunks=[];let loaded=0;
+  for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);loaded+=value.byteLength;const pct=Math.min(100,Math.round(loaded/totalBytes*100));const fill=$('loadfill');if(fill)fill.style.width=pct+'%';$('loadmsg').textContent=`正在加载名人星盘数据（${pct}%）…`;}
+  $('loadmsg').textContent='正在解析星盘数据…';
+  const out=new Uint8Array(loaded);let off=0;for(const c of chunks){out.set(c,off);off+=c.byteLength;}
+  return out.buffer;
+}
 function showFilePicker(message=''){$('loadmsg').textContent=message;$('picker').hidden=false;}
 function tryLoad(){fetchDb('astrodata-aa.sqlite.gz').then(boot).catch(()=>fetchDb('astrodata-aa.sqlite').then(boot)).catch(()=>showFilePicker());}
 $('fileinput').addEventListener('change',e=>{

@@ -2,7 +2,7 @@ import { loadAstroClassicalAnalysis } from './astroMountAnalysis';
 import { loadAstroChartDetails } from './astroChartDetailsMount';
 import { relocationExtrasFingerprint } from './relocationSettings';
 
-type Data = Record<string, any>;
+type Data = Record<string, unknown>;
 
 /** Preserve independent successes; a partial result must remain retryable. */
 export async function appendRelocationExtras(content: string, params: Data, signal?: AbortSignal) {

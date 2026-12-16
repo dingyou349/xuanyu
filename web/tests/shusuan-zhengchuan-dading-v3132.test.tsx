@@ -1,13 +1,13 @@
-import { TechniqueQuickFunctionsProvider } from "../src/components/result/TechniqueQuickFunctions";
+import { TechniqueQuickFunctionsProvider } from "../src/components/workbench/TechniqueQuickFunctions";
 import React from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { ShuSuanBoard } from "../src/renderers/ShuSuanBoard";
+import { ShuSuanBoard } from "../src/renderers/shusuan/ShuSuanBoard";
 import { DadingOptions } from "../src/renderers/shusuan/DadingOptions";
 import { chooseSelectOption } from "./helpers/select";
 
 const chart = { kind: "zhengchuan", params: { date: "1990-01-01", time: "12:00:00", zone: "+08:00", gender: "male" }, result: {} };
-afterEach(() => { cleanup(); localStorage.removeItem("horosa.shusuan.settings.v1"); });
+afterEach(() => { cleanup(); localStorage.removeItem("xuanyu.shusuan.settings.v1"); });
 
 describe("神数正传 · 大定", () => {
   it("按参考默认回落本命四柱和 40 岁，并展示七位及死月扫描", () => {
@@ -30,16 +30,16 @@ describe("神数正传 · 大定", () => {
     expect(board).toHaveTextContent("37");
     expect(board).toHaveTextContent("癸酉");
     expect(board).toHaveTextContent("丁巳");
-    expect(board).toHaveTextContent("乙巳");
-    expect(board).toHaveTextContent("七位策积115");
+    expect(board).toHaveTextContent("丙午");
+    expect(board).toHaveTextContent("七位策积118");
     fireEvent.click(screen.getByRole("button", { name: "手订七位" }));
     fireEvent.change(screen.getByLabelText("虚岁（留空自出）"), { target: { value: "38" } });
-    expect(board).toHaveTextContent("115+38×17");
+    expect(board).toHaveTextContent("118+38×17");
     fireEvent.change(screen.getByLabelText("大运（干支）"), { target: { value: "甲丑" } });
     expect(board).toHaveTextContent("干支");
-    expect(board).not.toHaveTextContent("115+38×17");
+    expect(board).not.toHaveTextContent("118+38×17");
     view.rerender(<ShuSuanBoard chart={{ ...chart, params: {} }} />);
-    expect(screen.getByLabelText("神数正传盘面")).toHaveTextContent("未取数");
+    expect(screen.getByLabelText("神数正传盘面")).toHaveTextContent("暂无数据");
   });
 
   it("没有命中死月时不提供无内容的扫描页签", () => {
@@ -54,7 +54,7 @@ describe("神数正传 · 大定", () => {
     const view = render(<ShuSuanBoard chart={chart} />);
     chooseSelectOption("正传流派", "大定神数");
     view.rerender(<ShuSuanBoard chart={{ ...chart, params: { ...chart.params, date: "" } }} />);
-    expect(screen.getByLabelText("神数正传盘面")).toHaveTextContent("未取数");
+    expect(screen.getByLabelText("神数正传盘面")).toHaveTextContent("暂无数据");
     expect(screen.queryByLabelText("大定七位策数")).toBeNull();
   });
 

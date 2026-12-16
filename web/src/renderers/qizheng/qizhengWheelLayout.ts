@@ -2,8 +2,8 @@
 // 七政 Moira 轮动态环布局算法 (完全移植自 PC moiraWheelLayout.js)
 // ============================================================================
 
-export const MOIRA_HUB_POS = 0.10;
-export const MOIRA_HUB_POS_HALF = 0.12;
+const MOIRA_HUB_POS = 0.10;
+const MOIRA_HUB_POS_HALF = 0.12;
 
 export interface BandDef {
   key: string;
@@ -11,22 +11,22 @@ export interface BandDef {
   toggle?: string;
 }
 
-export const MOIRA_RING_BANDS: BandDef[] = [
+const MOIRA_RING_BANDS: BandDef[] = [
   { key: 'branchStars', width: 0.12 },
   { key: 'numbers', width: 0.06 },
   { key: 'houseNames', width: 0.06 },
-  { key: 'nowPlanets', width: 0.09 },
+  { key: 'nowPlanets', width: 0.09, toggle: 'nowPlanets' },
   { key: 'stellarTickUp', width: 0.02 },
   { key: 'stellarNames', width: 0.06 },
   { key: 'stellarTickDown', width: 0.02 },
   { key: 'birthPlanets', width: 0.09 },
-  { key: 'birthGods', width: 0.15 },
-  { key: 'transitGods', width: 0.15 },
+  { key: 'birthGods', width: 0.15, toggle: 'birthGods' },
+  { key: 'transitGods', width: 0.15, toggle: 'transitGods' },
   { key: 'limitBand', width: 0.03, toggle: 'ageRing' },
   { key: 'outerEdge', width: 0.05, toggle: 'ageRing' },
 ];
 
-export const MOIRA_RING_BANDS_HALF: BandDef[] = [
+const MOIRA_RING_BANDS_HALF: BandDef[] = [
   { key: 'branchStars', width: 0.18 },
   { key: 'numbers', width: 0.06 },
   { key: 'houseNames', width: 0.08 },
@@ -35,14 +35,14 @@ export const MOIRA_RING_BANDS_HALF: BandDef[] = [
   { key: 'stellarNames', width: 0.06 },
   { key: 'stellarTickDown', width: 0.03 },
   { key: 'birthPlanets', width: 0.09 },
-  { key: 'birthGods', width: 0.15 },
-  { key: 'transitGods', width: 0.15 },
+  { key: 'birthGods', width: 0.15, toggle: 'birthGods' },
+  { key: 'transitGods', width: 0.15, toggle: 'transitGods' },
   { key: 'limitBand', width: 0.03, toggle: 'ageRing' },
   { key: 'outerEdge', width: 0.05, toggle: 'ageRing' },
 ];
 
-export const MOIRA_HUB_POS_ASPECTS = 0.38;
-export const ASPECTS_RING_POS_13 = [0.38, 0.42, 0.51, 0.54, 0.62, 0.69, 0.76, 0.92, 0.95, 0.95, 0.92, 0.95, 1.0];
+const MOIRA_HUB_POS_ASPECTS = 0.38;
+const ASPECTS_RING_POS_13 = [0.38, 0.42, 0.51, 0.54, 0.62, 0.69, 0.76, 0.92, 0.95, 0.95, 0.92, 0.95, 1.0];
 
 export function computeRingPositions(visibility?: Record<string, boolean>, mode?: string): number[] {
   if (mode === 'aspects') {

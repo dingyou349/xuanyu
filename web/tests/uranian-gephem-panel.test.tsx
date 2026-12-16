@@ -1,6 +1,6 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { chooseSelectValue } from "./helpers/select";
 
 /**
@@ -9,7 +9,7 @@ import { chooseSelectValue } from "./helpers/select";
  *    本测试 mock 端点回**真实值**（tests/fixtures/astroextra-original-source-oracle.json
  *    case6 的 370 日逐日行取前 60 行，原版 Python 实算冻存），核对画出的折算线 = 同一算法在同一真值上的产出。
  *  · 浏览器和原生环境使用同一个真实端点；端点不可用时显式「未取数」，不画任何曲线。
- *  · 盘基切换（90/45/22.5 与流派预设广播 horosa-uranian-ephembase）纯前端重折叠。
+ *  · 盘基切换（90/45/22.5 与流派预设广播 xuanyu-uranian-ephembase）纯前端重折叠。
  *  · 生命图：本命参考线 + 太阳弧推进采样 + 聚焦交点，纯前端（零星历请求）。
  */
 
@@ -43,7 +43,7 @@ import {
   computeTransitView,
   natalLines,
 } from "../src/renderers/germany/UranianGraphicEphemeris";
-import { AuxiliaryChartBoard } from "../src/renderers/AuxiliaryChartBoard";
+import { AuxiliaryChartBoard } from "../src/renderers/auxiliary/AuxiliaryChartBoard";
 import astroextra from "./fixtures/astroextra-original-source-oracle.json";
 
 // ── 真实逐日黄经（原版 Python 实算：case0 = 2024-01-01..2024-03-01 十星全量）──
@@ -67,11 +67,11 @@ const GEOM = { W: 980, H: 614, mL: 46, mR: 84, mT: 14, mB: 30 };
 const NAT = natalLines(HOST_CHART);
 
 function lineDFor(container: HTMLElement, pid: string): string | null {
-  const el = container.querySelector(`g[data-gephem-planet="${pid}"] path.horosa-gephem-line-vis`);
+  const el = container.querySelector(`g[data-gephem-planet="${pid}"] path.xuanyu-gephem-line-vis`);
   return el ? el.getAttribute("d") : null;
 }
 function lifeLineDFor(container: HTMLElement, pid: string): string | null {
-  const el = container.querySelector(`g[data-gephem-life-planet="${pid}"] path.horosa-gephem-line-vis`);
+  const el = container.querySelector(`g[data-gephem-life-planet="${pid}"] path.xuanyu-gephem-line-vis`);
   return el ? el.getAttribute("d") : null;
 }
 
@@ -90,11 +90,8 @@ beforeEach(() => {
   Object.defineProperty(window, "innerHeight", { configurable: true, value: 900 });
 });
 afterEach(() => {
-  cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  localStorage.clear();
-  sessionStorage.clear();
 });
 
 it("有界图形星历按实际绘图区宽度更新而不受旁栏宽度影响", async () => {
@@ -179,7 +176,7 @@ describe("图形星历 · 真实行星星历取数画线", () => {
   it("dailyPositions 真值 → 折叠曲线逐条等同「同真值同算法」产出（含跨 0/base 断段）", async () => {
     const { container } = render(<UranianGraphicEphemeris chart={HOST_CHART} hostParams={HOST_PARAMS} />);
     await waitFor(() => {
-      expect(container.querySelector('g[data-gephem-planet="Sun"] path.horosa-gephem-line-vis')).toBeTruthy();
+      expect(container.querySelector('g[data-gephem-planet="Sun"] path.xuanyu-gephem-line-vis')).toBeTruthy();
     });
     const expected = computeTransitView({
       rows: REAL_DAYS, planets: ["Sun", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"],
@@ -205,14 +202,14 @@ describe("图形星历 · 真实行星星历取数画线", () => {
     expect(rpc).toHaveBeenCalledWith("astroextra/ephemeris", expect.objectContaining({
       date: "1990/05/18", includeTransits: false,
     }));
-    expect(screen.queryByText(/未取数/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/暂无数据/)).not.toBeInTheDocument();
   });
 
-  it("未取数：端点返回错误（ResultCode≠0）不画曲线", async () => {
+  it("暂无数据：端点返回错误（ResultCode≠0）不画曲线", async () => {
     rpc.mockImplementation(async () => ({ ResultCode: 500, Result: null }));
     const { container } = render(<UranianGraphicEphemeris chart={HOST_CHART} hostParams={HOST_PARAMS} />);
-    await waitFor(() => expect(screen.getByText(/未取数/)).toBeTruthy());
-    expect(container.querySelectorAll("path.horosa-gephem-line-vis").length).toBe(0);
+    await waitFor(() => expect(screen.getByText(/暂无数据/)).toBeTruthy());
+    expect(container.querySelectorAll("path.xuanyu-gephem-line-vis").length).toBe(0);
   });
 
   it("缺出生资料：显式提示、不发请求", async () => {
@@ -265,7 +262,7 @@ describe("图形星历 · 盘基切换纯前端重折叠（零重取）", () => 
     const { container } = render(<UranianGraphicEphemeris chart={HOST_CHART} hostParams={HOST_PARAMS} />);
     await waitFor(() => expect(lineDFor(container, "Sun")).toBeTruthy());
     const before = lineDFor(container, "Sun");
-    window.dispatchEvent(new CustomEvent("horosa-uranian-ephembase", { detail: { base: 22.5 } }));
+    window.dispatchEvent(new CustomEvent("xuanyu-uranian-ephembase", { detail: { base: 22.5 } }));
     await waitFor(() => {
       expect(lineDFor(container, "Sun")).not.toBe(before);
     });
@@ -273,7 +270,7 @@ describe("图形星历 · 盘基切换纯前端重折叠（零重取）", () => 
     expect(lineDFor(container, "Sun")).toBe(expect225.series[0].d);
     expect(screen.getByText("22.5° (H16)").getAttribute("aria-pressed")).toBe("true");
     // 非法盘基广播忽略
-    window.dispatchEvent(new CustomEvent("horosa-uranian-ephembase", { detail: { base: 60 } }));
+    window.dispatchEvent(new CustomEvent("xuanyu-uranian-ephembase", { detail: { base: 60 } }));
     await waitFor(() => expect(lineDFor(container, "Sun")).toBe(expect225.series[0].d));
     expect(rpc).toHaveBeenCalledTimes(1);
   });
@@ -285,7 +282,7 @@ describe("图形星历 · 盘基切换纯前端重折叠（零重取）", () => 
     chooseSelectValue("流派", "cosmo");
     fireEvent.click(screen.getByRole("tab", { name: "图形星历" }));
     await waitFor(() => {
-      expect(container.querySelector('g[data-gephem-planet="Sun"] path.horosa-gephem-line-vis')).toBeTruthy();
+      expect(container.querySelector('g[data-gephem-planet="Sun"] path.xuanyu-gephem-line-vis')).toBeTruthy();
     });
     const ephemCalls = () => rpc.mock.calls.filter((c: any) => c[0] === "astroextra/ephemeris");
     expect(ephemCalls()).toHaveLength(1);
@@ -297,7 +294,7 @@ describe("图形星历 · 盘基切换纯前端重折叠（零重取）", () => 
     chooseSelectValue("流派", "classic");
     fireEvent.click(screen.getByRole("tab", { name: "图形星历" }));
     await waitFor(() => {
-      expect(container.querySelector('g[data-gephem-planet="Sun"] path.horosa-gephem-line-vis')).toBeTruthy();
+      expect(container.querySelector('g[data-gephem-planet="Sun"] path.xuanyu-gephem-line-vis')).toBeTruthy();
     });
     const expect90 = computeTransitView({ rows: REAL_DAYS, planets: ["Sun"], base: 90, nat: NAT, ...GEOM });
     expect(lineDFor(container, "Sun")).toBe(expect90.series[0].d);
@@ -312,13 +309,13 @@ describe("图形星历 · 太阳弧生命图（纯前端零请求）", () => {
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1));
     fireEvent.click(screen.getByText("太阳弧生命图"));
     await waitFor(() => {
-      expect(container.querySelector('g[data-gephem-life-planet="Sun"] path.horosa-gephem-line-vis')).toBeTruthy();
+      expect(container.querySelector('g[data-gephem-life-planet="Sun"] path.xuanyu-gephem-line-vis')).toBeTruthy();
     });
     const expected = computeLifeView({ nat: NAT, base: 90, lifeRate: "naibod", lifeFocus: "Sun", ...GEOM });
     NAT.forEach((p) => {
       expect(lifeLineDFor(container, p.id), p.id).toBe(expected.series.find((s) => s.pid === p.id)!.d);
     });
-    expect(container.querySelectorAll("circle.horosa-gephem-hit").length).toBe(expected.hits.length);
+    expect(container.querySelectorAll("circle.xuanyu-gephem-hit").length).toBe(expected.hits.length);
     expect(container.textContent).toContain("90岁");
     expect(rpc).toHaveBeenCalledTimes(1); // 切生命图不发新请求
     // 速率切换（均日弧 → 1°/年）纯前端重算
@@ -330,7 +327,7 @@ describe("图形星历 · 太阳弧生命图（纯前端零请求）", () => {
     chooseSelectValue("聚焦因子", "AriesPoint");
     await waitFor(() => {
       const expectedFocus = computeLifeView({ nat: NAT, base: 90, lifeRate: "oneDeg", lifeFocus: "AriesPoint", ...GEOM });
-      expect(container.querySelectorAll("circle.horosa-gephem-hit").length).toBe(expectedFocus.hits.length);
+      expect(container.querySelectorAll("circle.xuanyu-gephem-hit").length).toBe(expectedFocus.hits.length);
     });
     expect(rpc).toHaveBeenCalledTimes(1);
   });
@@ -343,7 +340,7 @@ describe("图形星历 · 太阳弧生命图（纯前端零请求）", () => {
     const expected = computeLifeView({ nat: [{ id: "AriesPoint", lon: 0 }], base: 90, lifeRate: "naibod", lifeFocus: "Sun", ...GEOM });
     expect(lifeLineDFor(container, "AriesPoint")).toBe(expected.series[0].d);
     expect(expected.hits.length).toBe(0);
-    expect(container.querySelectorAll("circle.horosa-gephem-hit").length).toBe(0);
+    expect(container.querySelectorAll("circle.xuanyu-gephem-hit").length).toBe(0);
     // 行运分支不因缺本命数据假画：仍按真实 rows 画折算线
     fireEvent.click(screen.getByText("行运星历"));
     await waitFor(() => expect(lineDFor(container, "Sun")).toBeTruthy());

@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useState, useSyncExternalStore } from "react";
-import { XQSegmentedControl, XQToastNotice } from "../components/xq-ui";
+import { RadioSegmentedControl } from "../components/ui/segmented-control";
+import { ToastNotice } from "../components/shared/ToastHost";
 import { currentScriptMode, setScriptMode, SCRIPT_APPLIED_EVENT, type ScriptMode } from "./scriptMode.js";
 import "./locale.css";
 
@@ -32,13 +33,13 @@ export function LanguageControl({ compact = false }: { compact?: boolean }) {
     <div className={`xy-language-control${compact ? " is-compact" : ""}`} aria-busy={busy}>
       {compact ? (
         <Button variant="ghost" size="sm" aria-label={actionLabel} title={actionLabel} disabled={busy} onClick={() => void change(target)} type="button">
-          <span className="horosa-script-keep">{mode === "hant" ? "繁" : "简"}</span>
+          <span className="xuanyu-script-keep">{mode === "hant" ? "繁" : "简"}</span>
         </Button>
       ) : (
         <>
           <span className="xy-language-label">界面语言</span>
-          <div className="horosa-script-keep">
-            <XQSegmentedControl<ScriptMode>
+          <div className="xuanyu-script-keep">
+            <RadioSegmentedControl<ScriptMode>
               value={mode}
               ariaLabel="界面语言"
               size="sm"
@@ -48,7 +49,7 @@ export function LanguageControl({ compact = false }: { compact?: boolean }) {
           </div>
         </>
       )}
-      <XQToastNotice message={notice} tone="warning" onConsumed={() => setNotice("")} />
+      <ToastNotice message={notice} tone="warning" onConsumed={() => setNotice("")} />
     </div>
   );
 }

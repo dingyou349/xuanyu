@@ -1,6 +1,6 @@
 import { KeyValueRow } from "@/components/shared/KeyValueRow";
 import { InspectorSection } from "@/components/workbench/InspectorSection";
-import { XQSelect } from "@/components/xq-ui";
+import { FieldSelect } from "@/components/shared";
 import { cn } from "@/design/cn";
 import { jianChuText, type JianChuChart, type JianChuMark } from "@/platform/calendar/jianChu";
 
@@ -12,7 +12,7 @@ export function QiMenJianChuField({ show, onChange, ariaLabelPrefix = "" }: {
   onChange: (show: boolean) => void;
   ariaLabelPrefix?: string;
 }) {
-  return <XQSelect label="十二建星" ariaLabel={`${ariaLabelPrefix}十二建星`} value={show ? 1 : 0}
+  return <FieldSelect label="十二建星" ariaLabel={`${ariaLabelPrefix}十二建星`} value={show ? 1 : 0}
     options={visibility} onChange={value => onChange(value === 1)} density="compact" />;
 }
 

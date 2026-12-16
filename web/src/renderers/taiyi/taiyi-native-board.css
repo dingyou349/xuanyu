@@ -1,0 +1,270 @@
+@reference "../../styles/tailwind.css";
+@layer components {
+
+.taiyi-native-board {
+  --taiyi-cool: var(--horosa-bazi-water, var(--xy-text-secondary));
+  @apply flex min-w-0 flex-col gap-2;
+}
+.taiyi-native-meta { @apply m-0 wrap-anywhere text-xs leading-relaxed text-xy-text-secondary; }
+.taiyi-native-alert { @apply m-0 wrap-anywhere text-sm text-xy-danger; }
+
+.taiyi-native-workspace { @apply grid min-w-0 gap-(--xy-workbench-gap); }
+.taiyi-native-rail,
+.taiyi-native-deck { @apply flex min-w-0 flex-col gap-2; }
+
+.taiyi-native-rail > .xy-side-section { margin-block-end: 0; }
+.taiyi-native-rail > * { flex-shrink: 0; }
+.taiyi-native-main-actions { @apply sticky bottom-0 z-10 grid grid-cols-2 gap-2 bg-xy-surface py-1; }
+.taiyi-native-case-form { @apply grid gap-3; }
+.taiyi-native-case-form label { @apply grid gap-1; }
+.taiyi-native-case-form p { @apply m-0 wrap-anywhere; }
+
+.taiyi-native-tabbar { @apply sticky top-0 z-10 grid min-w-0 gap-2 bg-xy-surface pb-2; }
+
+.taiyi-native-tabpanel,
+.taiyi-native-card-grid { @apply grid min-w-0 content-start gap-2.5; }
+.taiyi-native-tabpanel[hidden] { display: none; }
+
+.taiyi-native-deck .taiyi-native-lead {
+  border-color: color-mix(in srgb, var(--xy-accent) 32%, var(--xy-border));
+}
+.taiyi-native-deck .taiyi-native-lead > [data-slot="section-header"] {
+  background-color: color-mix(in srgb, var(--xy-accent) 9%, var(--xy-inspector-card));
+}
+.taiyi-native-deck [data-slot="section-header"] h5 { @apply text-[13px] leading-snug; }
+.taiyi-native-fields > .xy-key-value-row { @apply py-2; }
+.taiyi-native-fields > .xy-key-value-row:first-child { @apply pt-0; }
+.taiyi-native-fields > .xy-key-value-row:last-child { @apply pb-0; }
+
+.taiyi-native-calculations {
+  @apply grid rounded-(--xy-radius-sm) border px-2;
+  border-color: var(--xy-inspector-divider);
+  background: var(--xy-inspector-wash);
+}
+.taiyi-native-calculations > .xy-key-value-row {
+  @apply grid-cols-[2rem_minmax(0,1fr)] items-baseline gap-1 py-1.5;
+}
+.taiyi-native-calculations .taiyi-native-metric-value {
+  @apply grid min-w-0 grid-cols-[minmax(1.5rem,max-content)_minmax(0,1fr)] items-baseline gap-1.5;
+}
+.taiyi-native-metric-value > strong { @apply text-lg leading-snug text-xy-accent; }
+.taiyi-native-metric-value > .taiyi-native-tag-list .taiyi-native-tag { @apply px-1.5 text-[11px]; }
+
+.taiyi-native-field-grid,
+.taiyi-native-entry-grid,
+.taiyi-native-spirit-grid { @apply grid min-w-0 gap-1.5; }
+.taiyi-native-field-grid { @apply grid-cols-3; }
+.taiyi-native-field-grid:has(> :nth-child(2):last-child) { @apply grid-cols-2; }
+.taiyi-native-field-grid > .xy-key-value-row,
+.taiyi-native-entry-grid > li,
+.taiyi-native-spirit-grid > li {
+  @apply min-w-0 rounded-(--xy-radius-sm) border px-2 py-1.5;
+  border-color: var(--xy-inspector-divider);
+  background: var(--xy-inspector-wash);
+}
+.taiyi-native-field-grid > .xy-key-value-row.col-span-full {
+  @apply rounded-none border-0 bg-transparent px-0;
+}
+.taiyi-native-field-grid > .xy-key-value-row { @apply content-start; }
+.taiyi-native-field-grid > .xy-key-value-row > dd { @apply font-semibold; }
+.taiyi-native-entry-grid {
+  @apply m-0 list-none grid-cols-4 p-0 text-center text-xs;
+}
+.taiyi-native-entry-grid > li { @apply grid place-items-center px-1; }
+.taiyi-native-spirit-grid { @apply m-0 list-none grid-cols-2 p-0; }
+.taiyi-native-spirit-grid > li { @apply flex flex-wrap items-baseline justify-between gap-1 text-xs leading-snug; }
+
+.taiyi-native-subhead { @apply pt-1 text-xs font-semibold text-xy-accent; }
+.taiyi-native-tag-list { @apply flex min-w-0 flex-wrap gap-1; }
+.taiyi-native-tag {
+  --taiyi-tag-ink: var(--xy-text-secondary);
+  @apply inline-flex items-baseline gap-1 rounded-full border px-2 py-0.5 text-xs leading-snug;
+  color: var(--taiyi-tag-ink);
+  border-color: color-mix(in srgb, var(--taiyi-tag-ink) 35%, var(--xy-border));
+  background: color-mix(in srgb, var(--taiyi-tag-ink) 8%, var(--xy-inspector-card));
+}
+.taiyi-native-tag[data-tone="bad"] { --taiyi-tag-ink: var(--xy-danger); }
+.taiyi-native-tag[data-tone="good"] { --taiyi-tag-ink: var(--xy-success); }
+.taiyi-native-tag[data-role="目"] { --taiyi-tag-ink: var(--xy-gold); }
+.taiyi-native-tag[data-role="将"] { --taiyi-tag-ink: var(--xy-accent); }
+.taiyi-native-reasons { @apply m-0 grid list-disc gap-1 ps-4 text-sm leading-relaxed text-xy-text-secondary; }
+.taiyi-native-table th:first-child { inline-size: 3.25rem; }
+.taiyi-native-table tbody th { @apply font-semibold text-xy-accent; }
+.taiyi-native-table tr[data-state="selected"] > :is(th, td) { @apply bg-xy-accent-soft font-semibold; }
+.taiyi-native-table tr[data-state="selected"] > th { box-shadow: inset 2px 0 0 var(--xy-accent); }
+
+.taiyi-native-details { @apply min-w-0 rounded-(--xy-radius-md) border border-xy-border bg-xy-surface-raised px-2.5; }
+.taiyi-native-details > summary { @apply cursor-pointer py-2 text-sm font-medium text-xy-text-secondary; }
+.taiyi-native-pre { @apply mb-2 mt-0 max-h-80 overflow-auto rounded-(--xy-radius-sm) bg-xy-surface p-2 text-xs; }
+
+.taiyi-native-stage,
+.taiyi-native-stage-card { @apply flex min-h-0 min-w-0 flex-col; }
+.taiyi-native-stage-card { @apply grow; }
+.taiyi-stage-head { @apply items-center border-b border-xy-border px-3 py-2; }
+.taiyi-stage-head h3 { @apply text-xy-text; }
+.taiyi-native-chart-viewport { @apply grid min-h-0 min-w-0 grow items-start justify-items-center overflow-hidden p-2; }
+.xuanyu-taiyi-board-host,
+.xuanyu-taiyi-board-canvas,
+.xuanyu-taiyi-board-svg-wrap { @apply flex h-full w-full min-h-0 min-w-0 items-start justify-center; }
+.xuanyu-taiyi-board-svg { @apply block w-full max-w-full; height: auto; aspect-ratio: 1 / 1; max-height: min(640px, 72dvh); text-rendering: geometricPrecision; }
+.xuanyu-taiyi-board-empty { @apply grid min-h-44 place-content-center px-4 text-center text-sm text-xy-text-secondary; }
+
+.taiyi-palace-hit {
+  fill: var(--xy-accent);
+  fill-opacity: 0;
+  stroke-width: 2.5;
+  cursor: pointer;
+  transition: fill-opacity 160ms var(--xy-ease-snap), stroke 160ms var(--xy-ease-snap);
+}
+@media (hover: hover) and (pointer: fine) {
+  .taiyi-palace-hit:hover { fill-opacity: .09; }
+}
+.taiyi-palace-hit[aria-pressed="true"],
+.taiyi-palace-hit:focus-visible {
+  fill-opacity: .16;
+  stroke: var(--xy-focus);
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .taiyi-palace-hit { transition: none; }
+}
+.taiyi-stage-footer { @apply grid grid-cols-3 border-t border-xy-border; }
+.taiyi-stage-metric { @apply flex items-baseline justify-center gap-2 px-1 py-2; }
+.taiyi-stage-metric + .taiyi-stage-metric { @apply border-s border-xy-border; }
+.taiyi-stage-metric dd { @apply text-base text-xy-accent; }
+.taiyi-stage-legend {
+  @apply col-span-full flex flex-wrap justify-center gap-x-3 gap-y-1 border-t border-xy-border px-2 py-2 text-xs text-xy-text-secondary;
+}
+.taiyi-stage-legend li { @apply flex items-center gap-1; }
+.taiyi-stage-legend b { @apply inline-grid size-5 place-items-center rounded-full border border-current; }
+
+@media (min-width: 1024px) {
+  .taiyi-native-board:has(.taiyi-native-stage) { @apply h-full min-h-0; }
+  .taiyi-native-workspace[data-workbench-height="fill"] { @apply grow; }
+  .taiyi-native-deck { scrollbar-gutter: stable; }
+  .taiyi-native-stage { overflow: hidden; }
+}
+
+.xy-observatory-chart-preview .taiyi-native-board,
+.xy-observatory-chart-preview .taiyi-native-board:has(.taiyi-native-stage) {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.xy-observatory-chart-preview .taiyi-native-workspace[data-workbench-height="fill"] {
+  flex: none;
+  height: auto;
+  overflow: visible;
+}
+
+.xy-observatory-chart-preview .taiyi-native-rail {
+  display: none;
+}
+
+.xy-observatory-chart-preview .taiyi-native-stage {
+  order: -2;
+  flex: none;
+  height: auto;
+  overflow: visible;
+}
+
+.xy-observatory-chart-preview .taiyi-native-stage-card {
+  flex: none;
+  height: auto;
+  overflow: visible;
+}
+
+.xy-observatory-chart-preview .taiyi-native-chart-viewport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+  height: auto;
+  overflow: visible;
+}
+
+.xy-observatory-chart-preview .xuanyu-taiyi-board-host,
+.xy-observatory-chart-preview .xuanyu-taiyi-board-canvas,
+.xy-observatory-chart-preview .xuanyu-taiyi-board-svg-wrap {
+  height: auto;
+  min-height: 0;
+}
+
+.xy-observatory-chart-preview .xuanyu-taiyi-board-svg {
+  width: min(100%, 480px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  max-height: none;
+}
+
+.xy-observatory-chart-preview .taiyi-native-deck {
+  order: 1;
+  height: auto;
+  overflow: visible;
+}
+
+@media (max-width: 1023px) {
+  .taiyi-native-chart-viewport { @apply block justify-items-normal; }
+  .xuanyu-taiyi-board-svg { height: auto; }
+  .xuanyu-taiyi-board-host { height: auto; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .taiyi-native-workspace { grid-template-columns: minmax(12rem, 28%) minmax(0, 1fr); }
+  .taiyi-native-deck { grid-column: 2; }
+}
+
+@media (max-width: 767px) {
+  .taiyi-native-board:has(.xy-mobile-workbench) { @apply border-0 bg-transparent p-0; }
+  .taiyi-native-stage-card {
+    border-color: var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    overflow: hidden;
+  }
+  .taiyi-stage-head {
+    padding: 7px 10px;
+    gap: 6px;
+    border-bottom-color: var(--xy-hairline);
+  }
+  .taiyi-stage-head h3 {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .taiyi-stage-head button {
+    min-block-size: var(--xy-touch, 44px);
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--xy-radius-full);
+    font-size: 12.5px;
+    line-height: 1;
+  }
+  .taiyi-native-chart-viewport {
+    position: relative;
+    overflow: hidden;
+    padding: 2px;
+  }
+  .taiyi-stage-footer {
+    border-top-color: var(--xy-hairline);
+    background: var(--xy-surface-sunken);
+  }
+  .taiyi-stage-metric {
+    padding: 6px 4px;
+    gap: 5px;
+  }
+  .taiyi-stage-metric dd {
+    font-family: var(--xy-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .taiyi-native-mobile-overlay .xy-overlay-body:has(.taiyi-native-deck) { @apply pt-0; }
+  .taiyi-native-tabbar {
+    margin-inline: calc(-1 * var(--xy-space-3));
+    padding: var(--xy-space-3) var(--xy-space-3) var(--xy-space-2);
+    background: var(--xy-inspector-card);
+  }
+  .taiyi-native-details > summary { @apply py-3; }
+  .taiyi-native-main-actions :where(button) { min-block-size: var(--xy-touch); }
+}
+}

@@ -1,12 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { useRef, useState, type ReactNode } from "react";
-import { XQModal } from "../../components/xq-ui";
+import { AppModal } from "../../components/shared";
 
 interface ZeriSearchDialogProps {
   label: string;
   title: string;
   onOpen?: () => void;
-  children: (close: () => void) => ReactNode;
+  children: (close: () => void, open: boolean) => ReactNode;
 }
 
 /** Keep the trigger and dialog under the same settings sheet on phones. */
@@ -22,9 +22,9 @@ export function ZeriSearchDialog({ label, title, onOpen, children }: ZeriSearchD
       setVisited(true);
       setOpen(true);
     }}>{label}</Button>
-    <XQModal open={open} keepMounted title={title} width="min(1200px, 96vw)" className="tianxing-search-modal"
+    <AppModal open={open} keepMounted title={title} width="min(1200px, 96vw)" className="tianxing-search-modal"
       finalFocus={() => trigger.current} onClose={close}>
-      {visited && children(close)}
-    </XQModal>
+      {visited && children(close, open)}
+    </AppModal>
   </>;
 }

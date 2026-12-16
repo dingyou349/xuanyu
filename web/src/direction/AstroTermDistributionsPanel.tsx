@@ -6,25 +6,27 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea as ShadcnTextarea } from "@/components/ui/textarea";
 /** StarQue 3.13 distributions: real natal source, forward bounds and partners. */
 import {useEffect,useMemo,useRef,useState} from "react";
-import {invalidateTechniqueSnapshot,saveTechniqueSnapshot} from "../ai/techniqueSnapshots";
+import {invalidateTechniqueSnapshot} from "../ai/techniqueSnapshots";
 import {sourceSignature} from "../ai/sourceIdentity";
 import {buildDistributionsSnapshotText,distributionRowAt} from "../ai/original/predictive/distributionsSnapshot";
-import {natalChatObjFrom} from "../ai/original/predictive/panelAdapters";
 import {invokeAstroPredictiveNative} from "./astroPredictiveNativeRpc";
 import {loadDirectionCalculation} from "./directionCalculationCache";
+import {natalWithBirthFallback} from "./directionPanelHelpers";
+import {useDirectionSnapshotSync} from "./useDirectionSnapshot";
 import {CELESTIAL_NAMES_CN} from "./directionConstants";
 import {primaryNatalKey} from './primaryEventSelection';
-import {buildVerifiedAstroRadix} from '../renderers/astroOriginalRadixParams';
+import {buildVerifiedAstroRadix} from '../renderers/astro/astroOriginalRadixParams';
 import {ayanamsaParamOf} from '../renderers/astroSettings/astroCustomAyanamsa';
 import {parsePdCustomTerms,readSavedPdCustomTerms,savePdCustomTerms} from './pdOriginalCustomTerms';
-import {XQSelect} from '../components/xq-ui/XQSelect';
+import {DirectionSelectField} from "./DirectionSharedControls";
 import {ResponsiveWorkbench} from '../components/workbench/ResponsiveWorkbench';
 import {DIST_RELEASERS,DIST_METHODS,DIST_YEARS,DIST_SPANS,distReleaserLabel,distSettingsLine,
  fmtDistYears,loadDistSettings,partnerAspectText,saveDistSettings,type DistOptions} from './distributionsOptions';
+import {asOptionalRecord,asRecord,asRecordArray,asString,type DirectionChartLike,type DirectionParamsLike,type UnknownRecord} from './directionTypes';
 // @ts-expect-error Reference labels and glyphs are provided by JavaScript.
 import {AstroMsg,AstroTxtMsg} from '../renderers/astroClassical/astroText';
 
-interface Props{chartParams?:any;chart?:any;}
+interface Props{chartParams?:DirectionParamsLike;chart?:DirectionChartLike;}
 interface Partner {planet:string;aspect:number;side:string;lon:number;startYears:number;years:number;startDate:string;endDate:string;}
 interface DistRow{startArc:number;endArc:number;startYears:number;years:number;distributor:string;sign:string;
  startDate:string;endDate:string;participants:string[];partnerDetail?:Partner[];}
@@ -35,36 +37,42 @@ const SIGN_CN:Record<string,string>={Aries:"白羊",Taurus:"金牛",Gemini:"双�
 const TERM_VARIANTS=[{v:0,label:"埃及界"},{v:1,label:"托勒密界·校勘本"},{v:2,label:"托勒密界·经典传本"},
  {v:3,label:"迦勒底界（昼夜不同·推演慎用）"},{v:4,label:"自定义界表（昼夜）"}];
 export function AstroTermDistributionsPanel(props:Props){
- const source=props.chart?.params||props.chart?.result?.params||props.chartParams;
- const settings={...source?.options,...source,...props.chartParams?.options,...props.chartParams};
+ const chartRec=asRecord(props.chart);
+ const cpRec=asRecord(props.chartParams);
+ const source=asOptionalRecord(chartRec.params)??asOptionalRecord(asRecord(chartRec.result).params)??cpRec;
+ const settings:UnknownRecord={...asRecord(source.options),...source,...asRecord(cpRec.options),...cpRec};
  const key=JSON.stringify([primaryNatalKey(source),settings.termsVariant,settings.terms_variant,
    settings.customTermsDay,settings.customTermsNight]);
  return <AstroTermDistributionsBody key={key} {...props}/>;
 }
 function AstroTermDistributionsBody({chart,chartParams}:Props){
- const res=chart?.result||chart||{};
- const base=res.params||chart?.params||{};
+ const chartRec=asRecord(chart);
+ const cpRec=asRecord(chartParams);
+ const calcId=asString(chartRec.calculationId)||undefined;
+ const res=asOptionalRecord(chartRec.result)??chartRec;
+ const base=asOptionalRecord(res.params)??asOptionalRecord(chartRec.params)??{};
  const objects:Array<{id:string;lon:number}>=useMemo(()=>{
-  const c=res.chart||{};
-  return [...(Array.isArray(c.objects)?c.objects:[]),...(Array.isArray(c.angles)?c.angles:[])]
-   .filter((o:any)=>o&&o.id&&o.lon!==null&&o.lon!==undefined&&Number.isFinite(Number(o.lon)))
-   .map((o:any)=>({id:o.id,lon:Number(o.lon)}));
+  const c=asRecord(res.chart);
+  return [...asRecordArray(c.objects),...asRecordArray(c.angles)]
+   .filter((o)=>Boolean(o.id)&&o.lon!==null&&o.lon!==undefined&&Number.isFinite(Number(o.lon)))
+   .map((o)=>({id:asString(o.id),lon:Number(o.lon)}));
  },[res.chart]);
  const ascObj=objects.find(o=>o.id==="Asc"||o.id==="Ascendant"||o.id==="ASC");
  const asc=typeof ascObj?.lon==="number"?ascObj.lon:undefined;
- const verified=useMemo(()=>buildVerifiedAstroRadix(chart,chartParams),[chart,chartParams]);
+ const verified=useMemo(()=>buildVerifiedAstroRadix(chart,asOptionalRecord(chartParams)),[chart,chartParams]);
  const verifiedResult=useMemo(()=>{
-  const p=chart?.params,r=chart?.result?.params;
+  const cRec=asRecord(chart);
+  const p=asOptionalRecord(cRec.params),r=asOptionalRecord(asRecord(cRec.result).params);
   if(!p||!r)return verified;
-  const [date,time]=String(r.birth||'').trim().split(/[ T]/),o=r.options||{},po=p.options||{};
-  const zodiac=(v:any)=>String(v).trim().toLowerCase()==='sidereal'||Number(v)===1?1:0;
+  const [date,time]=asString(r.birth).trim().split(/[ T]/),o=asRecord(r.options),po=asRecord(p.options);
+  const zodiac=(v:unknown)=>String(v).trim().toLowerCase()==='sidereal'||Number(v)===1?1:0;
   const birthZodiac=zodiac(p.zodiacal??po.zodiacal??0);
   const resultZodiac=r.zodiacal??o.zodiacal;
   // Match the native chart's omitted-parameter defaults before comparing a
   // returned value; an omitted response field itself remains unknown.
   const source={...p,hsys:p.hsys??po.hsys??0,zodiacal:birthZodiac,
    siderealAyanamsa:ayanamsaParamOf(p)??'lahiri'};
-  return buildVerifiedAstroRadix({...chart,params:source},{
+  return buildVerifiedAstroRadix({...cRec,params:source},{
    date:r.date||date,time:r.time||time,zone:r.zone,
    lat:r.lat??r.latitude,lon:r.lon??r.longitude,
    hsys:r.hsys??o.hsys,zodiacal:resultZodiac===undefined?undefined:zodiac(resultZodiac),
@@ -73,7 +81,7 @@ function AstroTermDistributionsBody({chart,chartParams}:Props){
   });
  },[chart,verified]);
  const [variant,setVariant]=useState<number>(()=>{
-  const v=Number(chartParams?.termsVariant??chartParams?.options?.termsVariant??base.termsVariant??base.options?.termsVariant??base.terms_variant??0);
+  const v=Number(cpRec.termsVariant??asRecord(cpRec.options).termsVariant??base.termsVariant??asRecord(base.options).termsVariant??base.terms_variant??0);
   return [0,1,2,3,4].includes(v)?v:0;});
  const [customTermsDraft,setCustomTermsDraft]=useState(()=>readSavedPdCustomTerms(chart,chartParams));
  const custom=useMemo(()=>{
@@ -86,7 +94,7 @@ function AstroTermDistributionsBody({chart,chartParams}:Props){
  const [retry,setRetry]=useState(0);
  const lastRetry=useRef(retry);
  const [busy,setBusy]=useState(false),[error,setError]=useState("");
- const params=useMemo<Record<string,any>>(()=>{
+ const params=useMemo<UnknownRecord>(()=>{
   return {...verified.params,
    asc,objects,termsVariant:variant,...opts,
    ...(variant===4&&custom.table?{
@@ -98,12 +106,9 @@ function AstroTermDistributionsBody({chart,chartParams}:Props){
  const valid=verified.hasBirth&&verifiedResult.hasBirth&&!!res.chart&&!!params.date&&!!params.time&&!!String(params.zone||"").trim()
   &&params.lat!==undefined&&params.lon!==undefined&&String(params.lat).trim()!==""
   &&typeof asc==="number"&&objects.length>0;
- const signature=sourceSignature(chart),requestKey=JSON.stringify([params,signature,chart?.calculationId,retry]);
+ const signature=sourceSignature(chart),requestKey=JSON.stringify([params,signature,calcId,retry]);
  const data=valid&&!custom.error&&stored?.key===requestKey?stored.data:null;
- const natal=useMemo(()=>{
-  const result=natalChatObjFrom(chart),p=result.params;
-  return p.birth||!p.date?result:{...result,params:{...p,birth:`${p.date.replace(/\//g,'-')} ${p.time||''}`.trim()}};
- },[chart]);
+ const natal=useMemo(()=>natalWithBirthFallback(chart,true),[chart]);
  useEffect(()=>{
   let gone=false;const bypass=retry!==lastRetry.current;lastRetry.current=retry;
   invalidateTechniqueSnapshot('distributions',signature);setStored(null);setError(custom.error);
@@ -113,7 +118,7 @@ function AstroTermDistributionsBody({chart,chartParams}:Props){
   if(variant===4&&custom.table)savePdCustomTerms(custom.table);
   setBusy(true);
   const request={method:"term_distributions",params};
-  loadDirectionCalculation(chart?.calculationId,"predictive:term_distributions",request,
+  loadDirectionCalculation(calcId,"predictive:term_distributions",request,
    ()=>invokeAstroPredictiveNative<DistResponse>("astro_predictive_native",request),
    {bypass,cacheable:value=>Array.isArray(value?.dist)&&value.dist.length>0})
    .then(r=>{if(!gone)setStored({key:requestKey,data:r});})
@@ -121,17 +126,12 @@ function AstroTermDistributionsBody({chart,chartParams}:Props){
    .finally(()=>{if(!gone)setBusy(false);});
   return()=>{gone=true};
  },[valid,requestKey]);
- useEffect(()=>{
-  if(!data||!Array.isArray(data.dist)||data.dist.length===0) return;
-  const save=()=>{
-   const text=buildDistributionsSnapshotText(natal,data,opts);
-   const saved=saveTechniqueSnapshot('distributions',text,{tab:'distributions',sourceSignature:signature});
-   return saved?text:'';
-  };
-  save();
-  const refresh=(event:Event)=>{const detail=(event as CustomEvent).detail;if(detail?.module==='distributions')detail.snapshotText=save();};
-  window.addEventListener('horosa:refresh-module-snapshot',refresh);
-  return()=>window.removeEventListener('horosa:refresh-module-snapshot',refresh);
+ useDirectionSnapshotSync({
+  module:'distributions',
+  chart,
+  ready:Boolean(data&&Array.isArray(data.dist)&&data.dist.length>0),
+  invalidateOnUnready:false,
+  buildText:()=>buildDistributionsSnapshotText(natal,data,opts),
  },[data,natal,opts,signature]);
  function change<K extends keyof DistOptions>(key:K,value:DistOptions[K]){
   setOpts(previous=>{const next={...previous,[key]:value};saveDistSettings(next);return next;});
@@ -148,10 +148,10 @@ function AstroTermDistributionsBody({chart,chartParams}:Props){
  const settingsPanel=<header data-workbench-settings="" className="balbillus-head"><h3>界推运 <small>分配法 · 分配星（界主）与伙伴星</small></h3>
    <p>发放点随周日运动顺黄道依次经过其后各界：每一界一期，界主为分配星；发放点每遇一颗行星的本体或相位点（左右 60° / 90° / 120°、180°），换一位伙伴星，管到下一点为止。界表随全局界系设置。</p>
    <div className="balbillus-controls">
-    <div className="direction-selection-control"><span>发放点</span><XQSelect ariaLabel="界推运发放点" selectClassName="direction-selection-trigger" value={opts.distReleaser} options={[...DIST_RELEASERS]} onChange={value=>change('distReleaser',value)}/></div>
-    <div className="direction-selection-control"><span>时间算法</span><XQSelect ariaLabel="界推运时间算法" selectClassName="direction-selection-trigger" value={opts.distMethod} options={[...DIST_METHODS]} onChange={value=>change('distMethod',value)}/></div>
-    <div className="direction-selection-control"><span>年长</span><XQSelect ariaLabel="界推运年长" selectClassName="direction-selection-trigger" value={opts.distYear} options={[...DIST_YEARS]} onChange={value=>change('distYear',value)}/></div>
-    <div className="direction-selection-control"><span>年限</span><XQSelect ariaLabel="界推运年限" selectClassName="direction-selection-trigger" value={opts.distYears} options={DIST_SPANS.map(n=>({value:n,label:`${n} 年`}))} onChange={value=>change('distYears',value)}/></div>
+    <DirectionSelectField label="发放点" ariaLabel="界推运发放点" value={opts.distReleaser} options={[...DIST_RELEASERS]} onChange={value=>change('distReleaser',value)}/>
+    <DirectionSelectField label="时间算法" ariaLabel="界推运时间算法" value={opts.distMethod} options={[...DIST_METHODS]} onChange={value=>change('distMethod',value)}/>
+    <DirectionSelectField label="年长" ariaLabel="界推运年长" value={opts.distYear} options={[...DIST_YEARS]} onChange={value=>change('distYear',value)}/>
+    <DirectionSelectField label="年限" ariaLabel="界推运年限" value={opts.distYears} options={DIST_SPANS.map(n=>({value:n,label:`${n} 年`}))} onChange={value=>change('distYears',value)}/>
    </div>
    <details className="direction-distributions-terms">
     <summary>界系：{TERM_VARIANTS.find(t=>t.v===variant)?.label}</summary>
@@ -178,7 +178,7 @@ function AstroTermDistributionsBody({chart,chartParams}:Props){
   {error&&!custom.error&&<p role="alert">{error} <ShadcnButton unstyled type="button" onClick={()=>setRetry(n=>n+1)}>重试</ShadcnButton></p>}
  </>;
  const desktopResults=data&&<><div className="direction-distributions-card"><h4>分配星期</h4>
-   <SharedTable density="compact" containerProps={{"className":"table-responsive direction-distributions-table"}} className="horosa-pd-pixel-table" aria-label="界推运分配表">
+   <SharedTable density="compact" containerProps={{"className":"table-responsive direction-distributions-table"}} className="xuanyu-pd-pixel-table" aria-label="界推运分配表">
     <thead><tr><th>分配星</th><th>界(座)</th><th>起始岁</th><th>时长(年)</th><th>起</th><th>止</th><th>期内伙伴星</th></tr></thead>
     <tbody>{data.dist.map((r,i)=><tr key={i} data-current={r===currentDist}>
      <td>{symbol(r.distributor)}</td>
@@ -187,7 +187,7 @@ function AstroTermDistributionsBody({chart,chartParams}:Props){
      <td>{r.startDate||'-'}</td><td>{r.endDate||'-'}</td><td>{details(r)}</td>
     </tr>)}</tbody></SharedTable></div>
     {!!data.distPartners?.length&&<div className="direction-distributions-card"><h4>伙伴星期</h4>
-     <SharedTable density="compact" containerProps={{"className":"table-responsive direction-distributions-table"}} className="horosa-pd-pixel-table" aria-label="界推运伙伴星期"><thead><tr><th>伙伴星</th><th>相位点</th><th>起始岁</th><th>时长(年)</th><th>起</th><th>止</th></tr></thead>
+     <SharedTable density="compact" containerProps={{"className":"table-responsive direction-distributions-table"}} className="xuanyu-pd-pixel-table" aria-label="界推运伙伴星期"><thead><tr><th>伙伴星</th><th>相位点</th><th>起始岁</th><th>时长(年)</th><th>起</th><th>止</th></tr></thead>
       <tbody>{data.distPartners.map((p,i)=><tr key={i} data-current={p===currentPartner}><td>{symbol(p.planet)}</td>
        <td>{partnerAspectText(p.aspect,p.side)}（{Number(p.lon).toFixed(2)}°）</td>
        <td>{fmtDistYears(p.startYears)}</td><td>{fmtDistYears(p.years)}</td><td>{p.startDate||'-'}</td><td>{p.endDate||'-'}</td></tr>)}</tbody></SharedTable>

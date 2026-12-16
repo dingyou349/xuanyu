@@ -1,5 +1,6 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Compass } from "lucide-react";
 import React from "react";
 import { BAGUA_8, MarkerItem } from "./luopanConstants";
 
@@ -107,16 +108,18 @@ export function LuoPanStage({
                 gap: 8,
                 minHeight: 280,
                 padding: 24,
-                border: "1px dashed var(--border-gold, rgba(212, 175, 55, 0.5))",
-                borderRadius: 12,
+                border: "1px dashed var(--xy-border-strong)",
+                borderRadius: "var(--xy-radius-lg)",
                 textAlign: "center",
-                color: "var(--text-secondary)",
+                color: "var(--xy-text-secondary)",
               }}
             >
-              <span aria-hidden="true" style={{ fontSize: 30 }}></span>
-              <strong style={{ fontSize: 14, color: "var(--gold-light)" }}>未上传户型图</strong>
+              <span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--xy-accent)" }}>
+                <Compass size={30} strokeWidth={1.6} />
+              </span>
+              <strong style={{ fontSize: 14, color: "var(--xy-accent)" }}>未上传户型图</strong>
               <p style={{ margin: 0, fontSize: 12, lineHeight: 1.7, maxWidth: 320 }}>
-                当前没有真实户型底图。请点击「上传户型图」载入您的户型平面图后，
+                当前没有真实户型底图。请点击「上传户型图」载入你的户型平面图后，
                 再进行方位标注；本面板不会用模拟平面图代替。
               </p>
             </div>
@@ -138,8 +141,8 @@ export function LuoPanStage({
                   y="10"
                   width="320"
                   height="320"
-                  fill="var(--bg-canvas)"
-                  stroke="var(--border-gold)"
+                  fill="var(--xy-bg-deep)"
+                  stroke="var(--xy-border-strong)"
                   strokeWidth="1.5"
                 />
 
@@ -154,10 +157,10 @@ export function LuoPanStage({
                 />
 
                 {/* Nine Palaces / Eight Trigrams Boundary Lines */}
-                <line x1="116" y1="10" x2="116" y2="330" stroke="rgba(212, 175, 55, 0.2)" strokeDasharray="3 3" />
-                <line x1="223" y1="10" x2="223" y2="330" stroke="rgba(212, 175, 55, 0.2)" strokeDasharray="3 3" />
-                <line x1="10" y1="116" x2="330" y2="116" stroke="rgba(212, 175, 55, 0.2)" strokeDasharray="3 3" />
-                <line x1="10" y1="223" x2="330" y2="223" stroke="rgba(212, 175, 55, 0.2)" strokeDasharray="3 3" />
+                <line x1="116" y1="10" x2="116" y2="330" stroke="var(--xy-border-strong)" strokeOpacity="0.45" strokeDasharray="3 3" />
+                <line x1="223" y1="10" x2="223" y2="330" stroke="var(--xy-border-strong)" strokeOpacity="0.45" strokeDasharray="3 3" />
+                <line x1="10" y1="116" x2="330" y2="116" stroke="var(--xy-border-strong)" strokeOpacity="0.45" strokeDasharray="3 3" />
+                <line x1="10" y1="223" x2="330" y2="223" stroke="var(--xy-border-strong)" strokeOpacity="0.45" strokeDasharray="3 3" />
 
                 {/* Trigram Palace Names & Directions (仅方位几何，吉凶判词不在本画布) */}
                 {BAGUA_8.map((g) => {
@@ -167,12 +170,12 @@ export function LuoPanStage({
 
                   return (
                     <g key={g.name}>
-                      <circle cx={tx} cy={ty} r="18" fill="rgba(212, 175, 55, 0.08)" />
+                      <circle cx={tx} cy={ty} r="18" fill="var(--xy-accent-soft)" />
                       <text
                         x={tx}
                         y={ty + 3}
                         textAnchor="middle"
-                        fill="var(--gold-light)"
+                        fill="var(--xy-accent)"
                         fontSize="11"
                         fontWeight="bold"
                       >
@@ -183,9 +186,9 @@ export function LuoPanStage({
                 })}
 
                 {/* True North Indicator Arrow */}
-                <line x1={center} y1={center} x2={center} y2={20} stroke="rgba(244, 63, 94, 0.8)" strokeWidth="1.5" strokeDasharray="4 2" />
-                <polygon points={`${center},15 ${center - 4},25 ${center + 4},25`} fill="rgba(244, 63, 94, 0.9)" />
-                <text x={center + 10} y={26} fill="rgba(244, 63, 94, 0.9)" fontSize="9" fontWeight="bold">真北 (0°)</text>
+                <line x1={center} y1={center} x2={center} y2={20} stroke="var(--xy-seal)" strokeOpacity="0.85" strokeWidth="1.5" strokeDasharray="4 2" />
+                <polygon points={`${center},15 ${center - 4},25 ${center + 4},25`} fill="var(--xy-seal)" />
+                <text x={center + 10} y={26} fill="var(--xy-seal)" fontSize="9" fontWeight="bold">真北 (0°)</text>
               </svg>
 
               {/* Placed Markers Overlay：百分比定位，随响应式底图等比缩放 */}

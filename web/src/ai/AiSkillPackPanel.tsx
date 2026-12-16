@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import { useState } from 'react';
 
-import { XQInput, XQTextArea } from '../components/xq-ui/XQInput';
-import { XQSelect } from '../components/xq-ui/XQSelect';
-import { XQCheckbox } from '../components/xq-ui/XQCheckbox';
-import { XQToastNotice } from '../components/xq-ui/XQToast';
+import { TextInput, TextAreaField } from '../components/shared/FormInputs';
+import { FieldSelect } from '../components/shared/FieldSelect';
+import { CheckboxField } from '../components/shared/CheckboxField';
+import { ToastNotice } from '../components/shared/ToastHost';
 import { deleteSkillPack, exportSkillPack, newSkillPack, parseArgSpec, parseSkillImport, saveSkillPack,
   type SkillPack, type SkillPackRead, type SkillRequirement } from './skillPacks';
 
@@ -53,9 +53,9 @@ export function AiSkillPackPanel({ read, onChange, techniques }: Props) {
     link.click(); URL.revokeObjectURL(url);
   }
   return <SharedCard as="section" size="sm" className={`${INFO_CARD} ai-workspace-card`} aria-label="技能包">
-    <XQToastNotice message={notice} tone="success" onConsumed={() => setNotice('')} />
+    <ToastNotice message={notice} tone="success" onConsumed={() => setNotice('')} />
     <div className="ai-workspace-panel-head"><div><h3 className="ai-workspace-folder-heading">技能包</h3>
-      <p className="ai-workspace-item-meta">组合技法、提示词和输出口径。输入 /触发词 后先查看展开内容，再确认发送；技能只保存在当前浏览器。导入参考端文件时保留技能与默认指令，不自动导入资料。</p></div><span className="ai-workspace-badge local">仅本机</span></div>
+      <p className="ai-workspace-item-meta">组合技法、提示词和输出口径。输入 /触发词 后先查看展开内容，再确认发送；技能只保存在当前浏览器。导入旧版技能文件时保留技能与默认指令，不自动导入资料。</p></div><span className="ai-workspace-badge local">仅本机</span></div>
     {!read.valid && <p role="alert" className="ai-workspace-error">技能库无法读取，未覆盖原数据。</p>}
     <div className="ai-workspace-toolbar">
       <Button variant="default" disabled={!read.valid} onClick={() => { setDraft(makeDraft(newSkillPack(), false)); setError(''); }} type="button">新建技能</Button>
@@ -63,24 +63,24 @@ export function AiSkillPackPanel({ read, onChange, techniques }: Props) {
         onChange={event => { void importFile(event.target.files?.[0]); event.target.value = ''; }} /></label>
     </div>
     {draft && <div className="ai-workspace-editor" aria-label="技能编辑">
-      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>名称</>}><XQInput aria-label="技能名称" maxLength={120} value={draft.pack.name}
+      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>名称</>}><TextInput aria-label="技能名称" maxLength={120} value={draft.pack.name}
         onChange={event => setDraft({ ...draft, pack: { ...draft.pack, name: event.target.value } })} /></FieldRow>
-      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>触发词（空格分隔，最多四个）</>}><XQInput aria-label="技能触发词" value={draft.triggers}
+      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>触发词（空格分隔，最多四个）</>}><TextInput aria-label="技能触发词" value={draft.triggers}
         onChange={event => setDraft({ ...draft, triggers: event.target.value })} placeholder="例如 职业 career" /></FieldRow>
-      <XQSelect label="命盘前提" value={draft.pack.skill.requires} options={requirementOptions} onChange={value => changeSkill({ requires: value })} />
-      <details><summary>选择触发时挂载的技法（留空保持现状）</summary><div className="ai-skill-techniques">{techniques.map(item =>
-        <XQCheckbox key={item.key} label={item.name} checked={draft.pack.skill.techniqueKeys.includes(item.key)} onChange={checked => changeSkill({
+      <FieldSelect label="命盘前提" value={draft.pack.skill.requires} options={requirementOptions} onChange={value => changeSkill({ requires: value })} />
+      <details><summary>选择触发时启用的技法（留空保持现状）</summary><div className="ai-skill-techniques">{techniques.map(item =>
+        <CheckboxField key={item.key} label={item.name} checked={draft.pack.skill.techniqueKeys.includes(item.key)} onChange={checked => changeSkill({
           techniqueKeys: checked ? [...draft.pack.skill.techniqueKeys, item.key].slice(0, 12) : draft.pack.skill.techniqueKeys.filter(key => key !== item.key),
         })} />)}</div></details>
-      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>提示词模板</>}><XQTextArea aria-label="技能提示词模板" maxLength={6000} value={draft.pack.skill.promptTemplate}
+      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>提示词模板</>}><TextAreaField aria-label="技能提示词模板" maxLength={6000} value={draft.pack.skill.promptTemplate}
         onChange={event => changeSkill({ promptTemplate: event.target.value })} placeholder="例如：分析 {{source}} 的 {{args}}" /></FieldRow>
-      <p className="ai-workspace-field-hint">支持 {'{{source}}'}、{'{{other}}'}、{'{{args}}'} 和下列参数名；不执行表达式。</p>
-      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>参数（可选）</>}><XQInput aria-label="技能参数" value={draft.args} onChange={event => setDraft({ ...draft, args: event.target.value })} placeholder="year:年份=今年 target:目标" /></FieldRow>
-      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>输出格式（仅本轮）</>}><XQInput aria-label="技能输出格式" maxLength={1000} value={draft.pack.skill.outputFormat} onChange={event => changeSkill({ outputFormat: event.target.value })} /></FieldRow>
-      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>口径备注（仅本轮）</>}><XQInput aria-label="技能口径" maxLength={1000} value={draft.pack.skill.schoolNote} onChange={event => changeSkill({ schoolNote: event.target.value })} /></FieldRow>
-      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>技能指令（可选，仅本轮）</>}><XQTextArea aria-label="技能指令" maxLength={6000} value={draft.pack.systemPrompt || ''}
+      <p className="ai-workspace-field-hint">支持 {'{{source}}'}（当前命盘）、{'{{other}}'}（合盘对方）、{'{{args}}'}（输入参数）和下列参数名；仅做文本替换，不会执行代码。</p>
+      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>参数（可选）</>}><TextInput aria-label="技能参数" value={draft.args} onChange={event => setDraft({ ...draft, args: event.target.value })} placeholder="year:年份=今年 target:目标" /></FieldRow>
+      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>输出格式（仅本轮）</>}><TextInput aria-label="技能输出格式" maxLength={1000} value={draft.pack.skill.outputFormat} onChange={event => changeSkill({ outputFormat: event.target.value })} /></FieldRow>
+      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>口径备注（仅本轮）</>}><TextInput aria-label="技能口径" maxLength={1000} value={draft.pack.skill.schoolNote} onChange={event => changeSkill({ schoolNote: event.target.value })} /></FieldRow>
+      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>技能指令（可选，仅本轮）</>}><TextAreaField aria-label="技能指令" maxLength={6000} value={draft.pack.systemPrompt || ''}
         onChange={event => setDraft({ ...draft, pack: { ...draft.pack, systemPrompt: event.target.value } })} /></FieldRow>
-      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>说明（可选）</>}><XQInput aria-label="技能说明" maxLength={200} value={draft.pack.skill.description} onChange={event => changeSkill({ description: event.target.value })} /></FieldRow>
+      <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>说明（可选）</>}><TextInput aria-label="技能说明" maxLength={200} value={draft.pack.skill.description} onChange={event => changeSkill({ description: event.target.value })} /></FieldRow>
       <div className="ai-workspace-item-actions"><Button variant="default" onClick={save} type="button">保存技能</Button><Button onClick={() => { setDraft(null); setError(''); }} variant="outline" type="button">取消</Button></div>
     </div>}
     {error && <p role="alert" className="ai-workspace-error">{error}</p>}

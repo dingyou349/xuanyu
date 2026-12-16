@@ -11,7 +11,7 @@
   → df.drop_duplicates(subset="code", keep="first")
 
 产出（直接写入仓内数据文件，供 include_str! 使用）：
-  rust/horosa-engine/src/contract/shusuan_kinastro/data/chunzi_verse.json
+  rust/xuanyu-engine/src/contract/shusuan_kinastro/data/chunzi_verse.json
     [[code,category,star,degree(int),branch,verse,mansion28,seven_governors], …]
     （保留 df 行序；degree 恒为整数，源码 int(row["degree"]) 语义）
 
@@ -36,7 +36,7 @@ CSV = os.path.join(
 OUT = os.path.join(
     ROOT,
     "rust",
-    "horosa-engine",
+    "xuanyu-engine",
     "src",
     "contract",
     "shusuan_kinastro",

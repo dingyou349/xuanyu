@@ -2,7 +2,7 @@ import tables from "./cetian-xiu-tables.json";
 
 // The same source tables and +/−3° convention used by the reference's
 // cetian_yiyu.compute_xiu. Longitude comes from the native chart's Swiss result.
-const boundaries = (tables.ecliptic as [string, number][]).slice().sort((a, b) => a[1] - b[1]);
+const boundaries = (tables.ecliptic as [string, number][]).toSorted((a, b) => a[1] - b[1]);
 const fenye: Record<string, { guo: string; sign: string; xingci: string; region: string; xiu: (string | number)[][] }> = tables.fenye;
 
 function xiuAt(longitude: number): string {
@@ -16,7 +16,7 @@ function xiuAt(longitude: number): string {
 }
 function fenyeAt(index: number): string {
   const value = fenye[String(index)];
-  if (!value) return "未取数";
+  if (!value) return "暂无数据";
   return `${value.guo} · ${value.sign} · ${value.xingci} · ${value.region} · ${value.xiu.map(([name, degree]) => `${name}${degree}度`).join("、")}`;
 }
 export function cetianXiu(longitude: unknown, ming: number, shen: number) {

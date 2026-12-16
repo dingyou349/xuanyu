@@ -136,7 +136,7 @@ fn assert_same_payload(actual: &Value, expected: &Value, path: &str) {
 fn java_recording() -> &'static Vec<Value> {
     static SOURCE: OnceLock<Vec<Value>> = OnceLock::new();
     SOURCE.get_or_init(|| {
-        let bytes = include_bytes!("../../../rust/horosa-contract/test-data/reference-final-jdn-pc-analysis-astrology.jsonl");
+        let bytes = include_bytes!("../../../rust/xuanyu-contract/test-data/reference-final-jdn-pc-analysis-astrology.jsonl");
         assert_eq!(sha256_hex(&bytes[..]), JAVA_SHA256, "Java HTTP recording changed");
         let text = std::str::from_utf8(bytes).expect("Java JSONL is UTF-8");
         let rows: Vec<Value> = text.lines().map(|line| serde_json::from_str(line).expect("Java JSONL event")).collect();

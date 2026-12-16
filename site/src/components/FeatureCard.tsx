@@ -1,4 +1,5 @@
 import type { FeatureItem, Locale, SiteCopy } from "../content/types";
+import { SiteGroupGlyph } from "./SiteGlyph";
 import { StatusBadge } from "./StatusBadge";
 
 interface Props {
@@ -16,12 +17,19 @@ export function FeatureCard({ item, index, locale, copy }: Props) {
   const group = copy.groups[item.group];
 
   return (
-    <article className={`feature-card feature-card--${item.status}`} id={`feature-${item.id}`}>
+    <article
+      id={`feature-${item.id}`}
+      className={`feature-card feature-card--${item.status}`}
+      data-index={index}
+    >
       <div className="feature-card__top">
-        <span className="feature-card__number">{String(index).padStart(2, "0")}</span>
-        <span className="feature-card__group">{group?.name || item.group}</span>
+        <span className="feature-card__group">
+          <SiteGroupGlyph group={item.group} size={13} />
+          <span>{group?.name || item.group}</span>
+        </span>
         <StatusBadge status={item.status} copy={copy} />
       </div>
+
       <div className="feature-card__body">
         <h3>{name}</h3>
         <p className="feature-card__summary">{summary}</p>
@@ -39,7 +47,9 @@ export function FeatureCard({ item, index, locale, copy }: Props) {
 
         {item.subtabs.length > 0 ? (
           <div className="feature-card__block">
-            <h4>{copy.features.subtabsLabel}</h4>
+            <h4>
+              {copy.features.subtabsLabel} ({item.subtabs.length})
+            </h4>
             <ul className="subtab-list">
               {item.subtabs.map((subtab) => {
                 const note = locale === "zh" ? subtab.note : subtab.noteEn;

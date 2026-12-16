@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { useLayoutEffect } from 'react';
-import { DeckInterpretTab } from '../src/renderers/AstroInfoDeck';
+import { DeckInterpretTab } from '../src/renderers/astro/AstroInfoDeck';
 import { __resetAiSnapshots, registerAiSnapshot } from '../src/ai/snapshotRegistry';
 import { __resetTechniqueSnapshots, saveTechniqueSnapshot } from '../src/ai/techniqueSnapshots';
 import { sourceSignature } from '../src/ai/sourceIdentity';

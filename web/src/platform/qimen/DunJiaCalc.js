@@ -4,13 +4,19 @@ import { buildFaQimenAnalysis } from './DunJiaFaCalc';
 import { LUOSHU_NUM } from './DunJiaFaDoc';
 import { parseDateParts } from './dateStrSafe';
 import { jianChuRing, formatJianChuLines } from '../calendar/jianChu';
+import { resolveDayBoundaryOptions } from '../yizhangjing/dayBoundaryOptions';
 import { GUA_POS_MAP, PALACE_NAME, OUTER_RING_CLOCKWISE } from './qimenPalaces';
-import { resolveJiGan, buildQimenOverlays, jiGanLines, tuiYanLines, normalizeQimenOverlayOptions } from './qimenOverlays';
-export { TUIYAN_VIEW_OPTIONS, TUIYAN_GONG_OPTIONS, jiGanRows, jiGanLines, tuiYanRows, tuiYanLines } from './qimenOverlays';
+import { resolveJiGan, buildQimenOverlays, jiGanLines, tuiYanLines, anGanLines, normalizeQimenOverlayOptions } from './qimenOverlays';
+export { TUIYAN_VIEW_OPTIONS, TUIYAN_GONG_OPTIONS, jiGanRows, jiGanLines, tuiYanRows, tuiYanLines, anGanLines } from './qimenOverlays';
 
 const DayGuiDunJia = { 甲: '未', 乙: '申', 丙: '酉', 丁: '亥', 戊: '丑', 己: '子', 庚: '丑', 辛: '午', 壬: '卯', 癸: '巳' };
 const NightGuiDunJia = { 甲: '丑', 乙: '子', 丙: '亥', 丁: '酉', 戊: '未', 己: '申', 庚: '未', 辛: '寅', 壬: '巳', 癸: '卯' };
 const LRConst = { DayGuiDunJia, NightGuiDunJia };
+
+function leapPrefix(nongli){
+	if(!nongli || !nongli.leap){ return ''; }
+	return `${nongli.month || ''}`.indexOf('闰') === 0 ? '' : '闰';
+}
 
 const JIEQI_STD_LOCAL = [
 	'小寒', '大寒', '立春', '雨水', '惊蛰', '春分',
@@ -21,7 +27,7 @@ const JIEQI_STD_LOCAL = [
 
 export function buildLocalJieqiYearSeed(year, zone){
 	const y = parseInt(year, 10);
-	if(Number.isNaN(y)){
+	if(Number.isNaN(y) || y < 1 || y > 9999){
 		return null;
 	}
 	const seed = {};
@@ -56,18 +62,66 @@ import {
 	SEX_OPTIONS, DATE_TYPE_OPTIONS, LEAP_MONTH_OPTIONS, XUSHI_OPTIONS, JIEQI_OPTIONS,
 	PAIPAN_OPTIONS, JINHAN_MENPAI_OPTIONS, KEJIA_FENDUN_OPTIONS, DAYJIA_JU_OPTIONS,
 	ZHISHI_OPTIONS, YUEJIA_QIJU_OPTIONS, YEAR_GZ_OPTIONS, MONTH_GZ_OPTIONS, DAY_GZ_OPTIONS,
-	DAY_SWITCH_OPTIONS, QIJU_METHOD_OPTIONS, QIJU_METHOD_NONSHI_OPTIONS,
-	qijuMethodUsesJieqiFa, qijuMethodOptionsFor, qijuMethodSelectValue,
-	ZHIRUN_LEAP_OPTIONS, ANGAN_MODE_OPTIONS, GODS_PRESET_OPTIONS, JIGONG_MODE_OPTIONS,
+	DAY_SWITCH_OPTIONS, QIJU_METHOD_OPTIONS, QIJU_METHOD_SHIJIA_OPTIONS, QIJU_METHOD_NONSHI_OPTIONS,
+	yinpanTimeJu, qijuMethodUsesJieqiFa, qijuMethodOptionsFor, qijuMethodSelectValue,
+	ZHIRUN_LEAP_OPTIONS, ANGAN_MODE_OPTIONS, GODS_PRESET_OPTIONS, godsPresetApplies, JIGONG_MODE_OPTIONS,
 	SHIFT_ZHIFU_OPTIONS, SCHOOL_OPTIONS, KONG_MODE_OPTIONS, MA_MODE_OPTIONS,
 	TIME_ALG_OPTIONS, YIXING_OPTIONS, CHART_CATEGORY_OPTIONS, YEARJIA_JU_OPTIONS
 } from './DunJiaOptions';
+const YIQI_SEQ = '戊己庚辛壬癸丁丙乙'.split('');
 const TEN_GAN = '甲乙丙丁戊己庚辛壬癸'.split('');
 const DOOR_HOME = { 休: '坎', 生: '艮', 伤: '震', 杜: '巽', 景: '离', 死: '坤', 惊: '兑', 开: '乾' };
 const LUOSHU_GONG_SEQ = '坎坤震巽中乾兑艮离'.split('');   // 洛书 1-9 宫序(=EIGHT_GUA)
+
+function isQuanFuyin(c){
+	const norm = (g)=>(g === '中' ? (c.jiGong || '坤') : g);
+	const dun = String(c.shiDun || '').charAt(0);
+	const xunGong = Object.keys(c.dipanGua || {}).find((g)=>String(c.dipanGua[g] || '').indexOf(dun) >= 0);
+	if(!dun || !xunGong || !c.zhifuGong || !c.zhishiGong){ return false; }
+	const door = String((c.menGua || {})[norm(c.zhishiGong)] || (c.menGua || {})[c.zhishiGong] || '').charAt(0);
+	return norm(c.zhifuGong) === norm(xunGong) && DOOR_HOME[door] === norm(c.zhishiGong);
+}
+
+function flyYiqi(startGong, startGan, isYang){
+	const yi0 = YIQI_SEQ.indexOf(startGan);
+	const si = LUOSHU_GONG_SEQ.indexOf(startGong);
+	if(yi0 < 0 || si < 0){ return null; }
+	const step = isYang ? 1 : -1;
+	const out = {};
+	for(let i = 0; i < 9; i++){
+		out[LUOSHU_GONG_SEQ[((si + step * i) % 9 + 9) % 9]] = YIQI_SEQ[(yi0 + i) % 9];
+	}
+	return out;
+}
+
 export function panAnGan(mode, ctx){
 	const c = ctx || {};
 	if(!mode || mode === 'off'){ return null; }
+	if(/^zhishi_fei_yiqi/.test(mode) || mode === 'yinpan_yingan'){
+		const isYangDun = String(c.yy || '').charAt(0) === '阳';
+		let gan = String(c.shiGan || '').charAt(0);
+		if(gan === '甲'){ gan = String(c.shiDun || '').charAt(0); }
+		if(!gan){ return null; }
+		const zs = c.zhishiGong || '中';
+		const dpZhong = String((c.dipanGua || {})['中'] || '').charAt(0);
+		if(mode === 'yinpan_yingan'){
+			if(!isQuanFuyin(c)){ return panAnGan('tianpan_zhuan', c); }
+			const g = gan === dpZhong ? String((c.dipanGua || {})['坤'] || '').charAt(0) : gan;
+			return flyYiqi('中', g, isYangDun);
+		}
+		let start = zs;
+		if(mode === 'zhishi_fei_yiqi'){
+			if(zs === '中' || String((c.dipanGua || {})[zs] || '').charAt(0) === gan){ start = '中'; }
+		}else if(mode === 'zhishi_fei_yiqi_quan'){
+			if(zs === '中' || isQuanFuyin(c)){ start = '中'; }
+		}else{
+			const norm = (x)=>(x === '中' ? (c.jiGong || '坤') : x);
+			if(zs === '中' || (c.zhifuGong && norm(c.zhifuGong) === norm(zs))){
+				start = (String(c.shiGan || '').charAt(0) === '甲' && gan === dpZhong) ? zs : '中';
+			}
+		}
+		return flyYiqi(start, gan, isYangDun);
+	}
 	const out = {};
 	if(mode === 'dipan'){
 		Object.keys(c.menGua || {}).forEach((g)=>{
@@ -77,12 +131,15 @@ export function panAnGan(mode, ctx){
 		});
 		return out;
 	}
-	const isYang = c.yy === '阳';
+	const isYang = String(c.yy || '').charAt(0) === '阳';
 	const step = isYang ? 1 : -1;
 	if(mode === 'manpan_fei'){
-		// 起宫=地盘戊所在宫;自「甲」起十干自然序,洛书飞满盘(含中),第十干与首宫重合成环。
-		let startGong = '坎';
-		Object.keys(c.dipanGua || {}).forEach((g)=>{ if(c.dipanGua[g] === '戊'){ startGong = g; } });
+		// 起宫 = 时柱旬首遁仪(值符)在地盘的落宫(取不到遁仪时按戊)
+		const dun = String(c.shiDun || '').charAt(0) || '戊';
+		let startGong = null;
+		Object.keys(c.dipanGua || {}).forEach((g)=>{ if(String(c.dipanGua[g] || '').charAt(0) === dun){ startGong = g; } });
+		if(!startGong){ Object.keys(c.dipanGua || {}).forEach((g)=>{ if(String(c.dipanGua[g] || '').charAt(0) === '戊'){ startGong = g; } }); }
+		if(!startGong){ startGong = '坎'; }
 		const si = LUOSHU_GONG_SEQ.indexOf(startGong);
 		for(let i = 0; i < 9; i++){
 			const g = LUOSHU_GONG_SEQ[((si + step * i) % 9 + 9) % 9];
@@ -792,8 +849,25 @@ function getHourGanZhi(dayGanZhi, hour){
 	return `${GAN[(ganIdx + zhiIdx) % 10]}${branch}`;
 }
 
-function getCurrentJieqi(nongli){
+// 此刻(时:分:秒)是否已过当日交气时刻 jieqiTime('YYYY-MM-DD HH:mm:ss',与农历同一时区的当地钟表)。比不出 → null
+function passedDayJieqi(dateParts, jieqiTime){
+	const m = /(\d{1,2}):(\d{2})(?::(\d{2}))?\s*$/.exec(`${jieqiTime || ''}`.trim());
+	if(!m || !dateParts || !Number.isFinite(Number(dateParts.hour))){ return null; }
+	const now = Number(dateParts.hour) * 3600 + normalizeNum(dateParts.minute, 0) * 60 + normalizeNum(dateParts.second, 0);
+	return now >= Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3] || 0);
+}
+
+// 种子不可得时的兜底(本地节气表只覆盖公元 1–9999 年,域外且没有后端种子时走这里)。
+// 计算服务的农历带「当日 0 点当令节气」jieqiAtDayStart(节与中气都算);当日有交气的,钟表时刻过了交气时刻才换成它。
+function getCurrentJieqi(nongli, dateParts){
 	const jq = normalizeJieqi(nongli && nongli.jieqi ? nongli.jieqi : '');
+	const atStart = normalizeJieqi(nongli && nongli.jieqiAtDayStart ? nongli.jieqiAtDayStart : '');
+	if(atStart){
+		if(jq && passedDayJieqi(dateParts, nongli.jieqiTime) === false){
+			return atStart;
+		}
+		return jq || atStart;
+	}
 	if(jq){
 		return jq;
 	}
@@ -839,7 +913,7 @@ function latestSeedTermAt(dateParts, yearSeeds){
 // 把节当节气用,拆补/报数/无种子回退的局与阴阳遁整段错(如 2026-05-24 出「立夏上元」实为「小满上元」)。此前转盘恒走后端
 // 被遮蔽,飞盘/混合/刻家与三式本地路由一直受影响。解析序:上下文种子(后端精算)→ 本地种子(lunar-javascript,确定性)→
 // nongli.jieqi(当日交节)→ jiedelta 节令(最末兜底,仅在种子不可得时)。
-function resolveCurrentJieqi(nongli, dateParts, context, zone){
+export function resolveCurrentJieqi(nongli, dateParts, context, zone){
 	const seeds = context && context.jieqiYearSeeds ? context.jieqiYearSeeds : null;
 	let hit = latestSeedTermAt(dateParts, seeds);
 	if(!hit && dateParts && Number.isFinite(Number(dateParts.year))){
@@ -855,7 +929,7 @@ function resolveCurrentJieqi(nongli, dateParts, context, zone){
 		const term = normalizeJieqi(hit.term);
 		if(JIEQI_CODE[term]){ return term; }
 	}
-	return getCurrentJieqi(nongli || {});
+	return getCurrentJieqi(nongli || {}, dateParts);
 }
 
 function resolveFuTouByBacktrack(dayGanZhi){
@@ -1042,7 +1116,7 @@ function calcShiJiaMeta(dayGanZhi, jieqi){
 }
 
 function normalizeQijuMethod(method){
-	return ['zhirun', 'chaibu', 'maoshan', 'wurun', 'shuzi'].indexOf(method) >= 0 ? method : 'chaibu';
+	return ['zhirun', 'chaibu', 'maoshan', 'wurun', 'shuzi', 'yinpan_time'].indexOf(method) >= 0 ? method : 'chaibu';
 }
 
 export function isKinqimenMode(paiPanType){
@@ -1074,7 +1148,7 @@ export function qimenLocalOnlyOverrides(options){
 export function isQimenLocalRoute(options){
 	const o = options || {};
 	if(!isKinqimenMode(o.paiPanType)){ return true; }
-	if(o.school === '飞盘' || o.school === '混合' || o.qijuMethod === 'shuzi'){ return true; }
+	if(o.school === '飞盘' || o.school === '混合' || o.qijuMethod === 'shuzi' || o.qijuMethod === 'yinpan_time'){ return true; }
 	return qimenLocalOnlyOverrides(o).length > 0;
 }
 
@@ -1286,7 +1360,7 @@ export function normalizeKinqimenData(backendPan, fallbackPan, options, nongli){
 		qimenMode: backendPan.mode || getKinqimenMode(opts.paiPanType),
 		qimenModeLabel,
 		qimenCapabilities: backendPan.capabilities || null,
-		...(fallbackPan.jianChu ? { jianChu: jianChuRing(ganzhi, fallbackPan.dateStr) } : {}),
+		...(fallbackPan.jianChu ? { jianChu: jianChuRing(ganzhi, fallbackPan.dateStr, fallbackPan.zone) } : {}),
 		juText: juText || fallbackPan.juText,
 		jieqiText: normalizeText(getRawValue(raw, ['節氣', '节气'], fallbackPan.jieqiText)) || fallbackPan.jieqiText,
 		yinYangDun: juText.indexOf('阴遁') >= 0 ? '阴遁' : (juText.indexOf('阳遁') >= 0 ? '阳遁' : fallbackPan.yinYangDun),
@@ -1327,7 +1401,7 @@ export function normalizeKinqimenData(backendPan, fallbackPan, options, nongli){
 			paiPanLabel: getOptionLabel(PAIPAN_OPTIONS, opts.paiPanType),
 			qijuMethodLabel: normalizeText(backendPan.qijuMethod) === 'zhirun' ? '置闰' : (normalizeText(getRawValue(raw, ['排盤方式', '排盘方式'], '')) || (fallbackPan.options ? fallbackPan.options.qijuMethodLabel : '')),
 		},
-		lunarText: fallbackPan.lunarText || (nongli ? `${nongli.year || ''}年${nongli.leap ? '闰' : ''}${nongli.month || ''}${nongli.day || ''}` : ''),
+		lunarText: fallbackPan.lunarText || (nongli ? `${nongli.year || ''}年${leapPrefix(nongli)}${nongli.month || ''}${nongli.day || ''}` : ''),
 	};
 }
 
@@ -1977,7 +2051,7 @@ function buildCells(diPan, tianPan, men, shen, star, zhiFuPalace, zhiShiPalace, 
 		diGan: diPan[palaceNum] || '',
 		tianXing: star[palaceNum] || '',
 		door: men[palaceNum] || '',
-		god: (status && (status.school === '飞盘' || status.school === '混合')) ? String(shen[palaceNum] || '') : applyGodsPreset(String(shen[palaceNum] || ''), status && status.godsPreset),
+		god: (status && (status.godsPresetOn === false || (status.godsPresetOn === undefined && (status.school === '飞盘' || status.school === '混合')))) ? String(shen[palaceNum] || '') : applyGodsPreset(String(shen[palaceNum] || ''), status && status.godsPreset),
 		tianGan: tianPan[palaceNum] || '',
 		isCenter: palaceNum === 5,
 		isFeipan: !!(status && (status.school === '飞盘' || status.school === '混合')),   // 混合:门神飞泊可入中5,中宫按飞盘渲染(星仍转盘寄坤2)
@@ -2424,7 +2498,8 @@ export function buildJinhanRiJiaPan(fields, nongli, opts, context){
 	const dayGz = ganzhi.day;
 	const rec = JINHAN_TABLE[dayGz];
 	if(!rec){ return null; }
-	const jieqi = resolveCurrentJieqi(nongli || {}, dateParts, context || {}, fields && fields.zone ? fields.zone.value : undefined);
+	const chartZone = fields && fields.zone ? fields.zone.value : undefined;
+	const jieqi = resolveCurrentJieqi(nongli || {}, dateParts, context || {}, chartZone);
 	const seeds = context && context.jieqiYearSeeds ? context.jieqiYearSeeds : null;
 	const half = dayJiaHalfYear(seeds, dateParts);
 	const yang = half ? half.yang : isYangDunJieqi(jieqi);
@@ -2463,10 +2538,11 @@ export function buildJinhanRiJiaPan(fields, nongli, opts, context){
 	});
 	return {
 		isJinhan: true,
-		...(normalizeQimenOverlayOptions(opts).showJianChu ? { jianChu: jianChuRing(ganzhi, dateParts.dateStr) } : {}),
+		...(normalizeQimenOverlayOptions(opts).showJianChu ? { jianChu: jianChuRing(ganzhi, dateParts.dateStr, chartZone) } : {}),
 		dateStr: dateParts.dateStr,
+		zone: chartZone,
 		timeStr: dateParts.timeStr,
-		lunarText: nongli ? `${nongli.year || ''}年${nongli.leap ? '闰' : ''}${nongli.month || ''}${nongli.day || ''}` : '',
+		lunarText: nongli ? `${nongli.year || ''}年${leapPrefix(nongli)}${nongli.month || ''}${nongli.day || ''}` : '',
 		ganzhi,
 		cells,
 		juText: `古籍日家·${yang ? '阳盘' : '阴盘'}`,
@@ -2490,9 +2566,10 @@ export function buildJinhanRiJiaPan(fields, nongli, opts, context){
 }
 
 export function calcDunJia(fields, nongli, options, context){
+	const dayBoundary = resolveDayBoundaryOptions(options);
 	// [H-G] 日家·古籍金函系=独立体系(查表盘,无局法/三盘),早返专用构建器。
 	if(normalizeNum(options && options.paiPanType, 3) === 6){
-		return buildJinhanRiJiaPan(fields, nongli, options || {}, context);
+		return buildJinhanRiJiaPan(fields, nongli, { ...options, ...dayBoundary }, context);
 	}
 	const dateParts = parseDateTime(fields);
 	if(!dateParts){
@@ -2505,10 +2582,10 @@ export function calcDunJia(fields, nongli, options, context){
 		yimaMode: 'day',
 		timeAlg: 0,
 		shiftPalace: 0,
-		after23NewDay: 0,
 		fengJu: false,
 		zhirunLeapDays: 9,
 		...(options || {}),
+		...dayBoundary,
 	};
 	// 旧数据迁移:阴盘曾为盘式(school='阴盘'),现为起局法(qijuMethod='shuzi')。须在 normalizeSchool(阴盘→转盘) 前判 raw school,
 	// 保旧存盘(命盘/事盘/AI 快照)载入仍走报数定局。normalizeKenQimenOptions 已在 UI 层同迁,此为引擎兜底(覆盖任意直接调用方)。
@@ -2519,9 +2596,10 @@ export function calcDunJia(fields, nongli, options, context){
 	const shiftPalace = normalizeShiftPalace(opts.shiftPalace);
 
 	const ganzhi = buildGanzhiForQimen(nongli || {}, dateParts, opts, context || {});
+	const chartZone = fields && fields.zone ? fields.zone.value : undefined;
 	// [T-548] 节气含中气、时刻感知(种子优先;此前只取节令 → 每个节的后半整段错局)。
-	const jieqi = resolveCurrentJieqi(nongli || {}, dateParts, context || {}, fields && fields.zone ? fields.zone.value : undefined);
-	const paiPanMeta = resolvePaiPanMeta(opts, ganzhi, jieqi, dateParts, context || {});
+	const jieqi = resolveCurrentJieqi(nongli || {}, dateParts, context || {}, chartZone);
+	let paiPanMeta = resolvePaiPanMeta(opts, ganzhi, jieqi, dateParts, context || {});
 	let qmju = paiPanMeta.qmju || buildQmjuByMeta(paiPanMeta.yinYangDun, paiPanMeta.juShu, paiPanMeta.sanYuan);
 	// 数字起盘(起局=数字·报数,§5.5 通则):报数各位求和除9(余0作9)定局数;阴阳遁仍按节气;元沿用节气符头元。
 	// 与盘式(转/飞/混)正交——任意盘式选数字起局皆生效。报数空 → 退节气拆补(占位不崩)。报数→用神宫供右栏/快照。传本有别。
@@ -2533,6 +2611,18 @@ export function calcDunJia(fields, nongli, options, context){
 			const shuziSum = shuziDigits.split('').reduce((acc, ch)=>acc + Number(ch), 0);
 			const shuziJu = (shuziSum % 9) === 0 ? 9 : (shuziSum % 9);
 			qmju = buildQmjuByMeta(isYangDunJieqi(jieqi) ? '阳遁' : '阴遁', shuziJu, paiPanMeta.sanYuan);
+		}
+	}
+	// 阴盘·时间起局(只在时家):局数 = 年支序 + 农历月 + 农历日 + 时支序,除九取余;阴阳遁只按冬至 / 夏至
+	let yinpanInfo = null;
+	let yinpanFallback = false;
+	if(opts.qijuMethod === 'yinpan_time' && normalizeNum(opts.paiPanType, 3) === 3){
+		yinpanInfo = yinpanTimeJu(nongli || {}, ganzhi || {});
+		yinpanFallback = !yinpanInfo;
+		if(yinpanInfo){
+			const yy = isYangDunJieqi(jieqi) ? '阳遁' : '阴遁';
+			paiPanMeta = { ...paiPanMeta, yinYangDun: yy, juShu: yinpanInfo.ju };
+			qmju = buildQmjuByMeta(yy, yinpanInfo.ju, paiPanMeta.sanYuan);
 		}
 	}
 	// WP-A 盘式分流:飞盘走 panFeipan(洛书飞,一次算齐天/门/星/神+值符值使);转盘走原五函数(字节零回归)。
@@ -2596,8 +2686,8 @@ export function calcDunJia(fields, nongli, options, context){
 	const men = rotateOuterMapByShift(menBase, shiftPalace);
 	const star = rotateOuterMapByShift(starBase, shiftPalace);
 	const shen = rotateOuterMapByShift(shenBase, shiftPalace);
-	// 转盘八神名按预设分派(默认=历史恒虎玄);飞盘/混合九神保真(含勾陈/太常/朱雀),不替换。
-	if(!isFeipan && !isHuohe){
+	// 转盘八神名按预设分派(默认=历史恒虎玄);飞盘/混合九神神层取飞时保真(含勾陈/太常/朱雀),不替换。
+	if(godsPresetApplies({ school: opts.school, mixShen })){
 		Object.keys(shen).forEach((k)=>{ shen[k] = applyGodsPreset(String(shen[k] || ''), opts.godsPreset); });
 	}
 
@@ -2623,6 +2713,7 @@ export function calcDunJia(fields, nongli, options, context){
 		menGua: menByGua, dipanGua: diByGua, yy: paiPanMeta.yinYangDun,
 		shiGan, shiDun,
 		zhishiGong: zfzs && zfzs.值使门宫 ? zfzs.值使门宫[1] : '',
+		zhifuGong: zfzs && zfzs.值符星宫 ? zfzs.值符星宫[1] : '',
 		jiGong: jiGongGua,
 		tianpanGua: tianByGua,
 		jiTian: ji?.tianNum ? { gua: PALACE_NAME[ji.tianNum], gan: ji.gan } : null,
@@ -2695,6 +2786,7 @@ export function calcDunJia(fields, nongli, options, context){
 		kongWangPalaces: kongWangMeta.palaces,
 		yimaPalace: yiMaMeta.palace,
 		godsPreset: opts.godsPreset,
+		godsPresetOn: godsPresetApplies({ school: opts.school, mixShen }),
 		anGanByNum,
 		anZhiByNum,
 		school: opts.school,
@@ -2710,7 +2802,7 @@ export function calcDunJia(fields, nongli, options, context){
 	return {
 		anGan: anGanMap,   // [H-B] 每宫暗干(off=null);盘面/快照消费
 		...overlays,
-		...(overlayOptions.showJianChu ? { jianChu: jianChuRing(ganzhi, dateParts.dateStr) } : {}),
+		...(overlayOptions.showJianChu ? { jianChu: jianChuRing(ganzhi, dateParts.dateStr, chartZone) } : {}),
 		anZhi: anZhiMap,   // [H-B] 每宫暗支(showAnZhi 开时;随暗干)
 		allKong,           // [H-E] 四柱空亡全览(showAllKong 开;默认 null)
 		xunKong: xunkong,  // [H-E] {日空,时空}恒暴露(kongMarkBoth 显示层拆分消费)
@@ -2718,9 +2810,10 @@ export function calcDunJia(fields, nongli, options, context){
 		keGanZhi: paiPanMeta.keGanZhi || '',   // [H-F] 刻柱干支(时柱锚法:首刻=时柱逐刻进一;非刻家='')
 		keTimeGanZhi: paiPanMeta.keTimeGanZhi || '',   // [Q-298/T-285] 刻家所用时柱(子正换时开时可≠四柱时柱)
 		dateStr: dateParts.dateStr,
+		zone: chartZone,
 		timeStr: dateParts.timeStr,
 		realSunTime: (context && context.displaySolarTime) || (nongli ? (nongli.birth || '') : ''),
-		lunarText: nongli ? `${nongli.year || ''}年${nongli.leap ? '闰' : ''}${nongli.month || ''}${nongli.day || ''}` : '',
+		lunarText: nongli ? `${nongli.year || ''}年${leapPrefix(nongli)}${nongli.month || ''}${nongli.day || ''}` : '',
 		jiedelta: nongli ? (nongli.jiedelta || '') : '',
 		ganzhi,
 		fuTou: resolveFuTouByBacktrack(ganzhi.day),
@@ -2782,7 +2875,8 @@ export function calcDunJia(fields, nongli, options, context){
 			monthLabel: getOptionLabel(MONTH_GZ_OPTIONS, opts.monthGanZhiType),
 			dayLabel: getOptionLabel(DAY_GZ_OPTIONS, opts.dayGanZhiType),
 			daySwitchLabel: getOptionLabel(DAY_SWITCH_OPTIONS, opts.after23NewDay),
-			qijuMethodLabel: getOptionLabel(QIJU_METHOD_OPTIONS, opts.qijuMethod),
+			qijuMethodLabel: getOptionLabel(QIJU_METHOD_SHIJIA_OPTIONS, opts.qijuMethod),
+			school: opts.school || '转盘',
 			schoolLabel: getOptionLabel(SCHOOL_OPTIONS, opts.school),
 			godsPreset: opts.godsPreset || 'baihu_xuanwu',
 			godsPresetLabel: getOptionLabel(GODS_PRESET_OPTIONS, opts.godsPreset || 'baihu_xuanwu'),
@@ -2812,21 +2906,25 @@ export function calcDunJia(fields, nongli, options, context){
 			fullNameTips: !!opts.fullNameTips,
 			// 当前实际所用定局法:数字盘=报数定局;各家自有定局(年/月/日/刻);时家/综合用拆补/置闰/茅山/无闰选择。
 			dingFaLabel: (opts.qijuMethod === 'shuzi' && shuziInfo) ? '阴盘·报数定局'
+				: (yinpanInfo ? `阴盘·时间起局(年支 ${yinpanInfo.parts[0]} + 农历月 ${yinpanInfo.parts[1]} + 农历日 ${yinpanInfo.parts[2]} + 时支 ${yinpanInfo.parts[3]} = ${yinpanInfo.sum},除九余 ${yinpanInfo.sum % 9})`
+				: yinpanFallback ? '阴盘·时间起局(取不到农历数,本盘按拆补起局)'
 				: opts.paiPanType === 0 ? (opts.yearJiaJu === 'yinian' ? '逐年换局·皆阴遁' : '三元起宫·皆阴遁')
 					: opts.paiPanType === 1 ? (normalizeNum(opts.yueJiaQiJuType, 0) === 2 ? '逐月换局·皆阴遁' : (normalizeNum(opts.yueJiaQiJuType, 0) === 1 ? '年支直取·皆阴遁' : '年符头定局·皆阴遁'))
 						: opts.paiPanType === 2 ? '节气三元·六十日一局'
 							: opts.paiPanType === 4 ? (opts.keJiaFenDun === 'jieqi' ? '十分局·节气分遁' : '十分局·子后阳午后阴')
-								: getOptionLabel(QIJU_METHOD_OPTIONS, opts.qijuMethod),
+								: opts.qijuMethod === 'shuzi' ? '阴盘·报数(未填报数,本盘按拆补起局)'
+									: getOptionLabel(QIJU_METHOD_SHIJIA_OPTIONS, opts.qijuMethod)),
 			// 中间盘角标:X家（X盘）=排盘体例（定局法/盘式短名）。
 			boardTag: (function(){
 				const fam = String(getOptionLabel(PAIPAN_OPTIONS, opts.paiPanType) || '时家奇门').replace('奇门', '').replace('排盘', '');
 				let method;
-				if(opts.qijuMethod === 'shuzi' && shuziInfo){ method = '阴盘'; }
+				if((opts.qijuMethod === 'shuzi' && shuziInfo) || yinpanInfo){ method = '阴盘'; }
 				else if(opts.paiPanType === 0){ method = (opts.yearJiaJu === 'yinian' ? '逐年' : '三元'); }
 				else if(opts.paiPanType === 1){ method = (normalizeNum(opts.yueJiaQiJuType, 0) === 2 ? '逐月' : (normalizeNum(opts.yueJiaQiJuType, 0) === 1 ? '年支' : '符头')); }
 				else if(opts.paiPanType === 2){ method = '节气'; }
 				else if(opts.paiPanType === 4){ method = '十分局'; }
-				else { method = getOptionLabel(QIJU_METHOD_OPTIONS, opts.qijuMethod); }
+				else if(opts.qijuMethod === 'shuzi' || opts.qijuMethod === 'yinpan_time'){ method = '拆补'; }
+				else { method = getOptionLabel(QIJU_METHOD_SHIJIA_OPTIONS, opts.qijuMethod); }
 				const panShi = (opts.school === '飞盘') ? '飞盘' : (opts.school === '混合' ? '飞转' : '转盘');
 				return fam + '·' + panShi + '（' + method + '）';
 			})(),
@@ -2909,8 +3007,8 @@ export function buildDunJiaSnapshotText(pan){
 	lines.push(`局数：${pan.juText}`);
 	lines.push(`定局法：${pan.options.dingFaLabel || pan.options.qijuMethodLabel}`);
 	lines.push(`盘式：${pan.options.schoolLabel || '转盘（排宫）'}`);
-	// [H-B] 非默认档才出注记(默认字节稳)
-	if(pan.options.godsPresetLabel && (pan.options.godsPreset && pan.options.godsPreset !== 'baihu_xuanwu')){ lines.push(`八神取神：${pan.options.godsPresetLabel}`); }
+	// [H-B] 非默认档且八神取神管用时才出注记(飞盘 / 混合盘神层取飞走九神,写了与盘面不符)
+	if(pan.options.godsPresetLabel && (pan.options.godsPreset && pan.options.godsPreset !== 'baihu_xuanwu') && godsPresetApplies({ school: pan.options.school || pan.school, mixShen: pan.options.mixShen })){ lines.push(`八神取神：${pan.options.godsPresetLabel}`); }
 	// [H-C] 中宫寄宫非默认档注记(默认恒坤=零注记字节稳)
 	if(pan.options.jiGongModeLabel && pan.options.jiGongMode && pan.options.jiGongMode !== 'kun'){ lines.push(`中宫寄宫：${pan.options.jiGongModeLabel}`); }
 	if(pan.options.zhiShiType && pan.options.zhiShiLabel){ lines.push(`值使取法：${pan.options.zhiShiLabel}`); }
@@ -2939,14 +3037,7 @@ export function buildDunJiaSnapshotText(pan){
 	if(pan.keIndex){
 		lines.push(`刻序：本时辰第${pan.keIndex}刻${pan.keGanZhi ? `（刻柱${pan.keGanZhi}）` : ''}（十二分钟一局，${pan.options.keJiaFenDunLabel || '子后阳·午后阴'}${pan.options.keZiZhengHuanShi ? `，子正换时·时辰${pan.keTimeGanZhi || ''}` : ''}）`);   // [Q-298/T-285] 子正换时开时注明所用时辰
 	}
-	if(pan.anGan){
-		lines.push(`暗干：${pan.options.anGanModeLabel || ''}`);
-		const parts = [];
-		'坎坤震巽中乾兑艮离'.split('').forEach((gua)=>{
-			if(pan.anGan[gua]){ parts.push(`${gua}${pan.anGan[gua]}${pan.anZhi && pan.anZhi[gua] ? pan.anZhi[gua] : ''}`); }
-		});
-		if(parts.length){ lines.push(`暗干分布：${parts.join('、')}`); }
-	}
+	lines.push(...anGanLines(pan.anGan, pan.anZhi, pan.options.anGanModeLabel));
 	lines.push(...jiGanLines(pan.jiGan), ...tuiYanLines(pan.tuiYan));
 	if(pan.jianChu){ lines.push(...formatJianChuLines(pan.jianChu)); }
 	if(pan.shuziInfo){

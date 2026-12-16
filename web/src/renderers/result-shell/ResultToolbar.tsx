@@ -6,8 +6,7 @@ import {
   copyAiExportText,
   downloadAiExportText,
 } from "../../platform/aiExport";
-import { notFetched, notProvided } from "../degradeCopy";
-import { XQToastNotice } from "../../components/xq-ui/XQToast";
+import { ToastNotice } from "../../components/shared/ToastHost";
 
 /**
  * 结果页统一工具条（E13 三标准之一）。
@@ -51,7 +50,7 @@ export function ResultToolbar(props: ResultToolbarProps) {
 
   const handleCopy = async () => {
     const ok = await copyAiExportText(makeDoc().text);
-    setStatus(ok ? { tone: "ok", text: "已复制判读文本" } : { tone: "error", text: "复制失败：剪贴板不可用（已尝试退化方案）" });
+    setStatus(ok ? { tone: "ok", text: "已复制解读文稿" } : { tone: "error", text: "复制失败，请检查剪贴板权限或改用「导出 TXT」" });
   };
 
   const handleExport = () => {
@@ -82,18 +81,14 @@ export function ResultToolbar(props: ResultToolbarProps) {
         <ShadcnButton unstyled type="button" className="result-tool-btn" data-testid="result-tool-recalc" onClick={onRecalculate}>
           重算
         </ShadcnButton>
-      ) : !props.hideRecalculate ? (
-        <span className="result-tools-note" data-testid="result-tool-recalc-note">
-          {notProvided("本页重算操作")}
-        </span>
       ) : null}
       {!canExport && (
         <span className="result-tools-note" data-testid="result-tool-export-note">
-          {notFetched("排盘结果，取得结果后可复制或导出")}
+          完成排盘后即可复制或导出
         </span>
       )}
       {extra}
-      <XQToastNotice message={status?.text ?? ""} tone={status?.tone === "error" ? "danger" : "success"} onConsumed={() => setStatus(null)} />
+      <ToastNotice message={status?.text ?? ""} tone={status?.tone === "error" ? "danger" : "success"} onConsumed={() => setStatus(null)} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 
 /**
  * 玄学史离线兜底必须显式可见：
@@ -8,7 +8,6 @@ import { cleanup, render, screen } from "@testing-library/react";
  */
 describe("玄学史离线兜底提示（严禁静默降级）", () => {
   afterEach(() => {
-    cleanup();
     vi.unstubAllGlobals();
     vi.resetModules();
   });
@@ -24,7 +23,7 @@ describe("玄学史离线兜底提示（严禁静默降级）", () => {
     expect(isXuanshiFallbackActive()).toBe(true);
 
     render(<XuanShiView />);
-    expect(screen.getByRole("status").textContent).toContain("离线兜底数据");
+    expect(screen.getByRole("status").textContent).toContain("完整史料暂未加载完成");
   });
 
   it("核心数据正常加载时不出现兜底提示", async () => {
@@ -56,6 +55,6 @@ describe("玄学史离线兜底提示（严禁静默降级）", () => {
     expect(isXuanshiFallbackActive()).toBe(false);
 
     render(<XuanShiView />);
-    expect(screen.queryByText(/离线兜底数据/)).toBeNull();
+    expect(screen.queryByText(/完整史料暂未加载完成/)).toBeNull();
   });
 });

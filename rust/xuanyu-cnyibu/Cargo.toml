@@ -1,0 +1,12 @@
+[package]
+name = "xuanyu-cnyibu"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Shared offline engines for Cetian, Feigong, Guice and Jieqi divination (moved verbatim from the Tauri shell)."
+
+[dependencies]
+xuanyu-bazi = { path = "../xuanyu-bazi" }
+xuanyu-ephe = { path = "../xuanyu-ephe" }
+serde_json = { workspace = true }

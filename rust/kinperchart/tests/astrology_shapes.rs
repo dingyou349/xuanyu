@@ -5,41 +5,11 @@
 //! 核对全部现有输入，赤纬平行按 v3.15.0 参考源复录。
 #[path = "support/current_source_goldens.rs"]
 mod current_source_goldens;
-#[path = "../../horosa-western/src/western_v315_fixture.rs"]
+#[path = "../../xuanyu-western/src/western_v315_fixture.rs"]
 mod v315_fixture;
+use current_source_goldens::{golden_cases, request_args_of as args_of, same};
 use kinperchart::PerChart;
 use serde_json::Value;
-
-fn golden_cases(kind: &str) -> Vec<Value> {
-    current_source_goldens::load(kind)["cases"].as_array().expect("cases").clone()
-}
-
-/// 金标 request.params → 旧核心入参（`lat/lon` 十进制度，`PerChart` 内部与方向串等价）。
-fn args_of(case: &Value) -> Value {
-    let p = &case["request"]["params"];
-    serde_json::json!({
-        "date": p["date"], "time": p["time"], "zone": p["zone"],
-        "lat": p["latitude"], "lon": p["longitude"],
-        "hsys": p["hsys"], "zodiacal": p["zodiacal"],
-    })
-}
-
-/// 金标逐字段相等：对象键集合相同（顺序无关）、数组按序等长、数值 f64 精确（-0.0==0.0）、字符串精确。
-fn same(a: &Value, b: &Value) -> bool {
-    match (a, b) {
-        (Value::Number(x), Value::Number(y)) => {
-            let (fx, fy) = (x.as_f64().unwrap_or(f64::NAN), y.as_f64().unwrap_or(f64::NAN));
-            fx == fy || (fx == 0.0 && fy == 0.0)
-        }
-        (Value::Array(x), Value::Array(y)) => {
-            x.len() == y.len() && x.iter().zip(y.iter()).all(|(i, j)| same(i, j))
-        }
-        (Value::Object(x), Value::Object(y)) => {
-            x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).map(|w| same(v, w)).unwrap_or(false))
-        }
-        _ => a == b,
-    }
-}
 
 fn assert_all_cases(kind: &str, field: &str, get: fn(&PerChart) -> Result<Value, String>) {
     let cases = golden_cases(kind);

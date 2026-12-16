@@ -54,6 +54,16 @@ export const LRColor = {
 
 export const TianJiang = ['贵人', '螣蛇', '朱雀', '六合', '勾陈', '青龙', '天空', '白虎', '太常', '玄武', '太阴', '天后'];
 
+const TIANJIANG_SHORT = {
+	贵人: '贵', 螣蛇: '蛇', 腾蛇: '蛇', 朱雀: '雀', 六合: '合', 勾陈: '勾', 青龙: '龙',
+	天空: '空', 白虎: '虎', 太常: '常', 玄武: '玄', 太阴: '阴', 天后: '后',
+};
+
+export function shortTianJiang(name){
+	const text = `${name ?? ''}`.trim();
+	return text ? TIANJIANG_SHORT[text] || Array.from(text)[0] : '';
+}
+
 export const DayGui = {
 	'甲': '未',
 	'乙': '申',

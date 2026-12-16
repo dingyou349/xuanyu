@@ -68,16 +68,21 @@ export async function finishZeriSavedSearch(search: ZeriSavedSearch, explain: (r
 }
 
 /** Restore the editable workbench when its archive has a supported search sidecar. */
-export function loadZeriCaseSearch(chart: any, module: "tianxing" | "qimenzeri"): ZeriSavedSearch | null {
+export function loadZeriCaseSearch(chart: unknown, module: "tianxing" | "qimenzeri"): ZeriSavedSearch | null {
   if (zeriCaseSubtab(chart) !== module) return null;
-  try { return readZeriSavedSearch(chart.settings.search); }
+  try {
+    const settings = record(chart) && record(chart.settings) ? chart.settings : null;
+    return readZeriSavedSearch(settings?.search);
+  }
   catch { return null; }
 }
 
 /** Only explicitly tagged event records may change the destination subtab. */
-export function zeriCaseSubtab(value: any): "tianxing" | "qimenzeri" | "huanglizeri" | "bazizeri" | "taiyizeri" | "ziweizeri" | "liurengzeri" | "sanshizeri" | "qizhengzeri" | "indiazeri" | undefined {
-  if (value?.recordType !== "case" || value?.kind !== "zeri") return undefined;
-  const settings = value.settings;
+export function zeriCaseSubtab(value: unknown): "tianxing" | "qimenzeri" | "huanglizeri" | "bazizeri" | "taiyizeri" | "ziweizeri" | "liurengzeri" | "sanshizeri" | "qizhengzeri" | "indiazeri" | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const rec = value as { recordType?: unknown; kind?: unknown; settings?: unknown };
+  if (rec.recordType !== "case" || rec.kind !== "zeri") return undefined;
+  const settings = rec.settings && typeof rec.settings === "object" ? (rec.settings as { schema?: unknown; module?: unknown }) : undefined;
   if (settings?.schema === "zeri-tianxing-v1" && settings?.module === "tianxing") return "tianxing";
   if (settings?.schema === "zeri-qimen-v1" && settings?.module === "qimenzeri") return "qimenzeri";
   if (settings?.schema === "zeri-huangli-v1" && settings?.module === "huanglizeri") return "huanglizeri";

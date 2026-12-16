@@ -1,13 +1,25 @@
 import type { ReactNode } from "react";
-import {ASTRO_FULL_HOUSE_SYSTEMS} from "../astroSettings/astroOriginalSettingsOptions";
+import { ASTRO_FULL_HOUSE_SYSTEMS } from "../astroSettings/astroOriginalSettingsOptions";
 import type { EgyptPanelState } from "../astroEgypt/AstroEgyptDecanPanel";
+import type { AstroWheelSettings } from "../astro/astroTypes";
 
-export type AstroInfoDeckTab = "info" | "aspects" | "planets" | "classical" | "possibilities" | "patterns" | "egypt" | "details" | "interpret" | "note" | "memo";
+export type AstroInfoDeckTab =
+  | "info"
+  | "aspects"
+  | "planets"
+  | "classical"
+  | "possibilities"
+  | "patterns"
+  | "egypt"
+  | "details"
+  | "interpret"
+  | "note"
+  | "memo";
 
 export interface AstroInfoDeckProps {
-  chartData: any;
-  activeObject?: any;
-  settings?: any;
+  chartData: unknown;
+  activeObject?: unknown;
+  settings?: AstroWheelSettings;
   /** Use the full tab grid of the natal workbench and its reading sheet. */
   natalLayout?: boolean;
   /** Additional actions shown beneath the natal deck's scroll area. */
@@ -27,6 +39,15 @@ export interface AstroInfoDeckProps {
   onTabChange?: (tab: AstroInfoDeckTab) => void;
   initialEgyptState?: EgyptPanelState;
   onEgyptStateChange?: (state: EgyptPanelState) => void;
+  /** Compact 1-row primary tab bar with overflow menu (prevents 2-row wrapping on PC). */
+  singleRowTabs?: boolean;
+  /** Bidirectional highlight callbacks connecting deck rows to the star wheel. */
+  activePlanetId?: string | null;
+  onSelectPlanet?: (id: string) => void;
+  onHoverPlanet?: (id: string | null) => void;
+  activeAspectPair?: [string, string] | null;
+  onSelectAspectPair?: (pair: [string, string] | null) => void;
+  onHoverAspectPair?: (pair: [string, string] | null) => void;
 }
 
 export const ZH_NAMES: Record<string, string> = {
@@ -99,7 +120,7 @@ export const ZODIAC_NAMES: Record<string, string> = {
   Pisces: "双鱼座",
 };
 
-export const DIGNITY_ZH: Record<string, string> = {
+const DIGNITY_ZH: Record<string, string> = {
   Domicile: "庙",
   Exaltation: "旺",
   Detriment: "陷",
@@ -125,13 +146,8 @@ export const DIGNITY_ZH: Record<string, string> = {
   fall: "沦陷(落)",
 };
 
-export const CHALDEAN_ORDER = ["Saturn", "Jupiter", "Mars", "Sun", "Venus", "Mercury", "Moon"];
+const CHALDEAN_ORDER = ["Saturn", "Jupiter", "Mars", "Sun", "Venus", "Mercury", "Moon"];
 
-/**
- * 阿拉伯月宿 28 宿 (index 0 = Al-Sharatain 初星)。
- * 与 Rust 金标 web/src-tauri/src/astro_engine.rs::get_arabic_mansion 的
- * names 表逐项一一对应（不得整体旋转）。
- */
 export const MANSIONS_28 = [
   "初星 (Al-Sharatain)", "腹星 (Al-Butain)", "昴宿 (Al-Thurayya)", "毕宿 (Al-Dabaran)",
   "觜宿 (Al-Haqah)", "参宿 (Al-Hana)", "井宿 (Al-Dhira)", "鬼宿 (Al-Nathrah)",
@@ -142,44 +158,26 @@ export const MANSIONS_28 = [
   "危宿 (Saad al-Akhbiyah)", "室宿 (Al-Fargh al-Mukdim)", "壁宿 (Al-Fargh al-Thani)", "奎宿 (Batn al-Hut)",
 ];
 
-/**
- * Rust 金标 astro_engine.rs::normalize_deg 同口径归一：d % 360，负值再加 360。
- */
-export function normalizeEclipticLon(lon: number): number {
+function normalizeEclipticLon(lon: number): number {
   let deg = lon % 360;
   if (deg < 0) deg += 360;
   return deg;
 }
 
-/**
- * 阿拉伯月宿序号 (0..27)，与 Rust astro_engine.rs::get_arabic_mansion 金标一致：
- * idx = floor(normalize_deg(lon) / (360/28))。
- */
 export function arabicMansionIndex(lon: number): number {
   return Math.floor(normalizeEclipticLon(lon) / (360 / 28)) % 28;
 }
 
-/** 给定黄经的月宿名（Rust get_arabic_mansion 同表）。 */
 export function arabicMansionName(lon: number): string {
   return MANSIONS_28[arabicMansionIndex(lon)];
 }
 
-/**
- * 单度主星 (Monomoiria)，与 Rust western_classical_degrees.rs 金标一致：
- * CHALDEAN[(lon.trunc() as i64).rem_euclid(7)]。
- */
 export function monomoiriaLord(lon: number): string {
   const idx = ((Math.trunc(lon) % 7) + 7) % 7;
   return CHALDEAN_ORDER[idx];
 }
 
-/**
- * 单度主星 · 三分序（保罗式）——原版 `divination/data/monomoiriaTriplicity.js`
- * 同口径移植（Dorothean 三主表，昼夜分取）：每入新座从本座元素当令主星起，
- * 逐度沿四象流转（火→土→风→水）。金标见
- * `tests/fixtures/monomoiria-triplicity-oracle.json`（原版逐字执行 7224 例）。
- */
-export const DOROTHEAN_TRIPLICITY: Record<string, { day: string; night: string }> = {
+const DOROTHEAN_TRIPLICITY: Record<string, { day: string; night: string }> = {
   Fire: { day: "Sun", night: "Jupiter" },
   Earth: { day: "Venus", night: "Moon" },
   Air: { day: "Saturn", night: "Mercury" },
@@ -201,11 +199,14 @@ export function monomoiriaTriplicityLord(lon: number, isDiurnal: boolean): strin
   return isDiurnal ? row.day : row.night;
 }
 
-export function formatRulership(val: any): string {
+export function formatRulership(val: unknown): string {
   if (!val) return "";
   const arr = Array.isArray(val) ? val : [val];
   return arr
-    .map((item) => DIGNITY_ZH[item] || String(item))
+    .map((item) => {
+      const key = String(item);
+      return DIGNITY_ZH[key] || key;
+    })
     .filter(Boolean)
     .join(" + ");
 }
@@ -219,8 +220,8 @@ export function formatDegMin(deg: number): string {
 export function formatHouseSystemName(rawHsys?: number | string): string {
   const h = rawHsys ?? 1;
   if (typeof h === "number") {
-    const option = ASTRO_FULL_HOUSE_SYSTEMS.find(x=>x.value===h);
-    return option ? (h===1?"Alcabitus":option.label) : `Hsys ${h}`;
+    const option = ASTRO_FULL_HOUSE_SYSTEMS.find((x) => x.value === h);
+    return option ? (h === 1 ? "Alcabitus" : option.label) : `Hsys ${h}`;
   }
   const s = String(h).toLowerCase();
   return s.includes("alca") ? "Alcabitus" : s.includes("whole") ? "Whole Sign" : String(h);

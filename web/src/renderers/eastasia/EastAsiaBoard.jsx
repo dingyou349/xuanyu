@@ -22,7 +22,21 @@ const LOSHU_PALACE = [[4, 9, 2], [3, 5, 7], [8, 1, 6]];
 
 function flyValue(center, palace){ return ((center - 1 + (palace - 5)) % 9 + 9) % 9 + 1; }
 
-function NineGrid({ x, y, size, center, mark, pal, title, colors }){
+function nodeProps(ui, key, tip){
+	const selected = !!(ui && ui.selectedKey === key);
+	const pick = ()=>{ if(ui) ui.onSelect(key, tip); };
+	return {
+		className: `arts-svg-node${selected ? " is-selected" : ""}`,
+		role: "button",
+		tabIndex: 0,
+		"aria-pressed": selected,
+		"aria-label": tip,
+		onClick: pick,
+		onKeyDown: (e)=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pick(); } },
+	};
+}
+
+function NineGrid({ x, y, size, center, mark, pal, title, colors, ui }){
 	const cell = size / 3;
 	return (
 		<g>
@@ -31,9 +45,11 @@ function NineGrid({ x, y, size, center, mark, pal, title, colors }){
 				const v = flyValue(center, palace);
 				const color = (colors || MEWA_COLOR)[v];
 				const hot = v === center || v === mark;
+				const tip = `${v}${color}${hot ? " · 标记" : ""}`;
+				const sel = !!(ui && ui.selectedKey === `grid-${r}-${c}`);
 				return (
-					<g key={`${r}-${c}`} role="img" tabIndex={0} aria-label={`${v}${color}${hot ? "，标记" : ""}`}><title>{`${v}${color}${hot ? " · 标记" : ""}`}</title>
-						<rect x={x + c * cell} y={y + r * cell} width={cell} height={cell} fill="none" stroke={hot ? ACCENT : pal.stroke} strokeWidth={hot ? 2.4 : 1} />
+					<g key={`${r}-${c}`} {...nodeProps(ui, `grid-${r}-${c}`, tip)}><title>{tip}</title>
+						<rect x={x + c * cell} y={y + r * cell} width={cell} height={cell} fill={sel ? ACCENT : "none"} fillOpacity={sel ? 0.14 : 0} stroke={sel || hot ? ACCENT : pal.stroke} strokeWidth={sel || hot ? 2.4 : 1} />
 						<circle cx={x + c * cell + cell * 0.22} cy={y + r * cell + cell * 0.22} r={cell * 0.08} fill={MEWA_FILL[color] || 'none'} stroke={pal.stroke} strokeWidth={0.6} />
 						<text x={x + c * cell + cell / 2} y={y + r * cell + cell / 2} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.36} fill={hot ? ACCENT : pal.ink}>{v}</text>
 						<text x={x + c * cell + cell / 2} y={y + r * cell + cell * 0.84} textAnchor="middle" fontSize={cell * 0.13} fill={pal.ink} opacity={0.75}>{color}</text>
@@ -44,7 +60,7 @@ function NineGrid({ x, y, size, center, mark, pal, title, colors }){
 	);
 }
 
-function tibetanBoard(model, pal){
+function tibetanBoard(model, pal, ui){
 	// 南在上(藏式八卦图惯例):离居上,顺时针 坤 兑 乾 坎 艮 震 巽
 	// 外 285 / 内 170:带深 ≈106(按中线方向),两行字(卦名 26 + 方位五行 13)斜放在四个隅卦里也不碰斜边;
 	// 内八边形边心距 157 > 九宫半对角 148.5,九宫不顶内框
@@ -63,22 +79,24 @@ function tibetanBoard(model, pal){
 				const my = pts.reduce((a, p)=>a + p[1], 0) / 4;
 				const hot = pk.key === yearKey;
 				const day = pk.key === dayKey;
+				const tip = `${pk.gua} · ${pk.dir} · ${pk.element}${hot ? " · 流年八卦" : ""}${day ? " · 出生日八卦" : ""}`;
+				const sel = !!(ui && ui.selectedKey === `pk-${pk.key}`);
 				return (
-					<g key={pk.key} role="img" tabIndex={0} aria-label={`${pk.gua}，${pk.dir}，${pk.element}${hot ? "，流年八卦" : ""}${day ? "，出生日八卦" : ""}`}><title>{`${pk.gua} ${pk.dir} ${pk.element}${hot ? " · 流年" : ""}${day ? " · 出生日" : ""}`}</title>
-						<polygon points={pts.map((p)=>p.join(',')).join(' ')} fill={hot ? ACCENT : 'none'} fillOpacity={hot ? 0.18 : 0} stroke={hot || day ? ACCENT : pal.stroke} strokeWidth={hot ? 2.4 : (day ? 1.8 : 1)} strokeDasharray={day && !hot ? '6 4' : undefined} />
+					<g key={pk.key} {...nodeProps(ui, `pk-${pk.key}`, tip)}><title>{tip}</title>
+						<polygon points={pts.map((p)=>p.join(',')).join(' ')} fill={sel || hot ? ACCENT : 'none'} fillOpacity={sel ? 0.24 : (hot ? 0.18 : 0)} stroke={sel || hot || day ? ACCENT : pal.stroke} strokeWidth={sel || hot ? 2.4 : (day ? 1.8 : 1)} strokeDasharray={day && !hot && !sel ? '6 4' : undefined} />
 						{/* 两行字以带的几何中心(梯形四角平均)为中心上下对称排,dominantBaseline 定在字身中线,不靠基线猜偏移 */}
 						<text x={mx} y={my - 12} textAnchor="middle" dominantBaseline="central" fontSize={26} fill={hot ? ACCENT : pal.ink}>{pk.gua}</text>
 						<text x={mx} y={my + 17} textAnchor="middle" dominantBaseline="central" fontSize={13} fill={pal.ink} opacity={0.8}>{pk.dir} · {pk.element}</text>
 					</g>
 				);
 			})}
-			<NineGrid x={C - 105} y={C - 105} size={210} center={model.mewa.birth} mark={model.mewa.year} pal={pal} />
-			<text x={C} y={VIEW - 12} textAnchor="middle" fontSize={12} fill={pal.ink} opacity={0.75}>{yearKey ? `实框 = ${model.flowYear} 年流年八卦 · ` : `${model.flowYear} 年早于出生,无流年八卦 · `}虚框 = 出生日八卦 · 九宫中宫为本命 {model.mewa.birth}</text>
+			<NineGrid x={C - 105} y={C - 105} size={210} center={model.mewa.birth} mark={model.mewa.year} pal={pal} ui={ui} />
+			<text x={C} y={VIEW - 12} textAnchor="middle" fontSize={12} fill={pal.ink} opacity={0.75}>{yearKey ? `实框 = ${model.flowYear} 年流年八卦 · ` : `${model.flowYear} 年早于出生，无流年八卦 · `}虚框 = 出生日八卦 · 九宫中宫为本命 {model.mewa.birth}</text>
 		</g>
 	);
 }
 
-function zurkhaiBoard(model, pal){
+function zurkhaiBoard(model, pal, ui){
 	const R = 230;
 	const at = (i, rr)=>{ const a = (-90 + i * 30) * Math.PI / 180; return [C + rr * Math.cos(a), C + rr * Math.sin(a)]; };
 	const yi = EAST_ASIA_BRANCHES.indexOf(model.zurkhai.yearZhi);
@@ -100,9 +118,11 @@ function zurkhaiBoard(model, pal){
 			{ZHI_LIST.map((zhi, i)=>{
 				const [x, y] = at(i, R - 40);
 				const hot = i === yi || i === mi;
+				const tip = `${zhi}（${EAST_ASIA_ANIMALS[i]}）${i === yi ? " · 年支" : ""}${i === mi ? " · 月支" : ""}`;
+				const sel = !!(ui && ui.selectedKey === `zhi-${zhi}`);
 				return (
-					<g key={zhi}>
-						<circle cx={x} cy={y} r={30} fill={hot ? ACCENT : 'none'} fillOpacity={hot ? 0.2 : 0} stroke={hot ? ACCENT : pal.stroke} strokeWidth={hot ? 2.2 : 1} />
+					<g key={zhi} {...nodeProps(ui, `zhi-${zhi}`, tip)}><title>{tip}</title>
+						<circle cx={x} cy={y} r={30} fill={sel || hot ? ACCENT : 'none'} fillOpacity={sel ? 0.26 : (hot ? 0.2 : 0)} stroke={sel || hot ? ACCENT : pal.stroke} strokeWidth={sel || hot ? 2.4 : 1} />
 						<text x={x} y={y - 4} textAnchor="middle" fontSize={22} fill={hot ? ACCENT : pal.ink}>{zhi}</text>
 						<text x={x} y={y + 16} textAnchor="middle" fontSize={11} fill={pal.ink} opacity={0.8}>{EAST_ASIA_ANIMALS[i]}</text>
 					</g>
@@ -117,7 +137,7 @@ function zurkhaiBoard(model, pal){
 	);
 }
 
-function sanmeiBoard(model, pal){
+function sanmeiBoard(model, pal, ui){
 	const sm = model.sanmei;
 	if(!sm){ return null; }
 	const colW = 150;
@@ -131,9 +151,11 @@ function sanmeiBoard(model, pal){
 					{rows.map(([label, get], r)=>{
 						const v = get(p, i);
 						const voidHit = r === 1 && sm.tenchusatsu.indexOf(v) >= 0;
+						const tip = `${p.label}柱${label}：${v}${voidHit ? "（天中杀）" : ""}`;
+						const sel = !!(ui && ui.selectedKey === `sm-${p.label}-${label}`);
 						return (
-							<g key={label}>
-								<rect x={x0 + colW * i + 10} y={130 + r * 110} width={colW - 20} height={96} fill="none" stroke={voidHit ? ACCENT : pal.stroke} strokeWidth={voidHit ? 2.4 : 1} />
+							<g key={label} {...nodeProps(ui, `sm-${p.label}-${label}`, tip)}><title>{tip}</title>
+								<rect x={x0 + colW * i + 10} y={130 + r * 110} width={colW - 20} height={96} fill={sel ? ACCENT : "none"} fillOpacity={sel ? 0.14 : 0} stroke={sel || voidHit ? ACCENT : pal.stroke} strokeWidth={sel || voidHit ? 2.4 : 1} />
 								<text x={x0 + colW * i + colW / 2} y={130 + r * 110 + 56} textAnchor="middle" dominantBaseline="central" fontSize={46} fill={r === 2 ? ACCENT : pal.ink}>{v}</text>
 							</g>
 						);
@@ -146,22 +168,22 @@ function sanmeiBoard(model, pal){
 	);
 }
 
-function ninestarBoard(model, pal){
+function ninestarBoard(model, pal, ui){
 	const k = model.ninestar;
 	if(!k){ return null; }
 	return (
 		<g>
-			<NineGrid x={C - 210} y={C - 200} size={420} center={k.honmei} mark={k.getsumei} pal={pal} colors={STAR_COLOR} title={`本命星 ${k.honmeiName} 入中 · 月命星 ${k.getsumeiName}`} />
+			<NineGrid x={C - 210} y={C - 200} size={420} center={k.honmei} mark={k.getsumei} pal={pal} colors={STAR_COLOR} title={`本命星 ${k.honmeiName} 入中 · 月命星 ${k.getsumeiName}`} ui={ui} />
 		</g>
 	);
 }
 
 const BODY = [['leftShoulder', 'head', 'rightShoulder'], ['leftHand', 'chest', 'rightHand'], ['leftFoot', 'belly', 'rightFoot']];
-function loshuBoard(model, pal){
+function loshuBoard(model, pal, ui){
 	const ls = model.loshu[0];
 	if(!ls){ return null; }
 	if(ls.beforeBirth){
-		return <text x={C} y={C} textAnchor="middle" fontSize={16} fill={pal.ink}>{ls.year} 年早于出生(公历生年 {model.facts.civil.year} 年),不排洛书流年</text>;
+		return <text x={C} y={C} textAnchor="middle" fontSize={16} fill={pal.ink}>{ls.year} 年早于出生(公历生年 {model.facts.civil.year} 年），不排洛书流年</text>;
 	}
 	const byKey = {};
 	ls.cells.forEach((c)=>{ byKey[c.key] = c; });
@@ -175,9 +197,11 @@ function loshuBoard(model, pal){
 			{BODY.map((row, r)=>row.map((key, c)=>{
 				const item = byKey[key];
 				const hot = item && item.active;
+				const tip = item ? `${item.label}：数 ${item.value}${hot ? " · 当年落宫" : ""}` : key;
+				const sel = !!(ui && ui.selectedKey === `ls-${key}`);
 				return (
-					<g key={key}>
-						<rect x={x + c * cell} y={y + r * cell} width={cell} height={cell} fill={hot ? ACCENT : 'none'} fillOpacity={hot ? 0.18 : 0} stroke={hot ? ACCENT : pal.stroke} strokeWidth={hot ? 2.4 : 1} />
+					<g key={key} {...nodeProps(ui, `ls-${key}`, tip)}><title>{tip}</title>
+						<rect x={x + c * cell} y={y + r * cell} width={cell} height={cell} fill={sel || hot ? ACCENT : 'none'} fillOpacity={sel ? 0.24 : (hot ? 0.18 : 0)} stroke={sel || hot ? ACCENT : pal.stroke} strokeWidth={sel || hot ? 2.4 : 1} />
 						<text x={x + c * cell + cell / 2} y={y + r * cell + cell / 2} textAnchor="middle" dominantBaseline="central" fontSize={cell * 0.38} fill={hot ? ACCENT : pal.ink}>{item ? item.value : ''}</text>
 						<text x={x + c * cell + cell / 2} y={y + r * cell + cell * 0.86} textAnchor="middle" fontSize={14} fill={pal.ink} opacity={0.8}>{item ? item.label : ''}</text>
 					</g>
@@ -205,30 +229,33 @@ function HexGlyph({ x, y, w, num, pal, accent }){
 }
 
 const PLANET_CN = { Sun: '太阳', Moon: '月亮', Mercury: '水星', Venus: '金星', Mars: '火星', Jupiter: '木星', Saturn: '土星' };
-function ichingBoard(model, pal){
+function ichingBoard(model, pal, ui){
 	const rows = model.iching.rows;
 	if(!rows.length){
-		return <text x={C} y={C} textAnchor="middle" fontSize={16} fill={pal.ink}>先在「占星」页排出本命盘,易卦星盘读它的星位与宫位</text>;
+		return <text x={C} y={C} textAnchor="middle" fontSize={17} fill={pal.ink}>本命星位数据尚未就绪，请核对出生时间与地点后重试</text>;
 	}
 	const order = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'];
 	const sorted = rows.slice().sort((a, b)=>order.indexOf(a.id) - order.indexOf(b.id));
 	const rowH = Math.min(78, (VIEW - 60) / sorted.length);
-	const top = (VIEW - rowH * sorted.length) / 2 + 10;
-	const x0 = C - 250;
+	const top = (VIEW - rowH * sorted.length) / 2 + 12;
+	const x0 = C - 280;
 	return (
 		<g>
-			<text x={x0 + 160} y={top - 18} textAnchor="middle" fontSize={13} fill={pal.ink} opacity={0.8}>度卦</text>
-			<text x={x0 + 370} y={top - 18} textAnchor="middle" fontSize={13} fill={pal.ink} opacity={0.8}>合入星的三爻后</text>
+			<text x={x0 + 215} y={top - 14} textAnchor="middle" fontSize={17} fill={pal.ink} opacity={0.85}>度卦</text>
+			<text x={x0 + 430} y={top - 14} textAnchor="middle" fontSize={17} fill={pal.ink} opacity={0.85}>合入星的三爻后</text>
 			{sorted.map((r, i)=>{
 				const y = top + i * rowH;
+				const tip = `${PLANET_CN[r.id] || r.id} · ${trigramName(r.trigram)}${r.toUpper ? "合上卦" : "合下卦"} · 度卦 ${hexName(r.degree)} → 合后 ${hexName(r.degreeMerged)}`;
+				const sel = !!(ui && ui.selectedKey === `ic-${r.id}`);
 				return (
-					<g key={r.id}>
-						<text x={x0} y={y + 26} fontSize={16} fill={pal.ink}>{PLANET_CN[r.id] || r.id}</text>
-						<text x={x0} y={y + 46} fontSize={11} fill={pal.ink} opacity={0.75}>{trigramName(r.trigram)} · {r.toUpper ? '合上卦' : '合下卦'}</text>
-						<HexGlyph x={x0 + 100} y={y + 4} w={40} num={r.degree} pal={pal} />
-						<text x={x0 + 150} y={y + 32} fontSize={13} fill={pal.ink}>{hexName(r.degree)}</text>
-						<HexGlyph x={x0 + 310} y={y + 4} w={40} num={r.degreeMerged} pal={pal} accent />
-						<text x={x0 + 360} y={y + 32} fontSize={13} fill={pal.ink}>{hexName(r.degreeMerged)}</text>
+					<g key={r.id} {...nodeProps(ui, `ic-${r.id}`, tip)}><title>{tip}</title>
+						<rect x={x0 - 8} y={y - 2} width={576} height={rowH - 8} rx={8} fill={sel ? ACCENT : "transparent"} fillOpacity={sel ? 0.14 : 0} stroke={sel ? ACCENT : "none"} strokeWidth={1.5} />
+						<text x={x0} y={y + 24} fontSize={20} fill={sel ? ACCENT : pal.ink}>{PLANET_CN[r.id] || r.id}</text>
+						<text x={x0} y={y + 48} fontSize={17} fill={pal.ink} opacity={0.82}>{trigramName(r.trigram)} · {r.toUpper ? '合上卦' : '合下卦'}</text>
+						<HexGlyph x={x0 + 150} y={y + 4} w={42} num={r.degree} pal={pal} />
+						<text x={x0 + 202} y={y + 34} fontSize={18} fill={pal.ink}>{hexName(r.degree)}</text>
+						<HexGlyph x={x0 + 365} y={y + 4} w={42} num={r.degreeMerged} pal={pal} accent />
+						<text x={x0 + 417} y={y + 34} fontSize={18} fill={pal.ink}>{hexName(r.degreeMerged)}</text>
 					</g>
 				);
 			})}
@@ -239,7 +266,9 @@ function ichingBoard(model, pal){
 const BOARDS = { tibetan: tibetanBoard, zurkhai: zurkhaiBoard, sanmei: sanmeiBoard, ninestar: ninestarBoard, loshu: loshuBoard, iching: ichingBoard };
 
 export default class EastAsiaBoard extends React.Component {
-	constructor(props){ super(props); }
+	constructor(props){ super(props); this.state = { selectedKey: "", selectedTip: "" }; }
+	componentDidUpdate(prevProps){ if((prevProps.tab !== this.props.tab || prevProps.model !== this.props.model) && this.state.selectedKey){ this.setState({ selectedKey: "", selectedTip: "" }); } }
+	handleSelect = (key, tip)=>{ this.setState((s)=>s.selectedKey === key ? { selectedKey: "", selectedTip: "" } : { selectedKey: key, selectedTip: tip }); };
 	// Theme colors follow CSS rather than a reference appearance subscription.
 	// No external appearance listener is retained.
 
@@ -255,10 +284,14 @@ export default class EastAsiaBoard extends React.Component {
 			) : null;
 		}
 		const draw = BOARDS[tab] || BOARDS.tibetan;
+		const ui = { selectedKey: this.state.selectedKey, onSelect: this.handleSelect };
 		return (
-			<svg className="arts-diagram" role="img" aria-label={label || tab} viewBox={`0 0 ${VIEW} ${VIEW}`} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block', maxHeight: '100%' }}>
-				{draw(model, pal)}
-			</svg>
+			<div className="arts-diagram-wrap">
+				<svg className="arts-diagram" role="img" aria-label={label || tab} viewBox={`0 0 ${VIEW} ${VIEW}`} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block', maxHeight: '100%' }}>
+					{draw(model, pal, ui)}
+				</svg>
+				{this.state.selectedTip ? <div className="arts-selection-tip" role="status" data-testid="eastasia-selection-tip">{this.state.selectedTip}</div> : null}
+			</div>
 		);
 	}
 }

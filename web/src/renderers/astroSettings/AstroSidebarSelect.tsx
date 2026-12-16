@@ -1,6 +1,6 @@
 import { FieldRow } from "@/components/shared/FieldLayout";
 import { useId } from "react";
-import { XQSelect, type XQSelectOption } from "../../components/xq-ui";
+import { FieldSelect, type FieldSelectOption } from "../../components/shared";
 import { ASTRO_FULL_HOUSE_SYSTEMS, ASTRO_SIDEREAL_AYANAMSA_OPTIONS } from "./astroOriginalSettingsOptions";
 import { SCHOOL_PRESET_OPTIONS } from "./astroSchoolPresets";
 
@@ -29,7 +29,7 @@ export function AstroSidebarSelect<T extends string | number>({
   ariaLabel?: string;
   value: T;
   onChange: (value: T) => void;
-  options: readonly XQSelectOption<T>[];
+  options: readonly FieldSelectOption<T>[];
   disabled?: boolean;
 }) {
   const id = `astro-sidebar-select-${useId()}`;
@@ -37,7 +37,7 @@ export function AstroSidebarSelect<T extends string | number>({
   const available = options.some((option) => String(option.value) === String(value))
     ? options : [{ value, label: "未选择", disabled: true }, ...options];
   return <FieldRow label={label} htmlFor={id} density="compact" className="relative-settings-field">
-    <XQSelect id={id} ariaLabel={ariaLabel} value={value} onChange={onChange}
+    <FieldSelect id={id} ariaLabel={ariaLabel} value={value} onChange={onChange}
       options={[...available]} disabled={disabled} selectClassName="relative-settings-select" />
   </FieldRow>;
 }

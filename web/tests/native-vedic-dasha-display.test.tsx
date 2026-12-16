@@ -2,6 +2,7 @@ import React from "react";
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { VedicDashaDeck } from "../src/renderers/vedic/VedicDashaDeck";
+import { openVedicDeckTab } from "./helpers/vedic";
 
 describe("India Dasha inspector consumes original native data", () => {
   it("renders actual D1 D60 source-deity segments, not a calculation from selected varga", () => {
@@ -14,7 +15,7 @@ describe("India Dasha inspector consumes original native data", () => {
         ], beneficCount: 1, maleficCount: 0,
       }},
     }} />);
-    fireEvent.click(screen.getByRole("tab", { name: "分盘" }));
+    openVedicDeckTab("分盘");
     expect(screen.getByText(/Brahmā/)).toHaveTextContent("第 22 / 60");
     expect(screen.getByText(/Brahmā/)).toHaveTextContent("双鱼");
   });

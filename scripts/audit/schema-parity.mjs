@@ -13,7 +13,7 @@ import process from 'node:process';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(SCRIPT_DIR, '..', '..');
-const MIGRATIONS_DIR = join(ROOT, 'backend', 'cloud-node', 'migrations');
+const MIGRATIONS_DIR = join(ROOT, 'backend', 'cloud-go', 'migrations');
 const ARTIFACT_PATH = join(ROOT, '.artifacts', 'schema-parity.json');
 const BASELINE_PATH = join(MIGRATIONS_DIR, 'schema-baseline.json');
 

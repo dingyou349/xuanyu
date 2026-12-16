@@ -1,7 +1,8 @@
-import type { KeyboardEvent, ReactNode } from "react";
+import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/design/cn";
 import { HolographicLayers } from "./holographic-surface";
-import { Tabs, TabsList, TabsTrigger } from "./tabs";
+import { Tabs, TabsList, TabsTrigger, type TabsListShape, type TabsListVariant } from "./tabs";
+import { useTabScrollFades } from "./useTabScrollFades";
 
 export interface TabNavigationItem<T extends string> {
   value: T;
@@ -15,13 +16,46 @@ export interface TabNavigationProps<T extends string> {
   value: T;
   items: TabNavigationItem<T>[];
   onValueChange: (value: T) => void;
+  /** Visual grammar: hairline line, precision segmented track, or compact inset sub-segmented track. */
+  variant?: TabsListVariant;
+  /** Corner geometry for segmented controls (`rounded` 10px/7px for decks/drawers, `pill` 999px for toolbars). */
+  shape?: TabsListShape;
+  /** Distribute horizontal tabs across available width (defaults to true). */
+  fill?: boolean;
+  /** Optional class on the Tabs root wrapper. */
+  className?: string;
+  /** Optional class on the inner TabsList element. */
+  listClassName?: string;
+  /** Automatically reveal the active tab horizontally when overflowing (defaults to true). */
+  revealActive?: boolean;
   /** Draw the shared foil and provide stable hit areas within a holographic motion scope. */
   holographic?: boolean;
   "aria-label"?: string;
 }
 
 /** A controlled tab list for panels rendered by the caller. */
-export function TabNavigation<T extends string>({ value, items, onValueChange, holographic = false, "aria-label": label }: TabNavigationProps<T>) {
+export function TabNavigation<T extends string>({
+  value,
+  items,
+  onValueChange,
+  variant = "line",
+  shape = "rounded",
+  fill = true,
+  className,
+  listClassName,
+  revealActive = true,
+  holographic = false,
+  "aria-label": label,
+}: TabNavigationProps<T>) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const itemSignature = items.map((item) => `${item.value}:${item.disabled ? 1 : 0}`).join("|");
+  const { fadeStart, fadeEnd } = useTabScrollFades({
+    listRef,
+    activeKey: value,
+    itemSignature,
+    revealActive,
+  });
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
     const enabledItems = items.filter((item) => !item.disabled);
@@ -41,10 +75,21 @@ export function TabNavigation<T extends string>({ value, items, onValueChange, h
     buttons[nextIndex].focus();
   };
 
-  return <Tabs unstyled className="min-w-0" value={value} onValueChange={(next) => {
+  return <Tabs unstyled className={cn("min-w-0", className)} value={value} onValueChange={(next) => {
     if (typeof next === "string") onValueChange(next as T);
   }}>
-    <TabsList unstyled fill className="xy-tabs" aria-label={label} onKeyDownCapture={onKeyDown}>
+    <TabsList
+      ref={listRef}
+      unstyled
+      fill={fill}
+      variant={variant}
+      shape={shape}
+      fadeStart={fadeStart}
+      fadeEnd={fadeEnd}
+      className={cn("xy-tabs", listClassName)}
+      aria-label={label}
+      onKeyDownCapture={onKeyDown}
+    >
       {items.map((item) => {
         const trigger = <TabsTrigger unstyled key={item.value} value={item.value}
           id={item.id} aria-controls={item.controlsId} disabled={item.disabled}

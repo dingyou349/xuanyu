@@ -10,7 +10,10 @@ import { auxiliaryLabBaseRequest } from "./labSettingsStore";
 import { buildTransformRequest, readTransformSettings, transformSettingsStore } from "./transform/transformSettings";
 import { readZodiacSettings, zodiacSettingsStore } from "./zodiac/zodiacSettings";
 
-type Data=Record<string,any>;
+type Data=Record<string,unknown>;
+type ClassicalSpecItem={key:string;backendKey?:string;label?:string;valueType?:string;send?:string;options?:ReadonlyArray<{value:unknown}>};
+const classicalParamSpecs=CLASSICAL_PARAM_SPEC as ReadonlyArray<ClassicalSpecItem>;
+
 export function labCoordinate(raw:unknown,axis:"lat"|"lon"):number {
   const text=String(raw??"").trim(),match=/^(\d{1,3})([nsew])(\d{1,2})(?::(\d{1,2}(?:\.\d+)?))?$/i.exec(text);
   let value:number;
@@ -24,23 +27,24 @@ export function labCoordinate(raw:unknown,axis:"lat"|"lon"):number {
 
 /** One native request shape for the page and AI, including explicit zero/false values. */
 export function auxiliaryLabCalculationParams(source:Data):Data {
-  const raw=auxiliaryLabBaseRequest(source),globals=getClassicalChartGlobals();
+  const raw=auxiliaryLabBaseRequest(source),globals=getClassicalChartGlobals() as Data;
   const birth=String(raw.birth||"").split(/[ T]/);
-  const date=civilInputDateToSlash(raw.date||birth[0]),time=String(raw.time||birth[1]||""),zone=String(raw.zone||"");
+  const date=civilInputDateToSlash(String(raw.date||birth[0]||"")),time=String(raw.time||birth[1]||""),zone=String(raw.zone||"");
+  const adValue=typeof raw.ad==="number"||typeof raw.ad==="string" ? raw.ad : undefined;
   const zoneMatch=/^([+-])(\d{2}):(\d{2})$/.exec(zone);
   if (!date || !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(time)
-    || !Number.isFinite(civilInputMomentWallMs(`${civilInputDateKey(date,raw.ad)} ${time}`))
-    || !zoneMatch || Number(zoneMatch[2])>14 || Number(zoneMatch[3])>59 || Number(zoneMatch[2])===14&&Number(zoneMatch[3])!==0)
+    || !Number.isFinite(civilInputMomentWallMs(`${civilInputDateKey(date,adValue)} ${time}`))
+    || !zoneMatch || Number(zoneMatch[2])>14 || Number(zoneMatch[3])>59 || (Number(zoneMatch[2])===14&&Number(zoneMatch[3])!==0))
     throw Error("辅盘缺少有效出生时间或时区");
   const get=(key:string)=> {
-    const spec=(CLASSICAL_PARAM_SPEC as Data[]).find(item=>item.key===key);
+    const spec=classicalParamSpecs.find(item=>item.key===key);
     return raw[key] ?? (spec?.backendKey ? raw[spec.backendKey] : undefined) ?? globals[key];
   };
-  for (const spec of CLASSICAL_PARAM_SPEC as Data[]) {
+  for (const spec of classicalParamSpecs) {
     const value=get(spec.key);if (value===undefined || value===null || value==="") continue;
     const normalized=spec.valueType==="str" ? String(value) : value===true ? 1 : value===false ? 0 : Number(value);
-    if (typeof normalized==="number" && (!Number.isFinite(normalized) || spec.valueType==="int"&&!Number.isInteger(normalized))
-      || spec.options && !spec.options.some((item:Data)=>item.value===normalized)) throw Error(`辅盘口径无效：${spec.label}`);
+    if ((typeof normalized==="number" && (!Number.isFinite(normalized) || (spec.valueType==="int"&&!Number.isInteger(normalized))))
+      || (spec.options && !spec.options.some((item)=>item.value===normalized))) throw Error(`辅盘口径无效：${spec.label ?? spec.key}`);
   }
   if (Number(get("termsVariant"))===4) {
     let table:ReturnType<typeof parsePdCustomTerms>|null=null;
@@ -70,8 +74,12 @@ export function auxiliaryLabCalculationParams(source:Data):Data {
 export function auxiliaryLabSettingsFingerprint(keys:readonly string[]):unknown {
   if (!keys.some(key=>key==="transformchart"||key==="zodiacsystems")) return null;
   let formatting:Data={},customTerms="";
-  try {formatting={onlyRulerExaltReception:JSON.parse(localStorage.getItem(GLOBAL_SETUP_STORAGE_KEY)||"{}").showOnlyRulExaltReception,
-    lifespanMethod:localStorage.getItem("horosa.lifespan.method")||"ptolemy"};customTerms=localStorage.getItem(PD_CUSTOM_TERMS_STORAGE)||"";} catch { /* Default formatter values. */ }
+  try {
+    const savedGlobal=JSON.parse(localStorage.getItem(GLOBAL_SETUP_STORAGE_KEY)||"{}") as Data;
+    formatting={onlyRulerExaltReception:savedGlobal.showOnlyRulExaltReception,
+      lifespanMethod:localStorage.getItem("horosa.lifespan.method")||"ptolemy"};
+    customTerms=localStorage.getItem(PD_CUSTOM_TERMS_STORAGE)||"";
+  } catch { /* Default formatter values. */ }
   return {classical:getClassicalChartGlobals(),formatting,customTerms,after23NewDay:defaultAfter23NewDay(),lateZiHourUseNextDay:defaultLateZiHourUseNextDay(),
     ...(keys.includes("transformchart") ? {transform:buildTransformRequest({},readTransformSettings())}:{}),
     ...(keys.includes("zodiacsystems") ? {zodiac:readZodiacSettings().version}:{})};

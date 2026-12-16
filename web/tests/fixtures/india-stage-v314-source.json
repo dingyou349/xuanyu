@@ -4,8 +4,13 @@
     "web/src/renderers/vedic/IndiaSbcChart.jsx": {
       "source": "components/astro/IndiaSbcChart.js",
       "originalSha256": "92fd71dbc98e0254abb4d526ca633a1b54b177555789d73edcdfd591944c1ec1",
-      "portedSha256": "1152e5e13e3d03547d81fd8f413c09ac65a309f80654a6e571051884939ffbdd",
+      "portedSha256": "44b81989d10c5a188564c69289614f60d5cb0da7e224a5fe426d74ce34f0b86f",
       "operations": [
+        {
+          "from": "export const INDIA_SBC_SCU_KEYS",
+          "to": "const INDIA_SBC_SCU_KEYS",
+          "count": 1
+        },
         {
           "from": "import { indiaChartShouldUpdate } from './IndiaSouthChart';",
           "to": "import { Button as ShadcnButton } from '../../components/ui/button';",
@@ -46,8 +51,13 @@
     "web/src/renderers/vedic/IndiaTripatakiChart.jsx": {
       "source": "components/astro/IndiaTripatakiChart.js",
       "originalSha256": "572a5feed4d3ae515c4deee685b4e1f561f9e5d5317525b55364254174a9a7c4",
-      "portedSha256": "6a451ab24e0ee4921bf2f81234072cadb508e4e39d9e3e6ae938d3e3df8acb86",
+      "portedSha256": "6a3aa853a32979e3b87e37077662635e708cd6569e21a13b01eaaaa7e9719be9",
       "operations": [
+        {
+          "from": "export const INDIA_TRIPATAKI_SCU_KEYS",
+          "to": "const INDIA_TRIPATAKI_SCU_KEYS",
+          "count": 1
+        },
         {
           "from": "import { indiaChartShouldUpdate } from './IndiaSouthChart';",
           "to": "import { Button as ShadcnButton } from '../../components/ui/button';",

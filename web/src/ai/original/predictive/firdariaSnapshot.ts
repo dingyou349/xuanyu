@@ -31,15 +31,39 @@ import { msg } from "./snapshotMsg";
 import { appendPlanetHouseInfoById } from "../astro/planetHouseInfo";
 import { getFirdariaInterp } from "./firdariaInterp";
 
+type UnknownRecord = Record<string, unknown>;
+
+const astroConstMod = AstroConst as unknown as {
+	ZODIACAL: Record<string, string>;
+	SIDEREAL: string;
+	HouseSys: Record<string, string>;
+};
+const astroTxtMsg = (AstroText as unknown as { AstroTxtMsg?: Record<string, string> }).AstroTxtMsg || {};
+
+function asRecord(value: unknown): UnknownRecord {
+	return value && typeof value === 'object' && !Array.isArray(value) ? (value as UnknownRecord) : {};
+}
+
+interface FirdariaSubRow {
+	subDirect?: unknown;
+	date?: unknown;
+}
+
+interface FirdariaMainRow {
+	mainDirect?: unknown;
+	subDirect?: FirdariaSubRow[];
+}
+
 const AI_EXPORT_PLANET_INFO = {
 	showHouse: 1,
 	showRuler: 1,
 };
 
 // [YB v42] 补厚 helper 容错：缺失导出经 import 拿到 undefined 时返回 []，不炸整个 builder。
-const safeHelperLines = (fn: any, ...args: any[]) => (typeof fn === 'function' ? fn(...args) : []);
+const safeHelperLines = (fn: unknown, ...args: unknown[]): string[] =>
+	(typeof fn === 'function' ? (fn as (...a: unknown[]) => string[])(...args) : []);
 
-function msgWithHouse(chartObj: any, id: any): string {
+function msgWithHouse(chartObj: unknown, id: unknown): string {
 	return appendPlanetHouseInfoById(
 		msg(id),
 		chartObj,
@@ -48,34 +72,35 @@ function msgWithHouse(chartObj: any, id: any): string {
 	);
 }
 
-function appendBirthAndChartInfo(lines: string[], chartObj: any): void {
-	const obj = chartObj || {};
-	const params = obj.params || {};
-	const chart = obj.chart || {};
+function appendBirthAndChartInfo(lines: string[], chartObj: unknown): void {
+	const obj = asRecord(chartObj);
+	const params = asRecord(obj.params);
+	const chart = asRecord(obj.chart);
+	const nongli = asRecord(chart.nongli);
 	lines.push('[出生时间]');
 	if (params.birth) {
-		lines.push(`出生时间：${params.birth}${chart.dayofweek ? ` ${chart.dayofweek}` : ''}`);
+		lines.push(`出生时间：${String(params.birth)}${chart.dayofweek ? ` ${String(chart.dayofweek)}` : ''}`);
 	} else {
 		lines.push('出生时间：无');
 	}
-	if (chart.nongli && chart.nongli.birth) {
-		lines.push(`真太阳时：${chart.nongli.birth}`);
+	if (nongli.birth) {
+		lines.push(`真太阳时：${String(nongli.birth)}`);
 	}
 
 	lines.push('');
 	lines.push('[星盘信息]');
 	if (params.lon || params.lat) {
-		lines.push(`经纬度：${params.lon || ''} ${params.lat || ''}`.trim());
+		lines.push(`经纬度：${String(params.lon || '')} ${String(params.lat || '')}`.trim());
 	}
 	if (params.zone !== undefined && params.zone !== null) {
-		lines.push(`时区：${params.zone}`);
+		lines.push(`时区：${String(params.zone)}`);
 	}
-	const zodiacalRaw = chart.zodiacal || (AstroConst as any).ZODIACAL[`${params.zodiacal}`];
-	const zodiacal = zodiacalRaw === (AstroConst as any).SIDEREAL ? ((AstroText as any).AstroTxtMsg[(AstroConst as any).SIDEREAL] || zodiacalRaw) : zodiacalRaw;
+	const zodiacalRaw = String(chart.zodiacal || astroConstMod.ZODIACAL[`${params.zodiacal}`] || '');
+	const zodiacal = zodiacalRaw === astroConstMod.SIDEREAL ? (astroTxtMsg[astroConstMod.SIDEREAL] || zodiacalRaw) : zodiacalRaw;
 	if (zodiacal) {
 		lines.push(`黄道：${zodiacal}`);
 	}
-	const hsys = (AstroConst as any).HouseSys[`${params.hsys}`] || chart.hsys;
+	const hsys = String(astroConstMod.HouseSys[`${params.hsys}`] || chart.hsys || '');
 	if (hsys) {
 		lines.push(`宫制：${hsys}`);
 	}
@@ -84,10 +109,11 @@ function appendBirthAndChartInfo(lines: string[], chartObj: any): void {
 	}
 }
 
-export function buildFirdariaSnapshotText(chartObj: any): string {
+export function buildFirdariaSnapshotText(chartObj: unknown): string {
 	const lines: string[] = [];
-	const obj = chartObj || {};
-	const firdaria = obj.predictives && Array.isArray(obj.predictives.firdaria) ? obj.predictives.firdaria : [];
+	const obj = asRecord(chartObj);
+	const predictives = asRecord(obj.predictives);
+	const firdaria = Array.isArray(predictives.firdaria) ? (predictives.firdaria as FirdariaMainRow[]) : [];
 	appendBirthAndChartInfo(lines, obj);
 
 	lines.push('');
@@ -98,7 +124,7 @@ export function buildFirdariaSnapshotText(chartObj: any): string {
 		lines.push('| 无 | 无 | 无 |');
 	} else {
 		let rowCount = 0;
-		firdaria.forEach((main: any) => {
+		firdaria.forEach((main) => {
 			const mainDirect = msgWithHouse(obj, main && main.mainDirect);
 			const subs = main && Array.isArray(main.subDirect) ? main.subDirect : [];
 			if (subs.length === 0) {
@@ -106,7 +132,7 @@ export function buildFirdariaSnapshotText(chartObj: any): string {
 				rowCount += 1;
 				return;
 			}
-			subs.forEach((sub: any) => {
+			subs.forEach((sub) => {
 				const subDirect = msgWithHouse(obj, sub && sub.subDirect);
 				const date = sub && sub.date ? `${sub.date}` : '';
 				lines.push(`| ${mainDirect || '无'} | ${subDirect || '无'} | ${date || '无'} |`);
@@ -121,7 +147,7 @@ export function buildFirdariaSnapshotText(chartObj: any): string {
 	if (firdaria.length) {
 		lines.push('');
 		lines.push('解读：');
-		firdaria.forEach((main: any) => {
+		firdaria.forEach((main) => {
 			const interp = getFirdariaInterp(main && main.mainDirect);
 			if (interp) { lines.push(`· ${interp.mainShort}主限 — ${interp.mainTheme}`); }
 		});

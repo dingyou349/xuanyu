@@ -1,7 +1,7 @@
 //! kintaiyi 契约移植（太乙神数）—— pan() 原始 dict 逐字复刻。
 //!
-//! 输入只依赖日历锚点（干支五柱、农历、节气名），全部由调用方（horosa-engine
-//! contract 层）用 horosa_lib 日历机算出；本 crate 不碰历法，只负责太乙公式。
+//! 输入只依赖日历锚点（干支五柱、农历、节气名），全部由调用方（xuanyu-engine
+//! contract 层）用 xuanyu_lib 日历机算出；本 crate 不碰历法，只负责太乙公式。
 //! 数据表在 data/tables.json（scripts/generate-taiyi-tables.py 机械导出）。
 
 use serde_json::{json, Map, Value};
@@ -213,8 +213,433 @@ fn jdn(y: i64, m: i64, d: i64) -> i64 {
     else{base-32083}
 }
 
-/// 太乙上下文：由 contract 层从 horosa_lib 日历机取齐。
+/// 太乙局日计积日早于公元 423 年 12 月 19 日时的错误标识与文案。
+pub const ACCUM_BEFORE_EPOCH_REASON: &str = "accum_before_epoch";
+pub const ACCUM_BEFORE_EPOCH_MESSAGE: &str = "太乙局的日计积日从公元 423 年 12 月 19 日(当年冬至前后)起算,这一天在它之前、书里没有积日;可改用金镜 / 统宗 / 淘金歌的日计,或换年计 / 月计 / 时计";
+
+/// 所选流派的积数在这一天之前没有定义（书中起点之前）。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AccumBeforeEpoch {
+    pub message: String,
+}
+
+impl std::fmt::Display for AccumBeforeEpoch {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for AccumBeforeEpoch {}
+
+/// 主客六子（《太乙局·門發將具》）。
+pub const SITUATION_PIECES: [(&str, &str); 6] = [
+    ("文昌", "主"),
+    ("主大將", "主"),
+    ("主參將", "主"),
+    ("始擊", "客"),
+    ("客大將", "客"),
+    ("客參將", "客"),
+];
+
+/// 主客諸將與太乙的一條處境。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SituationItem {
+    pub kind: &'static str,
+    pub label: String,
+    pub from: String,
+    pub to: String,
+    pub side: &'static str,
+}
+
+/// 起盤那一刻的上下文：預先解析的四柱與折成北京時間的節氣時刻。
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MomentContext {
+    pub jie_moment: Option<(i64, i64, i64, i64, i64)>,
+    pub pillars: Option<[String; 4]>,
+}
+
+fn palace_num(p: &str) -> Option<i64> {
+    match p {
+        "乾" => Some(1),
+        "午" => Some(2),
+        "艮" => Some(3),
+        "卯" => Some(4),
+        "酉" => Some(6),
+        "坤" => Some(7),
+        "子" => Some(8),
+        "巽" => Some(9),
+        _ => None,
+    }
+}
+
+/// 主客定算同一數法：自目所在順十六神數到太乙宮前一宮止；途經正宮加宮數，間神不計；
+/// 目本身在間神記一；目落太乙宮取該宮數。取不到返回 0。
+pub fn count_suan_from_mu(mu: &str, taiyi_palace: &str) -> i64 {
+    let g1 = gong1();
+    if mu.is_empty() || palace_num(taiyi_palace).is_none() || !g1.contains(&mu) {
+        return 0;
+    }
+    if mu == taiyi_palace {
+        return palace_num(mu).unwrap_or(0);
+    }
+    let ring = new_list_str(&g1, mu);
+    let mut total = 0i64;
+    for (i, g) in ring.iter().enumerate() {
+        if g == taiyi_palace {
+            break;
+        }
+        if let Some(v) = palace_num(g) {
+            total += v;
+        } else if i == 0 {
+            total += 1;
+        }
+    }
+    total
+}
+
+/// 始擊（客目）：計神加和德（艮），順行十六神，視天目所臨之下。取不到返回空串。
+pub fn shiji_from_jigod(skyeyes: &str, jigod: &str) -> String {
+    let ring = gong1();
+    let Some(wi) = ring.iter().position(|&x| x == skyeyes) else {
+        return String::new();
+    };
+    let Some(ji) = ring.iter().position(|&x| x == jigod) else {
+        return String::new();
+    };
+    let gi = ring.iter().position(|&x| x == "艮").unwrap();
+    ring[(wi + gi + 16 - ji) % 16].to_string()
+}
+
+/// 主客諸將與太乙的處境，逐條依《太乙局》。
+pub fn taiyi_situations(taiyi_palace: &str, positions: &[(&str, &str)]) -> Vec<SituationItem> {
+    let ring = gong1();
+    let Some(ti) = ring.iter().position(|&x| x == taiyi_palace) else {
+        return Vec::new();
+    };
+    let ring_idx = |p: &str| ring.iter().position(|&x| x == p);
+    let mut pieces: Vec<(&'static str, &'static str, &str)> = Vec::new();
+    for &(name, side) in &SITUATION_PIECES {
+        if let Some(&(_, pos)) = positions.iter().find(|&&(k, _)| k == name) {
+            if ring_idx(pos).is_some() {
+                pieces.push((name, side, pos));
+            }
+        }
+    }
+    let mut out: Vec<SituationItem> = Vec::new();
+    for &(name, side, pos) in &pieces {
+        let pi = ring_idx(pos).unwrap();
+        let d = (pi as i64 - ti as i64).rem_euclid(16);
+        let zhu = side == "主";
+        if d == 0 {
+            out.push(SituationItem {
+                kind: if zhu { "qiu" } else { "yan" },
+                label: format!("{name}{}", if zhu { "囚" } else { "掩" }),
+                from: name.into(),
+                to: "太乙".into(),
+                side,
+            });
+        } else if d == 8 {
+            out.push(SituationItem {
+                kind: if zhu { "dui" } else { "ge" },
+                label: format!("{name}{}", if zhu { "對" } else { "格" }),
+                from: name.into(),
+                to: "太乙".into(),
+                side,
+            });
+        } else if matches!(d, 1 | 2 | 14 | 15) {
+            let where_ = format!(
+                "{}{}",
+                if d == 1 || d == 2 { "外" } else { "內" },
+                if d == 1 || d == 15 { "辰" } else { "宮" }
+            );
+            out.push(SituationItem {
+                kind: if zhu { "po" } else { "ji" },
+                label: format!("{name}{where_}{}", if zhu { "迫" } else { "擊" }),
+                from: name.into(),
+                to: "太乙".into(),
+                side,
+            });
+        }
+    }
+    for &(kn, ks, kp) in &pieces {
+        if ks != "客" {
+            continue;
+        }
+        for &(zn, zs, zp) in &pieces {
+            if zs == "主" && zp == kp {
+                out.push(SituationItem {
+                    kind: "guan",
+                    label: format!("{kn}關{zn}"),
+                    from: kn.into(),
+                    to: zn.into(),
+                    side: "主",
+                });
+            }
+        }
+    }
+    let near = |a: &str, b: &str| -> bool {
+        let (Some(ia), Some(ib)) = (ring_idx(a), ring_idx(b)) else {
+            return false;
+        };
+        matches!((ib as i64 - ia as i64).rem_euclid(16), 1 | 2)
+    };
+    let tixie = |pos: &str| -> &'static str {
+        if ring_idx(pos).unwrap() % 2 == 0 {
+            "ti"
+        } else {
+            "xie"
+        }
+    };
+    for &(xn, xs, xp) in &pieces {
+        if xp == taiyi_palace {
+            continue;
+        }
+        for &(yn, ys, yp) in &pieces {
+            if ys == xs || yp == taiyi_palace {
+                continue;
+            }
+            if (near(xp, taiyi_palace) && near(yp, xp))
+                || (near(taiyi_palace, xp) && near(xp, yp))
+            {
+                let k = tixie(yp);
+                let verb = if k == "ti" { "提" } else { "挾" };
+                out.push(SituationItem {
+                    kind: k,
+                    label: format!("{yn}與太乙{verb}{xn}"),
+                    from: yn.into(),
+                    to: xn.into(),
+                    side: xs,
+                });
+            }
+        }
+    }
+    for side in ["主", "客"] {
+        let mine: Vec<(&'static str, &str)> = pieces
+            .iter()
+            .filter(|&&(_, s, p)| s == side && p != taiyi_palace)
+            .map(|&(n, _, p)| (n, p))
+            .collect();
+        let before: Vec<(&'static str, &str)> = mine
+            .iter()
+            .copied()
+            .filter(|&(_, p)| near(p, taiyi_palace))
+            .collect();
+        let after: Vec<(&'static str, &str)> = mine
+            .iter()
+            .copied()
+            .filter(|&(_, p)| near(taiyi_palace, p))
+            .collect();
+        if !before.is_empty() && !after.is_empty() {
+            let k = if before
+                .iter()
+                .chain(after.iter())
+                .all(|&(_, p)| ring_idx(p).unwrap() % 2 == 0)
+            {
+                "ti"
+            } else {
+                "xie"
+            };
+            let verb = if k == "ti" { "提" } else { "挾" };
+            let b_names: Vec<&str> = before.iter().map(|&(n, _)| n).collect();
+            let a_names: Vec<&str> = after.iter().map(|&(n, _)| n).collect();
+            out.push(SituationItem {
+                kind: k,
+                label: format!("{}與{}{verb}太乙", b_names.join("、"), a_names.join("、")),
+                from: before[0].0.into(),
+                to: after[0].0.into(),
+                side,
+            });
+        }
+    }
+    out
+}
+
+pub fn situation_text(items: &[SituationItem]) -> String {
+    items
+        .iter()
+        .map(|it| it.label.as_str())
+        .collect::<Vec<_>>()
+        .join("、")
+}
+
+/// 五將發不發（《太乙局·門發將具》）。
+pub fn generals_fa(items: &[SituationItem], home_general: i64, away_general: i64) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    let mut both = true;
+    for (side, gen, bad) in [
+        ("主", home_general, &["qiu", "po", "ti", "xie"][..]),
+        ("客", away_general, &["yan", "ji", "ge", "ti", "xie"][..]),
+    ] {
+        if gen == 5 {
+            parts.push(format!("{side}將{side}參不出中門，杜塞無門"));
+            both = false;
+            continue;
+        }
+        let hit: Vec<&str> = items
+            .iter()
+            .filter(|it| it.side == side && bad.contains(&it.kind))
+            .map(|it| it.label.as_str())
+            .collect();
+        if !hit.is_empty() {
+            parts.push(format!("{side}將不發（{}）", hit.join("、")));
+            both = false;
+        } else {
+            parts.push(format!("{side}將發"));
+        }
+    }
+    if both {
+        "五將發。".into()
+    } else {
+        format!("{}。", parts.join("；"))
+    }
+}
+
+/// `webtaiyisrv._zone_hours`：'+05:30' / '-0800' / '+8' / 'UTC-5' / 'Z' / '5.5' / 5.5 → 時區小時數；
+/// 認不出或出了 ±14 按東八區。
+pub fn parse_zone_hours(value: &Value) -> f64 {
+    if let Some(n) = value.as_f64() {
+        return if (-14.0..=14.0).contains(&n) { n } else { 8.0 };
+    }
+    let Some(raw_str) = value.as_str() else {
+        return 8.0;
+    };
+    let trimmed = raw_str.trim();
+    let stripped = if trimmed.len() >= 3
+        && (trimmed[..3].eq_ignore_ascii_case("UTC") || trimmed[..3].eq_ignore_ascii_case("GMT"))
+    {
+        trimmed[3..].trim()
+    } else {
+        trimmed
+    };
+    if stripped.eq_ignore_ascii_case("Z") {
+        return 0.0;
+    }
+    if stripped.is_empty() {
+        return 8.0;
+    }
+    let (neg, body) = if let Some(rest) = stripped.strip_prefix('-') {
+        (true, rest)
+    } else if let Some(rest) = stripped.strip_prefix('+') {
+        (false, rest)
+    } else {
+        (false, stripped)
+    };
+    let hours_abs = if let Some((h_str, frac_str)) = body.split_once('.') {
+        if (1..=2).contains(&h_str.len())
+            && h_str.bytes().all(|b| b.is_ascii_digit())
+            && !frac_str.is_empty()
+            && frac_str.bytes().all(|b| b.is_ascii_digit())
+        {
+            body.parse::<f64>().ok()
+        } else {
+            None
+        }
+    } else if body.contains(':') {
+        let parts: Vec<&str> = body.split(':').collect();
+        if (parts.len() == 2 || parts.len() == 3)
+            && (1..=2).contains(&parts[0].len())
+            && parts[0].bytes().all(|b| b.is_ascii_digit())
+            && parts[1].len() == 2
+            && parts[1].bytes().all(|b| b.is_ascii_digit())
+            && (parts.len() == 2
+                || (parts[2].len() == 2 && parts[2].bytes().all(|b| b.is_ascii_digit())))
+        {
+            let h = parts[0].parse::<i64>().ok();
+            let m = parts[1].parse::<i64>().ok();
+            h.zip(m).map(|(h, m)| h as f64 + m as f64 / 60.0)
+        } else {
+            None
+        }
+    } else if body.bytes().all(|b| b.is_ascii_digit()) {
+        match body.len() {
+            1 | 2 => body.parse::<i64>().ok().map(|h| h as f64),
+            3 => {
+                let h = body[..1].parse::<i64>().ok();
+                let m = body[1..].parse::<i64>().ok();
+                h.zip(m).map(|(h, m)| h as f64 + m as f64 / 60.0)
+            }
+            4 => {
+                let h = body[..2].parse::<i64>().ok();
+                let m = body[2..].parse::<i64>().ok();
+                h.zip(m).map(|(h, m)| h as f64 + m as f64 / 60.0)
+            }
+            _ => None,
+        }
+    } else {
+        None
+    };
+    let Some(h) = hours_abs else {
+        return 8.0;
+    };
+    let signed = if neg { -h } else { h };
+    if (-14.0..=14.0).contains(&signed) {
+        signed
+    } else {
+        8.0
+    }
+}
+
+/// 判斷是否為有效六十甲子干支串。
+pub fn is_valid_jiazi(gz: &str) -> bool {
+    jiazi_index(gz) > 0
+}
+
+/// 甲子按偏移量平移。
+pub fn shift_jiazi(gz: &str, shift: i64) -> String {
+    let idx = jiazi_index(gz);
+    if idx == 0 {
+        return gz.to_string();
+    }
+    let next = (idx - 1 + shift).rem_euclid(60) as usize;
+    format!("{}{}", GAN[next % 10], DI_ZHI[next % 12])
+}
+
+/// `config.gangzhi` 的時刻上下文覆蓋層：
+/// 1) 若給了按北京時間絕對時刻算出的年/月柱，先替換年/月柱；
+/// 2) 若給了頁面顯示四柱，逐柱認合法六十甲子覆蓋；
+/// 3) 日柱變了時按日柱差同步挪分柱（與原版 `config.gangzhi` 同口徑）。
+pub fn apply_moment_pillars(
+    base_gz: &[String; 5],
+    jie_year_month: Option<(&str, &str)>,
+    pillars: Option<&[String; 4]>,
+    base_civil_day: &str,
+    year: i64,
+    hour: i64,
+    minute: i64,
+) -> [String; 5] {
+    let mut res = base_gz.clone();
+    if let Some((jy, jm)) = jie_year_month {
+        if is_valid_jiazi(jy) {
+            res[0] = jy.to_string();
+        }
+        if is_valid_jiazi(jm) {
+            res[1] = jm.to_string();
+        }
+    }
+    let day0 = res[2].clone();
+    if let Some(p) = pillars {
+        for i in 0..4 {
+            if is_valid_jiazi(&p[i]) {
+                res[i] = p[i].clone();
+            }
+        }
+    }
+    if res[2] != day0 && is_valid_jiazi(&res[2]) && is_valid_jiazi(&day0) {
+        let shift = (jiazi_index(&res[2]) - 1) - (jiazi_index(&day0) - 1);
+        let anchor_day = if !(1..=9999).contains(&year) {
+            day0.as_str()
+        } else {
+            base_civil_day
+        };
+        let shifted_day = shift_jiazi(anchor_day, shift);
+        res[4] = minute_pillar(&shifted_day, hour, minute);
+    }
+    res
+}
+
+/// 太乙上下文：由 contract 层从 xuanyu_lib 日历机取齐。
 /// `gz` = [年,月,日,时,分] 五柱；`lunar` = {年:月:日} 农历数字；`jieqi` = 当前节气名。
+#[derive(Clone, Debug)]
 pub struct TaiyiCtx {
     pub year: i64,
     pub month: i64,
@@ -240,9 +665,59 @@ impl TaiyiCtx {
         // 干支第二字（原版 gz[n][1]）
         self.gz(i).get(3..6).unwrap_or("")
     }
-    /// `_taiyi_year` = 农历年。
+    /// 預先注入時刻上下文的四柱覆蓋（在 `pan()` 計算局數/計神/積數之前調用）。
+    pub fn with_moment_pillars(
+        mut self,
+        jie_year_month: Option<(&str, &str)>,
+        pillars: Option<&[String; 4]>,
+        base_civil_day: &str,
+    ) -> Self {
+        self.gz = apply_moment_pillars(
+            &self.gz,
+            jie_year_month,
+            pillars,
+            base_civil_day,
+            self.year,
+            self.hour,
+            self.minute,
+        );
+        self
+    }
+    /// 預先注入按北京時間絕對時刻求得的節氣與節後日數。
+    pub fn with_jieqi(mut self, jieqi: String, jq_distance: i64) -> Self {
+        self.jieqi = jieqi;
+        self.jq_distance = jq_distance;
+        self
+    }
+    /// `_pillar_shift(ji_style)`：積數對齊歷上之柱的修正量（年 / 日計）。
+    pub fn pillar_shift(&self, ji: i64) -> i64 {
+        let gz = match ji {
+            0 => self.gz(0),
+            2 => self.gz(2),
+            _ => return 0,
+        };
+        let idx = jiazi_index(gz);
+        if idx == 0 {
+            return 0;
+        }
+        let idx0 = idx - 1;
+        let base = if ji == 0 {
+            10_153_917 + self.lunar_year + if self.lunar_year < 0 { 1 } else { 0 }
+        } else {
+            708_010_920 + (jdn(self.year, self.month, self.day) - jdn(1900, 6, 19))
+        };
+        for d in [0i64, -1, 1, -2, 2] {
+            if (base + d - 1 - idx0).rem_euclid(12) == 0 {
+                return d;
+            }
+        }
+        0
+    }
+    /// `_taiyi_year`：年神虛星（五福/大游/小游/陽九/百六/年禽）所用的「年」：隨年柱在立春換年，無公元 0 年。
     pub fn taiyi_year(&self) -> i64 {
-        self.lunar_year
+        let y = self.lunar_year;
+        let astro = (if y < 0 { y + 1 } else { y }) + self.pillar_shift(0);
+        if astro > 0 { astro } else { astro - 1 }
     }
     /// `config.jiazi()` 60 甲子表（天干×地支循环同构生成，等价原版常量）。
     pub fn jiazi(&self) -> Vec<String> {
@@ -311,42 +786,66 @@ impl TaiyiCtx {
             .map(|v| s(v).to_string())
             .unwrap_or_default()
     }
-    /// `skyeyes_des`：文昌直事 = skyeyes_summary[阴阳] 列表第 kook数 项。
+    /// `situations`：主客諸將處境（逐條依《太乙局》，按盤上實際落點判，不查局表）。
+    pub fn situations(&self, ji: i64, tn: i64) -> Vec<SituationItem> {
+        let wc = self.skyeyes(ji, tn);
+        let hg = num2gong(self.home_general(ji, tn));
+        let hvg = num2gong(self.home_vgen(ji, tn));
+        let sf = self.sf(ji, tn);
+        let ag = num2gong(self.away_general(ji, tn));
+        let avg = num2gong(self.away_vgen(ji, tn));
+        let ty = self.ty_gong(ji, tn);
+        taiyi_situations(
+            &ty,
+            &[
+                ("文昌", wc.as_str()),
+                ("主大將", hg),
+                ("主參將", hvg),
+                ("始擊", sf.as_str()),
+                ("客大將", ag),
+                ("客參將", avg),
+            ],
+        )
+    }
+    /// `skyeyes_des`：處境文字（無處境返回「無」）。
     pub fn skyeyes_des(&self, ji: i64, tn: i64) -> String {
-        let k = self.kook(ji, tn);
-        let yy = s(&k["文"]).chars().next().map(|c| c.to_string()).unwrap_or_default();
-        let n = i64v(&k["數"]);
-        cfg("skyeyes_summary")
-            .get(&yy)
-            .and_then(Value::as_array)
-            .and_then(|a| a.get((n - 1) as usize))
-            .map(|v| s(v).to_string())
-            .unwrap_or_default()
+        let text = situation_text(&self.situations(ji, tn));
+        if text.is_empty() { "無".into() } else { text }
+    }
+    /// `try_accnum`：積數；日計且積日 <= 0（如太乙局早於公元 423 年 12 月 19 日）時返回 `AccumBeforeEpoch`。
+    pub fn try_accnum(&self, ji: i64, tn: i64) -> Result<i64, AccumBeforeEpoch> {
+        let result = self.accnum(ji, tn);
+        if ji == 2 && result <= 0 {
+            return Err(AccumBeforeEpoch {
+                message: ACCUM_BEFORE_EPOCH_MESSAGE.to_string(),
+            });
+        }
+        Ok(result)
     }
     /// `accnum`：積年數。ephem `Date` 日差 = JDN 整数差（时/分 <1 日被 int 截去）。
     pub fn accnum(&self, ji: i64, tn: i64) -> i64 {
         let tndict = [10153917i64, 1936557, 10154193, 10153917];
         let tn_c = tndict[tn.clamp(0, 3) as usize];
-        let (ly, lm, ld) = (self.lunar_year, self.lunar_month, self.lunar_day);
+        let (ly, lm) = (self.lunar_year, self.lunar_month);
         let d0619 = jdn(self.year, self.month, self.day) - jdn(1900, 6, 19);
         let d1221 = jdn(self.year, self.month, self.day) - jdn(1900, 12, 21);
         match ji {
-            0 => tn_c + ly + if ly < 0 { 1 } else { 0 },
+            0 => tn_c + ly + if ly < 0 { 1 } else { 0 } + self.pillar_shift(0),
             1 => {
-                let accyear = tn_c + ly - 1 + if ly < 0 { 2 } else { 0 };
-                accyear * 12 + 2 + lm
+                let accyear = tn_c + ly + if ly < 0 { 1 } else { 0 } + self.pillar_shift(0);
+                let m = DI_ZHI
+                    .iter()
+                    .position(|&z| z == self.gz_branch(1))
+                    .map(|p| ((p as i64 - 2).rem_euclid(12)) + 1)
+                    .unwrap_or(lm);
+                (accyear - 1) * 12 + 2 + m
             }
             2 => {
-                let config_num = 708011105 - match tn {
-                    1 => 185,
-                    2 => 10153917,
-                    _ => 0,
+                let config_num = match tn {
+                    3 => 539_280,
+                    _ => 708_010_920,
                 };
-                if tn != 3 {
-                    config_num + d0619
-                } else {
-                    ((ly - 423) as f64 * (235.0 / 19.0) * 29.5306 + ld as f64).round_ties_even() as i64
-                }
+                config_num + d0619 + self.pillar_shift(2)
             }
             3 => {
                 let config_num = 708011105 - if matches!(tn, 1 | 2) { 10153917 } else { 0 };
@@ -436,11 +935,10 @@ impl TaiyiCtx {
         };
         seq.get(n - 1).copied().unwrap_or(0)
     }
-    /// `ty_gong`：太乙落宮 = taiyi_pai[kook數]（原版用 config.taiyi_pai 表）。
+    /// `ty_gong`：太乙落宮（v3.16.0 由太乙數派生，與盤面 `num2gong(self.ty(...))` 同一口徑；
+    /// 舊作查 `taiyi_pai` 一張表不分陰陽遁，陰遁 72 局全落錯宮）。
     pub fn ty_gong(&self, ji: i64, tn: i64) -> String {
-        let k = i64v(&self.kook(ji, tn)["數"]);
-        let seq = cfg_seq("taiyi_pai");
-        s(&cycle_get(&seq, k as usize).unwrap_or(Value::Null)).to_string()
+        num2gong(self.ty(ji, tn)).to_string()
     }
     /// `getepoch`：求太乙的紀。
     pub fn getepoch(&self, ji: i64, tn: i64) -> Value {
@@ -507,10 +1005,12 @@ impl TaiyiCtx {
             )
         }
     }
-    /// `year_chin`：太歲禽星 —— lunar_date_d 返回 int 月 → 恒 (year+15)%28||28。
+    /// `year_chin`：太歲禽星 —— 年取太乙年（立春換年），無 0 年。
     pub fn year_chin(&self) -> String {
+        let y = self.taiyi_year();
+        let y = if y < 0 { y + 1 } else { y };
         let n = {
-            let r = (self.lunar_year + 15).rem_euclid(28);
+            let r = (y + 15).rem_euclid(28);
             if r == 0 { 28 } else { r }
         };
         su()[(n - 1) as usize].to_string()
@@ -733,13 +1233,17 @@ impl TaiyiCtx {
             String::new()
         }
     }
-    /// `sf`：始擊 = sf_list[kook数]。
+    /// `sf`：始擊落宮 —— 計神加和德（艮），視天目所臨（`shiji_from_jigod`）；取不到才回落立成始擊表。
     pub fn sf(&self, ji: i64, tn: i64) -> String {
+        let val = shiji_from_jigod(&self.skyeyes(ji, tn), &self.jigod(ji, 0));
+        if !val.is_empty() {
+            return val;
+        }
         let k = i64v(&self.kook(ji, tn)["數"]);
         let seq = cfg_seq("sf_list");
         s(&cycle_get(&seq, k as usize).unwrap_or(Value::Null)).to_string()
     }
-    /// `home_cal`/`away_cal`/`set_cal`：find_cal(阴阳,kook数)[0..2]。
+    /// `home_cal`/`away_cal`/`set_cal`：主算查表；客算從始擊起數、定算從定目起數（取不到才回落立成表）。
     fn cal3(&self, ji: i64, tn: i64) -> [i64; 3] {
         let k = self.kook(ji, tn);
         let yy = s(&k["文"]).chars().next().map(|c| c.to_string()).unwrap_or_default();
@@ -749,10 +1253,12 @@ impl TaiyiCtx {
         self.cal3(ji, tn)[0]
     }
     pub fn away_cal(&self, ji: i64, tn: i64) -> i64 {
-        self.cal3(ji, tn)[1]
+        let val = count_suan_from_mu(&self.sf(ji, tn), &self.ty_gong(ji, tn));
+        if val != 0 { val } else { self.cal3(ji, tn)[1] }
     }
     pub fn set_cal(&self, ji: i64, tn: i64) -> i64 {
-        self.cal3(ji, tn)[2]
+        let val = count_suan_from_mu(&self.se(ji, tn), &self.ty_gong(ji, tn));
+        if val != 0 { val } else { self.cal3(ji, tn)[2] }
     }
     /// `home_general`：原版 dict-trick —— <10→cal; %10==0→1; 10-20→-10; 20-30→-20; 30-40→-30; 否→cal。
     pub fn home_general(&self, ji: i64, tn: i64) -> i64 {
@@ -866,19 +1372,11 @@ impl TaiyiCtx {
     }
     /// 推五將發不發
     pub fn fivegenerals(&self, ji: i64, tn: i64) -> String {
-        let hg = self.home_general(ji, tn);
-        let ag = self.away_general(ji, tn);
-        let des = self.skyeyes_des(ji, tn);
-        if des.is_empty() && hg != 5 && ag != 5 {
-            return "五將發。".into();
-        }
-        if hg == 5 {
-            return "主將主參不出中門，杜塞無門。".into();
-        }
-        if ag == 5 {
-            return "客將客參不出中門，杜塞無門。".into();
-        }
-        format!("{}。五將不發。", des)
+        generals_fa(
+            &self.situations(ji, tn),
+            self.home_general(ji, tn),
+            self.away_general(ji, tn),
+        )
     }
     /// 推主客相闗法
     pub fn wc_n_sj(&self, ji: i64, tn: i64) -> String {
@@ -969,13 +1467,13 @@ impl TaiyiCtx {
 const DI_ZHI: [&str; 12] = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
 const GAN: [&str; 10] = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
 
-/// `config.find_cal` 陽遁/陰遁立成表（原版字面值）。
-fn find_cal(yy: &str, num: i64) -> [i64; 3] {
+/// `config.find_cal` 陽遁/陰遁立成表（v3.16.1 補訂定算 8 格：陽 6/27/57/58 → 32/24/1/37，陰 6/13/27/60 → 30/13/16/23）。
+pub fn find_cal(yy: &str, num: i64) -> [i64; 3] {
     const YANG: [[i64; 3]; 72] = [
-        [7,13,13],[6,1,1],[1,40,32],[25,17,10],[25,14,1],[25,10,12],[8,25,9],[1,22,3],[3,15,33],[1,12,25],[4,4,13],[37,1,4],[18,19,19],[10,9,9],[9,7,6],[1,33,26],[7,27,16],[7,26,11],[8,32,14],[7,26,2],[2,17,33],[16,30,1],[16,23,32],[16,17,23],[39,40,40],[32,31,31],[31,28,31],[14,9,38],[13,39,26],[10,32,17],[33,10,34],[25,8,24],[24,3,15],[26,4,11],[25,28,1],[25,27,36],[1,7,7],[6,35,35],[35,34,26],[27,19,12],[27,16,3],[27,12,34],[8,17,1],[23,14,32],[32,7,25],[5,16,29],[4,8,17],[1,5,8],[24,25,25],[16,15,15],[15,13,6],[39,31,24],[38,25,14],[38,24,9],[16,3,22],[15,34,10],[10,25,10],[12,26,27],[12,19,28],[12,13,19],[33,34,34],[26,25,25],[25,22,18],[16,11,7],[15,1,28],[12,34,19],[25,2,26],[17,8,16],[16,32,7],[30,4,15],[29,32,5],[29,31,9],
+        [7,13,13],[6,1,1],[1,40,32],[25,17,10],[25,14,1],[25,10,32],[8,25,9],[1,22,3],[3,15,33],[1,12,25],[4,4,13],[37,1,4],[18,19,19],[10,9,9],[9,7,6],[1,33,26],[7,27,16],[7,26,11],[8,32,14],[7,26,2],[2,17,33],[16,30,1],[16,23,32],[16,17,23],[39,40,40],[32,31,31],[31,28,24],[14,9,38],[13,39,26],[10,32,17],[33,10,34],[25,8,24],[24,3,15],[26,4,11],[25,28,1],[25,27,36],[1,7,7],[6,35,35],[35,34,26],[27,19,12],[27,16,3],[27,12,34],[8,17,1],[33,14,32],[32,7,25],[5,16,29],[4,8,17],[1,5,8],[24,25,25],[16,15,15],[15,13,6],[39,31,24],[38,25,14],[38,24,9],[16,3,22],[15,34,10],[10,25,1],[12,26,37],[12,19,28],[12,13,19],[33,34,34],[26,25,25],[25,22,18],[16,11,7],[15,1,28],[12,34,19],[25,2,26],[17,8,16],[16,32,7],[30,4,15],[29,32,5],[29,31,9],
     ];
     const YIN: [[i64; 3]; 72] = [
-        [5,29,7],[4,17,1],[1,16,30],[25,33,2],[25,30,1],[17,26,10],[2,3,3],[1,7,7],[7,33,27],[1,24,25],[6,26,19],[35,23,8],[12,37,12],[12,27,11],[11,25,4],[1,15,24],[3,9,16],[3,8,9],[14,16,16],[13,10,10],[10,1,39],[24,14,1],[24,7,40],[16,1,29],[31,16,32],[30,7,29],[29,4,26],[8,25,32],[7,15,26],[2,8,15],[27,28,28],[27,26,26],[26,18,15],[29,22,9],[25,10,1],[25,9,34],[1,25,3],[4,13,37],[37,12,26],[33,1,10],[33,38,9],[25,34,38],[2,1,1],[39,38,38],[38,31,25],[7,1,31],[6,32,25],[1,29,14],[16,1,17],[16,31,15],[15,29,4],[33,7,16],[32,1,8],[32,8,1],[16,18,18],[15,12,12],[12,3,1],[18,8,35],[18,1,34],[10,35,25],[27,22,28],[26,3,25],[25,4,12],[16,33,3],[15,23,34],[10,16,23],[25,26,26],[25,24,24],[24,16,13],[32,28,15],[31,16,7],[31,15,1],
+        [5,29,7],[4,17,1],[1,16,30],[25,33,2],[25,30,1],[17,26,30],[2,3,3],[1,7,7],[7,33,27],[1,34,25],[6,26,19],[35,23,8],[12,37,13],[12,27,11],[11,25,4],[1,15,24],[3,9,16],[3,8,9],[14,16,16],[13,10,10],[10,1,39],[24,14,1],[24,7,40],[16,1,29],[31,16,32],[30,7,29],[29,4,16],[8,25,32],[7,15,26],[2,8,15],[27,28,28],[27,26,26],[26,18,15],[26,22,9],[25,10,1],[25,9,34],[1,25,3],[4,13,37],[37,12,26],[33,1,10],[33,38,9],[25,34,38],[2,1,1],[39,38,38],[38,31,25],[7,1,31],[6,32,25],[1,29,14],[16,1,17],[16,31,15],[15,29,4],[33,7,16],[32,1,8],[32,8,1],[16,18,18],[15,12,12],[12,3,1],[18,8,35],[18,1,34],[10,35,23],[27,12,28],[26,3,25],[25,4,12],[16,33,3],[15,23,34],[10,16,23],[25,26,26],[25,24,24],[24,16,13],[32,28,15],[31,16,7],[31,15,1],
     ];
     let t = if yy == "陽" { &YANG } else { &YIN };
     if num >= 1 && num <= 72 { t[(num - 1) as usize] } else { [0, 0, 0] }
@@ -1175,29 +1673,31 @@ pub fn eightwind(acc: i64) -> i64 {
     }
 }
 
-/// `config.wufu_year`/`bigyo_year`/`smyo_year`（按農曆年）。
+/// `config.wufu_year`/`bigyo_year`/`smyo_year`（按太乙年，無公元 0 年）。
 pub fn wufu_year(year: i64) -> i64 {
     let a = 12607 + year + if year < 0 { 1 } else { 0 };
-    [1, 3, 9, 7, 5][((a % 225) / 45) as usize]
+    [1, 3, 9, 7, 5][((a.rem_euclid(225)) / 45) as usize]
 }
 pub fn bigyo_year(year: i64) -> i64 {
     let a = 12607 + year + if year < 0 { 1 } else { 0 };
-    [7, 8, 9, 1, 2, 3, 4, 6][(((a % 4320) % 288) / 36) as usize]
+    [7, 8, 9, 1, 2, 3, 4, 6][(((a.rem_euclid(4320)).rem_euclid(288)) / 36) as usize]
 }
 pub fn smyo_year(year: i64) -> i64 {
     let a = 2637 + year + if year < 0 { 1 } else { 0 };
-    [1, 2, 3, 4, 6, 7, 8, 9][(((a % 240) % 24) / 3) as usize]
+    [1, 2, 3, 4, 6, 7, 8, 9][(((a.rem_euclid(240)).rem_euclid(24)) / 3) as usize]
 }
 
-/// `config.yangjiu`/`baliu`（陽九/百六 → 地支）。
-pub fn yangjiu(lunar_year: i64) -> String {
-    let getyj = (lunar_year + 12607) % 4560 % 456 % 12;
+/// `config.yangjiu`/`baliu`（陽九/百六 → 地支，按太乙年，無公元 0 年）。
+pub fn yangjiu(year: i64) -> String {
+    let a = year + 12607 + if year < 0 { 1 } else { 0 };
+    let getyj = a.rem_euclid(4560).rem_euclid(456).rem_euclid(12);
     let dz = new_list_str(&DI_ZHI, "寅");
     let n = if getyj >= 12 { getyj % 12 } else if getyj == 0 { 12 } else { getyj };
     cycle_str(&dz.iter().map(|x| x.as_str()).collect::<Vec<_>>(), n)
 }
-pub fn baliu(lunar_year: i64) -> String {
-    let getbl = (lunar_year + 12607) % 4320 % 288 % 24;
+pub fn baliu(year: i64) -> String {
+    let a = year + 12607 + if year < 0 { 1 } else { 0 };
+    let getbl = a.rem_euclid(4320).rem_euclid(288).rem_euclid(24);
     if getbl > 12 {
         let n = (getbl - 12) % 12;
         let dz = new_list_str(&DI_ZHI, "卯");
@@ -1544,7 +2044,7 @@ impl TaiyiCtx {
             self.kingbase(ji, tn),
             self.officerbase(ji, tn),
             self.pplbase(ji, tn),
-            num2gong(wufu_year(self.lunar_year)).to_string(),
+            num2gong(wufu_year(self.taiyi_year())).to_string(),
             self.ty_gong(ji, tn),
             self.skyyi(ji, tn),
             self.earthyi(ji, tn),
@@ -1555,8 +2055,8 @@ impl TaiyiCtx {
     }
     fn ming_bs(&self) -> (String, String) {
         (
-            num2gong(bigyo_year(self.lunar_year)).to_string(),
-            num2gong(smyo_year(self.lunar_year)).to_string(),
+            num2gong(bigyo_year(self.taiyi_year())).to_string(),
+            num2gong(smyo_year(self.taiyi_year())).to_string(),
         )
     }
 
@@ -1665,7 +2165,13 @@ impl TaiyiCtx {
 // ==================== pan() raw dict 装配（源序） ====================
 
 impl TaiyiCtx {
-    /// `Taiyi.pan(ji_style, taiyi_acumyear)` —— 72 键 raw dict，键序同原版。
+    /// `Taiyi.pan(ji_style, taiyi_acumyear)`（可失敗版本：日計早於書中起點時返回 `AccumBeforeEpoch`）。
+    pub fn try_pan(&self, ji: i64, tn: i64) -> Result<Value, AccumBeforeEpoch> {
+        let _ = self.try_accnum(ji, tn)?;
+        Ok(self.pan(ji, tn))
+    }
+
+    /// `Taiyi.pan(ji_style, taiyi_acumyear)` —— 73 键 raw dict，键序同原版。
     pub fn pan(&self, ji: i64, tn: i64) -> Value {
         let acc = self.accnum(ji, tn);
         let ty_n = self.ty(ji, tn);
@@ -1678,6 +2184,7 @@ impl TaiyiCtx {
         let yc = self.year_chin();
         let sfn = self.sf_num(ji, tn);
         let year_branch = self.gz(0).get(3..6).unwrap_or("").to_string();
+        let ty_year = self.taiyi_year();
         let mut m = Map::new();
         let put = |m: &mut Map<String, Value>, k: &str, v: Value| {
             m.insert(k.to_string(), v);
@@ -1693,16 +2200,17 @@ impl TaiyiCtx {
         put(&mut m, "太歲", json!(self.taishui(ji)));
         put(&mut m, "局式", self.kook(ji, tn));
         put(&mut m, "五子元局", json!(self.five_yuan_kook(ji, tn)));
-        put(&mut m, "陽九", json!(yangjiu(self.lunar_year)));
-        put(&mut m, "百六", json!(baliu(self.lunar_year)));
+        put(&mut m, "陽九", json!(yangjiu(ty_year)));
+        put(&mut m, "百六", json!(baliu(ty_year)));
         put(&mut m, "太乙落宮", json!(ty_n));
         put(&mut m, "太乙", json!(self.ty_gong(ji, tn)));
         put(&mut m, "天乙", json!(self.skyyi(ji, tn)));
         put(&mut m, "地乙", json!(self.earthyi(ji, tn)));
         put(&mut m, "四神", json!(self.fgd(ji, tn)));
         put(&mut m, "直符", json!(self.zhifu(ji, tn)));
-        put(&mut m, "文昌", json!([self.skyeyes(ji, tn), self.skyeyes_des(ji, tn)]));
+        put(&mut m, "文昌", json!(self.skyeyes(ji, tn)));
         put(&mut m, "始擊", json!(sf));
+        put(&mut m, "處境", json!(self.skyeyes_des(ji, tn)));
         put(&mut m, "主算", json!([json!(hc), cal_des(hc)]));
         put(&mut m, "主將", json!(hg));
         put(&mut m, "主參", json!(self.home_vgen(ji, tn)));
@@ -1716,15 +2224,15 @@ impl TaiyiCtx {
         put(&mut m, "君基", json!(self.kingbase(ji, tn)));
         put(&mut m, "臣基", json!(self.officerbase(ji, tn)));
         put(&mut m, "民基", json!(self.pplbase(ji, tn)));
-        put(&mut m, "五福", json!(wufu_year(self.lunar_year)));
+        put(&mut m, "五福", json!(wufu_year(ty_year)));
         put(&mut m, "帝符", json!(kingfu(acc)));
         put(&mut m, "太尊", json!(taijun(acc)));
         put(&mut m, "飛鳥", flybird(acc));
         put(&mut m, "三風", json!(threewind(acc)));
         put(&mut m, "五風", json!(fivewind(acc)));
         put(&mut m, "八風", json!(eightwind(acc)));
-        put(&mut m, "大游", json!(bigyo_year(self.lunar_year)));
-        put(&mut m, "小游", json!(smyo_year(self.lunar_year)));
+        put(&mut m, "大游", json!(bigyo_year(ty_year)));
+        put(&mut m, "小游", json!(smyo_year(ty_year)));
         put(&mut m, "金函玉鏡", gpan(&self.jieqi, self.gz(2)));
         put(&mut m, "二十八宿值日", json!(starhouse(&self.jieqi, self.jq_distance)));
         put(&mut m, "太歲二十八宿", json!(yc));
@@ -2005,8 +2513,9 @@ impl TaiyiCtx {
             g12.insert(a.clone(), json!(twelve.get(i).copied().unwrap_or("")));
         }
         put(&mut m, "十二命宮排列", Value::Object(g12));
-        put(&mut m, "陽九", json!(yangjiu(self.lunar_year)));
-        put(&mut m, "百六", json!(baliu(self.lunar_year)));
+        let ty_year = self.taiyi_year();
+        put(&mut m, "陽九", json!(yangjiu(ty_year)));
+        put(&mut m, "百六", json!(baliu(ty_year)));
         put(&mut m, "陽九行限", self.yangjiu_xingxian(sex));
         put(&mut m, "百六行限", self.bailiu_xingxian(sex));
         put(&mut m, "太乙落宮", json!(self.ty(0, 0)));
@@ -2021,8 +2530,9 @@ impl TaiyiCtx {
         put(&mut m, "地乙", json!(self.earthyi(0, 0)));
         put(&mut m, "四神", json!(self.fgd(0, 0)));
         put(&mut m, "直符", json!(self.zhifu(0, 0)));
-        put(&mut m, "文昌", json!([self.skyeyes(0, 0), self.skyeyes_des(0, 0)]));
+        put(&mut m, "文昌", json!(self.skyeyes(0, 0)));
         put(&mut m, "始擊", json!(self.sf(0, 0)));
+        put(&mut m, "處境", json!(self.skyeyes_des(0, 0)));
         put(&mut m, "主算", json!([json!(self.home_cal(0, 0)), cal_des(self.home_cal(0, 0))]));
         put(&mut m, "主將", json!(self.home_general(0, 0)));
         put(&mut m, "主參", json!(self.home_vgen(0, 0)));
@@ -2036,15 +2546,15 @@ impl TaiyiCtx {
         put(&mut m, "君基", json!(self.kingbase(0, 0)));
         put(&mut m, "臣基", json!(self.officerbase(0, 0)));
         put(&mut m, "民基", json!(self.pplbase(0, 0)));
-        put(&mut m, "五福", json!(wufu_year(self.lunar_year)));
+        put(&mut m, "五福", json!(wufu_year(ty_year)));
         put(&mut m, "帝符", json!(kingfu(acc)));
         put(&mut m, "太尊", json!(taijun(acc)));
         put(&mut m, "飛鳥", flybird(acc));
         put(&mut m, "三風", json!(threewind(acc)));
         put(&mut m, "五風", json!(fivewind(acc)));
         put(&mut m, "八風", json!(eightwind(acc)));
-        put(&mut m, "大游", json!(bigyo_year(self.lunar_year)));
-        put(&mut m, "小游", json!(smyo_year(self.lunar_year)));
+        put(&mut m, "大游", json!(bigyo_year(ty_year)));
+        put(&mut m, "小游", json!(smyo_year(ty_year)));
         Value::Object(m)
     }
 }

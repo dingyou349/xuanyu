@@ -6,26 +6,26 @@ $entry = Join-Path $workspace 'backend\gateway\main.mjs'
 $node = (Get-Command node.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
 $python = (Get-Command python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
 if (-not (Test-Path -LiteralPath $entry -PathType Leaf)) { throw 'Gateway entry is missing.' }
-$lock = Enter-HorosaLocalLock $workspace
+$lock = Enter-XuanyuLocalLock $workspace
 try {
-    $records = @(Get-HorosaProcessRecords $workspace)
+    $records = @(Get-XuanyuProcessRecords $workspace)
     foreach ($record in $records) {
         $live = Get-CimInstance Win32_Process -Filter ('ProcessId = ' + [int]$record.pid) -ErrorAction SilentlyContinue
         if ($live -and -not (Test-ProcessOwnership $record $live $workspace)) { throw 'Saved gateway ownership changed; refusing to replace it.' }
     }
     if ($records.Count -gt 0) {
-        Stop-HorosaOwnedProcesses $workspace
-        if (@(Get-HorosaProcessRecords $workspace).Count -gt 0) { throw 'The previous gateway could not be safely stopped.' }
+        Stop-XuanyuOwnedProcesses $workspace
+        if (@(Get-XuanyuProcessRecords $workspace).Count -gt 0) { throw 'The previous gateway could not be safely stopped.' }
     }
-    Wait-HorosaPortsReleased @($Port) -TimeoutSeconds $(if ($records.Count -gt 0) { 5 } else { 0 })
+    Wait-XuanyuPortsReleased @($Port) -TimeoutSeconds $(if ($records.Count -gt 0) { 5 } else { 0 })
     try {
-        $record = Start-HorosaOwnedProcess $workspace 'backend-gateway' $node @($entry) $workspace `
-            -Environment @{ HOROSA_GATEWAY_PORT = [string]$Port; HOROSA_GATEWAY_SKILL_ORIGIN = $SkillOrigin } -Supervisor $python -Port $Port
-        Wait-HorosaHttp "http://127.0.0.1:$Port/health/live" 20
-        Confirm-HorosaGatewayListener $record $node $entry $Port
-        Complete-HorosaLocalHandoffs
+        $record = Start-XuanyuOwnedProcess $workspace 'backend-gateway' $node @($entry) $workspace `
+            -Environment @{ XUANYU_GATEWAY_PORT = [string]$Port; XUANYU_GATEWAY_SKILL_ORIGIN = $SkillOrigin } -Supervisor $python -Port $Port
+        Wait-XuanyuHttp "http://127.0.0.1:$Port/health/live" 20
+        Confirm-XuanyuGatewayListener $record $node $entry $Port
+        Complete-XuanyuLocalHandoffs
         Write-Host "Backend gateway ready at http://127.0.0.1:$Port/"
-    } catch { Stop-HorosaOwnedProcesses $workspace; throw }
+    } catch { Stop-XuanyuOwnedProcesses $workspace; throw }
 } finally {
-    try { Close-HorosaLocalHandoffs } finally { Exit-HorosaLocalLock $lock }
+    try { Close-XuanyuLocalHandoffs } finally { Exit-XuanyuLocalLock $lock }
 }

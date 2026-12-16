@@ -1,0 +1,354 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ==========================================================================
+ * 七政四余 · 星盘轮盘与交互高亮（全三套主题 ink / paper / snow 一致清晰度）
+ * ========================================================================== */
+
+.qizheng-wheel-viewport {
+  flex: 1;
+  @apply flex items-center justify-center overflow-hidden;
+  padding: 4px;
+  @apply relative m-0 box-border min-h-0 w-full;
+}
+
+.qizheng-studio .qizheng-wheel-viewport {
+  flex: 1 1 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.qizheng-wheel-zoom-container {
+  @apply w-full h-full max-h-full flex items-center justify-center overflow-hidden box-border;
+  transform-origin: center center;
+  user-select: none;
+  touch-action: auto;
+  cursor: default;
+}
+
+.qizheng-wheel-zoom-container.is-animated {
+  transition: transform 0.15s ease-out;
+}
+
+.qizheng-wheel-zoom-container.is-pannable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.qizheng-wheel-zoom-container.is-panning {
+  cursor: grabbing;
+  transition: none;
+}
+
+.qizheng-kin-wheel {
+  --qizheng-group-dragon-bg: color-mix(in srgb, var(--moira-green) var(--qizheng-mansion-tint, 22%), var(--xy-surface));
+  --qizheng-group-turtle-bg: color-mix(in srgb, var(--moira-blue) var(--qizheng-mansion-tint, 22%), var(--xy-surface));
+  --qizheng-group-tiger-bg: color-mix(in srgb, var(--moira-brown) var(--qizheng-mansion-tint, 22%), var(--xy-surface));
+  --qizheng-group-bird-bg: color-mix(in srgb, var(--moira-red) var(--qizheng-mansion-tint, 22%), var(--xy-surface));
+}
+
+.xuanyu-guolao-moira-wheel,
+.xuanyu-guolao-classic-wheel,
+.qizheng-vertical-wheel {
+  background: transparent;
+  color: var(--moira-ink, var(--xy-text));
+  @apply w-full h-full max-h-full flex items-center justify-center box-border;
+}
+
+.xuanyu-guolao-moira-wheel svg,
+.xuanyu-guolao-classic-wheel svg,
+.classic-square-board,
+.qizheng-vertical-wheel svg {
+  height: 100%;
+  max-height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  box-sizing: border-box;
+  display: block;
+}
+
+.xuanyu-guolao-classic-wheel {
+  background: transparent;
+}
+
+.classic-square-board {
+  background: var(--classic-board-bg, var(--theme-wheel-bg));
+  border: 1.5px solid var(--classic-border, var(--theme-ring-stroke));
+  border-radius: var(--xy-radius-md, 10px);
+}
+
+.xuanyu-guolao-moira-wheel svg {
+  font-family: var(--xy-font-display);
+  user-select: none;
+  contain: layout;
+}
+
+.xuanyu-guolao-moira-wheel text {
+  pointer-events: none;
+  user-select: none;
+  stroke: none;
+}
+
+.xuanyu-guolao-moira-wheel .moira-limit-layer text {
+  font-variant-numeric: tabular-nums;
+}
+
+.xuanyu-guolao-moira-wheel .moira-missing-label {
+  letter-spacing: 0.08em;
+  opacity: 0.92;
+}
+
+.xuanyu-guolao-moira-wheel .moira-center-masters,
+.xuanyu-guolao-moira-wheel .moira-center-limit {
+  paint-order: stroke;
+  stroke: var(--moira-bg);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+/* 三套主题统一盘面排版、刻度线宽、命宫/大限/流年高亮与星曜描边光环（ink / paper / snow 全生效） */
+.qizheng-wheel-viewport svg[role="img"] {
+  font-family: var(--xy-font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.qizheng-wheel-viewport :is(.moira-ring-major, .classic-center-hub > rect) {
+  stroke: var(--qizheng-chart-rule-strong);
+  stroke-width: 1.7;
+}
+
+.qizheng-wheel-viewport :is(
+  .moira-sector-lines,
+  .moira-main-divider,
+  .moira-western-house-grid,
+  .moira-pick-western-houses
+) line {
+  stroke: var(--qizheng-chart-rule);
+}
+
+.qizheng-wheel-viewport [data-qizheng-tick="minor"] > line {
+  stroke: var(--qizheng-chart-rule);
+  stroke-width: 0.9;
+}
+
+.qizheng-wheel-viewport [data-qizheng-tick="mid"] > line {
+  stroke: var(--qizheng-chart-rule-strong);
+  stroke-width: 1.1;
+}
+
+.qizheng-wheel-viewport [data-qizheng-tick="major"] > line {
+  stroke: var(--qizheng-chart-rule-strong);
+  stroke-width: 1.8;
+}
+
+.xuanyu-guolao-moira-wheel .moira-current-age-arc {
+  filter: none;
+  fill: var(--qizheng-chart-transit-ink);
+  stroke: var(--qizheng-chart-transit-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.qizheng-wheel-viewport .moira-current-age-label {
+  fill: var(--qizheng-chart-transit-ink);
+  font-weight: 800;
+}
+
+.qizheng-wheel-viewport .qizheng-life-sector,
+.qizheng-studio .qizheng-life-sector {
+  fill: var(--qizheng-life-sector-fill);
+  stroke: var(--moira-green);
+  stroke-width: 1.1;
+}
+
+.qizheng-wheel-viewport .classic-life-arc,
+.qizheng-studio .classic-life-arc {
+  stroke: var(--qizheng-life-sector-fill);
+}
+
+.qizheng-wheel-dasha-ring path {
+  fill: var(--qizheng-chart-transit);
+}
+
+.qizheng-wheel-dasha-ring .qizheng-current-period path {
+  fill: var(--qizheng-chart-current-period);
+  stroke: var(--qizheng-chart-transit-ink);
+}
+
+.qizheng-wheel-dasha-ring .qizheng-current-period text {
+  fill: var(--qizheng-chart-transit-ink);
+}
+
+.qizheng-wheel-viewport :is(
+  .moira-planet-layers,
+  .moira-pick-birth-planets,
+  .moira-pick-election-planets,
+  .classic-circle-planets,
+  .qizheng-wheel-planets
+) text {
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--qizheng-chart-paper);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+.qizheng-wheel-viewport .classic-square-board text {
+  stroke: none;
+}
+
+.qizheng-wheel-viewport .classic-center-hub text {
+  font-weight: 600;
+}
+
+.qizheng-wheel-viewport .classic-center-hub text:first-child {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.qizheng-wheel-planets :is(.qizheng-planet-name, .qizheng-planet-degree) {
+  font-family: var(--xy-font-ui);
+}
+
+.qizheng-wheel-viewport .qizheng-planet-name {
+  font-size: 16px;
+}
+
+.qizheng-wheel-viewport .qizheng-planet-degree {
+  font-size: 12px;
+}
+
+.qizheng-wheel-center-text > text {
+  font-family: var(--xy-font-ui);
+  font-size: 13px;
+}
+
+.qizheng-wheel-center-text > text:first-child {
+  font-size: 18px;
+}
+
+.xuanyu-guolao-moira-wheel .moira-hover-zone {
+  fill: color-mix(in srgb, var(--xy-text) 0.1%, transparent);
+  stroke: none;
+  pointer-events: all;
+  cursor: pointer;
+  transition: fill 140ms ease;
+}
+
+.qizheng-dial-disc {
+  filter: drop-shadow(0 6px 24px color-mix(in srgb, var(--xy-bg) 38%, transparent));
+}
+
+/* SVG 点击高亮光环与相位连线聚光灯 */
+.qizheng-studio .qizheng-selected-sector {
+  fill: var(--qizheng-spotlight-fill);
+  stroke: var(--qizheng-spotlight-stroke);
+  stroke-width: 1.8;
+}
+
+.qizheng-studio .qizheng-selected-mansion {
+  fill: var(--qizheng-spotlight-fill);
+  stroke: var(--qizheng-spotlight-stroke);
+  stroke-width: 1.6;
+}
+
+.qizheng-studio .qizheng-planet-focus-ring {
+  fill: var(--qizheng-spotlight-fill);
+  stroke: var(--qizheng-spotlight-stroke);
+  stroke-width: 2.2;
+}
+
+.qizheng-studio .qizheng-selected-aspect-spotlight {
+  opacity: 0.96;
+}
+
+.qizheng-studio [role="button"][data-planet-id],
+.qizheng-studio .moira-hover-zone,
+.qizheng-studio .classic-square-board .classic-palace-hit,
+.qizheng-studio .classic-square-board .classic-su28-grid > g,
+.qizheng-studio .classic-circle-board .classic-circle-sign,
+.qizheng-studio .classic-circle-board .classic-circle-mansion,
+.qizheng-studio .classic-circle-board .classic-circle-planet,
+.qizheng-studio .qizheng-vertical-wheel [data-qizheng-interactive="true"],
+.qizheng-studio .classic-su28-star-hit {
+  cursor: pointer;
+}
+
+.qizheng-studio .classic-square-board .classic-palace-hit.is-selected {
+  fill: var(--qizheng-spotlight-fill);
+  stroke: var(--qizheng-spotlight-stroke);
+  stroke-width: 2.2px;
+}
+
+.qizheng-studio .classic-square-board .classic-su28-grid > g.is-selected > polygon {
+  fill: var(--qizheng-spotlight-fill);
+  stroke: var(--qizheng-spotlight-stroke);
+  stroke-width: 2.2px;
+}
+
+.qizheng-studio .classic-su28-star-hit.is-selected .classic-su28-star {
+  font-weight: 800;
+}
+
+.qizheng-studio .classic-circle-sign.is-selected .classic-circle-hit,
+.qizheng-studio .classic-circle-mansion.is-selected .classic-circle-hit {
+  fill: var(--qizheng-spotlight-fill);
+  stroke: var(--qizheng-spotlight-stroke);
+  stroke-width: 2px;
+}
+
+.qizheng-studio .classic-circle-planet:focus,
+.qizheng-studio .classic-circle-sign g:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.qizheng-studio .classic-circle-sign g:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.qizheng-studio .classic-circle-planet:focus-visible circle:first-of-type {
+  stroke: var(--qizheng-spotlight-stroke);
+  stroke-width: 2px;
+}
+
+.qizheng-studio .qizheng-vertical-wheel,
+.qizheng-studio .qizheng-vertical-wheel svg {
+  background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .xuanyu-guolao-moira-wheel .moira-hover-zone:hover {
+    fill: color-mix(in srgb, var(--qizheng-spotlight-stroke) 12%, transparent);
+  }
+  .qizheng-studio .classic-square-board .classic-palace-hit:hover {
+    fill: var(--qizheng-spotlight-fill);
+  }
+  .qizheng-studio .classic-square-board .classic-su28-grid > g:hover > polygon {
+    fill: var(--qizheng-spotlight-fill);
+  }
+  .qizheng-studio .classic-su28-star-hit:hover .classic-su28-star {
+    font-weight: 800;
+  }
+  .qizheng-studio .classic-circle-sign:hover .classic-circle-hit,
+  .qizheng-studio .classic-circle-mansion:hover .classic-circle-hit {
+    fill: var(--qizheng-spotlight-fill);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qizheng-wheel-zoom-container,
+  .qizheng-wheel-zoom-container.is-animated,
+  .xuanyu-guolao-moira-wheel .moira-hover-zone {
+    transition: none;
+  }
+}
+}

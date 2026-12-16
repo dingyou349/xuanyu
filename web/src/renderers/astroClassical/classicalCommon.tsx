@@ -3,31 +3,58 @@ import type { ReactNode } from "react";
 import { cardStyle } from "./AstroExtraCommon";
 
 /** 古典页配色/边框（与 AstroInfoDeck 现有取数方式一致的 CSS 变量）。 */
-export const MUTED = "var(--horosa-muted)";
-export const GOLD = "var(--horosa-gold)";
-export const BORDER = "var(--horosa-border, rgba(120,120,120,0.28))";
+export const MUTED = "var(--xy-text-muted)";
+export const GOLD = "var(--xy-gold)";
+export const BORDER = "var(--xy-border, rgba(120,120,120,0.28))";
 export const HILITE = "rgba(184,134,11,.12)";
-export const JADE = "var(--horosa-jade)";
-export const DANGER = "var(--horosa-danger)";
+const JADE = "var(--xy-success)";
+const DANGER = "var(--xy-danger)";
+
+export interface ClassicalChartBody {
+  id?: string;
+  lon?: number | null;
+  sign?: string;
+  signlon?: number | null;
+  house?: number | string;
+  [key: string]: unknown;
+}
+
+export interface ClassicalChartPayload {
+  objects?: ClassicalChartBody[];
+  angles?: ClassicalChartBody[];
+  houses?: Array<Record<string, unknown>>;
+  [key: string]: unknown;
+}
+
+export interface ClassicalChartObject {
+  chart?: ClassicalChartPayload;
+  params?: Record<string, unknown>;
+  lots?: unknown;
+  vulcan?: { lon?: number; sign?: string; signlon?: number };
+  [key: string]: unknown;
+}
 
 /**
  * 把 AstroInfoDeck 的 chartData 规整成面板所收的 chartObj（= Result 形：chart / params / lots）。
  * 只做搬运，不补造任何字段；无 result 或无 chart 时返回 null，面板据此显式「未取数」。
  */
-export function classicalValueOf(chartData: any): any {
-  const r = chartData && chartData.result;
+export function classicalValueOf(chartData: unknown): ClassicalChartObject | null {
+  const data = chartData && typeof chartData === "object" ? (chartData as Record<string, unknown>) : null;
+  const r = data?.result;
   if (!r || typeof r !== "object") return null;
-  const chart = r.chart;
+  const resultObj = r as Record<string, unknown>;
+  const chart = resultObj.chart;
   if (!chart || typeof chart !== "object") return null;
-  const params = (chartData && chartData.params) || r.params || {};
-  return { ...r, chart, params };
+  const paramsRaw = data?.params ?? resultObj.params;
+  const params = paramsRaw && typeof paramsRaw === "object" ? (paramsRaw as Record<string, unknown>) : {};
+  return { ...resultObj, chart: chart as ClassicalChartPayload, params };
 }
 
 /** 缺字段一律显式「未取数」（禁止补造）。 */
 export function Missing({ what }: { what: string }) {
   return (
     <div className="classical-missing" style={{ fontSize: 12, opacity: 0.72, padding: "4px 0" }}>
-      未取数：{what}
+      暂无数据：{what}
     </div>
   );
 }

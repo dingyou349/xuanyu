@@ -1,6 +1,6 @@
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import * as dataService from "../src/xuanshi/dataService";
 import { XuanShiCelestial } from "../src/xuanshi/XuanShiCelestial";
 import { XuanShiMicro } from "../src/xuanshi/XuanShiMicro";
@@ -68,7 +68,7 @@ it("微年表和故事专题选择后查询对应史书和朝代", async () => {
   const persistStories = vi.fn();
   render(<XuanShiStories onPersist={persistStories} />);
   await waitFor(() => expect(dataService.fetchStories).toHaveBeenCalled());
-  chooseSelectOption("故事朝代", "唐");
+  fireEvent.click(within(screen.getByRole("group", { name: "故事朝代" })).getByRole("button", { name: "唐" }));
   await waitFor(() => expect(dataService.fetchStories).toHaveBeenLastCalledWith(expect.objectContaining({ dynasty: "唐", status: "published" })));
   expect(persistStories).toHaveBeenLastCalledWith("stories", expect.objectContaining({ dynasty: "唐" }));
 });

@@ -8,8 +8,8 @@ const signNames: Record<string, string> = {
 };
 
 // These full and raw-body goldens require the historical core's grouping rules.
-export const historicalWesternGateway = process.env.HOROSA_AI_REFERENCE_VERSION === 'v3.14.0'
-  ? process.env.HOROSA_MOUNT_TEST_URL : undefined;
+export const historicalWesternGateway = process.env.XUANYU_AI_REFERENCE_VERSION === 'v3.14.0'
+  ? process.env.XUANYU_MOUNT_TEST_URL : undefined;
 
 // Preserve the recorded values and lineup of pre-v3.15 fixtures. The v3.15
 // reference uses Chinese point and sign names in these specialty rows.

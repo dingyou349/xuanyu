@@ -1,6 +1,30 @@
 /** Capability suite; original regression sections are tracked in scripts/test-maintenance/suite-migrations.json. */
 import { afterEach, expect, it, vi, describe, beforeEach } from "vitest";
-import { testCustomApiConnection, type CustomApiConfig, getDefaultCustomConfig, streamChatCompletion, listUpstreamModels } from "../src/aiModelService";
+import {
+  testCustomApiConnection,
+  type CustomApiConfig,
+  getDefaultCustomConfig,
+  streamChatCompletion,
+  listUpstreamModels,
+  listUpstreamModelsWithMeta,
+  CUSTOM_PROFILES_STORAGE_KEY,
+  loadCustomApiProfiles,
+  saveCustomApiProfiles,
+  fetchCustomProviderQuota,
+  type StreamUsageTelemetry,
+} from "../src/aiModelService";
+import {
+  getProviderQuotaSnapshot,
+  getRememberedModelThinkingLevel,
+  lookupUpstreamModelMetadata,
+  parseRateLimitHeaders,
+  recordLocalProviderUsage,
+  recordProviderRateLimitHeaders,
+  rememberModelThinkingLevel,
+  resolveModelReasoningSupport,
+  saveProviderUpstreamModelMeta,
+  saveProviderQuotaSnapshot,
+} from "../src/ai/providerTelemetry";
 import { MODEL_ROUTING_KEY, applyModelProfile, clearActiveModelProfile, readModelRouting, saveModelProfile, updateModelRoute } from "../src/ai/modelRouting";
 import { trialDeviceId } from "../src/ai/trialIdentity";
 import { setSession } from "../src/api";
@@ -50,6 +74,24 @@ it("uses the same extra fields in a connection test", async () => {
   expect((await testCustomApiConnection(config)).ok).toBe(true);
   expect(fetchMock.mock.calls[0][1]!.headers).toMatchObject({ "x-tenant": "team-a" });
   expect(JSON.parse(String(fetchMock.mock.calls[0][1]!.body))).toMatchObject({ seed: 42, stream: false });
+});
+
+it("sends X-Response-Format: openai automatically for ClinePass connection tests", async () => {
+  const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => Response.json({ choices: [{ message: { content: "ok" } }] }));
+  vi.stubGlobal("fetch", fetchMock);
+  const config = {
+    ...getDefaultCustomConfig(),
+    providerPreset: "custom" as const,
+    endpoint: "https://api.cline.bot/api/v1",
+    apiKey: "cline-test-key",
+    model: "cline-pass/deepseek-v4-pro",
+  };
+  expect((await testCustomApiConnection(config)).ok).toBe(true);
+  expect(fetchMock.mock.calls[0][0]).toBe("https://api.cline.bot/api/v1/chat/completions");
+  expect(fetchMock.mock.calls[0][1]!.headers).toMatchObject({
+    Authorization: "Bearer cline-test-key",
+    "X-Response-Format": "openai",
+  });
 });
 
 it("stops waiting for connection headers when the configured timeout expires", async () => {
@@ -204,8 +246,23 @@ describe("ai-native-providers", () => {
 afterEach(() => vi.unstubAllGlobals());
 
 function config(providerPreset: string): CustomApiConfig {
-  return { ...getDefaultCustomConfig(), providerPreset, endpoint: providerPreset === 'anthropic' ? 'https://api.anthropic.com' : 'https://generativelanguage.googleapis.com/v1beta',
-    apiKey: 'test-secret-key', model: providerPreset === 'anthropic' ? 'claude-sonnet-test' : 'gemini-test' } as CustomApiConfig;
+  return {
+    ...getDefaultCustomConfig(),
+    providerPreset,
+    endpoint:
+      providerPreset === 'anthropic'
+        ? 'https://api.anthropic.com'
+        : providerPreset === 'openai-responses'
+          ? 'https://api.openai.com/v1'
+          : 'https://generativelanguage.googleapis.com/v1beta',
+    apiKey: 'test-secret-key',
+    model:
+      providerPreset === 'anthropic'
+        ? 'claude-sonnet-test'
+        : providerPreset === 'openai-responses'
+          ? 'gpt-4o'
+          : 'gemini-test',
+  } as CustomApiConfig;
 }
 const messages = [
   { role: 'system' as const, content: '系统上下文' },
@@ -228,7 +285,8 @@ it('Anthropic 原生接口转换对话并正确读取文本和思考增量', asy
     sampling: { temperature: 0.2, topP: 0.8, stopSequences: ['END'], frequencyPenalty: 1, jsonOutput: true } })).resolves.toBe('回答');
   const [url, request] = fetchMock.mock.calls[0];
   expect(url).toBe('https://api.anthropic.com/v1/messages');
-  expect(request!.headers).toMatchObject({ Authorization: 'Bearer test-secret-key', 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true' });
+  expect(request!.headers).toMatchObject({ 'x-api-key': 'test-secret-key', 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' });
+  expect(request!.headers).not.toHaveProperty('Authorization');
   const body = JSON.parse(String(request!.body));
   expect(body).toMatchObject({ model: 'claude-sonnet-test', system: '系统上下文', max_tokens: 4096, stream: true,
     messages: messages.slice(1), stop_sequences: ['END'], metadata: { user_id: 'example' } });
@@ -339,6 +397,123 @@ it('原生流支持分块 UTF-8 并能被用户停止', async () => {
   controller.abort();
   await assertion;
   expect(onChunk).toHaveBeenCalledWith('命盘', '');
+});
+
+it('Anthropic 兼容接口支持 Bearer / 双头鉴权、自定义 anthropic-version 覆盖与模型列表拉取', async () => {
+  const sse = [
+    'event: content_block_delta\ndata: {"type":"content_block_delta","delta":{"type":"text_delta","text":"已连上"}}\n\n',
+    'event: message_delta\ndata: {"type":"message_delta","delta":{"stop_reason":"end_turn"}}\n\n',
+    'event: message_stop\ndata: {"type":"message_stop"}\n\n',
+  ].join('');
+  const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
+    if (url.endsWith('/v1/models')) return Response.json({ data: [{ id: 'deepseek-chat' }] });
+    return new Response(sse);
+  });
+  vi.stubGlobal('fetch', fetchMock);
+
+  // 1. Bearer 模式 + 自定义 anthropic-version
+  await expect(streamChatCompletion({
+    mode: 'custom',
+    customConfig: {
+      ...config('anthropic'),
+      endpoint: 'https://api.deepseek.com/anthropic',
+      authStyle: 'bearer',
+      extraHeadersJson: '{"anthropic-version":"2024-05-01","x-custom":"ok"}',
+    },
+    messages,
+    onChunk: () => {},
+  })).resolves.toBe('已连上');
+  const [bearerUrl, bearerInit] = fetchMock.mock.calls[0];
+  expect(bearerUrl).toBe('https://api.deepseek.com/anthropic/v1/messages');
+  expect(bearerInit!.headers).toMatchObject({
+    Authorization: 'Bearer test-secret-key',
+    'anthropic-version': '2024-05-01',
+    'x-custom': 'ok',
+  });
+  expect(bearerInit!.headers).not.toHaveProperty('x-api-key');
+
+  // 2. 双头兼容模式
+  await expect(streamChatCompletion({
+    mode: 'custom',
+    customConfig: { ...config('anthropic'), authStyle: 'both' },
+    messages,
+    onChunk: () => {},
+  })).resolves.toBe('已连上');
+  const [, bothInit] = fetchMock.mock.calls[1];
+  expect(bothInit!.headers).toMatchObject({
+    'x-api-key': 'test-secret-key',
+    Authorization: 'Bearer test-secret-key',
+    'anthropic-version': '2023-06-01',
+  });
+
+  // 3. listUpstreamModels 使用标准 x-api-key 与 2023-06-01
+  const models = await listUpstreamModels({ ...config('anthropic'), endpoint: 'https://api.deepseek.com/anthropic' });
+  expect(models).toEqual(['deepseek-chat']);
+  const [modelsUrl, modelsInit] = fetchMock.mock.calls[2];
+  expect(modelsUrl).toBe('https://api.deepseek.com/anthropic/v1/models');
+  expect(modelsInit!.headers).toMatchObject({
+    'x-api-key': 'test-secret-key',
+    'anthropic-version': '2023-06-01',
+  });
+});
+
+it('OpenAI Responses 兼容接口发送 /responses 请求、推理参数并正确解析流式思考与正文', async () => {
+  const sse = [
+    'event: response.reasoning_summary_text.delta\ndata: {"type":"response.reasoning_summary_text.delta","delta":"先推演"}\n\n',
+    'event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"结论："}\n\n',
+    'event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"大吉"}\n\n',
+    'event: response.completed\ndata: {"type":"response.completed","response":{"status":"completed"}}\n\n',
+  ].join('');
+  const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response(sse));
+  vi.stubGlobal('fetch', fetchMock);
+  const onChunk = vi.fn();
+
+  await expect(streamChatCompletion({
+    mode: 'custom',
+    customConfig: { ...config('openai-responses'), model: 'o3-mini' },
+    messages,
+    sampling: { temperature: null, topP: null, thinkingLevel: 'high' },
+    onChunk,
+  })).resolves.toBe('结论：大吉');
+
+  const [url, request] = fetchMock.mock.calls[0];
+  expect(url).toBe('https://api.openai.com/v1/responses');
+  expect(request!.headers).toMatchObject({ Authorization: 'Bearer test-secret-key' });
+  const body = JSON.parse(String(request!.body));
+  expect(body).toMatchObject({
+    model: 'o3-mini',
+    instructions: '系统上下文',
+    max_output_tokens: 4096,
+    stream: true,
+    reasoning: { effort: 'high' },
+    input: [
+      { role: 'user', content: '问题' },
+      { role: 'assistant', content: '上一轮回答' },
+      { role: 'user', content: '继续' },
+    ],
+  });
+  expect(body).not.toHaveProperty('temperature');
+  expect(onChunk).toHaveBeenCalledWith('', '先推演');
+  expect(onChunk).toHaveBeenCalledWith('结论：', '');
+  expect(onChunk).toHaveBeenCalledWith('大吉', '');
+
+  // 输出截断 (response.incomplete) 应保留片段并报错
+  vi.stubGlobal('fetch', vi.fn(async () => new Response([
+    'data: {"type":"response.output_text.delta","delta":"半截"}\n\n',
+    'data: {"type":"response.incomplete","response":{"status":"incomplete","incomplete_details":{"reason":"max_output_tokens"}}}\n\n',
+  ].join(''))));
+  await expect(streamChatCompletion({ mode: 'custom', customConfig: config('openai-responses'), messages, onChunk: () => {} }))
+    .rejects.toThrow(/上限|未完成/);
+
+  // 非流式连接测试支持 output_text 与 output[] 两种返回形态
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ output_text: 'pong' })));
+  expect((await testCustomApiConnection(config('openai-responses'))).ok).toBe(true);
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({
+    output: [{ type: 'message', content: [{ type: 'output_text', text: 'pong' }] }],
+  })));
+  expect((await testCustomApiConnection(config('openai-responses'))).ok).toBe(true);
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ output: [] })));
+  expect((await testCustomApiConnection(config('openai-responses'))).ok).toBe(false);
 });
 
 it('Gemini 多模型路由以本轮选择的模型和温度发送', async () => {
@@ -475,6 +650,30 @@ describe('Pi model tool streams', () => {
         { type: 'tool_use', id: 'ant_id', name: 'read_chart', input: { id: '子' } }] },
       { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'ant_id', content: '无数据', is_error: true }] },
     ]);
+  });
+
+  it.each(['anthropic', 'gemini'] as const)('uses %s upstream reasoning metadata for an aliased tool model', async providerPreset => {
+    const customConfig = { ...cfg, providerPreset, model: 'reasoning-alias', maxTokens: 4096 };
+    const providerId = 'synthetic-pi-metadata';
+    const storage = localStorage.getItem(CUSTOM_PROFILES_STORAGE_KEY);
+    saveCustomApiProfiles({ version: 2, profiles: [{ id: providerId, name: 'Synthetic', models: [customConfig.model], config: customConfig }],
+      selection: { providerId, modelId: customConfig.model } }, loadCustomApiProfiles().snapshot);
+    try {
+      saveProviderUpstreamModelMeta(providerId, [{ id: customConfig.model, supportsReasoning: true, reasoningEfforts: ['low'] }]);
+      const response = providerPreset === 'anthropic'
+        ? event({ type: 'content_block_delta', delta: { type: 'text_delta', text: 'ok' } }) +
+          event({ type: 'message_delta', delta: { stop_reason: 'end_turn' } }) + event({ type: 'message_stop' })
+        : event({ candidates: [{ content: { parts: [{ text: 'ok' }] }, finishReason: 'STOP' }] });
+      const fetcher = vi.fn<(url: string, init: RequestInit) => Promise<Response>>().mockResolvedValue(new Response(response));
+      vi.stubGlobal('fetch', fetcher);
+      await streamPiModel({ ...options, customConfig, signal: signal(), sampling: { temperature: null, topP: null, thinkingLevel: 'high' } });
+      const body = JSON.parse(String(fetcher.mock.calls[0][1].body));
+      if (providerPreset === 'anthropic') expect(body.thinking).toEqual({ type: 'enabled', budget_tokens: 2048 });
+      else expect(body.generationConfig.thinkingConfig).toEqual({ thinkingBudget: 1024 });
+    } finally {
+      if (storage === null) localStorage.removeItem(CUSTOM_PROFILES_STORAGE_KEY);
+      else localStorage.setItem(CUSTOM_PROFILES_STORAGE_KEY, storage);
+    }
   });
 
   it('retains Gemini function thought signatures and groups parallel function responses', async () => {
@@ -682,7 +881,7 @@ describe('上游模型列表', () => {
 
   it('鉴权失败时不展示服务端可能回传的密钥', async () => {
     const fetcher = vi.fn(async () => new Response('{"error":"fixture-secret"}', { status: 401 }));
-    await expect(listUpstreamModels(config, { fetcher })).rejects.toThrow(/401/);
+    await expect(listUpstreamModels(config, { fetcher })).rejects.toThrow(/密钥无效/);
     await expect(listUpstreamModels(config, { fetcher })).rejects.not.toThrow(/fixture-secret/);
   });
 
@@ -771,13 +970,12 @@ it('reports an explicitly completed empty stream as empty rather than an unknown
 });
 
 it.each([
-  ['new commerce mode', () => Response.json({mode:'commerce',paused:false})],
   ['paused', () => Response.json({mode:'commerce',paused:true})],
   ['legacy marked paused', () => Response.json({mode:'legacy',paused:true})],
   ['malformed mode', () => Response.json({mode:'legacy',paused:'false'})],
   ['storage failure', () => Response.json({code:'AI_NOT_CONFIGURED'}, {status:503})],
   ['network failure', () => { throw new TypeError('network lost'); }],
-])('does not post legacy chat when mode is %s', async (_label, modeResponse) => {
+])('does not post chat when mode is %s', async (_label, modeResponse) => {
   let posts = 0;
   vi.stubGlobal('fetch', async (input:RequestInfo | URL) => {
     if (String(input).endsWith('/api/v2/ai/mode')) return modeResponse();
@@ -785,6 +983,16 @@ it.each([
     return new Response('data: [DONE]\n\n');
   });
   await expect(streamChatCompletion(options)).rejects.toThrow();
+  expect(posts).toBe(0);
+});
+it('blocks anonymous trial chat when commerce mode requires sign-in', async () => {
+  let posts = 0;
+  vi.stubGlobal('fetch', async (input:RequestInfo | URL) => {
+    if (String(input).endsWith('/api/v2/ai/mode')) return Response.json({mode:'commerce',paused:false});
+    posts++;
+    return new Response('data: [DONE]\n\n');
+  });
+  await expect(streamChatCompletion({...options,accessToken:undefined,trial:{device:'test-device',token:'test-challenge'}})).rejects.toThrow(/登录/);
   expect(posts).toBe(0);
 });
 it('does not post a trial when the anonymous mode endpoint is unavailable', async () => {
@@ -807,4 +1015,611 @@ it('does not post after the account changes while mode is being checked', async 
   await expect(work).rejects.toThrow(/会话已变更/);
   expect(posts).toBe(0);
 });
+});
+
+describe("ai-provider-telemetry-and-usage-contracts", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  it("extracts structured upstream metadata (context length & reasoning support) from OpenAI-compat and Gemini /models", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("openrouter.ai")) {
+        return Response.json({
+          data: [
+            {
+              id: "anthropic/claude-sonnet-4",
+              context_length: 200000,
+              top_provider: { max_completion_tokens: 16384 },
+              supported_parameters: ["reasoning", "tools", "temperature"],
+              architecture: { input_modalities: ["text", "image"] },
+            },
+            {
+              id: "deepseek/deepseek-chat:free",
+              context_length: 131072,
+              pricing: { prompt: "0", completion: "0" },
+            },
+          ],
+        });
+      }
+      return Response.json({
+        models: [
+          {
+            name: "models/gemini-2.5-pro",
+            inputTokenLimit: 1048576,
+            outputTokenLimit: 65536,
+            thinking: true,
+          },
+        ],
+      });
+    }));
+
+    const orResult = await listUpstreamModelsWithMeta({
+      ...getDefaultCustomConfig(),
+      providerPreset: "custom",
+      endpoint: "https://openrouter.ai/api/v1",
+      apiKey: "sk-or-test",
+    });
+    expect(orResult.map((entry) => entry.id)).toEqual(["anthropic/claude-sonnet-4", "deepseek/deepseek-chat:free"]);
+    expect(orResult[0]).toMatchObject({
+      id: "anthropic/claude-sonnet-4",
+      contextLength: 200000,
+      maxOutputTokens: 16384,
+      supportsReasoning: true,
+      supportsVision: true,
+      supportsTools: true,
+    });
+    expect(orResult[1]).toMatchObject({
+      id: "deepseek/deepseek-chat:free",
+      contextLength: 131072,
+      isFree: true,
+    });
+
+    const gemResult = await listUpstreamModelsWithMeta({
+      ...getDefaultCustomConfig(),
+      providerPreset: "gemini",
+      endpoint: "https://generativelanguage.googleapis.com/v1beta",
+      apiKey: "AIza-test",
+    });
+    expect(gemResult[0]).toMatchObject({
+      id: "gemini-2.5-pro",
+      contextLength: 1048576,
+      maxOutputTokens: 65536,
+      supportsReasoning: true,
+    });
+  });
+
+  it("fetches curated ClinePass subscription + free models via /ai/cline/recommended-models (never 447 PAYG list) and validates API key via /users/me", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url === "https://api.cline.bot/api/v1/ai/cline/recommended-models") {
+        return Response.json({
+          recommended: [{ id: "anthropic/claude-opus-4-6" }],
+          clinePass: [
+            { id: "cline-pass/deepseek-v4-pro", name: "cline-pass/deepseek-v4-pro", description: "Frontier reasoning and coding with 1M context window" },
+            { id: "cline-pass/glm-5.3", name: "cline-pass/glm-5.3", description: "Z-AI's new top open-weights model" },
+          ],
+          free: [
+            { id: "cline-free/nemotron-3.5-super-vl", name: "cline-free/nemotron-3.5-super-vl", description: "Fast multimodal model" },
+          ],
+        });
+      }
+      if (url === "https://api.cline.bot/api/v1/ai/cline/models") {
+        return Response.json({
+          data: [
+            { id: "z-ai/glm-5.3", context_length: 204800, top_provider: { max_completion_tokens: 16384 }, supported_parameters: ["reasoning", "tools"] },
+            { id: "stealth/ignored-payg-model", context_length: 128000 },
+          ],
+        });
+      }
+      if (url === "https://api.cline.bot/api/v1/users/me") {
+        const auth = new Headers(init?.headers).get("Authorization");
+        if (auth === "Bearer sk-cline-invalid") return new Response('{"error":"Unauthorized"}', { status: 401 });
+        return Response.json({ success: true, data: { id: "usr-cline-1" } });
+      }
+      return new Response("unexpected /models call", { status: 500 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const entries = await listUpstreamModelsWithMeta({
+      ...getDefaultCustomConfig(),
+      providerPreset: "custom",
+      endpoint: "https://api.cline.bot/api/v1",
+      apiKey: "sk-cline-valid",
+    });
+    expect(entries.map((item) => item.id)).toEqual([
+      "cline-pass/deepseek-v4-pro",
+      "cline-pass/glm-5.3",
+      "cline-free/nemotron-3.5-super-vl",
+    ]);
+    expect(entries[0]).toMatchObject({ id: "cline-pass/deepseek-v4-pro", contextLength: 1048576, supportsReasoning: true });
+    expect(entries[1]).toMatchObject({ id: "cline-pass/glm-5.3", contextLength: 204800, maxOutputTokens: 16384, supportsReasoning: true });
+    expect(entries[2]).toMatchObject({ id: "cline-free/nemotron-3.5-super-vl", isFree: true, supportsVision: true });
+    expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith("/api/v1/models"))).toBe(false);
+
+    await expect(
+      listUpstreamModelsWithMeta({
+        ...getDefaultCustomConfig(),
+        providerPreset: "custom",
+        endpoint: "https://api.cline.bot/api/v1",
+        apiKey: "sk-cline-invalid",
+      }),
+    ).rejects.toThrow(/密钥无效/);
+  });
+
+  it("fetches in-app quota snapshots across DeepSeek, SiliconFlow, OpenRouter, ClinePass multi-window, ZenMux, CommandCode, One-API, localhost, and local-tracked hosts (zero external console jumps)", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url === "https://api.deepseek.com/user/balance") {
+        return Response.json({
+          is_available: true,
+          balance_infos: [{ currency: "CNY", total_balance: "14.00", granted_balance: "4.00", topped_up_balance: "10.00" }],
+        });
+      }
+      if (url === "https://api.siliconflow.cn/v1/user/info") {
+        return Response.json({ data: { totalBalance: "28.50", chargeBalance: "20.00", balance: "8.50" } });
+      }
+      if (url === "https://openrouter.ai/api/v1/key") {
+        return Response.json({ data: { limit_remaining: 12.34, limit: 20, usage: 7.66 } });
+      }
+      if (url === "https://api.cline.bot/api/v1/users/me/plan/usage-limits") {
+        return Response.json({
+          success: true,
+          data: {
+            limits: [
+              { type: "five_hour", percentUsed: 12.5, resetsAt: "2026-12-06T09:00:00Z" },
+              { type: "weekly", percentUsed: 24, resetsAt: "2026-12-12T00:00:00Z" },
+              { type: "monthly", percentUsed: 6, resetsAt: "2027-01-01T00:00:00Z" },
+            ],
+          },
+        });
+      }
+      if (url === "https://api.cline.bot/api/v1/users/me/plan") {
+        return Response.json({
+          success: true,
+          data: {
+            plan: { displayName: "Cline Pass (Monthly)" },
+            currentPeriodEnd: "2026-12-31T00:00:00Z",
+          },
+        });
+      }
+      if (url === "https://api.cline.bot/api/v1/users/me") {
+        return Response.json({ success: true, data: { id: "usr-cline-99" } });
+      }
+      if (url === "https://api.cline.bot/api/v1/users/usr-cline-99/balance") {
+        return Response.json({ success: true, data: { userId: "usr-cline-99", balance: 500000 } });
+      }
+      if (url === "https://zenmux.ai/api/v1/management/subscription/detail") {
+        return Response.json({
+          data: {
+            plan_name: "ZenMux Pro",
+            current_period_end: "2026-12-31T00:00:00Z",
+            quota: {
+              windows: [
+                { type: "five_hour", percent_used: 32 },
+                { type: "weekly", percent_used: 18 },
+              ],
+            },
+          },
+        });
+      }
+      if (url === "https://zenmux.ai/api/v1/management/payg/balance") {
+        return Response.json({ data: { total_balance: 19.5 } });
+      }
+      if (url === "https://api.commandcode.ai/alpha/billing/credits") {
+        return Response.json({ remaining: 8.5, total: 10 });
+      }
+      if (url === "https://relay.example.test/v1/dashboard/billing/subscription") {
+        return Response.json({ hard_limit_usd: 50 });
+      }
+      if (url.startsWith("https://relay.example.test/v1/dashboard/billing/usage?")) {
+        return Response.json({ total_usage: 1250 });
+      }
+      return new Response("not found", { status: 404 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const ds = await fetchCustomProviderQuota({ ...getDefaultCustomConfig(), endpoint: "https://api.deepseek.com/v1", apiKey: "sk-ds" });
+    expect(ds).toMatchObject({ status: "ok", currency: "CNY", headline: "余 ¥14.00" });
+
+    const sf = await fetchCustomProviderQuota({ ...getDefaultCustomConfig(), endpoint: "https://api.siliconflow.cn/v1", apiKey: "sk-sf" });
+    expect(sf).toMatchObject({ status: "ok", currency: "CNY", headline: "余 ¥28.50" });
+
+    const or = await fetchCustomProviderQuota({ ...getDefaultCustomConfig(), endpoint: "https://openrouter.ai/api/v1", apiKey: "sk-or" });
+    expect(or).toMatchObject({ status: "ok", currency: "USD", headline: "余 $12.34", usedPercent: 38 });
+
+    const cp = await fetchCustomProviderQuota({ ...getDefaultCustomConfig(), endpoint: "https://api.cline.bot/api/v1", apiKey: "sk-cp" });
+    expect(cp).toMatchObject({
+      status: "ok",
+      currency: "USD",
+      headline: "5h 13% · 周 24%",
+      planName: "Cline Pass (Monthly)",
+      balanceLabel: "预付余额 $0.50",
+      usedPercent: 24,
+    });
+    expect(cp.windows).toHaveLength(3);
+    expect(cp.windows?.[0]).toMatchObject({ id: "five_hour", shortLabel: "5h", percentUsed: 12.5 });
+
+    const zm = await fetchCustomProviderQuota({ ...getDefaultCustomConfig(), endpoint: "https://zenmux.ai/api/v1", apiKey: "sk-zm" });
+    expect(zm).toMatchObject({
+      status: "ok",
+      planName: "ZenMux Pro",
+      balanceLabel: "按量余额 $19.50",
+      headline: "5h 32% · 周 18%",
+    });
+
+    const cc = await fetchCustomProviderQuota({ ...getDefaultCustomConfig(), endpoint: "https://api.commandcode.ai/provider/v1", apiKey: "sk-cc" });
+    expect(cc).toMatchObject({ status: "ok", currency: "USD", headline: "余 $8.50", usedPercent: 15 });
+
+    const relay = await fetchCustomProviderQuota({ ...getDefaultCustomConfig(), endpoint: "https://relay.example.test/v1", apiKey: "sk-relay" });
+    expect(relay).toMatchObject({ status: "ok", currency: "USD", headline: "余 $37.50", usedPercent: 25 });
+
+    const callsBeforeStatic = fetchMock.mock.calls.length;
+    const local = await fetchCustomProviderQuota({ ...getDefaultCustomConfig(), providerPreset: "ollama", endpoint: "http://127.0.0.1:11434/v1", apiKey: "" });
+    expect(local.status).toBe("local-free");
+
+    recordLocalProviderUsage("p-ant-local", { promptTokens: 2400, completionTokens: 600 });
+    const localTracked = await fetchCustomProviderQuota(
+      { ...getDefaultCustomConfig(), providerPreset: "anthropic", endpoint: "https://api.anthropic.com", apiKey: "sk-ant" },
+      { providerId: "p-ant-local" },
+    );
+    expect(localTracked).toMatchObject({
+      status: "local-tracked",
+      headline: "本机 1 次 · 3.0K 用量",
+    });
+    expect("consoleUrl" in localTracked).toBe(false);
+    expect(fetchMock.mock.calls.length).toBe(callsBeforeStatic);
+  });
+
+  it("auto-detects reasoning capabilities across protocols and dispatches cross-protocol effort & usage telemetry", async () => {
+    expect(resolveModelReasoningSupport("claude-sonnet-4", "anthropic")).toMatchObject({ supported: true, wireFormat: "anthropic-thinking" });
+    expect(resolveModelReasoningSupport("gemini-2.5-pro", "gemini")).toMatchObject({ supported: true, wireFormat: "gemini-thinking" });
+    expect(resolveModelReasoningSupport("deepseek-reasoner", "deepseek")).toMatchObject({ supported: true, wireFormat: "openai-compatible-effort" });
+    expect(resolveModelReasoningSupport("deepseek-chat", "deepseek")).toMatchObject({ supported: false });
+    expect(resolveModelReasoningSupport("custom-internal-model", "custom", { id: "custom-internal-model", supportsReasoning: true })).toMatchObject({
+      supported: true,
+      source: "upstream",
+    });
+
+    const usages: StreamUsageTelemetry[] = [];
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/v1/messages")) {
+        return new Response([
+          'event: message_start\ndata: {"type":"message_start","message":{"usage":{"input_tokens":120}}}\n\n',
+          'event: content_block_delta\ndata: {"type":"content_block_delta","delta":{"type":"text_delta","text":"安"}}\n\n',
+          'event: message_delta\ndata: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":45}}\n\n',
+          'event: message_stop\ndata: {"type":"message_stop"}\n\n',
+        ].join(""));
+      }
+      if (url.includes("streamGenerateContent")) {
+        return new Response(
+          'data: {"candidates":[{"content":{"parts":[{"text":"吉"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":90,"candidatesTokenCount":30,"thoughtsTokenCount":12,"totalTokenCount":132}}\n\n',
+        );
+      }
+      if (url.endsWith("/responses")) {
+        return new Response([
+          'event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"顺"}\n\n',
+          'event: response.completed\ndata: {"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":80,"output_tokens":20,"total_tokens":100,"output_tokens_details":{"reasoning_tokens":5}}}}\n\n',
+        ].join(""));
+      }
+      return new Response([
+        'data: {"choices":[{"delta":{"content":"利"}}]}\n\n',
+        'data: {"choices":[],"usage":{"prompt_tokens":60,"completion_tokens":15,"total_tokens":75}}\n\n',
+        'data: [DONE]\n\n',
+      ].join(""));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    // 1. Anthropic thinking budget + usage
+    await streamChatCompletion({
+      mode: "custom",
+      customConfig: { ...getDefaultCustomConfig(), providerPreset: "anthropic", endpoint: "https://api.anthropic.com", apiKey: "sk-ant", model: "claude-sonnet-4", maxTokens: 8192 },
+      sampling: { temperature: null, topP: null, thinkingLevel: "high" },
+      messages: [{ role: "user", content: "hi" }],
+      onChunk: () => {},
+      onUsage: (u) => usages.push(u),
+    });
+    const antBody = JSON.parse(String(fetchMock.mock.calls[0][1]!.body));
+    expect(antBody.thinking).toEqual({ type: "enabled", budget_tokens: 7680 });
+
+    // 2. Gemini thinkingConfig + usage
+    await streamChatCompletion({
+      mode: "custom",
+      customConfig: { ...getDefaultCustomConfig(), providerPreset: "gemini", endpoint: "https://generativelanguage.googleapis.com/v1beta", apiKey: "AIza-k", model: "gemini-2.5-pro", maxTokens: 4096 },
+      sampling: { temperature: null, topP: null, thinkingLevel: "medium" },
+      messages: [{ role: "user", content: "hi" }],
+      onChunk: () => {},
+      onUsage: (u) => usages.push(u),
+    });
+    const gemBody = JSON.parse(String(fetchMock.mock.calls[1][1]!.body));
+    expect(gemBody.generationConfig.thinkingConfig).toEqual({ thinkingBudget: 4096 });
+
+    // 3. OpenAI Responses reasoning + usage
+    await streamChatCompletion({
+      mode: "custom",
+      customConfig: { ...getDefaultCustomConfig(), providerPreset: "openai-responses", endpoint: "https://api.openai.com/v1", apiKey: "sk-oai", model: "o3" },
+      sampling: { temperature: null, topP: null, thinkingLevel: "high" },
+      messages: [{ role: "user", content: "hi" }],
+      onChunk: () => {},
+      onUsage: (u) => usages.push(u),
+    });
+    const rspBody = JSON.parse(String(fetchMock.mock.calls[2][1]!.body));
+    expect(rspBody.reasoning).toEqual({ effort: "high" });
+
+    // 4. OpenAI-compatible reasoning model (deepseek-reasoner) -> reasoning_effort + stream_options.include_usage
+    await streamChatCompletion({
+      mode: "custom",
+      customConfig: { ...getDefaultCustomConfig(), providerPreset: "deepseek", endpoint: "https://api.deepseek.com/v1", apiKey: "sk-ds", model: "deepseek-reasoner" },
+      sampling: { temperature: null, topP: null, thinkingLevel: "high" },
+      messages: [{ role: "user", content: "hi" }],
+      onChunk: () => {},
+      onUsage: (u) => usages.push(u),
+    });
+    const dsBody = JSON.parse(String(fetchMock.mock.calls[3][1]!.body));
+    expect(dsBody.reasoning_effort).toBe("high");
+    expect(dsBody.stream_options).toEqual({ include_usage: true });
+
+    expect(usages.some((u) => u.promptTokens === 120 && u.completionTokens === 45)).toBe(true);
+    expect(usages.some((u) => u.promptTokens === 90 && u.completionTokens === 30 && u.reasoningTokens === 12)).toBe(true);
+    expect(usages.some((u) => u.promptTokens === 80 && u.completionTokens === 20 && u.reasoningTokens === 5)).toBe(true);
+    expect(usages.some((u) => u.promptTokens === 60 && u.completionTokens === 15)).toBe(true);
+  });
+
+  it("supports Zhipu/Kimi/MiniMax Coding Plan & Kilo official quota endpoints and live rate-limit response headers", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const auth = (init?.headers as Record<string, string> | undefined)?.Authorization ?? "";
+      if (url === "https://open.bigmodel.cn/api/monitor/usage/quota/limit") {
+        // Simulate raw-key auth requirement on monitor endpoint
+        if (auth.startsWith("Bearer ")) {
+          return Response.json({ code: 401 }, { status: 401 });
+        }
+        return Response.json({
+          code: 200,
+          data: {
+            limits: [
+              { type: "TOKENS_LIMIT", unit: 3, number: 5, percentage: 28, nextResetTime: Date.now() + 7_200_000 },
+              { type: "TIME_LIMIT", percentage: 12, nextResetTime: Date.now() + 86_400_000 },
+            ],
+          },
+        });
+      }
+      if (url === "https://api.kimi.com/coding/v1/usages") {
+        return Response.json({
+          user: { membership: { level: "LEVEL_ADVANCED" } },
+          usage: { limit: "100", remaining: "75", resetTime: "2026-12-20T00:00:00Z" },
+          limits: [
+            {
+              window: { duration: 300, timeUnit: "TIME_UNIT_MINUTE" },
+              detail: { limit: "100", used: "18", remaining: "82", resetTime: "2026-12-06T12:00:00Z" },
+            },
+          ],
+          parallel: { limit: "30" },
+        });
+      }
+      if (url === "https://api.minimaxi.com/v1/api/openplatform/coding_plan/remains") {
+        return Response.json({
+          base_resp: { status_code: 0 },
+          model_remains: [
+            {
+              model_name: "MiniMax-M4",
+              current_interval_total_count: 1000,
+              // MiniMax returns REMAINING count in `current_interval_usage_count` -> 760 remaining = 24% used
+              current_interval_usage_count: 760,
+              remains_time: 7_200_000,
+              current_weekly_total_count: 5000,
+              current_weekly_usage_count: 4500,
+            },
+          ],
+        });
+      }
+      if (url === "https://api.kilo.ai/api/profile/balance") {
+        return Response.json({ balance: 14.75, total: 20 });
+      }
+      return Response.json({}, { status: 404 });
+    });
+
+    const zhipuQuota = await fetchCustomProviderQuota(
+      { ...getDefaultCustomConfig(), endpoint: "https://open.bigmodel.cn/api/coding/paas/v4", apiKey: "zp-coding-key", model: "glm-5.4" },
+      { providerId: "p-zp", fetcher: fetchMock },
+    );
+    expect(zhipuQuota).toMatchObject({
+      status: "ok",
+      planName: "智谱 Coding Plan",
+      headline: "5h 28% · 时 12%",
+      usedPercent: 28,
+    });
+    expect(zhipuQuota.windows).toHaveLength(2);
+
+    const kimiQuota = await fetchCustomProviderQuota(
+      { ...getDefaultCustomConfig(), endpoint: "https://api.kimi.com/coding/v1", apiKey: "sk-kimi-123", model: "k3.1-pro" },
+      { providerId: "p-kimi", fetcher: fetchMock },
+    );
+    expect(kimiQuota).toMatchObject({
+      status: "ok",
+      planName: "Kimi Code · ADVANCED",
+      headline: "5h 18% · 周期 25%",
+    });
+    expect(kimiQuota.detail).toContain("并发上限 30");
+
+    const minimaxQuota = await fetchCustomProviderQuota(
+      { ...getDefaultCustomConfig(), endpoint: "https://api.minimax.cn/v1", apiKey: "sk-mm-123", model: "MiniMax-M4" },
+      { providerId: "p-mm", fetcher: fetchMock },
+    );
+    expect(minimaxQuota).toMatchObject({
+      status: "ok",
+      planName: "MiniMax Coding Plan",
+      headline: "5h 24% · 周 10%",
+      usedPercent: 24,
+    });
+
+    const kiloQuota = await fetchCustomProviderQuota(
+      { ...getDefaultCustomConfig(), endpoint: "https://ai-gateway.kilo.ai/api/v1", apiKey: "sk-kilo-123", model: "kilo-auto/free" },
+      { providerId: "p-kilo", fetcher: fetchMock },
+    );
+    expect(kiloQuota).toMatchObject({
+      status: "ok",
+      headline: "余 $14.75",
+      usedPercent: 26,
+    });
+
+    // Live Anthropic unified rate-limit headers turn Anthropic into real rolling-window quota locally
+    const parsedUnified = parseRateLimitHeaders({
+      "anthropic-ratelimit-unified-5h-utilization": "0.35",
+      "anthropic-ratelimit-unified-7d-utilization": "0.14",
+      "anthropic-ratelimit-tokens-limit": "80000",
+      "anthropic-ratelimit-tokens-remaining": "64000",
+    });
+    expect(parsedUnified?.windows).toHaveLength(2);
+    expect(parsedUnified?.windows?.[0]).toMatchObject({ id: "five_hour", percentUsed: 35 });
+
+    recordProviderRateLimitHeaders("p-ant-live", new Headers({
+      "anthropic-ratelimit-unified-5h-utilization": "0.35",
+      "anthropic-ratelimit-unified-7d-utilization": "0.14",
+    }));
+    const antSnap = getProviderQuotaSnapshot("p-ant-live");
+    expect(antSnap).toMatchObject({
+      status: "ok",
+      headline: "5h 35% · 周 14%",
+      usedPercent: 35,
+    });
+    recordProviderRateLimitHeaders("p-ant-live", { "anthropic-ratelimit-unified-5h-utilization": "0.80" });
+    expect(getProviderQuotaSnapshot("p-ant-live")).toMatchObject({
+      headline: "5h 80%",
+      usedPercent: 80,
+      windows: [{ id: "five_hour", percentUsed: 80 }],
+    });
+    const accountQuota = { status: "ok" as const, headline: "Account quota", fetchedAt: 1,
+      usedPercent: 20, windows: parsedUnified!.windows };
+    saveProviderQuotaSnapshot("p-ant-account", accountQuota);
+    recordProviderRateLimitHeaders("p-ant-account", { "anthropic-ratelimit-unified-5h-utilization": "0.80" });
+    expect(getProviderQuotaSnapshot("p-ant-account")).toMatchObject({
+      ...accountQuota,
+      rateLimit: { windows: [{ id: "five_hour", percentUsed: 80 }] },
+    });
+
+    // OpenAI / Groq standard x-ratelimit headers with Go duration reset
+    recordProviderRateLimitHeaders("p-groq-live", new Headers({
+      "x-ratelimit-limit-requests": "60",
+      "x-ratelimit-remaining-requests": "55",
+      "x-ratelimit-limit-tokens": "100000",
+      "x-ratelimit-remaining-tokens": "88000",
+      "x-ratelimit-reset-tokens": "1m30s",
+    }));
+    const groqSnap = getProviderQuotaSnapshot("p-groq-live");
+    expect(groqSnap).toMatchObject({
+      status: "local-tracked",
+      headline: "每分钟剩余容量 88K",
+    });
+    expect(groqSnap?.rateLimit?.tokensResetAt).toBeTruthy();
+  });
+
+  it("matches upstream metadata by trailing slug, enriches Ollama via /api/show, dispatches off reasoning wire formats, and remembers per-model level", async () => {
+    saveProviderUpstreamModelMeta("p-cline-slug", [
+      { id: "cline-pass/deepseek-v4.1-flash-1017", contextLength: 1_048_576, supportsReasoning: true, reasoningEfforts: ["low", "medium", "high", "xhigh"] },
+    ]);
+    const matched = lookupUpstreamModelMetadata(
+      { fetchedAt: Date.now(), models: { "cline-pass/deepseek-v4.1-flash-1017": { id: "cline-pass/deepseek-v4.1-flash-1017", contextLength: 1_048_576, supportsReasoning: true, reasoningEfforts: ["low", "medium", "high", "xhigh"] } } },
+      "deepseek/deepseek-v4.1-flash-1017",
+    );
+    expect(matched?.contextLength).toBe(1_048_576);
+    expect(matched?.supportsReasoning).toBe(true);
+
+    // Ollama /api/show enrichment
+    const ollamaFetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url === "http://127.0.0.1:11434/v1/models") {
+        return Response.json({ data: [{ id: "qwen3:14b" }] });
+      }
+      if (url === "http://127.0.0.1:11434/api/show" && init?.method === "POST") {
+        return Response.json({
+          capabilities: ["thinking", "tools"],
+          model_info: { "qwen3.context_length": 40960 },
+        });
+      }
+      return Response.json({}, { status: 404 });
+    });
+    const ollamaModels = await listUpstreamModelsWithMeta(
+      { ...getDefaultCustomConfig(), providerPreset: "ollama", endpoint: "http://127.0.0.1:11434/v1", apiKey: "", model: "qwen3:14b" },
+      { fetcher: ollamaFetch },
+    );
+    expect(ollamaModels[0]).toMatchObject({ id: "qwen3:14b", contextLength: 40960, supportsReasoning: true, supportsTools: true });
+
+    // Dispatch "off" wire formats & upstream reasoningEfforts + capture live rate-limit headers on streamChatCompletion
+    const streamFetch = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/v1/messages")) {
+        return new Response(
+          [
+            'event: content_block_delta\ndata: {"type":"content_block_delta","delta":{"type":"text_delta","text":"稳"}}\n\n',
+            'event: message_delta\ndata: {"type":"message_delta","delta":{"stop_reason":"end_turn"}}\n\n',
+            'event: message_stop\ndata: {"type":"message_stop"}\n\n',
+          ].join(""),
+          { headers: { "anthropic-ratelimit-unified-5h-utilization": "0.22" } },
+        );
+      }
+      if (url.includes("streamGenerateContent")) {
+        return new Response('data: {"candidates":[{"content":{"parts":[{"text":"吉"}]},"finishReason":"STOP"}]}\n\n');
+      }
+      return new Response(
+        'data: {"choices":[{"delta":{"content":"顺"}}]}\n\ndata: [DONE]\n\n',
+        { headers: { "x-ratelimit-limit-requests": "50", "x-ratelimit-remaining-requests": "49" } },
+      );
+    });
+    vi.stubGlobal("fetch", streamFetch);
+
+    // Anthropic "off" -> thinking.type = "disabled" + captures unified header
+    await streamChatCompletion({
+      mode: "custom",
+      providerId: "p-ant-off",
+      customConfig: { ...getDefaultCustomConfig(), providerPreset: "anthropic", endpoint: "https://api.anthropic.com", apiKey: "sk-ant", model: "claude-sonnet-4", maxTokens: 4096 },
+      sampling: { temperature: null, topP: null, thinkingLevel: "off" },
+      messages: [{ role: "user", content: "hi" }],
+      onChunk: () => {},
+    });
+    expect(JSON.parse(String(streamFetch.mock.calls[0][1]!.body)).thinking).toEqual({ type: "disabled" });
+    expect(getProviderQuotaSnapshot("p-ant-off")?.headline).toBe("5h 22%");
+
+    // Gemini 2.5 Flash "off" -> thinkingBudget = 0
+    await streamChatCompletion({
+      mode: "custom",
+      providerId: "p-gem-off",
+      customConfig: { ...getDefaultCustomConfig(), providerPreset: "gemini", endpoint: "https://generativelanguage.googleapis.com/v1beta", apiKey: "AIza-1", model: "gemini-2.5-flash", maxTokens: 4096 },
+      sampling: { temperature: null, topP: null, thinkingLevel: "off" },
+      messages: [{ role: "user", content: "hi" }],
+      onChunk: () => {},
+    });
+    expect(JSON.parse(String(streamFetch.mock.calls[1][1]!.body)).generationConfig.thinkingConfig).toEqual({ thinkingBudget: 0 });
+
+    // DashScope Qwen3 "off" -> enable_thinking = false
+    await streamChatCompletion({
+      mode: "custom",
+      providerId: "p-qwen-off",
+      customConfig: { ...getDefaultCustomConfig(), providerPreset: "qwen", endpoint: "https://dashscope.aliyuncs.com/compatible-mode/v1", apiKey: "sk-qwen", model: "qwen3-max" },
+      sampling: { temperature: null, topP: null, thinkingLevel: "off" },
+      messages: [{ role: "user", content: "hi" }],
+      onChunk: () => {},
+    });
+    expect(JSON.parse(String(streamFetch.mock.calls[2][1]!.body)).enable_thinking).toBe(false);
+
+    // ClinePass custom model with upstream `xhigh` effort honored via slug match!
+    await streamChatCompletion({
+      mode: "custom",
+      providerId: "p-cline-slug",
+      customConfig: { ...getDefaultCustomConfig(), providerPreset: "custom", endpoint: "https://api.cline.bot/api/v1", apiKey: "sk-cline", model: "deepseek/deepseek-v4.1-flash-1017" },
+      sampling: { temperature: null, topP: null, thinkingLevel: "xhigh" },
+      messages: [{ role: "user", content: "hi" }],
+      onChunk: () => {},
+    });
+    expect(JSON.parse(String(streamFetch.mock.calls[3][1]!.body)).reasoning_effort).toBe("xhigh");
+
+    // Per-model offline thinking memory
+    rememberModelThinkingLevel("p-cline-slug", "cline-pass/deepseek-v4-pro", "high");
+    rememberModelThinkingLevel("p-cline-slug", "cline-pass/deepseek-v4.1-flash-1017", "off");
+    expect(getRememberedModelThinkingLevel("p-cline-slug", "cline-pass/deepseek-v4-pro")).toBe("high");
+    expect(getRememberedModelThinkingLevel("p-cline-slug", "cline-pass/deepseek-v4.1-flash-1017")).toBe("off");
+  });
 });

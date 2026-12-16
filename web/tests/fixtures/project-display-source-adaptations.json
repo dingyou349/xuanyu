@@ -159,7 +159,7 @@
     },
     "web/src/platform/fengshui/charts/LuopanDial.jsx": {
       "beforeSha256": "d7e57dbaa8c346f1d1f59674c184aac0a18dbe1006986e626778c264d05357d0",
-      "afterSha256": "2fea4c0406f28b02c788c8351c5e6467ccaaee9fed4d35740508816081102083",
+      "afterSha256": "e8908e58fc7018e3ebbb793e82ef57939e6cad9101b43cd81c96fff22c4f0eae",
       "operations": [
         {
           "start": 2231,
@@ -180,6 +180,16 @@
           "start": 10780,
           "from": "🔴",
           "to": ""
+        },
+        {
+          "start": 1056,
+          "from": " } from 'react';\r\nimport { LUOPAN_LAYERS, NEEDLE_OFFSET } from '../fengshuiData.js';\r\n\r\nconst JX_FILL = {\r\n\tgood: 'var(--fs-good-bg,rgba(46,156,90,.16))',\r\n\tbad: 'var(--fs-bad-bg,rgba(192,57,43,.16))',\r\n\tmild: 'var(--fs-gold-bg,rgba(184,134,47,.14))',\r\n\tneutral: 'transparent',\r\n};\r\nconst JX_TEXT = { good: 'var(--fs-good,#2e9c5a)', bad: 'var(--fs-bad,#c0392b)', mild: 'var(--fs-gold,#b8862f)' };\r\n\r\nconst norm = (d)=>((Number(d) % 360) + 360) % 360;\r\nfunction polar(cx, cy, r, deg) {\r\n\tconst a = (deg - 90) * Math.PI / 180;   // 0°=正上(北)，顺时针\r\n\treturn [cx + r * Math.cos(a), cy + r * Math.sin(a)];\r\n}\r\n// 环形扇区路径（deg0→deg1 顺时针，rIn/rOut）。\r\nfunction sectorPath(cx, cy, rIn, rOut, deg0, deg1) {\r\n\tlet sweep = norm(deg1 - deg0);\r\n\tif (sweep === 0) { sweep = 360; }\r\n\tconst large = sweep > 180 ? 1 : 0;\r\n\tconst [ax, ay] = polar(cx, cy, rOut, deg0);\r\n\tconst [bx, by] = polar(cx, cy, rOut, deg0 + sweep);\r\n\tconst [cx2, cy2] = polar(cx, cy, rIn, deg0 + sweep);\r\n\tconst [dx, dy] = polar(cx, cy, rIn, deg0);\r\n\treturn `M ${ax} ${ay} A ${rOut} ${rOut} 0 ${large} 1 ${bx} ${by} L ${cx2} ${cy2} A ${rIn} ${rIn} 0 ${large} 0 ${dx} ${dy} Z`;\r\n}\r\n//  字距常数 = CJK 排版盒高与字号之比的上界 + 余量。\r\n//    实机 getBBox 实测：盒高/字号 ∈ [1.147, 1.183]（盒宽/字号 = 1.00，全角）。\r\n//    径向字距与「按字数分配字号」都必须 ≥ 该上界，否则相邻字的盒必相压：\r\n//    step 被 usable/n 夹住时，box = fs×1.183 而 step = usable/n = fs×PITCH → PITCH < 1.183 即重叠。\r\n//    此前 1.04 → 严重重叠（用户实测反馈）；1.18 → 仍余 20% 边缘重叠；取 1.20 方彻底净空。\r\nconst CHAR_PITCH = 1.20;\r\n// 沿半径逐字排布（首字在内、末字在外），即罗盘自内向外读。\r\nfunction RadialText({ cx, cy, rIn, rOut, deg, text, fs, fill, weight }) {\r\n\tconst s = `${text || ''}`;\r\n\tif (!s) { return null; }\r\n\tconst n = s.length;\r\n\tconst span = rOut - rIn;\r\n\tconst step = Math.min(fs * CHAR_PITCH, span / Math.max(1, n));\r\n\tconst mid = (rIn + rOut) / 2;\r\n\tconst first = mid - (n - 1) * step / 2;\r\n\treturn (\r\n\t\t<g transform={`rotate(${deg} ${cx} ${cy})`}>\r\n\t\t\t{s.split('').map((ch, i)=>(\r\n\t\t\t\t<text key={i} x={cx} y={cy - (first + i * step)} fontSize={fs} textAnchor=\"middle\"\r\n\t\t\t\t\tdominantBaseline=\"central\" fill={fill} fontWeight={weight}>{ch}</text>\r\n\t\t\t))}\r\n\t\t</g>\r\n\t);\r\n}\r\n\r\n// 天池：磁针（红头指北）+ 海底十字子午线 + 两点。\r\nfunction TianChi({ cx, cy, r }) {\r\n\tconst nR = r * 0.72;\r\n\treturn (\r\n\t\t<g>\r\n\t\t\t<circle cx={cx} cy={cy} r={r} fill=\"var(--horosa-surface-raised,rgba(255,255,255,.55))\"\r\n\t\t\t\tstroke=\"var(--fs-gold,#c0883a)\" strokeWidth={1.2} strokeOpacity={0.7} />\r\n\t\t\t<line x1={cx} y1={cy - r * 0.86} x2={cx} y2={cy + r * 0.86} stroke=\"var(--fs-grid,rgba(127,140,170,.5))\" strokeWidth={0.9} />\r\n\t\t\t<line x1={cx - r * 0.86} y1={cy} x2={cx + r * 0.86} y2={cy} stroke=\"var(--fs-grid,rgba(127,140,170,.32))\" strokeWidth={0.7} />\r\n\t\t\t<circle cx={cx} cy={cy - r * 0.44} r={r * 0.075} fill=\"var(--fs-grid,rgba(127,140,170,.7))\" />\r\n\t\t\t<circle cx={cx} cy={cy + r * 0.44} r={r * 0.075} fill=\"var(--fs-grid,rgba(127,140,170,.7))\" />\r\n\t\t\t<path d={`M ${cx} ${cy - nR} L ${cx + r * 0.11} ${cy} L ${cx} ${cy + r * 0.1} L ${cx - r * 0.11} ${cy} Z`} fill=\"var(--fs-bad,#c0392b)\" />\r\n\t\t\t<path d={`M ${cx} ${cy + nR} L ${cx + r * 0.1} ${cy} L ${cx} ${cy + r * 0.1} L ${cx - r * 0.1} ${cy} Z`} fill=\"var(--fs-text,#8a8f9a)\" opacity={0.75} />\r\n\t\t\t<circle cx={cx} cy={cy} r={r * 0.07} fill=\"var(--horosa-surface-raised,#fff)\" stroke=\"var(--fs-grid,rgba(127,140,170,.6))\" strokeWidth={0.8} />\r\n\t\t</g>\r\n\t);\r\n}\r\n\r\n// props: deg 游标度数 / zuoShan 坐 / xiangShan 向 / layers 可见层 key 数组 / size / onDegChange(deg)\r\nexport default function LuopanDial({ deg = 0, zuoShan = null, xiangShan = null, layers = null, size = 760, onDegChange = null }) {\r\n\tconst cx = size / 2; const cy = size / 2;\r\n\tconst R = size / 2 - 6;\r\n\tconst svgRef = useRef(null);\r\n\t// hover 只驱动一层薄覆盖（高亮描边 + 读数气泡），不进 rings 的 useMemo 依赖 →\r\n\t// 指针在 400+ 扇区上移动时静态环不重算。\r\n\tconst [hover, setHover] = useState(null);\r\n\tconst visKeys = Array.isArray(layers) && layers.length ? layers : LUOPAN_LAYERS.map((l)=>l.key);\r\n\tconst visSig = visKeys.join(',');\r\n\r\n\t// 可见层按声明宽度等比重铺满 → 少选几层时余层自动加宽，不留空环。\r\n\tconst laid = useMemo(()=>{\r\n\t\tconst set = new Set(visSig.split(','));\r\n\t\tconst vis = LUOPAN_LAYERS.filter((l)=>set.has(l.key));\r\n\t\tconst total = vis.reduce((a, l)=>a + (l.r1 - l.r0), 0) || 1;\r\n\t\tlet acc = 0;\r\n\t\treturn vis.map((l)=>{\r\n\t\t\tconst w = (l.r1 - l.r0) / total;\r\n\t\t\tconst out = { ...l, rIn: acc * R, rOut: (acc + w) * R };\r\n\t\t\tacc += w;\r\n\t\t\treturn out;\r\n\t\t});\r\n\t}, [visSig, R]);\r\n\r\n\t// 静态环（与游标解耦，游标动时不重算）。\r\n\tconst rings = useMemo(()=>laid.map((l)=>{\r\n\t\tif (l.type === 'text') { return <TianChi key={l.key} cx={cx} cy={cy} r={l.rOut} />; }\r\n\t\tif (l.type === 'tick') {\r\n\t\t\tconst ticks = [];\r\n\t\t\tfor (let d = 0; d < 360; d += 5) {\r\n\t\t\t\tconst major = d % 15 === 0; const big = d % 90 === 0;\r\n\t\t\t\tconst rr = l.rIn + (l.rOut - l.rIn) * (big ? 0.05 : (major ? 0.28 : 0.52));\r\n\t\t\t\tconst [x1, y1] = polar(cx, cy, rr, d); const [x2, y2] = polar(cx, cy, l.rOut, d);\r\n\t\t\t\tticks.push(<line key={d} x1={x1} y1={y1} x2={x2} y2={y2}\r\n\t\t\t\t\tstroke={big ? 'var(--fs-gold,#c0883a)' : 'var(--fs-grid,rgba(127,140,170,.45))'} strokeWidth={big ? 1.3 : (major ? 0.9 : 0.5)} />);\r\n\t\t\t}\r\n\t\t\tconst lblR = (l.rIn + l.rOut) / 2;\r\n\t\t\tconst lbls = [0, 90, 180, 270].map((d)=>{\r\n\t\t\t\tconst [x, y] = polar(cx, cy, lblR, d + 12);\r\n\t\t\t\treturn <text key={`t${d}`} x={x} y={y} fontSize={Math.round(size * 0.0145)} textAnchor=\"middle\" dominantBaseline=\"central\"\r\n\t\t\t\t\tfill=\"var(--fs-muted,#9aa)\" fontWeight={600}>{d}°</text>;\r\n\t\t\t});\r\n\t\t\treturn <g key={l.key}>{ticks}{lbls}</g>;\r\n\t\t}\r\n\t\tconst width = l.rOut - l.rIn;\r\n\t\tconst cells = l.cells || [];\r\n\t\t//  字号必须同时受两个约束，缺一即重叠（曾漏第一条，满层时 64 卦名与线法干支糊成一片）：\r\n\t\t//   ① 径向：n 个字沿半径叠放，可用带宽须除以最长标签字数（此前误用 width*0.5，\r\n\t\t//      3-4 字标签所需 1.6 倍带宽 → 直接压进相邻环）\r\n\t\t//   ② 切向：取本环**最内圈**弧宽（最紧处），不是中径弧宽——中径够宽不代表内缘够宽\r\n\t\tconst maxLen = cells.reduce((m, c)=>Math.max(m, `${c.label || ''}`.length), 1);\r\n\t\tconst usable = width * 0.8;                                        // 与 RadialText 两端各 10% 内缩一致\r\n\t\t//   切向判在「第一个字符所在圆周」:字符自 rIn+10% 起排,首字中心 ≈ rIn+0.1w+fs/2。\r\n\t\t//    曾裸用 l.rIn:关掉「天池」层后首个可见层 rIn=0 → 弧宽算成 0 → 字号恒塌\r\n\t\t//   5px 下限(正针二十四山蚂蚁字);rIn>0 时该式仅比旧判据略宽,物理上仍无重叠。\r\n\t\tconst fs0 = Math.min(usable / (maxLen * CHAR_PITCH), size * 0.026);\r\n\t\tconst rTextIn = l.rIn + width * 0.1 + fs0 / 2;\r\n\t\tconst arcIn = cells.length ? (2 * Math.PI * rTextIn) / cells.length : width;\r\n\t\tconst fs = Math.max(5, Math.min(fs0, arcIn * 0.86));\r\n\t\tconst isMain = !!l.main;\r\n\t\treturn (\r\n\t\t\t<g key={l.key}>\r\n\t\t\t\t<circle cx={cx} cy={cy} r={l.rOut} fill=\"none\" stroke={isMain ? 'var(--fs-gold,#c0883a)' : 'var(--fs-grid,rgba(127,140,170,.3))'}\r\n\t\t\t\t\tstrokeWidth={isMain ? 1.4 : 0.8} strokeOpacity={isMain ? 0.75 : 1} />\r\n\t\t\t\t{cells.map((c, i)=>{\r\n\t\t\t\t\tconst d0 = c.deg0; const d1 = c.deg1;\r\n\t\t\t\t\tconst mid = norm(d0 + norm(d1 - d0) / 2);\r\n\t\t\t\t\tconst hot = l.type === 'needle' && (c.label === zuoShan || c.label === xiangShan);\r\n\t\t\t\t\tconst isZuo = hot && c.label === zuoShan;\r\n\t\t\t\t\tconst bg = hot\r\n\t\t\t\t\t\t? (isZuo ? 'var(--fs-zuo,rgba(47,125,241,.18))' : 'var(--fs-xiang,rgba(216,173,99,.22))')\r\n\t\t\t\t\t\t: (c.jx ? (JX_FILL[c.jx] || 'transparent') : (i % 2 ? 'var(--fs-tile,rgba(127,140,170,.055))' : 'transparent'));\r\n\t\t\t\t\tconst fill = hot\r\n\t\t\t\t\t\t? (isZuo ? 'var(--fs-accent,#2f7df1)' : 'var(--fs-gold,#b8862f)')\r\n\t\t\t\t\t\t: (c.jx && JX_TEXT[c.jx] ? JX_TEXT[c.jx] : (isMain ? 'var(--fs-text,#999)' : 'var(--fs-muted,#9aa)'));\r\n\t\t\t\t\treturn (\r\n\t\t\t\t\t\t<g key={`${c.label}-${i}`}>\r\n\t\t\t\t\t\t\t<path d={sectorPath(cx, cy, l.rIn, l.rOut, d0, d1)} fill={bg}\r\n\t\t\t\t\t\t\t\tstroke=\"var(--fs-grid,rgba(127,140,170,.24))\" strokeWidth={0.55} />\r\n\t\t\t\t\t\t\t<RadialText cx={cx} cy={cy} rIn={l.rIn + width * 0.1} rOut={l.rOut - width * 0.1} deg={mid}\r\n\t\t\t\t\t\t\t\ttext={c.label} fs={hot ? fs + 1.5 : fs} fill={fill} weight={hot ? 800 : (isMain ? 640 : 520)} />\r\n\t\t\t\t\t\t</g>\r\n\t\t\t\t\t);\r\n\t\t\t\t})}\r\n\t\t\t</g>\r\n\t\t);\r\n\t}), [laid, cx, cy, size, zuoShan, xiangShan]);\r\n\r\n\t// 游标（随 deg 重渲）。\r\n\tconst d = norm(deg);\r\n\tconst [gx, gy] = polar(cx, cy, R, d);\r\n\tconst [bx, by] = polar(cx, cy, R * 0.9, d);\r\n\t// 游标自天池外缘起，不穿过磁针盘心。\r\n\tconst chi = laid.find((l)=>l.type === 'text');\r\n\tconst cursorR0 = chi ? chi.rOut : 0;\r\n\tconst [cx0, cy0] = polar(cx, cy, cursorR0, d);\r\n\r\n\t// 指针位置 → {deg, r}（svg 用户坐标）。\r\n\tconst ptOf = useCallback((e)=>{\r\n\t\tif (!svgRef.current) { return null; }\r\n\t\tconst rect = svgRef.current.getBoundingClientRect();\r\n\t\tif (!rect.width) { return null; }\r\n\t\tconst scale = size / rect.width;\r\n\t\tconst px = (e.clientX - rect.left) * scale - cx;\r\n\t\tconst py = (e.clientY - rect.top) * scale - cy;\r\n\t\treturn { deg: norm(Math.atan2(px, -py) * 180 / Math.PI), r: Math.hypot(px, py) };\r\n\t}, [size, cx, cy]);\r\n\r\n\tconst handleClick = useCallback((e)=>{\r\n\t\tif (!onDegChange) { return; }\r\n\t\tconst p = ptOf(e);\r\n\t\t// 天池区不改度数 —— 禁区半径用实际天池外缘(cursorR0,随层组布局变),\r\n\t\t//  曾硬编 R*0.12:默认层组天池实际 0.235R(之间点击仍跳度数)、满层 0.1R(误伤邻环)。\r\n\t\t// 天池层可被关闭(cursorR0=0):盘心附近 atan2 对像素极敏感,保底 0.06R 死区。\r\n\t\tconst clickDead = cursorR0 > 0 ? cursorR0 : R * 0.06;\r\n\t\tif (!p || p.r < clickDead) { return; }\r\n\t\tonDegChange(+p.deg.toFixed(2));\r\n\t}, [onDegChange, ptOf, cursorR0, R]);\r\n\r\n\t// hover：命中哪一环、该环在该角度读到哪一格。\r\n\tconst handleMove = useCallback((e)=>{\r\n\t\tconst p = ptOf(e);\r\n\t\tif (!p) { return; }\r\n\t\tconst l = laid.find((x)=>p.r >= x.rIn && p.r <= x.rOut);\r\n\t\tif (!l || l.type === 'text') { setHover(null); return; }\r\n\t\tconst cell = (l.cells || []).find((c)=>{\r\n\t\t\tconst span = norm(c.deg1 - c.deg0) || 360;\r\n\t\t\treturn norm(p.deg - c.deg0) < span;\r\n\t\t});\r\n\t\tsetHover({ key: l.key, label: l.label, rIn: l.rIn, rOut: l.rOut, deg: p.deg, cell: cell || null, approx: !!l.approx });\r\n\t}, [ptOf, laid]);\r\n\tconst handleLeave = useCallback(()=>setHover(null), []);\r\n\r\n\treturn (\r\n\t\t<svg ref={svgRef} viewBox={`0 0 ${size} ${size}`} width=\"100%\" style={{ maxWidth: size, display: 'block', cursor: onDegChange ? 'crosshair' : 'default' }}\r\n\t\t\tclassName=\"horosa-fs-luopan\" onClick={handleClick} onMouseMove={handleMove} onMouseLeave={handleLeave}>\r\n\t\t\t<circle cx={cx} cy={cy} r={R} fill=\"var(--horosa-surface,rgba(127,140,170,.045))\" stroke=\"none\" />\r\n\t\t\t{rings}\r\n\t\t\t{/* hover：该环内外缘描金 + 命中格描边 */}\r\n\t\t\t{hover ? (\r\n\t\t\t\t<g pointerEvents=\"none\">\r\n\t\t\t\t\t<circle cx={cx} cy={cy} r={hover.rIn} fill=\"none\" stroke=\"var(--fs-gold,#c0883a)\" strokeWidth={1.2} strokeOpacity={0.9} />\r\n\t\t\t\t\t<circle cx={cx} cy={cy} r={hover.rOut} fill=\"none\" stroke=\"var(--fs-gold,#c0883a)\" strokeWidth={1.2} strokeOpacity={0.9} />\r\n\t\t\t\t\t{hover.cell ? (\r\n\t\t\t\t\t\t<path d={sectorPath(cx, cy, hover.rIn, hover.rOut, hover.cell.deg0, hover.cell.deg1)}\r\n\t\t\t\t\t\t\tfill=\"var(--fs-gold-bg,rgba(184,134,47,.13))\" stroke=\"var(--fs-gold,#c0883a)\" strokeWidth={1.1} />\r\n\t\t\t\t\t) : null}\r\n\t\t\t\t</g>\r\n\t\t\t) : null}\r\n\t\t\t<circle cx={cx} cy={cy} r={R} fill=\"none\" stroke=\"var(--fs-gold,#c0883a)\" strokeWidth={1.6} strokeOpacity={0.6} />\r\n\t\t\t{/* 度数游标 */}\r\n\t\t\t<line x1={cx0} y1={cy0} x2={gx} y2={gy} stroke=\"var(--fs-bad,#c0392b)\" strokeWidth={1.4} strokeOpacity={0.85} />\r\n\t\t\t<circle cx={gx} cy={gy} r={3.2} fill=\"var(--fs-bad,#c0392b)\" />\r\n\t\t\t<g transform={`translate(${bx},${by})`}>\r\n\t\t\t\t<rect x={-24} y={-11} width={48} height={22} rx={11} fill=\"var(--fs-bad,#c0392b)\" opacity={0.92} />\r\n\t\t\t\t<text x={0} y={0} fontSize={12} textAnchor=\"middle\" dominantBaseline=\"central\" fill=\"#fff\" fontWeight={700}>{d.toFixed(1)}°</text>\r\n\t\t\t</g>\r\n\t\t\t{/* hover 读数气泡：悬停哪一环就报该环在该角度的读数（盘心下方固定位，不跟指针跑、不遮环） */}\r\n\t\t\t{hover ? (()=>{\r\n\t\t\t\tconst t1 = `${hover.label}　${hover.deg.toFixed(1)}°`;\r\n\t\t\t\tconst t2 = hover.cell ? `${hover.cell.label}${hover.cell.positional ? ` · ${hover.cell.positional}` : ''}${hover.cell.nayin ? ` · ${hover.cell.nayin.name}` : ''}${hover.cell.kong ? ' · 空亡' : ''}` : '—';\r\n\t\t\t\tconst w = Math.max(t1.length, t2.length) * 13 + 26;\r\n\t\t\t\treturn (\r\n\t\t\t\t\t<g pointerEvents=\"none\" transform={`translate(${cx},${cy + R * 0.34})`}>\r\n\t\t\t\t\t\t<rect x={-w / 2} y={-19} width={w} height={40} rx={10}\r\n\t\t\t\t\t\t\tfill=\"var(--horosa-surface-raised,rgba(255,255,255,.96))\" stroke=\"var(--fs-gold,#c0883a)\" strokeWidth={1} />\r\n\t\t\t\t\t\t<text x={0} y={-6} fontSize={12} textAnchor=\"middle\" fill=\"var(--fs-muted,#9aa)\">{t1}</text>\r\n\t\t\t\t\t\t<text x={0} y={12} fontSize={13.5} textAnchor=\"middle\" fontWeight={760}\r\n\t\t\t\t\t\t\tfill={hover.cell && hover.cell.jx === 'bad' ? 'var(--fs-bad,#c0392b)' : (hover.cell && hover.cell.jx === 'good' ? 'var(--fs-good,#2e9c5a)' : 'var(--fs-text,#888)')}>{t2}</text>\r\n\t\t\t\t\t\t{hover.approx ? <text x={0} y={30} fontSize={10.5} textAnchor=\"middle\" fill=\"var(--fs-muted,#9aa",
+          "to": ", useEffect } from 'react';\r\nimport { LUOPAN_LAYERS, NEEDLE_OFFSET } from '../fengshuiData.js';\r\nimport { haptic } from '../../../mobile/mobileHaptics';\r\n\r\nconst JX_FILL = {\r\n\tgood: 'var(--fs-good-bg,rgba(46,156,90,.16))',\r\n\tbad: 'var(--fs-bad-bg,rgba(192,57,43,.16))',\r\n\tmild: 'var(--fs-gold-bg,rgba(184,134,47,.14))',\r\n\tneutral: 'transparent',\r\n};\r\nconst JX_TEXT = { good: 'var(--fs-good,#2e9c5a)', bad: 'var(--fs-bad,#c0392b)', mild: 'var(--fs-gold,#b8862f)' };\r\n\r\nconst norm = (d)=>((Number(d) % 360) + 360) % 360;\r\nfunction polar(cx, cy, r, deg) {\r\n\tconst a = (deg - 90) * Math.PI / 180;   // 0°=正上(北)，顺时针\r\n\treturn [cx + r * Math.cos(a), cy + r * Math.sin(a)];\r\n}\r\n// 环形扇区路径（deg0→deg1 顺时针，rIn/rOut）。\r\nfunction sectorPath(cx, cy, rIn, rOut, deg0, deg1) {\r\n\tlet sweep = norm(deg1 - deg0);\r\n\tif (sweep === 0) { sweep = 360; }\r\n\tconst large = sweep > 180 ? 1 : 0;\r\n\tconst [ax, ay] = polar(cx, cy, rOut, deg0);\r\n\tconst [bx, by] = polar(cx, cy, rOut, deg0 + sweep);\r\n\tconst [cx2, cy2] = polar(cx, cy, rIn, deg0 + sweep);\r\n\tconst [dx, dy] = polar(cx, cy, rIn, deg0);\r\n\treturn `M ${ax} ${ay} A ${rOut} ${rOut} 0 ${large} 1 ${bx} ${by} L ${cx2} ${cy2} A ${rIn} ${rIn} 0 ${large} 0 ${dx} ${dy} Z`;\r\n}\r\n//  字距常数 = CJK 排版盒高与字号之比的上界 + 余量。\r\n//    实机 getBBox 实测：盒高/字号 ∈ [1.147, 1.183]（盒宽/字号 = 1.00，全角）。\r\n//    径向字距与「按字数分配字号」都必须 ≥ 该上界，否则相邻字的盒必相压：\r\n//    step 被 usable/n 夹住时，box = fs×1.183 而 step = usable/n = fs×PITCH → PITCH < 1.183 即重叠。\r\n//    此前 1.04 → 严重重叠（用户实测反馈）；1.18 → 仍余 20% 边缘重叠；取 1.20 方彻底净空。\r\nconst CHAR_PITCH = 1.20;\r\n// 沿半径逐字排布（首字在内、末字在外），即罗盘自内向外读。\r\nfunction RadialText({ cx, cy, rIn, rOut, deg, text, fs, fill, weight }) {\r\n\tconst s = `${text || ''}`;\r\n\tif (!s) { return null; }\r\n\tconst n = s.length;\r\n\tconst span = rOut - rIn;\r\n\tconst step = Math.min(fs * CHAR_PITCH, span / Math.max(1, n));\r\n\tconst mid = (rIn + rOut) / 2;\r\n\tconst first = mid - (n - 1) * step / 2;\r\n\treturn (\r\n\t\t<g transform={`rotate(${deg} ${cx} ${cy})`}>\r\n\t\t\t{s.split('').map((ch, i)=>(\r\n\t\t\t\t<text key={i} x={cx} y={cy - (first + i * step)} fontSize={fs} textAnchor=\"middle\"\r\n\t\t\t\t\tdominantBaseline=\"central\" fill={fill} fontWeight={weight}>{ch}</text>\r\n\t\t\t))}\r\n\t\t</g>\r\n\t);\r\n}\r\n\r\n// 天池：磁针（红头指北）+ 海底十字子午线 + 两点。\r\nfunction TianChi({ cx, cy, r, needleDeg = 0 }) {\r\n\tconst nR = r * 0.72;\r\n\treturn (\r\n\t\t<g>\r\n\t\t\t<circle cx={cx} cy={cy} r={r} fill=\"var(--horosa-surface-raised,var(--xy-surface-raised))\"\r\n\t\t\t\tstroke=\"var(--fs-gold,var(--xy-gold))\" strokeWidth={1.2} strokeOpacity={0.7} />\r\n\t\t\t<line x1={cx} y1={cy - r * 0.86} x2={cx} y2={cy + r * 0.86} stroke=\"var(--fs-grid,var(--xy-border-strong))\" strokeWidth={0.9} />\r\n\t\t\t<line x1={cx - r * 0.86} y1={cy} x2={cx + r * 0.86} y2={cy} stroke=\"var(--fs-grid,var(--xy-border-strong))\" strokeWidth={0.7} opacity={0.65} />\r\n\t\t\t<circle cx={cx} cy={cy - r * 0.44} r={r * 0.075} fill=\"var(--fs-grid,var(--xy-border-strong))\" />\r\n\t\t\t<circle cx={cx} cy={cy + r * 0.44} r={r * 0.075} fill=\"var(--fs-grid,var(--xy-border-strong))\" />\r\n\t\t\t<g className=\"horosa-fs-luopan-needle\" style={{ transformOrigin: `${cx}px ${cy}px`, transform: `rotate(${needleDeg}deg)` }}>\r\n\t\t\t\t<path d={`M ${cx} ${cy - nR} L ${cx + r * 0.11} ${cy} L ${cx} ${cy + r * 0.1} L ${cx - r * 0.11} ${cy} Z`} fill=\"var(--fs-bad,var(--xy-danger))\" />\r\n\t\t\t\t<path d={`M ${cx} ${cy + nR} L ${cx + r * 0.1} ${cy} L ${cx} ${cy + r * 0.1} L ${cx - r * 0.1} ${cy} Z`} fill=\"var(--fs-text,var(--xy-text))\" opacity={0.75} />\r\n\t\t\t</g>\r\n\t\t\t<circle cx={cx} cy={cy} r={r * 0.07} fill=\"var(--horosa-surface-raised,var(--xy-surface-raised))\" stroke=\"var(--fs-grid,var(--xy-border-strong))\" strokeWidth={0.8} />\r\n\t\t</g>\r\n\t);\r\n}\r\n\r\n// props: deg 游标度数 / zuoShan 坐 / xiangShan 向 / layers 可见层 key 数组 / size / onDegChange(deg)\r\nexport default function LuopanDial({ deg = 0, zuoShan = null, xiangShan = null, layers = null, size = 760, onDegChange = null }) {\r\n\tconst cx = size / 2; const cy = size / 2;\r\n\tconst R = size / 2 - 6;\r\n\tconst svgRef = useRef(null);\r\n\t// hover / tap 只驱动一层薄覆盖（高亮描边 + 读数气泡），不进 rings 的 useMemo 依赖 →\r\n\t// 指针在 400+ 扇区上移动时静态环不重算。\r\n\tconst [hover, setHover] = useState(null);\r\n\tconst [pinnedTap, setPinnedTap] = useState(false);\r\n\tconst [dragging, setDragging] = useState(false);\r\n\tconst dragRef = useRef({ active: false, pointerId: null, bucket15: null, bucket30: null });\r\n\tconst d = norm(deg);\r\n\tconst [spinDeg, setSpinDeg] = useState(d);\r\n\tconst prevNormRef = useRef(d);\r\n\tuseEffect(() => {\r\n\t\tconst prev = prevNormRef.current;\r\n\t\tconst delta = ((d - prev + 540) % 360) - 180;\r\n\t\tprevNormRef.current = d;\r\n\t\tif (Math.abs(delta) > 0.0001) {\r\n\t\t\tsetSpinDeg((cur) => cur + delta);\r\n\t\t}\r\n\t}, [d]);\r\n\tconst visKeys = Array.isArray(layers) && layers.length ? layers : LUOPAN_LAYERS.map((l)=>l.key);\r\n\tconst visSig = visKeys.join(',');\r\n\r\n\t// 可见层按声明宽度等比重铺满 → 少选几层时余层自动加宽，不留空环。\r\n\tconst laid = useMemo(()=>{\r\n\t\tconst set = new Set(visSig.split(','));\r\n\t\tconst vis = LUOPAN_LAYERS.filter((l)=>set.has(l.key));\r\n\t\tconst total = vis.reduce((a, l)=>a + (l.r1 - l.r0), 0) || 1;\r\n\t\tlet acc = 0;\r\n\t\treturn vis.map((l)=>{\r\n\t\t\tconst w = (l.r1 - l.r0) / total;\r\n\t\t\tconst out = { ...l, rIn: acc * R, rOut: (acc + w) * R };\r\n\t\t\tacc += w;\r\n\t\t\treturn out;\r\n\t\t});\r\n\t}, [visSig, R]);\r\n\r\n\t// 静态环（与游标解耦，游标动时不重算；天池单独渲染以响应磁针回正动画）。\r\n\tconst rings = useMemo(()=>laid.map((l)=>{\r\n\t\tif (l.type === 'text') { return null; }\r\n\t\tif (l.type === 'tick') {\r\n\t\t\tconst ticks = [];\r\n\t\t\tfor (let d = 0; d < 360; d += 5) {\r\n\t\t\t\tconst major = d % 15 === 0; const big = d % 90 === 0;\r\n\t\t\t\tconst rr = l.rIn + (l.rOut - l.rIn) * (big ? 0.05 : (major ? 0.28 : 0.52));\r\n\t\t\t\tconst [x1, y1] = polar(cx, cy, rr, d); const [x2, y2] = polar(cx, cy, l.rOut, d);\r\n\t\t\t\tticks.push(<line key={d} x1={x1} y1={y1} x2={x2} y2={y2}\r\n\t\t\t\t\tstroke={big ? 'var(--fs-gold,#c0883a)' : 'var(--fs-grid,rgba(127,140,170,.45))'} strokeWidth={big ? 1.3 : (major ? 0.9 : 0.5)} />);\r\n\t\t\t}\r\n\t\t\tconst lblR = (l.rIn + l.rOut) / 2;\r\n\t\t\tconst lbls = [0, 90, 180, 270].map((d)=>{\r\n\t\t\t\tconst [x, y] = polar(cx, cy, lblR, d + 12);\r\n\t\t\t\treturn <text key={`t${d}`} x={x} y={y} fontSize={Math.round(size * 0.0145)} textAnchor=\"middle\" dominantBaseline=\"central\"\r\n\t\t\t\t\tfill=\"var(--fs-muted,#9aa)\" fontWeight={600}>{d}°</text>;\r\n\t\t\t});\r\n\t\t\treturn <g key={l.key}>{ticks}{lbls}</g>;\r\n\t\t}\r\n\t\tconst width = l.rOut - l.rIn;\r\n\t\tconst cells = l.cells || [];\r\n\t\t//  字号必须同时受两个约束，缺一即重叠（曾漏第一条，满层时 64 卦名与线法干支糊成一片）：\r\n\t\t//   ① 径向：n 个字沿半径叠放，可用带宽须除以最长标签字数（此前误用 width*0.5，\r\n\t\t//      3-4 字标签所需 1.6 倍带宽 → 直接压进相邻环）\r\n\t\t//   ② 切向：取本环**最内圈**弧宽（最紧处），不是中径弧宽——中径够宽不代表内缘够宽\r\n\t\tconst maxLen = cells.reduce((m, c)=>Math.max(m, `${c.label || ''}`.length), 1);\r\n\t\tconst usable = width * 0.8;                                        // 与 RadialText 两端各 10% 内缩一致\r\n\t\t//   切向判在「第一个字符所在圆周」:字符自 rIn+10% 起排,首字中心 ≈ rIn+0.1w+fs/2。\r\n\t\t//    曾裸用 l.rIn:关掉「天池」层后首个可见层 rIn=0 → 弧宽算成 0 → 字号恒塌\r\n\t\t//   5px 下限(正针二十四山蚂蚁字);rIn>0 时该式仅比旧判据略宽,物理上仍无重叠。\r\n\t\tconst fs0 = Math.min(usable / (maxLen * CHAR_PITCH), size * 0.026);\r\n\t\tconst rTextIn = l.rIn + width * 0.1 + fs0 / 2;\r\n\t\tconst arcIn = cells.length ? (2 * Math.PI * rTextIn) / cells.length : width;\r\n\t\tconst fs = Math.max(5, Math.min(fs0, arcIn * 0.86));\r\n\t\tconst isMain = !!l.main;\r\n\t\treturn (\r\n\t\t\t<g key={l.key}>\r\n\t\t\t\t<circle cx={cx} cy={cy} r={l.rOut} fill=\"none\" stroke={isMain ? 'var(--fs-gold,#c0883a)' : 'var(--fs-grid,rgba(127,140,170,.3))'}\r\n\t\t\t\t\tstrokeWidth={isMain ? 1.4 : 0.8} strokeOpacity={isMain ? 0.75 : 1} />\r\n\t\t\t\t{cells.map((c, i)=>{\r\n\t\t\t\t\tconst d0 = c.deg0; const d1 = c.deg1;\r\n\t\t\t\t\tconst mid = norm(d0 + norm(d1 - d0) / 2);\r\n\t\t\t\t\tconst hot = l.type === 'needle' && (c.label === zuoShan || c.label === xiangShan);\r\n\t\t\t\t\tconst isZuo = hot && c.label === zuoShan;\r\n\t\t\t\t\tconst bg = hot\r\n\t\t\t\t\t\t? (isZuo ? 'var(--fs-zuo,rgba(47,125,241,.18))' : 'var(--fs-xiang,rgba(216,173,99,.22))')\r\n\t\t\t\t\t\t: (c.jx ? (JX_FILL[c.jx] || 'transparent') : (i % 2 ? 'var(--fs-tile,rgba(127,140,170,.055))' : 'transparent'));\r\n\t\t\t\t\tconst fill = hot\r\n\t\t\t\t\t\t? (isZuo ? 'var(--fs-accent,#2f7df1)' : 'var(--fs-gold,#b8862f)')\r\n\t\t\t\t\t\t: (c.jx && JX_TEXT[c.jx] ? JX_TEXT[c.jx] : (isMain ? 'var(--fs-text,#999)' : 'var(--fs-muted,#9aa)'));\r\n\t\t\t\t\treturn (\r\n\t\t\t\t\t\t<g key={`${c.label}-${i}`}>\r\n\t\t\t\t\t\t\t<path d={sectorPath(cx, cy, l.rIn, l.rOut, d0, d1)} fill={bg}\r\n\t\t\t\t\t\t\t\tstroke=\"var(--fs-grid,rgba(127,140,170,.24))\" strokeWidth={0.55} />\r\n\t\t\t\t\t\t\t<RadialText cx={cx} cy={cy} rIn={l.rIn + width * 0.1} rOut={l.rOut - width * 0.1} deg={mid}\r\n\t\t\t\t\t\t\t\ttext={c.label} fs={hot ? fs + 1.5 : fs} fill={fill} weight={hot ? 800 : (isMain ? 640 : 520)} />\r\n\t\t\t\t\t\t</g>\r\n\t\t\t\t\t);\r\n\t\t\t\t})}\r\n\t\t\t</g>\r\n\t\t);\r\n\t}), [laid, cx, cy, size, zuoShan, xiangShan]);\r\n\r\n\t// 游标自天池外缘起，不穿过磁针盘心。\r\n\tconst chi = laid.find((l)=>l.type === 'text');\r\n\tconst cursorR0 = chi ? chi.rOut : 0;\r\n\r\n\t// 指针位置 → {deg, r}（svg 用户坐标）。\r\n\tconst ptOf = useCallback((e)=>{\r\n\t\tif (!svgRef.current) { return null; }\r\n\t\tconst rect = svgRef.current.getBoundingClientRect();\r\n\t\tif (!rect.width) { return null; }\r\n\t\tconst scale = size / rect.width;\r\n\t\tconst px = (e.clientX - rect.left) * scale - cx;\r\n\t\tconst py = (e.clientY - rect.top) * scale - cy;\r\n\t\treturn { deg: norm(Math.atan2(px, -py) * 180 / Math.PI), r: Math.hypot(px, py) };\r\n\t}, [size, cx, cy]);\r\n\r\n\tconst inspectAt = useCallback((p)=>{\r\n\t\tif (!p) { return null; }\r\n\t\tconst l = laid.find((x)=>p.r >= x.rIn && p.r <= x.rOut);\r\n\t\tif (!l || l.type === 'text') { return null; }\r\n\t\tconst cell = (l.cells || []).find((c)=>{\r\n\t\t\tconst span = norm(c.deg1 - c.deg0) || 360;\r\n\t\t\treturn norm(p.deg - c.deg0) < span;\r\n\t\t});\r\n\t\tconst mainLayer = laid.find((x)=>x.main && Array.isArray(x.cells) && x.cells.length) || LUOPAN_LAYERS.find((x)=>x.main && Array.isArray(x.cells));\r\n\t\tconst mountainCell = cell || (mainLayer ? (mainLayer.cells || []).find((c)=>{\r\n\t\t\tconst span = norm(c.deg1 - c.deg0) || 360;\r\n\t\t\treturn norm(p.deg - c.deg0) < span;\r\n\t\t}) : null);\r\n\t\treturn { key: l.key, label: l.label, rIn: l.rIn, rOut: l.rOut, deg: p.deg, cell: mountainCell || null, approx: !!l.approx };\r\n\t}, [laid]);\r\n\r\n\tconst fireDetentHaptic = useCallback((angleDeg)=>{\r\n\t\tconst b15 = Math.floor(norm(angleDeg) / 15);\r\n\t\tconst b30 = Math.floor(norm(angleDeg) / 30);\r\n\t\tif (dragRef.current.bucket30 !== null && dragRef.current.bucket30 !== b30) {\r\n\t\t\thaptic('light');\r\n\t\t} else if (dragRef.current.bucket15 !== null && dragRef.current.bucket15 !== b15) {\r\n\t\t\thaptic('selection');\r\n\t\t}\r\n\t\tdragRef.current.bucket15 = b15;\r\n\t\tdragRef.current.bucket30 = b30;\r\n\t}, []);\r\n\r\n\tconst handleClick = useCallback((e)=>{\r\n\t\tconst p = ptOf(e);\r\n\t\tconst clickDead = cursorR0 > 0 ? cursorR0 : R * 0.06;\r\n\t\tif (!p || p.r < clickDead) {\r\n\t\t\tif (pinnedTap) { setPinnedTap(false); setHover(null); }\r\n\t\t\treturn;\r\n\t\t}\r\n\t\tconst hit = inspectAt(p);\r\n\t\tif (hit) {\r\n\t\t\tsetHover(hit);\r\n\t\t\tsetPinnedTap(true);\r\n\t\t}\r\n\t\tif (!onDegChange) { return; }\r\n\t\tfireDetentHaptic(p.deg);\r\n\t\tonDegChange(+p.deg.toFixed(2));\r\n\t}, [onDegChange, ptOf, cursorR0, R, inspectAt, fireDetentHaptic, pinnedTap]);\r\n\r\n\tconst handlePointerDown = useCallback((e)=>{\r\n\t\tconst p = ptOf(e);\r\n\t\tconst clickDead = cursorR0 > 0 ? cursorR0 : R * 0.06;\r\n\t\tif (!p || p.r < clickDead) {\r\n\t\t\tif (pinnedTap) { setPinnedTap(false); setHover(null); }\r\n\t\t\treturn;\r\n\t\t}\r\n\t\tconst hit = inspectAt(p);\r\n\t\tif (hit) {\r\n\t\t\tsetHover(hit);\r\n\t\t\tif (e.pointerType !== 'mouse') { setPinnedTap(true); }\r\n\t\t}\r\n\t\tif (!onDegChange) { return; }\r\n\t\tdragRef.current = {\r\n\t\t\tactive: true,\r\n\t\t\tpointerId: e.pointerId,\r\n\t\t\tbucket15: Math.floor(norm(p.deg) / 15),\r\n\t\t\tbucket30: Math.floor(norm(p.deg) / 30),\r\n\t\t};\r\n\t\tsetDragging(true);\r\n\t\ttry { e.currentTarget.setPointerCapture?.(e.pointerId); } catch {}\r\n\t\tonDegChange(+p.deg.toFixed(2));\r\n\t}, [ptOf, cursorR0, R, inspectAt, onDegChange, pinnedTap]);\r\n\r\n\tconst handlePointerMove = useCallback((e)=>{\r\n\t\tconst p = ptOf(e);\r\n\t\tif (!p) { return; }\r\n\t\tif (dragRef.current.active && onDegChange) {\r\n\t\t\tfireDetentHaptic(p.deg);\r\n\t\t\tonDegChange(+p.deg.toFixed(2));\r\n\t\t\tconst hit = inspectAt(p);\r\n\t\t\tif (hit) { setHover(hit); }\r\n\t\t\treturn;\r\n\t\t}\r\n\t\tif (e.pointerType === 'mouse' && !pinnedTap) {\r\n\t\t\tsetHover(inspectAt(p));\r\n\t\t}\r\n\t}, [ptOf, onDegChange, fireDetentHaptic, inspectAt, pinnedTap]);\r\n\r\n\tconst handlePointerUp = useCallback((e)=>{\r\n\t\tif (!dragRef.current.active) { return; }\r\n\t\tdragRef.current.active = false;\r\n\t\tsetDragging(false);\r\n\t\ttry { e.currentTarget.releasePointerCapture?.(e.pointerId); } catch {}\r\n\t}, []);\r\n\r\n\t// hover：命中哪一环、该环在该角度读到哪一格。\r\n\tconst handleMove = useCallback((e)=>{\r\n\t\tif (dragRef.current.active || pinnedTap) { return; }\r\n\t\tconst p = ptOf(e);\r\n\t\tif (!p) { return; }\r\n\t\tsetHover(inspectAt(p));\r\n\t}, [ptOf, inspectAt, pinnedTap]);\r\n\tconst handleLeave = useCallback(()=>{\r\n\t\tif (!pinnedTap) { setHover(null); }\r\n\t}, [pinnedTap]);\r\n\r\n\treturn (\r\n\t\t<svg ref={svgRef} viewBox={`0 0 ${size} ${size}`} width=\"100%\" style={{ maxWidth: size, display: 'block', cursor: dragging ? 'grabbing' : (onDegChange ? 'grab' : 'default') }}\r\n\t\t\tclassName=\"horosa-fs-luopan\" data-compass-deg={d.toFixed(1)} data-dragging={dragging ? 'true' : 'false'}\r\n\t\t\tonClick={handleClick} onMouseMove={handleMove} onMouseLeave={handleLeave}\r\n\t\t\tonPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp}>\r\n\t\t\t<circle cx={cx} cy={cy} r={R} fill=\"var(--horosa-surface,var(--xy-surface))\" stroke=\"none\" />\r\n\t\t\t{rings}\r\n\t\t\t{chi ? <TianChi cx={cx} cy={cy} r={chi.rOut} needleDeg={-spinDeg} /> : null}\r\n\t\t\t{/* hover / tap：该环内外缘描金 + 命中格描边 */}\r\n\t\t\t{hover ? (\r\n\t\t\t\t<g pointerEvents=\"none\">\r\n\t\t\t\t\t<circle cx={cx} cy={cy} r={hover.rIn} fill=\"none\" stroke=\"var(--fs-gold,var(--xy-gold))\" strokeWidth={1.2} strokeOpacity={0.9} />\r\n\t\t\t\t\t<circle cx={cx} cy={cy} r={hover.rOut} fill=\"none\" stroke=\"var(--fs-gold,var(--xy-gold))\" strokeWidth={1.2} strokeOpacity={0.9} />\r\n\t\t\t\t\t{hover.cell ? (\r\n\t\t\t\t\t\t<path d={sectorPath(cx, cy, hover.rIn, hover.rOut, hover.cell.deg0, hover.cell.deg1)}\r\n\t\t\t\t\t\t\tfill=\"var(--fs-gold-bg,rgba(184,134,47,.13))\" stroke=\"var(--fs-gold,var(--xy-gold))\" strokeWidth={1.1} />\r\n\t\t\t\t\t) : null}\r\n\t\t\t\t</g>\r\n\t\t\t) : null}\r\n\t\t\t<circle cx={cx} cy={cy} r={R} fill=\"none\" stroke=\"var(--fs-gold,var(--xy-gold))\" strokeWidth={1.6} strokeOpacity={0.6} />\r\n\t\t\t{/* 度数游标（沿圆弧弹性旋转，跨 0°/360° 走最短路径） */}\r\n\t\t\t<g className=\"horosa-fs-luopan-cursor\" style={{ transformOrigin: `${cx}px ${cy}px`, transform: `rotate(${spinDeg}deg)` }} pointerEvents=\"none\">\r\n\t\t\t\t<line x1={cx} y1={cy - cursorR0} x2={cx} y2={cy - R} stroke=\"var(--fs-bad,var(--xy-danger))\" strokeWidth={1.4} strokeOpacity={0.85} />\r\n\t\t\t\t<circle cx={cx} cy={cy - R} r={3.2} fill=\"var(--fs-bad,var(--xy-danger))\" />\r\n\t\t\t\t<g transform={`translate(${cx},${cy - R * 0.9}) rotate(${-spinDeg})`}>\r\n\t\t\t\t\t<rect x={-24} y={-11} width={48} height={22} rx={11} fill=\"var(--fs-bad,var(--xy-danger))\" opacity={0.94} />\r\n\t\t\t\t\t<text x={0} y={0} fontSize={12} textAnchor=\"middle\" dominantBaseline=\"central\" fill=\"var(--xy-accent-contrast,#fff)\" fontWeight={700}>{d.toFixed(1)}°</text>\r\n\t\t\t\t</g>\r\n\t\t\t</g>\r\n\t\t\t{/* hover / tap 读数气泡：悬停或点按哪一环就报该环在该角度的读数（盘心下方固定位，不遮环） */}\r\n\t\t\t{hover ? (()=>{\r\n\t\t\t\tconst t1 = `${hover.label}　${hover.deg.toFixed(1)}°`;\r\n\t\t\t\tconst t2 = hover.cell ? `${hover.cell.label}${hover.cell.positional ? ` · ${hover.cell.positional}` : ''}${hover.cell.nayin ? ` · ${hover.cell.nayin.name}` : ''}${hover.cell.kong ? ' · 空亡' : ''}` : '—';\r\n\t\t\t\tconst w = Math.max(t1.length, t2.length) * 13 + 26;\r\n\t\t\t\treturn (\r\n\t\t\t\t\t<g data-testid=\"luopan-readout\" pointerEvents=\"none\" transform={`translate(${cx},${cy + R * 0.34})`}>\r\n\t\t\t\t\t\t<rect x={-w / 2} y={-19} width={w} height={40} rx={10}\r\n\t\t\t\t\t\t\tfill=\"var(--horosa-surface-raised,var(--xy-surface-raised))\" stroke=\"var(--fs-gold,var(--xy-gold))\" strokeWidth={1} />\r\n\t\t\t\t\t\t<text x={0} y={-6} fontSize={12} textAnchor=\"middle\" fill=\"var(--fs-muted,var(--xy-text-secondary))\">{t1}</text>\r\n\t\t\t\t\t\t<text x={0} y={12} fontSize={13.5} textAnchor=\"middle\" fontWeight={760}\r\n\t\t\t\t\t\t\tfill={hover.cell && hover.cell.jx === 'bad' ? 'var(--fs-bad,var(--xy-danger))' : (hover.cell && hover.cell.jx === 'good' ? 'var(--fs-good,var(--xy-success))' : 'var(--fs-text,var(--xy-text))')}>{t2}</text>\r\n\t\t\t\t\t\t{hover.approx ? <text x={0} y={30} fontSize={10.5} textAnchor=\"middle\" fill=\"var(--fs-muted,var(--xy-text-secondary)"
+        },
+        {
+          "start": 14861,
+          "from": "",
+          "to": "touchAction: onDegChange ? 'none' : undefined, userSelect: 'none', "
         }
       ]
     },
@@ -291,7 +301,7 @@
     },
     "web/src/platform/fengshui/fengshuiEngine.js": {
       "beforeSha256": "bd7c79e664aba798737a649d44a07992ebd30d9fbaf22a6ed8a4a118121e0f1a",
-      "afterSha256": "72d98362084d1109cb58e3f0bcaf45108e519b301ae46f22a1110493dc44f318",
+      "afterSha256": "e83e25e57bd6f1a568a5848ea4bc9a432e9c5cbfc56f877ecb2c6d48e71cb2da",
       "operations": [
         {
           "start": 16365,
@@ -302,6 +312,11 @@
           "start": 16601,
           "from": "🔴",
           "to": ""
+        },
+        {
+          "start": 51269,
+          "from": "星阙",
+          "to": "玄语"
         }
       ]
     },
@@ -654,7 +669,7 @@
     },
     "web/src/platform/fengshui/liqi/zhaiduanSchool.jsx": {
       "beforeSha256": "702e26b04b65d117f833152c62ac7d295bf30417bd52881bfcf26ac8b7ee4563",
-      "afterSha256": "32e38772d869027a0b195e3f75f0bcd18ccc72ba106373a1fdeea7ea049b1aa3",
+      "afterSha256": "60e3345bba8fed25f7d8d8ff9c3ce5e5fe94875d7cc34e371682df3b7061be49",
       "operations": [
         {
           "start": 674,
@@ -680,6 +695,11 @@
           "start": 13275,
           "from": "🔴",
           "to": ""
+        },
+        {
+          "start": 8536,
+          "from": "凭",
+          "to": "依"
         }
       ]
     },
@@ -994,8 +1014,38 @@
     },
     "web/src/platform/liureng/liurenReference.js": {
       "beforeSha256": "69223fed2bb7a7a80b1afc8de8439765c08a526bd9d859a32e90687b3a84d715",
-      "afterSha256": "617ccc9dd846284b005686fd142ba06322eaf8bf2171a7af74c623897349dc02",
+      "afterSha256": "50bcdd4c994c975e3adbd863e962a3901939fd0a21e2f47e78c02ca56c9988be",
       "operations": [
+        {
+          "start": 60774,
+          "from": "。诸君",
+          "to": "，"
+        },
+        {
+          "start": 60783,
+          "from": "星阙",
+          "to": "本软件"
+        },
+        {
+          "start": 60798,
+          "from": "",
+          "to": "实"
+        },
+        {
+          "start": 60804,
+          "from": "得",
+          "to": ""
+        },
+        {
+          "start": 61051,
+          "from": "星阙“",
+          "to": "本软件「"
+        },
+        {
+          "start": 61072,
+          "from": "”",
+          "to": "」"
+        },
         {
           "start": 109848,
           "from": "🔴",
@@ -1849,12 +1899,67 @@
     },
     "web/src/platform/zeri/indiaZeriConditionTypes.js": {
       "beforeSha256": "efdd8132de19ca3de5b84f0ef549479f1518ca59323db301c05c33c12da3acec",
-      "afterSha256": "dcf57a7f91d0045fb18635b9ea1acf2f7f9cfe4545679bbc17f82ba8f8d8341c",
+      "afterSha256": "a3bca3430922c060085f72369041d77132efc8d0c3f7d6a6b0432d79d2546630",
       "operations": [
         {
           "start": 885,
           "from": "🔴",
           "to": ""
+        },
+        {
+          "start": 8904,
+          "from": "8",
+          "to": "八"
+        },
+        {
+          "start": 8916,
+          "from": "(jyotish_engine 同表同起排);",
+          "to": "时段，按传统吉凶档位或"
+        },
+        {
+          "start": 8955,
+          "from": "与档任一命中",
+          "to": "段名匹配"
+        },
+        {
+          "start": 9701,
+          "from": "",
+          "to": "按迦勒底行星时序（"
+        },
+        {
+          "start": 9731,
+          "from": "12+",
+          "to": "十二、"
+        },
+        {
+          "start": 9743,
+          "from": "12(",
+          "to": "十二，"
+        },
+        {
+          "start": 9758,
+          "from": "界;Chaldean 序,shadbala hora 同源)",
+          "to": "起算）匹配"
+        },
+        {
+          "start": 10443,
+          "from": "((Tithi+Vara+Nak+Lagna)×2)%9(",
+          "to": "结合月相、曜、月宿"
+        },
+        {
+          "start": 10473,
+          "from": "主印度盘同公式);含 Lagna 变率,细步扫描",
+          "to": "上升点推算五大忌时"
+        },
+        {
+          "start": 11154,
+          "from": "NAK_SIZE/4;Vimshottari/Muhurta 标准细",
+          "to": "将二十七宿每宿四等"
+        },
+        {
+          "start": 11184,
+          "from": "",
+          "to": "，匹配月亮所落宿足"
         }
       ]
     },
@@ -1908,8 +2013,38 @@
     },
     "web/src/platform/zeri/liurengMainCore.js": {
       "beforeSha256": "435776d7b0533571f820fe78048cdee5b64d0e018b137b7b1d54165332d640fc",
-      "afterSha256": "710c6587b9ce0e0530aaad462dac1a27036f93b0060e7527d94e89960ce771c3",
+      "afterSha256": "1e0088ddf28c35c9d23bab13aa54dd0806ea29b8de0c3c59963db1ebf962b713",
       "operations": [
+        {
+          "start": 62026,
+          "from": "。诸君",
+          "to": "，"
+        },
+        {
+          "start": 62035,
+          "from": "星阙",
+          "to": "本软件"
+        },
+        {
+          "start": 62050,
+          "from": "",
+          "to": "实"
+        },
+        {
+          "start": 62056,
+          "from": "得",
+          "to": ""
+        },
+        {
+          "start": 62304,
+          "from": "星阙“",
+          "to": "本软件「"
+        },
+        {
+          "start": 62325,
+          "from": "”",
+          "to": "」"
+        },
         {
           "start": 112392,
           "from": "🔴",
@@ -1929,7 +2064,7 @@
     },
     "web/src/platform/zeri/liurengZeriConditionTypes.js": {
       "beforeSha256": "8974de4a1c47cc14dbbacb813624235878ad0be5bddb66e381b5f86bb4ff41bd",
-      "afterSha256": "a81baf40b14067f7fe03d57167c5e446b8b7f00172ec7270b7287a657bb877a8",
+      "afterSha256": "02b26f7bf7fc841e4fd16a2231ac9398e10e465f5fcfc46ec85e2008e6fe55b6",
       "operations": [
         {
           "start": 2416,
@@ -1940,6 +2075,171 @@
           "start": 4672,
           "from": "🔴",
           "to": ""
+        },
+        {
+          "start": 7067,
+          "from": "判定=主",
+          "to": "按大"
+        },
+        {
+          "start": 7079,
+          "from": "页",
+          "to": ""
+        },
+        {
+          "start": 7085,
+          "from": "引擎同函数(涉害 byte-perfect 核);",
+          "to": "课式匹配，"
+        },
+        {
+          "start": 7127,
+          "from": "为",
+          "to": "等"
+        },
+        {
+          "start": 7136,
+          "from": ",匹配",
+          "to": "包含"
+        },
+        {
+          "start": 7145,
+          "from": "成员",
+          "to": "下各分"
+        },
+        {
+          "start": 7157,
+          "from": "(自任·自信·杜传/无依·无亲/虎视·掩目/不备·芜淫);始入课默认并入重审",
+          "to": ""
+        },
+        {
+          "start": 12278,
+          "from": "",
+          "to": "地"
+        },
+        {
+          "start": 12284,
+          "from": "=该神",
+          "to": "为"
+        },
+        {
+          "start": 12290,
+          "from": "值支(",
+          "to": "选"
+        },
+        {
+          "start": 12299,
+          "from": "表与 Java gods.json 机械同源)",
+          "to": "落位"
+        },
+        {
+          "start": 20141,
+          "from": "",
+          "to": "按传统"
+        },
+        {
+          "start": 20156,
+          "from": "或",
+          "to": "神煞所"
+        },
+        {
+          "start": 20171,
+          "from": "(表源同 Java gods.json)",
+          "to": "支匹配"
+        },
+        {
+          "start": 21167,
+          "from": "",
+          "to": "按岁德、岁驾、病符等太岁"
+        },
+        {
+          "start": 21209,
+          "from": "全谱(gods1/2/3;判定本就并三环读值,原选项仅列一环=纯遗漏)",
+          "to": "神煞匹配"
+        },
+        {
+          "start": 26778,
+          "from": "旬内遁干已随",
+          "to": "按"
+        },
+        {
+          "start": 26787,
+          "from": "产出(cuang 首字);",
+          "to": "所遁天干匹配，逢"
+        },
+        {
+          "start": 26820,
+          "from": "无遁干",
+          "to": "则"
+        },
+        {
+          "start": 26826,
+          "from": "判",
+          "to": "计"
+        },
+        {
+          "start": 28074,
+          "from": "判定=主页右栏小局面同函数(只认带真",
+          "to": "按六壬六十五类课格匹配（需星历"
+        },
+        {
+          "start": 28122,
+          "from": "局式依据的条目,主页「参考常驻」的刑德/物气/新故/迍福/始终/旺孕/德孕不作命中);涉日月",
+          "to": "测"
+        },
+        {
+          "start": 28134,
+          "from": "",
+          "to": "极少数"
+        },
+        {
+          "start": 28146,
+          "from": "",
+          "to": "式"
+        },
+        {
+          "start": 28152,
+          "from": "",
+          "to": "快速"
+        },
+        {
+          "start": 28164,
+          "from": "侧无星历供数",
+          "to": "中暂"
+        },
+        {
+          "start": 28173,
+          "from": "判(恒不命中)",
+          "to": "参与）"
+        },
+        {
+          "start": 29588,
+          "from": "判定=主页右栏",
+          "to": "按六壬十"
+        },
+        {
+          "start": 29606,
+          "from": "面同函数(含",
+          "to": "局"
+        },
+        {
+          "start": 29615,
+          "from": "判,非仅课名映射)",
+          "to": "匹配"
+        },
+        {
+          "start": 32811,
+          "from": "该",
+          "to": "所选地"
+        },
+        {
+          "start": 32823,
+          "from": "",
+          "to": "上"
+        },
+        {
+          "start": 32841,
+          "from": "(八字同源 changShengOf;阳顺阴逆)",
+          "to": "状态"
         }
       ]
     },
@@ -1988,12 +2288,127 @@
     },
     "web/src/platform/zeri/qimenConditionTypes.js": {
       "beforeSha256": "41eb5ba7e9bf7f3fa02d5e5e0ee1acbdc0d8267554428cdd09d21d9af5f32b0a",
-      "afterSha256": "f9aa45fe4e18189799e77da46e97fb04883843ad24654fe4b78f6b0370b901bb",
+      "afterSha256": "ec7b42658c2506f183e32f7ed782525529589a282dd1e239b31e963ec425aec1",
       "operations": [
         {
           "start": 1495,
           "from": "🔴",
           "to": ""
+        },
+        {
+          "start": 16474,
+          "from": "=",
+          "to": "表示"
+        },
+        {
+          "start": 16489,
+          "from": ";转盘的虎/玄↔勾/雀 ",
+          "to": "；八神"
+        },
+        {
+          "start": 16501,
+          "from": "",
+          "to": "工作台"
+        },
+        {
+          "start": 16528,
+          "from": "档互换(缺省=两遁恒白虎玄武)",
+          "to": "设置自动对应"
+        },
+        {
+          "start": 25267,
+          "from": "",
+          "to": "按"
+        },
+        {
+          "start": 25285,
+          "from": "",
+          "to": "旺相休囚死五"
+        },
+        {
+          "start": 25306,
+          "from": ";判定=主页「看旺衰」buildQimenWangShuai 同函数",
+          "to": ""
+        },
+        {
+          "start": 27582,
+          "from": "判定=盘顶层 shenSha(buildQimenShenSha 同源 28 ",
+          "to": "按奇门传统二十八神煞"
+        },
+        {
+          "start": 27615,
+          "from": ")",
+          "to": "称匹配"
+        },
+        {
+          "start": 28708,
+          "from": "(computePanType 法奇门同函数);与",
+          "to": "伏吟、反吟局态判断（区别于单"
+        },
+        {
+          "start": 28753,
+          "from": "级「",
+          "to": ""
+        },
+        {
+          "start": 28762,
+          "from": "」不同判面",
+          "to": "）"
+        },
+        {
+          "start": 30036,
+          "from": "pan.xunkong{",
+          "to": "按年、月、"
+        },
+        {
+          "start": 30054,
+          "from": "空,",
+          "to": "、"
+        },
+        {
+          "start": 30060,
+          "from": "空}+allKong 四",
+          "to": ""
+        },
+        {
+          "start": 30063,
+          "from": "全览同源;palace_flag 只判宫是否",
+          "to": ""
+        },
+        {
+          "start": 30069,
+          "from": ",此类判空亡",
+          "to": "地"
+        },
+        {
+          "start": 30081,
+          "from": "",
+          "to": "匹配"
+        },
+        {
+          "start": 33060,
+          "from": "",
+          "to": "需在奇门设置中开启"
+        },
+        {
+          "start": 33093,
+          "from": "随 anGanMode 开关产出、暗支还需另开「",
+          "to": "或"
+        },
+        {
+          "start": 33108,
+          "from": "」(showAnZhi);未",
+          "to": "，"
+        },
+        {
+          "start": 33117,
+          "from": "则各",
+          "to": "后按落"
+        },
+        {
+          "start": 33129,
+          "from": "为空恒不命中(三式择日奇门家由三式合一页左栏同名开关驱动)",
+          "to": "暗干支匹配"
         }
       ]
     },
@@ -2026,12 +2441,27 @@
     },
     "web/src/platform/zeri/qizhengZeriConditionTypes.js": {
       "beforeSha256": "3296e730767a4136ad4966af4d4e223a46bc6aa8d251fab4961392870932058d",
-      "afterSha256": "08f51704107d41ba26e85c147a93e7119cdaf6c0b3c281fa69d38c6b63c4bc90",
+      "afterSha256": "73f5d8b47b075bcf41be3ad1a6067de39178875287efeeafbf6d54d249fde103",
       "operations": [
         {
           "start": 924,
           "from": "🔴",
           "to": ""
+        },
+        {
+          "start": 3023,
+          "from": "判定=guolao_const ",
+          "to": "按七政星曜在各宫的"
+        },
+        {
+          "start": 3056,
+          "from": "表(与主七政页 guolaoData 成对同源)",
+          "to": "平落陷状态匹配"
+        },
+        {
+          "start": 3616,
+          "from": "判定=py QIZHENG_SIGN_STATUS_RAW(js SIGN_STATUS_RAW 镜像,jest diff 锚);升殿峰值档为显示层专属不入扫描",
+          "to": "按古典七政星曜垣庙旺乐喜怒七态匹配"
         }
       ]
     },
@@ -2181,7 +2611,7 @@
     },
     "web/src/platform/zeri/ziweiZeriConditionTypes.js": {
       "beforeSha256": "2055f7da799fe0cf5833c4c3ca098c4d0949a30211f4b6f302d4a824c8e46ba1",
-      "afterSha256": "275df5ba5a9d6fa5f708aad1072aabe9f8407f003c2082c71eab1049ed213b8b",
+      "afterSha256": "33a17dbfe656fdc7f7348ecce383a768a906c527f6935ea880846b64e3fc374b",
       "operations": [
         {
           "start": 3458,
@@ -2189,9 +2619,184 @@
           "to": ""
         },
         {
-          "start": 22786,
+          "start": 15911,
+          "from": "[Q-468] 工作台「空劫名=全书天空」时盘上为「天空」,此处「地空」在该档无值;「",
+          "to": "若"
+        },
+        {
+          "start": 15920,
+          "from": "=",
+          "to": "设为"
+        },
+        {
+          "start": 15932,
+          "from": "",
+          "to": " "
+        },
+        {
+          "start": 15935,
+          "from": "",
+          "to": " "
+        },
+        {
+          "start": 15939,
+          "from": "」时",
+          "to": "，"
+        },
+        {
+          "start": 15954,
+          "from": "",
+          "to": "与"
+        },
+        {
+          "start": 15972,
+          "from": "上",
+          "to": "入"
+        },
+        {
+          "start": 15978,
+          "from": "",
+          "to": "；全书口径下「地空」作「天空」"
+        },
+        {
+          "start": 16202,
+          "from": "基础",
+          "to": "按紫微斗数标准星曜庙旺平陷"
+        },
+        {
+          "start": 16247,
+          "from": "(中州基",
+          "to": ""
+        },
+        {
+          "start": 16250,
+          "from": "口径,主页默认盘同源;《全书》亮度源为显示层覆盖,不入扫描)",
+          "to": "匹配"
+        },
+        {
+          "start": 18600,
+          "from": "[Q-468] 随",
+          "to": "按"
+        },
+        {
+          "start": 18612,
+          "from": "参数:「",
+          "to": "当前"
+        },
+        {
+          "start": 18624,
+          "from": "=精简18星」时只有十四正曜+四化四星上盘(其余 41 个",
+          "to": "与"
+        },
+        {
+          "start": 18633,
+          "from": "恒不命中);「空劫名=全书天空」时",
+          "to": "口径匹配入"
+        },
+        {
+          "start": 18651,
+          "from": "上为「天空」而非「地空」",
+          "to": "星曜"
+        },
+        {
+          "start": 20836,
+          "from": "[Q-468] 六煞=",
+          "to": "统计擎"
+        },
+        {
+          "start": 20848,
+          "from": "",
+          "to": "、"
+        },
+        {
+          "start": 20854,
+          "from": "",
+          "to": "罗、"
+        },
+        {
+          "start": 20863,
+          "from": "",
+          "to": "星、"
+        },
+        {
+          "start": 20872,
+          "from": "+空(",
+          "to": "星、"
+        },
+        {
+          "start": 20885,
+          "from": "全书",
+          "to": ""
+        },
+        {
+          "start": 20891,
+          "from": "随工作台「空",
+          "to": "、地"
+        },
+        {
+          "start": 20900,
+          "from": "名」自动对应)+劫;「星集=精简18星」时",
+          "to": "共六"
+        },
+        {
+          "start": 20909,
+          "from": "星不上盘,恒 0 ",
+          "to": ""
+        },
+        {
+          "start": 20912,
+          "from": "",
+          "to": "数"
+        },
+        {
+          "start": 22474,
           "from": "🔴",
           "to": ""
+        },
+        {
+          "start": 26178,
+          "from": "判定=主页",
+          "to": "按紫微斗数传统"
+        },
+        {
+          "start": 26205,
+          "from": " tab detectPatterns 同函数(ziweige 全表);",
+          "to": "匹配，支持过滤"
+        },
+        {
+          "start": 26232,
+          "from": "档按 broken 字段过滤",
+          "to": ""
+        },
+        {
+          "start": 27798,
+          "from": "该宫宫干起四化(活流派表 getActiveSiHuaGan——切",
+          "to": "当前所选"
+        },
+        {
+          "start": 27822,
+          "from": "自动跟随)",
+          "to": "依宫干飞化判定"
+        },
+        {
+          "start": 30514,
+          "from": "宫 phase=",
+          "to": "按"
+        },
+        {
+          "start": 30526,
+          "from": "",
+          "to": "十二"
+        },
+        {
+          "start": 30538,
+          "from": "环(houses[i].phase);既有 ming_changsheng 只判命",
+          "to": "落"
+        },
+        {
+          "start": 30544,
+          "from": "",
+          "to": "匹配"
         }
       ]
     },
@@ -2288,6 +2893,584 @@
         }
       ],
       "sourceCommit": "d2c296b55939761b76cc42b9a38b9eed5b9ffe5c"
+    },
+    "web/src/platform/liureng/LRConst.js": {
+      "source": "astrostudyui/src/components/liureng/LRConst.js",
+      "sourceSha256": "f0f0e946c553e88241be0831bf6a7a01d5b395494decd6d79981a5af8ed1cff3",
+      "referenceRevision": "e417656186391af89bc806747e601da55d753894",
+      "beforeSha256": "9520b27d3163d8e4de4bb6d11212ffe3de72f62cbbb8f51ea65e6b2ec9be69b5",
+      "afterSha256": "c7a03cc3645923fec106dc403ddcd23516d0d8ee61cf9440881574c8e45fa479",
+      "operations": [
+        {
+          "start": 1641,
+          "from": "",
+          "to": "const TIANJIANG_SHORT = {\r\n\t贵人: '贵', 螣蛇: '蛇', 腾蛇: '蛇', 朱雀: '雀', 六合: '合', 勾陈: '勾', 青龙: '龙',\r\n\t天空: '空', 白虎: '虎', 太常: '常', 玄武: '玄', 太阴: '阴', 天后: '后',\r\n};\r\n\r\nexport function shortTianJiang(name){\r\n\tconst text = `${name ?? ''}`.trim();\r\n\treturn text ? TIANJIANG_SHORT[text] || Array.from(text)[0] : '';\r\n}\r\n\r\n"
+        }
+      ]
+    },
+    "web/src/platform/zeri/baziZeriConditionTypes.js": {
+      "beforeSha256": "365c9214baa1120f55088a4aad544af457e89d324af8ef860cc03b29109df32c",
+      "afterSha256": "ce47fc29660385545064caa16667ff764f9eb51e1ee6dd069f14ec1e33d527be",
+      "operations": [
+        {
+          "start": 14633,
+          "from": "判定=",
+          "to": "按"
+        },
+        {
+          "start": 14642,
+          "from": "页",
+          "to": "四柱"
+        },
+        {
+          "start": 14654,
+          "from": "面同函数(calcFourPillarShenSha)",
+          "to": "规则匹配"
+        },
+        {
+          "start": 19996,
+          "from": "all5 档不用",
+          "to": ""
+        },
+        {
+          "start": 19999,
+          "from": "",
+          "to": "择「五行全备」时无需勾选具体五行"
+        },
+        {
+          "start": 26165,
+          "from": "元;供数=pan.four[",
+          "to": "主起十神，匹配所选"
+        },
+        {
+          "start": 26195,
+          "from": "].stem/branch/stemInBranch ",
+          "to": "位"
+        },
+        {
+          "start": 26201,
+          "from": " relative(主页四柱表同源)",
+          "to": "天干、地支与藏干"
+        },
+        {
+          "start": 29011,
+          "from": "三",
+          "to": "匹配胎元、命宫或身宫"
+        },
+        {
+          "start": 29044,
+          "from": "=makePillar 全套派生(主页同源);",
+          "to": "："
+        },
+        {
+          "start": 29053,
+          "from": "=",
+          "to": "须"
+        },
+        {
+          "start": 29068,
+          "from": ",",
+          "to": "，"
+        },
+        {
+          "start": 29077,
+          "from": "=",
+          "to": "判"
+        },
+        {
+          "start": 29095,
+          "from": "位",
+          "to": ""
+        },
+        {
+          "start": 29101,
+          "from": ";",
+          "to": "，五行判"
+        },
+        {
+          "start": 29119,
+          "from": "判尾字",
+          "to": ""
+        },
+        {
+          "start": 30622,
+          "from": "",
+          "to": "按"
+        },
+        {
+          "start": 30631,
+          "from": "",
+          "to": "甲子"
+        },
+        {
+          "start": 30649,
+          "from": ";既有 nayin_wuxing ",
+          "to": "精确匹配（如"
+        },
+        {
+          "start": 30670,
+          "from": "",
+          "to": "需"
+        },
+        {
+          "start": 30676,
+          "from": "尾字",
+          "to": ""
+        },
+        {
+          "start": 30682,
+          "from": "",
+          "to": "请用纳音五行条件）"
+        },
+        {
+          "start": 32177,
+          "from": ";",
+          "to": "，"
+        },
+        {
+          "start": 32192,
+          "from": "",
+          "to": "所选"
+        },
+        {
+          "start": 32216,
+          "from": "(phaseType)重",
+          "to": "自动计"
+        },
+        {
+          "start": 32228,
+          "from": ",不吃烘焙值",
+          "to": ""
+        },
+        {
+          "start": 34582,
+          "from": "的旬",
+          "to": "查"
+        },
+        {
+          "start": 34588,
+          "from": "(four[k].xunEmpty);既有「旬空」类恒",
+          "to": "亡；若"
+        },
+        {
+          "start": 34612,
+          "from": "",
+          "to": "请用「旬空」条件"
+        },
+        {
+          "start": 35991,
+          "from": "柱",
+          "to": "匹配地"
+        },
+        {
+          "start": 36003,
+          "from": "",
+          "to": "中所"
+        },
+        {
+          "start": 36012,
+          "from": "",
+          "to": "天"
+        },
+        {
+          "start": 36018,
+          "from": "(stemInBranch);",
+          "to": "，如"
+        },
+        {
+          "start": 36042,
+          "from": "",
+          "to": "或"
+        },
+        {
+          "start": 36066,
+          "from": "类",
+          "to": ""
+        },
+        {
+          "start": 37333,
+          "from": "nongli.dayNum(黄",
+          "to": "按农"
+        },
+        {
+          "start": 37342,
+          "from": "同源)",
+          "to": "日期（初一至三十）匹配"
+        },
+        {
+          "start": 37519,
+          "from": "nongli.monthNum(黄",
+          "to": "按农"
+        },
+        {
+          "start": 37528,
+          "from": "同源;",
+          "to": "月份匹配，"
+        },
+        {
+          "start": 37558,
+          "from": "之",
+          "to": ""
+        },
+        {
+          "start": 37561,
+          "from": "计)",
+          "to": "份归入"
+        },
+        {
+          "start": 37701,
+          "from": "nongli.leap(黄",
+          "to": "筛选是否为农"
+        },
+        {
+          "start": 37722,
+          "from": "同源)",
+          "to": "闰月"
+        }
+      ]
+    },
+    "web/src/platform/zeri/huangliZeriConditionTypes.js": {
+      "beforeSha256": "a91f8217bc970ea0220ddb168d2dddda1c60c8a8abb69539b2e6ec4d5ee5407b",
+      "afterSha256": "87319e92f8d85aaa83dc375d44e057c3f296d71100906acc92d2554461e2508a",
+      "operations": [
+        {
+          "start": 6407,
+          "from": "通书用事词表(同源);",
+          "to": "按黄历"
+        },
+        {
+          "start": 6431,
+          "from": "列表须含所选(",
+          "to": "事项匹配，常见"
+        },
+        {
+          "start": 6458,
+          "from": "按同义表展开:",
+          "to": "会自动归并（如"
+        },
+        {
+          "start": 6485,
+          "from": "→",
+          "to": "归入"
+        },
+        {
+          "start": 6497,
+          "from": "/起基、立向→竖柱/上梁",
+          "to": ""
+        },
+        {
+          "start": 6506,
+          "from": "→",
+          "to": "归入"
+        },
+        {
+          "start": 6518,
+          "from": "、剃头→理发、迁徙→移徙…)",
+          "to": "）"
+        },
+        {
+          "start": 10761,
+          "from": "须",
+          "to": "包"
+        },
+        {
+          "start": 10773,
+          "from": "(lunar 词表常见项)",
+          "to": "任一或全部吉神"
+        },
+        {
+          "start": 16471,
+          "from": " lunar ",
+          "to": "当日传统"
+        },
+        {
+          "start": 16492,
+          "from": "",
+          "to": "称"
+        },
+        {
+          "start": 16507,
+          "from": "(同源全域)",
+          "to": ""
+        },
+        {
+          "start": 21020,
+          "from": "times[].yi/ji 逐",
+          "to": "按当日对应"
+        },
+        {
+          "start": 21041,
+          "from": "",
+          "to": "的黄历"
+        },
+        {
+          "start": 21056,
+          "from": "(黄历页",
+          "to": "匹配；不限"
+        },
+        {
+          "start": 21077,
+          "from": "卡同源);限定时辰空=",
+          "to": "则"
+        },
+        {
+          "start": 21092,
+          "from": ";两面均为「出现即",
+          "to": ""
+        },
+        {
+          "start": 21098,
+          "from": "」",
+          "to": "即算"
+        },
+        {
+          "start": 22856,
+          "from": "跨面选值不命中即判否;times[].tianshen/chong/sha(",
+          "to": "匹配"
+        },
+        {
+          "start": 22868,
+          "from": "卡同源)",
+          "to": "吉凶神、相冲生肖或煞方（请与当前筛选类型对应）"
+        },
+        {
+          "start": 25088,
+          "from": "判定=通书页同函数(donggongDay.verdict/wutuForDate.jx)",
+          "to": "按董公择日或乌兔太阳吉凶评级匹配"
+        },
+        {
+          "start": 28931,
+          "from": "",
+          "to": "匹配"
+        },
+        {
+          "start": 28943,
+          "from": " bestHours 非空;玄空天人判需本命,择",
+          "to": "存在所选体系吉时的"
+        },
+        {
+          "start": 28973,
+          "from": "按天地判(通书页同缺省)",
+          "to": "期"
+        },
+        {
+          "start": 30161,
+          "from": "判定=",
+          "to": "按"
+        },
+        {
+          "start": 30170,
+          "from": "页 yongshiVerdict ",
+          "to": "用事总断结果匹配（宜忌"
+        },
+        {
+          "start": 30206,
+          "from": "函数(同义词组归并;",
+          "to": "时出现时计为"
+        },
+        {
+          "start": 30230,
+          "from": "=凶优先展示)",
+          "to": "）"
+        },
+        {
+          "start": 31426,
+          "from": "lunar.monthGZ/yearGZ/shengxiao;",
+          "to": "按年干支、"
+        },
+        {
+          "start": 31444,
+          "from": "家神煞",
+          "to": "干支或流年生肖匹配（月建"
+        },
+        {
+          "start": 31489,
+          "from": "起——月建条件即此",
+          "to": "判定）"
+        },
+        {
+          "start": 33137,
+          "from": "xiu.xiang/zheng/animal(黄历页",
+          "to": "按当日二十八"
+        },
+        {
+          "start": 33158,
+          "from": "卡同源;",
+          "to": "所属"
+        },
+        {
+          "start": 33170,
+          "from": "实值形「南朱雀」dump 实抓);跨面选值不命中即判否",
+          "to": "、七曜或宿禽匹配"
+        },
+        {
+          "start": 34352,
+          "from": "",
+          "to": "按当日"
+        },
+        {
+          "start": 34367,
+          "from": "=chong.sha;",
+          "to": "或彭祖"
+        },
+        {
+          "start": 34382,
+          "from": "=pengzu.gan/zhi 口诀",
+          "to": "干支条"
+        },
+        {
+          "start": 34394,
+          "from": "本(选干/支字判首字)",
+          "to": "匹配"
+        }
+      ]
+    },
+    "web/src/platform/zeri/taiyiZeriConditionTypes.js": {
+      "beforeSha256": "48ccb4284af9fd74b8ab8a6f082da91eb1f9728d0b4ab4afb652887f6f876eb7",
+      "afterSha256": "a0bbab91171af285df19d295c5bffb2f55880bca61042f03c3bca91aa7b14712",
+      "operations": [
+        {
+          "start": 8179,
+          "from": "判定=",
+          "to": "按"
+        },
+        {
+          "start": 8188,
+          "from": "页断法面 computeGeju 同函",
+          "to": "神"
+        },
+        {
+          "start": 8194,
+          "from": "",
+          "to": "格局名称匹配"
+        },
+        {
+          "start": 13768,
+          "from": "buildPalaceMarks 同产两套布神,原仅暴露",
+          "to": "选择在"
+        },
+        {
+          "start": 13786,
+          "from": "",
+          "to": "或十二地支位上匹配"
+        },
+        {
+          "start": 18440,
+          "from": "判定=",
+          "to": "按"
+        },
+        {
+          "start": 18449,
+          "from": "页断法面 computeTaiyiShuli 同函",
+          "to": "主客算及总和"
+        },
+        {
+          "start": 18470,
+          "from": ";前缀",
+          "to": "理吉凶分类"
+        },
+        {
+          "start": 18491,
+          "from": "(「重阳数」不误中「阴中重阳」)",
+          "to": ""
+        },
+        {
+          "start": 19819,
+          "from": "判定=断法面 computeEhui 同函数;择日避",
+          "to": "按太乙重阳、重阴、无门三"
+        },
+        {
+          "start": 19858,
+          "from": "=本叶",
+          "to": "匹"
+        },
+        {
+          "start": 19864,
+          "from": "",
+          "to": "（配合"
+        },
+        {
+          "start": 19882,
+          "from": " NOT",
+          "to": ""
+        },
+        {
+          "start": 19885,
+          "from": "",
+          "to": "即可避厄）"
+        },
+        {
+          "start": 23722,
+          "from": "值域=TAIYI_GONG_INFO ",
+          "to": "按太乙"
+        },
+        {
+          "start": 23737,
+          "from": "全表(",
+          "to": "所主"
+        },
+        {
+          "start": 23746,
+          "from": "8+中/",
+          "to": "位、九"
+        },
+        {
+          "start": 23758,
+          "from": "9/",
+          "to": "、九"
+        },
+        {
+          "start": 23767,
+          "from": "9/",
+          "to": "或六"
+        },
+        {
+          "start": 23776,
+          "from": "6);跨面选值不命中即判否",
+          "to": "匹配"
+        },
+        {
+          "start": 26046,
+          "from": "",
+          "to": "按太乙"
+        },
+        {
+          "start": 26061,
+          "from": "随计法(",
+          "to": "（"
+        },
+        {
+          "start": 26070,
+          "from": "=",
+          "to": "取"
+        },
+        {
+          "start": 26079,
+          "from": "…);判定=概览面 computeTaiyiNayin 同函数",
+          "to": "、日计取日柱等）纳音五行匹配"
+        }
+      ]
+    },
+    "web/src/platform/zeri/conditionTypes.js": {
+      "beforeSha256": "50dcc5b610c8d2404b9ea52063940eb3246fcb043b67eb8a931516a9351d1013",
+      "afterSha256": "7c77236f19b928b4f77ecfb094aace72b7459ed40613a712ca8ed8602a3070d5",
+      "operations": [
+        {
+          "start": 28725,
+          "from": "=单星退化(",
+          "to": "时"
+        },
+        {
+          "start": 28734,
+          "from": "用",
+          "to": "按"
+        },
+        {
+          "start": 28749,
+          "from": ")",
+          "to": "匹配"
+        }
+      ]
     }
   }
 }

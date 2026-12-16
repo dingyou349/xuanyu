@@ -22,7 +22,7 @@ const ruleWx = (key)=>`${key || ''}`.slice(-1);
 const SANHE_MID = { 水: '子', 木: '卯', 火: '午', 金: '酉' };
 // 两支之间的关系(按常用次序列出全部成立项;一项都没有 = 「无冲合刑害」)
 const ZHI_REL_ORDER = ['ziCong', 'ziHe6', 'ziHe3', 'ziXing', 'ziCuan'];
-export function zhiRelations(a, b){
+function zhiRelations(a, b){
 	if(!a || !b){ return []; }
 	const hits = pairBranchRelations(a, b);
 	const out = [];
@@ -38,13 +38,13 @@ export function zhiRelations(a, b){
 	return out;
 }
 // 两干之间的关系:天干五合(合化 X)/ 天干相冲
-export function ganRelations(a, b){
+function ganRelations(a, b){
 	if(!a || !b){ return []; }
 	return pairStemRelations(a, b).map((h)=>(h.kind === 'ganHe' ? `五合(合化${ruleWx(h.key)})` : '相冲'));
 }
 
 // 两种五行之间的生克(以 a 为主语)
-export function wuxingRelation(a, b){
+function wuxingRelation(a, b){
 	if(!a || !b){ return ''; }
 	if(a === b){ return '比和'; }
 	if(WX_SHENG[a] === b){ return `${a}生${b}`; }
@@ -235,7 +235,7 @@ export function buildZiweiPairText(self, other, { selfName = '本人', otherName
 }
 
 // 挂了哪门才附哪门(两人都按同一组技法挂载):八字 → 八字合婚;紫微 → 紫微合盘
-export function pairChineseWanted(techniqueKeys){
+function pairChineseWanted(techniqueKeys){
 	const keys = Array.isArray(techniqueKeys) ? techniqueKeys : [];
 	return { bazi: keys.indexOf('bazi') >= 0, ziwei: keys.indexOf('ziwei') >= 0 };
 }

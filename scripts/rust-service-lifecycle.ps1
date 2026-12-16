@@ -1,13 +1,13 @@
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'owned-handoff.ps1')
 
-function Invoke-HorosaRustLocked {
+function Invoke-XuanyuRustLocked {
     param([string]$Workspace, [int]$Port, [scriptblock]$Action)
     $key = ([IO.Path]::GetFullPath($Workspace).TrimEnd('\', '/') + '|' + $Port).ToUpperInvariant()
     $sha = [Security.Cryptography.SHA256]::Create()
     try { $hash = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($key))).Replace('-', '') }
     finally { $sha.Dispose() }
-    $mutex = [Threading.Mutex]::new($false, ('Global\HorosaRust-' + $hash))
+    $mutex = [Threading.Mutex]::new($false, ('Global\XuanyuRust-' + $hash))
     $acquired = $false
     try {
         try { $acquired = $mutex.WaitOne([TimeSpan]::FromSeconds(120)) }
@@ -20,14 +20,14 @@ function Invoke-HorosaRustLocked {
     }
 }
 
-function Get-HorosaRustRecordPath {
+function Get-XuanyuRustRecordPath {
     param([string]$Workspace, [int]$Port)
     Join-Path (Join-Path $Workspace '.data') ("rust-service-$Port.process.json")
 }
 
-function Read-HorosaRustRecord {
+function Read-XuanyuRustRecord {
     param([string]$Workspace, [int]$Port, [string]$Executable)
-    $path = Get-HorosaRustRecordPath $Workspace $Port
+    $path = Get-XuanyuRustRecordPath $Workspace $Port
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $null }
     $record = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
     if ($record.version -notin @(1,2) -or [int]$record.port -ne $Port -or [int]$record.pid -le 0 -or
@@ -39,14 +39,14 @@ function Read-HorosaRustRecord {
     if (-not [string]::Equals([IO.Path]::GetFullPath($serviceExe), [IO.Path]::GetFullPath($Executable), [StringComparison]::OrdinalIgnoreCase)) {
         throw 'Rust service record does not match the expected executable.'
     }
-    if ($record.version -eq 2 -and [string]$record.stopEvent -notmatch '^Global\\HorosaOwned-[0-9a-f]{32}-stop$') {
+    if ($record.version -eq 2 -and [string]$record.stopEvent -notmatch '^Global\\XuanyuOwned-[0-9a-f]{32}-stop$') {
         throw 'Rust service record has an invalid supervisor signal.'
     }
     $null = ([datetime]$record.startedAt).ToUniversalTime()
     return $record
 }
 
-function Test-HorosaRustIdentity {
+function Test-XuanyuRustIdentity {
     param($Record, [Diagnostics.Process]$Process)
     # Opening the process handle prevents a terminated process ID from being
     # recycled while its identity is checked and the same process is stopped.
@@ -66,7 +66,7 @@ function Test-HorosaRustIdentity {
     return $true
 }
 
-function Get-HorosaRustListenerProcessId {
+function Get-XuanyuRustListenerProcessId {
     param([Diagnostics.Process]$Supervisor, [string]$Executable, [int]$Port)
     $null = $Supervisor.Handle
     $Supervisor.Refresh()
@@ -86,9 +86,9 @@ function Get-HorosaRustListenerProcessId {
     throw 'The ready listener does not belong to the launched Rust service.'
 }
 
-function Save-HorosaRustRecord {
+function Save-XuanyuRustRecord {
     param([string]$Workspace, [int]$Port, $Record)
-    $path = Get-HorosaRustRecordPath $Workspace $Port
+    $path = Get-XuanyuRustRecordPath $Workspace $Port
     $temporary = Join-Path ([IO.Path]::GetDirectoryName($path)) ('rust-owner-' + [guid]::NewGuid().ToString('N') + '.tmp')
     $file = $null
     $created = $false
@@ -110,26 +110,26 @@ function Save-HorosaRustRecord {
     }
 }
 
-function Stop-HorosaRustRecord {
+function Stop-XuanyuRustRecord {
     param($Record, [string]$Workspace, [int]$Port)
-    $path = Get-HorosaRustRecordPath $Workspace $Port
+    $path = Get-XuanyuRustRecordPath $Workspace $Port
     $process = Get-Process -Id ([int]$Record.pid) -ErrorAction SilentlyContinue
     if (-not $process) { Remove-Item -LiteralPath $path; return }
     try {
-        if (-not (Test-HorosaRustIdentity $Record $process)) {
+        if (-not (Test-XuanyuRustIdentity $Record $process)) {
             throw 'Rust service record no longer matches its process; nothing was stopped.'
         }
-        if ($Record.version -eq 2) { Stop-HorosaSupervisor $process ([string]$Record.stopEvent) }
+        if ($Record.version -eq 2) { Stop-XuanyuSupervisor $process ([string]$Record.stopEvent) }
         else {
             $process.Kill()
             if (-not $process.WaitForExit(5000)) { throw 'Rust service did not stop; its record was retained.' }
         }
-        Wait-HorosaPortsReleased @($Port)
+        Wait-XuanyuPortsReleased @($Port)
         Remove-Item -LiteralPath $path
     } finally { $process.Dispose() }
 }
 
-function Start-HorosaRustManaged {
+function Start-XuanyuRustManaged {
     param([string]$Workspace, [string]$DataDirectory, [int]$Port, [string]$Executable,
           [string[]]$Arguments = @(), [Parameter(Mandatory=$true)][scriptblock]$WaitReady,
           [string]$Supervisor = '')
@@ -144,21 +144,21 @@ function Start-HorosaRustManaged {
     }
     New-Item -ItemType Directory -Path $DataDirectory -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $Workspace '.data') -Force | Out-Null
-    Invoke-HorosaRustLocked $Workspace $Port {
-        $path = Get-HorosaRustRecordPath $Workspace $Port
-        $old = Read-HorosaRustRecord $Workspace $Port $Executable
-        if ($old) { Stop-HorosaRustRecord $old $Workspace $Port }
-        Wait-HorosaPortsReleased @($Port) -TimeoutSeconds 0
+    Invoke-XuanyuRustLocked $Workspace $Port {
+        $path = Get-XuanyuRustRecordPath $Workspace $Port
+        $old = Read-XuanyuRustRecord $Workspace $Port $Executable
+        if ($old) { Stop-XuanyuRustRecord $old $Workspace $Port }
+        Wait-XuanyuPortsReleased @($Port) -TimeoutSeconds 0
         $logs = Join-Path $Workspace '.data\logs'
         New-Item -ItemType Directory -Path $logs -Force | Out-Null
         $output = Join-Path $logs "rust-service-$Port.out.log"
         $errorLog = Join-Path $logs "rust-service-$Port.err.log"
         $process = $null
         $saved = $false
-        $handoff = New-HorosaHandoff
+        $handoff = New-XuanyuHandoff
         try {
             . (Join-Path $PSScriptRoot 'local-processes.ps1')
-            $launchArguments = @('-u', $runner) + @(Get-HorosaHandoffArguments $handoff) + @('--', $Executable) + $Arguments
+            $launchArguments = @('-u', $runner) + @(Get-XuanyuHandoffArguments $handoff) + @('--', $Executable) + $Arguments
             $launch = @{FilePath=$Supervisor; WorkingDirectory=$Workspace; WindowStyle='Hidden'; PassThru=$true;
                         RedirectStandardOutput=$output; RedirectStandardError=$errorLog}
             $launch.ArgumentList = @($launchArguments | ForEach-Object { ConvertTo-WindowsProcessArgument $_ })
@@ -167,10 +167,10 @@ function Start-HorosaRustManaged {
             $record = [pscustomobject]@{version=2; workspace=$Workspace; dataDirectory=$DataDirectory; port=$Port;
                                         pid=$process.Id; exe=$Supervisor; serviceExe=$Executable; stopEvent=$handoff.stopName;
                                         startedAt=$process.StartTime.ToUniversalTime().ToString('o'); errorLog=$errorLog}
-            Save-HorosaRustRecord $Workspace $Port $record
+            Save-XuanyuRustRecord $Workspace $Port $record
             $saved = $true
             & $WaitReady $process
-            Complete-HorosaHandoff $handoff
+            Complete-XuanyuHandoff $handoff
             return $record
         } catch {
             $failure = $_
@@ -191,22 +191,22 @@ function Start-HorosaRustManaged {
             throw "$($failure.Exception.Message) Check $errorLog"
         } finally {
             if ($process) { $process.Dispose() }
-            Close-HorosaHandoff $handoff
+            Close-XuanyuHandoff $handoff
         }
     }
 }
 
-function Stop-HorosaRustManaged {
+function Stop-XuanyuRustManaged {
     param([string]$Workspace, [string]$DataDirectory, [int]$Port, [string]$Executable)
     $Workspace = [IO.Path]::GetFullPath($Workspace)
     $DataDirectory = [IO.Path]::GetFullPath($DataDirectory)
     $Executable = [IO.Path]::GetFullPath($Executable)
-    Invoke-HorosaRustLocked $Workspace $Port {
-        $record = Read-HorosaRustRecord $Workspace $Port $Executable
+    Invoke-XuanyuRustLocked $Workspace $Port {
+        $record = Read-XuanyuRustRecord $Workspace $Port $Executable
         if (-not $record) { return }
         if (-not [string]::Equals([IO.Path]::GetFullPath($record.dataDirectory), $DataDirectory, [StringComparison]::OrdinalIgnoreCase)) {
             throw 'The recorded Rust service uses another data directory; nothing was stopped.'
         }
-        Stop-HorosaRustRecord $record $Workspace $Port
+        Stop-XuanyuRustRecord $record $Workspace $Port
     }
 }

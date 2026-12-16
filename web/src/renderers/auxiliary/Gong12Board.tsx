@@ -1,8 +1,11 @@
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
-import { useEffect, useId, useRef, useState } from "react";
-import { XQSelect, XQTabs } from "../../components/xq-ui";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { DualPersonaStudioFrame } from "../../components/workbench/DualPersonaStudioFrame";
+import { StudioPlainInsightDeck } from "../../components/workbench/StudioPlainInsightDeck";
+import { buildCnTraditionPlainModel } from "./cntraditionPlainInsights";
+import { FieldSelect, TabPanelGroup } from "../../components/shared";
 import { AuxiliaryReadingCard, auxiliaryReading } from "./AuxiliaryReading";
 import {
   GONG12_INPUTS,
@@ -71,7 +74,7 @@ function ResultGroup({ title, items, labels, selected, onOpenChange }: {
 }
 
 /** 辅助菜单的串宫说明与按干支基点查询。 */
-export function Gong12Board(_props: { chart?: any }) {
+export function Gong12Board(_props: { chart?: unknown }) {
   const [tab, setTab] = useState("desc");
   const [catalog, setCatalog] = useState<Gong12Catalog | null>(null);
   const [catalogError, setCatalogError] = useState("");
@@ -151,7 +154,7 @@ export function Gong12Board(_props: { chart?: any }) {
   const results = <div className="space-y-4">
     <div className="grid grid-cols-[max-content_minmax(0,12rem)] items-center gap-3">
       <label htmlFor={basisId} className="text-sm text-xy-text-secondary">太岁基点</label>
-      <XQSelect id={basisId} ariaLabel="太岁基点" value={gz} onChange={runQuery} options={BASIS_OPTIONS} />
+      <FieldSelect id={basisId} ariaLabel="太岁基点" value={gz} onChange={runQuery} options={BASIS_OPTIONS} />
     </div>
     {queryError ? <ResultFeedback error={queryError} /> : null}
     {queryLoading ? <ResultFeedback loading loadingText="正在查询…" className={auxiliaryReading.feedback} /> : null}
@@ -170,10 +173,36 @@ export function Gong12Board(_props: { chart?: any }) {
     ) : null}
   </div>;
 
-  return <div className={auxiliaryReading.page}>
-    <XQTabs aria-label="十二串宫" type="segmented" activeKey={tab} onChange={(next) => { setTab(next); setSelected(null); }} items={[
+  const plainBundle = useMemo(
+    () =>
+      buildCnTraditionPlainModel({
+        kind: "gong12",
+        gong12Summary: { basis: gz, loaded: Boolean(catalog), hasQuery: Boolean(query) },
+      }),
+    [gz, catalog, query],
+  );
+
+  return <DualPersonaStudioFrame
+    studio="cntradition"
+    title="十二串宫速查"
+    testId="cntradition-gong12-dual-studio"
+    guideSummary={plainBundle.model.guideLine}
+    commandCenter={<span className="text-xs text-xy-text-secondary">{plainBundle.model.headline}</span>}
+    getSummaryText={() => plainBundle.summaryText}
+    aiPrompt={plainBundle.model.aiPrompts[0]?.prompt}
+    plainDeck={({ setViewMode }) => (
+      <StudioPlainInsightDeck
+        model={plainBundle.model}
+        onSwitchToPro={() => setViewMode("pro")}
+        testId="cntradition-gong12-plain-deck"
+      />
+    )}
+  >
+  <div className={auxiliaryReading.page}>
+    <TabPanelGroup aria-label="十二串宫" type="segmented" activeKey={tab} onChange={(next) => { setTab(next); setSelected(null); }} items={[
       { key: "desc", label: "说明", children: description },
       { key: "query", label: "查询", children: results },
     ]} />
-  </div>;
+  </div>
+  </DualPersonaStudioFrame>;
 }

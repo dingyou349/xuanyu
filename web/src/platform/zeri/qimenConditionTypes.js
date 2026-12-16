@@ -318,7 +318,7 @@ export const QIMEN_CONDITION_TYPES = {
 		defaults: { values: ['符'], palaces: [], matchMode: 'any' },
 		fields: [
 			{ key: 'values', kind: 'multiselect', label: '神', options: GOD_OPTIONS },
-			{ key: 'palaces', kind: 'multiselect', label: '宫位', options: QIMEN_PALACE_OPTIONS, hint: '空=任意宫;转盘的虎/玄↔勾/雀 随「八神取神」档互换(缺省=两遁恒白虎玄武)' },   // [Q-470/T-432]
+			{ key: 'palaces', kind: 'multiselect', label: '宫位', options: QIMEN_PALACE_OPTIONS, hint: '空表示任意宫；八神随工作台「八神取神」设置自动对应' },   // [Q-470/T-432]
 			MATCH_MODE_FIELD,
 		],
 		validate: needValues,
@@ -502,7 +502,7 @@ export const QIMEN_CONDITION_TYPES = {
 		defaults: { road: 'door', states: ['旺', '相'], palaces: [], matchMode: 'any' },
 		fields: [
 			{ key: 'road', kind: 'select', label: '判路', options: [{ value: 'star', label: '九星' }, { value: 'door', label: '八门' }, { value: 'tianGan', label: '天盘干' }, { value: 'diGan', label: '地盘干' }, { value: 'gong', label: '宫' }] },
-			{ key: 'states', kind: 'multiselect', label: '旺衰态(任一)', options: opt(['旺', '相', '休', '囚', '死']), hint: '月令五行定态;判定=主页「看旺衰」buildQimenWangShuai 同函数' },
+			{ key: 'states', kind: 'multiselect', label: '旺衰态(任一)', options: opt(['旺', '相', '休', '囚', '死']), hint: '按月令五行定旺相休囚死五态' },
 			{ key: 'palaces', kind: 'multiselect', label: '宫位', options: QIMEN_PALACE_OPTIONS, hint: '空=任意宫' },
 			MATCH_MODE_FIELD,
 		],
@@ -529,7 +529,7 @@ export const QIMEN_CONDITION_TYPES = {
 		label: '神煞值支(日禄天马桃花…)',
 		defaults: { name: '日禄', values: ['午'] },
 		fields: [
-			{ key: 'name', kind: 'select', label: '神煞', options: opt(['日禄', '日德', '天马', '日马', '年马', '桃花', '破碎', '生气', '死气', '病符', '血支', '孤辰', '寡宿', '丧门', '吊客', '成神', '会神', '解神', '天目', '医星', '月厌', '月破', '贼神', '贵人', '游都', '文昌', '丧车', '幕贵']), hint: '判定=盘顶层 shenSha(buildQimenShenSha 同源 28 名)' },
+			{ key: 'name', kind: 'select', label: '神煞', options: opt(['日禄', '日德', '天马', '日马', '年马', '桃花', '破碎', '生气', '死气', '病符', '血支', '孤辰', '寡宿', '丧门', '吊客', '成神', '会神', '解神', '天目', '医星', '月厌', '月破', '贼神', '贵人', '游都', '文昌', '丧车', '幕贵']), hint: '按奇门传统二十八神煞名称匹配' },
 			{ key: 'values', kind: 'multiselect', label: '值支(任一)', options: opt(['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥']) },
 		],
 		validate: needValues,
@@ -549,7 +549,7 @@ export const QIMEN_CONDITION_TYPES = {
 		label: '伏吟/反吟局(全盘)',
 		defaults: { value: 'none' },
 		fields: [
-			{ key: 'value', kind: 'select', label: '局态', options: [{ value: 'none', label: '非伏非反(正局)' }, { value: '伏吟', label: '天地伏吟局' }, { value: '反吟', label: '反吟局' }], hint: '全盘级(computePanType 法奇门同函数);与宫级「伏吟格」不同判面' },
+			{ key: 'value', kind: 'select', label: '局态', options: [{ value: 'none', label: '非伏非反(正局)' }, { value: '伏吟', label: '天地伏吟局' }, { value: '反吟', label: '反吟局' }], hint: '全盘级伏吟、反吟局态判断（区别于单宫伏吟格）' },
 		],
 		validate: ()=>'',	// 奇门契约:每类必有 validate(单选类恒过)
 		summary(p){ return ({ none: '正局(非伏反)', 伏吟: '伏吟局', 反吟: '反吟局' })[p.value] || p.value; },
@@ -566,7 +566,7 @@ export const QIMEN_CONDITION_TYPES = {
 		defaults: { dim: 'shikong', values: ['子'] },
 		fields: [
 			{ key: 'dim', kind: 'select', label: '判面', options: [{ value: 'rikong', label: '日空(旬空)' }, { value: 'shikong', label: '时空' }, { value: 'year', label: '年柱空亡' }, { value: 'month', label: '月柱空亡' }, { value: 'day', label: '日柱空亡' }, { value: 'time', label: '时柱空亡' }] },
-			{ key: 'values', kind: 'multiselect', label: '空亡支(任一)', options: opt(['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥']), hint: 'pan.xunkong{日空,时空}+allKong 四柱全览同源;palace_flag 只判宫是否空亡,此类判空亡支本身' },
+			{ key: 'values', kind: 'multiselect', label: '空亡支(任一)', options: opt(['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥']), hint: '按年、月、日、时柱空亡地支本身匹配' },
 		],
 		validate: needValues,
 		summary(p){ return `${({ rikong: '日空', shikong: '时空', year: '年柱空', month: '月柱空', day: '日柱空', time: '时柱空' })[p.dim] || '时空'}:${(p.values || []).join('/')}`; },
@@ -611,7 +611,7 @@ export const QIMEN_CONDITION_TYPES = {
 		defaults: { dim: 'anGan', values: ['甲'], palaces: [], matchMode: 'any' },
 		fields: [
 			{ key: 'dim', kind: 'select', label: '判面', options: [{ value: 'anGan', label: '暗干' }, { value: 'anZhi', label: '暗支' }] },
-			{ key: 'values', kind: 'multiselect', label: '取值(任一)', options: opt(['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸', '子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥']), hint: '暗干随 anGanMode 开关产出、暗支还需另开「暗支显示」(showAnZhi);未开启则各宫为空恒不命中(三式择日奇门家由三式合一页左栏同名开关驱动)' },
+			{ key: 'values', kind: 'multiselect', label: '取值(任一)', options: opt(['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸', '子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥']), hint: '需在奇门设置中开启暗干或暗支显示，开启后按落宫暗干支匹配' },
 			{ key: 'palaces', kind: 'multiselect', label: '宫位', options: QIMEN_PALACE_OPTIONS, hint: '空=任意宫' },
 			MATCH_MODE_FIELD,
 		],

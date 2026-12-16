@@ -7,8 +7,9 @@ import { NativeSelect as ShadcnNativeSelect } from "@/components/ui/native-selec
  */
 import {useEffect,useMemo,useState} from "react";
 import {invokeAstroPredictiveNative} from "./astroPredictiveNativeRpc";
-import {XQCheckbox} from '../components/xq-ui/XQCheckbox';
-import {buildVerifiedAstroRadix} from "../renderers/astroOriginalRadixParams";
+import {CheckboxField} from '../components/shared/CheckboxField';
+import {buildVerifiedAstroRadix} from "../renderers/astro/astroOriginalRadixParams";
+import {asOptionalRecord,type DirectionChartLike,type DirectionParamsLike} from "./directionTypes";
 type Stamp={jd:number;date:string;time:string;datetime:string;err?:string};
 type Eclipse=Stamp&{type:string;eclipseType:string;body:string;lon:number;
  magnitude:number|null;digit:number|null;band:string|null};
@@ -29,7 +30,7 @@ function display(n:string){return NAMES[n]||n}
 function number(n:number|undefined|null,digits:number){return typeof n==="number"?n.toFixed(digits):"—"}
 function stamp(v:Stamp|undefined){return v?.datetime||v?.err||"—"}
 export function SwissObservationsPanel({year,month,zone,valid,chart,chartParams}:{
- year:number;month:number;zone:string;valid:boolean;chart?:unknown;chartParams:any
+ year:number;month:number;zone:string;valid:boolean;chart?:DirectionChartLike;chartParams:DirectionParamsLike
 }){
  const [enabled,setEnabled]=useState(false);
  const [start,setStart]=useState(`${year}-${String(month).padStart(2,"0")}-01`);
@@ -45,7 +46,7 @@ export function SwissObservationsPanel({year,month,zone,valid,chart,chartParams}
  const [altitudeText,setAltitudeText]=useState("0");
  const [result,setResult]=useState<Observation|null>(null);
  const [error,setError]=useState(""),[busy,setBusy]=useState(false);
- const verified=useMemo(()=>buildVerifiedAstroRadix(chart,chartParams),
+ const verified=useMemo(()=>buildVerifiedAstroRadix(chart,asOptionalRecord(chartParams)),
   [chart,chartParams]);
  const origin=verified.params;
  const geo=verified.hasBirth&&origin?.lat!==undefined&&origin?.lon!==undefined&&
@@ -83,7 +84,7 @@ export function SwissObservationsPanel({year,month,zone,valid,chart,chartParams}
  },[enabled,allowed,start,end,zone,bodies,mode,rise,heliacal,
     altitude,atmo,observer,origin]);
  return <section aria-label="日月食升落和天象数据">
-  <XQCheckbox className="direction-month-extension-toggle" ariaLabel="计算日月食升落天象" checked={enabled} onChange={setEnabled}
+  <CheckboxField className="direction-month-extension-toggle" ariaLabel="计算日月食升落天象" checked={enabled} onChange={setEnabled}
    label="日月食、升落中天及物理天象（Swiss Ephemeris）"/>
   {enabled&&<>
    <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>

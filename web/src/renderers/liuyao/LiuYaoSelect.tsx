@@ -1,5 +1,5 @@
 import { Children, isValidElement, type ReactNode } from "react";
-import { XQSelect } from "../../components/xq-ui/XQSelect";
+import { FieldSelect } from "../../components/shared/FieldSelect";
 
 type OptionProps = { value: string | number; children: ReactNode; disabled?: boolean };
 
@@ -19,6 +19,6 @@ export function LiuYaoSelect({ children, value, onChange, disabled, title, searc
     const { value: optionValue, children: label, disabled: optionDisabled } = child.props;
     return [{ value: String(optionValue), label: Children.toArray(label).join(""), disabled: optionDisabled }];
   });
-  return <XQSelect ariaLabel={ariaLabel} value={String(value)} options={options}
+  return <FieldSelect ariaLabel={ariaLabel} value={String(value)} options={options}
     disabled={disabled} title={title} onChange={onChange} searchable={searchable} searchPlaceholder={searchPlaceholder} />;
 }

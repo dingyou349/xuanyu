@@ -78,8 +78,8 @@ describe.skipIf(!browser)("Planetarium time dialog in Chromium", () => {
     await server.listen(); await server.environments.client.transformRequest("/tests/fixtures/glassyui-planetarium-time-browser.jsx"); await server.environments.client.waitForRequestsIdle();
     const addr = server.httpServer!.address(); if (!addr || typeof addr === "string") throw new Error("Vite did not open a TCP port"); origin = `http://127.0.0.1:${addr.port}`;
     desktop = await capture(["--window-size=1000,800"]); mobile = await capture(["--window-size=390,844"]); small = await capture(["--window-size=320,568"]); forced = await capture(["--window-size=390,844", "--force-high-contrast"]);
-    if (process.env.HOROSA_PLANET_TIME_QA_DIR) {
-      const dir=realpathSync(process.env.HOROSA_PLANET_TIME_QA_DIR);
+    if (process.env.XUANYU_PLANET_TIME_QA_DIR) {
+      const dir=realpathSync(process.env.XUANYU_PLANET_TIME_QA_DIR);
       await screenshot(dir,"planet-time-desktop-paper-final-20261105.png","paper","1000,800");
       await screenshot(dir,"planet-time-mobile-ink-final-20261105.png","ink","390,844");
     }

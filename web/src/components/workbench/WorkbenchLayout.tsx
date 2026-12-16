@@ -12,5 +12,5 @@ interface WorkbenchLayoutProps extends HTMLAttributes<HTMLDivElement> {
 /** Shared desktop dimensions without adding an extra panel around the slots. */
 export function WorkbenchLayout({ columns, desktopFill, className = "", ...props }: WorkbenchLayoutProps) {
   return <div {...props} className={`${className} xy-workbench`} data-workbench-columns={columns}
-    data-workbench-height={desktopFill ? "fill" : undefined} />;
+    data-workbench-height={desktopFill ? "fill" : undefined} data-workbench-surface="studio" />;
 }

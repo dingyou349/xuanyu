@@ -104,7 +104,7 @@ describe("临时星运来源", () => {
 });
 
 describe("direction-retained-layout", () => {
-const styles=readFileSync(path.resolve(process.cwd(),'src/styles/modules/direction/direction.css'),'utf8');
+const styles = readFileSync(path.resolve(process.cwd(), 'src/styles/modules/direction/direction.css'), 'utf8');
 afterEach(()=>document.querySelectorAll('[data-retained-layout-test]').forEach(node=>node.remove()));
 
 it('实际星运样式隐藏保留面板及失效命盘，重新激活后恢复布局',()=>{

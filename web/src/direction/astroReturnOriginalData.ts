@@ -1,9 +1,12 @@
 import type {ReturnComparisonChart} from './AstroReturnComparisonWheel';
+import {asOptionalRecord, isRecord, type DirectionChartLike, type UnknownRecord} from './directionTypes';
 
 /** The original outer ring consumes the response's positions, not its full inner chart. */
-export function predictiveComparisonOuter(side:ReturnComparisonChart|null|undefined):ReturnComparisonChart|undefined{
- if(!Array.isArray(side?.chart?.objects))return undefined;
- return {chart:side.chart,lots:side.lots};
+export function predictiveComparisonOuter(side:DirectionChartLike):ReturnComparisonChart|undefined{
+ const rec=asOptionalRecord(side);
+ const chart=asOptionalRecord(rec?.chart);
+ if(!Array.isArray(chart?.objects))return undefined;
+ return {chart:chart as ReturnComparisonChart['chart'],lots:rec?.lots as ReturnComparisonChart['lots']};
 }
 
 /** Windows perpredict.getAspects mirror for return-to-radix cross-aspects.
@@ -15,7 +18,7 @@ export type OriginalAstroPoint={
 export type OriginalReturnAspect={
  a:string;b:string;degree:number;label:string;error:number;
 };
-export const ORIGINAL_RETURN_ASPECTS=[
+const ORIGINAL_RETURN_ASPECTS=[
  {degree:0,label:"☌ 合"},{degree:60,label:"✶ 六合"},
  {degree:90,label:"□ 刑"},{degree:120,label:"△ 拱"},
  {degree:180,label:"☍ 冲"}
@@ -35,22 +38,46 @@ const SOURCE_ORBS:Record<string,number>={
  "North Node":12,"South Node":12,
  Pholus:3,Ceres:3,Pallas:3,Juno:3,Vesta:3
 };
-export function originalChartRoot(source:any):any{
- return source?.result?.chart||source?.Result?.chart||
-  source?.result?.Result?.chart||source?.chart||null;
+function originalChartRoot(source: unknown): UnknownRecord | null {
+  const s = asOptionalRecord(source);
+  if (!s) return null;
+  const res = asOptionalRecord(s.result);
+  const resUpper = asOptionalRecord(s.Result);
+  const resNested = res ? asOptionalRecord(res.Result) : undefined;
+  return (
+    asOptionalRecord(res?.chart) ||
+    asOptionalRecord(resUpper?.chart) ||
+    asOptionalRecord(resNested?.chart) ||
+    asOptionalRecord(s.chart) ||
+    null
+  );
 }
-export function originalChartPoints(source:any):OriginalAstroPoint[]{
- const chart=originalChartRoot(source);
- return (Array.isArray(chart?.objects)?chart.objects:[])
-  .filter((o:any)=>o&&RETURN_ASPECT_IDS.has(o.id)&&
-   typeof o.lon==="number"&&Number.isFinite(o.lon));
+export function originalChartPoints(source: unknown): OriginalAstroPoint[] {
+  const chart = originalChartRoot(source);
+  const list = Array.isArray(chart?.objects) ? chart.objects : [];
+  return list.filter(
+    (o): o is OriginalAstroPoint =>
+      isRecord(o) &&
+      typeof o.id === "string" &&
+      RETURN_ASPECT_IDS.has(o.id) &&
+      typeof o.lon === "number" &&
+      Number.isFinite(o.lon),
+  );
 }
-export function originalChartLots(source:any):OriginalAstroPoint[]{
- const array=source?.result?.lots||source?.Result?.lots||
-  source?.result?.Result?.lots||source?.lots;
- return (Array.isArray(array)?array:[]).filter((p:any)=>p&&
-  typeof p.id==="string"&&p.id.startsWith("Pars ")&&
-  typeof p.lon==="number"&&Number.isFinite(p.lon));
+export function originalChartLots(source: unknown): OriginalAstroPoint[] {
+  const s = asOptionalRecord(source);
+  const res = asOptionalRecord(s?.result);
+  const resUpper = asOptionalRecord(s?.Result);
+  const resNested = asOptionalRecord(res?.Result);
+  const array = res?.lots || resUpper?.lots || resNested?.lots || s?.lots;
+  return (Array.isArray(array) ? array : []).filter(
+    (p): p is OriginalAstroPoint =>
+      isRecord(p) &&
+      typeof p.id === "string" &&
+      p.id.startsWith("Pars ") &&
+      typeof p.lon === "number" &&
+      Number.isFinite(p.lon),
+  );
 }
 const shortestAngle=(a:number,b:number)=>{
  const delta=Math.abs(a-b)%360;

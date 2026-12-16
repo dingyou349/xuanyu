@@ -1,0 +1,35 @@
+/* Generated from shared/design/ui-contract.json by scripts/audit/gen-tokens.mjs. */
+@theme inline {
+  --font-display: var(--xy-font-display);
+  --font-sans: var(--xy-font-ui);
+  --font-mono: var(--xy-font-mono);
+  --radius-sm: var(--xy-radius-sm);
+  --radius-md: var(--xy-radius-md);
+  --radius-lg: var(--xy-radius-lg);
+  --radius-xl: var(--xy-radius-xl);
+  --radius-xy-chip: var(--xy-r-chip);
+  --radius-xy-control: var(--xy-r-control);
+  --radius-xy-inset: var(--xy-r-inset);
+  --radius-xy-card: var(--xy-r-card);
+  --radius-xy-dialog: var(--xy-r-dialog);
+  --radius-xy-sheet: var(--xy-r-sheet);
+  --radius-xy-pill: var(--xy-r-pill);
+  --shadow-instrument: var(--xy-shadow-instrument);
+  --shadow-floating: var(--xy-shadow-floating);
+  --shadow-sheet: var(--xy-shadow-sheet);
+  --ease-spring: var(--xy-ease-spring);
+  --ease-snap: var(--xy-ease-snap);
+  --spacing-xy-button-height: var(--xy-button-height);
+  --spacing-xy-field-height: var(--xy-field-height);
+  --spacing-xy-field-height-compact: var(--xy-field-height-compact);
+  --spacing-xy-field-radius: var(--xy-field-radius);
+  --spacing-xy-touch: var(--xy-touch);
+  --z-xy-raised: var(--xy-z-raised);
+  --z-xy-sticky: var(--xy-z-sticky);
+  --z-xy-navigation: var(--xy-z-navigation);
+  --z-xy-dock: var(--xy-z-dock);
+  --z-xy-modal: var(--xy-z-modal);
+  --z-xy-modal-menu: var(--xy-z-modal-menu);
+  --z-xy-tooltip: var(--xy-z-tooltip);
+  --z-xy-notification: var(--xy-z-notification);
+}

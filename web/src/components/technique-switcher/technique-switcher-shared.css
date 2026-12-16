@@ -1,0 +1,441 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ==========================================================================
+   Shared Apple HIG Technique Switcher Primitives
+   Unified across: Launchpad TechniquePicker, #techniques Wanxiang Directory,
+   and Stratified Adaptive TechniqueRail Subgroup Popover / BottomSheet.
+   Zero raw #hex, zero !important, strict hover/reduced-motion guards.
+   ========================================================================== */
+
+/* ---------- 1. Translucent App-Icon Squircle Badge ---------- */
+.xy-ts-icon-badge {
+  @apply inline-flex shrink-0 items-center justify-center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--xy-hairline);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text-secondary);
+  box-shadow: inset 0 1px 0 var(--xy-specular-top);
+  transition:
+    border-color var(--xy-fast) var(--xy-ease-spring),
+    background-color var(--xy-fast) var(--xy-ease-spring),
+    color var(--xy-fast) var(--xy-ease-spring),
+    transform var(--xy-fast) var(--xy-ease-spring);
+}
+
+.xy-ts-icon-badge.is-compact {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.xy-ts-icon-badge.is-active {
+  border-color: color-mix(in oklab, var(--xy-accent) 44%, var(--xy-hairline));
+  background: color-mix(in oklab, var(--xy-accent-soft) 72%, var(--xy-surface-raised));
+  color: var(--xy-accent);
+}
+
+/* ---------- 2. Unified Apple App Store / Launchpad Technique Card ---------- */
+.xy-ts-card {
+  @apply relative flex h-full min-w-0 flex-col;
+  gap: 8px;
+  padding: 13px 10px;
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transition:
+    border-color 150ms var(--xy-ease),
+    background-color 150ms var(--xy-ease);
+}
+
+.xy-ts-card[data-active] {
+  border-top-color: var(--xy-accent);
+  background: color-mix(in oklab, var(--xy-accent-soft) 36%, transparent);
+  box-shadow: none;
+}
+
+.xy-ts-card-head {
+  @apply flex min-w-0 items-center justify-between gap-2;
+}
+
+.xy-ts-card-trigger {
+  @apply relative flex min-w-0 flex-1 cursor-pointer items-center justify-start gap-2.5 text-left outline-none select-none;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--xy-radius-sm);
+  background: transparent;
+  color: var(--xy-text);
+  font-family: var(--xy-font-ui);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  transition: color var(--xy-fast) var(--xy-ease-spring), transform 110ms var(--xy-ease-snap);
+}
+
+.xy-ts-card-trigger:active {
+  transform: scale(0.985);
+}
+
+.xy-ts-card-trigger:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.xy-ts-card[data-active] .xy-ts-card-title {
+  color: var(--xy-accent);
+}
+
+.xy-ts-card-title {
+  @apply block truncate;
+  color: var(--xy-text);
+  font-weight: 600;
+  transition: color var(--xy-fast) var(--xy-ease-spring);
+}
+
+.xy-ts-card-actions {
+  @apply flex shrink-0 items-center gap-1;
+}
+
+.xy-ts-card-summary {
+  @apply m-0 min-w-0;
+  padding-inline-start: 44px;
+  margin-top: -4px;
+  color: var(--xy-text-secondary);
+  font-size: 12.5px;
+  line-height: 1.48;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.xy-ts-card.is-directory .xy-ts-card-summary {
+  -webkit-line-clamp: 2;
+}
+
+/* Count badge: "14 项 ›" cleanly ordered */
+.xy-ts-count-pill {
+  @apply inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap outline-none select-none;
+  height: 24px;
+  padding: 0 7px 0 8px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text-muted);
+  font-family: var(--xy-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition:
+    border-color var(--xy-fast) var(--xy-ease-spring),
+    background-color var(--xy-fast) var(--xy-ease-spring),
+    color var(--xy-fast) var(--xy-ease-spring),
+    transform 110ms var(--xy-ease-snap);
+}
+
+.xy-ts-count-pill:active {
+  transform: scale(0.96);
+}
+
+.xy-ts-count-pill:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.xy-ts-count-pill[aria-expanded="true"] {
+  border-color: color-mix(in oklab, var(--xy-accent) 44%, var(--xy-hairline));
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-weight: 600;
+}
+
+/* Star favorite pin button */
+.xy-ts-pin-btn {
+  @apply inline-flex shrink-0 cursor-pointer items-center justify-center outline-none select-none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--xy-radius-full);
+  background: transparent;
+  color: var(--xy-text-muted);
+  opacity: 0;
+  transition:
+    opacity var(--xy-fast) var(--xy-ease),
+    border-color var(--xy-fast) var(--xy-ease),
+    background-color var(--xy-fast) var(--xy-ease),
+    color var(--xy-fast) var(--xy-ease),
+    transform 110ms var(--xy-ease-snap);
+}
+
+.xy-ts-pin-btn:active {
+  transform: scale(0.92);
+}
+
+.xy-ts-pin-btn:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 1px;
+}
+
+.xy-ts-card:focus-within .xy-ts-pin-btn {
+  opacity: 0.9;
+}
+
+.xy-ts-pin-btn[aria-pressed="true"] {
+  color: var(--xy-gold);
+  opacity: 0.78;
+}
+
+.xy-ts-active-check {
+  @apply inline-flex shrink-0 items-center justify-center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+/* ---------- 3. Crisp Inline Sub-Technique Capsules (Fixing unframed text) ---------- */
+.xy-ts-subtabs-dock {
+  @apply flex flex-wrap items-center;
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--xy-hairline);
+  gap: 6px;
+}
+
+.xy-ts-subtab-pill {
+  @apply inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap outline-none select-none;
+  min-height: 27px;
+  padding: 3px 10px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-secondary);
+  font-family: var(--xy-font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  line-height: 1.3;
+  transition:
+    border-color var(--xy-fast) var(--xy-ease-spring),
+    background-color var(--xy-fast) var(--xy-ease-spring),
+    color var(--xy-fast) var(--xy-ease-spring),
+    transform 110ms var(--xy-ease-snap);
+}
+
+.xy-ts-subtab-pill:active {
+  transform: scale(0.96);
+}
+
+.xy-ts-subtab-pill:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 1px;
+}
+
+.xy-ts-subtab-pill[aria-current="page"],
+.xy-ts-subtab-pill[aria-current="true"] {
+  border-color: color-mix(in oklab, var(--xy-accent) 46%, var(--xy-hairline));
+  background: color-mix(in oklab, var(--xy-accent-soft) 72%, var(--xy-surface-raised));
+  color: var(--xy-accent);
+  font-weight: 600;
+}
+
+.xy-ts-subtab-more {
+  @apply inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap outline-none select-none;
+  min-height: 27px;
+  padding: 3px 10px;
+  border: 1px dashed var(--xy-hairline-strong);
+  border-radius: var(--xy-radius-full);
+  background: transparent;
+  color: var(--xy-text-muted);
+  font-family: var(--xy-font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  transition:
+    border-color var(--xy-fast) var(--xy-ease-spring),
+    background-color var(--xy-fast) var(--xy-ease-spring),
+    color var(--xy-fast) var(--xy-ease-spring),
+    transform 110ms var(--xy-ease-snap);
+}
+
+.xy-ts-subtab-more:active {
+  transform: scale(0.96);
+}
+
+.xy-ts-subtab-more:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 1px;
+}
+
+.xy-ts-subtab-more[aria-expanded="true"] {
+  border-style: solid;
+  border-color: color-mix(in oklab, var(--xy-accent) 46%, var(--xy-hairline));
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+/* ---------- 4. Quick Strip (Pinned / Recent + Everyday Scene Pills) ---------- */
+.xy-ts-quick-bar {
+  @apply flex flex-col gap-2.5;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--xy-hairline);
+}
+
+.xy-ts-quick-row {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.xy-ts-quick-switch {
+  @apply inline-flex shrink-0 items-center gap-0.5;
+  padding: 2px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface-sunken);
+}
+
+.xy-ts-quick-tab {
+  @apply inline-flex cursor-pointer items-center whitespace-nowrap outline-none select-none;
+  height: 26px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--xy-radius-full);
+  background: transparent;
+  color: var(--xy-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    background-color var(--xy-fast) var(--xy-ease-spring),
+    color var(--xy-fast) var(--xy-ease-spring),
+    box-shadow var(--xy-fast) var(--xy-ease-spring);
+}
+
+.xy-ts-quick-tab[aria-pressed="true"] {
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  font-weight: 600;
+  box-shadow: var(--xy-control-shadow-raised);
+}
+
+.xy-ts-quick-tab:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 1px;
+}
+
+.xy-ts-quick-heading {
+  @apply m-0 shrink-0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--xy-text-secondary);
+}
+
+.xy-ts-quick-chips {
+  @apply flex min-w-0 flex-1 flex-wrap items-center gap-1.5;
+}
+
+.xy-ts-quick-chip {
+  @apply inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap outline-none select-none;
+  height: 29px;
+  padding: 0 11px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    border-color var(--xy-fast) var(--xy-ease-spring),
+    background-color var(--xy-fast) var(--xy-ease-spring),
+    color var(--xy-fast) var(--xy-ease-spring),
+    transform 110ms var(--xy-ease-snap);
+}
+
+.xy-ts-quick-chip:active {
+  transform: scale(0.96);
+}
+
+.xy-ts-quick-chip:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 1px;
+}
+
+.xy-ts-quick-chip svg {
+  color: var(--xy-text-muted);
+  transition: color var(--xy-fast) var(--xy-ease);
+}
+
+.xy-ts-quick-chip[aria-current="page"] {
+  border-color: color-mix(in oklab, var(--xy-accent) 46%, var(--xy-hairline));
+  background: color-mix(in oklab, var(--xy-accent-soft) 64%, var(--xy-surface-raised));
+  color: var(--xy-accent);
+  font-weight: 600;
+}
+
+.xy-ts-quick-chip[aria-current="page"] svg {
+  color: var(--xy-accent);
+}
+
+/* Scene filter capsules (Shared between Picker & #techniques) */
+.xy-ts-scene-row {
+  @apply flex flex-wrap items-center gap-1.5;
+}
+
+.xy-ts-scene-pill {
+  @apply inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap outline-none select-none;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+  font-family: var(--xy-font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    border-color var(--xy-fast) var(--xy-ease-spring),
+    background-color var(--xy-fast) var(--xy-ease-spring),
+    color var(--xy-fast) var(--xy-ease-spring),
+    transform 110ms var(--xy-ease-snap);
+}
+
+.xy-ts-scene-pill:active {
+  transform: scale(0.96);
+}
+
+.xy-ts-scene-pill:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.xy-ts-scene-pill svg {
+  color: var(--xy-text-muted);
+  transition: color var(--xy-fast) var(--xy-ease);
+}
+
+.xy-ts-scene-pill[aria-pressed="true"] {
+  border-color: var(--xy-control-primary);
+  background: var(--xy-control-primary);
+  color: var(--xy-control-on-primary);
+  font-weight: 600;
+}
+
+.xy-ts-scene-pill[aria-pressed="true"] svg {
+  color: var(--xy-control-on-primary);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-ts-icon-badge, .xy-ts-card, .xy-ts-card-trigger, .xy-ts-card-title, .xy-ts-count-pill, .xy-ts-pin-btn, .xy-ts-subtab-pill, .xy-ts-subtab-more, .xy-ts-quick-tab, .xy-ts-quick-chip, .xy-ts-quick-chip svg, .xy-ts-scene-pill, .xy-ts-scene-pill svg { transition: none; }
+  .xy-ts-card-trigger:active, .xy-ts-count-pill:active, .xy-ts-pin-btn:active, .xy-ts-subtab-pill:active, .xy-ts-subtab-more:active, .xy-ts-quick-chip:active, .xy-ts-scene-pill:active { transform: none; }
+}
+}

@@ -489,4 +489,4 @@ export function applyHantDomainRules(src, conv, opts){
 export const HANT_DOMAIN_CHARS = Object.keys(RULES);
 
 // 测试用:判据表原样导出(否决组合快照 / 词典比对)
-export const __HANT_GUARDS_FOR_TEST = { RULES, WORD_GUARDS, EDGE_GUARDS, TAIL_GUARDS, HOUTU_NOT_LEFT, TAIZUO_NOT_LEFT, SURNAME_NOT_LEFT, ZHI_CONTEXT, guardOf, guardsOf };
+const __HANT_GUARDS_FOR_TEST = { RULES, WORD_GUARDS, EDGE_GUARDS, TAIL_GUARDS, HOUTU_NOT_LEFT, TAIZUO_NOT_LEFT, SURNAME_NOT_LEFT, ZHI_CONTEXT, guardOf, guardsOf };

@@ -1,6 +1,9 @@
 // Reference 3.13.2 JinKouCalc: pure chart and interpretation functions.
 // Network and date-input wrappers are handled by the workspace contract.
 import * as LRConst from '../liureng/LRConst';
+import { isZhangShengGanKey, zhangShengBranchOf } from '../liureng/LRZhangSheng';
+import { resolveCurrentJieqi } from '../qimen/DunJiaCalc';
+import { parseDateParts } from '../qimen/dateStrSafe';
 import {
 
 	JINKOU_SHENSHA_DOC,
@@ -393,14 +396,42 @@ function normalizeJieqiName(jieqi){
 	return normalized.substring(0, 2);
 }
 
-function resolveJieqiForYueJiang(liureng){
+function parseClockDateTimeParts(text){
+	const raw = `${text || ''}`.trim();
+	const dp = parseDateParts(raw);
+	if(!dp){ return null; }
+	const tm = /\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(raw);
+	return {
+		year: dp.year,
+		month: dp.month,
+		day: dp.day,
+		hour: tm ? Number(tm[1]) : 0,
+		minute: tm ? Number(tm[2]) : 0,
+		second: tm && tm[3] !== undefined ? Number(tm[3]) : 0,
+		dateStr: `${dp.year}-${String(dp.month).padStart(2, '0')}-${String(dp.day).padStart(2, '0')}`,
+		timeStr: tm ? `${String(Number(tm[1])).padStart(2, '0')}:${String(Number(tm[2])).padStart(2, '0')}` : '00:00',
+	};
+}
+
+function resolveJieqiForYueJiang(liureng, zone){
 	if(!liureng || !liureng.nongli){
 		return '';
 	}
 	const nongli = liureng.nongli;
+	const parts = parseClockDateTimeParts(nongli.clockTime);
+	if(parts){
+		try{
+			const jq = normalizeJieqiName(resolveCurrentJieqi(nongli, parts, null, zone || nongli.zone || '+08:00'));
+			if(jq){ return jq; }
+		}catch(_e){ /* 本地节气表域外 → 退回旧兜底 */ }
+	}
 	const direct = normalizeJieqiName(nongli.jieqi);
 	if(direct){
 		return direct;
+	}
+	const atStart = normalizeJieqiName(nongli.jieqiAtDayStart);
+	if(atStart){
+		return atStart;
 	}
 	const deltaTxt = `${nongli.jiedelta || ''}`.trim();
 	if(deltaTxt){
@@ -526,8 +557,16 @@ function buildJinKouPlates(yuejiang, timeZi, guiCircle){
 	});
 }
 
-function getYueJiang(liureng, monthZi, school){
-	const jieqi = resolveJieqiForYueJiang(liureng);
+export function stampLessonZone(result, zone){
+	const lr = result && result.liureng ? result.liureng : result;
+	if(lr && lr.nongli && typeof lr.nongli === 'object' && !lr.nongli.zone && typeof zone === 'string' && /^[+-]\d{1,2}:?\d{2}$/.test(zone.trim())){
+		lr.nongli.zone = zone.trim();
+	}
+	return result;
+}
+
+export function getYueJiang(liureng, monthZi, school, zone){
+	const jieqi = resolveJieqiForYueJiang(liureng, zone);
 	// A1 月将换将流派：jiaojie=交节即换、否则中气换将(默认)。节气名缺失时两派均 fallback 月支六合。
 	const table = school === 'jiaojie' ? JinKouYueJiangByJieQi_JiaoJie : JinKouYueJiangByJieQi;
 	if(jieqi && table[jieqi]){
@@ -1924,8 +1963,13 @@ export const JINKOU_SOIL_PHASE_START = { shen: '申', yin: '寅' };
 export function jinKouSoilStart(mode){
 	return JINKOU_SOIL_PHASE_START[mode] || JINKOU_SOIL_PHASE_START.shen;
 }
-// 某五行的十二长生落支表 {长生:'申', 沐浴:'酉', …}；土随流派，其余四行恒定。
+// 某五行或天干的十二长生落支表 {长生:'申', 沐浴:'酉', …}；天干走十干长生，五行土随流派，其余四行恒定。
 export function jinKouPhaseTable(elem, soilMode){
+	if(isZhangShengGanKey(elem)){
+		const out = {};
+		JINKOU_CHANGSHENG_ORDER.forEach((name)=>{ out[name] = zhangShengBranchOf(elem, name); });
+		return out;
+	}
 	// 五行取值非法（外部传了错值/空值）时回落默认「土」，而不是吐一张空表 ——
 	// 空表会让右栏十二长生整列变「—」、快照 [十二长生] 段全为「无」，是静默降级。
 	const key = JINKOU_CHANGSHENG_START[elem] !== undefined || elem === '土' ? elem : '土';
@@ -2379,7 +2423,7 @@ export function buildJinKouData(liureng, options){
 	// 土之十二长生：默认「水土同宫」(申)，少数派「火土同宫」(寅)；默认值即现状，零回归。
 	const soilChangSheng = opt.soilChangSheng === 'yin' ? 'yin' : 'shen';
 	// 月将（yueJiang）先算(天盘起贵神依赖月将)：默认按节气取；可手动覆盖。
-	const autoYueJiang = getYueJiang(liureng, monthZi, schoolYueJiang);
+	const autoYueJiang = getYueJiang(liureng, monthZi, schoolYueJiang, opt.zone);
 	const yuejiang = (opt.yueJiang && opt.yueJiang !== 'auto' && containsVal(LRConst.ZiList, opt.yueJiang)) ? opt.yueJiang : autoYueJiang;
 	const guiShen = getGuiShenAtDiFen(dayGan, timeZi, diFen, opt.guirengType, opt.isDiurnal, { guiTable: schoolGuiTable, guiPan: schoolGuiPan, yuejiang: yuejiang });
 	const guiZi = guiShen.zi;

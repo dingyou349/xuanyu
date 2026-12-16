@@ -1,4 +1,4 @@
-use horosa_ephe as ephemeris;
+use xuanyu_ephe as ephemeris;
 use std::path::PathBuf;
 
 pub fn run_path_case(suffix: &str, override_environment: bool) {

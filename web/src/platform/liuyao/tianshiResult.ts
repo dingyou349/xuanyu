@@ -6,7 +6,7 @@ import { analyzeTianshiAncient } from "./liuyaoTianshi.js";
 type Hit = { rule: string; detail: string; tag: string };
 type Tianshi = { houses: { source: string; hits: Hit[] }[]; disclaimer: string; notImplemented: { source: string; why: string }[] };
 type Result = { status: "off" } | { status: "invalid" } | { status: "valid"; value: Tianshi };
-const record = (value: unknown): value is Record<string, any> => Boolean(value && typeof value === "object" && !Array.isArray(value));
+const record = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === "object" && !Array.isArray(value));
 const nonempty = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
 
 /** 固定键序并检查完整字段，避免把损坏或不同盘的条目写入快照。 */
@@ -38,20 +38,22 @@ export function readTianshi(analysis: unknown, fallbackSettings?: unknown): Resu
   if (school === "fumu") return { status: "off" };
   if (school !== "ancient") return { status: "invalid" };
   const value = readValue(analysis.tianshi);
-  const values = analysis.gua?.value;
+  const values = record(analysis.gua) ? analysis.gua.value : undefined;
   const yaos = analysis.yaos;
-  const moves = analysis.dongBian?.moves;
+  const moves = record(analysis.dongBian) ? analysis.dongBian.moves : undefined;
   const gans = analysis.gans;
   const pt = analysis.palaceType;
-  const dayZhi = analysis.env?.riZhi;
+  const dayZhi = record(analysis.env) ? analysis.env.riZhi : undefined;
   if (!value || !Array.isArray(values) || values.length !== 6 || values.some((v: unknown) => v !== 0 && v !== 1) ||
       !Array.isArray(yaos) || yaos.length !== 6 || !Array.isArray(moves) || !Array.isArray(gans) || gans.length !== 6 ||
       !record(pt) || !Number.isInteger(pt.shi) || !Number.isInteger(pt.ying) || !nonempty(dayZhi)) return { status: "invalid" };
   const positions = new Set<number>();
+  const checkedYaos: Array<{ pos: number; moving: boolean }> = [];
   for (const yao of yaos) {
-    if (!record(yao) || !Number.isInteger(yao.pos) || yao.pos < 1 || yao.pos > 6 || positions.has(yao.pos) ||
+    if (!record(yao) || typeof yao.pos !== "number" || !Number.isInteger(yao.pos) || yao.pos < 1 || yao.pos > 6 || positions.has(yao.pos) ||
         !nonempty(yao.zhi) || !nonempty(yao.wuxing) || typeof yao.moving !== "boolean") return { status: "invalid" };
     positions.add(yao.pos);
+    checkedYaos.push({ pos: yao.pos, moving: yao.moving });
   }
   if ((settings.sixGods === true && !Array.isArray(analysis.liuShen)) ||
       (settings.sixGods === false && analysis.liuShen !== null)) return { status: "invalid" };
@@ -59,19 +61,20 @@ export function readTianshi(analysis: unknown, fallbackSettings?: unknown): Resu
     if (!Array.isArray(analysis.liuShen) || analysis.liuShen.length !== 6) return { status: "invalid" };
     const godPositions = new Set<number>();
     for (const god of analysis.liuShen) {
-      if (!record(god) || !Number.isInteger(god.pos) || !positions.has(god.pos) ||
+      if (!record(god) || typeof god.pos !== "number" || !Number.isInteger(god.pos) || !positions.has(god.pos) ||
           godPositions.has(god.pos) || typeof god.liushen !== "string") return { status: "invalid" };
       godPositions.add(god.pos);
     }
   }
-  const moving = moves.map((move: unknown) => record(move) ? move.pos : null);
-  if (moving.some((pos: unknown) => !Number.isInteger(pos) || !positions.has(pos as number)) || new Set(moving).size !== moving.length ||
-      yaos.some((yao: any) => yao.moving !== moving.includes(yao.pos))) return { status: "invalid" };
+  const movingRaw = moves.map((move: unknown) => record(move) ? move.pos : null);
+  if (!movingRaw.every((pos): pos is number => typeof pos === "number" && Number.isInteger(pos) && positions.has(pos)) ||
+      new Set(movingRaw).size !== movingRaw.length ||
+      checkedYaos.some((yao) => yao.moving !== movingRaw.includes(yao.pos))) return { status: "invalid" };
   const gua = guaFromLines(values);
   if (!gua) return { status: "invalid" };
   const expected = readValue(analyzeTianshiAncient({
     yaos, liuShen: analysis.liuShen, gans, guaShen: guaShenOf(gua), palaceType: pt,
-    moves: moving, gua, bianGua: bianGuaOf(gua, moving), ctx: { dayZhi },
+    moves: movingRaw, gua, bianGua: bianGuaOf(gua, movingRaw), ctx: { dayZhi },
   }));
   return expected && JSON.stringify(value) === JSON.stringify(expected) ? { status: "valid", value } : { status: "invalid" };
 }

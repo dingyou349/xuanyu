@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { YiZhangJingPanel } from "../src/renderers/yizhangjing/YiZhangJingPanel";
+import { starLabel } from "../src/platform/yizhangjing";
 
 /**
  * 一掌经面板渲染契约（原版 components/yizhangjing/__tests__/yizhangjingRender.test.js 关键断言的移动端复现）。
@@ -72,10 +73,10 @@ describe("一掌经面板 · 渲染契约", () => {
 		expect(text).toMatch(/寓意/);
 		// 全 12 宫逐宫「支·星」与金标一致（十二星落宫）
 		m.renshi.forEach((g: any) => {
-			expect(text, `十二宫 ${g.palace}`).toContain(`${g.branch}·${g.star}`);
+			expect(text, `十二宫 ${g.palace}`).toContain(`${g.branch}·${starLabel(g.star, m.naming)}`);
 		});
 		const ming = m.renshi[0];
-		expect(text).toContain(`${m.chart.mingBranch}·${m.chart.mingStar}`);
+		expect(text).toContain(`${m.chart.mingBranch}·${starLabel(m.chart.mingStar, m.naming)}`);
 		expect(text).toContain(ming.grade);
 		expect(text).toContain(String(ming.meaning).replace(/\s+/g, " "));
 	});
@@ -139,7 +140,7 @@ describe("一掌经面板 · 渲染契约", () => {
 		const lifePalace = board.querySelector("[data-ming-palace]");
 		expect(lifePalace).toHaveAttribute("data-board-branch", m.chart.mingBranch);
 		expect(lifePalace).toHaveTextContent(`命宫`);
-		expect(lifePalace).toHaveTextContent(m.chart.mingStar);
+		expect(lifePalace).toHaveTextContent(starLabel(m.chart.mingStar, m.naming));
 		expect(document.querySelectorAll("[data-dao-badge]").length).toBe(6);
 	});
 
@@ -245,21 +246,21 @@ describe("一掌经面板 · 渲染契约", () => {
 
 	it("缺输入显式「未取数」：无 props / 仅日期 / 非法日期 / chart 不合法", () => {
 		const r1 = render(<YiZhangJingPanel />);
-		expect(panelText()).toMatch(/未取数/);
+		expect(panelText()).toMatch(/暂无数据/);
 		expect(tabKeys()).toEqual(["overview", "geju", "renshi", "dayun", "duanfa", "lore", "sizhu"]);
 		r1.unmount();
 		const r2 = render(<YiZhangJingPanel dateStr="1985-06-20" />);
-		expect(panelText()).toMatch(/未取数/);
+		expect(panelText()).toMatch(/暂无数据/);
 		r2.unmount();
 		const r3 = render(<YiZhangJingPanel gender="x" chart={{ nongli: {} }} />);
-		expect(panelText()).toMatch(/未取数/);
+		expect(panelText()).toMatch(/暂无数据/);
 		r3.unmount();
 		const r4 = render(<YiZhangJingPanel dateStr="not-a-date" timeStr="09:30:00" />);
-		expect(panelText()).toMatch(/未取数/);
+		expect(panelText()).toMatch(/暂无数据/);
 		r4.unmount();
 		render(<YiZhangJingPanel dateStr="1985-06-20" timeStr="09:30:00" />);
-		// 缺省 lon/timeAlg 与原版自检例同（120/1）：应能出真实盘而非未取数
-		expect(panelText()).not.toMatch(/未取数/);
+		// 缺省 lon/timeAlg 与原版自检例同（120/1）：应能出真实盘而非暂无数据
+		expect(panelText()).not.toMatch(/暂无数据/);
 	});
 
 	it("chart 直供金标盘：中栏/概览与金标模型同值", () => {

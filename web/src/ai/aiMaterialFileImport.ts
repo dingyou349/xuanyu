@@ -1,9 +1,16 @@
-import { AI_WORKSPACE_LIMITS } from "./aiWorkspaceStore";
+import {
+  AI_WORKSPACE_LIMITS,
+  AI_WORKSPACE_STORAGE_KEYS,
+  createMaterialRecord,
+  loadMaterials,
+  type AiLocalMaterial,
+  type AiMaterialFolder,
+} from "./aiWorkspaceStore";
 
-export const MAX_MATERIAL_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_MATERIAL_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_PDF_PAGES = 200;
 
-export class MaterialImportError extends Error {}
+class MaterialImportError extends Error {}
 
 function readFile(file: File): Promise<ArrayBuffer> {
   return new Promise((resolve, reject) => {
@@ -95,4 +102,70 @@ export async function extractMaterialFile(file: File): Promise<string> {
     throw new MaterialImportError(`提取的正文超过 ${AI_WORKSPACE_LIMITS.maxMaterialChars} 字，请拆分文件`);
   }
   return text;
+}
+
+export const materialSignature = (items: AiLocalMaterial[]) =>
+  JSON.stringify(items.map((item) => [item.id, item.name, item.folderId, item.content, item.enabled, item.createdAt, item.updatedAt]));
+
+/** Refuse to overwrite another tab's changes or an unreadable stored library. */
+export function materialStorageMatches(materials: AiLocalMaterial[]): boolean {
+  try {
+    const raw = window.localStorage.getItem(AI_WORKSPACE_STORAGE_KEYS.materials);
+    if (raw === null) return materials.length === 0;
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return false;
+    const persisted = loadMaterials();
+    return parsed.length === persisted.length && materialSignature(persisted) === materialSignature(materials);
+  } catch {
+    return false;
+  }
+}
+
+export async function runMaterialFileBatchImport(params: {
+  files: File[];
+  targetFolder: string | null;
+  getMaterials: () => AiLocalMaterial[];
+  getFolders: () => AiMaterialFolder[];
+  onCommit: (next: AiLocalMaterial[]) => void;
+  extractFile?: (file: File) => Promise<string>;
+}): Promise<{ error: string; notice: string }> {
+  const { files, targetFolder, getMaterials, getFolders, onCommit, extractFile = extractMaterialFile } = params;
+  const extracted: { name: string; content: string }[] = [];
+  const failures: string[] = [];
+  for (const file of files) {
+    try {
+      const name = file.name.trim();
+      if (!name || name.length > AI_WORKSPACE_LIMITS.maxMaterialNameChars) {
+        throw new Error(`文件名不能超过 ${AI_WORKSPACE_LIMITS.maxMaterialNameChars} 字`);
+      }
+      extracted.push({ name, content: await extractFile(file) });
+    } catch (reason) {
+      failures.push(`${file.name}：${reason instanceof Error ? reason.message : "导入失败"}`);
+    }
+  }
+  const existing = getMaterials();
+  if (extracted.length && !materialStorageMatches(existing)) {
+    return {
+      error: [...failures, "资料库已在其他窗口变化或无法读取，未导入；请刷新后重新选择文件。"].join("\n"),
+      notice: "",
+    };
+  }
+  const folderId = targetFolder && getFolders().some((folder) => folder.id === targetFolder) ? targetFolder : null;
+  let total = existing.reduce((sum, item) => sum + item.content.length, 0);
+  const added: AiLocalMaterial[] = [];
+  for (const item of extracted) {
+    if (existing.length + added.length >= AI_WORKSPACE_LIMITS.maxMaterials) {
+      failures.push(`${item.name}：本机资料数量已达上限`);
+    } else if (total + item.content.length > AI_WORKSPACE_LIMITS.maxTotalMaterialChars) {
+      failures.push(`${item.name}：本机资料总字数已达上限`);
+    } else {
+      added.push(createMaterialRecord({ ...item, folderId, enabled: false }));
+      total += item.content.length;
+    }
+  }
+  if (added.length) onCommit([...added, ...existing]);
+  return {
+    error: failures.join("\n"),
+    notice: added.length ? `已导入 ${added.length} 份资料，启用后可加入对话` : "",
+  };
 }

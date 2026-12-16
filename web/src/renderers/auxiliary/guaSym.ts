@@ -166,7 +166,7 @@ export interface MeiyiCatalog {
 const GUA_FILES = Array.from({ length: 64 }, (_, i) => i.toString(2).padStart(6, "0"));
 const MEIYI_FILES = Array.from({ length: 8 }, (_, i) => i.toString(2).padStart(3, "0"));
 
-async function loadJson(path: string): Promise<any> {
+async function loadJson(path: string): Promise<unknown> {
   const res = await fetch(resolveAssetUrl(path));
   if (!res.ok) throw new Error(`卦象数据加载失败（${path}，HTTP ${res.status}）`);
   return res.json();
@@ -215,7 +215,7 @@ export async function loadMeiyiCatalog(): Promise<MeiyiCatalog> {
 }
 
 /** 测试用：清空模块级缓存。 */
-export function resetGuaCatalogs(): void {
+function resetGuaCatalogs(): void {
   guaCatalog = null;
   meiyiCatalog = null;
 }

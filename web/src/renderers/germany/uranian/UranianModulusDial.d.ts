@@ -1,3 +1,5 @@
 import type { ComponentType } from "react";
-declare const UranianModulusDial: ComponentType<any>;
+import type { UranianDialComponentProps } from "./UranianCosmogram";
+
+declare const UranianModulusDial: ComponentType<UranianDialComponentProps>;
 export default UranianModulusDial;

@@ -31,6 +31,10 @@ it('快照只存摘要；换密钥不改变模型选择，换地址或模型时�
   expect(saved.identity).not.toContain('secret-a');
   expect(saved.identity).not.toContain('example.test');
   expect((await buildScheduledRuntime({ ...input, custom: { ...config, apiKey: 'secret-b' } })).identity).toBe(saved.identity);
+  const providerA = await buildScheduledRuntime({ ...input, providerId: 'provider-a' });
+  const providerB = await buildScheduledRuntime({ ...input, providerId: 'provider-b', custom: { ...config, apiKey: 'secret-b' } });
+  expect(providerA.modelLabel).toBe(providerB.modelLabel);
+  expect(providerA.identity).not.toBe(providerB.identity);
   expect((await buildScheduledRuntime({ ...input, custom: { ...config, endpoint: 'https://other.test/v1' } })).identity).not.toBe(saved.identity);
   expect((await buildScheduledRuntime({ ...input, route: { model: 'model-c' } })).identity).not.toBe(saved.identity);
   expect((await buildScheduledRuntime({ ...input, route: { ...input.route, thinkingLevel: 'high' } })).identity).not.toBe(saved.identity);
@@ -209,17 +213,17 @@ it('中断任务重试会唤醒执行器，无需等待下一分钟', async () =
 
 describe("ai-scheduled-task-session", () => {
 function selectCustomModel() {
-  localStorage.setItem('horosa.ai.mode', 'custom');
-  localStorage.setItem('horosa.ai.custom_config', JSON.stringify({ ...getDefaultCustomConfig(), endpoint: 'https://example.test/v1', model: 'test' }));
+  localStorage.setItem('xuanyu.ai.mode', 'custom');
+  localStorage.setItem('xuanyu.ai.custom_config', JSON.stringify({ ...getDefaultCustomConfig(), endpoint: 'https://example.test/v1', model: 'test' }));
 }
 
 const account = (id: string): Session => ({ accessToken: id, refreshToken: `refresh-${id}`, expiresIn: 900,
   user: { id, email: `${id}@example.test`, displayName: id, role: 'USER', status: 'ACTIVE' } });
-beforeEach(() => { localStorage.clear(); sessionStorage.clear(); vi.stubGlobal('crypto', webcrypto); localStorage.setItem('horosa.ai.mode', 'server'); });
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); vi.stubGlobal('crypto', webcrypto); localStorage.setItem('xuanyu.ai.mode', 'server'); });
 afterEach(() => { setSession(null); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 it('未保存模型模式时，登录账号的任务使用与对话相同的服务端默认模式', async () => {
-  localStorage.removeItem('horosa.ai.mode');
+  localStorage.removeItem('xuanyu.ai.mode');
   setSession(account('A')); const generation = getSessionGeneration();
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ configured: true, model: 'test' })));
   const runtime = await loadCurrentScheduledRuntime('account:A', generation);

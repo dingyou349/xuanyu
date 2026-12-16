@@ -3,31 +3,26 @@
 //! Android's `resource_dir` is an asset URI, not a SQLite filesystem path.
 //! Only Android embeds the source bundle; desktop uses packaged resource files.
 
+use crate::asset_bundle::{verify_bundle, AssetSpec};
 use serde_json::Value;
-use sha2::{Digest, Sha256};
 use std::{
-    fs::{self, File},
-    io::Read,
     path::{Path, PathBuf},
     sync::{Arc, OnceLock},
 };
 use tokio::sync::Semaphore;
 
 #[cfg(any(target_os = "android", test))]
+use crate::asset_bundle::{hex_digest, require_directory};
+#[cfg(any(target_os = "android", test))]
+use sha2::{Digest, Sha256};
+#[cfg(any(target_os = "android", test))]
 use std::{
-    fs::OpenOptions,
+    fs::{self, OpenOptions},
     io::Write,
     path::Component,
     sync::atomic::{AtomicU64, Ordering},
     time::{SystemTime, UNIX_EPOCH},
 };
-
-#[derive(Clone, Copy)]
-struct AssetSpec {
-    name: &'static str,
-    len: u64,
-    sha256: &'static str,
-}
 
 // Exact bytes of the checked-in source bundle, including the source manifest.
 // Update these together when intentionally changing the reference resources.
@@ -65,19 +60,19 @@ struct EmbeddedAsset {
 static ANDROID_ASSETS: [EmbeddedAsset; 4] = [
     EmbeddedAsset {
         spec: ASSET_SPECS[0],
-        bytes: include_bytes!("../../../rust/horosa-core/resources/xuanshi/public_data.sqlite"),
+        bytes: include_bytes!("../../../rust/xuanyu-core/resources/xuanshi/public_data.sqlite"),
     },
     EmbeddedAsset {
         spec: ASSET_SPECS[1],
-        bytes: include_bytes!("../../../rust/horosa-core/resources/xuanshi/editorial.sqlite"),
+        bytes: include_bytes!("../../../rust/xuanyu-core/resources/xuanshi/editorial.sqlite"),
     },
     EmbeddedAsset {
         spec: ASSET_SPECS[2],
-        bytes: include_bytes!("../../../rust/horosa-core/resources/xuanshi/china.geo.json"),
+        bytes: include_bytes!("../../../rust/xuanyu-core/resources/xuanshi/china.geo.json"),
     },
     EmbeddedAsset {
         spec: ASSET_SPECS[3],
-        bytes: include_bytes!("../../../rust/horosa-core/resources/xuanshi/source-manifest.json"),
+        bytes: include_bytes!("../../../rust/xuanyu-core/resources/xuanshi/source-manifest.json"),
     },
 ];
 
@@ -88,7 +83,7 @@ pub async fn query(action: String, payload: Value) -> Result<Value, String> {
     static QUERIES: OnceLock<Arc<Semaphore>> = OnceLock::new();
     let pool = QUERIES.get_or_init(|| Arc::new(Semaphore::new(4))).clone();
     run_bounded(pool, move || {
-        horosa_core::xuanshi::handle_xuanshi_rpc(&action, &payload)
+        xuanyu_core::xuanshi::handle_xuanshi_rpc(&action, &payload)
     })
     .await
 }
@@ -122,55 +117,9 @@ pub fn prepare_resources(resource_dir: &Path, private_dir: &Path) -> Result<Path
     {
         let _ = private_dir;
         let directory = resource_dir.join("xuanshi");
-        verify_bundle(&directory, &ASSET_SPECS)?;
+        verify_bundle(&directory, &ASSET_SPECS, "玄学史资源")?;
         Ok(directory)
     }
-}
-
-fn hex_digest(bytes: impl IntoIterator<Item = u8>) -> String {
-    let mut output = String::with_capacity(64);
-    for byte in bytes {
-        output.push_str(&format!("{byte:02x}"));
-    }
-    output
-}
-
-fn require_directory(path: &Path) -> Result<(), String> {
-    let metadata = fs::symlink_metadata(path)
-        .map_err(|error| format!("无法检查玄学史资源目录 {}：{error}", path.display()))?;
-    if metadata.file_type().is_symlink() || !metadata.is_dir() {
-        return Err(format!("玄学史资源目录不是普通目录：{}", path.display()));
-    }
-    Ok(())
-}
-
-fn verify_bundle(directory: &Path, specs: &[AssetSpec]) -> Result<(), String> {
-    require_directory(directory)?;
-    for spec in specs {
-        let path = directory.join(spec.name);
-        let metadata = fs::symlink_metadata(&path)
-            .map_err(|error| format!("无法检查玄学史资源 {}：{error}", path.display()))?;
-        if metadata.file_type().is_symlink() || !metadata.is_file() || metadata.len() != spec.len {
-            return Err(format!("玄学史资源类型或大小无效：{}", path.display()));
-        }
-        let mut file = File::open(&path)
-            .map_err(|error| format!("无法读取玄学史资源 {}：{error}", path.display()))?;
-        let mut hasher = Sha256::new();
-        let mut buffer = [0u8; 128 * 1024];
-        loop {
-            let count = file
-                .read(&mut buffer)
-                .map_err(|error| format!("无法读取玄学史资源 {}：{error}", path.display()))?;
-            if count == 0 {
-                break;
-            }
-            hasher.update(&buffer[..count]);
-        }
-        if hex_digest(hasher.finalize()) != spec.sha256 {
-            return Err(format!("玄学史资源摘要不匹配：{}", path.display()));
-        }
-    }
-    Ok(())
 }
 
 #[cfg(any(target_os = "android", test))]
@@ -203,12 +152,12 @@ fn install_assets(private_dir: &Path, assets: &[EmbeddedAsset]) -> Result<PathBu
     let bundle_name = format!("xuanshi-{}", hex_digest(version.finalize()));
 
     match fs::symlink_metadata(private_dir) {
-        Ok(_) => require_directory(private_dir)?,
+        Ok(_) => require_directory(private_dir, "玄学史资源")?,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             fs::create_dir_all(private_dir).map_err(|error| {
                 format!("无法创建应用私有目录 {}：{error}", private_dir.display())
             })?;
-            require_directory(private_dir)?;
+            require_directory(private_dir, "玄学史资源")?;
         }
         Err(error) => {
             return Err(format!(
@@ -228,7 +177,7 @@ fn install_assets(private_dir: &Path, assets: &[EmbeddedAsset]) -> Result<PathBu
             ))
         }
     }
-    require_directory(&cache)?;
+    require_directory(&cache, "玄学史资源")?;
 
     let specs: Vec<AssetSpec> = assets.iter().map(|asset| asset.spec).collect();
     if let Some(ready) = find_ready_bundle(&cache, &bundle_name, &specs)? {
@@ -255,7 +204,7 @@ fn find_ready_bundle(
     // Reuse a complete bundle from the earlier fixed-directory format. Never
     // modify an invalid or unknown object occupying that name.
     let legacy = cache.join(bundle_name);
-    if fs::symlink_metadata(&legacy).is_ok() && verify_bundle(&legacy, specs).is_ok() {
+    if fs::symlink_metadata(&legacy).is_ok() && verify_bundle(&legacy, specs, "玄学史资源").is_ok() {
         return Ok(Some(legacy));
     }
 
@@ -269,7 +218,7 @@ fn find_ready_bundle(
             continue;
         }
         let candidate = entry.path();
-        if require_directory(&candidate).is_err() {
+        if require_directory(&candidate, "玄学史资源").is_err() {
             continue;
         }
         // The exclusive marker creation happens only after every file has
@@ -279,7 +228,7 @@ fn find_ready_bundle(
             Ok(metadata) if metadata.file_type().is_file() && metadata.len() == 0 => {}
             _ => continue,
         }
-        if verify_bundle(&candidate, specs).is_ok() {
+        if verify_bundle(&candidate, specs, "玄学史资源").is_ok() {
             return Ok(Some(candidate));
         }
     }
@@ -327,7 +276,7 @@ fn write_candidate(directory: &Path, assets: &[EmbeddedAsset]) -> Result<(), Str
             .map_err(|error| format!("无法保存玄学史资源 {}：{error}", path.display()))?;
     }
     let specs: Vec<AssetSpec> = assets.iter().map(|asset| asset.spec).collect();
-    verify_bundle(directory, &specs)
+    verify_bundle(directory, &specs, "玄学史资源")
 }
 
 #[cfg(any(target_os = "android", test))]

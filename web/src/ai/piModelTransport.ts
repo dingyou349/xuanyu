@@ -95,7 +95,7 @@ async function readOpenAiPiStream(response: Response, mode: PiModelStreamOptions
   });
   if (!done && (mode === 'server' || !finish)) throw new Error('模型连接中断，请重试');
   if (finish === 'length') throw new Error('模型达到输出上限，回答未完成');
-  if (finish && finish !== 'stop' && finish !== 'tool_calls') throw new Error('模型未正常结束，回答未完成，请检查接口或重试');
+  if (finish && finish !== 'stop' && finish !== 'tool_calls') throw new Error('模型未正常结束，回答未完成，请检查模型服务或重试');
   if ((finish === 'tool_calls') !== (pending.size > 0)) throw invalidPiToolCall();
   return Array.from({ length: pending.size }, (_, index) => {
     const call = pending.get(index);
@@ -126,7 +126,8 @@ export async function streamPiModel(options: PiModelStreamOptions): Promise<{ te
       for (const key of ['tools', 'tool_choice', 'parallel_tool_calls', 'functions', 'function_call', 'n']) delete body[key];
       return { ...body, messages: openAiMessages(messages, config.providerPreset === 'deepseek'), ...(wireTools.length ? { tools: wireTools } : {}) };
     },
-    nativeRequest: (config, extra, effectiveSampling) => buildPiNativeRequest(config, messages, tools, extra, effectiveSampling),
+    nativeRequest: (config, extra, effectiveSampling, upstreamMeta) =>
+      buildPiNativeRequest(config, messages, tools, extra, effectiveSampling, upstreamMeta),
     read: async (response, provider, controls) => {
       let text = '';
       let outputLength = 0;
@@ -140,7 +141,7 @@ export async function streamPiModel(options: PiModelStreamOptions): Promise<{ te
       };
       const toolCalls = provider ? await readPiNativeStream(response, provider, controls, emit) : await readOpenAiPiStream(response, mode, controls, emit);
       validateCalls(toolCalls, seen, names);
-      if (!text.trim() && !toolCalls.length) throw new Error('模型没有返回正文，请检查接口后重试');
+      if (!text.trim() && !toolCalls.length) throw new Error('模型没有返回正文，请检查模型服务后重试');
       return { text, toolCalls };
     },
   });

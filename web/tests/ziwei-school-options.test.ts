@@ -71,7 +71,7 @@ describe("紫微传本参数：lateZi 晚子时换日/双盘", () => {
     expect(dual.chart.lateZi).toBe("dual");
     expect(dual.chart.dualAvailable).toBe(true);
     expect(dual.chart.dualAlt).toBeTruthy();
-    expect(dual.chart.dualAlt.ziweiIndex).toBe(
+    expect(dual.chart.dualAlt!.ziweiIndex).toBe(
       calculateZiweiFull({ ...lateBase, options: { lateZi: "zi_chu" } }).chart.ziweiIndex,
     );
     expect(dual.chart.ziweiIndex).toBe(

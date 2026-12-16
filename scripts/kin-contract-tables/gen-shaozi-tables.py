@@ -19,11 +19,11 @@
 import csv
 import json
 import os
+from pathlib import Path
 import sys
 
-CORE = (
-    r"C:\Users\mi\Desktop\Horosa\horosa-mobile\.runtime\core"
-    r"\90269b7e14cece298898d9c408e8f687feba5ae0a9a0bc04cb055cc1936dbc30"
+CORE = Path(__file__).resolve().parents[2] / ".runtime" / "core" / (
+    "90269b7e14cece298898d9c408e8f687feba5ae0a9a0bc04cb055cc1936dbc30"
 )
 SHAOZI = os.path.join(CORE, "project", "vendor", "kinastro", "astro", "shaozi")
 OUT = os.environ.get("SHAOZI_OUT") or os.path.join(os.environ["TEMP"], "kinport")

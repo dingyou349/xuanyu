@@ -1,18 +1,9 @@
 /**
  * 六爻 AI 文本快照（模块键 `sixyao`）—— 与 `guazhan-gt` 结构化侧车同源。
  *
- * 原版 `buildGuaSnapshotText(fields, st)`（GuaZhanMain.js:203）的入参是页面 GUI state
- * （`st.currentGua / st.yao / st.guaDesc / st.liuyaoSettings`），本仓没有该 state，
- * 也没有服务端 `/gua/desc`；本文件因此只做「同构改写」：用**同一份** `computeLiuyaoCase().analysis`
- * 按原版段序组装，补上此前缺失的：
- * - `[卦象]` 的互卦/错卦/综卦/伏神卦名；
- * - `[六爻与动爻]` 的之/互/伏/综/错五卦逐爻装卦（原版 `pushGuaYao`）；
- * - `[判语库·参考诀表]`（原版随包参考常量原文，非本盘结果）；
- * - `[断诀命中]`（同一 analysis.duanJue 的真实命中，缺项如实写「未取数」）。
- *
- * 严禁造假：本文件不生成任何示例卦、不补默认值；所有盘面/断诀/应期/神煞行都直接读 analysis。
- * 原版 `[卦辞与断语]` 依赖服务端 `/gua/desc`，本仓经文是异步随包资源（LiuYaoGuaCiPanel），
- * 本快照不预取、不伪造经文，故该段不做逐字声明。
+ * 按原版段序组装：用同一份 `computeLiuyaoCase().analysis` 输出 `[起盘信息]`、`[卦象]`、
+ * `[六爻与动爻]`（含之/互/伏/综/错五卦逐爻装卦）、`[断卦结构]`、`[判语库·参考诀表]`、
+ * `[断诀命中]`、`[古法进阶]` 与 `[占类断语]`。缺项如实写「暂无数据」，不编造字段。
  */
 import {
   CHISHI_JUE,
@@ -25,39 +16,61 @@ import { doctrineSummaryFor } from "../../platform/liuyao/data/liuyaoDoctrineCac
 import { readYueLiuShen, YUE_LIUSHEN_NAMES } from "../../platform/liuyao/yueLiuShenResult";
 import { readTianshi } from "../../platform/liuyao/tianshiResult";
 import { zhouyiOrdinal } from "../../platform/liuyao/zhouyiOrdinal";
-import { buildAnalysisContext, liuyaoYearGanZhi } from "../../platform/liuyao/adapter";
+import { buildAnalysisContext, liuyaoYearGanZhi, type LiuyaoNongli } from "../../platform/liuyao/adapter";
 import { LIUYAO_GENDER_LABELS, liuyaoGender } from "../../platform/liuyao/castFields";
 import { guFaSummaryLines, readGuFa } from "../../platform/liuyao/gufaResult";
 import { readRiYue, riYueSummaryLines } from "../../platform/liuyao/riYueResult";
 import { isLiuYaoCastConsistent, isLiuYaoCoreConsistent, readDuanJue, sameLiuYaoTimeSources } from "../../platform/liuyao/duanJueResult";
+import {
+  asArray,
+  isRecord,
+  type LiuYaoAnalysis,
+  type LiuYaoBlindEffect,
+  type LiuYaoCastSummary,
+  type LiuYaoDoctrineMap,
+  type LiuYaoDoctrineSummaryItem,
+  type LiuYaoDuanJueData,
+  type LiuYaoFushen,
+  type LiuYaoLiuShenItem,
+  type LiuYaoRelatedGua,
+  type LiuYaoRelatedMap,
+  type LiuYaoSettings,
+  type LiuYaoShenShaPerYao,
+  type LiuYaoYao,
+  type LiuYaoYingQi,
+  type LiuYaoYingQiRule,
+} from "./liuyaoTypes";
 
-const NA = "未取数";
+const NA = "暂无数据";
 const LIUQIN = ["父母", "兄弟", "子孙", "妻财", "官鬼"];
 const LIUSHEN = ["青龙", "朱雀", "勾陈", "螣蛇", "白虎", "玄武"];
 const POS_NAME = ["初", "二", "三", "四", "五", "上"];
 
-export interface LiuYaoSnapshotInput {
-  /** `computeLiuyaoCase(...).analysis`（原版 analyzeLiuyao 产物）。 */
-  result?: any;
-  /** `computeLiuyaoCase(...).cast`。 */
-  cast?: any;
-  /** `computeLiuyaoCase(...).nongli`。 */
-  nongli?: any;
-  /** 与本次分析一同产生的四柱、节气上下文。 */
-  context?: unknown;
-  /** 盘参数（date/time）。 */
-  params?: any;
-  /** 面板当前起卦方式（cast.mode 缺失时回退）。 */
-  castMode?: string;
-  /** 面板设置（askType 等）。 */
-  settings?: any;
-  /** 《断易天机》断语库（随包异步载入；未载入时如实写未取数）。 */
-  doctrine?: any;
+export interface LiuYaoSnapshotCast {
+  mode?: string;
+  lines: number[];
+  moving: number[];
+  guaIndex?: number | null;
+  guaName?: string;
 }
 
-function list(value: unknown): any[] {
-  return Array.isArray(value) ? value : [];
+export interface LiuYaoSnapshotInput {
+  result?: LiuYaoAnalysis | Record<string, unknown> | null;
+  cast: LiuYaoSnapshotCast;
+  nongli?: Partial<LiuyaoNongli> | Record<string, unknown> | null;
+  context?: unknown;
+  params?: Record<string, unknown> | null;
+  castMode?: string;
+  settings?: LiuYaoSettings | Record<string, unknown> | null;
+  doctrine?: LiuYaoDoctrineMap | Record<string, unknown> | null;
 }
+
+export type LiuYaoSnapshotCallInput = Omit<LiuYaoSnapshotInput, "cast"> & {
+  cast?: Partial<LiuYaoSnapshotCast> | LiuYaoCastSummary | Record<string, unknown> | null;
+};
+
+type YaoWeiRow = { pos?: number; body?: string; home?: string; person?: string };
+type ZhanLeiRow = { name?: string; yong?: string; ji?: string; xiong?: string };
 
 function txt(value: unknown, fallback = ""): string {
   if (value === undefined || value === null) return fallback;
@@ -70,33 +83,28 @@ function posOf(value: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-function movingText(cast: any): string {
-  const moving = list(cast?.moving).map(Number).filter((n) => n >= 1 && n <= 6);
+function movingText(cast: LiuYaoCastSummary | null | undefined): string {
+  const moving = asArray<unknown>(cast?.moving).map(Number).filter((n) => n >= 1 && n <= 6);
   return moving.length ? moving.join("、") : "静卦";
 }
 
-/** 关联卦名（互/错/综/伏神；之卦已在动爻行给出）。 */
-function relatedNamesLine(related: any): string {
-  const items: Array<[string, string]> = [
-    ["hu", "互卦"],
-    ["cuo", "错卦"],
-    ["zong", "综卦"],
-    ["fu", "伏神卦"],
+function relatedNamesLine(related: LiuYaoRelatedMap): string {
+  const items: Array<[keyof LiuYaoRelatedMap, string]> = [
+    ["hu", "互卦"], ["cuo", "错卦"], ["zong", "综卦"], ["fu", "伏神卦"],
   ];
   return items.map(([key, label]) => `${label}：${txt(related?.[key]?.name, NA)}`).join("；");
 }
 
-/** 原版 `pushGuaYao` 的同构行：关联卦逐爻装卦（初→上），六亲已按本卦宫由引擎算好。 */
-function pushRelatedGuaYao(lines: string[], label: string, gua: any): void {
-  const yaos = list(gua?.yaos);
+function pushRelatedGuaYao(lines: string[], label: string, gua: LiuYaoRelatedGua | null | undefined): void {
+  const yaos = asArray<LiuYaoYao>(gua?.yaos);
   if (!gua || yaos.length !== 6) {
     lines.push(`${label}逐爻（初→上）：${NA}`);
     return;
   }
-  const gans = list(gua.gans);
+  const gans = asArray<unknown>(gua.gans);
   lines.push(`${label}逐爻（初→上）：`);
-  [...yaos]
-    .sort((a, b) => posOf(a?.pos) - posOf(b?.pos))
+  yaos
+    .toSorted((a, b) => posOf(a?.pos) - posOf(b?.pos))
     .forEach((yao) => {
       const pos = posOf(yao?.pos);
       const gan = gans[pos - 1] === undefined || gans[pos - 1] === null ? "" : String(gans[pos - 1]);
@@ -109,10 +117,9 @@ function pushRelatedGuaYao(lines: string[], label: string, gua: any): void {
     });
 }
 
-/** 原版 `[判语库·参考诀表]`：随包参考常量原文，不是本盘结果字段。 */
 export function pushReferenceJue(lines: string[], includeContextNote = true): void {
   lines.push("[判语库·参考诀表]");
-  if (includeContextNote) lines.push("（随包原版参考常量原文；非本盘结果，仅作断法参考）");
+  if (includeContextNote) lines.push("（传统参考原文，仅作断法参考）");
   lines.push("◆ 诸爻持世诀");
   LIUQIN.forEach((liuqin) => {
     const value = (CHISHI_JUE as Record<string, string>)[liuqin];
@@ -129,57 +136,54 @@ export function pushReferenceJue(lines: string[], includeContextNote = true): vo
     if (value) lines.push(`${liushen}动：${value}`);
   });
   lines.push("◆ 爻位象(身/宅/人事)");
-  list(YAOWEI_XIANG).forEach((item) => {
+  asArray<YaoWeiRow>(YAOWEI_XIANG).forEach((item) => {
     if (!item) return;
-    lines.push(
-      `${POS_NAME[posOf(item.pos) - 1] || item.pos}爻：${txt(item.body)}｜${txt(item.home)}｜${txt(item.person)}`,
-    );
+    lines.push(`${POS_NAME[posOf(item.pos) - 1] || item.pos}爻：${txt(item.body)}｜${txt(item.home)}｜${txt(item.person)}`);
   });
   lines.push("◆ 常见占类断法纲要");
-  list(ZHANLEI_GANGYAO).forEach((item) => {
+  asArray<ZhanLeiRow>(ZHANLEI_GANGYAO).forEach((item) => {
     if (!item) return;
     lines.push(`${txt(item.name)}：用神${txt(item.yong)}；吉：${txt(item.ji)}；凶：${txt(item.xiong)}`);
   });
 }
 
-/** `[断诀命中]`：同一 analysis.duanJue；缺项逐条写「未取数」，不臆造。 */
-function pushDuanJueLines(lines: string[], duanJue: any): void {
+function pushDuanJueLines(lines: string[], duanJue: LiuYaoDuanJueData | null | undefined): void {
   lines.push("[断诀命中]");
   if (!duanJue) {
     lines.push(`${NA}（引擎未产出）`);
     return;
   }
-  const anDong = list(duanJue.anDong).map((p) => `第${p}爻`);
-  const chongSan = list(duanJue.chongSan).map((p) => `第${p}爻`);
-  const chengGang = list(duanJue.chengGang).map((p) => `第${p}爻`);
+  const anDong = asArray<number>(duanJue.anDong).map((p) => `第${p}爻`);
+  const chongSan = asArray<number>(duanJue.chongSan).map((p) => `第${p}爻`);
+  const chengGang = asArray<number>(duanJue.chengGang).map((p) => `第${p}爻`);
   lines.push(`暗动：${anDong.length ? anDong.join("、") : "无"}`);
   lines.push(`日破冲散：${chongSan.length ? chongSan.join("、") : "无"}`);
   lines.push(`承刚：${chengGang.length ? chengGang.join("、") : "无"}`);
 
-  const xieQi = list(duanJue.xieQi)
-    .filter((item) => item)
+  const xieQi = asArray<LiuYaoDuanJueData["xieQi"][number]>(duanJue.xieQi)
+    .filter(Boolean)
     .map((item) => `第${item.pos}爻${txt(item.duan)}`);
   if (xieQi.length) lines.push(`泄气：${xieQi.join("；")}`);
 
-  const jinSuo = list(duanJue.jinSuoShi).filter((item) => item);
+  const jinSuo = asArray<NonNullable<LiuYaoDuanJueData["jinSuoShi"]>[number]>(duanJue.jinSuoShi).filter(Boolean);
   if (jinSuo.length) {
     const on = jinSuo.filter((item) => item.on).map((item) => txt(item.k));
     lines.push(`金锁八要素(世)：${on.length ? `命中 ${on.join("·")}` : "八项皆平"}`);
   }
 
-  const jueSheng = list(duanJue.jueSheng)
-    .filter((item) => item)
-    .map((item) => `第${item.pos}爻${txt(item.liuqin)}（${list(item.savers).join("/") || NA}生）`);
+  const jueSheng = asArray<LiuYaoDuanJueData["jueSheng"][number]>(duanJue.jueSheng)
+    .filter(Boolean)
+    .map((item) => `第${item.pos}爻${txt(item.liuqin)}（${asArray<string>(item.savers).join("/") || NA}生）`);
   if (jueSheng.length) lines.push(`绝处逢生：${jueSheng.join("；")}`);
 
-  const heChong = list(duanJue.heChong)
-    .filter((item) => item)
+  const heChong = asArray<LiuYaoDuanJueData["heChong"][number]>(duanJue.heChong)
+    .filter(Boolean)
     .map((item) => `第${item.pos}爻${txt(item.liuqin)}被日${txt(item.by)}`);
   if (heChong.length) lines.push(`合处逢冲：${heChong.join("；")}`);
 
   if (duanJue.suiGuan) {
-    const hits = list(duanJue.suiGuan.hits)
-      .filter((hit) => hit)
+    const hits = asArray<{ kind?: string; pos?: number }>(duanJue.suiGuan.hits)
+      .filter(Boolean)
       .map((hit) => `${txt(hit.kind)}(第${hit.pos}爻)`)
       .join("、");
     lines.push(`随鬼入墓：${hits || NA}${duanJue.suiGuan.shaMu ? "·杀墓" : ""}`);
@@ -188,54 +192,50 @@ function pushDuanJueLines(lines: string[], duanJue: any): void {
   if (duanJue.wuGui) lines.push("无鬼无气");
   if (duanJue.mieMo) lines.push(`四卦${txt(duanJue.mieMo.kind)}例(${txt(duanJue.mieMo.season)})`);
 
-  const suiJinFu = list(duanJue.suiJinFu)
-    .filter((item) => item)
-    .map((item) => `${txt(item.kind)}(第${item.from}爻${txt(item.liuqin)})${list(item.notes).length ? `：${list(item.notes).join("；")}` : ""}`);
+  const suiJinFu = asArray<LiuYaoDuanJueData["suiJinFu"][number]>(duanJue.suiJinFu)
+    .filter(Boolean)
+    .map((item) => `${txt(item.kind)}(第${item.from}爻${txt(item.liuqin)})${asArray<string>(item.notes).length ? `：${asArray<string>(item.notes).join("；")}` : ""}`);
   if (suiJinFu.length) lines.push(`碎金赋：${suiJinFu.join("；")}`);
 
-  const feiFu = list(duanJue.feiFu)
-    .filter((item) => item)
-    .map((item) => `第${item.pos}爻${txt(item.rel)} ${txt(item.duan)}${item.usable ? `，${item.usable.usable ? "伏可用" : "伏难出"}（${list(item.usable.reasons).join("·")}）` : ""}`);
+  const feiFu = asArray<LiuYaoDuanJueData["feiFu"][number]>(duanJue.feiFu)
+    .filter(Boolean)
+    .map((item) => `第${item.pos}爻${txt(item.rel)} ${txt(item.duan)}${item.usable ? `，${item.usable.usable ? "伏可用" : "伏难出"}（${asArray<string>(item.usable.reasons).join("·")}）` : ""}`);
   if (feiFu.length) lines.push(`飞伏：${feiFu.join("；")}`);
 
   if (duanJue.xinpaiShi) {
-    lines.push(`新派量化(世)：${txt(duanJue.xinpaiShi.score)}分→${txt(duanJue.xinpaiShi.grade)}；${list(duanJue.xinpaiShi.parts).join(" / ")}；${txt(duanJue.xinpaiShi.note)}`);
+    lines.push(`新派量化(世)：${txt(duanJue.xinpaiShi.score)}分→${txt(duanJue.xinpaiShi.grade)}；${asArray<string>(duanJue.xinpaiShi.parts).join(" / ")}；${txt(duanJue.xinpaiShi.note)}`);
   }
   if (duanJue.xinpaiYong) {
     lines.push(
-      `新派量化(用神${txt(duanJue.xinpaiYongLiuqin)})：${txt(duanJue.xinpaiYong.score)}分→${txt(duanJue.xinpaiYong.grade)}；${list(duanJue.xinpaiYong.parts).join(" / ")}；${txt(duanJue.xinpaiYong.note)}`,
+      `新派量化(用神${txt(duanJue.xinpaiYongLiuqin)})：${txt(duanJue.xinpaiYong.score)}分→${txt(duanJue.xinpaiYong.grade)}；${asArray<string>(duanJue.xinpaiYong.parts).join(" / ")}；${txt(duanJue.xinpaiYong.note)}`,
     );
   } else if (duanJue.xinpaiShi) {
     lines.push("用神不上卦（无量化）");
   }
 }
 
-function pushYingQiLines(lines: string[], yingqi: any): void {
-  const rules = list(yingqi?.rules);
-  const byAsk = list(yingqi?.byAsk);
-  const all = [...rules, ...byAsk];
+function pushYingQiLines(lines: string[], yingqi: LiuYaoYingQi | null | undefined): void {
+  const all = [...asArray<LiuYaoYingQiRule>(yingqi?.rules), ...asArray<LiuYaoYingQiRule>(yingqi?.byAsk)];
   if (!all.length) {
     lines.push(`· 应期：${NA}`);
     return;
   }
   all.forEach((rule) => {
-    const targets = list(rule?.targets).join("、");
-    const scope = txt(rule?.scope);
-    const source = txt(rule?.source);
-    const detail = [scope, source].filter(Boolean).join("·");
+    const targets = asArray<string>(rule?.targets).join("、");
+    const detail = [txt(rule?.scope), txt(rule?.source)].filter(Boolean).join("·");
     lines.push(`· 应期：${txt(rule?.rule, NA)}${targets ? `（${targets}）` : ""}${detail ? ` [${detail}]` : ""}${rule?.hint ? ` ${txt(rule.hint)}` : ""}`);
   });
 }
 
-function pushDoctrineLines(lines: string[], doctrine: any, settings: any): void {
+function pushDoctrineLines(lines: string[], doctrine: Record<string, unknown> | null | undefined, settings: LiuYaoSettings): void {
   lines.push("[占类断语]");
   if (!doctrine) {
     lines.push(`· 断易天机占类断语：${NA}（断语库载入中）`);
     return;
   }
-  const summary = doctrineSummaryFor(settings?.askType, doctrine) as any[];
+  const summary = doctrineSummaryFor(settings?.askType, doctrine) as LiuYaoDoctrineSummaryItem[];
   const keys = Object.keys(doctrine);
-  const total = keys.reduce((n, key) => n + list(doctrine[key]).length, 0);
+  const total = keys.reduce((n, key) => n + asArray(doctrine[key]).length, 0);
   lines.push(
     `· 断易天机占类断语（占测事项 ${settings?.askType || "self"}；库内 ${keys.length} 门 ${total} 条，下列为按事项筛选的原文摘要）`,
   );
@@ -248,27 +248,24 @@ function pushDoctrineLines(lines: string[], doctrine: any, settings: any): void 
   });
 }
 
-/**
- * 构建 `sixyao` 文本快照行（不含换行）。
- * 返回空数组表示没有真实结果，调用方不得落库。
- */
-export function buildLiuYaoSnapshotLines(input: LiuYaoSnapshotInput): string[] {
-  const result = input?.result;
-  if (!result || typeof result !== "object") return [];
-  if (!isLiuYaoCastConsistent(result, input.cast) || !sameLiuYaoTimeSources(result, input.context, input.nongli)) return [];
+function buildLiuYaoSnapshotLines(input: LiuYaoSnapshotCallInput): string[] {
+  const rawResult = input?.result;
+  if (!isRecord(rawResult)) return [];
+  if (!isLiuYaoCastConsistent(rawResult, input.cast) || !sameLiuYaoTimeSources(rawResult, input.context, input.nongli)) return [];
 
+  const result = rawResult as LiuYaoAnalysis;
   const ordinal = zhouyiOrdinal(result.gua?.value);
-  const cast = input.cast || {};
-  const nongli = input.nongli || {};
-  const params = input.params || {};
-  const settings = input.settings || {};
-  const yaos = list(result.yaos);
+  const cast: LiuYaoCastSummary = isRecord(input.cast) ? (input.cast as LiuYaoCastSummary) : {};
+  const nongli: Partial<LiuyaoNongli> = isRecord(input.nongli) ? (input.nongli as Partial<LiuyaoNongli>) : {};
+  const params: Record<string, unknown> = isRecord(input.params) ? input.params : {};
+  const settings: LiuYaoSettings = isRecord(input.settings) ? (input.settings as LiuYaoSettings) : {};
+  const yaos = asArray<LiuYaoYao>(result.yaos);
   if (yaos.length !== 6) return [];
   const yueLiuShen = readYueLiuShen(result, settings);
   if (yueLiuShen.status === "invalid") return [];
   const tianshi = readTianshi(result, settings);
   if (tianshi.status === "invalid") return [];
-  const context = input.context ?? (input.nongli ? buildAnalysisContext(input.nongli, result.settings || settings) : undefined);
+  const context = input.context ?? (isRecord(input.nongli) ? buildAnalysisContext(nongli as LiuyaoNongli, result.settings || settings) : undefined);
   const riYue = readRiYue(result, context);
   if (riYue.status === "invalid" || !isLiuYaoCoreConsistent(result, context)) return [];
   const gufa = readGuFa(result, context, settings);
@@ -276,32 +273,29 @@ export function buildLiuYaoSnapshotLines(input: LiuYaoSnapshotInput): string[] {
   const duanJue = readDuanJue(result, context, settings, input.cast);
   if (duanJue.status === "invalid") return [];
 
-  // 原版 buildGuaSnapshotText 的「关联卦逐爻」受左栏 relatedCards 勾选控制（null=全显）。
   const configuredRelatedCards = settings.relatedCards !== undefined
     ? settings.relatedCards
     : result.settings?.relatedCards ?? null;
   const relatedOn = (key: string) => !configuredRelatedCards || configuredRelatedCards.includes(key);
 
-  const liuShenByPos = new Map<number, any>(list(result.liuShen).map((item) => [posOf(item?.pos), item]));
+  const liuShenByPos = new Map<number, LiuYaoLiuShenItem>(asArray<LiuYaoLiuShenItem>(result.liuShen).map((item) => [posOf(item?.pos), item]));
   const shenShaByPos = new Map<number, string[]>(
-    list(result.shenSha?.perYao).map((item) => [posOf(item?.pos), list(item?.shensha)]),
+    asArray<LiuYaoShenShaPerYao>(result.shenSha?.perYao).map((item) => [posOf(item?.pos), asArray<string>(item?.shensha)]),
   );
-  const related = result.related && typeof result.related === "object" ? result.related : {};
-  const movingCount = Number(result.dongBian?.movingCount ?? list(cast.moving).length ?? 0);
+  const related: LiuYaoRelatedMap = isRecord(result.related) ? (result.related as LiuYaoRelatedMap) : {};
+  const movingCount = Number(result.dongBian?.movingCount ?? asArray(cast.moving).length ?? 0);
 
   const pillars = [
     liuyaoYearGanZhi(nongli, settings.yearBoundary ?? result.settings?.yearBoundary),
     nongli.monthGanZi,
     nongli.dayGanZi,
     nongli.timeGanZi || nongli.time,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  ].filter(Boolean).join(" ");
 
   const lines: string[] = [];
   lines.push("[起盘信息]");
   lines.push(
-    `起卦方式：${txt(cast.mode || input.castMode, NA)}；起课时间：${params.date ? `${params.date} ${params.time || ""}`.trim() : NA}`,
+    `起卦方式：${txt(cast.mode || input.castMode, NA)}；起课时间：${params.date ? `${String(params.date)} ${String(params.time || "")}`.trim() : NA}`,
   );
   lines.push(`四柱：${pillars || NA}${nongli.jieqi ? `；节气：${nongli.jieqi}` : ""}`);
   const gender = liuyaoGender(params.gender);
@@ -317,23 +311,25 @@ export function buildLiuYaoSnapshotLines(input: LiuYaoSnapshotInput): string[] {
   );
   if (result.shiShen) lines.push(`世身：第${result.shiShen.pos}爻 ${txt(result.shiShen.zhi)}${txt(result.shiShen.wuxing)}${txt(result.shiShen.liuqin)}`);
   lines.push(`动爻：${movingText(cast)}；之卦：${txt(result.dongBian?.bianGua?.name, "无")}`);
-  const blindEffects = list(result.dongBian?.blindEffects);
+  const blindEffects = asArray<LiuYaoBlindEffect>(result.dongBian?.blindEffects);
   if (blindEffects.length) lines.push(`盲派作用：${blindEffects.map((effect) => `第${effect.from}爻→第${effect.to}爻(${effect.toLiuqin || ""})${effect.rel}`).join("、")}`);
   lines.push(`关联卦：${relatedNamesLine(related)}`);
 
   lines.push("");
   lines.push("[六爻与动爻]");
-  [...yaos]
-    .sort((a, b) => posOf(a?.pos) - posOf(b?.pos))
+  const gans = asArray<unknown>(result.gans);
+  const fushenAll = asArray<LiuYaoFushen>(result.fushenAll);
+  yaos
+    .toSorted((a, b) => posOf(a?.pos) - posOf(b?.pos))
     .forEach((yao) => {
       const pos = posOf(yao?.pos);
       const liushen = liuShenByPos.get(pos);
-      const gan = (list(result.gans) || [])[pos - 1];
-      const fu = yao?.fushen || list(result.fushenAll).find((item) => posOf(item?.pos) === pos);
+      const gan = gans[pos - 1];
+      const fu = yao?.fushen || fushenAll.find((item) => posOf(item?.pos) === pos);
       const fushen = fu ? ` 伏神${txt(fu.liuqin)}${txt(fu.zhi)}` : "";
       const shensha = (shenShaByPos.get(pos) || []).slice(0, 4);
       lines.push(
-        `· ${pos}爻 ${yao?.yin ? "阴" : "阳"}${yao?.moving ? "（动）" : ""}：${gan || ""}${txt(yao?.zhi)}${yao?.wuxing ? `（${yao.wuxing}）` : ""}${yao?.liuqin ? ` ${yao.liuqin}` : ""}${yao?.shiYing ? ` 【${yao.shiYing}】` : ""} 旺衰${txt(yao?.wangShuai, NA)}${liushen?.liushen ? ` 六神${liushen.liushen}` : ""}${fushen}${shensha.length ? ` 神煞${shensha.join("、")}` : ""}`,
+        `· ${pos}爻 ${yao?.yin ? "阴" : "阳"}${yao?.moving ? "（动）" : ""}：${gan ? String(gan) : ""}${txt(yao?.zhi)}${yao?.wuxing ? `（${yao.wuxing}）` : ""}${yao?.liuqin ? ` ${yao.liuqin}` : ""}${yao?.shiYing ? ` 【${yao.shiYing}】` : ""} 旺衰${txt(yao?.wangShuai, NA)}${liushen?.liushen ? ` 六神${liushen.liushen}` : ""}${fushen}${shensha.length ? ` 神煞${shensha.join("、")}` : ""}`,
       );
     });
 
@@ -347,9 +343,9 @@ export function buildLiuYaoSnapshotLines(input: LiuYaoSnapshotInput): string[] {
     });
   }
 
-  const extended = list(result.shenShaEx?.perYao)
-    .filter(item => list(item?.shensha).length)
-    .map(item => `第${posOf(item?.pos)}爻(${txt(item?.zhi)}):${list(item?.shensha).join("·")}`);
+  const extended = asArray<LiuYaoShenShaPerYao>(result.shenShaEx?.perYao)
+    .filter(item => asArray(item?.shensha).length)
+    .map(item => `第${posOf(item?.pos)}爻(${txt(item?.zhi)}):${asArray<string>(item?.shensha).join("·")}`);
   if (extended.length) lines.push(`扩展/月令神煞：${extended.join("　")}`);
 
   if (movingCount > 0 && relatedOn("bian")) pushRelatedGuaYao(lines, "之卦(变卦)", related?.bian);
@@ -363,16 +359,12 @@ export function buildLiuYaoSnapshotLines(input: LiuYaoSnapshotInput): string[] {
   const yongShen = result.yongShen;
   if (yongShen) {
     const primary = yongShen.located?.yong?.primary;
-    lines.push(
-      `· 用神：${txt(yongShen.label, NA)}（${txt(yongShen.yong, NA)}）${primary ? `取自 ${primary} 爻` : ""}`,
-    );
+    lines.push(`· 用神：${txt(yongShen.label, NA)}（${txt(yongShen.yong, NA)}）${primary ? `取自 ${primary} 爻` : ""}`);
     if (yongShen.secondary && yongShen.located?.secondary) {
       lines.push(`· 次用神：${txt(yongShen.secondary)}（${txt(yongShen.located.secondary.primary, NA)} 爻）`);
     }
     if (yongShen.roles) {
-      lines.push(
-        `· 原神：${txt(yongShen.roles.yuan)}　忌神：${txt(yongShen.roles.ji)}　仇神：${txt(yongShen.roles.chou)}`,
-      );
+      lines.push(`· 原神：${txt(yongShen.roles.yuan)}　忌神：${txt(yongShen.roles.ji)}　仇神：${txt(yongShen.roles.chou)}`);
     }
     if (yongShen.note) lines.push(`· 取用说明：${yongShen.note}`);
   } else {
@@ -384,13 +376,13 @@ export function buildLiuYaoSnapshotLines(input: LiuYaoSnapshotInput): string[] {
   pushReferenceJue(lines);
   lines.push("");
   if (duanJue.status === "off") lines.push("[断诀命中]", "断诀命中已关闭。");
-  else pushDuanJueLines(lines, duanJue.value);
+  else pushDuanJueLines(lines, duanJue.value as unknown as LiuYaoDuanJueData);
   lines.push(...riYueSummaryLines(riYue.value));
   if (gufa.status === "valid") {
     lines.push("", "[古法进阶]", ...guFaSummaryLines(gufa.value));
   }
   lines.push("");
-  pushDoctrineLines(lines, input.doctrine, settings);
+  pushDoctrineLines(lines, isRecord(input.doctrine) ? input.doctrine : null, settings);
   if (tianshi.status === "valid" && tianshi.value.houses.length) {
     const { houses, notImplemented } = tianshi.value;
     lines.push(`天时·古法分列(${houses.length} 家;各家自成体系、彼此有冲突,不可合成单一结论)`);
@@ -407,6 +399,6 @@ export function buildLiuYaoSnapshotLines(input: LiuYaoSnapshotInput): string[] {
 }
 
 /** 构建完整文本（`\n` 连接）；无真实结果返回空串。 */
-export function buildLiuYaoSnapshotText(input: LiuYaoSnapshotInput): string {
+export function buildLiuYaoSnapshotText(input: LiuYaoSnapshotCallInput): string {
   return buildLiuYaoSnapshotLines(input).join("\n");
 }

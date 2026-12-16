@@ -1,6 +1,7 @@
 import { civilInputDateKey, civilJdnOfYmd, parseCivilInputDate } from '../platform/calendar/civilCalendar';
 
-type Data = Record<string, any>;
+type Data = Record<string, unknown>;
+const asRec = (value: unknown): Data => value && typeof value === 'object' && !Array.isArray(value) ? (value as Data) : {};
 const SUBS = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars'];
 const DAY = [...SUBS, 'North Node', 'South Node'];
 const NIGHT = ['Moon', 'Saturn', 'Jupiter', 'Mars', 'North Node', 'South Node', 'Sun', 'Venus', 'Mercury'];
@@ -14,8 +15,8 @@ function dateNumber(value: unknown): number {
 
 /** Reject incomplete or cross-source predictive rows instead of mounting placeholder data. */
 export function validateFirdariaMount(result: Data, requested: Data): void {
-  const periods = result?.predictives?.firdaria;
-  const day = result?.chart?.isDiurnal ?? result?.isDiurnal;
+  const periods = asRec(result?.predictives).firdaria;
+  const day = asRec(result?.chart).isDiurnal ?? result?.isDiurnal;
   const sequence = day === true ? DAY : day === false ? NIGHT : null;
   const birth = dateNumber(civilInputDateKey(requested?.date, requested?.ad));
   let previous = -Infinity;
@@ -26,16 +27,16 @@ export function validateFirdariaMount(result: Data, requested: Data): void {
   }
   for (let i = 0; i < sequence.length; i++) {
     const main = sequence[i];
-    const period = periods[i];
+    const period = asRec(periods[i]);
     const index = SUBS.indexOf(main);
     const subs = index < 0 ? [main] : SUBS.map((_, offset) => SUBS[(index + offset) % SUBS.length]);
-    if (period?.mainDirect !== main || !Array.isArray(period.subDirect) || period.subDirect.length !== subs.length) {
+    if (period.mainDirect !== main || !Array.isArray(period.subDirect) || period.subDirect.length !== subs.length) {
       throw Error('法达星限主期或子期不完整');
     }
     for (let j = 0; j < subs.length; j++) {
-      const sub = period.subDirect[j];
-      const date = dateNumber(sub?.date);
-      if (sub?.subDirect !== subs[j] || !Number.isFinite(date) || date <= previous) {
+      const sub = asRec(period.subDirect[j]);
+      const date = dateNumber(sub.date);
+      if (sub.subDirect !== subs[j] || !Number.isFinite(date) || date <= previous) {
         throw Error('法达星限子期日期或顺序无效');
       }
       if (!Number.isFinite(first)) first = date;

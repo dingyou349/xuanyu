@@ -77,6 +77,7 @@ web/src-tauri/test-data/generated/**/*.json
 !/web/tests/fixtures/relative-dial-v315-source.json
 !/web/tests/fixtures/ai-india-germany-v315-snapshot-delta.json
 !/web/tests/fixtures/zeri-owned-source-adaptations.json
+!/web/tests/fixtures/v3161-source-adaptations.json
 # Frozen inputs imported directly by v3.12 parity tests.
 !/web/tests/fixtures/ai-india-natal-synthetic.json
 !/web/tests/fixtures/ai-india-mount-v3132-oracle.json
@@ -132,6 +133,12 @@ web/src-tauri/test-data/generated/**/*.json
 !/web/tests/fixtures/relative-middle-v312.json
 !/web/tests/fixtures/taiyi-historical-v312.json
 !/web/tests/fixtures/qimen-options-sweep-golden.json
+!/web/tests/fixtures/ai-babylon-mount-v313-oracle.json
+!/web/tests/fixtures/ai-huangji-mount-v3132-oracle.json
+!/web/tests/fixtures/ai-huangji-web-v3132-oracle.json
+!/web/tests/fixtures/calendar-original-source-oracle.json
+!/web/tests/fixtures/liuyao-original-source-oracle.json
+!/web/tests/fixtures/taiyi-original-source-oracle.json
 web/src-tauri/gen/android/app/src/main/assets/
 # 2026-10-23 仓库卫生：本地大数据产物与静态对等索引不入库。
 # 151MB astrodata 审查库已被上面 /.artifacts/ 覆盖，这里显式声明意图，防止规则回退后误入库。
@@ -147,3 +154,24 @@ web/src-tauri/gen/android/app/src/main/assets/
 .zcode/
 .dsh-ops/
 .playwright-mcp/
+.deepseek-harness/
+.tmp-icon/
+.codex-*
+web/.artifacts/
+web/.vitest/
+模型连接配置.txt
+# 2026-11-30 仓库卫生：本地工作草稿、Python 虚拟环境与误拷贝的 astrodata 嵌套目录不入库。
+/.scratch/
+**/.venv/
+/web/public/astrodata/data/
+/web/public/astrodata/planetarium/
+/web/public/astrodata/tarot-art/
+/web/public/astrodata/fengshui/
+/web/public/astrodata/fonts/
+# 宣传片独立工程本地缓存、临时帧与依赖不入库
+/promo/cache/
+/promo/tmp/
+/promo/node_modules/
+/.alipay-sandbox.*
+.taste-skill/
+.oil-ui/

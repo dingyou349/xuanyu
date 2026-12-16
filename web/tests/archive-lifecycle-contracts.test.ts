@@ -5,6 +5,8 @@ import { type Chart } from "../src/types";
 import { type ArchiveRecord, type TrashEntry, summarize, ARCHIVE_MEMO_KINDS } from "../src/archive/types";
 import { createArchiveRepository, archiveRepository } from "../src/archive/repository";
 import { exportBackup, importBackup } from "../src/archive/backup";
+import { applyCaseVerdict, caseVerdictOf, statsExclusionReason } from "../src/archive/caseOutcome";
+import { computeCaseOutcomeDashboard } from "../src/verify/caseOutcomeStats";
 
 describe("archive-conflict-recovery", () => {
 const chart: Chart = {
@@ -33,14 +35,14 @@ async function withStore<T>(factory: IDBFactory, database: string, stores: strin
   } finally { db.close(); }
 }
 async function putActive(factory: IDBFactory, record: ArchiveRecord): Promise<void> {
-  await withStore<void>(factory, "horosa.archives", ["records", "summaries"], "readwrite", (tx, done) => {
+  await withStore<void>(factory, "xuanyu.archives", ["records", "summaries"], "readwrite", (tx, done) => {
     tx.objectStore("records").put(record);
     tx.objectStore("summaries").put(summarize(record));
     done();
   });
 }
 async function reserve(factory: IDBFactory, id: string, reserved: string): Promise<TrashEntry> {
-  return withStore<TrashEntry>(factory, "horosa.archives.trash", ["trash"], "readwrite", (tx, done) => {
+  return withStore<TrashEntry>(factory, "xuanyu.archives.trash", ["trash"], "readwrite", (tx, done) => {
     const store = tx.objectStore("trash");
     const request = store.get(id);
     request.onsuccess = () => {
@@ -65,6 +67,27 @@ async function conflictFixture() {
 }
 
 describe("跨库中断后的档案恢复", () => {
+  it("counts a case outcome once when a conflicting trash record is restored as a copy", async () => {
+    const factory = new IDBFactory();
+    const repo = createArchiveRepository({ indexedDB: factory });
+    const saved = await repo.saveLocal(chart, { recordType: "case" });
+    const prediction = applyCaseVerdict(saved, { judgmentText: "合成断语" }, "2026-10-03 08:00:00");
+    if (!prediction.ok) throw new Error(prediction.reason);
+    const judged = await repo.updateLocal(saved.id, { memos: prediction.nextMemos });
+    const result = applyCaseVerdict(judged, { judgmentText: "合成断语", status: "hit" }, "2026-10-04 08:00:00");
+    if (!result.ok) throw new Error(result.reason);
+    const answered = await repo.updateLocal(saved.id, { memos: result.nextMemos });
+    await repo.deleteLocal(saved.id);
+    await putActive(factory, { ...answered, notes: "活动记录已修改" });
+
+    const copy = await repo.restoreLocal(saved.id);
+    expect(caseVerdictOf(copy)).toMatchObject({ copyOf: saved.id, outcome: { status: "hit" } });
+    expect(statsExclusionReason(caseVerdictOf(copy))).toBe("是另一条事盘的副本（同一次问事只算一次）");
+    expect(computeCaseOutcomeDashboard(await repo.listLocal()).overall).toMatchObject({
+      totalCases: 2, counted: 1, hit: 1, excluded: 1,
+    });
+  });
+
   it("preserves both versions, rejects an ambiguous backup, then exports and imports both independently", async () => {
     const { repo, old, active } = await conflictFixture();
     await expect(exportBackup(repo)).rejects.toThrow(/同编号/);
@@ -128,7 +151,7 @@ const repository = (indexedDB = new IDBFactory()) => createArchiveRepository({ i
 /** Raw v1 read of the primary database: pins that records/summaries stay a version-1 store pair. */
 async function rawMainStores(indexedDB: IDBFactory) {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("horosa.archives", 1);
+    const request = indexedDB.open("xuanyu.archives", 1);
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
@@ -483,7 +506,7 @@ describe("启动恢复（上次打开的命盘）", () => {
     repo.setLastOpenedId(id);
     expect(repo.getLastOpenedId()).toBe(id);
     // 真实持久化：值确实落在 localStorage 的固定键里，而不是实例内存。
-    expect(localStorage.getItem("horosa.archive.lastOpenedId")).toBe(id);
+    expect(localStorage.getItem("xuanyu.archive.lastOpenedId")).toBe(id);
     const reopened = createArchiveRepository({ indexedDB: new IDBFactory() });
     expect(reopened.getLastOpenedId()).toBe(id);
     expect(archiveRepository.getLastOpenedId()).toBe(id);
@@ -495,11 +518,11 @@ describe("启动恢复（上次打开的命盘）", () => {
     repo.setLastOpenedId(id);
     repo.setLastOpenedId(second);
     expect(repo.getLastOpenedId()).toBe(second);
-    localStorage.setItem("horosa.archive.lastOpenedId", "not-a-uuid");
+    localStorage.setItem("xuanyu.archive.lastOpenedId", "not-a-uuid");
     expect(repo.getLastOpenedId()).toBeNull();
-    localStorage.setItem("horosa.archive.lastOpenedId", "");
+    localStorage.setItem("xuanyu.archive.lastOpenedId", "");
     expect(repo.getLastOpenedId()).toBeNull();
-    localStorage.removeItem("horosa.archive.lastOpenedId");
+    localStorage.removeItem("xuanyu.archive.lastOpenedId");
     expect(repo.getLastOpenedId()).toBeNull();
   });
 
@@ -507,7 +530,7 @@ describe("启动恢复（上次打开的命盘）", () => {
     const repo = createArchiveRepository({ indexedDB: new IDBFactory() });
     expect(() => repo.setLastOpenedId("not-a-uuid")).toThrow(/UUID/i);
     expect(() => repo.setLastOpenedId("")).toThrow(/UUID/i);
-    expect(localStorage.getItem("horosa.archive.lastOpenedId")).toBeNull();
+    expect(localStorage.getItem("xuanyu.archive.lastOpenedId")).toBeNull();
   });
 });
 });

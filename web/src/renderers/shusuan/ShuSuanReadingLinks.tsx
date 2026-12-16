@@ -10,7 +10,7 @@ export function ShuSuanReadingLinks({ label, items }: {
       onClick={() => {
         const section = document.getElementById(item.id);
         section?.focus({ preventScroll: true });
-        section?.scrollIntoView({ block: "start", behavior: preferredScrollBehavior() });
+        section?.scrollIntoView?.({ block: "start", behavior: preferredScrollBehavior() });
       }}>{item.label}</Button>)}
   </nav>;
 }

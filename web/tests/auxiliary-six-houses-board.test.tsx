@@ -1,7 +1,9 @@
 import { beforeEach, describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
-import { AuxiliaryChartBoard } from "../src/renderers/AuxiliaryChartBoard";
+import { AuxiliaryChartBoard } from "../src/renderers/auxiliary/AuxiliaryChartBoard";
 import { saveUranianDisplay } from "../src/ai/original/astro/UranianDialStyle";
+import { writeAstroWheelVisualStyle } from "../src/renderers/astro/astroWheelVisualStore";
+import { resetStudioPreferencesForTest } from "../src/hooks/useStudioPreferences";
 
 const { calculateChartNative } = vi.hoisted(() => ({ calculateChartNative: vi.fn() }));
 vi.mock("../src/platform/tauriBridge", async (original) => ({
@@ -59,6 +61,8 @@ const QUANT = { result: { tnp: [], houseFrames: { frames: {
 describe("AuxiliaryChartBoard · 六宫框真实算法 UI", () => {
   beforeEach(() => {
     sessionStorage.clear(); localStorage.clear(); calculateChartNative.mockReset();
+    resetStudioPreferencesForTest({ auxiliary: { mode: "pro", pinned: true } });
+    writeAstroWheelVisualStyle("classical");
     saveUranianDisplay({ school: "classic", showHouseFrames: true });
     calculateChartNative.mockImplementation(async ({ kind }: any) => kind === "germany" ? QUANT : REAL_CHART);
   });
@@ -75,10 +79,10 @@ describe("AuxiliaryChartBoard · 六宫框真实算法 UI", () => {
     // 默认子午局：真实轮盘 + 三大圈轴点 + 原版落宫表。
     expect(screen.getByRole("img", { name: "子午局六宫框轮盘" })).toBeInTheDocument();
     const wheel=screen.getByRole("img", {name:"子午局六宫框轮盘"});
-    expect(wheel.querySelector("circle")?.getAttribute("stroke")).toBe("var(--theme-ring-stroke, #C2A05A)");
+    expect(wheel.querySelector("circle")?.getAttribute("stroke")).toBe("var(--theme-ring-stroke, #C6A772)");
     expect(wheel).toHaveAttribute("data-reference-palette", "true");
-    expect(wheel.querySelector('[data-natal-glyph="Sun"]')).toHaveTextContent("A");
-    expect(wheel.querySelector('[data-natal-point="Sun"] [data-meaning-sign="Capricorn"]')).toHaveTextContent("j");
+    expect(wheel.querySelector('[data-natal-glyph="Sun"]')).toHaveAttribute("data-planet-id", "Sun");
+    expect(wheel.querySelector('[data-natal-point="Sun"] [data-meaning-sign="Capricorn"]')).toHaveAttribute("data-zodiac-sign", "Capricorn");
     const horizon = within(screen.getByText("地平圈").parentElement!);
     const meridian = within(screen.getByText("子午圈").parentElement!);
     expect(horizon.getByLabelText("白羊座 10°15′").querySelector('[data-zodiac-sign="Aries"]')).toBeInTheDocument();

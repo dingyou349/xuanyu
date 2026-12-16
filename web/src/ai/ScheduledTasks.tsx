@@ -1,20 +1,22 @@
 import { Textarea as ShadcnTextarea } from "@/components/ui/textarea";
-import { useCallback, useEffect, useRef, useState, type FormEvent, type RefObject } from 'react';
+import { useEffect, useState, type FormEvent, type RefObject } from 'react';
 import { Button } from '../components/ui/button';
 import { Checkbox } from '../components/ui/checkbox';
 import { Input } from '../components/ui/input';
-import { XQToastNotice } from '../components/xq-ui/XQToast';
-import { XQSelect } from '../components/xq-ui/XQSelect';
+import { ToastNotice } from '../components/shared/ToastHost';
+import { FieldSelect } from '../components/shared/FieldSelect';
 import { SUPPORTED_TECHNIQUES } from '../aiTechniqueContext';
 import { mountTechniqueDisplayName } from './mountTechniqueNames';
 import type { Chart } from '../types';
-import { buildScheduledSourceContext, loadScheduledSource, type ScheduledSourceList, type ScheduledSourceOption } from './scheduledSource';
+import { buildScheduledSourceContext, loadScheduledSource, type ScheduledSourceList } from './scheduledSource';
 import { createAiWorkspaceId } from './aiWorkspaceStore';
-import { SCHEDULED_TASK_CHANNEL, SCHEDULED_TASK_EVENT, type ScheduledTask, type ScheduledTaskStore } from './scheduledTaskStore';
-import type { MissedPolicy, TaskSchedule } from './taskSchedule';
+import { SCHEDULED_TASK_CHANNEL_SPEC, type ScheduledTask, type ScheduledTaskStore } from './scheduledTaskStore';
+import { readDeniedTools, saveDeniedTools, SCHEDULED_TRIGGER_LABELS, TOOL_DENIAL_CHANGED_EVENT, toolDenialKey, type MissedPolicy, type ScheduledTrigger, type TaskSchedule } from './taskSchedule';
+import type { RecordType } from '../archive/types';
 import type { ScheduledKind } from './scheduledSky';
 import { LegacyTaskModelConfirmation } from './LegacyTaskModelConfirmation';
 import { isLegacyCustomModelIdentity } from './taskModelIdentity';
+import { mountedSourceLabel, TaskSourceTechniquePicker, useTaskPanelControl, useTaskSourceOptions } from './taskPanelShared';
 
 interface Props {
   owner: string;
@@ -38,6 +40,7 @@ function techniqueName(key: string): string {
   return technique ? mountTechniqueDisplayName(technique) : key;
 }
 function describeSchedule(schedule: TaskSchedule): string {
+  if (schedule.type === 'event') return `事件触发 · ${SCHEDULED_TRIGGER_LABELS[schedule.event]}${schedule.recordType ? ` · ${schedule.recordType === 'chart' ? '命盘' : '事盘'}` : ''}`;
   if (schedule.type === 'once') return `一次 ${formatTime(schedule.at)}`;
   if (schedule.type === 'daily') return `每天 ${schedule.time}`;
   if (schedule.type === 'weekly') return `每周${['日', '一', '二', '三', '四', '五', '六'][schedule.weekday]} ${schedule.time}`;
@@ -52,72 +55,40 @@ export function ScheduledTasks(props: Props) {
 function ScheduledTasksForOwner({ owner, store, loadRuntime, locksAvailable, isCurrent, onSaveResult, loadSources, readSource = loadScheduledSource, portalContainer }: Props) {
   const [tasks, setTasks] = useState<ScheduledTask[]>([]);
   const [enabled, setEnabled] = useState(false);
-  const [resolvedOwner, setResolvedOwner] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState(false);
-  const [error, setError] = useState(''), [formOpen, setFormOpen] = useState(false);
-  const [notice, setNotice] = useState('');
+  const [formOpen, setFormOpen] = useState(false);
   const [title, setTitle] = useState(''), [prompt, setPrompt] = useState('');
   const [taskKind, setTaskKind] = useState<ScheduledKind>('custom-prompt');
   const [daysAhead, setDaysAhead] = useState('7');
   const [sourceKey, setSourceKey] = useState(''), [techniqueKeys, setTechniqueKeys] = useState<string[]>([]);
-  const [sourceOptions, setSourceOptions] = useState<ScheduledSourceOption[]>([]), [sourceLoading, setSourceLoading] = useState(false);
-  const [techniqueQuery, setTechniqueQuery] = useState('');
-  const sourceLoader = useRef(loadSources); sourceLoader.current = loadSources;
   const [kind, setKind] = useState<TaskSchedule['type']>('once');
+  const [trigger, setTrigger] = useState<ScheduledTrigger>('record-saved');
+  const [recordType, setRecordType] = useState<RecordType | ''>('');
+  const [deniedTools, setDeniedTools] = useState(() => readDeniedTools(owner).join(', '));
   const [once, setOnce] = useState(''), [time, setTime] = useState('09:00');
   const [weekday, setWeekday] = useState('1'), [day, setDay] = useState('1');
   const [policy, setPolicy] = useState<MissedPolicy>('skip'), [notify, setNotify] = useState(true);
-  const alive = useRef(true), revision = useRef(0), inFlight = useRef<object | null>(null);
-  const currentOwner = useRef(owner); currentOwner.current = owner;
-  const current = useCallback(() => alive.current && currentOwner.current === owner && (!isCurrent || isCurrent()), [owner, isCurrent]);
-  const refresh = useCallback(async () => {
-    if (currentOwner.current !== owner) return;
-    const version = ++revision.current;
-    try {
-      const [rows, active] = await Promise.all([store.list(owner), store.isEnabled(owner)]);
-      if (!alive.current || currentOwner.current !== owner || (isCurrent && !isCurrent()) || version !== revision.current) return;
-      setTasks(rows); setEnabled(active); setResolvedOwner(owner); setLoadError(false); setLoading(false);
-    } catch {
-      if (!alive.current || currentOwner.current !== owner || (isCurrent && !isCurrent()) || version !== revision.current) return;
-      setTasks([]); setEnabled(false); setResolvedOwner(null); setLoadError(true); setLoading(false);
-    }
-  }, [owner, store, isCurrent]);
-  useEffect(() => {
-    alive.current = true; inFlight.current = null; setBusy(false); void refresh();
-    const changed = () => { void refresh(); };
-    window.addEventListener(SCHEDULED_TASK_EVENT, changed);
-    const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(SCHEDULED_TASK_CHANNEL);
-    if (channel) channel.onmessage = changed;
-    return () => { alive.current = false; revision.current++; window.removeEventListener(SCHEDULED_TASK_EVENT, changed); channel?.close(); };
-  }, [refresh]);
-  useEffect(() => {
-    if (!sourceLoader.current) return;
-    let active = true;
-    setSourceLoading(true); setSourceOptions([]);
-    void sourceLoader.current().then(result => {
-      if (!active || !current()) return;
-      setSourceOptions(result.options);
-      if (result.warning) setError(result.warning);
-    }).catch(() => { if (active && current()) { setSourceOptions([]); setError('无法读取命盘和事盘列表。'); } })
-      .finally(() => { if (active && current()) setSourceLoading(false); });
-    return () => { active = false; };
-  }, [formOpen, owner, isCurrent]);
-
-  async function act(work: () => Promise<unknown>) {
-    if (inFlight.current || !current()) return;
-    const flight = {}; inFlight.current = flight;
-    setBusy(true); setError('');
-    try { await work(); if (current()) await refresh(); }
-    catch (cause) { if (current()) setError(cause instanceof Error ? cause.message : '操作失败，请重试。'); }
-    finally { if (inFlight.current === flight) { inFlight.current = null; if (current()) setBusy(false); } }
-  }
+  const { resolvedOwner, setResolvedOwner, loading, setLoading, busy, error, setError, notice, setNotice, current, refresh, act } = useTaskPanelControl({
+    owner, channelSpec: SCHEDULED_TASK_CHANNEL_SPEC, store, isCurrent,
+    load: () => Promise.all([store.list(owner), store.isEnabled(owner)]),
+    onLoaded: ([rows, active]) => { setTasks(rows); setEnabled(active); setResolvedOwner(owner); setLoadError(false); },
+    onLoadError: () => { setTasks([]); setEnabled(false); setResolvedOwner(null); setLoadError(true); },
+  });
+  const { sourceOptions, sourceLoading } = useTaskSourceOptions({ loadSources, formOpen, owner, isCurrent, current, setError });
   function schedule(): TaskSchedule {
+    if (kind === 'event') return { type: 'event', event: trigger, ...(trigger === 'record-saved' && recordType ? { recordType } : {}) };
     if (kind === 'once') return { type: 'once', at: new Date(once).getTime() };
     if (kind === 'daily') return { type: 'daily', time };
     if (kind === 'weekly') return { type: 'weekly', time, weekday: Number(weekday) };
     return { type: 'monthly', time, day: Number(day) };
   }
+
+  useEffect(() => {
+    const updateRules = () => setDeniedTools(readDeniedTools(owner).join(', '));
+    const updateFromStorage = (event: StorageEvent) => { if (event.key === null || event.key === toolDenialKey(owner)) updateRules(); };
+    window.addEventListener('storage', updateFromStorage); window.addEventListener(TOOL_DENIAL_CHANGED_EVENT, updateRules);
+    return () => { window.removeEventListener('storage', updateFromStorage); window.removeEventListener(TOOL_DENIAL_CHANGED_EVENT, updateRules); };
+  }, [owner]);
   function submit(event: FormEvent) {
     event.preventDefault();
     void act(async () => {
@@ -136,13 +107,13 @@ function ScheduledTasksForOwner({ owner, store, loadRuntime, locksAvailable, isC
         prompt: taskKind === 'custom-prompt' ? prompt : '', kind: taskKind, ...(taskKind === 'zeri-reminder' ? { daysAhead: Number(daysAhead) } : {}),
         ...(taskKind !== 'zeri-reminder' && sourceKey ? { sourceKey, techniqueKeys } : {}), schedule: schedule(),
         missedPolicy: policy, notify, mode: selection.mode, modelIdentity: selection.identity });
-      if (current()) { setTitle(''); setPrompt(''); setSourceKey(''); setTechniqueKeys([]); setTechniqueQuery(''); setFormOpen(false); }
+      if (current()) { setTitle(''); setPrompt(''); setSourceKey(''); setTechniqueKeys([]); setFormOpen(false); }
     });
   }
 
   return <section aria-label="定时任务" className="ai-scheduled-tasks">
-    <XQToastNotice message={notice} onConsumed={() => setNotice('')} />
-    <XQToastNotice message={error} tone="danger" onConsumed={() => setError('')} />
+    <ToastNotice message={notice} onConsumed={() => setNotice('')} />
+    <ToastNotice message={error} tone="danger" onConsumed={() => setError('')} />
     <div className="ai-task-heading"><h3>定时任务</h3>
       <Button unstyled type="button" onClick={() => setFormOpen(value => !value)}>{formOpen ? '收起' : '新建定时任务'}</Button>
     </div>
@@ -150,8 +121,21 @@ function ScheduledTasksForOwner({ owner, store, loadRuntime, locksAvailable, isC
     <label className="ai-task-toggle"><Checkbox aria-label="开启自动运行" className="ai-task-checkbox" checked={resolvedOwner === owner && enabled} disabled={loading || busy || resolvedOwner !== owner || (!locksAvailable && !enabled)}
       onCheckedChange={checked => { void act(() => store.setEnabled(owner, checked)); }} />开启自动运行</label>
     {!locksAvailable && <p className="ai-side-hint">当前浏览器不支持跨标签锁，无法开启自动运行。</p>}
+    <details className="ai-task-techniques"><summary>工具执行前规则</summary>
+      <form className="ai-task-form" onSubmit={event => {
+        event.preventDefault();
+        void act(async () => {
+          saveDeniedTools(owner, deniedTools);
+          setNotice('工具执行前规则已保存。');
+        });
+      }}>
+        <label>拒绝执行的工具标识<Input value={deniedTools} maxLength={2080} onChange={event => setDeniedTools(event.target.value)} /></label>
+        <p className="ai-side-hint">输入工具标识，例如 search_web，多个标识用逗号或空格隔开。留空并保存即可关闭规则。</p>
+        <Button type="submit" disabled={busy}>保存工具前置规则</Button>
+      </form>
+    </details>
     {formOpen && <form className="ai-task-form" onSubmit={submit}>
-      <XQSelect<ScheduledKind> label="任务类型" value={taskKind} onChange={setTaskKind} portalContainer={portalContainer} options={[
+      <FieldSelect<ScheduledKind> label="任务类型" value={taskKind} onChange={setTaskKind} portalContainer={portalContainer} options={[
         { value: 'custom-prompt', label: '自定义提示词' }, { value: 'daily-brief', label: '每日简报' },
         { value: 'monthly-fortune', label: '每月流年／月运' }, { value: 'zeri-reminder', label: '择日到期提醒' },
       ]} />
@@ -160,37 +144,29 @@ function ScheduledTasksForOwner({ owner, store, loadRuntime, locksAvailable, isC
         : taskKind === 'zeri-reminder' ? <><label>提前提醒天数<Input  type="number" min={1} max={30} value={daysAhead} onChange={event => setDaysAhead(event.target.value)} /></label>
           <p className="ai-side-hint">读取本机已存择日方案的窗口起始日期，不调用模型。</p></>
         : <p className="ai-side-hint">每次运行时计算当前通用天象；可选择已存盘面。</p>}
-      {taskKind !== 'zeri-reminder' && <>
-        <XQSelect label="命盘或事盘" searchable searchPlaceholder="搜索命盘或事盘" value={sourceKey} disabled={sourceLoading} portalContainer={portalContainer}
-          options={[{ value: '', label: '不挂载盘面' }, ...sourceOptions.map(item => ({ value: item.key, label: item.label }))]}
-          onChange={value => { setSourceKey(value); setTechniqueKeys([]); setTechniqueQuery(''); }} />
-        {sourceKey && <>
-          <p className="ai-side-hint">每次运行读取所选档案并准备所选技法。手动或随机起课使用档案中已存的结果，缺项会在发送内容中注明。未选技法时发送该盘的原始结果。</p>
-          <details className="ai-task-techniques"><summary>选择技法（可选，最多 6 项） · {techniqueKeys.length}/6</summary>
-            <Input  aria-label="搜索技法" placeholder="搜索技法" value={techniqueQuery} onChange={event => setTechniqueQuery(event.target.value)} />
-            <div className="ai-task-technique-list">{SUPPORTED_TECHNIQUES.filter(item => !techniqueQuery.trim() || mountTechniqueDisplayName(item).toLowerCase().includes(techniqueQuery.trim().toLowerCase()))
-              .map(item => {
-                const name = mountTechniqueDisplayName(item);
-                return <label className="ai-task-toggle" key={item.key}><Checkbox className="ai-task-checkbox" aria-label={name}
-                  checked={techniqueKeys.includes(item.key)} disabled={!techniqueKeys.includes(item.key) && techniqueKeys.length >= 6}
-                  onCheckedChange={checked => setTechniqueKeys(current => checked ? [...current, item.key] : current.filter(key => key !== item.key))} />{name}</label>;
-              })}</div>
-          </details>
-        </>}
-      </>}
-      <XQSelect<TaskSchedule['type']> label="重复方式" value={kind} onChange={setKind} portalContainer={portalContainer} options={[
+      {taskKind !== 'zeri-reminder' && <TaskSourceTechniquePicker sourceLabel="命盘或事盘" searchPlaceholder="搜索命盘或事盘" techniqueSearchLabel="搜索技法"
+        sourceKey={sourceKey} onSourceKeyChange={setSourceKey} sourceOptions={sourceOptions} sourceLoading={sourceLoading}
+        techniqueKeys={techniqueKeys} onTechniqueKeysChange={setTechniqueKeys} portalContainer={portalContainer}
+        hint="每次运行读取所选档案并准备所选技法。手动或随机起课使用档案中已存的结果，缺项会在发送内容中注明。未选技法时发送该盘的原始结果。" />}
+      <FieldSelect<TaskSchedule['type']> label="重复方式" value={kind} onChange={setKind} portalContainer={portalContainer} options={[
         { value: 'once', label: '仅一次' }, { value: 'daily', label: '每天' },
-        { value: 'weekly', label: '每周' }, { value: 'monthly', label: '每月' },
+        { value: 'weekly', label: '每周' }, { value: 'monthly', label: '每月' }, { value: 'event', label: '事件触发' },
       ]} />
-      {kind === 'once' ? <label>执行日期和时间<Input  type="datetime-local" required value={once} onChange={event => setOnce(event.target.value)} /></label>
+      {kind === 'event' ? <>
+        <FieldSelect<ScheduledTrigger> label="触发事件" value={trigger} onChange={value => { setTrigger(value); setRecordType(''); }} portalContainer={portalContainer}
+          options={Object.entries(SCHEDULED_TRIGGER_LABELS).map(([value, label]) => ({ value: value as ScheduledTrigger, label }))} />
+        {trigger === 'record-saved' && <FieldSelect<RecordType | ''> label="档案类型" value={recordType} onChange={setRecordType}
+          portalContainer={portalContainer} options={[{ value: '', label: '全部档案' }, { value: 'chart', label: '命盘' }, { value: 'case', label: '事盘' }]} />}
+        <p className="ai-side-hint">开启自动运行后生效。同一规则一分钟内只触发一次。事件只启动任务，发送内容由上方选项决定。</p>
+      </> : kind === 'once' ? <label>执行日期和时间<Input  type="datetime-local" required value={once} onChange={event => setOnce(event.target.value)} /></label>
         : <label>执行时间<Input  type="time" required value={time} onChange={event => setTime(event.target.value)} /></label>}
-      {kind === 'weekly' && <XQSelect label="星期" value={weekday} onChange={setWeekday} portalContainer={portalContainer}
+      {kind === 'weekly' && <FieldSelect label="星期" value={weekday} onChange={setWeekday} portalContainer={portalContainer}
         options={['周日', '周一', '周二', '周三', '周四', '周五', '周六'].map((label, index) => ({ value: String(index), label }))} />}
-      {kind === 'monthly' && <XQSelect label="每月日期" value={day} onChange={setDay} portalContainer={portalContainer}
+      {kind === 'monthly' && <FieldSelect label="每月日期" value={day} onChange={setDay} portalContainer={portalContainer}
         options={Array.from({ length: 28 }, (_, index) => ({ value: String(index + 1), label: `${index + 1} 日` }))} />}
-      <XQSelect<MissedPolicy> label="错过时间后" value={policy} onChange={setPolicy} portalContainer={portalContainer} options={[
+      {kind !== 'event' && <FieldSelect<MissedPolicy> label="错过时间后" value={policy} onChange={setPolicy} portalContainer={portalContainer} options={[
         { value: 'skip', label: '跳过' }, { value: 'catch-up', label: '打开应用后补跑一次' },
-      ]} />
+      ]} />}
       <label className="ai-task-toggle"><Checkbox aria-label="完成后显示应用内提示" className="ai-task-checkbox" checked={notify} onCheckedChange={setNotify} />完成后显示应用内提示</label>
       {taskKind !== 'zeri-reminder' && <p className="ai-side-hint">保存时绑定模型和参数；配置变化后需重新创建。服务端任务只能核对模型名称和采样值，同名上游变更无法自动识别。定时请求可能产生模型费用。</p>}
       <Button unstyled type="submit" disabled={busy || (taskKind !== 'zeri-reminder' && Boolean(sourceKey) && sourceLoading)}>保存定时任务</Button>
@@ -199,8 +175,8 @@ function ScheduledTasksForOwner({ owner, store, loadRuntime, locksAvailable, isC
       <div className="ai-side-actions"><Button unstyled type="button" onClick={() => { setLoading(true); setLoadError(false); void refresh(); }}>重试读取定时任务</Button></div>
     </div> : loading || resolvedOwner !== owner ? <p className="ai-side-hint">正在读取定时任务…</p> : !tasks.length ? <p className="ai-side-hint">暂无定时任务。</p>
       : tasks.map(task => <article className="ai-scheduled-card" aria-label={task.title} key={`${owner}:${task.id}`}>
-        <strong>{task.title}</strong><small>{taskKinds[task.kind || 'custom-prompt']} · {labels[task.status]} · {describeSchedule(task.schedule)}</small>
-        {task.sourceKey && <small>已挂载：{sourceOptions.find(item => item.key === task.sourceKey)?.label || (sourceLoading ? '正在读取档案名称' : '无法显示档案名称')}{task.techniqueKeys?.length ? '' : ' · 原始盘面'}</small>}
+        <strong>{task.title}</strong><small>{taskKinds[task.kind || 'custom-prompt']} · {task.status === 'scheduled' && task.schedule.type === 'event' && !task.nextAt ? '等待事件' : labels[task.status]} · {describeSchedule(task.schedule)}</small>
+        {task.sourceKey && <small>已挂载：{mountedSourceLabel(task.sourceKey, sourceOptions, sourceLoading)}{task.techniqueKeys?.length ? '' : ' · 原始盘面'}</small>}
         {task.sourceKey && Boolean(task.techniqueKeys?.length) && <small>所选技法 · {task.techniqueKeys?.map(techniqueName).join('、')}</small>}
         {task.status === 'scheduled' && task.nextAt && <small>下次 {formatTime(task.nextAt)}</small>}
         {task.lastRunAt && <small>上次 {formatTime(task.lastRunAt)}{task.result ? task.result.ok ? ' · 成功' : ' · 失败' : ''}</small>}

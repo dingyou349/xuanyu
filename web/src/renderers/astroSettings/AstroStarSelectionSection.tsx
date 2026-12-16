@@ -4,7 +4,7 @@ import {
   ALL_STAR_IDS,
   type AstroSettings,
 } from "./astroSettingsConstants";
-import { XQCheckbox } from "../../components/xq-ui";
+import { CheckboxField } from "../../components/shared";
 import { AstroSettingsSection } from "./AstroSettingsSection";
 
 export interface AstroStarSelectionSectionProps {
@@ -38,8 +38,8 @@ export function AstroStarSelectionSection({ settings, updateSetting, compact = f
   const setVisibleStars = (next: string[]) => {
     updateSetting("visibleStars", next);
     try {
-      localStorage.setItem("horosa.astro.visibleStars", JSON.stringify(next));
-      window.dispatchEvent(new Event("horosa:astro-visible-stars-changed"));
+      localStorage.setItem("xuanyu.astro.visibleStars", JSON.stringify(next));
+      window.dispatchEvent(new Event("xuanyu:astro-visible-stars-changed"));
     } catch {}
   };
 
@@ -59,7 +59,7 @@ export function AstroStarSelectionSection({ settings, updateSetting, compact = f
           <h4>{label}</h4>
           <div className="stars-checkbox-grid grid grid-cols-2 gap-(--xy-space-1)">
             {stars.map(star => (
-              <XQCheckbox key={star.id} checked={visible.has(star.id)} onChange={checked => {
+              <CheckboxField key={star.id} checked={visible.has(star.id)} onChange={checked => {
                 const next = new Set(visible);
                 if (checked) next.add(star.id);
                 else next.delete(star.id);

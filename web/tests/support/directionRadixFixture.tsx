@@ -5,7 +5,7 @@ import type { DirectionRadixController } from "../../src/direction/useDirectionR
 import type { Chart } from "../../src/types";
 
 /** Inject the exact test fixture as the already computed source; no calculator is involved. */
-export function readyDirectionRadix(chart: Chart): DirectionRadixController {
+function readyDirectionRadix(chart: Chart): DirectionRadixController {
   return {
     profileKey: "fixture",
     requestId: 1,
@@ -17,7 +17,7 @@ export function readyDirectionRadix(chart: Chart): DirectionRadixController {
   };
 }
 
-export function loadingDirectionRadix(): DirectionRadixController {
+function loadingDirectionRadix(): DirectionRadixController {
   return { ...readyDirectionRadix(null as unknown as Chart), requestId: 2, status: "loading", chart: null };
 }
 

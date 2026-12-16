@@ -1,11 +1,10 @@
 import {useSyncExternalStore} from 'react';
-import {XQCheckbox,XQSegmentedControl,XQSelect} from '../../components/xq-ui';
+import {CheckboxField,RadioSegmentedControl,FieldSelect} from '../../components/shared';
 import {usePlanetHouseInfo,writePlanetHouseInfo} from './planetHouseInfoStore';
 import {useAstroMeaning,writeAstroMeaning} from './astroMeaningStore';
 import {usePlanetListStyle,writePlanetListStyle,useOnlyRulerExaltReception,writeOnlyRulerExaltReception,useVoidClassical,writeVoidClassical,type PlanetListStyle} from './astroInfoDisplayStore';
 import {useWheelArt,writeWheelArt,useRingStyle,writeRingStyle,WHEEL_ART_OPTIONS} from './wheelArtStore';
 import {CLASSICAL_GLOBALS_EVENT,classicalGlobalValue,setClassicalChartGlobal} from '../astroClassical/classicalChartGlobals.js';
-import './ChartDisplayOptions.css';
 import {
  DISPLAY_PLANETS,DISPLAY_ASPECTS,DISPLAY_SU27,DISPLAY_TRIPLICITY,DISPLAY_COLOR_WITH_SIGN,
  DISPLAY_HOUSE_DEGREES,DISPLAY_ANGLE_LINES,DISPLAY_TEXT_FORWARD,DISPLAY_SIGN_RULERS,
@@ -55,13 +54,13 @@ function subscribeEclipseMode(update:()=>void){
 function SegmentedGlobal({title,value,options,onChange}:{title:string;value:string;options:ReadonlyArray<{value:string;label:string}>;onChange:(value:string)=>void}){
  return <div className="astro-eclipse-mode-row">
   <span>{title}</span>
-  <XQSegmentedControl className="astro-eclipse-mode-control" ariaLabel={title} value={value} options={[...options]} onChange={onChange}/>
+  <RadioSegmentedControl className="astro-eclipse-mode-control" ariaLabel={title} value={value} options={[...options]} onChange={onChange}/>
  </div>;
 }
 
 export function VoidClassicalSwitch(){
  const checked=useVoidClassical();
- return <XQCheckbox className="relative-classical-switch" label="空亡古典义（30°内，关则按本座义）" checked={checked} onChange={writeVoidClassical}/>;
+ return <CheckboxField className="relative-classical-switch" label="空亡古典义（30°内，关则按本座义）" checked={checked} onChange={writeVoidClassical}/>;
 }
 
 export function ChartDisplayOptions({onFlagChange,returnValues,showWheelArt=true,showRingStyle=false,excludedFlags=[],includeGlobalOptions=true}:{onFlagChange?:(flag:number,enabled:boolean)=>void;returnValues?:{solarReturnVariant?:string;returnLatitudeMode?:string};showWheelArt?:boolean;showRingStyle?:boolean;excludedFlags?:number[];includeGlobalOptions?:boolean}){
@@ -81,7 +80,7 @@ export function ChartDisplayOptions({onFlagChange,returnValues,showWheelArt=true
  const renderOptions=(options:ReadonlyArray<{flag:number;label:string;hint?:string}>)=>(
   <div className="grid grid-cols-2 gap-x-3 gap-y-1">
    {options.filter(({flag})=>!excludedFlags.includes(flag)).map(({flag,label,hint})=><div key={flag} title={hint}>
-    <XQCheckbox className="astro-display-option" label={label} checked={(mask&flag)!==0} onChange={checked=>{onFlagChange?.(flag,checked);updateChartDisplay(flag,checked);}}/>
+    <CheckboxField className="astro-display-option" label={label} checked={(mask&flag)!==0} onChange={checked=>{onFlagChange?.(flag,checked);updateChartDisplay(flag,checked);}}/>
    </div>)}
   </div>
  );
@@ -89,14 +88,14 @@ export function ChartDisplayOptions({onFlagChange,returnValues,showWheelArt=true
   <section aria-label="盘面显示"><h4 tabIndex={-1}>盘面显示</h4>
    <div className="astro-chart-display-fields">
     {showWheelArt&&<div className="astro-wheel-art-selector"><span>盘面美术</span>
-     <XQSelect ariaLabel="盘面美术" selectClassName="astro-wheel-art-trigger" value={wheelArt} options={[...WHEEL_ART_OPTIONS]} onChange={writeWheelArt}/>
+     <FieldSelect ariaLabel="盘面美术" selectClassName="astro-wheel-art-trigger" value={wheelArt} options={[...WHEEL_ART_OPTIONS]} onChange={writeWheelArt}/>
     </div>}
     {showRingStyle&&<div className="astro-wheel-art-selector"><span>外环样式</span>
-     <XQSelect ariaLabel="外环样式" selectClassName="astro-wheel-art-trigger" value={ringStyle}
+     <FieldSelect ariaLabel="外环样式" selectClassName="astro-wheel-art-trigger" value={ringStyle}
       options={[{value:'current',label:'清简'},{value:'original',label:'经典'}]} disabled={wheelArt!=='classic'} onChange={writeRingStyle}/>
     </div>}
     <div className="astro-wheel-art-selector"><span>行星列表密度</span>
-     <XQSelect<PlanetListStyle> ariaLabel="行星列表密度" selectClassName="astro-wheel-art-trigger" value={planetListStyle} onChange={writePlanetListStyle}
+     <FieldSelect<PlanetListStyle> ariaLabel="行星列表密度" selectClassName="astro-wheel-art-trigger" value={planetListStyle} onChange={writePlanetListStyle}
       options={[{value:'full',label:'完整'},{value:'degreeOnly',label:'仅度数'},{value:'glyphOnly',label:'仅符号'}]}/>
     </div>
    </div>
@@ -107,9 +106,9 @@ export function ChartDisplayOptions({onFlagChange,returnValues,showWheelArt=true
   </section>
   <section aria-label="经典尊贵显示" className="my-3"><h4 tabIndex={-1}>经典尊贵显示</h4>{renderOptions(dignityOptions)}{includeGlobalOptions&&<VoidClassicalSwitch/>}</section>
   <section aria-label="解释与计算"><h4 tabIndex={-1}>解释与计算</h4>
-   <XQCheckbox className="astro-display-option" label="仅按本垣擢升计算互容接纳" checked={onlyRulerExalt} onChange={writeOnlyRulerExaltReception}/>
-   <XQCheckbox className="astro-display-option" label="星曜附带后天宫信息" checked={houseInfo} onChange={writePlanetHouseInfo}/>
-   <XQCheckbox className="astro-display-option" label="是否显示星 / 宫 / 座 / 相释义" checked={astroMeaning} onChange={writeAstroMeaning}/>
+   <CheckboxField className="astro-display-option" label="仅按本垣擢升计算互容接纳" checked={onlyRulerExalt} onChange={writeOnlyRulerExaltReception}/>
+   <CheckboxField className="astro-display-option" label="星曜附带后天宫信息" checked={houseInfo} onChange={writePlanetHouseInfo}/>
+   <CheckboxField className="astro-display-option" label="是否显示星 / 宫 / 座 / 相释义" checked={astroMeaning} onChange={writeAstroMeaning}/>
   </section>
   {includeGlobalOptions&&<><section aria-label="恒星与天象" style={{margin:'18px 0'}}><h4>恒星与天象</h4>
    <SegmentedGlobal title="食时刻口径（星历食相表）" value={eclipseMode} options={[{value:'max',label:'食甚时刻'},{value:'syzygy',label:'精确朔望'}]} onChange={value=>setClassicalChartGlobal('eclipseTimeMode',value)}/>

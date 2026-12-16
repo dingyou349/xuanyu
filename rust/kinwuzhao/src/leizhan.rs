@@ -54,19 +54,6 @@ fn tx(name: &str, i: usize) -> &'static str {
         .unwrap_or("")
 }
 
-/// 取二维数组值（`(a, b)` 元组）。
-#[allow(dead_code)]
-fn pair_of(name: &str, key: &str) -> Vec<String> {
-    tables::path("leizhan", name, &[key])
-        .as_array()
-        .map(|a| {
-            a.iter()
-                .map(|v| v.as_str().unwrap_or("").to_string())
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
 fn sval(v: Option<&Value>) -> String {
     v.and_then(|x| x.as_str()).unwrap_or("").to_string()
 }

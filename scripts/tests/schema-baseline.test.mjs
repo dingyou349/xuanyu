@@ -8,10 +8,10 @@ import { test } from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const script = join(root, 'scripts/audit/schema-parity.mjs');
-const baseline = join(root, 'backend/cloud-node/migrations/schema-baseline.json');
+const baseline = join(root, 'backend/cloud-go/migrations/schema-baseline.json');
 
 test('schema check rejects a baseline that disagrees with the current migrations', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'horosa-schema-baseline-'));
+  const directory = mkdtempSync(join(tmpdir(), 'xuanyu-schema-baseline-'));
   const candidate = join(directory, 'baseline.json');
   try {
     const altered = JSON.parse(readFileSync(baseline, 'utf8'));

@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
-import { XQInput, XQModal, XQSelect, XQTextArea, XQToastNotice } from "../../components/xq-ui";
+import { TextInput, AppModal, FieldSelect, TextAreaField, ToastNotice } from "../../components/shared";
 import { archiveRepository } from "../../archive/repository";
 import { archiveError } from "../../archive/SavePanel";
 import type { ArchiveSummary } from "../../archive/types";
@@ -99,28 +99,28 @@ export function SuZhanCaseArchive({ source, sourceKey, onLoad }: {
   return <div className="suzhan-case-actions" aria-label="宿盘事盘">
     <Button size="sm" aria-label="宿盘存为事件盘" disabled={!source} onClick={openSave} variant="outline" type="button">保存</Button>
     <Button size="sm" aria-label="载入宿盘事盘" onClick={() => { void openLoad(); }} variant="outline" type="button">载入</Button>
-    <XQToastNotice message={notice} onConsumed={() => setNotice("")} />
-    <XQModal open={mode === "save"} title="存为宿盘事盘" width={480} closable={!busy} onClose={close} footer={<>
+    <ToastNotice message={notice} onConsumed={() => setNotice("")} />
+    <AppModal open={mode === "save"} title="存为宿盘事盘" width={480} closable={!busy} onClose={close} footer={<>
       <Button disabled={busy} onClick={close} variant="outline" type="button">取消</Button>
       <Button variant="default" disabled={busy || changed || !source} onClick={() => { void save(); }} type="button">保存到本地</Button>
     </>}>
       <p>保存当前真实盘面、时地、盘式及解读快照，仅保存在本设备。</p>
-      <label>事件名称<XQInput aria-label="事件名称" value={name} maxLength={160} onChange={event => setName(event.target.value)} /></label>
-      <label>备注<XQTextArea aria-label="备注" value={notes} onChange={event => setNotes(event.target.value)} /></label>
+      <label>事件名称<TextInput aria-label="事件名称" value={name} maxLength={160} onChange={event => setName(event.target.value)} /></label>
+      <label>备注<TextAreaField aria-label="备注" value={notes} onChange={event => setNotes(event.target.value)} /></label>
       {changed && <p role="alert">盘面已变化，请关闭后重新保存。</p>}
       {error && <p role="alert">{error}</p>}
-    </XQModal>
-    <XQModal open={mode === "load"} title="载入宿盘事盘" width={480} closable={!busy} onClose={close} footer={<>
+    </AppModal>
+    <AppModal open={mode === "load"} title="载入宿盘事盘" width={480} closable={!busy} onClose={close} footer={<>
       <Button disabled={busy} onClick={close} variant="outline" type="button">取消</Button>
       <Button variant="default" disabled={busy || !selected} onClick={() => { void load(); }} type="button">载入并重算</Button>
     </>}>
       <p>选择本地保存的宿盘事盘。载入后会按事盘时地与盘式重新计算。</p>
       <div ref={node => { loadPopup.current = node?.closest<HTMLElement>('[role="dialog"]') ?? null; }}>
-        <XQSelect label="已存宿盘事盘" value={selected} disabled={busy || !rows.length} portalContainer={loadPopup}
+        <FieldSelect label="已存宿盘事盘" value={selected} disabled={busy || !rows.length} portalContainer={loadPopup}
           options={rows.length ? rows.map(row => ({ value: row.id, label: row.name })) : [{ value: "", label: busy ? "正在读取…" : "暂无已存宿盘事盘" }]}
           onChange={value => { setSelected(value); setError(""); }} />
       </div>
       {error && <p role="alert">{error}</p>}
-    </XQModal>
+    </AppModal>
   </div>;
 }

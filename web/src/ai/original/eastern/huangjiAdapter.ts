@@ -19,7 +19,7 @@ export interface HuangJiSnapshotOptions {
 }
 
 /** `pan` 至少要有原版快照会读到的段（元会运世 / 值年卦 / 时方…）之一才算真实结果。 */
-function hasRealPan(pan: any): boolean {
+function hasRealPan(pan: unknown): boolean {
   if (!pan || typeof pan !== "object" || Array.isArray(pan)) return false;
   const keys = Object.keys(pan);
   if (keys.length === 0) return false;
@@ -31,8 +31,8 @@ function hasRealPan(pan: any): boolean {
  * @returns 快照文本；无真实 pan 时返回 `''`（调用方不写该键）。
  */
 export function buildHuangJiSnapshotFromPanel(
-  pan: any,
-  xinyi: any,
+  pan: unknown,
+  xinyi: unknown,
   options: HuangJiSnapshotOptions = {},
 ): string {
   if (!hasRealPan(pan)) return "";

@@ -9,7 +9,7 @@ describe("结果数据视图", () => {
     rerender(<DataView value={[]} />);
     expect(screen.getByText("无条目")).toBeInTheDocument();
     rerender(<DataView value={{ snapshot: "不展示", title: "真实结果", aiPrompt: "不展示" }} label="测试" />);
-    expect(screen.getByRole("table", { name: "测试字段表" })).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: "测试详情表" })).toBeInTheDocument();
     expect(screen.getByText("真实结果")).toBeInTheDocument();
     expect(screen.queryByText("不展示")).not.toBeInTheDocument();
   });
@@ -26,7 +26,7 @@ describe("结果数据视图", () => {
   it("深层字段可继续展开", async () => {
     render(<DataView value={{ a: { b: { c: { d: { e: { title: "深层值" } } } } } }} />);
     expect(screen.queryByText("深层值")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByText("展开更多字段"));
+    fireEvent.click(screen.getByText("展开更多详情"));
     await waitFor(() => expect(screen.getByText("深层值")).toBeInTheDocument());
   });
 });

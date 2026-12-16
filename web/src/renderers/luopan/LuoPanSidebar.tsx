@@ -2,14 +2,15 @@ import { Button as ShadcnButton } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import React from "react";
-import { XQSelect } from "../../components/xq-ui/XQSelect";
+import { FieldSelect } from "../../components/shared/FieldSelect";
+import type { MarkerItem } from "./luopanConstants";
 
 export interface LuoPanSidebarProps {
   leftTab: "base" | "naqi_rules";
   setLeftTab: (tab: "base" | "naqi_rules") => void;
   hasFloorPlan: boolean;
   setHasFloorPlan: (v: boolean) => void;
-  setMarkers: React.Dispatch<React.SetStateAction<any[]>>;
+  setMarkers: React.Dispatch<React.SetStateAction<MarkerItem[]>>;
   unitDoorNorth: string;
   setUnitDoorNorth: (v: string) => void;
   entryDoorAngle: string;
@@ -89,10 +90,10 @@ export function LuoPanSidebar({
               </ShadcnButton>
             </div>
             <small className="hint-muted">
-              本画布不做房屋框选/旋转；真实纳气盘请在引擎工作台框选房屋。
+              本视图仅作快速方位标注；如需完整房屋框选与纳气评分，请切回纳气主画布。
             </small>
             <ShadcnButton unstyled type="button" className="fengshui-pill-btn highlight" onClick={onOpenEngine}>
-              打开纳气盘工作台
+              返回纳气主画布
             </ShadcnButton>
           </div>
 
@@ -126,7 +127,7 @@ export function LuoPanSidebar({
               {" · "}入户门 <strong>{entryDoorAngle.trim() || "未设置"}</strong>
             </div>
             <small className="hint-muted">
-              本简化画布不按角度推算吉凶；真实盘旋转与判定请用引擎工作台。
+              本视图不按角度推算吉凶；完整盘面旋转与纳气评分请在纳气主画布查看。
             </small>
           </div>
 
@@ -135,7 +136,7 @@ export function LuoPanSidebar({
             <span className="card-group-title">家具与设施标注</span>
             <div className="field-group">
               <label>选择标记类型</label>
-              <XQSelect ariaLabel="选择标记类型" value={markerType} onChange={setMarkerType}
+              <FieldSelect ariaLabel="选择标记类型" value={markerType} onChange={setMarkerType}
                 options={[
                   { value: "door_qi", label: "入户门 (气)" },
                   { value: "bedroom", label: "主卧 (纳气)" },
@@ -164,19 +165,8 @@ export function LuoPanSidebar({
               </ShadcnButton>
             </div>
             <small className="hint-muted">
-              点击「放置标记」后再点画布落点；本简化画布不支持拖动调整，坐标全部来自真实点击。
+              点击「放置标记」后再点画布落点；坐标全部来自你的实际点击位置。
             </small>
-          </div>
-
-          {/* 本简化画布不提供的能力：明确禁用，不假装可选择 */}
-          <div className="fengshui-card-group">
-            <span className="card-group-title">请在引擎画布使用</span>
-            <ShadcnButton unstyled type="button" className="fengshui-pill-btn" disabled title="本简化画布不支持切换盘面样式；盘面样式请在引擎画布选择">
-              盘面样式（用引擎画布）
-            </ShadcnButton>
-            <ShadcnButton unstyled type="button" className="fengshui-pill-btn" disabled title="本简化画布标记为点击落点，无吸附/拖拽；吸附拖拽请在引擎画布使用">
-              吸附 / 拖拽标记（用引擎画布）
-            </ShadcnButton>
           </div>
 
           {/* 导出 */}

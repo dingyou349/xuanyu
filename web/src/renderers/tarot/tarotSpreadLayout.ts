@@ -8,8 +8,10 @@ export function fitTarotGrid(
   count: number,
   matrix?: { columns: number; rows: number; columnLabels: boolean },
 ) {
-  const gap = width < 480 ? 4 : 8;
-  const rowHeader = matrix ? Math.min(88, Math.floor(width * 0.18)) : 0;
+  const safeWidth = Math.max(1, width - 8);
+  const safeHeight = Math.max(1, height - 8);
+  const gap = safeWidth < 480 ? 5 : 9;
+  const rowHeader = matrix ? Math.min(88, Math.floor(safeWidth * 0.18)) : 0;
   const colHeader = matrix?.columnLabels ? 26 : 0;
 
   function fitColumns(columns: number) {
@@ -17,8 +19,8 @@ export function fitTarotGrid(
     const horizontalGaps = (columns - 1 + Number(Boolean(rowHeader))) * gap;
     const verticalGaps = (rows - 1 + Number(Boolean(colHeader))) * gap;
     const slotHeight = Math.max(1, Math.floor(Math.min(
-      (width - rowHeader - horizontalGaps) / (columns * CARD_RATIO),
-      (height - colHeader - verticalGaps) / rows,
+      (safeWidth - rowHeader - horizontalGaps) / (columns * CARD_RATIO),
+      (safeHeight - colHeader - verticalGaps) / rows,
     )));
     return { columns, slotHeight, slotWidth: Math.max(1, Math.floor(slotHeight * CARD_RATIO)), gap, rowHeader, colHeader };
   }
@@ -33,7 +35,10 @@ export function fitTarotGrid(
 }
 
 export function fitTarotGeometry({ width, height }: CanvasSize, points: TarotSpreadPoint[], spreadId: string) {
-  const gap = width < 480 ? 4 : 8;
+  const pad = width < 480 ? 4 : 6;
+  const innerWidth = Math.max(1, width - pad * 2);
+  let innerHeight = Math.max(1, height - pad * 2);
+  const gap = innerWidth < 480 ? 4 : 8;
   const xMin = Math.min(...points.map(point => point.x));
   const yMin = Math.min(...points.map(point => point.y));
   const xSpan = Math.max(...points.map(point => point.x)) - xMin;
@@ -52,9 +57,9 @@ export function fitTarotGeometry({ width, height }: CanvasSize, points: TarotSpr
   });
   // The Grand Tableau is eight columns across. Keep its five rows tighter on
   // narrow screens so the tableau reads as a single group instead of strips.
-  if (spreadId === "grand_tableau") height = Math.min(height, Math.round(width * 1.15));
+  if (spreadId === "grand_tableau") innerHeight = Math.min(innerHeight, Math.round(innerWidth * 1.15));
   const maxWidthRatio = points.some(point => point.crossed) ? 1 : CARD_RATIO;
-  let cardHeight = Math.min(height, width / maxWidthRatio);
+  let cardHeight = Math.min(innerHeight, innerWidth / maxWidthRatio);
 
   // Leave room around the outside of the source coordinates. Two cards need
   // separation along either axis, with a shared center for the crossing card.
@@ -66,8 +71,8 @@ export function fitTarotGeometry({ width, height }: CanvasSize, points: TarotSpr
       const crossed = Number(Boolean(point.crossed)) + Number(Boolean(other.crossed));
       const halfWidths = (crossed + (2 - crossed) * CARD_RATIO) / 2;
       const halfHeights = (2 - crossed + crossed * CARD_RATIO) / 2;
-      const widthLimit = (dx * width - gap) / (dx * maxWidthRatio + halfWidths);
-      const heightLimit = (dy * height - gap) / (dy + halfHeights);
+      const widthLimit = (dx * innerWidth - gap) / (dx * maxWidthRatio + halfWidths);
+      const heightLimit = (dy * innerHeight - gap) / (dy + halfHeights);
       cardHeight = Math.min(cardHeight, Math.max(widthLimit, heightLimit));
     }
   }
@@ -78,7 +83,7 @@ export function fitTarotGeometry({ width, height }: CanvasSize, points: TarotSpr
     positions,
     slotHeight,
     slotWidth: Math.max(1, Math.floor(slotHeight * CARD_RATIO)),
-    horizontalInset: slotHeight * maxWidthRatio / 2,
-    verticalInset: slotHeight / 2,
+    horizontalInset: slotHeight * maxWidthRatio / 2 + pad,
+    verticalInset: slotHeight / 2 + pad,
   };
 }

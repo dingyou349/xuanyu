@@ -1,0 +1,1872 @@
+@reference "tailwindcss";
+@layer components {
+/* Vedic astrology styles — mineral palette tokens live in v2/domain-palette-tokens.css */
+
+.vedic-studio {
+  --horosa-bg-root: var(--xy-bg);
+  --horosa-surface-panel: var(--xy-surface);
+  --horosa-border-soft: var(--xy-border);
+  --horosa-astro-gold: var(--vedic-board-frame);
+  --horosa-astro-gold-hover: var(--xy-accent-ink);
+  --horosa-text: var(--xy-text);
+  --horosa-muted: var(--xy-text-muted);
+  --horosa-surface-card: var(--xy-surface-raised);
+  --horosa-surface-input: var(--xy-surface-sunken);
+  --india-object-color: var(--xy-text);
+  flex: 1 1 0;
+  min-height: 0;
+  background: var(--xy-bg);
+  color: var(--xy-text);
+  overflow: hidden;
+}
+
+.vedic-studio.is-mobile {
+  flex: none;
+  height: auto;
+  overflow: visible;
+}
+
+.vedic-workspace-shell {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  padding: 6px 12px 10px;
+  gap: 8px;
+}
+
+.vedic-studio.is-mobile .vedic-workspace-shell {
+  flex: none;
+  height: auto;
+  overflow: visible;
+  padding: 4px 8px calc(var(--xy-tabbar-h, 56px) + var(--xy-safe-bottom, 0px) + 16px);
+}
+
+/* ── PC Wide 2-Column Workspace (Optional Pinned Left) ─────────────── */
+.vedic-pc-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(400px, 36vw, 480px);
+  gap: 10px;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  align-items: stretch;
+}
+
+.vedic-pc-workspace.has-pinned-left {
+  grid-template-columns: 286px minmax(0, 1fr) clamp(390px, 33vw, 460px);
+}
+
+.vedic-studio.is-mobile .vedic-pc-workspace {
+  flex: none;
+  height: auto;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: visible;
+}
+
+.vedic-studio.is-mobile .vedic-stage-region,
+.vedic-studio.is-mobile .vedic-column-center {
+  flex: none;
+  height: auto;
+  overflow: visible;
+}
+
+@media (min-width: 1024px) {
+  @container xy-studio (min-width: 920px) {
+    .vedic-workspace-shell .xy-studio-pinned-col {
+      position: static;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+  }
+}
+
+.vedic-stage-region {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+.vedic-column-left {
+  @apply flex flex-col h-full min-h-0 overflow-hidden;
+}
+
+.vedic-column-right {
+  @apply flex flex-col h-full min-h-0 overflow-hidden;
+  position: static;
+  max-height: none;
+}
+
+.vedic-studio.is-mobile .vedic-column-right {
+  height: auto;
+  overflow: visible;
+}
+
+/* Base deck FIRST + Inspector overlay SECOND on identical CSS Grid cell */
+.vedic-deck-body-stack {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  position: relative;
+}
+
+.vedic-deck-base-layer {
+  grid-area: 1 / 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.vedic-inspector-overlay {
+  grid-area: 1 / 1;
+  z-index: var(--xy-z-navigation);
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  background: color-mix(in srgb, var(--xy-bg) 78%, transparent);
+  backdrop-filter: blur(8px);
+  border-radius: 10px;
+}
+.xuanyu-sidebar-pane {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  overflow: hidden;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+}
+.xuanyu-sidebar-pane.collapsed { width: 44px; min-width: 44px; }
+.xuanyu-side-panel-title { font-size: 12.5px; font-weight: 700; color: var(--xy-gold); letter-spacing: 0.5px; }
+.xuanyu-sidebar-collapse-bar > h2 {
+  @apply m-0 text-[13px] leading-snug font-semibold;
+  font-family: inherit;
+  color: var(--xy-text);
+}
+.xuanyu-collapsed-vertical-title {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  color: var(--xy-text-secondary);
+  @apply mx-auto my-4 text-xs font-semibold tracking-wider;
+}
+.xuanyu-india-input-stack {
+  --xy-scroll-pad-block: var(--xy-settings-inset);
+  --xy-scroll-pad-inline: var(--xy-settings-inset);
+  --xy-scroll-gap: var(--xy-settings-gap);
+  display: flex;
+  flex-direction: column;
+  gap: var(--xy-settings-gap);
+  padding: var(--xy-settings-inset);
+  flex: 1 1 0;
+  min-height: 0;
+  min-block-size: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  scrollbar-gutter: stable;
+}
+
+.vedic-settings-pane.is-in-drawer .xuanyu-india-input-stack {
+  flex: none;
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+.xuanyu-india-input-stack > .vedic-settings-section.xy-side-section {
+  @apply m-0 min-w-0 shrink-0;
+}
+.vedic-settings-section .xy-side-section-toggle {
+  @apply justify-start;
+}
+.vedic-settings-section .xy-side-section-toggle:focus-visible {
+  @apply rounded-sm -outline-offset-2;
+}
+.vedic-settings-section .xy-side-section-toggle > span {
+  @apply text-[13px] leading-snug;
+}
+.vedic-settings-section :is(.xy-field-label, [data-slot="field-description"]) {
+  @apply wrap-anywhere;
+}
+.vedic-settings-section .xy-select-trigger > span:first-child {
+  @apply whitespace-normal wrap-anywhere text-start leading-tight;
+}
+[data-workbench-settings] .xy-workbench-settings-grid.vedic-display-fields {
+  @apply items-stretch;
+}
+:is(.vedic-calculation-fields, .vedic-display-fields) > [data-slot="select-field"] > div {
+  @apply flex-1;
+}
+.xuanyu-side-section {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  overflow: visible;
+}
+.xuanyu-time-error { color: var(--xy-danger); font-size: 12px; line-height: 1.4; }
+.vedic-column-center {
+  @apply flex flex-col items-stretch h-full min-h-0 overflow-hidden relative;
+}
+.vedic-chart-toolbar {
+  @apply mb-1 flex min-h-7 shrink-0 items-center gap-2;
+}
+.vedic-chart-context {
+  @apply m-0 min-w-0 flex-1 truncate text-[13px] leading-snug;
+  color: var(--xy-text-secondary);
+}
+.vedic-chart-status {
+  @apply m-0 shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs leading-tight tabular-nums;
+  border-color: var(--xy-border);
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-secondary);
+}
+.vedic-chart-stage {
+  @apply flex items-center justify-center w-full h-full overflow-hidden relative;
+}
+.vedic-chart-viewport {
+  @apply w-full flex-auto h-auto min-w-0 min-h-0;
+}
+.xuanyu-india-square-shell {
+  @apply w-full h-full min-h-0 flex items-center justify-center box-border;
+  padding: 10px 6px;
+  overflow: hidden;
+}
+.xuanyu-india-square-board {
+  --india-house-hover: color-mix(in srgb, var(--vedic-drishti-fill) 55%, var(--vedic-board-bg));
+  --india-aspect-edge: var(--vedic-board-frame);
+  isolation: isolate;
+  width: min(calc(100vh - 150px), calc(100% - 8px));
+  max-width: calc(100% - 8px);
+  max-height: calc(100vh - 150px);
+  aspect-ratio: 1 / 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 1px;
+  border: 1px solid var(--vedic-board-frame);
+  background: var(--vedic-board-line);
+  border-radius: 6px;
+  overflow: hidden;
+  container-type: inline-size;
+}
+@media (min-width: 1024px) {
+  .vedic-chart-viewport[data-chart-view="single"] { container-type: size; }
+  .vedic-chart-viewport[data-chart-view="single"] .xuanyu-india-square-board {
+    width: min(calc(100% - 16px), calc(100cqh - 20px));
+    max-height: none;
+  }
+}
+.xuanyu-india-square-cell {
+  position: relative;
+  border: 0;
+  background-color: var(--india-house-fill, var(--vedic-board-bg));
+  @apply flex flex-col overflow-hidden;
+  transition: background-color var(--xy-fast) var(--xy-ease);
+}
+.xuanyu-india-square-cell.is-house-clickable { cursor: pointer; }
+:is(.xuanyu-india-square-cell, .xuanyu-india-diagram-house)[data-india-asc] { --india-house-fill: var(--vedic-asc-fill); }
+:is(.xuanyu-india-square-cell, .xuanyu-india-diagram-house)[data-india-aspected-sign] { --india-house-fill: var(--vedic-drishti-fill); }
+:is(.xuanyu-india-square-cell, .xuanyu-india-diagram-house)[data-india-selected-house] { --india-house-fill: var(--vedic-selected-fill); }
+.xuanyu-india-square-cell[data-india-aspected-sign] { outline: 1px solid var(--vedic-board-frame); outline-offset: -2px; }
+.xuanyu-india-square-cell[data-india-selected-house] { outline: 1.5px solid var(--vedic-graha-asc); outline-offset: -2px; }
+.xuanyu-india-square-house {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  z-index: var(--xy-z-navigation);
+  display: flex;
+  flex-direction: column;
+}
+.xuanyu-india-square-roman { color: var(--vedic-house-num); font-size: clamp(12px, 2.5cqi, 15px); font-weight: 700; line-height: 1; }
+.xuanyu-india-square-board button.xuanyu-india-square-roman.is-house-btn {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  height: auto;
+  background: transparent;
+  color: var(--vedic-house-num);
+  font-size: clamp(12px, 2.5cqi, 15px);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  text-align: left;
+}
+.xuanyu-india-square-cusp {
+  font-size: 11px;
+  color: var(--vedic-house-cusp);
+  line-height: 1.05;
+  margin-top: 2px;
+  font-weight: 500;
+}
+.xuanyu-india-square-objects {
+  position: absolute;
+  inset: 19px 4px 17px 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: 1px 4px;
+  overflow: hidden;
+}
+.xuanyu-india-square-objects[data-planet-count="crowded"] {
+  inset: 17px 3px 16px 3px;
+  gap: 0 3px;
+}
+.xuanyu-india-square-object {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  color: var(--india-object-color);
+  font-size: clamp(11px, 2.4cqi, 13.5px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.xuanyu-india-square-board button.xuanyu-india-planet-action[aria-pressed] {
+  @apply appearance-none min-w-0 whitespace-nowrap;
+  min-height: 20px;
+  padding: 1px 3px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background-color: transparent;
+  color: var(--india-object-color, var(--xy-text));
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 1.2;
+  transition: background-color var(--xy-fast) var(--xy-ease), border-color var(--xy-fast) var(--xy-ease);
+}
+.xuanyu-india-house-planets > .xuanyu-india-planet-action { gap: 2px; }
+.xuanyu-india-square-board button.xuanyu-india-planet-action[aria-pressed="true"] {
+  border-color: var(--vedic-board-frame);
+  background-color: var(--vedic-selected-fill);
+}
+.xuanyu-india-planet-action:focus-visible { outline: 2px solid var(--xy-focus, var(--xy-accent)); outline-offset: -1px; }
+.xuanyu-india-planet-tooltip-positioner { z-index: var(--xy-z-tooltip); }
+.xuanyu-india-planet-tooltip-positioner[data-anchor-hidden] { visibility: hidden; pointer-events: none; }
+.xuanyu-india-planet-tooltip {
+  @apply grid gap-0.5 px-2.5 py-1.5;
+  max-width: min(220px, calc(100vw - 16px));
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--xy-radius-sm);
+  background-color: var(--xy-surface-raised);
+  box-shadow: var(--xy-shadow-instrument);
+  color: var(--xy-text-secondary);
+  font-size: 11px;
+  line-height: 1.4;
+  transition: opacity var(--xy-fast) var(--xy-ease);
+}
+.xuanyu-india-planet-tooltip strong { color: var(--xy-text); font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.xuanyu-india-planet-tooltip:is([data-starting-style], [data-ending-style]) { opacity: 0; }
+.xuanyu-india-square-object-name { font-size: clamp(11.5px, 2.55cqi, 14.5px); font-weight: 650; color: var(--india-object-color); }
+.xuanyu-india-square-object-degree { font-size: 11px; font-weight: 500; opacity: 1; color: var(--india-object-color); }
+.xuanyu-india-square-retro { color: var(--vedic-graha-mars); font-size: 11px; font-weight: 700; margin-left: 1px; }
+.xuanyu-india-square-sign {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  height: 18px;
+  @apply flex items-center gap-1 pointer-events-none;
+  color: var(--vedic-sign-ink);
+  font-size: clamp(11px, 2.2cqi, 13.5px);
+  line-height: 1;
+}
+.xuanyu-india-square-sign-name {
+  display: inline;
+  color: var(--vedic-sign-ink);
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 1;
+  white-space: nowrap;
+}
+.xuanyu-india-square-center {
+  grid-column: 2 / span 2;
+  grid-row: 2 / span 2;
+  @apply flex flex-col items-center justify-center;
+  gap: 6px;
+  border: 0;
+  background: var(--xy-bg);
+  border-radius: 0;
+  z-index: var(--xy-z-navigation);
+  padding: 10px;
+  text-align: center;
+}
+.xuanyu-india-center-badge {
+  @apply flex flex-col items-center justify-center;
+  background: transparent;
+  border-radius: 0;
+  padding: 4px 14px;
+  box-shadow: none;
+  border: 0;
+  border-bottom: 1px solid var(--xy-hairline-strong);
+}
+.xuanyu-india-square-center-d {
+  font-size: clamp(16px, 3.6cqi, 21px);
+  font-weight: 800;
+  color: var(--vedic-graha-asc);
+  line-height: 1;
+}
+.xuanyu-india-square-center-label { font-size: clamp(11px, 2.1cqi, 12px); font-weight: 600; color: var(--xy-text); margin-top: 3px; }
+.xuanyu-india-square-center-note { font-size: 11px; color: var(--xy-text-secondary); margin-top: 4px; }
+.xuanyu-india-north-board, .xuanyu-india-east-board { display: block; container-type: inline-size; }
+.xuanyu-india-diagram-frame { stroke: var(--vedic-board-frame); pointer-events: none; }
+.xuanyu-india-diagram-stroke { stroke: var(--vedic-board-line); pointer-events: none; }
+.xuanyu-india-diagram-house.is-house-clickable { pointer-events: auto; cursor: pointer; }
+.xuanyu-india-outer-house-tag {
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: var(--xy-z-navigation);
+}
+.xuanyu-india-outer-house-num {
+  font-size: clamp(11px, 2.2cqi, 12.5px);
+  font-weight: 600;
+  color: var(--vedic-house-num);
+  line-height: 1.1;
+}
+.xuanyu-india-outer-house-cusp {
+  font-size: 11px;
+  color: var(--vedic-house-cusp);
+  line-height: 1;
+}
+.xuanyu-india-inner-sign-tag {
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  font-size: clamp(11px, 2.2cqi, 13px);
+  color: var(--vedic-sign-ink);
+  z-index: var(--xy-z-navigation);
+}
+.xuanyu-india-house-planets {
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: auto;
+  z-index: var(--xy-z-navigation);
+}
+.xuanyu-india-house-planets[data-planet-count="crowded"],
+.xuanyu-india-house-planets[data-slot-kind="tri-wide"][data-planet-count="multi"] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 1px 4px;
+}
+.xuanyu-india-diagram-planet {
+  font-size: clamp(9.5px, 2.2cqi, 12px);
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: 0.1px;
+  color: var(--india-object-color);
+}
+.xuanyu-india-diagram-planet-text {
+  color: var(--india-object-color);
+  font-weight: 750;
+}
+.xuanyu-india-diagram-planet-retro {
+  color: var(--vedic-graha-mars);
+  font-weight: 800;
+}
+.xuanyu-india-house-planets[data-planet-count="crowded"] .xuanyu-india-diagram-planet,
+.xuanyu-india-house-planets[data-slot-kind="tri-tall"][data-planet-count="multi"] .xuanyu-india-diagram-planet,
+.xuanyu-india-house-planets[data-slot-kind="tri-corner"][data-planet-count="multi"] .xuanyu-india-diagram-planet {
+  font-size: clamp(8.5px, 1.9cqi, 10.5px);
+}
+.xuanyu-india-diagram-center-emblem {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: var(--xy-z-navigation);
+  pointer-events: none;
+}
+.xuanyu-india-north-board .xuanyu-india-diagram-center-emblem {
+  background: var(--vedic-board-bg);
+  border: 1px solid var(--vedic-board-frame);
+  border-radius: 8px;
+  padding: 3px 8px;
+  box-shadow: var(--xy-shadow-instrument);
+}
+.xuanyu-india-north-board .xuanyu-india-diagram-center-note {
+  display: none;
+}
+.vedic-chart-viewport[data-chart-view="sbc"],
+.vedic-chart-viewport[data-chart-view="tripataki"] {
+  overflow-y: auto;
+}
+.vedic-chart-stage:has(.india-special-stage) {
+  height: auto;
+  overflow: visible;
+  align-items: flex-start;
+  padding-block: 4px;
+}
+.xuanyu-india-diagram-center-d {
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--vedic-board-frame);
+  border-radius: 6px;
+  padding: 2px 8px;
+  color: var(--vedic-graha-asc);
+  font-size: clamp(10.5px, 2.2cqi, 12.5px);
+  font-weight: 800;
+  margin-bottom: 3px;
+}
+.xuanyu-india-diagram-center-label {
+  color: var(--xy-text);
+  font-size: clamp(10.5px, 2.2cqi, 12.5px);
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.xuanyu-india-diagram-center-note {
+  color: var(--xy-text-secondary);
+  font-size: clamp(8px, 1.65cqi, 9.5px);
+  line-height: 1.25;
+  max-width: 118px;
+  overflow-wrap: anywhere;
+}
+.xuanyu-india-outer-house-tag, .xuanyu-india-inner-sign-tag, .xuanyu-india-house-planets, .xuanyu-india-diagram-center-emblem { user-select: none; }
+.xuanyu-india-varga-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.xuanyu-india-varga-grid-item {
+  @apply flex flex-col items-start justify-center;
+  padding: 8px 12px;
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.xuanyu-india-square-cell, .xuanyu-india-diagram-house):hover:not([data-india-aspected-sign]) { --india-house-fill: var(--india-house-hover); }
+  .xuanyu-india-square-board button.xuanyu-india-planet-action[aria-pressed="false"]:hover {
+    border-color: var(--india-aspect-edge);
+    background-color: var(--india-house-hover);
+  }
+  .xuanyu-india-square-cell:is(:hover) .xuanyu-india-square-sign-name { display: inline; }
+  .xuanyu-india-varga-grid-item:hover,
+  .xuanyu-india-dasha-drill-row:hover { background: var(--xy-accent-soft); border-color: var(--xy-accent); }
+}
+.xuanyu-india-varga-grid-item.is-active,
+.xuanyu-india-dasha-drill-row.is-current { background: var(--xy-accent-soft); border: 1px solid var(--xy-gold); box-shadow: none; }
+.xuanyu-varga-item-d { font-size: 13px; font-weight: 700; color: var(--xy-gold); line-height: 1.2; }
+.xuanyu-varga-item-name { font-size: 11px; color: var(--xy-text-muted); line-height: 1.2; margin-top: 2px; }
+.xuanyu-india-varga-grid-item.is-active .xuanyu-varga-item-name { color: var(--xy-text); }
+.xuanyu-india-d60-card {
+  margin-top: 10px;
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: 6px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.xuanyu-india-d60-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-bottom: 1px solid var(--xy-border);
+  padding-bottom: 6px;
+}
+.xuanyu-india-d60-title { font-size: 12px; font-weight: 700; color: var(--xy-gold); line-height: 1.3; }
+.xuanyu-india-d60-sub { font-size: 10px; font-weight: normal; color: var(--xy-text-muted); }
+.xuanyu-india-d60-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+.xuanyu-india-stat-pill { color: var(--xy-text); font-weight: 600; }
+.xuanyu-india-d60-rows { display: flex; flex-direction: column; gap: 5px; }
+.xuanyu-india-d60-row {
+  @apply flex items-center justify-between;
+  padding: 4px 6px;
+  background: var(--xy-surface);
+  border-radius: var(--xy-radius-sm);
+  font-size: 11.5px;
+}
+.xuanyu-india-d60-planet {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--xy-text);
+  font-weight: 600;
+}
+.xuanyu-india-d60-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.xuanyu-india-d60-dot.is-shubha { background: var(--xy-success); box-shadow: none; }
+.xuanyu-india-d60-dot.is-krura { background: var(--xy-danger); box-shadow: none; }
+.xuanyu-india-d60-desc {
+  font-size: 11px;
+  color: var(--xy-text-secondary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.xuanyu-india-diagram-lines {
+  @apply absolute inset-0 w-full h-full;
+  stroke: var(--xy-border-strong);
+  pointer-events: none;
+}
+.xuanyu-india-diagram-house {
+  fill: var(--india-house-fill, transparent);
+  stroke: transparent;
+  transition: fill var(--xy-fast) var(--xy-ease), stroke var(--xy-fast) var(--xy-ease);
+}
+.xuanyu-india-diagram-house[data-india-aspected-sign] { stroke: var(--india-aspect-edge); }
+@media (hover: hover) and (pointer: fine) {
+  .xuanyu-india-diagram-house { pointer-events: visibleFill; }
+}
+.vedic-column-right {
+  @apply flex flex-col h-full min-h-0 overflow-hidden;
+}
+.xuanyu-inspector-pane {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--xy-border);
+  border-radius: 8px;
+  overflow: hidden;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+}
+.xuanyu-india-info-panel > .info-deck-tab-bar { border-bottom: 1px solid var(--xy-border); }
+.xuanyu-india-info-panel .info-deck-tabs {
+  @apply flex overflow-x-auto m-0;
+}
+.xuanyu-india-info-panel .info-deck-tab-bar .deck-tab-btn { min-width: 48px; white-space: nowrap; }
+.xuanyu-india-info-panel .info-deck-tabs-more {
+  flex: 0 0 40px;
+  min-width: 40px;
+  align-self: stretch;
+  padding: 0;
+  border: 0;
+  background: var(--xy-surface-raised, var(--xy-surface));
+  color: var(--xy-text-muted);
+  cursor: pointer;
+}
+.xuanyu-india-info-panel .info-deck-tabs-more[aria-expanded="true"] { color: var(--xy-text); }
+@media (hover: hover) and (pointer: fine) {
+  .xuanyu-india-info-panel .info-deck-tabs-more:hover { color: var(--xy-text); }
+}
+.xuanyu-india-info-panel .info-deck-tabs-more:focus-visible { outline: 2px solid var(--xy-focus, var(--xy-gold)); outline-offset: -2px; }
+.info-deck-tabs-menu[aria-label="更多印占分析页"] { width: 148px; max-width: calc(100vw - 24px); max-height: min(280px, var(--available-height, 70vh)); }
+.xuanyu-deck-tab {
+  flex: 1;
+  min-width: 48px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--xy-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .xuanyu-deck-tab:hover { color: var(--xy-text); }
+}
+.xuanyu-deck-tab.is-active { color: var(--xy-gold); border-bottom-color: var(--xy-gold); font-weight: 700; }
+.xuanyu-deck-content-scroll {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+}
+.xuanyu-india-split-page { display: flex; flex-direction: column; gap: 8px; }
+.xuanyu-india-split-button {
+  @apply flex flex-col items-center justify-center;
+  gap: 2px;
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--xy-radius-sm);
+  padding: 8px 4px;
+  color: var(--xy-text);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .xuanyu-india-split-button:hover { border-color: var(--xy-gold); background: var(--xy-accent-soft); }
+}
+.xuanyu-india-split-button.is-active { background: var(--xy-accent-soft); border-color: var(--xy-gold); color: var(--xy-gold); }
+.xuanyu-india-split-button strong { font-size: 13px; font-weight: 800; }
+.xuanyu-india-split-button span { font-size: 10.5px; color: var(--xy-text-muted); }
+.xuanyu-india-split-button.is-active span { color: var(--xy-gold); }
+.xuanyu-india-dasha-panel { display: flex; flex-direction: column; gap: 8px; }
+.xuanyu-india-dasha-syssel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+.xuanyu-india-dasha-syssel-row { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 6px; }
+.xuanyu-india-card-note { font-size: 10.5px; color: var(--xy-text-muted); line-height: 1.4; }
+.xuanyu-info-card { display: flex; flex-direction: column; gap: 5px; }
+.xuanyu-info-row {
+  @apply flex justify-between items-center;
+  font-size: 11.5px;
+  padding: 2px 0;
+}
+.xuanyu-info-row span { color: var(--xy-text-muted); }
+.xuanyu-info-row strong { color: var(--xy-text); font-weight: 600; }
+.xuanyu-india-dasha-drill { display: flex; flex-direction: column; gap: 6px; }
+.xuanyu-india-dasha-crumbs { display: flex; align-items: center; gap: 4px; font-size: 11px; }
+.xuanyu-india-dasha-crumb {
+  background: transparent;
+  border: none;
+  color: var(--xy-gold);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 0;
+}
+.xuanyu-india-dasha-crumb.is-current { color: var(--xy-text); font-weight: 700; }
+.xuanyu-india-dasha-crumb-sep { color: var(--xy-text-muted); }
+.xuanyu-india-dasha-drill-head {
+  @apply flex justify-between items-center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--xy-text);
+  padding: 2px 0;
+}
+.xuanyu-india-dasha-drill-head em { font-size: 10.5px; font-style: normal; color: var(--xy-text-muted); font-weight: normal; }
+.xuanyu-india-dasha-drill-row {
+  @apply flex items-center justify-between;
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--xy-radius-sm);
+  padding: 6px 10px;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+.xuanyu-india-dasha-drill-lord { display: flex; align-items: center; gap: 6px; }
+.xuanyu-india-dasha-drill-lord strong { font-size: 12.5px; font-weight: 700; color: var(--xy-text); }
+.xuanyu-india-dasha-drill-row.is-current .xuanyu-india-dasha-drill-lord strong { color: var(--xy-gold); }
+.xuanyu-india-dasha-drill-lord em { font-size: 11px; font-style: normal; color: var(--xy-text-muted); }
+.xuanyu-india-dasha-cur-badge {
+  background: var(--xy-accent);
+  color: var(--xy-accent-contrast);
+  font-size: 9.5px;
+  font-weight: 800;
+  border-radius: var(--xy-radius-sm);
+  padding: 1px 4px;
+}
+.xuanyu-india-dasha-drill-meta {
+  @apply flex flex-col items-end;
+  gap: 2px;
+}
+.xuanyu-india-dasha-drill-meta span { font-size: 11px; color: var(--xy-text); font-family: monospace; }
+.xuanyu-india-dasha-drill-meta em { font-size: 10.5px; font-style: normal; color: var(--xy-text-muted); }
+.xuanyu-india-dasha-drill-chev { color: var(--xy-text-muted); font-size: 12px; margin-left: 6px; }
+.xuanyu-india-shad-table:not([data-slot="table"]) { border-collapse: collapse; font-size: 11px; }
+.xuanyu-india-shad-table { width: 100%; text-align: center; }
+.xuanyu-india-shad-table:not([data-slot="table"]) th {
+  padding: 5px 4px;
+  color: var(--xy-gold);
+  border-bottom: 1px solid var(--xy-border);
+  font-weight: 600;
+}
+.xuanyu-india-shad-table:not([data-slot="table"]) td { padding: 5px 4px; border-bottom: 1px solid var(--xy-border); color: var(--xy-text); }
+.xuanyu-india-emph { color: var(--xy-gold); font-weight: 700; }
+.xuanyu-india-sav-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+.xuanyu-india-sav-cell {
+  @apply flex flex-col items-center;
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--xy-radius-sm);
+  padding: 6px 4px;
+}
+.xuanyu-india-sav-cell.is-good { border-color: var(--xy-accent); background: var(--xy-accent-soft); }
+.sav-house { font-size: 11px; color: var(--xy-text-muted); }
+.sav-score { font-size: 14px; font-weight: 700; color: var(--xy-gold); margin: 2px 0; }
+.sav-sign { font-size: 11px; color: var(--xy-text); }
+.xuanyu-india-data-list { display: flex; flex-direction: column; gap: 6px; }
+.xuanyu-india-data-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--xy-border);
+}
+.xuanyu-india-data-row strong { color: var(--xy-gold); }
+.xuanyu-india-data-row span { color: var(--xy-text-muted); }
+@media (max-width: 1023px) {
+  .vedic-studio,
+  .vedic-studio .vedic-workspace-shell,
+  .vedic-studio .vedic-pc-workspace,
+  .vedic-studio .vedic-stage-region {
+    flex: none;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    overflow: visible;
+  }
+  .vedic-studio .vedic-pc-workspace,
+  .vedic-studio .vedic-pc-workspace.has-pinned-left,
+  .vedic-studio.is-mobile .vedic-pc-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vedic-studio .vedic-column-left, .vedic-studio .vedic-column-center, .vedic-studio .vedic-column-right, .vedic-studio .xuanyu-sidebar-pane { height: auto; max-height: none; }
+  .xuanyu-india-square-board { width: min(calc(100vh - 180px), calc(100vw - 24px)); max-height: calc(100vh - 180px); }
+}
+.xuanyu-india-stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.xuanyu-india-stack .xuanyu-info-card { min-width: 0; }
+.xuanyu-india-annual-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.xuanyu-india-annual-options .xuanyu-india-split-button { min-height: 44px; font-size: 12px; }
+.xuanyu-india-annual-year { display: flex; align-items: end; flex-wrap: wrap; gap: 6px; }
+.xuanyu-india-annual-year label { flex: 1 1 112px; min-width: 0; font-size: 12px; }
+.xuanyu-india-annual-year input {
+  @apply block w-full min-w-0;
+}
+.xuanyu-india-annual-year button { min-height: 44px; padding-inline: 10px; font-size: 12px; }
+.xuanyu-india-dasha-start {
+  @apply flex items-center flex-wrap;
+  gap: 6px;
+  margin-block: 6px;
+}
+.xuanyu-india-dasha-start button[aria-pressed="true"] { color: var(--xy-accent); background: var(--xy-accent-soft); border-color: var(--xy-accent); }
+.xuanyu-india-risk-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.xuanyu-india-table-scroll { max-width: 100%; overflow-x: auto; }
+.xuanyu-india-table-scroll table { min-width: max-content; }
+.xuanyu-india-row-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.xuanyu-india-stack table:not([data-slot="table"]) { border-collapse: collapse; font-size: 12px; }
+.xuanyu-india-stack table { width: 100%; }
+.xuanyu-india-stack table:not([data-slot="table"]) th, .xuanyu-india-stack table:not([data-slot="table"]) td {
+  padding: 6px 8px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--xy-border);
+}
+.xuanyu-india-stack table th, .xuanyu-india-stack table td { text-align: left; }
+.xuanyu-india-stack table:not([data-slot="table"]) th { color: var(--xy-text-muted); font-weight: 600; }
+.xuanyu-india-stack table th { white-space: nowrap; }
+.xuanyu-india-stack details { margin-top: 6px; font-size: 12px; }
+.xuanyu-india-stack details summary { cursor: pointer; color: var(--xy-text-secondary); }
+.xuanyu-india-stack details ul { margin: 6px 0 0; padding-left: 18px; color: var(--xy-text-muted); line-height: 1.7; }
+.xuanyu-india-yoga-list {
+  list-style: none;
+  margin: 8px 0 0;
+  @apply p-0 flex flex-col;
+  gap: 8px;
+}
+.xuanyu-india-yoga-row { padding: 8px 10px; border: 1px solid var(--xy-border); border-radius: var(--xy-radius-md); background: var(--xy-surface-sunken); }
+.xuanyu-india-yoga-head {
+  @apply flex justify-between items-baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+.xuanyu-india-yoga-level {
+  flex: none;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--xy-border-strong);
+  color: var(--xy-text-secondary);
+}
+.xuanyu-india-yoga-level.is-strong { color: var(--xy-success); border-color: var(--xy-success); }
+.xuanyu-india-yoga-level.is-weak { color: var(--xy-text-muted); }
+.xuanyu-india-yoga-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+.xuanyu-india-stack pre {
+  max-height: 260px;
+  overflow: auto;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Consolidated mobile chart sizing into the unified @media (max-width: 767px) block below */
+/* Removed legacy monotone black light-mode override — 3-theme mineral palette handles contrast natively */
+
+/* ── Quick Varga Strip (PC & Mobile) ───────────────────────────────── */
+.vedic-varga-shortcuts {
+  display: flex;
+  gap: 5px;
+  max-width: 100%;
+  margin-bottom: 6px;
+  padding: 2px 12px 2px 2px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  flex-shrink: 0;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 16px), transparent 100%);
+}
+@supports not (scrollbar-width: none){
+.vedic-varga-shortcuts::-webkit-scrollbar { display: none; }
+}
+.vedic-varga-shortcuts :where(button) {
+  @apply inline-flex flex-none items-center justify-center;
+  gap: 4px;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--xy-border);
+  border-radius: 999px;
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+@media (hover: hover) and (pointer: fine) { .vedic-varga-shortcuts :where(button):hover:not(:disabled) { border-color: var(--xy-border-strong); color: var(--xy-text); } }.vedic-varga-shortcuts :where(button)[data-checked] {
+  border-color: var(--vedic-board-frame);
+  background: var(--vedic-drishti-fill);
+  color: var(--xy-text);
+  font-weight: 650;
+}
+.vedic-varga-shortcuts :where(button)[data-checked] strong {
+  color: var(--vedic-graha-asc);
+}
+.vedic-varga-shortcuts :where(button):focus-visible { outline: 2px solid var(--xy-focus); outline-offset: -2px; }
+.vedic-varga-shortcuts :where(button):disabled { opacity: 0.6; }
+
+/* ── Pro Deck 5-Group Primary Navigation + Sub-Tab Pills ───────────── */
+.vedic-pro-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  flex-shrink: 0;
+}
+
+.vedic-pro-group-bar {
+  width: 100%;
+}
+
+.vedic-pro-subtab-bar {
+  width: 100%;
+}
+
+/* ── Plain Mode Novice Deck (tabs & pro CTA owned by StudioReadingDeck) ── */
+.vedic-plain-deck {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 0;
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.vedic-plain-deck .xy-reading-pro-cta {
+  margin: 0 10px 10px;
+}
+
+.vedic-plain-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vedic-plain-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vedic-plain-card {
+  padding: 12px 2px;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vedic-plain-card:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.vedic-plain-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vedic-plain-card-head h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--xy-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.vedic-plain-hint {
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
+.vedic-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--vedic-graha-asc);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vedic-big-four-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px;
+  border-radius: var(--xy-radius-sm, 6px);
+  border: 0;
+  background: var(--xy-surface-sunken);
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) { .vedic-big-four-tile:hover:not(:disabled) { background: var(--vedic-asc-fill); } }
+.vedic-big-four-tile:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.vedic-bf-k { font-size: 11px; color: var(--xy-text-secondary); }
+.vedic-bf-v { font-size: 15px; font-weight: 600; color: var(--xy-text); line-height: 1.25; }
+.vedic-bf-sub { font-size: 11px; color: var(--xy-text-muted); line-height: 1.35; }
+
+.vedic-nakshatra-callout {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 0 var(--xy-radius-sm, 6px) var(--xy-radius-sm, 6px) 0;
+  background: var(--vedic-asc-fill);
+  border-left: 3px solid var(--vedic-board-frame);
+  font-family: var(--xy-font-prose);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--xy-text-secondary);
+}
+.vedic-nakshatra-callout strong { color: var(--xy-text); }
+
+.vedic-current-dasha-box { display: flex; flex-direction: column; gap: 8px; }
+.vedic-dasha-lord-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 10px;
+  border-radius: var(--xy-radius-sm, 6px);
+  border: 0;
+  border-left: 2px solid var(--vedic-board-frame);
+  background: var(--vedic-drishti-fill);
+  color: var(--xy-text);
+  text-align: left;
+  cursor: pointer;
+}
+.vedic-dasha-lord-pill.is-antar {
+  border-left: 2px solid var(--xy-hairline-strong);
+  background: var(--xy-surface-sunken);
+}
+.vedic-dasha-lord-pill strong { font-size: 13.5px; color: var(--xy-text); }
+.vedic-dasha-lord-pill span { font-size: 11px; color: var(--xy-text-secondary); font-variant-numeric: tabular-nums; }
+
+.vedic-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--xy-surface-sunken);
+  overflow: hidden;
+}
+.vedic-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--vedic-board-frame);
+}
+.vedic-progress-label { font-size: 11px; color: var(--xy-text-secondary); font-variant-numeric: tabular-nums; }
+
+.vedic-plain-planet-list { display: flex; flex-direction: column; gap: 5px; }
+@container xy-deck (min-width: 540px) {
+  .vedic-plain-planet-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+.vedic-plain-planet-row {
+  display: grid;
+  grid-template-columns: minmax(90px, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: var(--xy-radius-sm, 6px);
+  border: 0;
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+@media (hover: hover) and (pointer: fine) { .vedic-plain-planet-row:hover { background: var(--vedic-asc-fill); } }.vedic-plain-planet-row.is-selected {
+  outline: 1px solid var(--vedic-board-frame);
+  background: var(--vedic-drishti-fill);
+}
+.vedic-pr-name { display: inline-flex; align-items: center; gap: 6px; }
+.vedic-pr-name em { font-style: normal; font-size: 11px; color: var(--xy-text-muted); }
+.vedic-pr-pos { font-variant-numeric: tabular-nums; color: var(--xy-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vedic-pr-tags { display: inline-flex; gap: 4px; align-items: center; }
+
+.vedic-mini-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.vedic-mini-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid var(--xy-hairline);
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+}
+.vedic-mini-tag.is-dignity-strong { color: var(--vedic-graha-mercury); border-color: var(--vedic-graha-mercury); }
+.vedic-mini-tag.is-dignity-good { color: var(--vedic-graha-moon); border-color: var(--vedic-graha-moon); }
+.vedic-mini-tag.is-dignity-weak { color: var(--vedic-graha-mars); border-color: var(--vedic-graha-mars); }
+.vedic-mini-tag.is-retro { color: var(--vedic-graha-mars); border-color: var(--vedic-graha-mars); }
+.vedic-mini-tag.is-combust { color: var(--vedic-graha-sun); border-color: var(--vedic-graha-sun); }
+
+.vedic-ai-prompt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.vedic-ai-prompt-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--xy-radius-sm, 6px);
+  border: 0;
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) { .vedic-ai-prompt-chip:hover { background: var(--vedic-asc-fill); } }
+.vedic-plain-dasha-list { display: flex; flex-direction: column; gap: 6px; }
+.vedic-plain-dasha-item {
+  border-radius: var(--xy-radius-sm, 6px);
+  border: 0;
+  background: var(--xy-surface-sunken);
+  overflow: hidden;
+}
+.vedic-plain-dasha-item.is-current { border-left: 2px solid var(--vedic-board-frame); }
+.vedic-plain-dasha-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--xy-text);
+  cursor: pointer;
+  text-align: left;
+}
+.vedic-plain-dasha-item.is-current .vedic-plain-dasha-trigger { background: var(--vedic-drishti-fill); }
+.vedic-pd-lord { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.vedic-pd-lord em { font-style: normal; font-size: 11px; color: var(--xy-text-muted); }
+.vedic-current-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--vedic-board-frame);
+  color: var(--xy-bg);
+}
+.vedic-pd-meta { display: flex; flex-direction: column; align-items: flex-end; font-size: 11px; color: var(--xy-text-secondary); font-variant-numeric: tabular-nums; }
+.vedic-pd-meta em { font-style: normal; color: var(--xy-text-muted); }
+
+.vedic-plain-antar-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--xy-border);
+  background: var(--xy-surface-sunken);
+}
+.vedic-plain-antar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--xy-border);
+  background: transparent;
+  color: var(--xy-text-secondary);
+  font-size: 11.5px;
+  cursor: pointer;
+  text-align: left;
+}
+.vedic-plain-antar-row:last-child { border-bottom: 0; }
+.vedic-plain-antar-row.is-current { color: var(--xy-text); background: var(--vedic-asc-fill); }
+.vedic-current-dot { font-style: normal; color: var(--vedic-graha-asc); font-weight: 600; }
+.vedic-pa-range { font-variant-numeric: tabular-nums; font-size: 11px; }
+
+.vedic-yoga-plain-list { display: flex; flex-direction: column; gap: 8px; }
+.vedic-yoga-plain-item {
+  padding: 9px 10px;
+  border-radius: var(--xy-radius-sm, 6px);
+  border: 0;
+  background: var(--xy-surface-sunken);
+}
+.vedic-yoga-plain-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--xy-text); }
+.vedic-yoga-plain-item p { margin: 5px 0 0; font-family: var(--xy-font-prose); font-size: 13px; line-height: 1.65; color: var(--xy-text-secondary); }
+
+.vedic-glossary-list { display: flex; flex-direction: column; gap: 6px; }
+.vedic-glossary-item {
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  background: transparent;
+  padding: 8px 2px;
+}
+.vedic-glossary-item summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--xy-text);
+  list-style: none;
+}
+.vedic-glossary-item summary span { font-size: 11px; color: var(--xy-text-muted); }
+.vedic-glossary-item p { margin: 6px 0 0; font-family: var(--xy-font-prose); font-size: 13px; line-height: 1.65; color: var(--xy-text-secondary); }
+
+.vedic-plain-empty { margin: 0; font-size: 12px; color: var(--xy-text-muted); line-height: 1.5; }
+
+/* ── Docked Inspector Card Overlay (shell owned by StudioInspectorCard) ── */
+.vedic-inspector-card {
+  border: 1.5px solid var(--vedic-board-frame);
+  box-shadow: var(--xy-shadow-floating);
+}
+
+.vedic-inspector-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.vedic-house-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vedic-drishti-fill);
+  border: 1px solid var(--vedic-board-frame);
+  color: var(--vedic-graha-asc);
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.vedic-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+}
+.vedic-pill.is-tone-good, .vedic-pill.is-dignity-strong { color: var(--vedic-graha-mercury); border-color: var(--vedic-graha-mercury); }
+.vedic-pill.is-dignity-good { color: var(--vedic-graha-moon); border-color: var(--vedic-graha-moon); }
+.vedic-pill.is-tone-warn, .vedic-pill.is-dignity-weak, .vedic-pill.is-flag { color: var(--vedic-graha-mars); border-color: var(--vedic-graha-mars); }
+.vedic-pill.is-tone-accent, .vedic-pill.is-karaka { color: var(--vedic-graha-asc); border-color: var(--vedic-board-frame); background: var(--vedic-asc-fill); }
+
+.vedic-inline-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--vedic-graha-asc);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.vedic-inspector-copy { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; line-height: 1.55; color: var(--xy-text-secondary); }
+.vedic-inspector-copy p { margin: 0; }
+.vedic-inspector-keyword { color: var(--xy-text); font-weight: 600; }
+.vedic-inspector-sub { font-size: 12px; color: var(--vedic-graha-asc); }
+.vedic-inspector-pro-note {
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: var(--xy-surface-sunken);
+  font-size: 11.5px;
+  color: var(--xy-text-secondary);
+}
+
+.vedic-inspector-aspects { display: flex; flex-direction: column; gap: 6px; }
+.vedic-inspector-section-label { font-size: 11.5px; font-weight: 600; color: var(--xy-text-secondary); }
+.vedic-aspect-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.vedic-aspect-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  font-size: 11.5px;
+  color: var(--xy-text-secondary);
+}
+.vedic-aspect-chip strong { color: var(--xy-text); }
+.vedic-aspect-chip.is-interactive { cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .vedic-aspect-chip.is-interactive:hover { border-color: var(--vedic-board-frame); background: var(--vedic-asc-fill); } }.vedic-inspector-empty { margin: 0; font-size: 11.5px; color: var(--xy-text-muted); }
+
+/* ── Settings Drawer & Filter Bar ──────────────────────────────────── */
+.vedic-settings-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-bottom: 4px;
+}
+
+.vedic-settings-filter-pill {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.vedic-settings-filter-pill.is-active {
+  border-color: var(--vedic-board-frame);
+  background: var(--vedic-drishti-fill);
+  color: var(--xy-text);
+  font-weight: 650;
+}
+
+.vedic-drawer-pin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-sunken);
+  font-size: 12px;
+  color: var(--xy-text-secondary);
+}
+
+.vedic-settings-pro-cta {
+  padding: 12px 2px 4px;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vedic-settings-pro-cta p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--xy-text-secondary); }
+.vedic-settings-readonly-note {
+  margin: 2px 0 0;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: var(--xy-surface-sunken);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--xy-text-muted);
+}
+
+.vedic-settings-pane.is-in-drawer {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  height: auto;
+  max-height: none;
+}
+
+.vedic-table-row-clickable { cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .vedic-table-row-clickable:hover td, .vedic-table-row-clickable:hover th { background: var(--vedic-asc-fill); } }.vedic-table-row-clickable.is-selected td,
+.vedic-table-row-clickable.is-selected th { background: var(--vedic-drishti-fill); }
+.vedic-table-planet-btn {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* ── Mobile Natural Vertical Flow & Planet List ────────────────────── */
+.vedic-mobile-stage,
+.vedic-mobile-deck {
+  height: auto;
+  overflow: visible;
+}
+
+.vedic-mobile-inspector-dock {
+  width: 100%;
+}
+
+.vedic-mobile-deck .vedic-plain-deck,
+.vedic-mobile-deck .xuanyu-inspector-pane,
+.vedic-mobile-deck .vedic-plain-body,
+.vedic-mobile-deck .xuanyu-deck-content-scroll {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.vedic-mobile-planet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+}
+
+.vedic-mobile-planet-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  min-height: 56px;
+  border-radius: 10px;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  color: var(--xy-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.vedic-mobile-planet-card.is-selected {
+  border-color: var(--vedic-board-frame);
+  background: var(--vedic-drishti-fill);
+}
+
+.vedic-mpc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.vedic-mpc-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1.5px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.vedic-mpc-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vedic-mpc-title strong { font-size: 13.5px; color: var(--xy-text); }
+.vedic-mpc-title small { font-size: 11px; font-weight: 500; color: var(--xy-text-muted); }
+.vedic-mpc-title span { font-size: 11.5px; color: var(--xy-text-secondary); }
+.vedic-mpc-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+.vedic-mpc-right strong { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--xy-text); }
+.vedic-mpc-meta { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--xy-text-secondary); }
+.xuanyu-india-info-panel .xuanyu-india-tab-pane { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.xuanyu-india-info-panel :is(.xuanyu-info-card:not([data-slot="card"]), .xuanyu-india-d60-card, .xuanyu-india-dasha-syssel) {
+  min-width: 0;
+  padding: 12px;
+  gap: 8px;
+  color: var(--xy-text);
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+}
+.xuanyu-india-info-panel :is(.xuanyu-info-card-title, .xuanyu-india-d60-title) {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--xy-border);
+  color: var(--xy-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+.xuanyu-india-info-panel :is(.xuanyu-info-card-title, .xuanyu-india-d60-title)::before {
+  content: '';
+  flex: 0 0 15px;
+  height: 2px;
+  background: var(--xy-seal);
+  align-self: center;
+}
+.xuanyu-india-info-panel :is(.xuanyu-india-card-note, .xuanyu-india-cell-detail) { color: var(--xy-text-secondary); font-size: 11px; line-height: 1.5; }
+.xuanyu-india-info-panel .xuanyu-info-row {
+  align-items: baseline;
+  gap: 12px;
+  color: var(--xy-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.xuanyu-india-info-panel .xuanyu-info-row span { color: var(--xy-text-secondary); flex: 0 0 auto; }
+.xuanyu-india-info-panel .xuanyu-info-row strong { color: var(--xy-text); text-align: right; overflow-wrap: anywhere; }
+.xuanyu-india-info-panel .xuanyu-india-reference-row {
+  display: grid;
+  grid-template-columns: minmax(64px, auto) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--xy-border);
+  color: var(--xy-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.xuanyu-india-info-panel .xuanyu-india-reference-row:last-child { border-bottom: 0; }
+.xuanyu-india-info-panel .xuanyu-india-reference-label { color: var(--xy-text-secondary); }
+.xuanyu-india-info-panel .xuanyu-india-reference-value {
+  @apply flex flex-col items-end min-w-0;
+  gap: 2px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.xuanyu-india-info-panel .xuanyu-india-reference-value small, .xuanyu-india-info-panel .xuanyu-india-cell-detail {
+  display: block;
+  color: var(--xy-text-secondary);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.xuanyu-india-info-panel .xuanyu-india-reference-value small span { color: var(--xy-text-muted); }
+.xuanyu-india-info-panel .xuanyu-india-reference-section { display: flex; flex-direction: column; gap: 6px; }
+.xuanyu-india-info-panel .xuanyu-india-reference-list { list-style: none; margin: 0; padding: 0; }
+.xuanyu-india-info-panel :is(.xuanyu-india-pada-grid, .xuanyu-india-sav-grid) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.xuanyu-india-info-panel :is(.xuanyu-india-pada-cell, .xuanyu-india-sav-cell) {
+  @apply flex flex-col items-center min-w-0;
+  gap: 2px;
+  padding: 8px 3px;
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-sm);
+  color: var(--xy-text);
+  text-align: center;
+  font-size: 12px;
+}
+.xuanyu-india-info-panel :is(.xuanyu-india-pada-cell small, .sav-house, .sav-sign) { color: var(--xy-text-secondary); font-size: 11px; }
+.xuanyu-india-info-panel .sav-score { color: var(--xy-text); font-size: 15px; }
+.xuanyu-india-info-panel .xuanyu-india-sav-cell.is-good { border-color: var(--xy-border-strong); background: var(--xy-surface-raised); }
+.xuanyu-india-info-panel .xuanyu-india-shad-table:not([data-slot="table"]) {
+  display: block;
+  overflow-x: auto;
+  color: var(--xy-text);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.xuanyu-india-info-panel .xuanyu-india-shad-table { max-width: 100%; }
+.xuanyu-india-info-panel .xuanyu-india-shad-table:not([data-slot="table"]) :is(th, td) {
+  padding: 6px;
+  color: var(--xy-text);
+  border-color: var(--xy-border);
+  vertical-align: top;
+}
+.xuanyu-india-info-panel .xuanyu-india-shad-table:not([data-slot="table"]) th { color: var(--xy-text-secondary); font-weight: 600; }
+.xuanyu-india-info-panel .xuanyu-india-table-scroll .xuanyu-india-house-table:not([data-slot="table"]) { font-size: 11px; }
+.xuanyu-india-info-panel .xuanyu-india-table-scroll .xuanyu-india-house-table { display: table; width: 100%; min-width: 100%; table-layout: fixed; }
+.xuanyu-india-info-panel .xuanyu-india-house-table:not([data-slot="table"]) :is(th, td) { padding: 5px 2px; overflow-wrap: anywhere; }
+.xuanyu-india-info-panel .xuanyu-india-house-table :is(th, td) { white-space: normal; }
+.xuanyu-india-info-panel .xuanyu-india-house-table :is(th, td):nth-child(1) { width: 7%; }
+.xuanyu-india-info-panel .xuanyu-india-house-table :is(th, td):nth-child(2) { width: 12%; }
+.xuanyu-india-info-panel .xuanyu-india-house-table :is(th, td):nth-child(3) { width: 17%; }
+.xuanyu-india-info-panel .xuanyu-india-house-table :is(th, td):nth-child(4), .xuanyu-india-info-panel .xuanyu-india-house-table :is(th, td):nth-child(5) {
+  width: 10%;
+}
+.xuanyu-india-info-panel .xuanyu-india-house-table :is(th, td):nth-child(6) { width: 17%; }
+.xuanyu-india-info-panel .xuanyu-india-house-table :is(th, td):nth-child(7) { width: 27%; }
+.xuanyu-india-info-panel .xuanyu-india-bav-grid { display: table; width: 100%; table-layout: fixed; font-size: 11px; }
+.xuanyu-india-info-panel .xuanyu-india-bav-grid :is(th, td) { padding: 5px 1px; text-align: center; white-space: nowrap; }
+.xuanyu-india-info-panel .xuanyu-india-table-scroll .xuanyu-india-planet-summary:not([data-slot="table"]) { font-size: 11px; }
+.xuanyu-india-info-panel .xuanyu-india-table-scroll { overflow-x: auto; scrollbar-width: thin; }
+.xuanyu-india-info-panel .xuanyu-india-table-scroll .xuanyu-india-planet-summary { display: table; min-width: 100%; width: 100%; }
+.xuanyu-india-info-panel .xuanyu-india-planet-summary:not([data-slot="table"]) :is(th, td) { padding: 5px 3px; }
+.xuanyu-india-info-panel .xuanyu-india-planet-summary :is(th, td) { min-width: 0; white-space: nowrap; padding: 4px 2.5px; font-size: 11px; }
+.xuanyu-india-info-panel .xuanyu-india-planet-details { margin-top: 8px; }
+.xuanyu-india-info-panel .xuanyu-india-planet-details summary { padding: 6px 0; font-size: 11px; }
+.xuanyu-india-info-panel .xuanyu-india-planet-details .xuanyu-india-shad-table { width: max-content; }
+.xuanyu-india-info-panel .xuanyu-india-planet-details .xuanyu-india-shad-table :is(th, td) { min-width: 85px; }
+.xuanyu-india-info-panel :is(.xuanyu-india-varga-grid-item, .xuanyu-india-split-button, .xuanyu-india-dasha-drill-row, .xuanyu-india-d60-row, .xuanyu-india-yoga-row) {
+  color: var(--xy-text);
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-sm);
+  box-shadow: none;
+}
+.xuanyu-india-info-panel :is(.xuanyu-india-varga-grid-item.is-active, .xuanyu-india-split-button.is-active, .xuanyu-india-dasha-drill-row.is-current) {
+  color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+  border-color: var(--xy-accent);
+  box-shadow: none;
+}
+.xuanyu-india-info-panel :is(.xuanyu-varga-item-d, .xuanyu-india-emph, .xuanyu-india-dasha-drill-row.is-current .xuanyu-india-dasha-drill-lord strong) {
+  color: var(--xy-accent);
+}
+.xuanyu-india-info-panel :is(.xuanyu-varga-item-name, .xuanyu-india-d60-desc, .xuanyu-india-dasha-drill-meta em) { color: var(--xy-text-secondary); }
+.xuanyu-india-info-panel .xuanyu-india-dasha-cur-badge { color: var(--xy-accent-contrast); background: var(--xy-accent); }
+.xuanyu-india-info-panel :is(button, summary, input):focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
+.xuanyu-india-info-panel details summary { color: var(--xy-accent); cursor: pointer; }
+.xuanyu-india-info-panel .xuanyu-india-form-pane > section.xuanyu-india-data-list, .xuanyu-india-info-panel .xuanyu-india-form-pane > details {
+  min-width: 0;
+  padding: 12px;
+  color: var(--xy-text);
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+}
+.xuanyu-india-info-panel .xuanyu-india-form-pane :is(input:not([type="checkbox"]), select) { width: 100%; min-width: 0; padding: 6px 8px; }
+.xuanyu-india-info-panel .xuanyu-india-form-pane :is(input:not([type="checkbox"]), select):where(:not([data-native-dropdown])) {
+  min-height: 36px;
+  color: var(--xy-text);
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-sm);
+}
+.xuanyu-india-info-panel .xuanyu-india-form-pane label { line-height: 1.5; }
+.xuanyu-india-info-panel .xuanyu-india-form-pane label > :is(input:not([type="checkbox"]), select) { display: block; margin-top: 4px; }
+.xuanyu-india-info-panel .xuanyu-india-form-pane button:where(:not([role="checkbox"], .xy-select-trigger)) {
+  min-height: 36px;
+  padding: 6px 10px;
+  color: var(--xy-text);
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-sm);
+}
+.xuanyu-india-info-panel .xuanyu-india-form-pane button:disabled { opacity: .55; }
+.xuanyu-india-info-panel .xuanyu-india-tool-details > summary { font-weight: 600; }
+@media (max-width: 639px) {
+  .xuanyu-india-info-panel :is(.xuanyu-india-pada-grid, .xuanyu-india-sav-grid) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .xuanyu-india-info-panel .xuanyu-india-reference-row { grid-template-columns: minmax(56px, auto) minmax(0, 1fr); gap: 8px; }
+}
+.xuanyu-india-transit-row {
+  @apply flex flex-wrap items-center gap-(--xy-space-2);
+}
+.india-table-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr)); gap: 10px; margin-block: 12px; }
+.india-table-fields [data-slot="select-trigger"] { min-height: var(--xy-touch); width: 100%; }
+.india-data-table:not([data-slot="table"]) tbody tr:last-child td { border-bottom: 0; }
+.india-table-empty { padding: 18px 8px; color: var(--xy-text-secondary); }
+.india-yoga-rule-list { list-style: none; margin: 0; padding: 0; }
+.india-yoga-rule-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--xy-border);
+}
+.india-yoga-rule-list li:last-child { border-bottom: 0; }
+.india-yoga-rule-list li > span { font-size: 12px; color: var(--xy-text-secondary); overflow-wrap: anywhere; }
+.india-yoga-rule-list p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--xy-text-secondary); }
+.india-additional-tables, .india-yoga-rules, .india-transit-events { min-width: 0; }
+@media (max-width: 767px) {
+  .vedic-studio { padding-bottom: 16px; background: transparent; }
+  .vedic-studio .vedic-column-center {
+    @apply flex-col items-stretch overflow-visible;
+  }
+  .vedic-varga-shortcuts :where(button) {
+    min-height: var(--xy-touch);
+    height: var(--xy-touch);
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+  .vedic-chart-toolbar { margin-bottom: 6px; min-height: var(--xy-touch); gap: 6px; padding-inline: 2px; }
+  .vedic-chart-context { font-size: 12px; }
+  .vedic-zoom-btn {
+    @apply inline-flex flex-none items-center justify-center;
+    min-height: var(--xy-touch);
+    height: var(--xy-touch);
+    min-width: var(--xy-touch);
+    padding: 0 12px;
+    border: 1px solid var(--xy-border-strong);
+    border-radius: 8px;
+    background: var(--xy-surface-raised);
+    color: var(--xy-text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .xuanyu-india-square-shell { padding: 0; }
+  .xuanyu-india-square-board { width: 100%; max-width: 100%; max-height: none; border-radius: 10px; }
+  .xuanyu-india-square-board .xuanyu-india-square-house { top: 2px; left: 4px; flex-direction: row; align-items: baseline; gap: 2px; }
+  .xuanyu-india-square-board .xuanyu-india-square-roman,
+  .xuanyu-india-square-board button.xuanyu-india-square-roman.is-house-btn { position: relative; font-size: 11px; min-width: 14px; min-height: 14px; height: 14px; line-height: 1.1; z-index: 2; }
+  .xuanyu-india-square-board button.xuanyu-india-square-roman.is-house-btn::after { @apply absolute; content: ""; inset: -6px -10px; min-width: var(--xy-touch); min-height: 30px; }
+  .xuanyu-india-square-board .xuanyu-india-square-cusp { margin-top: 0; font-size: 8px; }
+  .xuanyu-india-square-board .xuanyu-india-square-sign { right: 3px; bottom: 2px; height: 13px; font-size: 10px; }
+  .xuanyu-india-square-board .xuanyu-india-square-sign-name { font-size: 8px; }
+  .xuanyu-india-square-board .xuanyu-india-square-objects,
+  .xuanyu-india-square-board .xuanyu-india-square-objects[data-planet-count="crowded"] { inset: 16px 2px 15px 2px; gap: 1px 3px; align-content: center; }
+  .xuanyu-india-square-board button.xuanyu-india-planet-action[aria-pressed] { position: relative; min-width: 22px; min-height: 16px; height: auto; padding: 1px 2px; line-height: 1.05; }
+  .xuanyu-india-square-board button.xuanyu-india-planet-action[aria-pressed]::after { @apply absolute; content: ""; inset: -6px -4px; }
+  .xuanyu-india-square-object { font-size: 9.5px; gap: 1px; }
+  .xuanyu-india-square-object-name { font-size: 10px; font-weight: 700; }
+  .xuanyu-india-square-object-degree, .xuanyu-india-square-retro { font-size: 8px; }
+  .xuanyu-india-square-center { gap: 3px; padding: 6px; }
+  .xuanyu-india-square-center-d { font-size: 15px; }
+  .xuanyu-india-square-center-label, .xuanyu-india-square-center-note { font-size: 9px; line-height: 1.3; text-wrap: balance; }
+  .xuanyu-india-center-badge { padding: 4px 10px; }
+  .xuanyu-india-dasha-syssel-row { grid-template-columns: minmax(0, 1fr); }
+  .vedic-chart-viewport { height: auto; overflow-x: auto; overscroll-behavior-x: contain; }
+  .vedic-chart-viewport.is-zoomed .vedic-chart-stage { width: 600px; height: 600px; }
+  .vedic-chart-viewport.is-zoomed .xuanyu-india-square-board { width: 592px; max-width: none; max-height: none; }
+  .vedic-plain-planet-row { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; padding: 8px; }
+  .vedic-plain-planet-row .vedic-pr-name em { display: none; }
+  .vedic-big-four-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vedic-current-dasha-row { grid-template-columns: 1fr; }
+  .vedic-ai-prompt-grid { grid-template-columns: 1fr; }
+}
+.xuanyu-sidebar-pane, .xuanyu-inspector-pane {
+  border-color: var(--xy-hairline);
+  box-shadow: none;
+}
+.xuanyu-india-square-board {
+  border-color: var(--vedic-board-frame);
+  box-shadow: none;
+}
+.xuanyu-india-square-cell { border: 0; }
+.xuanyu-india-square-center { border: 0; box-shadow: none; }
+.xuanyu-india-square-roman, .xuanyu-india-square-center-d, .xuanyu-side-panel-title { font-family: var(--xy-font-display); }
+.xuanyu-india-square-cusp, .xuanyu-india-square-object-degree, .xuanyu-india-dasha-drill-meta span, .sav-score, .xuanyu-india-shad-table td, .xuanyu-india-info-panel .xuanyu-info-row strong {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.xuanyu-india-center-badge { border-color: var(--xy-hairline-strong); box-shadow: none; }
+.xuanyu-india-info-panel :is(.xuanyu-info-card:not([data-slot="card"]), .xuanyu-india-d60-card, .xuanyu-india-dasha-syssel) {
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.xuanyu-india-varga-grid-item, .xuanyu-india-split-button, .xuanyu-india-dasha-drill-row {
+  transition: border-color var(--xy-fast, 140ms) var(--xy-ease-snap), background-color var(--xy-fast, 140ms) var(--xy-ease-snap), transform 120ms var(--xy-ease-snap);
+}
+.xuanyu-india-varga-grid-item:active:not(:disabled), .xuanyu-india-split-button:active:not(:disabled), .xuanyu-india-dasha-drill-row:active:not(:disabled) {
+  transform: scale(0.97);
+}
+@container xy-studio (max-width: 1079px) {
+  .xy-observatory-chart-preview .vedic-studio,
+  .xy-observatory-chart-preview .vedic-workspace-shell {
+    flex: none;
+    height: auto;
+    overflow: visible;
+  }
+
+  .xy-observatory-chart-preview .vedic-pc-workspace {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+
+  .xy-observatory-chart-preview .vedic-stage-region,
+  .xy-observatory-chart-preview .vedic-column-center,
+  .xy-observatory-chart-preview .vedic-column-right,
+  .xy-observatory-chart-preview .vedic-deck-body-stack,
+  .xy-observatory-chart-preview .vedic-deck-base-layer {
+    flex: none;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .xy-observatory-chart-preview .vedic-chart-viewport,
+  .xy-observatory-chart-preview .vedic-chart-viewport[data-chart-view="single"],
+  .xy-observatory-chart-preview .vedic-chart-stage {
+    container-type: inline-size;
+    height: auto;
+    min-height: 360px;
+    overflow: visible;
+  }
+
+  .xy-observatory-chart-preview .xuanyu-india-square-shell {
+    height: auto;
+    min-height: 360px;
+    overflow: visible;
+  }
+
+  .xy-observatory-chart-preview .xuanyu-india-square-board,
+  .xy-observatory-chart-preview .vedic-chart-viewport[data-chart-view="single"] .xuanyu-india-square-board {
+    width: min(calc(100% - 12px), 460px);
+    max-width: calc(100% - 12px);
+    max-height: none;
+    aspect-ratio: 1 / 1;
+    height: auto;
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xuanyu-india-square-board button.xuanyu-india-planet-action[aria-pressed], .xuanyu-india-square-cell, .xuanyu-india-diagram-house, .xuanyu-india-planet-tooltip,
+  .xuanyu-india-varga-grid-item, .xuanyu-india-split-button, .xuanyu-india-dasha-drill-row { transition: none; }
+  .xuanyu-india-varga-grid-item:active:not(:disabled), .xuanyu-india-split-button:active:not(:disabled), .xuanyu-india-dasha-drill-row:active:not(:disabled) {
+    transform: none;
+  }
+}
+}

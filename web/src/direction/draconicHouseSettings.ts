@@ -6,7 +6,7 @@ export const DRACONIC_HOUSE_LABELS: Record<DraconicHouseMode, string> = {
   shift: "本命宫头平移（保留分宫制）",
 };
 export const DRACONIC_HOUSE_SETTINGS_KEY = "horosa.draconic.settings.v1";
-export const DRACONIC_HOUSE_SETTINGS_EVENT = "horosa:draconic-house-settings";
+export const DRACONIC_HOUSE_SETTINGS_EVENT = "xuanyu:draconic-house-settings";
 const settings = definePageSettings(DRACONIC_HOUSE_SETTINGS_KEY, {
   houseMode: { label: "宫位口径", def: "whole", oneOf: ["whole", "shift"] },
 });

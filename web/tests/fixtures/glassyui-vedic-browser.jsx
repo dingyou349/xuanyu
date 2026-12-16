@@ -6,8 +6,8 @@ import { applyThemeCssVariables } from "/src/theme/themeConfig.ts";
 import { applyPaperTone } from "/src/shell/appearance.ts";
 import { VedicStudio } from "/src/renderers/vedic/VedicStudio.tsx";
 import { VedicSettingsSidebar } from "/src/renderers/vedic/VedicSettingsSidebar.tsx";
-import { TechniqueQuickFunctionsProvider } from "/src/components/result/TechniqueQuickFunctions.tsx";
-import { writeIndiaChartStyle } from "/src/renderers/vedic/indiaChartStyleStore.ts";
+import { TechniqueQuickFunctionsProvider } from "/src/components/workbench/TechniqueQuickFunctions.tsx";
+import { writeIndiaChartStyle } from "/src/renderers/vedic/vedicChartStyleStore.ts";
 
 const doc = globalThis.document;
 const root = createRoot(doc.getElementById("fixture"));

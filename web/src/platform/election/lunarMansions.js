@@ -63,20 +63,28 @@ export const TOPIC_MANSION_MAP = {
 	team_departure: { good: 'travel_good', bad: 'travel_bad' },
 	marriage: { good: 'love', bad: 'destructive' },
 	pursue_love: { good: 'love', bad: 'destructive' },
+	job_hunt: { good: 'gain', bad: 'destructive' },
 	banquet: { good: 'love', bad: 'destructive' },
+	inauguration: { good: 'gain', bad: 'destructive' },
 	business: { good: 'gain', bad: 'destructive' },
 	trade: { good: 'gain', bad: 'destructive' },
 	buy_property: { good: 'gain', bad: 'destructive' },
 	buy_land: { good: 'gain', bad: 'destructive' },
 	renovation: { good: 'gain', bad: 'destructive' },
 	registration: { good: 'gain', bad: 'destructive' },
+	application: { good: 'gain', bad: 'destructive' },
 	contract: { good: 'gain', bad: 'destructive' },
 	buy_car: { good: 'gain', bad: 'destructive' },
+	deliver_car: { good: 'gain', bad: 'destructive' },
 	surgery: { good: 'heal', bad: 'destructive' },
+	medication: { good: 'heal', bad: 'destructive' },
 	diet: { good: 'heal', bad: 'destructive' },
+	quit_habit: { good: 'heal', bad: 'destructive' },
 	move_in: { good: 'gain', bad: 'destructive' },
 	organization: { good: 'gain', bad: 'destructive' },
 	blessing: { good: 'love', bad: 'destructive' },
+	altar: { good: 'love', bad: 'destructive' },
+	ritual: { good: 'love', bad: 'destructive' },
 	general_day: { good: null, bad: 'destructive' },
 	// R2 六新分科
 	planting: { good: 'gain', bad: 'destructive' },
@@ -96,7 +104,7 @@ export function mansionOf(lon, anchor, year){
 		const offset = ((SHERATAN_LON_1995 + (y - 1995) * 50.27 / 3600) % 360 + 360) % 360;
 		L = ((L - offset) % 360 + 360) % 360;
 	}
-	const idx = Math.min(27, Math.floor(L / MANSION_SPAN));
+	const idx = Math.max(0, Math.min(27, Math.floor(L / MANSION_SPAN + 1e-9)));
 	return LUNAR_MANSIONS[idx];
 }
 

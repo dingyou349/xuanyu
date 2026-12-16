@@ -12,6 +12,7 @@ import { cardMeaning, displayNameCn } from "./engine/cardSchema.js";
 import { getDeck } from "./engine/deckRegistry.js";
 import { decanTimingOf } from "./engine/timingMethods.js";
 import { orientationLabel } from "./engine/spreads.js";
+import type { TarotCardRecord } from "./tarotTypes";
 
 export interface DailyCourseInput {
   /** 公历日期 YYYY-MM-DD（原版 = 当日） */
@@ -23,14 +24,14 @@ export interface DailyCourseInput {
   /** 三镜读法沿用当前工作台的逆位读法；抽牌本身仍只使用 reversals。 */
   reversalMode?: string;
   /** 原版 drawing 口径的三镜体系固定为 manual/waite/degrees */
-  meaningDeckOf?: (card: any) => any;
+  meaningDeckOf?: (card: TarotCardRecord) => unknown;
 }
 
 export interface DailyCourse {
   dateStr: string;
   seed: string;
   deckId: string;
-  card: any;
+  card: TarotCardRecord;
   nameCn: string;
   isReversed: boolean;
   orientation: string;

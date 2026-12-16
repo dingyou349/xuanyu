@@ -11,6 +11,7 @@ interface Input {
   owner: string;
   mode: AiMode;
   custom: CustomApiConfig;
+  providerId?: string;
   apiBase: string;
   status: AiStatus | null;
   route: ModelRoute;
@@ -29,7 +30,7 @@ export async function buildScheduledRuntime(input: Input): Promise<ScheduledRunt
       const url = new URL(input.custom.endpoint);
       if (!['http:', 'https:'].includes(url.protocol)) throw Error('invalid protocol');
       endpoint = url.href.replace(/\/+$/, '');
-    } catch { throw new ScheduledExecutionError('请先配置有效的模型接口地址。'); }
+    } catch { throw new ScheduledExecutionError('请先配置有效的模型服务地址。'); }
     if (!(input.route.model || input.custom.model).trim()) throw new ScheduledExecutionError('请先配置模型名称。');
   }
   if (!globalThis.crypto?.subtle) throw new ScheduledExecutionError('当前环境无法安全保存模型快照。');
@@ -43,6 +44,7 @@ export async function buildScheduledRuntime(input: Input): Promise<ScheduledRunt
     input.custom.streamStallMs ?? null, input.custom.streamMaxMs ?? null, input.route.thinkingLevel ?? null,
     input.sampling.thinkingLevel ?? 'default', input.sampling.stopSequences ?? [], input.sampling.frequencyPenalty ?? null,
     input.sampling.presencePenalty ?? null, input.sampling.jsonOutput ?? false);
+  if (input.mode === 'custom' && input.providerId) selected.push('provider', input.providerId);
   const bytes = new TextEncoder().encode(JSON.stringify(selected));
   const hash = await globalThis.crypto.subtle.digest('SHA-256', bytes);
   const digest = [...new Uint8Array(hash)].map(value => value.toString(16).padStart(2, '0')).join('');

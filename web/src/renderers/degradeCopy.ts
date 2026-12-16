@@ -1,34 +1,23 @@
 /**
- * 渲染层降级文案的唯一出口（E4a 第二批，2026-10-23）。
+ * 渲染层降级文案的唯一出口。
  *
- * 背景：全库「未取数」曾达 1198 处，其中相当一部分把「调用失败」也写成「未取数」，
- * 用户无法区分「本版没有这个能力」「缺输入」「请求失败」三种完全不同的状态。
- * 本模块把三类语义固定下来，新代码一律经此产出文案：
- *
- *   (b) notProvided(capability)  端点/能力本版确实没有 → 「该功能本版未提供：<能力>」
- *   (c) notFetched(detail)       端点在、本次没有数据（缺输入 / 未点实算 / 后端返回空）
- *                                → 「未取数：<缺什么>」，detail 必须写清缺什么，禁止只写「未取数」
- *   (a) fetchFailed(reason)      请求发出去了但失败 → 「取数失败：<后端/网络原始错误>」
- *
- * 判定口径（写文档/测试时同样适用）：
- *   · 变量是 catch 到的错误 / Promise reject 原因 / RPC 返回的 error 字段 → fetchFailed
- *   · 变量是「缺 dateStr / 缺经纬度 / 缺 chart 字段 / 尚未点击实算」的说明 → notFetched
- *   · 端点在本仓不存在且没有任何替代实现 → notProvided
- *
- * 反例（历史）：已移除的媒体面板曾把 describeError(error) 的结果直接拼成「未取数：<错误>」，
- * 把网络失败说成没数据；web/src/renderers/dice/DicePanel.tsx 曾把同一句话写成
- * 「未取数：/predict/dice 取数失败——<错误>」，两个前缀互相打架。
+ * 将三类语义固定下来，新代码一律经此产出面向用户的清晰文案：
+ *   (b) notProvided(capability)  本版确实没有的能力 → 「当前版本暂不支持：<能力>」
+ *   (c) notFetched(detail)       缺少输入、未点击推算或暂未生成 → 「暂无数据：<缺什么>」
+ *   (a) fetchFailed(reason)      请求或计算失败 → 「计算暂未完成：<人话摘要>」
  */
 
-/** 三类降级语义的稳定标签；grep 实现与测试都以这三个字面量为准。 */
-export const DEGRADE_LABELS = {
-  notFetched: "未取数",
-  notProvided: "该功能本版未提供",
-  fetchFailed: "取数失败",
+/** 三类降级语义的稳定标签；实现与测试均以此为准。 */
+const DEGRADE_LABELS = {
+  notFetched: "暂无数据",
+  notProvided: "当前版本暂不支持",
+  fetchFailed: "计算暂未完成",
 } as const;
 
-/** 把任意 thrown 值压成一行可读原因（保留后端原文，便于用户/日志定位）。 */
-export function reasonText(error: unknown): string {
+const SERVICE_UNAVAILABLE_SUMMARY = "当前服务响应较慢或暂未就绪，请稍后重试";
+
+/** 把任意 thrown 值提取成技术原因单行文本，供日志或诊断辅助使用。 */
+export function technicalReasonText(error: unknown): string {
   if (error instanceof Error) return error.message;
   if (typeof error === "string") return error;
   try {
@@ -38,17 +27,61 @@ export function reasonText(error: unknown): string {
   }
 }
 
-/** 「未取数：<缺什么>」——缺输入 / 未实算 / 后端返回空。detail 必填。 */
+const TECHNICAL_FAILURE_RE =
+  /failed to fetch|networkerror|load failed|fetch failed|econnrefused|etimedout|enotfound|econnreset|socket hang up|abort|timeout|timed out|http\s*5\d\d|status\s*5\d\d|\b502\b|\b503\b|\b504\b|bad gateway|service unavailable|gateway|wasm abi|xuanyu_alloc|空指针|nul\s*结尾|syntaxerror|unexpected token|不可达|未就绪|未启动|连接失败|无法连接|请求超时/i;
+
+function isRawJsonLike(text: string): boolean {
+  return /^\s*[\[{][\s\S]*[\]}]\s*$/.test(text);
+}
+
+function cleanTechnicalPrefix(text: string): string {
+  return text
+    .replace(/^\[[^\]]+\]\s*/g, "")
+    .replace(/（[^）]*\bHTTP\s*\d{3}[^）]*）/gi, "")
+    .replace(/\(\s*HTTP\s*\d{3}\s*\)/gi, "")
+    .replace(/\bResultCode\s*=\s*-?\d+\b[：:]?\s*/gi, "")
+    .trim();
+}
+
+function humanizeFailureReason(reason: unknown): string {
+  const raw = technicalReasonText(reason).trim();
+  if (!raw || raw === "null" || raw === "undefined" || isRawJsonLike(raw)) {
+    return SERVICE_UNAVAILABLE_SUMMARY;
+  }
+  const firstLine = raw.split(/\r?\n/)[0]?.trim() ?? "";
+  if (!firstLine || isRawJsonLike(firstLine)) {
+    return SERVICE_UNAVAILABLE_SUMMARY;
+  }
+
+  // 保留中文调用方拼接的领域前缀（如「骰子盘：...」「天象盘——...」），同时把底层报错转为人话
+  const prefixMatch = /^([\u4e00-\u9fa5A-Za-z0-9·／/（）()\s]{1,20}?)(——|[：:])([\s\S]+)$/.exec(firstLine);
+  if (prefixMatch) {
+    const [, prefix, sep, tail] = prefixMatch;
+    const cleanedTail = cleanTechnicalPrefix(tail);
+    if (!cleanedTail || isRawJsonLike(cleanedTail) || TECHNICAL_FAILURE_RE.test(tail)) {
+      return `${prefix.trim()}${sep}${SERVICE_UNAVAILABLE_SUMMARY}`;
+    }
+    return `${prefix.trim()}${sep}${cleanedTail}`;
+  }
+
+  const cleaned = cleanTechnicalPrefix(firstLine);
+  if (!cleaned || isRawJsonLike(cleaned) || TECHNICAL_FAILURE_RE.test(firstLine)) {
+    return SERVICE_UNAVAILABLE_SUMMARY;
+  }
+  return cleaned;
+}
+
+/** 「暂无数据：<缺什么>」——缺输入 / 未推算 / 暂未生成结果。detail 必填。 */
 export function notFetched(detail: string): string {
   return `${DEGRADE_LABELS.notFetched}：${detail}`;
 }
 
-/** 「该功能本版未提供：<能力>」——端点或引擎在本仓不存在，属产品边界而非故障。 */
+/** 「当前版本暂不支持：<能力>」——当前版本边界，非服务故障。 */
 export function notProvided(capability: string): string {
   return `${DEGRADE_LABELS.notProvided}：${capability}`;
 }
 
-/** 「取数失败：<真实错误>」——请求失败，必须保留原始错误文本。 */
+/** 「计算暂未完成：<清晰原因>」——请求或计算失败，屏蔽底层堆栈/裸 JSON/HTTP 码。 */
 export function fetchFailed(reason: unknown): string {
-  return `${DEGRADE_LABELS.fetchFailed}：${reasonText(reason)}`;
+  return `${DEGRADE_LABELS.fetchFailed}：${humanizeFailureReason(reason)}`;
 }

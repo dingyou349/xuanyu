@@ -1,12 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { Chart } from "../src/types";
-import { JingJueBoard } from "../src/renderers/mundane/JingJueBoard";
+import { JingJueBoard } from "../src/renderers/divination/JingJueBoard";
 
 vi.mock("../src/components/result/ManticResultSnapshotSink", () => ({ ManticResultSnapshotSink: () => null }));
-vi.mock("../src/renderers/liuyao/LiuYaoTimePlace", () => ({
-  liuyaoCoordinate: (value: unknown) => typeof value === "number" ? value : undefined,
-  LiuYaoTimePlace: ({ value, onChange }: any) => <button onClick={() => onChange({ ...value, date: "1990-01-02" })}>更改荆诀时间</button>,
+vi.mock("../src/components/time/TimePlaceControls", () => ({
+  parseCoordinateDegrees: (value: unknown) => typeof value === "number" ? value : undefined,
+  TimePlaceControls: ({ value, onChange }: any) => <button onClick={() => onChange({ ...value, date: "1990-01-02" })}>更改荆诀时间</button>,
 }));
 
 const result = {
@@ -23,7 +23,6 @@ function chart(seed = 19900101): Chart {
     params: { date: "1990-01-01", time: "12:00:00", zone: "+08:00", latitude: 30, longitude: 120, gender: "male", options: { seed } },
     result: { ...result, seed, jingjue: { ...result.jingjue, seed } } } as Chart;
 }
-beforeEach(() => vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("荆诀工作台", () => {

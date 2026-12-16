@@ -19,7 +19,7 @@ export function loadIndiaTransit(request:IndiaTransitRequest,force=false):Promis
     const cached=cache.get(key);if(cached)return Promise.resolve(cached);
     const active=inflight.get(key);if(active)return active;
   }else cache.delete(key);
-  const task=Promise.resolve().then(()=>invokeUniversalBackendRpc('astroextra/transitevents',request)).then(response=>{
+  const task=Promise.resolve().then(()=>invokeUniversalBackendRpc<{ResultCode?:number|string|null;message?:string;Result?:unknown;result?:unknown}|null>('astroextra/transitevents',request)).then(response=>{
     if(response?.ResultCode!=null&&Number(response.ResultCode)!==0)throw Error(response?.message||'穿界计算失败');
     const result=validateIndiaTransitResult(response?.Result??response?.result??response);
     if(result.days!==request.transitDays||result.rows.some(row=>row.kind!==request.transitKind||request.transitPlanet!=='all'&&row.planet!==request.transitPlanet))throw Error('穿界结果与所选范围不一致');

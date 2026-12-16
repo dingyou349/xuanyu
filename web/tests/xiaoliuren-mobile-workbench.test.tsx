@@ -1,19 +1,18 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { XiaoLiuRenBoard } from "../src/renderers/mundane/XiaoLiuRenBoard";
+import { XiaoLiuRenBoard } from "../src/renderers/divination/XiaoLiuRenBoard";
 import { invokeCnyibuNativeResult } from "../src/renderers/cnyibuNativeRpc";
 import { calculateChartNative } from "../src/platform/tauriBridge";
 
 vi.mock("../src/renderers/cnyibuNativeRpc", () => ({ invokeCnyibuNativeResult: vi.fn() }));
 vi.mock("../src/platform/tauriBridge", () => ({ calculateChartNative: vi.fn().mockResolvedValue({ result: { liureng: { nongli: { monthInt: 12, dayInt: 5 }, fourColumns: { time: { ganzi: "甲午" } } } } }) }));
-vi.mock("../src/renderers/liuyao/LiuYaoTimePlace", () => ({
-  liuyaoCoordinate: (value: unknown) => typeof value === "number" ? value : undefined,
-  LiuYaoTimePlace: () => <div>占时时地</div>,
+vi.mock("../src/components/time/TimePlaceControls", () => ({
+  parseCoordinateDegrees: (value: unknown) => typeof value === "number" ? value : undefined,
+  TimePlaceControls: () => <div>占时时地</div>,
 }));
 
 beforeEach(() => {
   localStorage.clear();
-  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("matchMedia", (query: string) => ({ media: query, matches: query === "(max-width: 767px)", addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   vi.mocked(invokeCnyibuNativeResult).mockResolvedValue({ chuan: ["大安", "小吉", "空亡"], analysis: {} });
 });

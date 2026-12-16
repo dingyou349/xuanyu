@@ -38,9 +38,10 @@ describe("名人库导入反馈", () => {
     expect(reply).not.toHaveBeenCalled();
     expect(imported).not.toHaveBeenCalled();
     await act(async () => { finish(false); });
+    const expectedOrigin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "*";
     await waitFor(() => expect(reply).toHaveBeenCalledWith(expect.objectContaining({
       type: "astrodata:importResult", status: "failed", requestId: "test-1",
-    }), "*"));
+    }), expectedOrigin));
     expect(imported).not.toHaveBeenCalled();
     expect(state.activate).not.toHaveBeenCalled();
   });
@@ -58,7 +59,8 @@ describe("名人库导入反馈", () => {
     })));
     expect(state.save).not.toHaveBeenCalled();
     expect(imported).toHaveBeenCalledWith(existing);
-    expect(reply).toHaveBeenCalledWith(expect.objectContaining({ status: "exists", requestId: "test-2" }), "*");
+    const expectedOrigin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "*";
+    expect(reply).toHaveBeenCalledWith(expect.objectContaining({ status: "exists", requestId: "test-2" }), expectedOrigin);
   });
 
   it("内嵌页只在宿主回报后显示结果，并阻止重复提交", () => {

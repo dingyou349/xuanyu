@@ -8,7 +8,7 @@ import { sourceSignature } from '../src/ai/sourceIdentity';
 import { createCaseTechniqueCache, prepareCaseTechniqueResults } from '../src/ai/caseTechniqueComputation';
 import { buildAiExportDocument } from '../src/platform/aiExport';
 import { chooseSelectOption } from './helpers/select';
-const base = process.env.HOROSA_MOUNT_TEST_URL;
+const base = process.env.XUANYU_MOUNT_TEST_URL;
 function source(id = 'sanshi-live') {
   return { kind: 'sanshi', name: '三式合成冻结验收', recordType: 'case', id,
     calculatedAt: '2020-06-01T04:34:56Z', params: { date: '2020-06-01', time: '12:34:56', zone: '+08:00',
@@ -29,7 +29,7 @@ async function complete() {
 let fixture: any;
 beforeAll(async () => {
   if (!base) return;
-  window.HOROSA_API_BASE_URL = base;
+  window.XUANYU_API_BASE_URL = base;
   const chart = source('sanshi-fixture'); render(panel(chart));
   const record = await complete();
   const { sanshiCaseForArchive } = await import('../src/platform/sanshiCase');
@@ -38,7 +38,7 @@ beforeAll(async () => {
 }, 60_000);
 beforeEach(() => { localStorage.clear(); snapshots.__resetTechniqueSnapshots(); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
-afterAll(() => { delete window.HOROSA_API_BASE_URL; });
+afterAll(() => { delete window.XUANYU_API_BASE_URL; });
 describe.runIf(Boolean(base))('3.14 三式完整事盘保存', () => {
   it('saves minute-precision time input and restores its complete body without recasting', async () => {
     const chart = source('sanshi-minute-time'); chart.params.time = '12:34';
@@ -104,9 +104,9 @@ describe.runIf(Boolean(base))('3.14 三式完整事盘保存', () => {
     render(<AIPanel currentChart={frozen} />);
     const toolbar = screen.getByRole('region', { name: '案例与技法选择' });
     await waitFor(() => expect(within(toolbar).getAllByRole('button', { name: /^移除技法 / })).toHaveLength(1));
-    fireEvent.click(within(toolbar).getByRole('button', { name: '挂载设置 (1)' }));
-    const dialog = await screen.findByRole('dialog', { name: '挂载设置' });
-    const preview = within(dialog).getByRole('region', { name: '本轮挂载上下文预览' });
+    fireEvent.click(within(toolbar).getByRole('button', { name: '关联设置 (1)' }));
+    const dialog = await screen.findByRole('dialog', { name: '关联设置' });
+    const preview = within(dialog).getByRole('region', { name: '本轮参考资料预览' });
     await waitFor(() => expect(preview).toHaveTextContent('三式合成保存问题'), { timeout: 20_000 });
     expect(preview).toHaveTextContent('【太乙】'); expect(preview).toHaveTextContent('【大六壬】');
     expect(preview).not.toHaveTextContent('未提供：');

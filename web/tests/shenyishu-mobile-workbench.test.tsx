@@ -1,17 +1,16 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { Chart } from "../src/types";
-import { ShenYiShuBoard } from "../src/renderers/mundane/ShenYiShuBoard";
+import { ShenYiShuBoard } from "../src/renderers/divination/ShenYiShuBoard";
 import { chooseSelectOption } from "./helpers/select";
 
 vi.mock("../src/components/result/ManticResultSnapshotSink", () => ({ ManticResultSnapshotSink: () => null }));
-vi.mock("../src/renderers/liuyao/LiuYaoTimePlace", () => ({
-  liuyaoCoordinate: (value: unknown) => typeof value === "number" ? value : undefined,
-  LiuYaoTimePlace: () => <div>占时时地</div>,
+vi.mock("../src/components/time/TimePlaceControls", () => ({
+  parseCoordinateDegrees: (value: unknown) => typeof value === "number" ? value : undefined,
+  TimePlaceControls: () => <div>占时时地</div>,
 }));
 
 beforeEach(() => {
-  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("matchMedia", (query: string) => ({ media: query, matches: query === "(max-width: 767px)",
     addEventListener: vi.fn(), removeEventListener: vi.fn() }));
 });

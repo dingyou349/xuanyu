@@ -1,12 +1,17 @@
 import { renderWorkspace } from "./helpers/render-workspace";
 import React from 'react';
-import {cleanup, fireEvent, render, screen, within} from '@testing-library/react';
-import {afterEach, describe, expect, it, vi} from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {ModuleResults} from '../src/ModuleResults';
+import { writeAstroWheelVisualStyle } from '../src/renderers/astro/astroWheelVisualStore';
+
+beforeEach(() => {
+  localStorage.clear();
+  writeAstroWheelVisualStyle("classical");
+});
 
 vi.mock('../src/renderers/relative/RelativeWorkbench',()=>({RelativeWorkbench:()=>null}));
-vi.mock('../src/renderers/AuxiliaryChartBoard',()=>({AuxiliaryChartBoard:()=>null}));
-afterEach(cleanup);
+vi.mock('../src/renderers/auxiliary/AuxiliaryChartBoard',()=>({AuxiliaryChartBoard:()=>null}));
 
 describe('ModuleResults Western chart presentation',()=>{
   it('shows supplied partial points with the natal wheel and keeps fixed orientation without inventing houses',async ()=>{
@@ -20,7 +25,8 @@ describe('ModuleResults Western chart presentation',()=>{
     expect(svg.querySelector('[data-natal-glyph="Sun"]')).toBeTruthy();
     expect(svg.querySelector('[data-natal-glyph="Asc"]')).toBeTruthy();
     expect(svg.querySelectorAll('.house-radial-sector')).toHaveLength(0);
-    expect(Number(svg.querySelector('[data-natal-glyph="Sun"]')!.getAttribute('x'))).toBeGreaterThan(400);
+    const sunGlyph = svg.querySelector('[data-natal-glyph="Sun"]')!;
+    expect(Number(sunGlyph.getAttribute('data-glyph-x') ?? sunGlyph.getAttribute('x'))).toBeGreaterThan(400);
     expect(within(svg.closest('section')!).getByText('Sun')).toBeTruthy();
     expect(screen.getByRole('img',{name:'第二人星盘实际黄经'}).querySelector('[data-natal-glyph="Moon"]')).toBeTruthy();
   });

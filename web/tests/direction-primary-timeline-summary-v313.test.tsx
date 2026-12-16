@@ -1,6 +1,6 @@
 import React from 'react';
-import {afterEach,describe,expect,it,vi} from 'vitest';
-import {cleanup,fireEvent,render,screen} from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import {AstroPrimaryEventTimeline} from '../src/direction/AstroPrimaryEventTimeline';
 import {primaryTimelinePointSegments} from '../src/direction/astroPrimaryTimelineLayout';
 import type {PdEventRow,PdQueryParams} from '../src/direction/primaryDirectionEngine';
@@ -9,7 +9,6 @@ const params:PdQueryParams={date:'1990/01/01',time:'12:00:00',birth:'1990/01/01 
 const row=(seq:number,degree:number,date:string,promittorId:string,significatorId:string)=>({
  seq,degree,date,promittorId,significatorId,isConverse:degree<0
 } as PdEventRow);
-afterEach(()=>{cleanup();localStorage.clear();});
 
 describe('真实天球事件章与摘要',()=>{
  it('扩展点优先采用参考字体槽位，只有无短字形时才使用中文或原名',()=>{
@@ -35,9 +34,15 @@ describe('真实天球事件章与摘要',()=>{
   const first=svg.querySelector('[data-seq="1"]')!;
   const second=svg.querySelector('[data-seq="2"]')!;
   const third=svg.querySelector('[data-seq="3"]')!;
-  expect(first.querySelector('text')?.textContent).toBe('G急动→H');
-  expect(second.querySelector('text')?.textContent).toBe('B急动→p');
-  expect(third.querySelector('text')?.textContent).toBe('A世平ASC→1');
+  expect(first.querySelector('[data-planet-id="Saturn"]')).toBeTruthy();
+  expect(first.querySelector('[data-planet-id="Uranus"]')).toBeTruthy();
+  expect(Array.from(first.querySelectorAll('text')).map(n=>n.textContent).join('')).toBe('急动→');
+  expect(second.querySelector('[data-planet-id="Moon"]')).toBeTruthy();
+  expect(second.querySelector('[data-planet-id="Pars Fortuna"]')).toBeTruthy();
+  expect(Array.from(second.querySelectorAll('text')).map(n=>n.textContent).join('')).toBe('急动→');
+  expect(third.querySelector('[data-planet-id="Sun"]')).toBeTruthy();
+  expect(third.querySelector('[data-planet-id="MC"]')).toBeTruthy();
+  expect(Array.from(third.querySelectorAll('text')).map(n=>n.textContent).join('')).toBe('世平ASC→');
   expect(first.querySelector('title')?.textContent).toBe('顺向 1°03′ 土急平行·MER → 天 · 1991-01-19 08:47:27');
   expect(second.querySelector('title')?.textContent).toBe('逆向 2°01′ 月急平行·HOR → 福点 · 1992-01-04 21:50:29');
   expect(third.querySelector('title')?.textContent).toBe('顺向 6°00′ 日世平行·ASC → 中天 · 1994-01-04 21:50:29');

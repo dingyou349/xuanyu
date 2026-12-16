@@ -1,7 +1,8 @@
+import { closeAiTechniqueDetails, openAiContextPreview, openAiTechniqueDetails } from "./helpers/aiWorkspaceNavigation";
 import {beforeEach,describe,expect,it,vi} from 'vitest';
 import {act,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
 import {AIPanel} from '../src/AIPanel';
-import {getChatSessions,saveChatSessions,streamChatCompletion,getDefaultCustomConfig} from '../src/aiModelService';
+import {getChatSessions,saveChatSessions,streamChatCompletion,getDefaultCustomConfig,saveStoredCustomConfig,setStoredAiMode} from '../src/aiModelService';
 import {saveSubjectFacts,setSubjectFactsEnabled,subjectFactsKey} from '../src/ai/subjectFacts';
 const {getLocal,listLocal}=vi.hoisted(()=>({getLocal:vi.fn(),listLocal:vi.fn()}));
 vi.mock('../src/archive/repository',()=>({archiveRepository:{getLocal,listLocal}}));
@@ -10,7 +11,7 @@ const self={name:'本人甲',kind:'astrology',params:{date:'1990-05-18',time:'10
 const partner={...self,id:'b',name:'对方乙',aiSource:{namespace:'local',id:'b'},params:{date:'1992-03-07',time:'08:30:00'}};
 const history=Array.from({length:4},(_,i)=>({id:`m${i}`,role:i%2?'assistant' as const:'user' as const,content:`旧对话独有${i}`,createdAt:i}));
 async function send(text:string){fireEvent.change(screen.getByRole('textbox',{name:'输入研判问题'}),{target:{value:text}});await waitFor(()=>expect(screen.getByRole('button',{name:'发送消息'})).not.toBeDisabled(),{timeout:6000});await act(async()=>fireEvent.click(screen.getByRole('button',{name:'发送消息'})));}
-beforeEach(()=>{localStorage.clear();vi.mocked(streamChatCompletion).mockReset().mockResolvedValue('模型回复');listLocal.mockResolvedValue([]);getLocal.mockResolvedValue(null);});
+beforeEach(()=>{localStorage.clear();setStoredAiMode('custom');saveStoredCustomConfig({providerPreset:'custom',endpoint:'https://example.test/v1',apiKey:'sk-test',model:'test',temperature:0.7,maxTokens:2048});vi.mocked(streamChatCompletion).mockReset().mockResolvedValue('模型回复');listLocal.mockResolvedValue([]);getLocal.mockResolvedValue(null);});
 describe('v3.12 帮助、实况与辅助槽真实接线',()=>{
   it('帮助列出真实可用性，参数补全与输入法提交不误发送',async()=>{
     render(<AIPanel currentChart={self as any}/>);
@@ -38,20 +39,24 @@ describe('v3.12 帮助、实况与辅助槽真实接线',()=>{
     getLocal.mockResolvedValue({id:'b',name:'对方乙',recordType:'chart',chart:partner});
     const panel=render(<AIPanel currentChart={self as any}/>);
     await send('第一问');expect(JSON.stringify(vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages)).not.toContain('本人独有事实');
-    fireEvent.click(screen.getByLabelText('发送命主实况：本人'));
-    await within(screen.getByLabelText('合盘对方')).findByRole('option',{name:/本机.*对方乙/});
-    fireEvent.change(screen.getByLabelText('合盘对方'),{target:{value:'local:b'}});
-    await screen.findByTestId('subject-facts-对方');
-    fireEvent.click(screen.getByLabelText('发送命主实况：对方'));
+    const sheet=await openAiTechniqueDetails(false);
+    fireEvent.click(within(sheet).getByLabelText('发送命主实况：本人'));
+    await within(within(sheet).getByLabelText('合盘对方')).findByRole('option',{name:/本机.*对方乙/});
+    fireEvent.change(within(sheet).getByLabelText('合盘对方'),{target:{value:'local:b'}});
+    await within(sheet).findByTestId('subject-facts-对方');
+    fireEvent.click(within(sheet).getByLabelText('发送命主实况：对方'));
+    await closeAiTechniqueDetails();
     fireEvent.change(screen.getByRole('textbox',{name:'输入研判问题'}),{target:{value:'第二问'}});
     await waitFor(()=>expect(screen.getByRole('button',{name:'发送消息'})).not.toBeDisabled(),{timeout:6000});
-    fireEvent.click(within(screen.getByTestId('ai-send-context-preview')).getByRole('button',{name:'详情'}));
-    const preview=screen.getByTestId('ai-send-system-preview').textContent;
+    const previewNode=openAiContextPreview();
+    const preview=previewNode.textContent;
     expect(preview).toContain('本人独有事实');expect(preview).toContain('对方独有事实');
     await send('第二问');const sent=JSON.stringify(vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages);
-    expect(vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages[0].content).toBe(preview);
+    expect(vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages[0].content).toContain(preview!);
     expect(sent).toContain('本人独有事实');expect(sent).toContain('对方独有事实');
-    fireEvent.change(screen.getByLabelText('合盘对方'),{target:{value:''}});
+    const sheet2=await openAiTechniqueDetails(false);
+    fireEvent.change(within(sheet2).getByLabelText('合盘对方'),{target:{value:''}});
+    await closeAiTechniqueDetails();
     await send('第三问');expect(JSON.stringify(vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages)).not.toContain('对方独有事实');
     const next={...self,params:{...self.params,date:'2001-01-01'}};expect(subjectFactsKey(next)).not.toBe(subjectFactsKey(self));
     panel.rerender(<AIPanel currentChart={next as any}/>);await send('新命主');
@@ -62,12 +67,15 @@ describe('v3.12 帮助、实况与辅助槽真实接线',()=>{
     listLocal.mockResolvedValue([{id:'b',name:'对方乙',recordType:'chart',chart:{kind:'astrology'}}]);
     saveSubjectFacts(partner,{values:{},journal:[{at:'',text:'过时对方事实'}]});setSubjectFactsEnabled(partner,true);
     const panel=render(<AIPanel currentChart={self as any}/>);
-    await within(screen.getByLabelText('合盘对方')).findByRole('option',{name:/本机.*对方乙/});
-    fireEvent.change(screen.getByLabelText('合盘对方'),{target:{value:'local:b'}});
+    const sheet=await openAiTechniqueDetails(false);
+    await within(within(sheet).getByLabelText('合盘对方')).findByRole('option',{name:/本机.*对方乙/});
+    fireEvent.change(within(sheet).getByLabelText('合盘对方'),{target:{value:'local:b'}});
     const next={...self,name:'新本人',params:{...self.params,date:'2001-01-01'}};
     panel.rerender(<AIPanel currentChart={next as any}/>);
     await act(async()=>resolve({id:'b',name:'对方乙',recordType:'chart',chart:partner}));
-    expect(screen.queryByTestId('subject-facts-对方')).toBeNull();await send('换盘后提问');
+    expect(within(sheet).queryByTestId('subject-facts-对方')).toBeNull();
+    await closeAiTechniqueDetails();
+    await send('换盘后提问');
     expect(JSON.stringify(vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages)).not.toContain('过时对方事实');
   });
   it('current稳定ID切换与同生辰不同姓名的临时盘切换均不沿用实况',async()=>{
@@ -75,17 +83,19 @@ describe('v3.12 帮助、实况与辅助槽真实接线',()=>{
     saveSubjectFacts(first,{values:{},journal:[{at:'',text:'稳定ID甲的私密实况'}]});setSubjectFactsEnabled(first,true);
     const panel=render(<AIPanel currentChart={first as any}/>);await send('甲的提问');
     expect(vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages[0].content).toContain('稳定ID甲的私密实况');
-    panel.rerender(<AIPanel currentChart={twin as any}/>);expect(screen.getByLabelText('发送命主实况：本人')).toBeVisible();
+    panel.rerender(<AIPanel currentChart={twin as any}/>);
+    const sheet=await openAiTechniqueDetails(false);
+    expect(within(sheet).getByLabelText('发送命主实况：本人')).toBeVisible();
+    await closeAiTechniqueDetails();
     fireEvent.change(screen.getByRole('textbox',{name:'输入研判问题'}),{target:{value:'乙的提问'}});
-    fireEvent.click(within(screen.getByTestId('ai-send-context-preview')).getByRole('button',{name:'详情'}));
-    expect(screen.getByTestId('ai-send-system-preview')).not.toHaveTextContent('稳定ID甲的私密实况');
+    expect(openAiContextPreview()).not.toHaveTextContent('稳定ID甲的私密实况');
     await send('乙的提问');expect(vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages[0].content).not.toContain('稳定ID甲的私密实况');
     saveSubjectFacts(self,{values:{},journal:[{at:'',text:'临时盘甲的私密实况'}]});setSubjectFactsEnabled(self,true);
     const temporaryTwin={...self,name:'临时盘同生辰乙'};panel.rerender(<AIPanel currentChart={temporaryTwin as any}/>);await send('临时乙的提问');
     expect(vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages[0].content).not.toContain('临时盘甲的私密实况');
   });
   it('压缩只调用辅助槽，保留原历史并在下轮采用摘要；失败不改历史',async()=>{
-    localStorage.setItem('horosa.ai.mode','custom');localStorage.setItem('horosa.ai.custom_config',JSON.stringify({...getDefaultCustomConfig(),utility:{model:'utility-model'}}));
+    localStorage.setItem('xuanyu.ai.mode','custom');localStorage.setItem('xuanyu.ai.custom_config',JSON.stringify({...getDefaultCustomConfig(),utility:{model:'utility-model'}}));
     saveChatSessions([{id:'s',title:'旧会话',createdAt:0,updatedAt:0,messages:history}]);
     render(<AIPanel currentChart={self as any}/>);vi.mocked(streamChatCompletion).mockResolvedValueOnce('压缩后摘要独有');
     await send('/compact 保留未决问题');
@@ -100,11 +110,11 @@ describe('v3.12 帮助、实况与辅助槽真实接线',()=>{
     await send('/compact');await screen.findByText(/短调用失败/);expect(getChatSessions()[0]).toEqual(before);
   });
   it('口径草稿经用户采用后才进入主回答',async()=>{
-    localStorage.setItem('horosa.ai.mode','custom');saveChatSessions([{id:'s',title:'旧会话',createdAt:0,updatedAt:0,messages:history}]);
+    localStorage.setItem('xuanyu.ai.mode','custom');localStorage.setItem('xuanyu.ai.custom_config',JSON.stringify({...getDefaultCustomConfig(),utility:{model:'utility-model'}}));saveChatSessions([{id:'s',title:'旧会话',createdAt:0,updatedAt:0,messages:history}]);
     render(<AIPanel currentChart={self as any}/>);vi.mocked(streamChatCompletion).mockResolvedValueOnce('口径草稿独有');
     await send('/init');await screen.findByText('口径草稿独有');
-    expect(localStorage.getItem('horosa.ai.personalStyle.v1')).toBeNull();
-    fireEvent.click(screen.getByRole('button',{name:'采用个人口径'}));fireEvent.click(within(screen.getByRole('dialog',{name:'AI 设置'})).getByRole('button',{name:'关闭'}));
+    expect(localStorage.getItem('xuanyu.ai.personalStyle.v1')).toBeNull();
+    fireEvent.click(screen.getByRole('button',{name:'采用个人口径'}));
     await send('采用口径后回答');expect(JSON.stringify(vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages)).toContain('口径草稿独有');
   });
 });

@@ -3,7 +3,6 @@ import { Table as SharedTable } from "@/components/ui/table";
 import React, { useState } from 'react';
 import { Button } from '../../components/ui/button';
 import { climesLines, climesSummaryLines, eclipseSummaryLines } from './acgLayers.js';
-import './acg-layer-data.css';
 
 const latitude = value => `${Math.abs(value).toFixed(4)}°${value < 0 ? 'S' : 'N'}`;
 const longitude = value => `${Math.abs(value).toFixed(4)}°${value < 0 ? 'W' : 'E'}`;

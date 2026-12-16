@@ -11,29 +11,29 @@ import { ProfileModal } from "/src/profile/ProfileModal.tsx";
 import { PdPaginationBar } from "/src/direction/components/PdPaginationBar.tsx";
 import { RelativePairFields } from "/src/renderers/relative/RelativePairFields.tsx";
 import { enableFixtureHover, withFixtureHover } from "./glass-hover-test-helper.js";
-import { XQChip, XQFilterPill, XQInput, XQInputNumber, XQTextArea, XQSelect, XQSegmentedControl, XQCheckbox, XQSwitch, XQTabs, XQDrawer, XQToastProvider, useXQToast, XQCard, XQPanel, XQSideSection } from "/src/components/xq-ui/index.ts";
+import { ToggleChip, FilterChip, TextInput, NumberInput, TextAreaField, FieldSelect, RadioSegmentedControl, CheckboxField, SwitchField, TabPanelGroup, SlideDrawer, AppToastProvider, useAppToast, SurfaceCard, SurfacePanel, SidebarSection } from "/src/components/shared/index.ts";
 const doc = globalThis["document"];
 const root = createRoot(doc.getElementById("fixture"));
 const pause = () => new Promise(resolve => setTimeout(resolve, 50));
 function Notice() {
-  const toast = useXQToast();
+  const toast = useAppToast();
   return <button id="notice-trigger" onClick={() => toast("错误通知", "danger")}>通知</button>;
 }
 function Controls() {
   const noop = () => {};
-  return <XQToastProvider duration={60000}>
+  return <AppToastProvider duration={60000}>
     <TopBarActions kindLabel="西洋占星" isDesktop={innerWidth > 767} isDark={false} paperTone="xuan"
       onToggleTheme={noop} onPaperToneChange={noop} onNewChart={noop} onRecalculate={noop} onSaveChart={noop}
       onOpenChartList={noop} onOpenHelp={noop} onOpenSettings={noop} onOpenMembership={noop} onOpenAbout={noop}
       onExportCopy={noop} onExportFormat={noop} canExport canSave canRecalculate shareUrl="https://horosa.local/"
       signedIn={false} onOpenProfile={noop} onSignIn={noop} onSignOut={noop} />
-    <XQInput id="input" defaultValue="文本" />
-    <XQInput id="invalid" aria-invalid="true" defaultValue="错误" />
-    <XQInput id="aria-hidden-input" aria-hidden="true" />
-    <XQInput id="hidden-input" type="hidden" />
-    <XQInput id="fixed-input" prefix={<span id="fixed-probe" style={{position:"fixed", left:23, top:17}}>探针</span>} />
-    <XQInput id="disabled-input" disabled defaultValue="不可编辑" />
-    <XQInputNumber id="number" defaultValue={2} />
+    <TextInput id="input" defaultValue="文本" />
+    <TextInput id="invalid" aria-invalid="true" defaultValue="错误" />
+    <TextInput id="aria-hidden-input" aria-hidden="true" />
+    <TextInput id="hidden-input" type="hidden" />
+    <TextInput id="fixed-input" prefix={<span id="fixed-probe" style={{position:"fixed", left:23, top:17}}>探针</span>} />
+    <TextInput id="disabled-input" disabled defaultValue="不可编辑" />
+    <NumberInput id="number" defaultValue={2} />
     <input id="range" type="range" aria-label="容许度" min="0.5" max="3" step="0.5" defaultValue="1" />
     <input id="range-class" className="xy-input" type="range" aria-label="带样式的容许度" defaultValue="50" />
     <input id="range-disabled" type="range" aria-label="禁用滑杆" disabled defaultValue="50" />
@@ -52,25 +52,25 @@ function Controls() {
     <span id="selection-sample" style={{backgroundColor:"var(--xy-accent-soft)"}}>选中色</span>
     <Button id="primary-action" type="button">确认</Button>
     <Button id="outline-action" variant="outline" type="button">取消</Button>
-    <XQTextArea id="textarea" defaultValue="备注" />
-    <XQTextArea id="disabled-textarea" disabled defaultValue="不可编辑" />
+    <TextAreaField id="textarea" defaultValue="备注" />
+    <TextAreaField id="disabled-textarea" disabled defaultValue="不可编辑" />
     <Button id="danger" variant="destructive" type="button">危险操作</Button>
-    <XQChip id="chip">普通</XQChip>
-    <XQChip id="selected-chip" active>已选</XQChip>
-    <XQFilterPill className="unchecked-pill" label="未选" checked={false} onChange={() => {}} />
-    <XQFilterPill className="checked-pill" label="已选" checked onChange={() => {}} />
-    <XQSegmentedControl ariaLabel="分段" value="a" onChange={() => {}} options={[{ value:"a", label:"甲" }, { value:"b", label:"乙", disabled:true }]} />
-    <XQCheckbox id="checkbox" label="未选复选框" checked={false} />
-    <XQCheckbox id="checked-checkbox" aria-label="已选复选框" checked />
-    <XQCheckbox id="disabled-checkbox" aria-label="禁用复选框" disabled />
-    <XQSwitch id="switch" label="未选开关" checked={false} />
-    <XQSwitch id="checked-switch" label="已选开关" checked />
-    <XQSwitch id="disabled-switch" label="禁用开关" disabled />
-    <XQTabs type="segmented" label="页签" items={[{key:"a",label:"甲"},{key:"b",label:"乙"}]} />
-    <XQSelect name="selection" ariaLabel="选项" options={[{ value:"a", label:"甲" }, { value:"b", label:"乙" }]} />
+    <ToggleChip id="chip">普通</ToggleChip>
+    <ToggleChip id="selected-chip" active>已选</ToggleChip>
+    <FilterChip className="unchecked-pill" label="未选" checked={false} onChange={() => {}} />
+    <FilterChip className="checked-pill" label="已选" checked onChange={() => {}} />
+    <RadioSegmentedControl ariaLabel="分段" value="a" onChange={() => {}} options={[{ value:"a", label:"甲" }, { value:"b", label:"乙", disabled:true }]} />
+    <CheckboxField id="checkbox" label="未选复选框" checked={false} />
+    <CheckboxField id="checked-checkbox" aria-label="已选复选框" checked />
+    <CheckboxField id="disabled-checkbox" aria-label="禁用复选框" disabled />
+    <SwitchField id="switch" label="未选开关" checked={false} />
+    <SwitchField id="checked-switch" label="已选开关" checked />
+    <SwitchField id="disabled-switch" label="禁用开关" disabled />
+    <TabPanelGroup type="segmented" label="页签" items={[{key:"a",label:"甲"},{key:"b",label:"乙"}]} />
+    <FieldSelect name="selection" ariaLabel="选项" options={[{ value:"a", label:"甲" }, { value:"b", label:"乙" }]} />
     <div id="narrow-select-grid" style={{width:206, display:"grid", gridTemplateColumns:"repeat(2,minmax(0,1fr))", gap:8}}>
-      <div id="narrow-select-cell" style={{display:"grid", minWidth:0}}><XQSelect id="narrow-select" ariaLabel="问题类别" options={[{value:"general",label:"综合 · 能否成事"}]} /></div>
-      <div id="narrow-search-cell" style={{display:"grid", minWidth:0}}><XQSelect id="narrow-search" ariaLabel="搜索选项" searchable options={[{value:"general",label:"综合 · 能否成事"}]} /></div>
+      <div id="narrow-select-cell" style={{display:"grid", minWidth:0}}><FieldSelect id="narrow-select" ariaLabel="问题类别" options={[{value:"general",label:"综合 · 能否成事"}]} /></div>
+      <div id="narrow-search-cell" style={{display:"grid", minWidth:0}}><FieldSelect id="narrow-search" ariaLabel="搜索选项" searchable options={[{value:"general",label:"综合 · 能否成事"}]} /></div>
     </div>
     <div id="pair-controls" style={{width:260}}><RelativePairFields people={[
       { name: "我的命盘", date: "1990-01-01", time: "12:00:00", cityName: "杭州", zone: "+08:00", latitude: 30, longitude: 120, gender: "male" },
@@ -78,19 +78,19 @@ function Controls() {
     ]} onChoose={noop} action={<Button type="button">排盘</Button>} /></div>
     <div style={{width:260}}><PdPaginationBar total={680} currentPage={1} totalPages={4} pageSize={200} setPage={noop} setPageSize={noop} /></div>
     <Notice />
-    <XQCard id="card-default">卡片</XQCard>
+    <SurfaceCard id="card-default">卡片</SurfaceCard>
     <section id="panel-frame" className="xy-panel-frame">工作区</section>
     <form id="input-card" className="xy-input-card">表单</form>
     <section id="hero-card" className="xy-home-hero">首页</section>
     <button id="disabled-card" className="xy-quick-card" disabled>禁用卡片</button>
-    <XQPanel id="panel-default">默认<span id="panel-fixed" style={{position:"fixed",left:23,top:17}}>固定后代</span></XQPanel>
-    <XQPanel id="panel-raised" tone="raised">抬高</XQPanel>
-    <XQPanel id="panel-sunken" tone="sunken">凹入</XQPanel>
-    <XQPanel id="panel-translucent" tone="translucent"><span id="translucent-fixed" style={{position:"fixed",left:23,top:17}}>固定后代</span></XQPanel>
-    <XQSideSection id="side-section" title="设置区"><span id="side-fixed" style={{position:"fixed",left:23,top:17}}>固定后代</span>设置内容</XQSideSection>
+    <SurfacePanel id="panel-default">默认<span id="panel-fixed" style={{position:"fixed",left:23,top:17}}>固定后代</span></SurfacePanel>
+    <SurfacePanel id="panel-raised" tone="raised">抬高</SurfacePanel>
+    <SurfacePanel id="panel-sunken" tone="sunken">凹入</SurfacePanel>
+    <SurfacePanel id="panel-translucent" tone="translucent"><span id="translucent-fixed" style={{position:"fixed",left:23,top:17}}>固定后代</span></SurfacePanel>
+    <SidebarSection id="side-section" title="设置区"><span id="side-fixed" style={{position:"fixed",left:23,top:17}}>固定后代</span>设置内容</SidebarSection>
     <table><tbody><tr><td id="cell" style={{background:"rgb(55, 66, 77)"}}>密集内容</td></tr></tbody></table>
     <svg id="svg" className="xy-chip"><path d="M0 0h5v5z" /></svg>
-  </XQToastProvider>;
+  </AppToastProvider>;
 }
 const info = (element) => {
   if (!element) return null;
@@ -205,7 +205,7 @@ for (let i = 0; i < 40 && doc.querySelector('[role="dialog"]:not([data-closed])'
 // Base UI may retain the closed popup while its exit transition completes.
 const closingQr = doc.querySelector('[role="dialog"]');
 qr.closed = !closingQr || closingQr.hasAttribute("data-closed");
-flushSync(() => root["render"](<XQDrawer open title="命盘设置" aria-label="命盘设置抽屉" onClose={() => {}}><p>内容</p><span id="drawer-fixed" style={{position:"fixed",left:23,top:17}}>固定后代</span></XQDrawer>));
+flushSync(() => root["render"](<SlideDrawer open title="命盘设置" aria-label="命盘设置抽屉" onClose={() => {}}><p>内容</p><span id="drawer-fixed" style={{position:"fixed",left:23,top:17}}>固定后代</span></SlideDrawer>));
 await pause(); await pause();
 const popup = doc.querySelector('[data-slot="dialog-popup"], [data-slot="drawer-popup"]');
 const drawer = info(popup);

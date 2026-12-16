@@ -1,7 +1,8 @@
 import React from "react";
-import { cleanup, fireEvent, render } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { AstroWheel } from "../src/renderers/AstroWheel";
+import { fireEvent, render } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AstroWheel } from "../src/renderers/astro/AstroWheel";
+import { writeAstroWheelVisualStyle } from "../src/renderers/astro/astroWheelVisualStore";
 import { toCoord } from "../src/renderers/astro/astroWheelMath";
 
 const houses = Array.from({ length: 12 }, (_, i) => ({ id: `House${i + 1}`, lon: i * 30 }));
@@ -20,7 +21,10 @@ const chart = {
   },
 };
 
-afterEach(cleanup);
+beforeEach(() => {
+  localStorage.clear();
+  writeAstroWheelVisualStyle("classical");
+});
 
 describe("mobile natal wheel", () => {
   it("keeps real objects legible and selectable, and draws aspects at their real longitudes", () => {
@@ -31,20 +35,23 @@ describe("mobile natal wheel", () => {
     expect(svg.querySelectorAll("[data-mobile-sign]")).toHaveLength(12);
     expect(svg.querySelectorAll("[data-mobile-point]")).toHaveLength(objects.length);
 
-    const glyphs = [...svg.querySelectorAll<SVGTextElement>("[data-natal-glyph]")];
-    expect(glyphs.every((glyph) => Number(glyph.getAttribute("font-size")) >= 40)).toBe(true);
+    const glyphs = [...svg.querySelectorAll<SVGElement>("[data-natal-glyph]")];
+    // Reference-style glyphs keep a minimum readable size and never overlap after decluttering.
+    expect(glyphs.every((glyph) => Number(glyph.getAttribute("data-glyph-size") ?? glyph.getAttribute("font-size")) >= 30)).toBe(true);
     for (let i = 0; i < glyphs.length; i++) for (let j = i + 1; j < glyphs.length; j++) {
-      const dx = Number(glyphs[i].getAttribute("x")) - Number(glyphs[j].getAttribute("x"));
-      const dy = Number(glyphs[i].getAttribute("y")) - Number(glyphs[j].getAttribute("y"));
-      expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(42);
+      const gx = (el: SVGElement) => Number(el.getAttribute("data-glyph-x") ?? el.getAttribute("x"));
+      const gy = (el: SVGElement) => Number(el.getAttribute("data-glyph-y") ?? el.getAttribute("y"));
+      const dx = gx(glyphs[i]) - gx(glyphs[j]);
+      const dy = gy(glyphs[i]) - gy(glyphs[j]);
+      expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(33);
     }
 
     const sun = getByRole("button", { name: /太阳.*双鱼.*29°/ });
     fireEvent.keyDown(sun, { key: "Enter" });
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "Sun", lon: 359 }), sun);
     const aspect = svg.querySelector("[data-mobile-aspect] line")!;
-    const expectedSun = toCoord(359, 170, 0);
-    const expectedMars = toCoord(3, 170, 0);
+    const expectedSun = toCoord(359, 248, 0);
+    const expectedMars = toCoord(3, 248, 0);
     expect(Number(aspect.getAttribute("x1"))).toBeCloseTo(expectedSun.x);
     expect(Number(aspect.getAttribute("y1"))).toBeCloseTo(expectedSun.y);
     expect(Number(aspect.getAttribute("x2"))).toBeCloseTo(expectedMars.x);

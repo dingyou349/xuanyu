@@ -5,7 +5,7 @@ import {AiReadOnlyToolsDialog} from '../src/ai/AiReadOnlyToolsDialog';
 import {helpTextOf} from '../src/renderers/help/helpText';
 
 const source={sourceText:'私人命盘',sourceEnabled:false,materialsText:'私人资料',materialsEnabled:false,records:[]};
-const action=(name:string,args:unknown={})=>'```horosa-action\n'+JSON.stringify({__horosaType:'action',__schema:1,calls:[{id:'h1',name,args}]})+'\n```';
+const action=(name:string,args:unknown={})=>'```xuanyu-action\n'+JSON.stringify({__xuanyuType:'action',__schema:1,calls:[{id:'h1',name,args}]})+'\n```';
 const parsed=(name:string,args:unknown={})=>{const response=parseReadOnlyToolResponse(action(name,args));if(response.kind!=='calls')throw Error('expected calls');return response.calls;};
 
 describe('v3.14 local help resources',()=>{
@@ -19,10 +19,10 @@ describe('v3.14 local help resources',()=>{
     for(const args of [{},{tab:'__proto__'},{tab:'https://example.com'},{tab:'direction',maxChars:6001},{tab:'direction',offset:-1},{tab:'direction',chapter:'../secrets'},{tab:'direction',path:'x'}])expect(()=>parsed('get_help',args)).toThrow();
     for(const args of [{query:'x'.repeat(61)},{limit:41},{offset:1.5},{offset:100001},{url:'https://example.com'}])expect(()=>parsed('list_help',args)).toThrow();
   });
-  it('lists all 32 canonical books in pages and reads exact chapter text with continuation offsets',async()=>{
+  it('lists all 34 canonical books in pages and reads exact chapter text with continuation offsets',async()=>{
     const {readHelpToolData}=await import('../src/ai/helpReadTools');
     const [first]=await readHelpToolData(parsed('list_help',{limit:5}));
-    const page=JSON.parse(first.content);expect(page.total).toBe(32);expect(page.items).toHaveLength(5);expect(page.nextOffset).toBe(5);
+    const page=JSON.parse(first.content);expect(page.total).toBe(34);expect(page.items).toHaveLength(5);expect(page.nextOffset).toBe(5);
     const [next]=await readHelpToolData(parsed('list_help',{offset:5,limit:5}));expect(JSON.parse(next.content).items[0].tab).not.toBe(page.items[0].tab);
     const chunks:string[]=[];let offset=0;
     for(let i=0;i<30;i++){

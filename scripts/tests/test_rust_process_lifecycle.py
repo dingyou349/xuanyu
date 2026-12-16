@@ -15,7 +15,7 @@ import unittest
 LIFECYCLE = Path(__file__).resolve().parents[1] / "rust-service-lifecycle.ps1"
 START = LIFECYCLE.parent / "start-rust-service.ps1"
 STOP = LIFECYCLE.parent / "stop-rust-service.ps1"
-REAL_EXE = LIFECYCLE.parents[1] / "target" / "debug" / "horosa-service.exe"
+REAL_EXE = LIFECYCLE.parents[1] / "target" / "debug" / "xuanyu-service.exe"
 POWERSHELL = shutil.which("pwsh") or shutil.which("powershell")
 GCC = shutil.which('gcc')
 
@@ -28,7 +28,7 @@ def quote(value):
 class RustProcessLifecycleTests(unittest.TestCase):
     def setUp(self):
         self.base = Path(tempfile.gettempdir()).resolve()
-        self.directory = Path(tempfile.mkdtemp(prefix="horosa-rust-owner-", dir=self.base)).resolve()
+        self.directory = Path(tempfile.mkdtemp(prefix="xuanyu-rust-owner-", dir=self.base)).resolve()
         self.assertTrue(self.directory.is_relative_to(self.base) and self.directory != self.base)
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
@@ -83,7 +83,7 @@ class RustProcessLifecycleTests(unittest.TestCase):
         return self.directory / ".data" / f"rust-service-{self.port}.process.json"
 
     def launch(self):
-        result = self.shell(f"$r = Start-HorosaRustManaged {self.arguments()} "
+        result = self.shell(f"$r = Start-XuanyuRustManaged {self.arguments()} "
                             "-Arguments @('-c','import time; time.sleep(30)') "
                             "-WaitReady { param($p) Start-Sleep -Milliseconds 200 }; "
                             "$r | ConvertTo-Json -Compress")
@@ -108,11 +108,11 @@ class RustProcessLifecycleTests(unittest.TestCase):
                       "p=subprocess.Popen([sys.executable,'-c','import time; time.sleep(30)']); "
                       "pathlib.Path(sys.argv[1]).write_text(f'{os.getpid()} {p.pid}'); time.sleep(30)")
         code = f"""$ErrorActionPreference='Stop'; . {quote(LIFECYCLE)}
-function Save-HorosaRustRecord {{ param($Workspace,$Port,$Record)
+function Save-XuanyuRustRecord {{ param($Workspace,$Port,$Record)
     [IO.File]::WriteAllText({quote(marker)}, ($Record | ConvertTo-Json -Compress))
     Start-Sleep -Seconds 30
 }}
-Start-HorosaRustManaged {self.arguments()} -Arguments @('-c',{quote(child_code)},{quote(child_marker)}) -WaitReady {{ param($p) }}
+Start-XuanyuRustManaged {self.arguments()} -Arguments @('-c',{quote(child_code)},{quote(child_marker)}) -WaitReady {{ param($p) }}
 """
         launcher = subprocess.Popen([POWERSHELL, '-NoProfile', '-NonInteractive', '-Command', code],
                                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -156,7 +156,7 @@ Start-HorosaRustManaged {self.arguments()} -Arguments @('-c',{quote(child_code)}
         child_marker = self.directory / 'ready-child'
         child_code = "import os,pathlib,sys,time; pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); time.sleep(30)"
         code = f"""$ErrorActionPreference='Stop'; . {quote(LIFECYCLE)}
-Start-HorosaRustManaged {self.arguments()} -Arguments @('-c',{quote(child_code)},{quote(child_marker)}) `
+Start-XuanyuRustManaged {self.arguments()} -Arguments @('-c',{quote(child_code)},{quote(child_marker)}) `
   -WaitReady {{ param($p) [IO.File]::WriteAllText({quote(marker)}, [string]$p.Id); Start-Sleep -Seconds 30 }}
 """
         launcher = subprocess.Popen([POWERSHELL, '-NoProfile', '-NonInteractive', '-Command', code],
@@ -179,7 +179,7 @@ Start-HorosaRustManaged {self.arguments()} -Arguments @('-c',{quote(child_code)}
             self.assertTrue(self.process_exited(5000), 'recorded supervisor survived launcher crash')
             kernel.WaitForSingleObject.argtypes = (ctypes.c_void_p, ctypes.c_ulong)
             self.assertEqual(kernel.WaitForSingleObject(child_handle, 5000), 0, 'service survived launcher crash')
-            result = self.shell(f'Stop-HorosaRustManaged {self.arguments()}')
+            result = self.shell(f'Stop-XuanyuRustManaged {self.arguments()}')
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertFalse(self.ledger().exists())
             self.assertIsNone(self.other.poll())
@@ -197,7 +197,7 @@ Start-HorosaRustManaged {self.arguments()} -Arguments @('-c',{quote(child_code)}
     def test_success_records_and_stops_only_matching_service(self):
         self.launch()
         self.assertTrue(self.ledger().is_file())
-        result = self.shell(f"Stop-HorosaRustManaged {self.arguments()}")
+        result = self.shell(f"Stop-XuanyuRustManaged {self.arguments()}")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue(self.process_exited(5000))
         self.assertFalse(self.ledger().exists())
@@ -217,9 +217,9 @@ class Handler(BaseHTTPRequestHandler):
 HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
 """, encoding="utf-8")
         result = self.shell(f". {quote(LIFECYCLE.parent / 'rust-service-readiness.ps1')}; "
-                            f"$r=Start-HorosaRustManaged {self.arguments()} "
+                            f"$r=Start-XuanyuRustManaged {self.arguments()} "
                             f"-Arguments @('-u',{quote(server)},'{self.port}') "
-                            f"-WaitReady {{ param($p) Wait-HorosaRustReady -Process $p -Url 'http://127.0.0.1:{self.port}/health/ready' -TimeoutSeconds 10; $null=Get-HorosaRustListenerProcessId $p {quote(sys.executable)} {self.port} }}; "
+                            f"-WaitReady {{ param($p) Wait-XuanyuRustReady -Process $p -Url 'http://127.0.0.1:{self.port}/health/ready' -TimeoutSeconds 10; $null=Get-XuanyuRustListenerProcessId $p {quote(sys.executable)} {self.port} }}; "
                             "$r | ConvertTo-Json -Compress")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.record = json.loads(result.stdout.strip())
@@ -235,9 +235,9 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
                      f"-Port {self.port} -Executable {quote(sys.executable)}")
         try:
             result = self.shell(f". {quote(LIFECYCLE.parent / 'rust-service-readiness.ps1')}; "
-                                f"$r=Start-HorosaRustManaged {next_args} "
+                                f"$r=Start-XuanyuRustManaged {next_args} "
                                 f"-Arguments @('-u',{quote(server)},'{self.port}') "
-                                f"-WaitReady {{ param($p) Wait-HorosaRustReady -Process $p -Url 'http://127.0.0.1:{self.port}/health/ready' -TimeoutSeconds 10; $null=Get-HorosaRustListenerProcessId $p {quote(sys.executable)} {self.port} }}; "
+                                f"-WaitReady {{ param($p) Wait-XuanyuRustReady -Process $p -Url 'http://127.0.0.1:{self.port}/health/ready' -TimeoutSeconds 10; $null=Get-XuanyuRustListenerProcessId $p {quote(sys.executable)} {self.port} }}; "
                                 "$r | ConvertTo-Json -Compress")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.record = json.loads(result.stdout.strip())
@@ -250,7 +250,7 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
             kernel.CloseHandle.argtypes = (ctypes.c_void_p,)
             kernel.TerminateProcess(previous_handle, 1)
             kernel.CloseHandle(previous_handle)
-        result = self.shell(f"Stop-HorosaRustManaged {next_args}")
+        result = self.shell(f"Stop-XuanyuRustManaged {next_args}")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue(self.process_exited(5000))
         with socket.socket() as probe:
@@ -263,7 +263,7 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
         ledger = self.ledger()
         changed = dict(self.record, startedAt="2000-01-01T00:00:00.0000000Z")
         ledger.write_text(json.dumps(changed), encoding="utf-8")
-        result = self.shell(f"Stop-HorosaRustManaged {self.arguments()}")
+        result = self.shell(f"Stop-XuanyuRustManaged {self.arguments()}")
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(self.process_exited())
         self.assertTrue(ledger.exists())
@@ -274,7 +274,7 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
         alternate = self.directory / "other-data"
         args = (f"-Workspace {quote(self.directory)} -DataDirectory {quote(alternate)} "
                 f"-Port {self.port} -Executable {quote(sys.executable)}")
-        result = self.shell(f"Stop-HorosaRustManaged {args}")
+        result = self.shell(f"Stop-XuanyuRustManaged {args}")
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(self.process_exited())
         self.assertTrue(self.ledger().exists())
@@ -308,7 +308,7 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
         args = (f"-Workspace {quote(self.directory)} -DataDirectory {quote(alternate)} "
                 f"-Port {self.port} -Executable {quote(sys.executable)}")
         try:
-            result = self.shell(f"$r=Start-HorosaRustManaged {args} "
+            result = self.shell(f"$r=Start-XuanyuRustManaged {args} "
                                 "-Arguments @('-c','import time; time.sleep(30)') "
                                 "-WaitReady { param($p) Start-Sleep -Milliseconds 200 }; $r | ConvertTo-Json -Compress")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -332,7 +332,7 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
 
     def test_failed_readiness_terminates_child_and_removes_ledger(self):
         marker = self.directory / "child-pid"
-        result = self.shell(f"try {{ Start-HorosaRustManaged {self.arguments()} "
+        result = self.shell(f"try {{ Start-XuanyuRustManaged {self.arguments()} "
                             "-Arguments @('-c','import time; time.sleep(30)') "
                             f"-WaitReady {{ param($p) [IO.File]::WriteAllText({quote(marker)}, [string]$p.Id); "
                             "throw 'readiness failed' } } catch { exit 7 }; exit 9")
@@ -345,9 +345,9 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
 
     def test_failed_record_write_terminates_the_new_child(self):
         marker = self.directory / "child-pid"
-        result = self.shell(f"function Save-HorosaRustRecord {{ param($DataDirectory,$Port,$Record) "
+        result = self.shell(f"function Save-XuanyuRustRecord {{ param($DataDirectory,$Port,$Record) "
                             f"[IO.File]::WriteAllText({quote(marker)}, [string]$Record.pid); throw 'write failed' }}; "
-                            f"try {{ Start-HorosaRustManaged {self.arguments()} "
+                            f"try {{ Start-XuanyuRustManaged {self.arguments()} "
                             "-Arguments @('-c','import time; time.sleep(30)') "
                             "-WaitReady { param($p) }; exit 9 } catch { exit 7 }")
         self.assertEqual(result.returncode, 7, result.stdout + result.stderr)
@@ -360,7 +360,7 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
         self.ledger().parent.mkdir()
         original = b'existing record must remain intact'
         self.ledger().write_bytes(original)
-        result = self.shell(f"try {{ Save-HorosaRustRecord {quote(self.directory)} {self.port} "
+        result = self.shell(f"try {{ Save-XuanyuRustRecord {quote(self.directory)} {self.port} "
                             "([pscustomobject]@{pid=123}); exit 9 } catch { exit 7 }")
         self.assertEqual(result.returncode, 7, result.stdout + result.stderr)
         self.assertEqual(self.ledger().read_bytes(), original)
@@ -370,7 +370,7 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
         with socket.socket() as listener:
             listener.bind(("127.0.0.1", self.port))
             listener.listen(1)
-            result = self.shell(f"try {{ Start-HorosaRustManaged {self.arguments()} "
+            result = self.shell(f"try {{ Start-XuanyuRustManaged {self.arguments()} "
                                 "-Arguments @('-c','import time; time.sleep(30)') "
                                 "-WaitReady { param($p) }; exit 9 } catch { exit 7 }")
             self.assertEqual(result.returncode, 7, result.stdout + result.stderr)
@@ -383,7 +383,7 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
             listener.bind(('127.0.0.1', self.port))
             listener.listen(1)
             result = self.shell(f"$p=Get-Process -Id {self.other.pid}; "
-                                f"try {{ Get-HorosaRustListenerProcessId $p {quote(sys.executable)} {self.port}; exit 9 }} "
+                                f"try {{ Get-XuanyuRustListenerProcessId $p {quote(sys.executable)} {self.port}; exit 9 }} "
                                 "catch { exit 7 }")
             self.assertEqual(result.returncode, 7, result.stdout + result.stderr)
             with socket.create_connection(('127.0.0.1', self.port), timeout=2):
@@ -398,7 +398,7 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
         for name in ("start-rust-service.ps1", "rust-service-lifecycle.ps1", "rust-service-readiness.ps1",
                      "local-processes.ps1", "owned-handoff.ps1", "run-owned.py"):
             shutil.copyfile(LIFECYCLE.parent / name, scripts / name)
-        executable = workspace / "target/debug/horosa-service.exe"
+        executable = workspace / "target/debug/xuanyu-service.exe"
         executable.parent.mkdir(parents=True)
         try:
             os.link(REAL_EXE, executable)
@@ -406,7 +406,7 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
             shutil.copyfile(REAL_EXE, executable)
         invalid = self.directory / "invalid-data"
         invalid.mkdir()
-        (invalid / "horosa.db").mkdir()  # a directory cannot be opened as the DB file
+        (invalid / "xuanyu.db").mkdir()  # a directory cannot be opened as the DB file
         result = self.shell(f"try {{ & {quote(scripts / 'start-rust-service.ps1')} -DataDirectory {quote(invalid)} -Port {self.port}; exit 8 }} "
                             "catch { exit 7 }")
         self.assertEqual(result.returncode, 7, result.stdout + result.stderr)
@@ -444,7 +444,7 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
                      'rust-service-readiness.ps1', 'local-processes.ps1', 'owned-handoff.ps1', 'run-owned.py'):
             shutil.copyfile(LIFECYCLE.parent / name, scripts / name)
         profile = 'release' if release else 'debug'
-        executable = workspace / 'target' / profile / 'horosa-service.exe'
+        executable = workspace / 'target' / profile / 'xuanyu-service.exe'
         executable.parent.mkdir(parents=True)
         source = workspace / 'listener.c'
         source.write_text(r'''#include <winsock2.h>
@@ -453,7 +453,7 @@ HTTPServer(('127.0.0.1', int(sys.argv[1])), Handler).serve_forever()
 #include <string.h>
 int main(void) {
     WSADATA data; if (WSAStartup(MAKEWORD(2,2), &data)) return 1;
-    const char *address = getenv("HOROSA_RUST_ADDR");
+    const char *address = getenv("XUANYU_RUST_ADDR");
     const char *colon = address ? strrchr(address, ':') : NULL;
     if (!colon) return 2;
     SOCKET server = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);

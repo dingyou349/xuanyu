@@ -1,7 +1,7 @@
 import type { OptionField } from "../../types";
 
 // These options are edited on the result page, not the initial birth form.
-// Keep this whitelist aligned with GEOMANCY_FIELDS in horosa-contract.
+// Keep this whitelist aligned with GEOMANCY_FIELDS in xuanyu-contract.
 export const GEOMANCY_CONTRACT_FIELDS: OptionField[] = [
   ["tradition", "流派", "text"], ["questionType", "问题类型", "text"],
   ["quesitedHouse", "所问宫", "integer"], ["turnTo", "转宫", "integer"], ["markStyle", "记号样式", "text"],

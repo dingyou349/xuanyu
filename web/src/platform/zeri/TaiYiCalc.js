@@ -124,8 +124,8 @@ function formatNongliText(nongli){
 		return '';
 	}
 	const year = safeText(nongli.year);
-	const leap = nongli.leap ? '闰' : '';
 	const month = safeText(nongli.month);
+	const leap = nongli.leap && month.indexOf('闰') !== 0 ? '闰' : '';
 	const day = safeText(nongli.day);
 	return `${year ? `${year}年` : ''}${leap}${month}${day}`.trim();
 }
@@ -166,42 +166,67 @@ function buildTaiyiBaziLocal(fields, options){
 			after23NewDay: options ? options.after23NewDay : undefined,
 			// v2.2.1: 太乙也要把时柱开关透传给 buildLocalBaziResult,否则 hour==23 + lateZi=0 时太乙的时柱会算错。
 			lateZiHourUseNextDay: options ? options.lateZiHourUseNextDay : undefined,
+			withoutLuck: true,
 		});
 	}catch(e){
 		return null;
 	}
 }
 
-function applyNongliDisplay(pan, nongli, baziLocal){
+// 盘上显示的四柱(单一取法):本地八字(按出生地时区与所选时间基准排,交节按绝对时刻)→ 历法服务 → 计算服务自己排的。
+function displayPillars(nongli, baziLocal, pan, options){
+	const four = baziLocal && baziLocal.bazi && baziLocal.bazi.fourColumns ? baziLocal.bazi.fourColumns : null;
+	const own = (pan && pan.ganzhi) || {};
+	const dayTimeNongli = (!four && !(options && options.timeBasis === 'trueSolar')) ? null : nongli;
+	return {
+		year: pillarFromFourColumns(four, 'year') || pickPillar(nongli, 'year', 'yearGanZi') || safeText(nongli && nongli.yearJieqi) || own.year || '',
+		month: pillarFromFourColumns(four, 'month') || pickPillar(nongli, 'month', 'monthGanZi') || own.month || '',
+		day: pillarFromFourColumns(four, 'day') || pickPillar(dayTimeNongli, 'day', 'dayGanZi') || own.day || '',
+		time: pillarFromFourColumns(four, 'time') || pickPillar(dayTimeNongli, 'time', 'timeGanZi') || (dayTimeNongli && safeText(dayTimeNongli.time)) || own.time || '',
+	};
+}
+
+function applyNongliDisplay(pan, nongli, baziLocal, options){
 	if(!pan || (!nongli && !baziLocal)){
 		return pan;
 	}
 	const baziNongli = baziLocal && baziLocal.bazi ? baziLocal.bazi.nongli : null;
-	const four = baziLocal && baziLocal.bazi && baziLocal.bazi.fourColumns ? baziLocal.bazi.fourColumns : null;
+	const localMonth = baziNongli ? safeText(baziNongli.month) : '';
+	const localLeap = baziNongli && baziNongli.leap && localMonth.indexOf('闰') !== 0 ? '闰' : '';
+	const localLunar = baziNongli && localMonth && safeText(baziNongli.day)
+		? `${safeText(baziNongli.yearGZByLunar) ? `${safeText(baziNongli.yearGZByLunar)}年` : ''}${localLeap}${localMonth}${safeText(baziNongli.day)}`.trim()
+		: '';
 	return {
 		...pan,
-		lunarText: (nongli && formatNongliText(nongli)) || pan.lunarText,
+		lunarText: localLunar || (nongli && formatNongliText(nongli)) || pan.lunarText,
 		// 真太阳时 与 直接时间 都稳定显示(与所选时间基准无关);随基准变的只是四柱/计算基准 —— 和八字一致
 		realSunTime: (baziNongli && safeText(baziNongli.solarTime)) || (nongli && safeText(nongli.birth)) || pan.realSunTime,
 		clockTime: (baziNongli && safeText(baziNongli.clockTime)) || pan.clockTime,
-		jiedelta: (nongli && safeText(nongli.jiedelta)) || pan.jiedelta,
+		jiedelta: (baziNongli && safeText(baziNongli.jiedelta)) || (nongli && safeText(nongli.jiedelta)) || pan.jiedelta,
 		ganzhi: {
-			year: pillarFromFourColumns(four, 'year') || pickPillar(nongli, 'year', 'yearGanZi') || (pan.ganzhi && pan.ganzhi.year) || '',
-			month: pillarFromFourColumns(four, 'month') || pickPillar(nongli, 'month', 'monthGanZi') || (pan.ganzhi && pan.ganzhi.month) || '',
-			day: pillarFromFourColumns(four, 'day') || pickPillar(nongli, 'day', 'dayGanZi') || (pan.ganzhi && pan.ganzhi.day) || '',
-			time: pillarFromFourColumns(four, 'time') || pickPillar(nongli, 'time', 'timeGanZi') || (nongli && safeText(nongli.time)) || (pan.ganzhi && pan.ganzhi.time) || '',
+			...displayPillars(nongli, baziLocal, pan, options),
 			minute: (pan.ganzhi && pan.ganzhi.minute) || '',
 		},
 	};
 }
 
+function withDisplayPillars(nongli, baziLocal, options){
+	const p = displayPillars(nongli, baziLocal, null, options);
+	const patch = {};
+	if(p.year){ patch.yearJieqi = p.year; }
+	if(p.month){ patch.monthGanZi = p.month; }
+	if(p.day){ patch.dayGanZi = p.day; }
+	if(p.time){ patch.time = p.time; }
+	return Object.keys(patch).length ? { ...(nongli || {}), ...patch } : nongli;
+}
+
 export function calcTaiyi(fields, nongli, options){
 	const opt = options || {};
-	const pan = calcTaiyiPanFromKintaiyi(fields, nongli, opt);
+	const baziLocal = buildTaiyiBaziLocal(fields, opt);
+	const pan = calcTaiyiPanFromKintaiyi(fields, withDisplayPillars(nongli, baziLocal, opt), opt);
 	if(!pan){
 		return null;
 	}
-	const baziLocal = buildTaiyiBaziLocal(fields, opt);
 	// 直接时间=用户输入的钟表时,恒可自 fields 直出;极端年(lunar-js 域外 baziLocal 缺席、
 	// 后端 pan 无 clockTime)也不许显示「—」。
 	const clockFallback = (fields && fields.date && fields.date.value && fields.time && fields.time.value)
@@ -212,7 +237,7 @@ export function calcTaiyi(fields, nongli, options){
 		clockTime: pan.clockTime || clockFallback,
 		options: buildOptions(opt, pan, nongli),
 		palaces: normalizePalaces(pan.palace16),
-	}, nongli, baziLocal);
+	}, nongli, baziLocal, opt);
 }
 
 function parseFieldsDateTime(fields){
@@ -275,7 +300,13 @@ export function normalizeBackendPan(pan, options, nongli, baziLocal){
 		...pan,
 		options: buildOptions(opt, pan, nongli),
 		palaces: normalizePalaces(pan.palace16),
-	}, nongli, baziLocal);
+	}, nongli, baziLocal, opt);
+}
+
+// 计算服务给了看得懂的中文原因(如所选流派在这一天之前没有积数)就照说;参数错 / 网络错才说服务不可用
+export function taiyiFailReason(e){
+	const msg = e && e.message ? `${e.message}` : '';
+	return /[\u4e00-\u9fff]/.test(msg) && !/param error|fetch\.failed/.test(msg) ? msg : '本地太乙服务不可用';
 }
 
 // horosa_kentang_result_cache_v1 —— 太乙 /taiyi/pan 直连缓存(LRU 48)。缓存的是**后端原始 pan**
@@ -297,9 +328,12 @@ async function fetchTaiyiPanRaw(payload){
 		const rawText = await rawResponse.text();
 		rsp = rawText ? JSON.parse(rawText) : null;
 		if(!rsp || (rsp.ResultCode !== undefined && rsp.ResultCode !== 0)){
-			throw new Error(rsp && rsp[ResultKey] ? `${rsp[ResultKey]}` : 'taiyi.local.fetch.failed');
+			const err = new Error(rsp && rsp[ResultKey] ? `${rsp[ResultKey]}` : 'taiyi.local.fetch.failed');
+			if(rsp && rsp.reason){ err.reason = rsp.reason; }
+			throw err;
 		}
 	}catch(e){
+		if(e && e.reason){ throw e; }
 		rsp = await request(`${ServerRoot}/taiyi/pan`, {
 			body: JSON.stringify(payload),
 			silent: true,
@@ -316,6 +350,7 @@ export async function fetchTaiyiPan(fields, nongli, options){
 		return null;
 	}
 	const opt = options || {};
+	const baziLocal = buildTaiyiBaziLocal(fields, opt);
 	const payload = {
 		...dt,
 		style: opt.style !== undefined ? opt.style : 3,
@@ -330,10 +365,12 @@ export async function fetchTaiyiPan(fields, nongli, options){
 		enableGameTheory: opt.gameTheory === 1,
 		realSunTime: nongli ? (nongli.birth || '') : '',
 		jiedelta: nongli ? (nongli.jiedelta || '') : '',
+		pillars: displayPillars(nongli, baziLocal, null, opt),
+		clock: parseFieldsDateTime(fields) || undefined,
+		zone: (fields && fields.zone && fields.zone.value) || undefined,
 	};
 	// v3.5.1 收敛:结果级缓存退役 —— Raw 内部已走上游 utils/kentangCache(三层+在途去重)。
 	const pan = await fetchTaiyiPanRaw(payload);
-	const baziLocal = buildTaiyiBaziLocal(fields, opt);
 	const normalized = normalizeBackendPan(pan, opt, nongli, baziLocal);
 	if(normalized && !normalized.clockTime && fields && fields.date && fields.date.value && fields.time && fields.time.value){
 		// 直接时间=用户输入的钟表时,恒可自 fields 直出;极端年(lunar-js 域外 baziLocal 缺席、

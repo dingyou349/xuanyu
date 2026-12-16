@@ -37,7 +37,7 @@ describe("玄学史目标路由", () => {
       expect(mocks.trigger).toHaveBeenCalledWith(expectedKind, expect.objectContaining({
         date: profile.date, time: profile.time, zone: profile.zone, latitude: profile.latitude, longitude: profile.longitude,
       }), profile.name, expect.any(Object));
-      expect(history.state.horosa).toMatchObject({ page: "chart", menu: expectedMenu, mode: "natal" });
+      expect(history.state.xuanyu).toMatchObject({ page: "chart", menu: expectedMenu, mode: "natal" });
     },
   );
 
@@ -46,7 +46,7 @@ describe("玄学史目标路由", () => {
     const priorEpoch = mocks.epoch.current;
     fireEvent.click(await screen.findByRole("button", { name: "打开天文馆" }));
     expect(await screen.findByTestId("sky-profile")).toHaveTextContent("1054-07-04 测试地点");
-    expect(history.state.horosa.page).toBe("planetarium");
+    expect(history.state.xuanyu.page).toBe("planetarium");
     expect(mocks.epoch.current).toBeGreaterThan(priorEpoch);
     expect(mocks.trigger).not.toHaveBeenCalled();
   });

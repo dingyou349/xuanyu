@@ -8,17 +8,19 @@ import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { SafeHtml } from "@/components/shared/SafeHtml";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { Dialog, DialogClose, DialogOverlay, DialogPopup, DialogPortal, DialogTitle } from "@/components/ui/dialog";
-import { OverlayShell } from "@/components/shared/OverlayShell";
+import { OverlayShell } from "@/components/ui/overlay-chrome";
 import { OVERLAY_PANEL } from "@/components/shared/surfaces";
-import { XQToastNotice, type XQToastTone } from "@/components/xq-ui/XQToast";
+import { ToastNotice, type AppToastTone } from "@/components/shared/ToastHost";
 import { RESPONSIVE_QUERIES } from "@/design/breakpoints";
 import { preferredScrollBehavior } from "@/design/motion";
 import { ZODIAC_SIGNS } from "@/renderers/astro/astroConstants";
+import { ZodiacIcon } from "@/components/shared/ZodiacIcon";
 import { XIcon } from "lucide-react";
 import "@/styles/modules/astrodata/astrodata-frame.css";
 import { astrodataSnowCss } from "./astrodataAppearance";
@@ -77,16 +79,16 @@ function drawDetail(sync = false) {
         <OverlayShell variant="plain" headClassName="detail-heading" bodyClassName="detail-body" title={
           <div className="min-w-0">
             <DialogTitle id="d-name">{detail.title}</DialogTitle>
-            <div className="sub" id="d-sub" dangerouslySetInnerHTML={{ __html: detail.subtitle }} />
+            <SafeHtml className="sub" id="d-sub" html={detail.subtitle} />
           </div>
         } close={<DialogClose render={<Button variant="ghost" size="icon" id="dclose" aria-label={detail.closeLabel} />}><XIcon aria-hidden="true" /></DialogClose>}>
-          <div dangerouslySetInnerHTML={{ __html: detail.wheel }} />
+          <SafeHtml html={detail.wheel} allowSvg />
           <div className="btns">
             <Button id="impbtn" loading={importPending} onClick={detail.onImport}>{detail.importLabel}</Button>
             {detail.links.map((link) => <a key={link.href} className={buttonVariants({ variant: "outline" })}
               href={link.href} target="_blank" rel="noopener">{link.label} ↗</a>)}
           </div>
-          <div dangerouslySetInnerHTML={{ __html: detail.body }} />
+          <SafeHtml html={detail.body} />
         </OverlayShell>
       </DialogPopup>}
     </DialogPortal>
@@ -94,8 +96,8 @@ function drawDetail(sync = false) {
 }
 function closeDetail() { if (!detailOpen) return; detailOpen = false; drawDetail(); }
 
-function showNotice(message: string, tone: XQToastTone = "info") {
-  paint("notice-control", <XQToastNotice message={message} tone={tone} onConsumed={() => showNotice("")} />);
+function showNotice(message: string, tone: AppToastTone = "info") {
+  paint("notice-control", <ToastNotice message={message} tone={tone} onConsumed={() => showNotice("")} />);
 }
 
 function pageWindow(current: number, count: number): (number | string)[] {
@@ -142,7 +144,7 @@ const api = {
   renderSigns(signs: Sign[], value: string, labelId: string, onChange: (value: string) => void) {
     paint("sunpick", <ToggleGroup className="astro-sign-group" aria-labelledby={labelId} value={value ? [value] : []} onValueChange={(next) => onChange(next[0] || "")}>
       {signs.map((sign) => <Toggle key={sign.value} value={sign.value} data-sun={sign.value} title={sign.label} aria-label={sign.label}
-        render={<Button variant="outline" size="field" />}><span style={{ color: sign.color }}>{sign.glyph}</span></Toggle>)}
+        render={<Button variant="outline" size="field" />}><ZodiacIcon sign={sign.value} tone="element" size={16} /></Toggle>)}
     </ToggleGroup>);
   },
   renderFacets(facets: Facet[], selected: { value: string; label: string }[], onToggle: (value: string) => void) {
@@ -152,7 +154,7 @@ const api = {
   },
   renderCards(cards: PersonCard[], onOpen: (id: number) => void, empty: { title: string; hint: string }) {
     paint("results", cards.length ? <>{cards.map((card) => <Card as="article" className="astro-record" data-id={card.id} key={card.id}>
-      <CardContent dangerouslySetInnerHTML={{ __html: card.html }} />
+      <CardContent><SafeHtml html={card.html} className="contents" /></CardContent>
       <Button variant="ghost" type="button" className="card__open absolute inset-0 size-full cursor-pointer hover:bg-transparent dark:hover:bg-transparent" aria-label={card.label} onClick={() => onOpen(card.id)} />
     </Card>)}</> : <Empty role="status" className="col-span-full"><EmptyHeader><EmptyTitle>{empty.title}</EmptyTitle><EmptyDescription>{empty.hint}</EmptyDescription></EmptyHeader></Empty>);
   },

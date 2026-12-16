@@ -1,7 +1,10 @@
 import React, { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import { DeckSectionIndex } from "./DeckSectionIndex";
 import { ZH_NAMES, ZH_SYMBOLS } from "./astroDeckConstants";
-import * as AstroText from "../astroClassical/astroText.js";
+import { PlanetIcon } from "../../components/shared/PlanetIcon";
+import { AspectIcon } from "../../components/shared/AspectIcon";
+import { AstroMsg, AstroTxtMsg } from "../astro/astroClassicalBridge";
+import { asNullableRecord } from "../astro/astroTypes";
 import { CLASSICAL_GLOBALS_EVENT } from "../astroClassical/classicalChartGlobals.js";
 import {
   aspectGlyph,
@@ -12,40 +15,30 @@ import {
   subscribeDeckAspectChart,
   type AspectRowVM,
   type AspectSectionsVM,
+  type LegacyAspectItem,
 } from "./astroAspectSource";
 
-/**
- * 「相位」页签 —— 与原版 `components/astro/AstroAspect.js` 同信息架构：
- *   标准相位（按星分组：入相 → 正合 → 离相 → 无标，每行 = 相位字形 + 对象星 + 「正」+ 相位标 + 误差）
- *   立即相位（每星一行：最近离相 + 最近入相，误差在同相位标的悬停里）
- *   星座相位（每星一格，列其全部整座相位）
- *   映点 · 反映点（两组分列：「A 映 B 误差X」「A 反映 B 误差X」）
- *
- * 取数：原生 `result.aspects.{normalAsp,immediateAsp,signAsp}` + `result.chart.antiscias`。
- * 父级（AstroInfoDeck）只摊平传 normalAsp，故整盘经 AstroResultStudio 发布到
- * `astroAspectSource` 外部 store；父级的扁平数组仅在拿不到原生 Result 时兜底。
- */
-
 export interface DeckAspectsTabProps {
-  /** 兼容旧调用：normalAsp 摊平后的精准（Exact）行；仅作无原生结果时的兜底。 */
-  allExact?: any[];
-  /** 兼容旧调用：normalAsp 摊平后的入相行。 */
-  allApp?: any[];
-  /** 兼容旧调用：normalAsp 摊平后的离相行。 */
-  allSep?: any[];
-  /** 原生 Result 或整个 chart（含 result）；缺省时读外部 store。 */
-  chartData?: any;
-  /** 原生 Result（`chartData.result`）。 */
-  result?: any;
+  allExact?: LegacyAspectItem[];
+  allApp?: LegacyAspectItem[];
+  allSep?: LegacyAspectItem[];
+  chartData?: unknown;
+  result?: unknown;
   visibleStars?: string[];
   visibleLots?: string[];
   sectionIndex?: boolean;
+  activeAspectPair?: [string, string] | null;
+  onSelectAspectPair?: (pair: [string, string] | null) => void;
+  onHoverAspectPair?: (pair: [string, string] | null) => void;
 }
 
-const ASTRO_MSG = ((AstroText as any).AstroMsg || {}) as Record<string, string>;
-const ASTRO_TXT = ((AstroText as any).AstroTxtMsg || {}) as Record<string, string>;
+interface ExtraAspectRow {
+  planet?: unknown;
+  asp?: unknown;
+  target?: unknown;
+  orb?: unknown;
+}
 
-/** 扩展分组里的相位中文（原版 AstroAspect.js:394 的 ASP_CN，逐字一致）。 */
 const EXTRA_ASP_CN: Record<string, string> = {
   "0": "合",
   "60": "六合",
@@ -54,9 +47,9 @@ const EXTRA_ASP_CN: Record<string, string> = {
   "180": "冲",
 };
 
-/** 扩展分组只用中文名（原版 `cn(id)` 同口径：不画符号）。 */
-function bodyName(id: string): string {
-  return ZH_NAMES[id] || ASTRO_TXT[id] || String(id ?? "");
+function bodyName(id: unknown): string {
+  const key = String(id ?? "");
+  return ZH_NAMES[key] || AstroTxtMsg[key] || key;
 }
 
 const CARD_CLASS: Record<string, string> = {
@@ -75,40 +68,63 @@ const TAG_CLASS: Record<string, string> = {
 const ASPECT_SECTIONS = { standard: "标准相位", immediate: "立即相位", sign: "星座相位" };
 const ANTISCIA_TITLE = "映点 / 反映点";
 
-/** 星体标签：轨内既有 ZH_SYMBOLS/ZH_NAMES 优先，缺项回退原版 AstroMsg 字形（ywastrochart）/AstroTxtMsg。 */
 function BodyRef({ id }: { id: string }) {
   const symbol = ZH_SYMBOLS[id];
-  const letter = symbol ? undefined : ASTRO_MSG[id];
-  const referenceGlyph = ASTRO_MSG[id];
+  const letter = symbol ? undefined : AstroMsg[id];
   return (
-    <span className={`asp-body${referenceGlyph ? " asp-body--has-reference-glyph" : ""}`} title={ZH_NAMES[id] || ASTRO_TXT[id] || id}>
-      <span
-        className="asp-body-glyph"
-        style={letter ? { fontFamily: "ywastrochart" } : undefined}
-        aria-hidden="true"
-      >
-        {symbol || letter || "✦"}
+    <span className="asp-body" title={ZH_NAMES[id] || AstroTxtMsg[id] || id}>
+      <span className="asp-body-glyph" aria-hidden="true">
+        <PlanetIcon
+          planet={id}
+          size={14}
+          fallback={
+            <span style={letter ? { fontFamily: "ywastrochart" } : undefined}>
+              {symbol || letter || "✦"}
+            </span>
+          }
+        />
       </span>
-      {referenceGlyph ? <span className="asp-body-reference-glyph" aria-hidden="true">{referenceGlyph}</span> : null}
-      <span className="asp-body-name">{ZH_NAMES[id] || ASTRO_TXT[id] || id}</span>
+      <span className="asp-body-name">{ZH_NAMES[id] || AstroTxtMsg[id] || id}</span>
     </span>
   );
 }
 
-/** 误差三位小数；缺值给「--」，不伪造 0。 */
 function orbText(orb: number | null): string {
   return orb === null ? "误差--" : `误差${orb}`;
 }
 
-/**
- * 标准相位每一行 —— 与原版 `aspPill` 同序：相位字形 + 对象星 → 「正」→ 入相/离相/正合 → 误差。
- * None 桶（原版不渲染相位标）只留 相位字形 + 对象星 + 误差。
- */
-function StandardRow({ row }: { row: AspectRowVM }) {
+function StandardRow({
+  body,
+  row,
+  active,
+  onSelect,
+  onHover,
+}: {
+  body: string;
+  row: AspectRowVM;
+  active?: boolean;
+  onSelect?: (pair: [string, string] | null) => void;
+  onHover?: (pair: [string, string] | null) => void;
+}) {
+  const interactive = Boolean(onSelect || onHover);
   return (
-    <div className={`aspect-item-card ${CARD_CLASS[row.phaseKind]}`}>
+    <div
+      className={`aspect-item-card ${CARD_CLASS[row.phaseKind]}${active ? " is-highlighted" : ""}${interactive ? " is-interactive" : ""}`}
+      role={onSelect ? "button" : undefined}
+      tabIndex={onSelect ? 0 : undefined}
+      aria-pressed={onSelect ? Boolean(active) : undefined}
+      onMouseEnter={() => onHover?.([body, row.target])}
+      onMouseLeave={() => onHover?.(null)}
+      onClick={() => onSelect?.(active ? null : [body, row.target])}
+      onKeyDown={(e) => {
+        if (onSelect && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          onSelect(active ? null : [body, row.target]);
+        }
+      }}
+    >
       <span className="asp-bodies">
-        <span className="asp-asp-glyph">{aspectGlyph(row.asp)}</span>
+        <span className="asp-asp-glyph"><AspectIcon aspect={row.asp} size={13} fallback={aspectGlyph(row.asp)} /></span>
         <BodyRef id={row.target} />
       </span>
       <span className="asp-phase">
@@ -131,16 +147,17 @@ export function DeckAspectsTab({
   visibleStars,
   visibleLots,
   sectionIndex = false,
+  activeAspectPair = null,
+  onSelectAspectPair,
+  onHoverAspectPair,
 }: DeckAspectsTabProps) {
   const sectionId = useId();
-  // 当前盘的原生 Result：显式传入优先，其次 AstroResultStudio 发布的外部 store。
   const storeChart = useSyncExternalStore(
     subscribeDeckAspectChart,
     getDeckAspectChart,
     getDeckAspectChart,
   );
 
-  // 「相位表只显入相」「离相显示上限」「正相位判据」变更 → 重渲（原版监听 CLASSICAL_GLOBALS_EVENT 同法）。
   const [globalsTick, setGlobalsTick] = useState(0);
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
@@ -160,14 +177,14 @@ export function DeckAspectsTab({
       visibleLots,
       legacy: { allExact, allApp, allSep },
     });
-    // globalsTick 参与依赖：全局判据变更后重建视图模型。
   }, [nativeResult, allExact, allApp, allSep, visibleStars, visibleLots, globalsTick]);
+
+  const extraAspects = asNullableRecord(nativeResult?.extraAspects);
 
   return (
     <div className="deck-tab-content deck-aspects-pane" role="region" aria-label="相位">
       {sectionIndex && <DeckSectionIndex name="相位分组" idPrefix={sectionId}
         sections={vm.antiscia.present ? { ...ASPECT_SECTIONS, antiscia: ANTISCIA_TITLE } : ASPECT_SECTIONS} />}
-      {/* ── 标准相位 ── */}
       <section className="deck-asp-section" aria-label={ASPECT_SECTIONS.standard} id={`${sectionId}-standard`}>
         <div className="deck-section-header">
           <span className="eyebrow">STANDARD ASPECTS</span>
@@ -181,9 +198,23 @@ export function DeckAspectsTab({
                   <BodyRef id={group.body} />
                 </div>
                 <div className="aspects-list-grid">
-                  {group.rows.map((row) => (
-                    <StandardRow key={row.key} row={row} />
-                  ))}
+                  {group.rows.map((row) => {
+                    const isPairActive = Boolean(
+                      activeAspectPair &&
+                      ((activeAspectPair[0] === group.body && activeAspectPair[1] === row.target) ||
+                        (activeAspectPair[0] === row.target && activeAspectPair[1] === group.body)),
+                    );
+                    return (
+                      <StandardRow
+                        key={row.key}
+                        body={group.body}
+                        row={row}
+                        active={isPairActive}
+                        onSelect={onSelectAspectPair}
+                        onHover={onHoverAspectPair}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             ))}
@@ -193,7 +224,6 @@ export function DeckAspectsTab({
         )}
       </section>
 
-      {/* ── 立即相位 ── */}
       <section className="deck-asp-section" aria-label={ASPECT_SECTIONS.immediate} id={`${sectionId}-immediate`}>
         <div className="deck-section-header">
           <span className="eyebrow">IMMEDIATE ASPECTS</span>
@@ -206,7 +236,7 @@ export function DeckAspectsTab({
                 <BodyRef id={row.body} />
                 {row.separating ? (
                   <span className="deck-asp-pair">
-                    <span className="asp-asp-glyph">{aspectGlyph(row.separating.asp)}</span>
+                    <span className="asp-asp-glyph"><AspectIcon aspect={row.separating.asp} size={13} fallback={aspectGlyph(row.separating.asp)} /></span>
                     <BodyRef id={row.separating.target} />
                     <span className="asp-type-tag sep" title={orbText(row.separating.orb)}>
                       离相
@@ -215,7 +245,7 @@ export function DeckAspectsTab({
                 ) : null}
                 {row.applying ? (
                   <span className="deck-asp-pair">
-                    <span className="asp-asp-glyph">{aspectGlyph(row.applying.asp)}</span>
+                    <span className="asp-asp-glyph"><AspectIcon aspect={row.applying.asp} size={13} fallback={aspectGlyph(row.applying.asp)} /></span>
                     <BodyRef id={row.applying.target} />
                     <span className="asp-type-tag app" title={orbText(row.applying.orb)}>
                       入相
@@ -230,7 +260,6 @@ export function DeckAspectsTab({
         )}
       </section>
 
-      {/* ── 星座相位 ── */}
       <section className="deck-asp-section" aria-label={ASPECT_SECTIONS.sign} id={`${sectionId}-sign`}>
         <div className="deck-section-header">
           <span className="eyebrow">SIGN ASPECTS</span>
@@ -246,7 +275,7 @@ export function DeckAspectsTab({
                 <div className="aspects-list-grid">
                   {group.rows.map((row) => (
                     <div key={row.key} className="aspect-item-card sign">
-                      <span className="asp-asp-glyph">{aspectGlyph(row.asp)}</span>
+                      <span className="asp-asp-glyph"><AspectIcon aspect={row.asp} size={13} fallback={aspectGlyph(row.asp)} /></span>
                       <BodyRef id={row.target} />
                     </div>
                   ))}
@@ -259,9 +288,6 @@ export function DeckAspectsTab({
         )}
       </section>
 
-      {/* ── 映点 · 反映点 ──
-          原版 AstroAspect.genAntisciasDom：`chart.antiscias` 两数组皆空时整段不渲染(null)。
-          本页签同口径：仅当任一分区有数据(present)时才渲染本节标题与两组。 */}
       {vm.antiscia.present ? (
         <section className="deck-asp-section" aria-label="映点 反映点" id={`${sectionId}-antiscia`}>
           <div className="deck-section-header">
@@ -307,17 +333,13 @@ export function DeckAspectsTab({
         </section>
       ) : null}
 
-      {/* ── 相位参与对象扩展分组（原版 AstroAspect.js:386-413）──
-          宫头相位 / 点位相位 / 中点接触，取自后端 `result.extraAspects.{cusps,lots,midpoints}`。
-          对应开关默认全关 → 响应无字段 → 整段不渲染（不造空段）。 */}
       {([
         ["cusps", "宫头相位"],
         ["lots", "点位相位"],
         ["midpoints", "中点接触"],
       ] as const).map(([groupKey, title]) => {
-        const rows: any[] = Array.isArray(nativeResult?.extraAspects?.[groupKey])
-          ? nativeResult.extraAspects[groupKey]
-          : [];
+        const rawList = extraAspects?.[groupKey];
+        const rows: ExtraAspectRow[] = Array.isArray(rawList) ? (rawList as ExtraAspectRow[]) : [];
         if (!rows.length) return null;
         return (
           <section className="deck-asp-section" aria-label={title} key={`extra-${groupKey}`}>
@@ -326,7 +348,7 @@ export function DeckAspectsTab({
               <h4>{title}</h4>
             </div>
             <div className="aspects-list-grid">
-              {rows.map((row: any, i: number) => (
+              {rows.map((row, i) => (
                 <div className="asp-pill" key={`${groupKey}-${i}`}>
                   <span className="asp-body-name">{bodyName(row.planet)}</span>
                   <span className="asp-type">{EXTRA_ASP_CN[String(row.asp)] || `${row.asp}°`}</span>

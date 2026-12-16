@@ -1,47 +1,223 @@
-.india-special-stage {width:100%;min-width:0;color:var(--xy-text);}
-.india-special-stage summary {padding:12px;min-height:var(--xy-touch);cursor:pointer;}
-.india-special-stage-scroll {max-width:100%;overflow-x:auto;padding:4px;}
-.horosa-india-sbc {position:relative;margin:auto;min-width:360px;max-width:100%;aspect-ratio:1;}
-.horosa-india-sbc-lines {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
-.horosa-india-sbc-lines line {stroke:var(--xy-border-strong);stroke-width:.35;}
-.horosa-india-sbc-frame,.horosa-india-sbc-corner-deco {fill:none;stroke:var(--xy-gold);stroke-width:.6;}
-.horosa-india-sbc-focus {fill:var(--xy-accent);opacity:.15;}
-.horosa-india-sbc-focus-ring {fill:none;stroke:var(--xy-accent);stroke-width:.4;}
-.horosa-india-sbc-hit {fill:var(--xy-danger);opacity:.15;}
-.horosa-india-sbc-cell {position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;overflow:hidden;}
-.horosa-india-sbc-cell>strong {font-size:12px;color:var(--xy-text);}
-.horosa-india-sbc-cell>em {font-style:normal;font-size:10px;color:var(--xy-text-muted);}
-.horosa-india-sbc-cell.is-abhijit {background:repeating-linear-gradient(135deg,transparent 0 4px,var(--xy-border) 4px 5px);}
-.horosa-india-sbc-cell:focus-visible,.horosa-india-tripataki-banner:focus-visible {outline:2px solid var(--xy-focus);outline-offset:-2px;}
-.horosa-india-sbc-transits {display:flex;gap:2px;flex-wrap:wrap;justify-content:center;}
-.horosa-india-sbc-transits i {font-style:normal;font-size:9px;border:1px solid var(--xy-border-strong);border-radius:4px;padding-inline:2px;}
-.horosa-india-sbc-transits i.is-mal {border-style:dashed;}
-.horosa-india-sbc-center {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62%;text-align:center;pointer-events:none;}
-.horosa-india-sbc-center-badge {display:flex;flex-direction:column;gap:5px;align-items:center;background:var(--xy-surface);border:1px solid var(--xy-border);border-radius:14px;padding:12px 6px;}
-.horosa-india-sbc-center-badge>strong {color:var(--xy-text);font-size:16px;}
-.horosa-india-sbc-center-badge>em {font-size:10px;font-style:normal;color:var(--xy-text-secondary);}
-.horosa-india-sbc-center-refs {display:flex;justify-content:center;gap:8px;font-size:11px;}
-.horosa-india-sbc-center-transits {display:grid;grid-template-columns:repeat(3,1fr);gap:3px 6px;font-size:10px;}
-.horosa-india-sbc-center-transits b {font-weight:400;}
-.horosa-india-sbc-center-badge>small {font-size:10px;line-height:1.5;color:var(--xy-text-secondary);}
-.horosa-india-tripataki {display:flex;flex-direction:column;gap:12px;width:100%;margin:auto;padding:8px 4px;color:var(--xy-text);}
-.horosa-india-tripataki-title {text-align:center;font-size:14px;font-weight:600;}
-.horosa-india-tripataki-title>em {display:block;font-size:11px;font-style:normal;font-weight:400;color:var(--xy-text-secondary);margin-top:4px;}
-.horosa-india-tripataki-center-switch {display:flex;gap:8px;justify-content:center;}
-.horosa-india-tripataki-center-switch button {min-height:var(--xy-touch);border:1px solid var(--xy-border);border-radius:8px;padding:6px 12px;}
-.horosa-india-tripataki-center-switch button[aria-pressed=true] {border-color:var(--xy-accent);background:var(--xy-surface-raised);}
-.horosa-india-tripataki-flags {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start;}
-.horosa-india-tripataki-flag {min-width:0;padding:10px 6px;border:1px solid var(--xy-border);border-radius:10px;}
-.horosa-india-tripataki-flag-head {text-align:center;font-size:12px;font-weight:600;margin-bottom:8px;}
-.horosa-india-tripataki-flag-pole {display:flex;flex-direction:column;gap:6px;min-height:72px;padding:6px 0 6px 6px;border-left:2px solid var(--xy-gold);}
-.horosa-india-tripataki-banner {display:flex;align-items:center;gap:4px;min-height:32px;padding:4px 10px 4px 6px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 50%,100% 100%,0 100%);border-left:3px solid var(--xy-border-strong);background:var(--xy-surface-raised);font-size:12px;}
-.horosa-india-tripataki-banner.is-good {border-left-color:var(--xy-success);}
-.horosa-india-tripataki-banner.is-bad {border-left-color:var(--xy-danger);}
-.horosa-india-tripataki-banner.is-blocked {min-height:18px;padding-block:0;border-left-style:dashed;border-left-color:var(--xy-warning);font-size:11px;}
-.horosa-india-tripataki-house,.horosa-india-tripataki-banner small {font-size:10px;}
-.horosa-india-tripataki-months {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;}
-.horosa-india-tripataki-month {display:flex;flex-direction:column;align-items:center;gap:2px;min-height:var(--xy-touch);border:1px solid var(--xy-border);border-radius:8px;padding:5px;}
-.horosa-india-tripataki-month.is-active {border-color:var(--xy-accent);background:var(--xy-surface-raised);}
-.horosa-india-tripataki-month em {font-size:11px;font-style:normal;}
-.horosa-india-tripataki-note {font-size:11px;line-height:1.6;color:var(--xy-text-secondary);text-align:center;}
-@media(min-width:1100px){.horosa-india-tripataki-months {grid-template-columns:repeat(12,minmax(0,1fr));}}
+@layer components {
+.india-special-stage { width: 100%; min-width: 0; color: var(--xy-text); }
+.india-special-stage summary { padding: 10px 12px; min-height: 36px; cursor: pointer; }
+.india-special-stage-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 6px 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── SBC 全吉盘 (Sarvatobhadra Chakra) ─────────────────────────────── */
+.horosa-india-sbc {
+  position: relative;
+  container-type: inline-size;
+  margin: auto;
+  min-width: 340px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  background: var(--vedic-board-bg, var(--xy-surface));
+  border-radius: 10px;
+  box-shadow: var(--xy-shadow-instrument);
+}
+.horosa-india-sbc-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.horosa-india-sbc-lines line { stroke: var(--vedic-board-line, var(--xy-border-strong)); stroke-width: 0.35; }
+.horosa-india-sbc-corner { stroke: var(--vedic-board-line, var(--xy-border-strong)); opacity: 0.55; }
+.horosa-india-sbc-frame,
+.horosa-india-sbc-corner-deco { fill: none; stroke: var(--vedic-board-frame, var(--xy-accent)); stroke-width: 0.65; }
+.horosa-india-sbc-focus { fill: var(--vedic-drishti-fill, var(--xy-accent-soft)); opacity: 0.9; }
+.horosa-india-sbc-focus-ring { fill: none; stroke: var(--vedic-board-frame, var(--xy-accent)); stroke-width: 0.55; }
+.horosa-india-sbc-hit { fill: var(--vedic-graha-mars, var(--xy-danger)); opacity: 0.16; }
+
+.horosa-india-sbc-cell {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  text-align: center;
+  overflow: hidden;
+  padding: 2px;
+}
+.horosa-india-sbc-cell > strong { font-size: clamp(10px, 2.1cqi, 12px); color: var(--xy-text); line-height: 1.15; }
+.horosa-india-sbc-cell > em { font-style: normal; font-size: 9px; color: var(--xy-text-muted); font-variant-numeric: tabular-nums; }
+.horosa-india-sbc-cell.is-abhijit {
+  background: repeating-linear-gradient(135deg, transparent 0 4px, var(--xy-border) 4px 5px);
+}
+.horosa-india-sbc-cell:focus-visible,
+.horosa-india-tripataki-banner:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: -2px; }
+
+.horosa-india-sbc-transits { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
+.horosa-india-sbc-transits i {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 600;
+  border: 1px solid var(--vedic-graha-mercury, var(--xy-border-strong));
+  color: var(--vedic-graha-mercury, var(--xy-text));
+  background: var(--xy-surface-raised);
+  border-radius: 4px;
+  padding-inline: 3px;
+  line-height: 1.3;
+}
+.horosa-india-sbc-transits i.is-mal {
+  border-style: dashed;
+  border-color: var(--vedic-graha-mars, var(--xy-danger));
+  color: var(--vedic-graha-mars, var(--xy-danger));
+}
+
+.horosa-india-sbc-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 62%;
+  text-align: center;
+  pointer-events: none;
+}
+.horosa-india-sbc-center-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--vedic-board-frame, var(--xy-border-strong));
+  border-radius: 12px;
+  padding: 10px 8px;
+  box-shadow: var(--xy-shadow-instrument);
+}
+.horosa-india-sbc-center-badge > strong { color: var(--xy-text); font-size: 15px; letter-spacing: 0.04em; }
+.horosa-india-sbc-center-badge > em { font-size: 10px; font-style: normal; color: var(--xy-text-secondary); }
+.horosa-india-sbc-center-refs { display: flex; justify-content: center; gap: 8px; font-size: 11px; color: var(--vedic-graha-asc, var(--xy-accent)); }
+.horosa-india-sbc-center-transits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px 6px; font-size: 10px; }
+.horosa-india-sbc-center-transits b { font-weight: 500; color: var(--vedic-graha-mercury, var(--xy-text)); }
+.horosa-india-sbc-center-transits b.is-mal { color: var(--vedic-graha-mars, var(--xy-danger)); }
+.horosa-india-sbc-center-badge > small { font-size: 10px; line-height: 1.45; color: var(--xy-text-secondary); }
+
+/* ── Tri-patākī 三旗盘 ─────────────────────────────────────────────── */
+.horosa-india-tripataki {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin: auto;
+  padding: 12px;
+  color: var(--xy-text);
+  background: var(--vedic-board-bg, var(--xy-surface));
+  border: 1px solid var(--vedic-board-line, var(--xy-border));
+  border-radius: 12px;
+}
+.horosa-india-tripataki-title { text-align: center; font-size: 14px; font-weight: 600; color: var(--xy-text); }
+.horosa-india-tripataki-title > em {
+  display: block;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--xy-text-secondary);
+  margin-top: 3px;
+}
+.horosa-india-tripataki-center-switch { display: flex; gap: 8px; justify-content: center; }
+.horosa-india-tripataki-center-switch button {
+  min-height: 36px;
+  border: 1px solid var(--xy-border);
+  border-radius: 8px;
+  padding: 6px 14px;
+  background: var(--xy-surface-raised);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.horosa-india-tripataki-center-switch button[aria-pressed=true] {
+  border-color: var(--vedic-board-frame, var(--xy-accent));
+  background: var(--vedic-drishti-fill, var(--xy-accent-soft));
+  color: var(--xy-text);
+  font-weight: 600;
+}
+
+.horosa-india-tripataki-flags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.horosa-india-tripataki-flag {
+  min-width: 0;
+  padding: 10px 8px;
+  border: 1px solid var(--xy-border);
+  border-radius: 10px;
+  background: var(--xy-surface-raised);
+}
+.horosa-india-tripataki-flag-head {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--xy-text);
+  margin-bottom: 8px;
+}
+.horosa-india-tripataki-flag-pole {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 76px;
+  padding: 6px 0 6px 7px;
+  border-left: 2px solid var(--vedic-board-frame, var(--xy-accent));
+}
+.horosa-india-tripataki-banner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 10px 4px 6px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%);
+  border-left: 3px solid var(--xy-border-strong);
+  background: var(--xy-surface);
+  font-size: 12px;
+  color: var(--xy-text);
+}
+.horosa-india-tripataki-banner.is-good { border-left-color: var(--vedic-graha-mercury, var(--xy-success)); }
+.horosa-india-tripataki-banner.is-bad { border-left-color: var(--vedic-graha-mars, var(--xy-danger)); }
+.horosa-india-tripataki-banner.is-blocked {
+  min-height: 20px;
+  padding-block: 1px;
+  border-left-style: dashed;
+  border-left-color: var(--vedic-graha-jupiter, var(--xy-warning));
+  font-size: 11px;
+  opacity: 0.88;
+}
+.horosa-india-tripataki-house,
+.horosa-india-tripataki-banner small { font-size: 10px; color: var(--xy-text-secondary); }
+.horosa-india-tripataki-emptyflag { font-size: 12px; color: var(--xy-text-muted); padding: 6px 4px; }
+
+.horosa-india-tripataki-months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.horosa-india-tripataki-month {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 40px;
+  border: 1px solid var(--xy-border);
+  border-radius: 8px;
+  padding: 4px;
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  cursor: pointer;
+}
+.horosa-india-tripataki-month.is-good em { color: var(--vedic-graha-mercury, var(--xy-success)); }
+.horosa-india-tripataki-month.is-bad em { color: var(--vedic-graha-mars, var(--xy-danger)); }
+.horosa-india-tripataki-month.is-active {
+  border-color: var(--vedic-board-frame, var(--xy-accent));
+  background: var(--vedic-drishti-fill, var(--xy-accent-soft));
+  font-weight: 600;
+}
+.horosa-india-tripataki-month em { font-size: 11px; font-style: normal; font-variant-numeric: tabular-nums; }
+.horosa-india-tripataki-note { font-size: 11px; line-height: 1.55; color: var(--xy-text-secondary); text-align: center; }
+
+@media (max-width: 767px) {
+  .horosa-india-tripataki { padding: 10px 8px; }
+  .horosa-india-tripataki-flags { gap: 6px; }
+  .horosa-india-tripataki-flag { padding: 8px 5px; }
+  .horosa-india-tripataki-banner { font-size: 11px; padding-right: 8px; }
+  .horosa-india-tripataki-center-switch button,
+  .horosa-india-tripataki-month { min-height: var(--xy-touch); }
+}
+@media (min-width: 1024px) {
+  .horosa-india-tripataki-months { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
+}

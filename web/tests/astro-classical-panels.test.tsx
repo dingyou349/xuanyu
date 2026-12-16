@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
-import { AstroInfoDeck } from "../src/renderers/AstroInfoDeck";
+import { AstroInfoDeck } from "../src/renderers/astro/AstroInfoDeck";
 import oracle from "./fixtures/astro-classical-original-source-oracle.json";
 import { SIGNS } from "../src/renderers/astroClassical/signs.js";
 
@@ -60,7 +60,7 @@ const EMPTY = { result: { chart: { objects: [], houses: [], angles: [] } } };
 function renderClassical(chartData: any) {
   render(<AstroInfoDeck chartData={chartData} />);
   fireEvent.click(screen.getByRole("tab", { name: "古典" }));
-  return screen.getByRole("region", { name: "PC端星盘全量信息矩阵" });
+  return screen.getByRole("region", { name: "星盘完整资料" });
 }
 
 describe("古典页 · 主宰星链与宫主两表", () => {
@@ -82,9 +82,9 @@ describe("古典页 · 主宰星链与宫主两表", () => {
     expect(within(hsBlock).getAllByRole("row").length).toBe(13);
   });
 
-  it("缺 chart 时显示未取数而不是空白或造数", () => {
+  it("缺 chart 时显示暂无数据而不是空白或造数", () => {
     const deck = renderClassical(EMPTY);
-    expect(within(deck).getAllByText(/未取数/).length).toBeGreaterThanOrEqual(4);
+    expect(within(deck).getAllByText(/暂无数据/).length).toBeGreaterThanOrEqual(4);
   });
 });
 
@@ -95,9 +95,9 @@ describe("古典页 · 世界范式盘 / 派生宫 / 显赫 / 气候带", () => 
     fireEvent.click(card);
     expect(within(deck).getByText(/希腊化占星范式盘/)).toBeTruthy();
     const wheel=within(deck).getByRole("img",{name:"世界范式盘"});
-    expect(wheel.querySelector("circle")?.getAttribute("stroke")).toBe("var(--theme-ring-stroke, #C2A05A)");
-    expect(wheel.querySelector('[data-wheel-sign="Aries"]')?.textContent).toBe("a");
-    expect(wheel.querySelector('[data-wheel-point="Sun"]')?.textContent).toBe("A");
+    expect(wheel.querySelector("circle")?.getAttribute("stroke")).toBe("var(--theme-ring-stroke, #C6A772)");
+    expect(wheel.querySelector('[data-wheel-sign="Aries"]')).toHaveAttribute("aria-label", "白羊座");
+    expect(wheel.querySelector('[data-wheel-point="Sun"]')).not.toBeNull();
     expect(within(deck).getAllByText(/巨蟹 15°/).length).toBeGreaterThanOrEqual(1);
     expect(within(deck).getAllByText(/狮子 15°/).length).toBeGreaterThanOrEqual(1);
   });
@@ -140,11 +140,11 @@ describe("古典页 · 世界范式盘 / 派生宫 / 显赫 / 气候带", () => 
     expect(within(block).getAllByText(`${goldAsc[0].toFixed(2)}°`).length).toBeGreaterThanOrEqual(1);
   });
 
-  it("缺出生纬度时气候带显式未取数", () => {
+  it("缺出生纬度时气候带显式暂无数据", () => {
     const deck = renderClassical({ result: { ...CHART.result, params: {} } });
     fireEvent.click(within(deck).getByText("七气候带"));
     const block = within(deck).getByText("七气候带").closest(".classical-block") as HTMLElement;
-    expect(within(block).getAllByText(/未取数/).length).toBeGreaterThanOrEqual(1);
+    expect(within(block).getAllByText(/暂无数据/).length).toBeGreaterThanOrEqual(1);
   });
 });
 
@@ -168,7 +168,7 @@ describe("古典页 · 十二分度（Dodecatemoria）", () => {
   it("缺星体黄经时不产出行（不补造）", () => {
     const deck = renderClassical(EMPTY);
     const block = within(deck).getByText(/十二分度（Dodecatemoria）/).closest(".classical-block") as HTMLElement;
-    expect(within(block).getByText(/未取数/)).toBeTruthy();
+    expect(within(block).getByText(/暂无数据/)).toBeTruthy();
     expect(within(block).queryAllByRole("row").length).toBeLessThanOrEqual(1);
   });
 });
@@ -198,6 +198,6 @@ describe("古典页 · 寿命估值链（chartFacts → runLifespan）", () => {
 
   it("无本命盘时不伪造寿命数据", () => {
     const deck = renderClassical({ result: {} });
-    expect(within(deck).getAllByText(/未取数/).length).toBeGreaterThanOrEqual(3);
+    expect(within(deck).getAllByText(/暂无数据/).length).toBeGreaterThanOrEqual(3);
   });
 });

@@ -1,0 +1,267 @@
+@reference "tailwindcss";
+@layer components {
+/* Planetary ages & planetary years panels */
+.planetary-ages { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); align-items: start; gap: 12px; }
+.planetary-ages-wheel, .planetary-ages-details { min-width: 0; }
+.planetary-ages-chart { width: 100%; max-width: 800px; aspect-ratio: 1 / 1; margin: 0 auto; }
+.planetary-ages-chart .pc-astro-svg { background: transparent; filter: none; }
+.planetary-ages-details { max-height: 820px; overflow-y: auto; }
+.planetary-ages-details h3 {
+  margin: 8px 0 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--xy-border);
+  padding-bottom: 6px;
+}
+.planetary-ages-current { color: var(--xy-text-secondary); margin: 0 0 8px; font-size: 12px; line-height: 1.6; }
+.planetary-ages-bands { list-style: none; padding: 0; margin: 0 0 14px; }
+.planetary-ages-bands li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised, transparent);
+  line-height: 1.5;
+}
+.planetary-ages-bands li.is-active { border-color: var(--xy-accent); background: var(--xy-accent-soft); font-weight: 600; }
+.planetary-age-range { min-width: 66px; font-size: 13px; }
+.planetary-age-glyph, .planetary-year-glyph { font-family: ywastro; font-size: 16px; }
+.planetary-year-glyph { margin-right: 4px; }
+.planetary-ages-bands li > span:nth-child(3) { white-space: nowrap; }
+.planetary-age-position { color: var(--xy-text-secondary); font-size: 12px; margin-left: auto; }
+.planetary-year-options { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.planetary-year-options button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-sm);
+  color: var(--xy-text);
+  background: var(--xy-surface-raised);
+  cursor: pointer;
+}
+.planetary-year-options button.is-active { border-color: var(--xy-accent); color: var(--xy-accent); font-weight: 700; }
+.planetary-year-table:not([data-slot="table"]) { overflow-x: auto; }
+.planetary-year-table table { width: 100%; min-width: 0; table-layout: fixed; }
+.planetary-year-table:not([data-slot="table"]) th, .planetary-year-table:not([data-slot="table"]) td { padding: 5px 4px; }
+.planetary-year-table th, .planetary-year-table td { min-width: 0; text-align: left; white-space: nowrap; }
+.planetary-year-table:not([data-slot="table"]) td[data-active="true"] { font-weight: 700; color: var(--xy-accent); }
+@media (max-width: 1023px) {
+  .planetary-ages { grid-template-columns: minmax(0,1fr); }
+  .planetary-ages-details { max-height: none; overflow: visible; }
+  .planetary-year-options button { min-height: 44px; flex: 1 1 60px; } }
+@media (max-width: 767px) {
+  .planetary-ages-wheel .return-mobile-positions { padding-block: 6px; }
+  .planetary-ages-wheel .return-mobile-positions summary {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding-block: 10px;
+  } }
+@media (max-width: 639px) {
+  .planetary-ages-bands li { gap: 5px; }
+  .planetary-age-range { min-width: 56px; }
+  .planetary-year-table:not([data-slot="table"]) th, .planetary-year-table:not([data-slot="table"]) td { padding-inline: 3px; } }
+@media (min-width: 1024px) {
+  .xy-shell-direction .xy-technique:has(.planetary-ages), .xy-shell-direction .xy-technique-body:has(.planetary-ages) { max-width: none; }
+  .xy-shell-direction .xuanyu-direction-super-board:has(.planetary-ages) { padding: 8px 0 0; }
+  .planetary-ages {
+    --ages-text: var(--xy-text);
+    --ages-muted: var(--xy-text-muted);
+    --ages-secondary: var(--xy-text-secondary);
+    --ages-border: var(--xy-border);
+    --ages-surface: var(--xy-surface);
+    --ages-accent: var(--xy-accent);
+    --ages-active-background: var(--xy-accent-soft);
+    --ages-selected-background: var(--xy-accent-soft);
+    --ages-selected-text: var(--xy-accent);
+    --ages-selected-border: var(--xy-accent);
+    box-sizing: border-box;
+    width: calc(100% + 6px);
+    padding-right: 18px;
+    gap: 0;
+    grid-template-columns: minmax(0,2fr) minmax(0,1fr);
+    color: var(--ages-text);
+    font: 13.5px/1.55 var(--xy-font-ui);
+  }
+  :root[data-theme="paper"] .planetary-ages {
+    --ages-text: var(--xy-text);
+    --ages-muted: var(--xy-text-muted);
+    --ages-secondary: var(--xy-text-secondary);
+    --ages-border: var(--xy-border);
+    --ages-surface: var(--xy-surface);
+    --ages-accent: var(--xy-accent);
+    --ages-active-background: var(--xy-accent-soft);
+    --ages-selected-background: var(--xy-accent-soft);
+    --ages-selected-text: var(--xy-accent);
+    --ages-selected-border: var(--xy-accent);
+  }
+  .planetary-ages-wheel, .planetary-ages-details { box-sizing: border-box; padding-right: 6px; }
+  .planetary-ages-chart { max-width: none; height: 100%; aspect-ratio: auto; }
+  .planetary-ages-chart .pc-astro-wheel-container {
+    height: 100%;
+    padding: 8px 10px;
+    background: var(--xy-surface);
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    box-shadow: var(--xy-shadow-instrument);
+    justify-content: flex-start;
+  }
+  .planetary-ages-chart .wheel-toolbar, .planetary-ages-chart .wheel-aspect-legend { display: none; }
+  .planetary-ages-chart .wheel-svg-viewport {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    transform: none;
+  }
+  .planetary-ages-details { height: 100%; max-height: none; overflow: auto; }
+  .planetary-ages-details h3 {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 12px 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    font: 600 14px/1.5 var(--xy-font-ui);
+    white-space: nowrap;
+  }
+  .planetary-ages-details h3::before, .planetary-ages-details h3::after { content: ''; border-top: 1px solid var(--ages-border); }
+  .planetary-ages-details h3::before { width: 8px; }
+  .planetary-ages-details h3::after { flex: 1; }
+  .planetary-ages-current { margin: 0 0 8px; color: var(--ages-secondary); font-size: 14px; line-height: 1.5715; }
+  .planetary-ages-bands { margin: 0; }
+  .planetary-ages-bands li { color: var(--ages-text); border-color: var(--ages-border); background: var(--ages-surface); }
+  .planetary-ages-bands li.is-active {
+    border-color: color-mix(in srgb, var(--xy-seal) 48%, transparent);
+    background: color-mix(in srgb, var(--xy-seal) 9%, var(--ages-surface));
+    box-shadow: inset 3px 0 0 var(--xy-seal);
+  }
+  .planetary-age-position { color: var(--ages-muted); }
+  .planetary-year-options {
+    @apply flex gap-0 box-border;
+    height: 36px;
+    margin: 0 0 8px;
+    padding: 3px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface-sunken);
+  }
+  .planetary-year-options button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 28px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: calc(var(--xy-radius-md) - 3px);
+    color: var(--xy-text-secondary);
+    background: transparent;
+    box-shadow: none;
+    font: 500 13px/1 var(--xy-font-ui);
+  }
+  .planetary-year-options button.is-active {
+    border: 1px solid var(--xy-hairline);
+    color: var(--ages-selected-text);
+    background: var(--xy-surface-raised);
+    box-shadow: var(--xy-control-shadow-raised);
+    font-weight: 600;
+  }
+  .planetary-year-table:not([data-slot="table"]) table:not([data-slot="table"]) { border-collapse: collapse; }
+  .planetary-year-table table {
+    table-layout: auto;
+    font: 12.5px/1.55 var(--xy-font-ui);
+  }
+  .planetary-year-table:not([data-slot="table"]) th, .planetary-year-table:not([data-slot="table"]) td {
+    padding: 6px 6px;
+    color: var(--ages-text);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--xy-hairline);
+  }
+  .planetary-year-table th, .planetary-year-table td { text-align: left; font: inherit; letter-spacing: normal; }
+  .planetary-year-table:not([data-slot="table"]) thead th { font-weight: 600; color: var(--xy-text-muted); }
+  .planetary-year-table thead th { border-bottom-color: var(--xy-border); }
+  .planetary-year-table:not([data-slot="table"]) td[data-active="true"] { color: var(--ages-accent); font-weight: 700; }
+  .planetary-year-glyph { display: inline-block; font-size: 1.1em; line-height: 1; } }
+.planetary-ages-v3132 .planetary-ages-details { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.planetary-ages-mobile-summary { display: none; }
+.planetary-ages-v3132 .planetary-ages-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; }
+.planetary-ages-v3132 .planetary-ages-heading h2 { margin: 0; font-size: 16px; }
+.planetary-ages-v3132 .planetary-ages-heading > span { color: var(--ages-secondary, var(--xy-text-secondary)); font-size: 11px; }
+.planetary-ages-v3132 .planetary-ages-current { margin: 0; font-size: 11px; }
+.planetary-ages-v3132 .planetary-ages-heading details {
+  position: relative;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ages-secondary, var(--xy-text-secondary));
+}
+.planetary-ages-v3132 .planetary-ages-heading summary { cursor: pointer; text-decoration: underline dotted; }
+.planetary-ages-v3132 .planetary-ages-caption { color: var(--ages-secondary, var(--xy-text-secondary)); }
+.planetary-ages-v3132 .planetary-year-options { flex: 0 0 auto; margin: 0; }
+.planetary-ages-v3132 .planetary-ages-card {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--ages-border, var(--xy-border));
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+.planetary-ages-v3132 .planetary-ages-card h3 {
+  display: block;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: normal;
+}
+.planetary-ages-v3132 .planetary-ages-card h3::before, .planetary-ages-v3132 .planetary-ages-card h3::after { content: none; }
+.planetary-ages-v3132 .planetary-ages-card h3 small { color: var(--ages-secondary, var(--xy-text-secondary)); font-size: 11px; font-weight: 400; }
+.planetary-ages-v3132 .planetary-ages-bands { margin: 0; }
+.planetary-ages-v3132 .planetary-ages-bands li { display: grid; grid-template-columns: 66px 20px auto minmax(0, 1fr); gap: 4px 8px; }
+.planetary-ages-v3132 .planetary-age-range { min-width: 0; }
+.planetary-ages-v3132 .planetary-age-position { text-align: right; }
+.planetary-ages-v3132 .planetary-age-theme {
+  grid-column: 2 / -1;
+  color: var(--ages-secondary, var(--xy-text-secondary));
+  font-size: 12px;
+  font-weight: 400;
+}
+@media (min-width: 1024px) {
+  .planetary-ages.planetary-ages-v3132, .planetary-ages.planetary-ages-v3132:has(.reference-wheelart) {
+    grid-template-columns: minmax(0, 56fr) minmax(320px, 44fr);
+    gap: 12px;
+  }
+  .planetary-ages-v3132 .planetary-ages-details { height: 100%; max-height: none; overflow-y: auto; padding-right: 4px; }
+  .planetary-ages-v3132 .planetary-ages-card { display: flex; flex: 0 0 auto; min-height: auto; flex-direction: column; border-radius: var(--xy-radius-lg); background: var(--xy-surface); }
+  .planetary-ages-v3132 .planetary-ages-card-scroll, .planetary-ages-v3132 .planetary-year-table:not([data-slot="table"]) { overflow: visible; }
+  .planetary-ages-v3132 .planetary-ages-card-scroll, .planetary-ages-v3132 .planetary-year-table { flex: 0 0 auto; min-height: auto; } }
+@media (max-width: 1023px) {
+  .planetary-ages.planetary-ages-v3132 { grid-template-columns: minmax(0, 1fr); }
+  .planetary-ages-v3132 .planetary-ages-details { height: auto; overflow: visible; }
+  .planetary-ages-v3132 .planetary-ages-card-scroll { max-height: 420px; overflow: auto; } }
+@media (max-width: 767px) {
+  .planetary-ages-mobile-summary { display: block; margin: 8px 0; color: var(--xy-text-secondary); font-size: 13px; }
+  .planetary-ages-mobile-overlay .planetary-ages-card-scroll { max-height: none; overflow: visible; }
+  .planetary-ages-mobile-overlay .planetary-year-table:not([data-slot="table"]) { overflow-x: auto; } }
+@media (max-width: 639px) {
+  .planetary-ages-v3132 .planetary-ages-bands li { grid-template-columns: 60px 20px auto minmax(0, 1fr); gap: 4px; }
+  .planetary-ages-v3132 .planetary-year-options { height: auto; }
+  .planetary-ages-v3132 .planetary-year-options button { min-height: 44px; } }
+.planetary-ages-v3132 .planetary-ages-card {
+  border-color: var(--xy-hairline);
+  box-shadow: var(--xy-shadow-instrument);
+}
+.planetary-ages-v3132 .planetary-age-range, .planetary-ages-v3132 .planetary-age-position {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.planetary-ages-v3132 .planetary-ages-heading h2 {
+  font-family: var(--xy-font-display);
+  letter-spacing: 0.02em;
+}
+}

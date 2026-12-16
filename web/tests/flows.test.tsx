@@ -62,11 +62,13 @@ it("退出登录清理实际会话与用户屏幕", async () => {
   // 排盘工作台是二级沉浸推栈，不渲染一级根底栏；从观象首页经「我的」进入。
   window.history.replaceState(null, "", "/#home");
   render(<App />);
-  fireEvent.click(screen.getByRole("button", { name: "我的" }));
+  fireEvent.click(screen.getByRole("button", { name: "档案" }));
+  fireEvent.click(await screen.findByRole("tab", { name: "设置" }));
   await screen.findByRole("button", { name: "退出登录" });
   fireEvent.click(screen.getByRole("button", { name: "退出登录" }));
+  fireEvent.click(await screen.findByRole("button", { name: "确认退出" }));
   await screen.findByText("已退出登录");
-  expect(sessionStorage.getItem("horosa.session")).toBeNull();
+  expect(sessionStorage.getItem("xuanyu.session")).toBeNull();
   expect(screen.queryByText("a@b.cn")).toBeNull();
 });
 it("原生支付成功但后台待支付时不激活会员", async () => {
@@ -79,10 +81,10 @@ it("原生支付成功但后台待支付时不激活会员", async () => {
     createdAt: "2026-10-01T00:00:00Z",
   };
   setSession(session);
-  vi.stubGlobal("HorosaNative", {
+  vi.stubGlobal("XuanyuNative", {
     postMessage: (raw: string) => {
       const m = JSON.parse(raw);
-      (window as any).HorosaNative.onmessage({
+      (window as any).XuanyuNative.onmessage({
         data: JSON.stringify({
           id: m.id,
           ok: true,

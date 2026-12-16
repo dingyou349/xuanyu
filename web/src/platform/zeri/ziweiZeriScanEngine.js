@@ -14,9 +14,14 @@
 // 同枚举可调对齐(帮助分册明示)。
 // plateKey=输入元组(年干支|紫微月|闰|紫微日|时支|三盘锚):安星 13 步由此完全决定
 // (Z0 裁定;「同 key⇒chart deep-equal」不变量由金标钉)。
-import { calcZiweiFromLite } from './ZiweiCalc.js';
+import { calcZiweiFromLite, deriveSanPan } from './ZiweiCalc.js';
+import { lateZiFollowsGlobalPillars, lunarBasisFromLateZi } from './ziweiOptions.js';
+import { defaultAfter23NewDay, defaultLateZiHourUseNextDay } from '../yizhangjing/dayBoundary.js';
 import { ZIWEI_CONDITION_TYPES, makeZiweiZeriEvalCtx } from './ziweiZeriConditionTypes.js';
 import { makeHourlyScanEngine } from './hourlyScanEngine.js';
+
+export const ZIWEI_PAGE_SCAN_KEYS = ['yearBoundary', 'lateZi', 'sanPan', 'daxianSpan', 'tianmaBasis', 'starSet', 'shangShi', 'leapMonth',
+	'huoling', 'kongNaming', 'lifeMasterBy', 'changshengStart', 'changshengDirection', 'kuiYue', 'kongwangStyle', 'xiaoxianMode'];
 
 export const ZIWEI_MAX_TOTAL_HITS = 1000;
 export const ZIWEI_MAX_SPAN_DAYS_TOTAL = 1830;
@@ -29,7 +34,7 @@ export const ZIWEI_ZERI_DEFAULT_COMPAT = Object.freeze({
 	lifeMasterBy: 'year_branch',
 });
 
-export function computeZiweiScanPan(geoParams, options, dateStr, timeStr){
+export function ziweiScanCalcArgs(geoParams, options, dateStr, timeStr){
 	const o = options || {};
 	const birth = {
 		date: dateStr, time: timeStr,
@@ -44,15 +49,35 @@ export function computeZiweiScanPan(geoParams, options, dateStr, timeStr){
 	const opts = {
 		...ZIWEI_ZERI_DEFAULT_COMPAT,
 		timeAlg: o.timeAlg !== undefined ? o.timeAlg : 1,	// 扫描默认钟表时(候选时刻域)
-		//  晚子时默认 zi_chu(=主页 calcZiwei A 默认;不给则走 'global' 分支吃 undefined
-		// after23=不进位≈zi_zheng——与工作台 dv 显示「子初换日」漂移,自查实抓)
 		lateZi: o.lateZi !== undefined ? o.lateZi : 'zi_chu',
 		...o,
 	};
 	delete opts.gender;
-	if(opts.lateZi === 'dual'){ delete opts.lateZi; }	// 双盘=本命人工比对场景,扫描恒单方案
+	if(opts.lateZi === 'dual'){ opts.lateZi = 'global'; }	// 双盘=本命人工比对场景,扫描恒单方案
+	if(lateZiFollowsGlobalPillars(opts.lateZi)){
+		if(opts.after23NewDay === undefined){ opts.after23NewDay = defaultAfter23NewDay(); }
+		if(opts.lateZiHourUseNextDay === undefined){ opts.lateZiHourUseNextDay = defaultLateZiHourUseNextDay(); }
+	}
+	return { birth, opts };
+}
+
+export function ziweiPageScanOptions(engine){
+	const g = engine && typeof engine === 'object' ? engine : {};
+	const out = {};
+	ZIWEI_PAGE_SCAN_KEYS.forEach((k)=>{ if(g[k] !== undefined && g[k] !== null && `${g[k]}` !== ''){ out[k] = Array.isArray(g[k]) ? [...g[k]] : g[k]; } });
+	out.ziweiLunarBasis = lunarBasisFromLateZi(out.lateZi);
+	return out;
+}
+
+export function ziweiScanChartOf(chart, opts){
+	const o = opts || {};
+	return (chart && o.sanPan && o.sanPan !== 'tian') ? deriveSanPan(chart, o.sanPan) : chart;
+}
+
+export function computeZiweiScanPan(geoParams, options, dateStr, timeStr){
+	const { birth, opts } = ziweiScanCalcArgs(geoParams, options, dateStr, timeStr);
 	try{
-		return calcZiweiFromLite(birth, opts);
+		return ziweiScanChartOf(calcZiweiFromLite(birth, opts), opts);
 	}catch(e){
 		return null;	// lunar 域外等:该样本判否(hourlyScanEngine 对 null 盘跳过)
 	}

@@ -34,3 +34,4 @@ export function jiGanRows(ji?: QimenOverlayPan["jiGan"]): Rows;
 export function tuiYanRows(tuiYan?: QimenOverlayPan["tuiYan"]): { title: string; rows: Rows; note: string } | null;
 export function jiGanLines(ji?: QimenOverlayPan["jiGan"]): string[];
 export function tuiYanLines(tuiYan?: QimenOverlayPan["tuiYan"]): string[];
+export function anGanLines(anGan?: Record<string, string> | null, anZhi?: Record<string, string> | null, label?: string): string[];

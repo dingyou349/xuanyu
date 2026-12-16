@@ -14,6 +14,7 @@
  * 收敛成这一个函数后，两条路径只有一个出口，测试可以钉住它。
  */
 import { applyTaiyiSchool, DEFAULT_TAIYI_SCHOOL } from "./taiyiSchool.js";
+import type { TaiyiPan } from "./compute";
 
 export type TaiyiPanSource = "backend" | "local" | "none";
 
@@ -28,10 +29,9 @@ export interface TaiyiDisplayPanInput {
 
 export interface TaiyiDisplayPanResult {
   /**
-   * 界面应当使用的盘。盘面字段是逐字移植 JS 的松散结构（`kook` / `palace16` / `sections`
-   * 等混合形状），故与 `computeTaiyiPan().pan` 一样按 `any` 处理，不在此处臆造类型。
+   * 界面应当使用的盘。盘面字段对应逐字移植 JS 与后端盘的公共结构（`kook` / `palace16` / `sections` 等）。
    */
-  pan: any;
+  pan: TaiyiPan | null;
   /** 盘的来源：backend = 与参考端同源；local = 降级兜底。 */
   source: TaiyiPanSource;
   /** 是否降级（后端不可达）。界面须据此如实标注，不得假装与参考端一致。 */
@@ -47,9 +47,9 @@ export interface TaiyiDisplayPanResult {
  * 界面会从「本地盘读数正常」变成整页「未取数」——比降级更糟。
  * 故要求至少含一个只有真盘才有的标识字段。
  */
-const isPan = (value: unknown): value is Record<string, any> => {
+const isPan = (value: unknown): value is TaiyiPan => {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const pan = value as Record<string, any>;
+  const pan = value as Record<string, unknown>;
   return (
     Array.isArray(pan.palace16) ||
     (pan.kook !== undefined && pan.kook !== null) ||
@@ -59,7 +59,7 @@ const isPan = (value: unknown): value is Record<string, any> => {
 };
 
 /** 流派六轴是否全 default（等价原版 `isDefaultSchool`）。 */
-export function isDefaultSchool(school?: Record<string, string> | null): boolean {
+function isDefaultSchool(school?: Record<string, string> | null): boolean {
   if (!school) return true;
   return Object.keys(DEFAULT_TAIYI_SCHOOL as Record<string, string>).every(
     (key) => (school[key] ?? "default") === "default",
@@ -81,12 +81,14 @@ export function resolveTaiyiDisplayPan(input: TaiyiDisplayPanInput): TaiyiDispla
   }
   const school = { ...(DEFAULT_TAIYI_SCHOOL as Record<string, string>), ...(input.school ?? {}) };
   const defaultSchool = isDefaultSchool(school);
-  let pan: Record<string, unknown> = base;
+  let pan: TaiyiPan = base;
   let schoolApplied = false;
   if (!defaultSchool) {
     try {
-      const applied = applyTaiyiSchool(base, school) as { pan?: Record<string, unknown> } | null;
-      const next = applied?.pan ?? (applied as Record<string, unknown> | null);
+      const applied = applyTaiyiSchool(base, school) as { pan?: unknown } | Record<string, unknown> | null;
+      const next = applied && typeof applied === "object" && "pan" in applied && applied.pan !== undefined
+        ? applied.pan
+        : applied;
       if (isPan(next)) {
         pan = next;
         schoolApplied = true;

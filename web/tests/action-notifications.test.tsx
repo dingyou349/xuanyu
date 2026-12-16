@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import App from "../src/App";
 import { setSession } from "../src/api";
-import { XQToastNotice, XQToastProvider } from "../src/components/xq-ui";
+import { ToastNotice, AppToastProvider } from "../src/components/shared";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -13,10 +13,10 @@ afterEach(() => {
 
 function NoticeProbe() {
   const [notice, setNotice] = useState("");
-  return <XQToastProvider>
+  return <AppToastProvider>
     <button onClick={() => setNotice("已切换档案")}>切换</button>
-    <XQToastNotice message={notice} onConsumed={() => setNotice("")} />
-  </XQToastProvider>;
+    <ToastNotice message={notice} onConsumed={() => setNotice("")} />
+  </AppToastProvider>;
 }
 
 it("places action feedback outside the page and dismisses it after three seconds", () => {
@@ -43,11 +43,23 @@ it("uses floating feedback when the user signs out", async () => {
     user: { id: "u", email: "test@example.test", displayName: "甲", role: "USER", status: "ACTIVE" },
   });
   vi.stubGlobal("fetch", async () => Response.json({}));
-  // 排盘工作台是二级沉浸推栈，不渲染一级根底栏；从观象首页经「我的」进入。
+  // 在桌面精度顶轨中点击「档案」进入个人中心并退出登录
+  vi.stubGlobal("matchMedia", (q: string) => ({
+    matches: q.includes("min-width: 1024px"),
+    media: q,
+    onchange: null,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: () => true,
+  }));
   window.location.hash = "#home";
   const { container } = render(<App />);
-  fireEvent.click(screen.getByRole("button", { name: "我的" }));
+  fireEvent.click(screen.getByRole("button", { name: "档案" }));
+  fireEvent.click(await screen.findByRole("tab", { name: "设置" }));
   fireEvent.click(await screen.findByRole("button", { name: "退出登录" }));
+  fireEvent.click(await screen.findByRole("button", { name: "确认退出" }));
   const message = await screen.findByText("已退出登录");
   const stack = message.closest(".xy-toast-stack");
   expect(stack?.parentElement).toBe(document.body);
@@ -59,8 +71,8 @@ it("uses floating feedback after selecting a profile", async () => {
   vi.stubGlobal("fetch", async () => Response.json([]));
   const { container } = render(<App />);
   fireEvent.click(within(screen.getByTestId("topbar-actions")).getByRole("button", { name: "切换档案" }));
-  const modal = screen.getByRole("dialog", { name: /档案管理/ });
-  fireEvent.click(within(modal).getByText("我的命盘").closest('[role="listitem"]')!);
+  const modal = await screen.findByRole("dialog", { name: /切换档案|档案管理/ });
+  fireEvent.click(within(modal).getByText("我的命盘").closest('button, [role="listitem"]')!);
   const message = await screen.findByText("已切换至档案：我的命盘");
   expect(message.closest(".xy-toast-stack")?.parentElement).toBe(document.body);
   expect(container.contains(message)).toBe(false);

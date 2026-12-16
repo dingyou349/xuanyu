@@ -40,7 +40,7 @@ it("finishes actual Harmony archive reads without passing empty EOF bytes to the
     if (!(name in mocks)) throw new Error(`Unexpected native SDK import: ${name}`);
     return { __esModule: true, default: mocks[name] };
   }, exports);
-  const archive = new exports.ArchiveFiles({}, () => "https://horosa.local/web/index.html#history");
+  const archive = new exports.ArchiveFiles({}, () => "https://xuanyu.local/web/index.html#history");
   try {
     const selected = await archive.request("own-import", "archiveImportStart", {});
     expect(selected.data).toMatchObject({ bytes: bytes.length, byteCountVerified: true });

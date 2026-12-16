@@ -25,7 +25,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async () => Response.json([]));
   saveWorkbenchView('sanshi-save-test', {chart, provenance: {origin: 'anonymous'}});
   const route = {page: 'chart', step: 'result', menu: 'sanshi', viewId: 'sanshi-save-test'};
-  history.replaceState({horosa: route}, '', '/#chart/result/sanshi');
+  history.replaceState({xuanyu: route}, '', '/#chart/result/sanshi');
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
@@ -57,7 +57,7 @@ it('当前三式草稿刷新保留设置，但后端缺失时不保存不完整�
   await waitFor(() => expect(screen.getByLabelText('三式晚子时时干')).toHaveTextContent('当日日干起子时'));
   expect(screen.getByLabelText('三式日界点')).toHaveTextContent('24点算第二天');
   // Time stepping opens the recalculated view. Refresh restores that history entry.
-  const viewId = history.state?.horosa?.viewId;
+  const viewId = history.state?.xuanyu?.viewId;
   expect(viewId).toEqual(expect.any(String));
   const draft = loadWorkbenchView(viewId, getSession()?.user.id, getSessionGeneration())?.chart;
   expect(draft?.params.options).toMatchObject({keepExisting:'kept', timeAlg:1, taiyiTimeBasis:'trueSolar', after23NewDay:0,

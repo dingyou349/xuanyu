@@ -19,7 +19,7 @@ it('AI 页面随黄道星释快照的生效、失效和换盘更新预览及就�
   await openAiTechniqueDetails();
  const checkbox=screen.getByRole('checkbox',{name:'星运-黄道星释'}); const option=checkbox.closest<HTMLElement>('.dropdown-option-row')!;
  fireEvent.click(checkbox);
- const preview=()=>document.querySelector('pre.ai-context-preview-pre')?.textContent||'';
+ const preview=()=>screen.getByRole('region',{name:'本轮参考资料预览'}).textContent||'';
  await waitFor(()=>expect(within(option).getByText('未成盘')).toBeTruthy());
  expect(preview()).not.toContain('第一份真实运期');
  act(()=>{saveTechniqueSnapshot('zodialrelease','第一份真实运期',{sourceSignature:sourceSignature(chart),settingsFingerprint:directedFigureSettingsFingerprint(['zodialrelease'])});});

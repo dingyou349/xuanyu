@@ -10,8 +10,8 @@ import {sourceSignature} from '../src/ai/sourceIdentity';
 
 const native=vi.hoisted(()=>({invoke:vi.fn(),params:{date:'2000/01/01',time:'12:00:00',zone:'+08:00',lat:'39N54',lon:'116E24',hsys:3}}));
 vi.mock('../src/platform/tauriBridge',()=>({invokeUniversalBackendRpc:native.invoke}));
-vi.mock('../src/renderers/astroOriginalRadixParams',()=>({buildVerifiedAstroRadix:()=>({hasBirth:true,params:native.params})}));
-vi.mock('../src/renderers/AstroWheel',()=>({AstroWheel:()=> <div>盘面</div>}));
+vi.mock('../src/renderers/astro/astroOriginalRadixParams',()=>({buildVerifiedAstroRadix:()=>({hasBirth:true,params:native.params})}));
+vi.mock('../src/renderers/astro/AstroWheel',()=>({AstroWheel:()=> <div>盘面</div>}));
 const records=results as any;
 const expectedSpecialty = {
  harmonic: ['[调波盘]', '调波数：H9', '日：本命黄经 280.47° → 调波 牡羊 4.27°',

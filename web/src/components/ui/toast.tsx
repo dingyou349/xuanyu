@@ -2,6 +2,7 @@
 
 import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 import { cn } from "@/design/cn"
+import { controlFocus } from "./control-classes"
 
 const ToastProvider = ToastPrimitive.Provider
 const useToastManager = ToastPrimitive.useToastManager
@@ -12,7 +13,7 @@ function ToastPortal(props: ToastPrimitive.Portal.Props) {
 }
 
 function ToastViewport({ className, unstyled = false, ...props }: ToastPrimitive.Viewport.Props & { unstyled?: boolean }) {
-  const base = "pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto w-auto max-w-sm outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full"
+  const base = "pointer-events-none fixed inset-x-4 bottom-4 z-(--xy-z-notification) mx-auto w-auto max-w-sm outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full"
   const classes = unstyled ? className : typeof className === "function"
     ? (state: ToastPrimitive.Viewport.State) => cn(base, className(state))
     : cn(base, className)
@@ -20,7 +21,10 @@ function ToastViewport({ className, unstyled = false, ...props }: ToastPrimitive
 }
 
 function Toast({ className, unstyled = false, ...props }: ToastPrimitive.Root.Props & { unstyled?: boolean }) {
-  const base = "pointer-events-auto rounded-xl border bg-popover p-4 text-popover-foreground shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+  const base = cn(
+    "pointer-events-auto rounded-xl border border-xy-border-strong bg-popover p-4 text-popover-foreground shadow-[var(--xy-shadow-floating)] outline-none",
+    controlFocus,
+  )
   const classes = unstyled ? className : typeof className === "function"
     ? (state: ToastPrimitive.Root.State) => cn(base, className(state))
     : cn(base, className)
@@ -43,4 +47,4 @@ function ToastDescription(props: ToastPrimitive.Description.Props) {
   return <ToastPrimitive.Description data-slot="toast-description" {...props} />
 }
 
-export { Toast, ToastAction, ToastClose, ToastDescription, ToastPortal, ToastProvider, ToastTitle, ToastViewport, createToastManager, useToastManager }
+export { Toast, ToastAction, ToastClose,  ToastPortal, ToastProvider, ToastTitle, ToastViewport,  useToastManager }

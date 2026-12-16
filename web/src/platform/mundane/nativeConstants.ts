@@ -7,10 +7,10 @@
  */
 
 /** 原版 constants.js 的 ServerRoot；移动端以固定 scheme 表示「由适配层转译的原生端点」。 */
-export const ServerRoot = "native://horosa";
+export const ServerRoot = "native://xuanyu";
 
-/** 未启动本地 Rust 服务或端点未移植时的统一提示（面板据此渲染「需后端」）。 */
-export const MUNDANE_BACKEND_HINT = "需后端：本机 Rust 计算服务不可用或该端点尚未接入";
+/** 未启动本地计算服务或功能暂不可用时的统一提示。 */
+export const MUNDANE_BACKEND_HINT = "本机排盘服务暂未就绪或当前功能暂不可用，请稍后重试";
 
 /** 原版端点路径 → 本仓 Rust 端点（供面板展示与审计）。 */
 export const MUNDANE_ENDPOINT_MAP: Record<string, string> = {

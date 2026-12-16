@@ -3,13 +3,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { chooseSelectValue } from "./helpers/select";
 
-vi.mock("../src/renderers/AstroWheel", () => ({ AstroWheel: () => <div role="img" aria-label="量化盘星盘" /> }));
+vi.mock("../src/renderers/astro/AstroWheel", () => ({ AstroWheel: () => <div role="img" aria-label="量化盘星盘" /> }));
 vi.mock("../src/platform/tauriBridge", async (original) => ({
   ...(await original<typeof import("../src/platform/tauriBridge")>()), calculateChartNative: vi.fn(),
 }));
 import { calculateChartNative } from "../src/platform/tauriBridge";
 import { getStoredUranianDisplay, saveUranianDisplay } from "../src/ai/original/astro/UranianDialStyle";
 import { AuxiliaryMidpointPanel } from "../src/renderers/auxiliary/AuxiliaryMidpointPanel";
+import { resetStudioPreferencesForTest } from "../src/hooks/useStudioPreferences";
 
 const natal = { result: { chart: { objects: [{ id: "Sun", lon: 1 }], houses: [{ id: "House1", lon: 10 }] } } };
 const quant = { midpoints: [], aspects: {} };
@@ -17,12 +18,16 @@ const params = { date: "1990-01-01", time: "00:02:00", zone: "+08:00", latitude:
 function mount(overrides: Record<string, unknown> = {}) {
   return render(<AuxiliaryMidpointPanel natal={natal} quant={quant} params={{ ...params, ...overrides }} natalLoading={false} natalError="" />);
 }
-const requests = () => vi.mocked(calculateChartNative).mock.calls.map(([arg]) => arg);
+const requests = () => vi.mocked(calculateChartNative).mock.calls.map(([arg]) => arg as { kind: string; params: Record<string, unknown> });
 beforeEach(() => {
+  resetStudioPreferencesForTest({ auxiliary: { mode: "pro", pinned: true } });
   saveUranianDisplay({ school: "classic", orb: 1, orbPersonal: 1, showHouseFrames: true, showDeclination: true, strictFactors: false, mpCoord: "lon" });
-  vi.mocked(calculateChartNative).mockReset().mockImplementation(async ({ kind, params: p }) => kind === "germany"
-    ? { result: { ...quant, ...(p.mpCoord ? { coordMidpoints: { coord: p.mpCoord, midpoints: [], contacts: [] } } : {}) } }
-    : natal);
+  vi.mocked(calculateChartNative).mockReset().mockImplementation(async ({ kind, params }) => {
+    const p = (params ?? {}) as Record<string, unknown>;
+    return kind === "germany"
+      ? { result: { ...quant, ...(p.mpCoord ? { coordMidpoints: { coord: p.mpCoord, midpoints: [], contacts: [] } } : {}) } }
+      : natal;
+  });
 });
 afterEach(() => { cleanup(); saveUranianDisplay({ mpCoord: "lon" }); });
 

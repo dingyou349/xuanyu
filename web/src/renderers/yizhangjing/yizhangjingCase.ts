@@ -8,48 +8,49 @@
 import { isObject, validateCalculation, type ArchiveMetadata, type ArchiveRecord } from "../../archive/types";
 import { parseDateParts } from "../../platform/qimen/dateStrSafe.js";
 import { BRANCHES, type YiZhangJingModel, type YiZhangJingOpts } from "../../platform/yizhangjing";
-import type { Chart } from "../../types";
+import type { Chart, OptionValue } from "../../types";
+import type { YiZhangJingChartInput, YiZhangJingSavedOpts } from "./yizhangjingTypes";
 
-export const YIZHANGJING_CASE_SCHEMA = "yizhangjing-case-v1";
+const YIZHANGJING_CASE_SCHEMA = "yizhangjing-case-v1";
 
 /** 面板输入（props 原样；时间地点也接受 chart.params 回退，同演禽面板口径）。 */
 export interface YiZhangJingInputProps {
-	chart?: any;
+	chart?: YiZhangJingChartInput;
 	dateStr?: string;
 	timeStr?: string;
-	gender?: any;
+	gender?: unknown;
 	lon?: number | string;
 	timeAlg?: number | string;
 	zone?: string;
 	after23NewDay?: number | string;
 	lateZiHourUseNextDay?: number | string;
-	opts?: YiZhangJingOpts;
+	opts?: YiZhangJingSavedOpts;
 }
 
 /** 面板实际用于排盘的解析值（显式 props 优先，回退 chart.params，再回退原版缺省）。 */
 export interface YiZhangJingResolvedInputs {
 	date?: string;
 	time?: string;
-	gender: any;
+	gender: unknown;
 	lon: number | string;
 	timeAlg: number | string;
 	zone: string;
 	after23NewDay: number | string;
 	lateZiHourUseNextDay: number | string;
-	opts: YiZhangJingOpts;
+	opts: YiZhangJingSavedOpts;
 }
 
 export interface YiZhangJingCaseSnapshot {
 	recordId: string;
 	name: string;
 	model: YiZhangJingModel;
-	opts: any;
+	opts: YiZhangJingSavedOpts;
 	tab: string;
 	flowYearIdx: number | null;
 }
 
 export interface YiZhangJingCaseSource {
-	chart?: any;
+	chart?: YiZhangJingChartInput;
 	inputs: YiZhangJingResolvedInputs;
 	model: YiZhangJingModel | null;
 	tab: string;
@@ -65,7 +66,7 @@ function jsonSafe<T>(value: T): T {
 }
 
 /** 性别→1(男)/0(女)：原版同式（'0'/'女'/'Female'/'female'/'F'/0 皆判女，防真值误判）。 */
-export function genderBit(g: any): 0 | 1 {
+export function genderBit(g: unknown): 0 | 1 {
 	if (g === undefined || g === null || g === "") return 1; // 原版缺省：男
 	if (g === 1 || g === "1" || g === true) return 1;
 	if (g === 0 || g === "0" || g === false) return 0;
@@ -74,28 +75,29 @@ export function genderBit(g: any): 0 | 1 {
 	return 1;
 }
 
-function pick<T>(value: T | undefined | null | "", fallback: T): T | "" {
-	return value === undefined || value === null || value === "" ? fallback : value;
+function pickNumOrStr(value: unknown, fallback: number | string): number | string {
+	if (value === undefined || value === null || value === "") return fallback;
+	return typeof value === "number" || typeof value === "string" ? value : String(value);
 }
 
 export function resolveYiZhangJingInputs(props: YiZhangJingInputProps): YiZhangJingResolvedInputs {
-	const chart: any = props.chart;
-	const params = isObject(chart?.params) ? (chart.params as Record<string, any>) : {};
+	const chart = props.chart;
+	const params = isObject(chart?.params) ? (chart.params as Record<string, unknown>) : {};
 	const dateRaw = props.dateStr ?? chart?.dateStr ?? params.date;
 	const timeRaw = props.timeStr ?? params.time;
 	const gender = props.gender !== undefined && props.gender !== null && props.gender !== ""
 		? props.gender : params.gender;
 	const lonRaw = props.lon !== undefined && props.lon !== null && props.lon !== ""
 		? props.lon : (params.lon !== undefined && params.lon !== null && params.lon !== "" ? params.lon : params.longitude);
-	const lon = lonRaw === undefined || lonRaw === null || lonRaw === "" ? 120 : lonRaw;
-	const timeAlg = pick(props.timeAlg !== undefined ? props.timeAlg : params.timeAlg, 1);
+	const lon = pickNumOrStr(lonRaw, 120);
+	const timeAlg = pickNumOrStr(props.timeAlg !== undefined ? props.timeAlg : params.timeAlg, 1);
 	const zone = props.zone !== undefined && props.zone !== null
 		? props.zone : (typeof params.zone === "string" ? params.zone : "");
-	const after23NewDay = pick(props.after23NewDay !== undefined ? props.after23NewDay : params.after23NewDay, 1);
-	const lateZiHourUseNextDay = pick(
+	const after23NewDay = pickNumOrStr(props.after23NewDay !== undefined ? props.after23NewDay : params.after23NewDay, 1);
+	const lateZiHourUseNextDay = pickNumOrStr(
 		props.lateZiHourUseNextDay !== undefined ? props.lateZiHourUseNextDay : params.lateZiHourUseNextDay, 1,
 	);
-	const opts = (props.opts ?? (isObject(params.options) ? params.options : {})) as YiZhangJingOpts;
+	const opts = (props.opts ?? (isObject(params.options) ? params.options : {})) as YiZhangJingSavedOpts;
 	return {
 		date: dateRaw === undefined || dateRaw === null ? undefined : String(dateRaw),
 		time: timeRaw === undefined || timeRaw === null ? undefined : String(timeRaw),
@@ -108,8 +110,8 @@ function hourOfTime(time: string): number {
 	return match ? parseInt(match[1], 10) : NaN;
 }
 
-function archiveLatitude(chart: any): number | null {
-	const params = isObject(chart?.params) ? (chart.params as Record<string, any>) : {};
+function archiveLatitude(chart: YiZhangJingChartInput | undefined): number | null {
+	const params = isObject(chart?.params) ? (chart.params as Record<string, unknown>) : {};
 	const raw = params.latitude ?? params.lat;
 	if (raw === undefined || raw === null || raw === "") return null;
 	const value = Number(raw);
@@ -118,7 +120,7 @@ function archiveLatitude(chart: any): number | null {
 
 /** 空结果/输入不合法时返回明确原因；返回空串表示可保存。 */
 export function yizhangjingSaveBlocker(source: YiZhangJingCaseSource): string {
-	if (!source.model) return "未取数：缺少一掌经结果（需出生日期/时间或已排命盘），无法存为事盘。";
+	if (!source.model) return "暂无数据：缺少一掌经结果（需出生日期、时间或已排命盘），无法存为事盘。";
 	const { date, time, lon, timeAlg, after23NewDay, lateZiHourUseNextDay, gender } = source.inputs;
 	if (!date || !time) return "缺少出生日期或时间输入，无法存为事盘。";
 	if (!parseDateParts(date)) return "出生日期无效，无法存为事盘。";
@@ -139,12 +141,13 @@ export function buildYiZhangJingCase(source: YiZhangJingCaseSource): { chart: Ch
 	if (blocker) throw new Error(blocker);
 	const model = source.model as YiZhangJingModel;
 	const { date, time, zone, lon, timeAlg, after23NewDay, lateZiHourUseNextDay, gender, opts } = source.inputs;
-	const chartParams = isObject(source.chart?.params) ? (source.chart.params as Record<string, any>) : {};
+	const chartParams = isObject(source.chart?.params) ? (source.chart.params as Record<string, unknown>) : {};
 	const latitude = archiveLatitude(source.chart) as number;
 	const longitude = Number(lon);
 	const name = `一掌经事盘 · ${date} ${time}`;
 	const optionValues = jsonSafe(opts || {});
-	const paramsOut: any = {
+	const optionRecord = optionValues as Record<string, OptionValue>;
+	const paramsOut: Chart["params"] & { timeAlg: number; after23NewDay: number; lateZiHourUseNextDay: number } = {
 		date: String(date), time: String(time), zone,
 		gender: genderBit(gender) ? "male" : "female",
 		latitude, longitude,
@@ -152,7 +155,7 @@ export function buildYiZhangJingCase(source: YiZhangJingCaseSource): { chart: Ch
 		timeAlg: Number(timeAlg),
 		after23NewDay: Number(after23NewDay),
 		lateZiHourUseNextDay: Number(lateZiHourUseNextDay),
-		...(Object.keys(optionValues as any).length ? { options: optionValues as any } : {}),
+		...(Object.keys(optionRecord).length ? { options: optionRecord } : {}),
 		...(typeof chartParams.cityName === "string" ? { cityName: chartParams.cityName } : {}),
 		...(typeof chartParams.place === "string" ? { place: chartParams.place } : {}),
 	};
@@ -209,12 +212,14 @@ function readModel(value: unknown): YiZhangJingModel {
 	if (!isObject(chart.opts) || !Number.isFinite(chart.opts.N) || typeof chart.opts.flowSet !== "string") {
 		throw new Error("事盘档案的排盘设置损坏，未载入。");
 	}
-	if (!isObject(chart.fourIdx)
-		|| !["year", "month", "day", "time"].every((key) => Number.isInteger((chart.fourIdx as any)[key]))) {
+	const fourIdx = chart.fourIdx;
+	if (!isObject(fourIdx)
+		|| !["year", "month", "day", "time"].every((key) => Number.isInteger(fourIdx[key]))) {
 		throw new Error("事盘档案的四柱宫位损坏，未载入。");
 	}
-	if (!isObject(chart.gradeCount)
-		|| !["up", "mid", "down"].every((key) => Number.isFinite((chart.gradeCount as any)[key]))) {
+	const gradeCount = chart.gradeCount;
+	if (!isObject(gradeCount)
+		|| !["up", "mid", "down"].every((key) => Number.isFinite(gradeCount[key]))) {
 		throw new Error("事盘档案的品级分布损坏，未载入。");
 	}
 	if (!Array.isArray(value.pillars) || value.pillars.length !== 4) {
@@ -234,7 +239,7 @@ function readModel(value: unknown): YiZhangJingModel {
 	return jsonSafe(value) as unknown as YiZhangJingModel;
 }
 
-function readSettings(value: unknown): { opts: any; tab: string; flowYearIdx: number | null } {
+function readSettings(value: unknown): { opts: YiZhangJingSavedOpts; tab: string; flowYearIdx: number | null } {
 	if (!isObject(value) || value.schema !== YIZHANGJING_CASE_SCHEMA || value.module !== "yizhangjing") {
 		throw new Error("事盘档案缺少一掌经排盘设置（旧存档不可还原），未载入。");
 	}
@@ -244,7 +249,7 @@ function readSettings(value: unknown): { opts: any; tab: string; flowYearIdx: nu
 	const flow = ui.flowYearIdx;
 	const flowYearIdx = Number.isInteger(flow) && (flow as number) >= 0 && (flow as number) <= 11
 		? flow as number : null;
-	return { opts: jsonSafe(opts), tab, flowYearIdx };
+	return { opts: jsonSafe(opts) as YiZhangJingSavedOpts, tab, flowYearIdx };
 }
 
 /** 校验档案并把结果转成面板可直接渲染的快照；任何坏档都抛中文原因。 */

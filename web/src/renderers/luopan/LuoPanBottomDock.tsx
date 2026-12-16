@@ -1,20 +1,20 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
+import { TrigramIcon } from "@/components/shared/HexagramIcon";
 import React from "react";
 
-type WorkspaceTab = "engine" | "three" | "remainder" | "geometry";
+export type FengshuiWorkspaceMode = "canvas" | "schools";
 
 export interface LuoPanBottomDockProps {
-  activeTab: WorkspaceTab;
-  onOpenWorkspace: (tab: WorkspaceTab, school?: string) => void;
+  activeMode: FengshuiWorkspaceMode;
+  onOpenWorkspace: (mode: FengshuiWorkspaceMode, school?: string) => void;
   onOpenGeometryReport: () => void;
 }
 
 /**
- * 风水快捷坞：所有按钮都指向真实可用的工作台/页签。
- * 简化画布不提供的旧盘法，不再以「切换 method」冒充功能，而是直接打开对应真实面板并选定流派。
+ * 风水快捷坞：全部指向真实可用的两模式工作台与对应流派。
  */
 export function LuoPanBottomDock({
-  activeTab,
+  activeMode,
   onOpenWorkspace,
   onOpenGeometryReport,
 }: LuoPanBottomDockProps) {
@@ -23,38 +23,38 @@ export function LuoPanBottomDock({
       <span className="dock-badge">快捷入口 ✦</span>
       <ShadcnButton unstyled
         type="button"
-        className={`dock-pill ${activeTab === "engine" ? "active" : ""}`}
-        onClick={() => onOpenWorkspace("engine", "naqi")}
+        className={`dock-pill ${activeMode === "canvas" ? "active" : ""}`}
+        onClick={() => onOpenWorkspace("canvas", "naqi")}
       >
         ☯ 纳气盘法
       </ShadcnButton>
       <ShadcnButton unstyled
         type="button"
-        className={`dock-pill ${activeTab === "three" ? "active" : ""}`}
-        onClick={() => onOpenWorkspace("three", "bazhai")}
+        className={`dock-pill ${activeMode === "schools" ? "active" : ""}`}
+        onClick={() => onOpenWorkspace("schools", "bazhai")}
       >
-        ☷ 八宅吉凶（完整技法）
+        <TrigramIcon trigram="Kun" size={14} /> 八宅大游年
       </ShadcnButton>
       <ShadcnButton unstyled
         type="button"
-        className={`dock-pill ${activeTab === "engine" ? "active" : ""}`}
-        onClick={() => onOpenWorkspace("engine", "xuankong")}
+        className={`dock-pill ${activeMode === "schools" ? "active" : ""}`}
+        onClick={() => onOpenWorkspace("schools", "xuankong")}
       >
-        ✦ 玄空飞星（理气）
+        ✦ 玄空飞星
       </ShadcnButton>
       <ShadcnButton unstyled
         type="button"
-        className={`dock-pill ${activeTab === "remainder" ? "active" : ""}`}
-        onClick={() => onOpenWorkspace("remainder", "luopan")}
+        className={`dock-pill ${activeMode === "schools" ? "active" : ""}`}
+        onClick={() => onOpenWorkspace("schools", "luopan")}
       >
-         二十四山（罗盘）
+        综合罗经
       </ShadcnButton>
       <ShadcnButton unstyled
         type="button"
-        className={`dock-pill ${activeTab === "geometry" ? "active" : ""}`}
+        className={`dock-pill ${activeMode === "canvas" ? "active" : ""}`}
         onClick={onOpenGeometryReport}
       >
-        简化几何报告
+        方位标注摘要
       </ShadcnButton>
       <ShadcnButton unstyled
         type="button"
@@ -63,7 +63,7 @@ export function LuoPanBottomDock({
           window.location.hash = "#ai";
         }}
       >
-         AI助手
+        灵枢问策
       </ShadcnButton>
     </footer>
   );

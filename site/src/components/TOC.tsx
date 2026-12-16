@@ -15,7 +15,7 @@ export function TOC({ sections, copy, ariaLabel }: Props) {
   const label = ariaLabel || copy.guide.tocLabel;
   const links = sections.map((section, index) => (
     <a key={section.id} href={`#${section.id}`}>
-      <span>{String(index + 1).padStart(2, "0")}</span>
+      <span className="toc__index">{String(index + 1).padStart(2, "0")}</span>
       <span>{section.title}</span>
     </a>
   ));

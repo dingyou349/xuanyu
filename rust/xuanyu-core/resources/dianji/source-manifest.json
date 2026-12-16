@@ -1,0 +1,13 @@
+{
+  "sourceRoot": "Horosa-Web-App-comprehensively-improved-Windows/local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c",
+  "referenceVersion": "v3.16.1 (3ce47211)",
+  "use": "Read-only reference DianJi classical library SQLite bundle (186 books, 1,694 chapters, 6,615,857 chars); never user data. Full bytes copied unchanged; immutable SQLite access.",
+  "files": [
+    {
+      "path": "dianji.sqlite",
+      "sha256": "c4aabf16c9f7106b67b1e9c7e9cf7d94c8adcf8d8795263e34cd3bda58609a9a",
+      "bytes": 21745664,
+      "source": "astropy/astrostudy/dianji/data/dianji.sqlite"
+    }
+  ]
+}

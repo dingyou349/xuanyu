@@ -1,183 +1,166 @@
-import { preferredScrollBehavior } from "@/design/motion";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { RESPONSIVE_QUERIES } from "@/design/breakpoints";
 import { Button as ShadcnButton } from "@/components/ui/button";
-import { Textarea as ShadcnTextarea } from "@/components/ui/textarea";
-// @ts-nocheck
-import React, { useState, useEffect, useLayoutEffect } from "react";
-import { TechniqueGlassDialog } from "../../components/TechniqueGlassDialog";
-import { XQToastNotice } from "../../components/xq-ui/XQToast";
-import { TarotCardFacePreview } from "./TarotCardFacePreview";
+import { TabNavigation } from "@/components/ui/tab-navigation";
+import { OverlayDialog } from "../../components/ui/adaptive-dialog";
 import { useTarotPopupOrigin } from "./useTarotPopupOrigin";
 import { sourceCardArtUrl } from "./starqueCardArt";
 import { drawOrientation, nativeCardName } from "./tarotCardFields";
+import { displayName, displayNameCn, isTrumpArcana } from "./engine/cardSchema.js";
+import { personalMeaningOf, savePersonalMeaning } from "./decks/personalMeanings.js";
+import type { SourceDeck } from "./starqueNativeContract";
+import type { TarotCardRecord, TarotDraw } from "./tarotTypes";
+import { TarotCardDetailGallery } from "./TarotCardDetailGallery";
 import {
-  displayName,
-  displayNameCn,
-  astroLine,
-  correspondenceSuffix,
-  cardMeaning,
-  isTrumpArcana,
-} from "./engine/cardSchema.js";
-import {
-  scaleColor,
-  minorScaleColor,
-  SCALE_META,
-  SCALE_ORDER,
-} from "./engine/colorScales.js";
-import {
-  ESOTERIC_TITLE_MAJOR,
-  COURT_TITLE,
-  LETTER_META,
-  MAJOR_ALIAS,
-  decanMajors,
-  pipDignity,
-  signDateRange,
-  MAJORS_CORR,
-  SIGN_CN,
-  PLANET_CN,
-} from "./decks/correspondences.js";
-import { traditionalMeaningOf } from "./decks/traditionalMeanings.js";
-import {
-  domainsOf,
-  DOMAIN_KEYS,
-  DOMAIN_CN,
-  easternFigureOf,
-} from "./decks/domainMeanings.js";
-import { noteOf } from "./decks/cardNotes.js";
-import { dualTrackOf } from "./decks/dualTrackMeanings.js";
-import { questionsOf } from "./decks/questions22.js";
-import { heroineOf } from "./decks/heroineNarrative.js";
-import { reversalHintOf } from "./decks/reversalHints.js";
-import { degreesMeaningOf } from "./decks/marseilleMeanings.js";
-import {
-  courtEieOf,
-  courtZodiacOf,
-  COURT_AGE,
-  COURT_APPEARANCE,
-  KNIGHT_VEHICLE,
-} from "./decks/courtSystems.js";
-import { decanTimingOf } from "./engine/timingMethods.js";
-import {
-  personalMeaningOf,
-  savePersonalMeaning,
-} from "./decks/personalMeanings.js";
+  computeCardScaleRow,
+  TarotDetailEsotericSection,
+  TarotDetailGuidanceSection,
+  TarotDetailNotesSection,
+  TarotDetailReadingSection,
+  type TarotDetailReadingContext,
+  type TarotDetailViewOptions,
+} from "./TarotCardDetailSections";
 
-const MAJOR_BY_SID: Record<string, any> = {};
-MAJORS_CORR.forEach((m: any) => {
-  MAJOR_BY_SID[m.id] = m;
-});
+type DetailChapter = "reading" | "esoteric" | "guidance" | "notes" | "all";
 
-const cardBoxStyle: React.CSSProperties = {
-  border: "1px solid var(--border-gold, rgba(215, 173, 105, 0.22))",
-  borderRadius: 10,
-  padding: "10px 12px",
-  marginBottom: 10,
-  background: "var(--bg-surface, rgba(215, 173, 105, 0.04))",
-};
-
-const cardTitleStyle: React.CSSProperties = {
-  fontSize: 13,
-  fontWeight: 700,
-  color: "var(--gold-primary)",
-  marginBottom: 6,
-};
-
-const lineStyle: React.CSSProperties = {
-  fontSize: 12.5,
-  lineHeight: 1.75,
-  color: "var(--text-primary)",
-};
-
-function kv(k: string, v: any) {
-  if (!v) return null;
-  return (
-    <div style={lineStyle} key={k}>
-      <span style={{ color: "var(--text-tertiary)", fontWeight: 500 }}>{k}：</span>
-      {v}
-    </div>
-  );
-}
+const CHAPTERS: { id: DetailChapter; label: string }[] = [
+  { id: "reading", label: "本阵与牌义" },
+  { id: "esoteric", label: "对应与符号" },
+  { id: "guidance", label: "主题与自问" },
+  { id: "notes", label: "图景与札记" },
+  { id: "all", label: "全部" },
+];
 
 export interface TarotCardDetailDrawerProps {
-  card: any;
-  deck: any;
+  card: TarotCardRecord | null | undefined;
+  deck: SourceDeck | null | undefined;
   visible: boolean;
+  cardStyle?: "symbol" | "real";
   opener?: React.RefObject<HTMLElement | null>;
   onClose: () => void;
   onOpenReading?: () => void;
-  draws?: any[];
+  onAskAi?: (prompt: string) => void;
+  draws?: TarotDraw[];
   selectedIdx?: number;
   onSelectDraw?: (idx: number) => void;
-  reading?: { positionMeaning?: string; meaning?: string; correspondence?: string; dignity?: string };
-  view?: {
-    variant?: string;
-    astroModern?: boolean;
-    courtElementSystem?: string;
-    courtZodiacSystem?: string;
-  };
+  reading?: TarotDetailReadingContext;
+  view?: TarotDetailViewOptions;
 }
 
 export function TarotCardDetailDrawer(props: TarotCardDetailDrawerProps) {
   const open = Boolean(props.visible && props.card);
   const [lastOpen, setLastOpen] = useState<TarotCardDetailDrawerProps | null>(null);
-  useLayoutEffect(() => { if (open) setLastOpen(props); }, [open, props]);
+  useLayoutEffect(() => {
+    if (open) setLastOpen(props);
+  }, [open, props]);
   const content = open ? props : lastOpen;
-  return content ? <TarotCardDetailContent {...content} visible={open} onClose={props.onClose}
-    onOpenChangeComplete={shown => { if (!shown) setLastOpen(null); }} /> : null;
+  return content && content.card ? (
+    <TarotCardDetailContent
+      {...content}
+      card={content.card}
+      visible={open}
+      onClose={props.onClose}
+      onOpenChangeComplete={(shown) => {
+        if (!shown) setLastOpen(null);
+      }}
+    />
+  ) : null;
 }
 
 function TarotCardDetailContent({
   card,
   deck,
   visible,
+  cardStyle = "real",
   opener,
   onOpenChangeComplete,
   onClose,
   onOpenReading,
+  onAskAi,
   draws = [],
   selectedIdx = 0,
   onSelectDraw,
   reading,
   view = {},
-}: TarotCardDetailDrawerProps & { onOpenChangeComplete: (open: boolean) => void }) {
+}: Omit<TarotCardDetailDrawerProps, "card"> & {
+  card: TarotCardRecord;
+  onOpenChangeComplete: (open: boolean) => void;
+}) {
   const [personalDraft, setPersonalDraft] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string>("");
+  const [chapter, setChapter] = useState<DetailChapter>("reading");
+  const [artFailed, setArtFailed] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const popupRef = useTarotPopupOrigin(opener);
+  const bodyScrollRef = useRef<HTMLDivElement>(null);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const isMobileSheet = useMediaQuery(RESPONSIVE_QUERIES.workbenchPhone);
+
+  const hasSpreadNav = Array.isArray(draws) && draws.length > 1 && typeof onSelectDraw === "function";
+  const safeDrawIdx = hasSpreadNav ? Math.min(Math.max(0, selectedIdx), draws.length - 1) : 0;
+  const currentDrawItem = draws[safeDrawIdx];
+  const isSameDraw = currentDrawItem?.card === card;
+  const previewOrientation = isSameDraw ? drawOrientation(currentDrawItem) : undefined;
+  const isReversed = isSameDraw && currentDrawItem?.isReversed === true;
+  const isCrossed = isSameDraw && currentDrawItem?.crossed === true;
+
+  const navStateRef = useRef({ safeDrawIdx, count: draws.length, onSelectDraw, previewOpen });
+  navStateRef.current = { safeDrawIdx, count: draws.length, onSelectDraw, previewOpen };
 
   useEffect(() => {
     setPersonalDraft(null);
-  }, [card?.sid]);
+    setArtFailed(false);
+    if (bodyScrollRef.current) bodyScrollRef.current.scrollTop = 0;
+  }, [card.sid, card.id]);
 
-  const v = view;
-  const isMajor = isTrumpArcana(card.arcana);
+  useEffect(() => {
+    if (!visible) setPreviewOpen(false);
+  }, [visible]);
+
+  // 键盘 ← / → 切换同牌阵前后牌位（捕获阶段监听，输入框或大图灯箱打开时不抢占）
+  useEffect(() => {
+    if (!visible || !hasSpreadNav) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "TEXTAREA" || target.tagName === "INPUT" || target.isContentEditable)) {
+        return;
+      }
+      const nav = navStateRef.current;
+      if (nav.previewOpen || nav.count <= 1 || !nav.onSelectDraw) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === "ArrowLeft") {
+        nav.onSelectDraw((nav.safeDrawIdx - 1 + nav.count) % nav.count);
+      } else {
+        nav.onSelectDraw((nav.safeDrawIdx + 1) % nav.count);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [visible, hasSpreadNav]);
+
+  const isMajor = Boolean(isTrumpArcana(card.arcana));
   const isCourt = Boolean(card.court);
-  const scaleRow = SCALE_ORDER.map((sk: string) => ({
-    sk,
-    meta: (SCALE_META as any)[sk],
-    c: isMajor ? scaleColor(card, sk) : minorScaleColor(card, sk),
-  })).filter((x: any) => x.c);
-
-  const lm = isMajor ? (LETTER_META as any)[card.sid] : null;
-  const trad = traditionalMeaningOf(card);
-  const domains = domainsOf(card);
-  const note = noteOf(card);
-  const dual = dualTrackOf(card);
-  const questions = questionsOf(card);
-  const heroine = isMajor ? heroineOf(card) : null;
-  const rxHint = reversalHintOf(card);
-  const dm = decanMajors(card);
-  const dig = pipDignity(card);
-  const personalSaved = personalMeaningOf(card.sid);
+  const scaleRow = computeCardScaleRow(card, isMajor);
+  const personalSaved = (personalMeaningOf(card.sid) as string) || "";
   const personal = personalDraft === null ? personalSaved : personalDraft;
 
-  const dmNames =
-    dm && dm.majors && dm.majors.length
-      ? dm.majors
-          .map((sid: string) => {
-            const m = MAJOR_BY_SID[sid];
-            return m ? m.cn : sid;
-          })
-          .join(" + ")
-      : null;
+  const nameCn = (displayNameCn(card, deck) as string) || nativeCardName(card);
+  const rawDisplayTitle = displayName(card, deck) as string | undefined;
+  const fullDisplayTitle =
+    rawDisplayTitle && !/\bundefined\b/.test(rawDisplayTitle) ? rawDisplayTitle : nameCn;
+  const rawArtUrl = cardStyle === "real" && deck?.id ? sourceCardArtUrl(deck.id, card) : null;
+  const shownArtUrl = rawArtUrl && !artFailed ? rawArtUrl : null;
+  const positionLabel = currentDrawItem?.position?.label || `牌位 ${safeDrawIdx + 1}`;
+
+  const handleStepDraw = (delta: number) => {
+    if (!onSelectDraw || draws.length <= 1) return;
+    onSelectDraw((safeDrawIdx + delta + draws.length) % draws.length);
+  };
 
   const handleSave = () => {
     if (savePersonalMeaning(card.sid, personal)) {
@@ -193,23 +176,40 @@ function TarotCardDetailContent({
     }
   };
 
-  const scrollToSection = (secId: string) => {
-    const el = document.getElementById(secId);
-    if (el) {
-      el.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
+  const handleHeroTouchStart = (event: React.TouchEvent) => {
+    if (!hasSpreadNav || event.touches.length !== 1) return;
+    swipeStartRef.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+  };
+
+  const handleHeroTouchEnd = (event: React.TouchEvent) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start || !hasSpreadNav || event.changedTouches.length !== 1) return;
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      handleStepDraw(dx < 0 ? 1 : -1);
     }
   };
 
-  const hasSpreadNav =
-    Array.isArray(draws) && draws.length > 1 && typeof onSelectDraw === "function";
-  const safeDrawIdx = hasSpreadNav
-    ? Math.min(Math.max(0, selectedIdx), draws.length - 1)
-    : 0;
-  const currentDrawItem = draws[safeDrawIdx];
-  const previewOrientation = currentDrawItem?.card === card ? drawOrientation(currentDrawItem) : undefined;
+  const handleAskThisCard = onAskAi
+    ? () => {
+        const orientPart = previewOrientation ? `（${previewOrientation}）` : "";
+        const posPart = isSameDraw ? `在当前牌阵「${positionLabel}」位置中的` : "";
+        onClose();
+        onAskAi(
+          `请深入解读${posPart}「${nameCn}${orientPart}」的核心象征、对所问之事的具体启示，以及可执行的近期行动建议。`,
+        );
+      }
+    : undefined;
+
+  const showReading = chapter === "reading" || chapter === "all";
+  const showEsoteric = chapter === "esoteric" || chapter === "all";
+  const showGuidance = chapter === "guidance" || chapter === "all";
+  const showNotes = chapter === "notes" || chapter === "all";
 
   return (
-    <TechniqueGlassDialog
+    <OverlayDialog
       open={visible}
       popupRef={popupRef}
       finalFocus={opener}
@@ -219,323 +219,121 @@ function TarotCardDetailContent({
       backdropClassName="tarot-card-detail-overlay"
       onClose={onClose}
     >
-        <div className="tarot-drawer-grab-pill" aria-hidden="true" />
-        <header className="tarot-card-detail-header">
-          <div className="tarot-card-detail-title-group">
-            <ShadcnButton unstyled
+      <div className="tarot-detail-split-layout">
+        <TarotCardDetailGallery
+          card={card}
+          deck={deck}
+          nameCn={nameCn}
+          fullDisplayTitle={fullDisplayTitle}
+          shownArtUrl={shownArtUrl}
+          previewOrientation={previewOrientation}
+          isReversed={isReversed}
+          isCrossed={isCrossed}
+          dignity={reading?.dignity}
+          scaleRow={scaleRow}
+          hasSpreadNav={hasSpreadNav}
+          isMobileSheet={isMobileSheet}
+          safeDrawIdx={safeDrawIdx}
+          drawsLength={draws.length}
+          positionLabel={positionLabel}
+          onArtFailed={() => setArtFailed(true)}
+          onPreviewOpenChange={setPreviewOpen}
+          onClose={onClose}
+          onAskThisCard={handleAskThisCard}
+          onStepDraw={handleStepDraw}
+          onTouchStart={handleHeroTouchStart}
+          onTouchEnd={handleHeroTouchEnd}
+        />
+
+        <div className="tarot-detail-codex">
+          <header className="tarot-card-detail-header">
+            <div className="tarot-detail-codex-head-left">
+              <span className="tarot-detail-codex-eyebrow">
+                {hasSpreadNav
+                  ? `第 ${safeDrawIdx + 1}/${draws.length} 牌 · ${positionLabel}${
+                      previewOrientation ? `（${previewOrientation}）` : ""
+                    }`
+                  : deck?.title || "单卡全景典籍"}
+              </span>
+              <h3 className="tarot-detail-codex-heading">{nameCn}</h3>
+            </div>
+            <ShadcnButton
+              variant="ghost"
+              size="icon-sm"
               type="button"
               className="tarot-card-detail-close-btn"
               onClick={onClose}
               aria-label="关闭详情面板"
             >
-              ✕
+              <X size={16} aria-hidden="true" />
             </ShadcnButton>
-            <div className="min-w-0 grow">
-              <div className="tarot-card-detail-title-text">
-                {displayName(card, deck)}
-                {card.symbol && (
-                  <span style={{ opacity: 0.7, marginLeft: 6 }}>{card.symbol}</span>
-                )}
-              </div>
-              {scaleRow.length > 0 && (
-                <span className="tarot-card-detail-scales">
-                  {scaleRow.map((x: any) => (
-                    <span
-                      key={x.sk}
-                      title={`${x.meta?.label || ""} ${x.c?.name || ""}`}
-                      className="scale-color-chip"
-                      style={{ background: x.c.hex }}
-                    />
-                  ))}
-                </span>
-              )}
-            </div>
-            <TarotCardFacePreview name={displayNameCn(card, deck) || nativeCardName(card)}
-              artUrl={sourceCardArtUrl(deck?.id, card)} symbol={card.symbol} orientation={previewOrientation} />
-          </div>
-        </header>
+          </header>
 
-        {/* 同阵牌位无缝前后切换条 (支持在抽屉内直接翻阅牌阵中上一张/下一张牌) */}
-        {hasSpreadNav && (
-          <div className="tarot-drawer-spread-nav" role="navigation" aria-label="同牌阵卡牌切换">
-            <ShadcnButton unstyled
-              type="button"
-              className="drawer-spread-step-btn"
-              onClick={() =>
-                onSelectDraw!((safeDrawIdx - 1 + draws.length) % draws.length)
-              }
-            >
-              ‹ 上一牌位
-            </ShadcnButton>
-            <span className="drawer-spread-pos-badge">
-              {`第 ${safeDrawIdx + 1}/${draws.length} 牌 · ${
-                currentDrawItem?.position?.label || `牌位 ${safeDrawIdx + 1}`
-              }（${
-                currentDrawItem?.crossed
-                  ? "横置"
-                  : currentDrawItem?.isReversed
-                  ? "逆位"
-                  : "正位"
-              }）`}
-            </span>
-            <ShadcnButton unstyled
-              type="button"
-              className="drawer-spread-step-btn"
-              onClick={() => onSelectDraw!((safeDrawIdx + 1) % draws.length)}
-            >
-              下一牌位 ›
-            </ShadcnButton>
-          </div>
-        )}
-
-        {/* 8大解读维度快速锚点导航条 */}
-        <nav className="tarot-drawer-section-tabs" aria-label="单卡详情章节速跳">
-          <ShadcnButton unstyled type="button" className="drawer-sec-pill" onClick={() => scrollToSection("tarot-sec-corr")}>
-            ✦ 对应
-          </ShadcnButton>
-          <ShadcnButton unstyled type="button" className="drawer-sec-pill" onClick={() => scrollToSection("tarot-sec-four")}>
-            ✦ 四轨
-          </ShadcnButton>
-          {dual && (
-            <ShadcnButton unstyled type="button" className="drawer-sec-pill" onClick={() => scrollToSection("tarot-sec-dual")}>
-              ✦ 双轨
-            </ShadcnButton>
-          )}
-          {domains && (
-            <ShadcnButton unstyled type="button" className="drawer-sec-pill" onClick={() => scrollToSection("tarot-sec-domains")}>
-              ✦ 主题
-            </ShadcnButton>
-          )}
-          {(rxHint || heroine || (note && note.reverseImage)) && (
-            <ShadcnButton unstyled type="button" className="drawer-sec-pill" onClick={() => scrollToSection("tarot-sec-rx")}>
-              ✦ 逆位
-            </ShadcnButton>
-          )}
-          {questions && questions.length > 0 && (
-            <ShadcnButton unstyled type="button" className="drawer-sec-pill" onClick={() => scrollToSection("tarot-sec-questions")}>
-              ✦ 自问
-            </ShadcnButton>
-          )}
-          {note && (
-            <ShadcnButton unstyled type="button" className="drawer-sec-pill" onClick={() => scrollToSection("tarot-sec-note")}>
-              ✦ 图景
-            </ShadcnButton>
-          )}
-          <ShadcnButton unstyled type="button" className="drawer-sec-pill" onClick={() => scrollToSection("tarot-sec-personal")}>
-            ✦ 札记
-          </ShadcnButton>
-        </nav>
-
-        <div className="tarot-card-detail-body">
-          {reading && <section style={cardBoxStyle} aria-label="当前牌阵读法">
-            <div style={cardTitleStyle}>当前牌阵读法</div>
-            {kv("牌位", reading.positionMeaning)}
-            {kv("牌义", reading.meaning)}
-            {kv("进阶对应", reading.correspondence)}
-            {kv("尊位", reading.dignity)}
-            {onOpenReading && <ShadcnButton type="button" size="sm" variant="outline" className="mt-1.5"
-              onClick={onOpenReading} aria-label="在透镜中查看此牌">查看牌阵判读</ShadcnButton>}
-          </section>}
-          {/* 1. 对应复合 */}
-          <div id="tarot-sec-corr" style={cardBoxStyle}>
-            <div style={cardTitleStyle}>对应复合</div>
-            {kv(
-              "占象",
-              card.arcana !== "blank"
-                ? `${astroLine(card, deck, v.variant, v.astroModern, {
-                    elementSystem: v.courtElementSystem,
-                    zodiacSystem: v.courtZodiacSystem,
-                  })}${correspondenceSuffix(card, v.variant)}`
-                : null
-            )}
-            {kv(
-              "秘传称号",
-              isMajor
-                ? (ESOTERIC_TITLE_MAJOR as any)[card.sid]
-                : isCourt
-                ? (COURT_TITLE as any)[card.suit] &&
-                  (COURT_TITLE as any)[card.suit][card.court]
-                : card.decanTitle && card.number >= 2
-                ? `Lord of ${card.decanTitle}`
-                : null
-            )}
-            {lm
-              ? kv(
-                  "字母",
-                  `${card.hebrew}(${lm.kind}字母)·义「${lm.sense}」·数值 ${lm.value}·天赋「${lm.gift}」·门户 ${lm.gateway}·音 ${lm.note}`
-                )
-              : null}
-            {kv("历史别名", isMajor ? (MAJOR_ALIAS as any)[card.sid] : null)}
-            {kv("东方对应人物", easternFigureOf(card))}
-            {kv(
-              "大牌读小牌",
-              dmNames
-                ? `${dmNames}${
-                    dm.kind === "decan"
-                      ? "(旬星二连)"
-                      : dm.kind === "span"
-                      ? "(跨段二连)"
-                      : "(象限三连)"
-                  }`
-                : null
-            )}
-            {kv("行星尊贵", dig ? dig.label : null)}
-            {kv("计时对应", decanTimingOf(card))}
-            {isMajor && card.astro && (SIGN_CN as any)[card.astro]
-              ? kv(
-                  "星座区间",
-                  `${(SIGN_CN as any)[card.astro]}座 ${
-                    signDateRange(card.astro) || ""
-                  }`
-                )
-              : null}
-            {isMajor && card.astro && (PLANET_CN as any)[card.astro]
-              ? kv("行星", (PLANET_CN as any)[card.astro])
-              : null}
-            {isCourt
-              ? kv(
-                  "宫廷",
-                  `${courtEieOf(card, v.courtElementSystem)} · ${courtZodiacOf(
-                    card,
-                    v.courtZodiacSystem
-                  )} · ${(COURT_AGE as any)[card.court]} · ${
-                    (COURT_APPEARANCE as any)[card.suit]
-                  }${
-                    card.court === "knight"
-                      ? ` · ${(KNIGHT_VEHICLE as any)[card.suit]}`
-                      : ""
-                  }`
-                )
-              : null}
-          </div>
-
-          {/* 2. 牌义四轨 */}
-          <div id="tarot-sec-four" style={cardBoxStyle}>
-            <div style={cardTitleStyle}>牌义四轨</div>
-            {kv("逐牌义", cardMeaning(card, false, "manual", "stored"))}
-            {kv(
-              "逐牌义·逆",
-              card.meaningsManual ? card.meaningsManual.rev : null
-            )}
-            {kv("Waite 1911", cardMeaning(card, false, "waite", "stored"))}
-            {kv("数字度(马赛)", degreesMeaningOf(card))}
-            {trad ? kv("传统义(十八九世纪法系)", trad.up) : null}
-            {trad ? kv("传统义·逆", trad.rev) : null}
-          </div>
-
-          {/* 3. 双轨读法(大体 / 两性) */}
-          {dual && (
-            <div id="tarot-sec-dual" style={cardBoxStyle}>
-              <div style={cardTitleStyle}>双轨读法(大体 / 两性)</div>
-              {kv("大体上", dual.general)}
-              {kv("两性关系上", dual.relation)}
-              {kv("倒立时", dual.reversed)}
-              {kv("回退所指", dual.retreatTo)}
-            </div>
-          )}
-
-          {/* 4. 主题占断 */}
-          {domains && (
-            <div id="tarot-sec-domains" style={cardBoxStyle}>
-              <div style={cardTitleStyle}>主题占断</div>
-              {DOMAIN_KEYS.map((k: string) =>
-                kv((DOMAIN_CN as any)[k], (domains as any)[k])
-              )}
-              {domains.health && (
-                <div style={{ ...lineStyle, fontSize: 11, opacity: 0.6 }}>
-                  健康域为传统占验视角，非医疗建议。
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* 5. 逆位多视角 */}
-          {(rxHint || heroine || (note && note.reverseImage)) && (
-            <div id="tarot-sec-rx" style={cardBoxStyle}>
-              <div style={cardTitleStyle}>逆位多视角</div>
-              {kv("通则速查", rxHint)}
-              {kv("图像演绎", note && note.reverseImage)}
-              {kv("旅程叙事", heroine)}
-            </div>
-          )}
-
-          {/* 6. 可就此牌自问 */}
-          {questions && questions.length > 0 && (
-            <div id="tarot-sec-questions" style={cardBoxStyle}>
-              <div style={cardTitleStyle}>可就此牌自问</div>
-              {questions.map((q: string, i: number) => (
-                <div style={lineStyle} key={i}>
-                  · {q}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* 7. 牌面笔记 */}
-          {note &&
-            (note.image ||
-              (note.symbols && note.symbols.length) ||
-              note.special) && (
-              <div id="tarot-sec-note" style={cardBoxStyle}>
-                <div style={cardTitleStyle}>牌面笔记</div>
-                {kv("图景", note.image)}
-                {note.symbols && note.symbols.length
-                  ? kv("符号", note.symbols.join("、"))
-                  : null}
-                {note.special && (
-                  <div
-                    style={{
-                      ...lineStyle,
-                      color: "var(--gold-primary)",
-                    }}
-                  >
-                    {note.special}
-                  </div>
-                )}
-              </div>
-            )}
-
-          {/* 8. 个人牌义(仅存本机) */}
-          <div id="tarot-sec-personal" style={cardBoxStyle}>
-            <div style={cardTitleStyle}>个人牌义(仅存本机)</div>
-            <ShadcnTextarea unstyled
-              className="tarot-personal-textarea"
-              aria-label="个人牌义"
-              value={personal || ""}
-              onChange={(e) => setPersonalDraft(e.target.value)}
-              placeholder="写下只属于你的这张牌——三层牌义模型的最外圈(共通→主流→个人)。"
-              rows={3}
-              maxLength={500}
-            />
-            <div style={{ marginTop: 6, display: "flex", gap: 8, alignItems: "center" }}>
-              <ShadcnButton size="xs"
-                type="button"
-                onClick={handleSave}
-              >
-                保存
-              </ShadcnButton>
-              {personalSaved ? (
-                <ShadcnButton variant="outline" size="xs"
-                  type="button"
-                  onClick={handleClear}
-                >
-                  清除
-                </ShadcnButton>
-              ) : null}
-              <XQToastNotice message={toastMsg} onConsumed={() => setToastMsg("")} />
-            </div>
-            <div
-              style={{
-                ...lineStyle,
-                fontSize: 11,
-                opacity: 0.6,
-                marginTop: 4,
+          <div className="tarot-drawer-section-tabs">
+            <TabNavigation
+              variant="segmented"
+              shape="rounded"
+              aria-label="单卡详情章节切换"
+              value={chapter}
+              onValueChange={(next) => {
+                setChapter(next);
+                if (bodyScrollRef.current) bodyScrollRef.current.scrollTop = 0;
               }}
-            >
-              个人义只适用于本人；代解他人时以解牌者义库为准。不入快照、不随案例同步。
-            </div>
+              items={CHAPTERS.map((item) => ({ value: item.id, label: item.label }))}
+            />
           </div>
+
+          <div ref={bodyScrollRef} className="tarot-card-detail-body">
+            {showReading ? (
+              <TarotDetailReadingSection
+                card={card}
+                isMajor={isMajor}
+                reading={reading}
+                onOpenReading={onOpenReading}
+              />
+            ) : null}
+            {showEsoteric ? (
+              <TarotDetailEsotericSection
+                card={card}
+                deck={deck}
+                isMajor={isMajor}
+                isCourt={isCourt}
+                view={view}
+                scaleRow={scaleRow}
+              />
+            ) : null}
+            {showGuidance ? <TarotDetailGuidanceSection card={card} /> : null}
+            {showNotes ? (
+              <TarotDetailNotesSection
+                card={card}
+                personal={personal}
+                personalSaved={personalSaved}
+                toastMsg={toastMsg}
+                onPersonalChange={setPersonalDraft}
+                onSave={handleSave}
+                onClear={handleClear}
+                onConsumeToast={() => setToastMsg("")}
+              />
+            ) : null}
+          </div>
+
+          {hasSpreadNav && isMobileSheet ? (
+            <footer className="tarot-drawer-mobile-footer" role="navigation" aria-label="同牌阵卡牌切换">
+              <ShadcnButton variant="outline" size="sm" type="button" onClick={() => handleStepDraw(-1)}>
+                <ChevronLeft size={14} aria-hidden="true" />
+                <span>上一牌位</span>
+              </ShadcnButton>
+              <span className="tarot-drawer-mobile-counter">
+                {`第 ${safeDrawIdx + 1}/${draws.length} 牌`}
+              </span>
+              <ShadcnButton variant="outline" size="sm" type="button" onClick={() => handleStepDraw(1)}>
+                <span>下一牌位</span>
+                <ChevronRight size={14} aria-hidden="true" />
+              </ShadcnButton>
+            </footer>
+          ) : null}
         </div>
-    </TechniqueGlassDialog>
+      </div>
+    </OverlayDialog>
   );
 }

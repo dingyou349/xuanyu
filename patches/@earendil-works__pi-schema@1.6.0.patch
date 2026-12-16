@@ -1,0 +1,30 @@
+diff --git a/dist/shared.js b/dist/shared.js
+index 17ad159f6467ac419c4fe010927f65851e6ff5ce..f75a6ed3ebfbd3659ee83a91d6b06a0848de39b4 100644
+--- a/dist/shared.js
++++ b/dist/shared.js
+@@ -17,15 +17,19 @@ export function sharedRegex(source) {
+     catch {
+         re = new RegExp(source);
+     }
+-    regexes.set(source, new WeakRef(re));
+-    regexCleanup.register(re, source);
++    if (regexCleanup) {
++        regexes.set(source, new WeakRef(re));
++        regexCleanup.register(re, source);
++    }
+     return re;
+ }
+ const regexes = new Map();
+-const regexCleanup = new FinalizationRegistry((source) => {
+-    if (regexes.get(source)?.deref() === undefined)
+-        regexes.delete(source);
+-});
++// WebView 83 can validate schemas but cannot maintain a weakly held cache.
++const regexCleanup = typeof WeakRef === "function" && typeof FinalizationRegistry === "function"
++    ? new FinalizationRegistry((source) => {
++        if (regexes.get(source)?.deref() === undefined)
++            regexes.delete(source);
++    }) : undefined;
+ /** The number of cached regular expressions (for tests). */
+ export function sharedRegexCount() {
+     return regexes.size;

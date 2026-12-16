@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { COMPLETE_MODULE_DIRECTORY } from "../src/components/moduleForm/completeModuleDirectory";
+import { COMPLETE_MODULE_DIRECTORY } from "../src/components/module-form/completeModuleDirectory";
 
 const fixture = vi.hoisted(() => {
   let resolve!: (module: { default: () => React.ReactNode }) => void;

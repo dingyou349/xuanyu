@@ -20,9 +20,9 @@ function norm360(x: number): number { return ((x % 360) + 360) % 360; }
 function dodecaLon(lon: number): number { const L = norm360(lon); return norm360(Math.floor(L / 30) * 30 + (L % 30) * 12); }
 function signOf(lon: number): string { return SIGN_ORDER[Math.floor(norm360(lon) / 30)]; }
 
-export { norm360, dodecaLon, signOf };
+export {  dodecaLon, signOf };
 
-export const DODECA_BODY_IDS = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "North Node", "Pars Fortuna", "Asc", "MC"];
+const DODECA_BODY_IDS = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "North Node", "Pars Fortuna", "Asc", "MC"];
 
 export interface DodecaRow {
   id: string;
@@ -34,15 +34,27 @@ export interface DodecaRow {
   signlon2: number;
 }
 
+export interface DodecaChartBody {
+  id?: string;
+  lon?: number | null;
+  sign?: string;
+  signlon?: number | null;
+}
+
+export interface DodecaChartInput {
+  objects?: DodecaChartBody[];
+  angles?: DodecaChartBody[];
+}
+
 /**
  * 取真实本命盘对象（chart.objects + chart.angles）逐星体算十二分度行。
  * 缺 lon 的星体不产出行（不补造）；无 chart.objects/angles 时返回 []。
  */
-export function buildDodecaRows(chart: any): DodecaRow[] {
+export function buildDodecaRows(chart: DodecaChartInput | null | undefined): DodecaRow[] {
   if (!chart) return [];
-  const byId: Record<string, any> = {};
-  (chart.objects || []).forEach((o: any) => { if (o && o.id) byId[o.id] = o; });
-  (chart.angles || []).forEach((a: any) => { if (a && a.id) byId[a.id] = a; });
+  const byId: Record<string, DodecaChartBody> = {};
+  (chart.objects || []).forEach((o) => { if (o && o.id) byId[o.id] = o; });
+  (chart.angles || []).forEach((a) => { if (a && a.id) byId[a.id] = a; });
   const rows: DodecaRow[] = [];
   DODECA_BODY_IDS.forEach((id) => {
     const o = byId[id];

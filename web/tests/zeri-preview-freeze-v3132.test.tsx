@@ -40,7 +40,7 @@ it("八字旧找局结果预览沿用当次时区、经度与口径，当前设�
   const liveSchool = screen.getByRole("combobox", { name: "找局天医口径" });
   expect(liveSchool).toHaveAttribute("data-value", "ziping");
   expect(liveSchool).toBeEnabled();
-  fireEvent.click(screen.getByRole("button", {name:"返回宿主时刻"}));
+  fireEvent.click(screen.getByRole("button", {name:"返回当前时刻"}));
   expect(screen.getByRole("combobox", { name: "天医口径" })).toHaveAttribute("data-value", "ziping");
 });
 

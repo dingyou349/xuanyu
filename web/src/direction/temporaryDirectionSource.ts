@@ -1,6 +1,7 @@
 import type { UserProfile } from "../profile/profileManager";
 import type { WorkbenchView } from "../routes/workbenchSession";
 import { parseCivilInputDate } from "../platform/calendar/civilCalendar";
+import { asRecord } from "./directionTypes";
 
 export interface TemporaryDirectionSource {
   ownerKey: string;
@@ -15,9 +16,9 @@ export function temporaryDirectionSource(
 ): TemporaryDirectionSource | null {
   if (!viewId || !view || view.chart.kind !== "astrology" || view.provenance.origin !== "anonymous" ||
       view.temporaryOwnerKey !== ownerKey) return null;
-  const p = view.chart.params as Record<string, any>;
-  const rawDate = typeof p?.date === "string" ? p.date.trim() : "";
-  const date = rawDate && !rawDate.startsWith("-") && Number(p?.ad ?? p?.options?.ad) < 0
+  const p = asRecord(view.chart.params);
+  const rawDate = typeof p.date === "string" ? p.date.trim() : "";
+  const date = rawDate && !rawDate.startsWith("-") && Number(p.ad ?? asRecord(p.options).ad) < 0
     ? `-${rawDate.replace(/^\+/, "")}` : rawDate;
   const time = typeof p?.time === "string" ? p.time.trim() : "";
   const zone = typeof p?.zone === "string" ? p.zone.trim() : "";

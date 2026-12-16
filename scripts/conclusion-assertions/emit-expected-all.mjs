@@ -21,38 +21,27 @@
 // 重录金标或改 spec.json 后必须重跑本脚本并 review diff，否则
 // cargo test --test conclusion_assertions（all_golden_cases_match_frozen_conclusions）会红。
 
-import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
+import { readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import {
+  GOLD_DIR,
+  GOLD_ROOT,
+  ROOT,
+  SPEC_REL,
+  loadGolden,
+  loadSpec,
+  readUtf8,
+  resolveRelPath,
+  sha256,
+} from './lib.mjs';
 
-const ROOT = process.cwd();
-const SPEC = 'scripts/conclusion-assertions/spec.json';
-const GOLDENS = 'rust/server-rs/tests/goldens';
 const OUT = 'scripts/conclusion-assertions/expected-all.json';
 const SENTINEL = '@@MISSING@@';
 const CHECK = process.argv.includes('--check');
 
-const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
-const sha256 = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
-
-// 与 Rust 侧 resolve() 同语义：段形如 name / name[3] / [3]。
 function resolve(root, p) {
-  let cur = root;
-  for (const seg of p.split('.')) {
-    const m = seg.match(/^(.*?)(?:\[(\d+)\])?$/);
-    const name = m[1];
-    const idx = m[2];
-    if (name) {
-      if (cur === null || typeof cur !== 'object' || !(name in cur)) return undefined;
-      cur = cur[name];
-    }
-    if (idx !== undefined) {
-      if (!Array.isArray(cur) || Number(idx) >= cur.length) return undefined;
-      cur = cur[Number(idx)];
-    }
-  }
-  return cur;
+  const r = resolveRelPath(root, p);
+  return r.ok ? r.v : undefined;
 }
 
 function resolveOrSentinel(result, p) {
@@ -62,10 +51,9 @@ function resolveOrSentinel(result, p) {
   return v;
 }
 
-const spec = JSON.parse(read(SPEC));
+const spec = loadSpec();
 const kinds = Object.keys(spec);
-const kindSet = new Set(kinds);
-const files = readdirSync(path.join(ROOT, GOLDENS))
+const files = readdirSync(GOLD_ROOT)
   .filter((f) => f.endsWith('.json.gz') && f !== 'modules-catalog.json.gz')
   .sort();
 if (files.length !== kinds.length) {
@@ -96,8 +84,8 @@ const out = {
   schema: 1,
   provenance: {
     generatedBy: 'scripts/conclusion-assertions/emit-expected-all.mjs',
-    spec: SPEC,
-    goldensDir: GOLDENS,
+    spec: SPEC_REL,
+    goldensDir: GOLD_DIR,
     replayToday: [2026, 10, 19],
     sentinel: SENTINEL,
     note: '冻结每例结论字段；非 200 例冻结 status+code 且 values 全为哨兵。重录金标后重跑本脚本。',
@@ -112,8 +100,8 @@ let totalMissing = 0;
 let non200 = 0;
 
 for (const kind of kinds) {
-  const file = path.join(GOLDENS, `${kind}.json.gz`);
-  const golden = JSON.parse(gunzipSync(readFileSync(path.join(ROOT, file))).toString('utf8'));
+  const file = path.join(GOLD_DIR, `${kind}.json.gz`);
+  const golden = loadGolden(kind);
   if (golden.kind !== kind) throw new Error(`${file}: kind 字段 ${golden.kind} != ${kind}`);
   const { selector, defaultPaths, groups } = kindSpec(spec[kind], kind);
   const cases = [...golden.cases].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -199,7 +187,7 @@ console.log(
 if (CHECK) {
   let old = '';
   try {
-    old = read(OUT);
+    old = readUtf8(OUT);
   } catch {
     console.error(`缺失 ${OUT}，先跑: node scripts/conclusion-assertions/emit-expected-all.mjs`);
     process.exit(1);

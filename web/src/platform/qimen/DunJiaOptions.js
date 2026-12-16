@@ -92,12 +92,16 @@ export const QIJU_METHOD_OPTIONS = [
 	{ value: 'chaibu', label: '拆补' },
 	{ value: 'maoshan', label: '茅山' },
 	{ value: 'wurun', label: '无闰' },
-	{ value: 'shuzi', label: '阴盘' },
+	{ value: 'shuzi', label: '阴盘·报数' },
 ];
+
+// 时家另有「阴盘·时间起局」(年支序 + 农历月 + 农历日 + 时支序,除九取余,余 0 作 9;阴阳遁只按冬至 / 夏至分)
+export const QIJU_YINPAN_TIME = { value: 'yinpan_time', label: '阴盘·时间起局' };
+export const QIJU_METHOD_SHIJIA_OPTIONS = [...QIJU_METHOD_OPTIONS, QIJU_YINPAN_TIME];
 
 export const QIJU_METHOD_NONSHI_OPTIONS = [
 	{ value: 'zhirun', label: '本家默认' },
-	{ value: 'shuzi', label: '阴盘' },
+	{ value: 'shuzi', label: '阴盘·报数' },
 ];
 
 export function qijuMethodUsesJieqiFa(paiPanType){
@@ -106,10 +110,50 @@ export function qijuMethodUsesJieqiFa(paiPanType){
 }
 
 export function qijuMethodOptionsFor(paiPanType){
+	if(Number(paiPanType) === 3){ return QIJU_METHOD_SHIJIA_OPTIONS; }
 	return qijuMethodUsesJieqiFa(paiPanType) ? QIJU_METHOD_OPTIONS : QIJU_METHOD_NONSHI_OPTIONS;
 }
 
+export const YINPAN_PRESET = { school: '转盘', jiGongMode: 'kun', godsPreset: 'baihu_xuanwu' };
+export function qijuMethodOptionPatch(key, nextVal, curOptions){
+	const patch = { [key]: nextVal };
+	if(key !== 'qijuMethod'){ return patch; }
+	const cur = curOptions || {};
+	const curAnGan = cur.anGanMode;
+	if(nextVal === 'yinpan_time'){
+		Object.keys(YINPAN_PRESET).forEach((k)=>{ if(cur[k] !== YINPAN_PRESET[k]){ patch[k] = YINPAN_PRESET[k]; } });
+		if(!curAnGan || curAnGan === 'off'){ patch.anGanMode = 'yinpan_yingan'; }
+	}else if(cur.qijuMethod === 'yinpan_time' && curAnGan === 'yinpan_yingan'){
+		patch.anGanMode = 'off';
+	}
+	return patch;
+}
+
+export function applyQijuMethodPatch(prev, next, meta){
+	if(!next || typeof next !== 'object' || (meta && meta.source)){ return next; }
+	const p = prev && typeof prev === 'object' ? prev : {};
+	if(next.qijuMethod === p.qijuMethod){ return next; }
+	return { ...next, ...qijuMethodOptionPatch('qijuMethod', next.qijuMethod, { ...next, qijuMethod: p.qijuMethod }) };
+}
+
+export function yinpanTimeJu(nongli, ganzhi){
+	const n = nongli || {};
+	const g = ganzhi || {};
+	const ZHI = '子丑寅卯辰巳午未申酉戌亥';
+	const gzRe = /^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]$/;
+	const roll = (n.ziweiDayNum === undefined || n.ziweiDayNum === null) && n.dayBoundaryLunar ? n.dayBoundaryLunar : null;
+	const monthNum = roll ? Number(roll.monthNum || 0) : Math.abs(Number(n.ziweiMonthNum ?? n.monthNum ?? n.monthInt ?? 0));
+	const dayNum = roll ? Number(roll.dayNum || 0) : Number(n.ziweiDayNum ?? n.dayNum ?? n.dayInt ?? 0);
+	const yGz = (gzRe.test(String(g.year || '')) ? g.year : '') || n.yearGanZi || n.yearGZByLunar || (gzRe.test(String(n.year || '')) ? n.year : '') || '';
+	const y = ZHI.indexOf(String(yGz).charAt(1)) + 1;
+	const h = ZHI.indexOf(String(g.time || '').charAt(1)) + 1;
+	if(!(y > 0 && monthNum > 0 && dayNum > 0 && h > 0)){ return null; }
+	const sum = y + monthNum + dayNum + h;
+	return { ju: (sum % 9) === 0 ? 9 : (sum % 9), parts: [y, monthNum, dayNum, h], sum };
+}
+
 export function qijuMethodSelectValue(paiPanType, qijuMethod){
+	if(qijuMethod === 'yinpan_time'){ return Number(paiPanType) === 3 ? 'yinpan_time' : (qijuMethodUsesJieqiFa(paiPanType) ? 'chaibu' : 'zhirun'); }
 	if(qijuMethodUsesJieqiFa(paiPanType)){ return qijuMethod; }
 	return qijuMethod === 'shuzi' ? 'shuzi' : 'zhirun';
 }
@@ -127,6 +171,10 @@ export const ANGAN_MODE_OPTIONS = [
 	{ value: 'zhishi_zhuan', label: '时干加值使·转布' },
 	{ value: 'manpan_fei', label: '满盘旋转飞' },
 	{ value: 'tianpan_zhuan', label: '时干加值使·按天盘干序转' },
+	{ value: 'zhishi_fei_yiqi', label: '时干加值使·六仪三奇序飞布（伏吟入中：值使宫地盘干为时干）', short: '六仪三奇序·地盘同干' },
+	{ value: 'zhishi_fei_yiqi_quan', label: '时干加值使·六仪三奇序飞布（伏吟入中：全伏吟）', short: '六仪三奇序·全伏吟' },
+	{ value: 'zhishi_fei_yiqi_tong', label: '时干加值使·六仪三奇序飞布（伏吟入中：值符值使同宫）', short: '六仪三奇序·同宫' },
+	{ value: 'yinpan_yingan', label: '阴盘隐干' },
 ];
 
 export const GODS_PRESET_OPTIONS = [
@@ -134,6 +182,14 @@ export const GODS_PRESET_OPTIONS = [
 	{ value: 'system', label: '按遁取神（阳勾陈朱雀·阴白虎玄武）' },
 	{ value: 'gouchen_zhuque', label: '两遁恒勾陈朱雀' },
 ];
+
+export function godsPresetApplies(o){
+	const raw = (o && o.school) || '转盘';
+	const sc = raw === '飞盘' || raw === '飞宫' ? '飞盘' : (raw === '混合' || raw === '飞转' ? '混合' : '转盘');
+	if(sc === '飞盘'){ return false; }
+	if(sc === '混合'){ return !!o && o.mixShen === 'zhuan'; }
+	return true;
+}
 
 export const JIGONG_MODE_OPTIONS = [
 	{ value: 'kun', label: '恒寄坤二宫（默认）' },

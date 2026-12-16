@@ -47,7 +47,7 @@ const scenarios = {
   qizhengkin: { label: '七政', data: '.qizheng-wheel-viewport svg[viewBox]' },
   india: {
     label: '印占', data: '[aria-label="当前印占盘面"]', text: '^(当前显示|并列)：D\\d+',
-    signature: '.horosa-vedic-chart-stage',
+    signature: '.xuanyu-vedic-chart-stage',
   },
   guazhan: { label: '六爻', data: '[data-testid="liuyao-hex-ben"] ol > li:nth-child(6)', signature: '[data-testid="liuyao-hexagram-board"]' },
   direction: {
@@ -57,7 +57,7 @@ const scenarios = {
   },
   qimen: {
     label: '遁甲',
-    data: '[aria-label="奇门九宫方阵盘"]:has(.horosa-dunjia-cell:nth-child(9))',
+    data: '[aria-label="奇门九宫方阵盘"]:has(.xuanyu-dunjia-cell:nth-child(9))',
     text: '[开開休生伤傷杜景死惊驚]',
   },
   'liureng-gods': {
@@ -193,7 +193,7 @@ const scenarios = {
     signature: '.tarot-cards-stage', signatureText: true,
   },
   fengshui: {
-    label: '风水', data: '.horosa-fengshui-liqi-chart svg.horosa-fs-luoshu > g:nth-child(9)',
+    label: '风水', data: '.horosa-fengshui-liqi-chart svg.xuanyu-fs-luoshu > g:nth-child(9)',
     independentInput: true,
     setup: [{ selector: '[aria-label="风水画布与理气流派"]' }, { selector: '[role="option"]', text: '八宅 · 大游年' }],
   },
@@ -234,7 +234,7 @@ const scenarios = {
   'relative-scoring': { ...relationship('关系量化', '.relative-score-summary .relative-score-number'), text: '^\\d+(?:\\.\\d+)?$', signatureText: true },
   'relative-ashtakoota': { ...relationship('八重合', '.relative-ashtakoota-summary .relative-score-number'), text: '^\\d+(?:\\.\\d+)? / 36$', signatureText: true },
   tianxing: election('天星择日', '.tianxing-wheel svg[role="img"]'),
-  qimenzeri: election('奇门择日', '[aria-label="奇门九宫方阵盘"]:has(.horosa-dunjia-cell:nth-child(9))'),
+  qimenzeri: election('奇门择日', '[aria-label="奇门九宫方阵盘"]:has(.xuanyu-dunjia-cell:nth-child(9))'),
   huanglizeri: election('黄历择日', '.calendar-p4-cell[aria-selected="true"] .calendar-p4-cell-gz', '^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]$'),
   bazizeri: election('八字择日', '[aria-label="四柱盘面"]', '天干[甲乙丙丁戊己庚辛壬癸]{4}地支[子丑寅卯辰巳午未申酉戌亥]{4}'),
   taiyizeri: election('太乙择日', '[data-testid="taiyi-stage"]:has([data-testid="taiyi-backend-ok"]) svg[viewBox]'),
@@ -465,7 +465,7 @@ function measure(kind, scenario, changeProfile, expected) {
           }
         }
         const interesting = /^\/api\/v1\/(?:charts\/calculate|calculate|chart-rpc|pc\/operations|predict\/native)\b/.test(pathname) ||
-          /\/(?:ResultPanel|ModuleResults|AstroResultStudio|AstroDirectBoard|BaZiResultSection|ZiWeiStudio|QiZhengStudio|VedicStudio|LiuYaoNativeBoard|AuxiliaryChartBoard|AcgPanel|AcgReferenceWorkbench|ShuSuanBoard|AstroOriginalDerivedPanel|AstroSwissOriginalPanels|AstroProfectionOriginalPanel|AstroTrueSolarArcTransitPanel|AstroPlanetaryArcNativePanel|AstroSolarLunarReturnOriginalPanel|RelativeWorkbench|ZeriBoard|[A-Z][a-z]+Zeri(?:Workspace|Panel)|CetianWorkbench|XianQinWorkbench|YiZhangJingPanel|EastAsiaPanel|ZhufangPanel|SuZhanPanel|JinKouBoard|TongSheFaPanel|WangJiBoard|WuZhaoBoard|TaiXuanBoard|GuiceBoard|XiaoLiuRenBoard|XiaoChengTuPanel|FeiGongBoard|JingJueBoard|ShenYiShuBoard|GeoMancyBoard|LingQiJingBoard|AstroZodiacalReleaseOriginalPanel|SpaceChartWorkspace|PlanetariumMain|PlanetariumBabylon|TarotSpread|babylon)[.-]/i.test(pathname);
+          /\/(?:ResultPanel|ModuleResults|AstroStudio|AstroDirectBoard|BaZiStudio|ZiWeiStudio|QiZhengStudio|VedicStudio|LiuRenStudio|LiuYaoNativeBoard|AuxiliaryChartBoard|AcgPanel|AcgReferenceWorkbench|ShuSuanBoard|AstroOriginalDerivedPanel|AstroSwissOriginalPanels|AstroProfectionOriginalPanel|AstroTrueSolarArcTransitPanel|AstroPlanetaryArcNativePanel|AstroSolarLunarReturnOriginalPanel|RelativeWorkbench|ZeriBoard|[A-Z][a-z]+Zeri(?:Workspace|Panel)|CetianWorkbench|XianQinWorkbench|YiZhangJingPanel|EastAsiaPanel|ZhufangPanel|SuZhanPanel|JinKouBoard|TongSheFaPanel|WangJiBoard|WuZhaoBoard|TaiXuanBoard|GuiceBoard|XiaoLiuRenBoard|XiaoChengTuPanel|FeiGongBoard|JingJueBoard|ShenYiShuBoard|GeomancyBoard|LingQiJingBoard|AstroZodiacalReleaseOriginalPanel|SpaceChartWorkspace|PlanetariumMain|PlanetariumBabylon|TarotSpread|babylon)[.-]/i.test(pathname);
         return interesting ? [{ path: pathname, status: resource.responseStatus,
           startMs: Math.round(resource.startTime - start), endMs: Math.round(resource.responseEnd - start) }] : [];
       });
@@ -514,8 +514,8 @@ try {
           },
         });
       }
-      localStorage.setItem('horosa.user_profiles', ${JSON.stringify(JSON.stringify(profiles))});
-      localStorage.setItem('horosa.active_profile_id', ${JSON.stringify(profiles[0].id)});
+      localStorage.setItem('xuanyu.user_profiles', ${JSON.stringify(JSON.stringify(profiles))});
+      localStorage.setItem('xuanyu.active_profile_id', ${JSON.stringify(profiles[0].id)});
       for (const [key, value] of Object.entries(${JSON.stringify(oracle?.preferences ?? {})})) {
         localStorage.setItem(key, JSON.stringify(value));
       }

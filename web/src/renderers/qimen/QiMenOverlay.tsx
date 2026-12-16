@@ -1,6 +1,6 @@
 import { KeyValueRow } from "@/components/shared/KeyValueRow";
 import { InspectorSection } from "@/components/workbench/InspectorSection";
-import { XQSelect } from "@/components/xq-ui";
+import { FieldSelect } from "@/components/shared";
 import {
   jiGanRows, tuiYanRows, TUIYAN_GONG_OPTIONS, TUIYAN_VIEW_OPTIONS,
   type QimenCellOverlayData, type QimenOverlayOptions, type QimenOverlayPan,
@@ -16,16 +16,16 @@ export function QiMenOverlayControls({ options, onOptionChange, fieldClassName, 
 }) {
   const view = options.tuiYanView || "off";
   const visibilityField = (key: "showJiGan" | "showTianQin", label: string) => (
-    <XQSelect label={label} ariaLabel={ariaLabelPrefix + label} className={fieldClassName} density="compact"
+    <FieldSelect label={label} ariaLabel={ariaLabelPrefix + label} className={fieldClassName} density="compact"
       value={options[key] ? 1 : 0} options={visibility} onChange={value => onOptionChange(key, value === 1)} />
   );
   return <>
     {options.school !== "飞盘" && visibilityField("showJiGan", "寄干")}
     {options.school !== "飞盘" && !(options.school === "混合" && options.mixXing === "fei") &&
       visibilityField("showTianQin", "天禽")}
-    <XQSelect label="推演显示" ariaLabel={ariaLabelPrefix + "推演显示"} className={fieldClassName} density="compact"
+    <FieldSelect label="推演显示" ariaLabel={ariaLabelPrefix + "推演显示"} className={fieldClassName} density="compact"
       value={view} options={TUIYAN_VIEW_OPTIONS} onChange={value => onOptionChange("tuiYanView", value)} />
-    {view !== "off" && <XQSelect label="推演用神宫" ariaLabel={ariaLabelPrefix + "推演用神宫"}
+    {view !== "off" && <FieldSelect label="推演用神宫" ariaLabel={ariaLabelPrefix + "推演用神宫"}
       className={fieldClassName} density="compact" value={options.tuiYanGong || "shigan"}
       options={TUIYAN_GONG_OPTIONS} onChange={value => onOptionChange("tuiYanGong", value)} />}
   </>;

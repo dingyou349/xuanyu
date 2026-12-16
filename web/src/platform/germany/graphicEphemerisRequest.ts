@@ -8,10 +8,17 @@
  */
 import { invokeUniversalBackendRpc } from "../tauriBridge";
 
-export class GraphicEphemerisUnavailableError extends Error {
+export interface GraphicEphemerisDailyRow {
+  date: string;
+  positions?: Record<string, { lon?: number | string | null }>;
+  [key: string]: unknown;
+}
+
+class GraphicEphemerisUnavailableError extends Error {
   readonly endpoint: string;
   constructor(reason: string) {
-    super(`未取数：/astroextra/ephemeris ${reason}`);
+    console.error("[graphicEphemerisRequest] /astroextra/ephemeris:", reason);
+    super("暂无数据：历象服务暂未响应，请稍后重试");
     this.name = "GraphicEphemerisUnavailableError";
     this.endpoint = "/astroextra/ephemeris";
   }
@@ -19,14 +26,16 @@ export class GraphicEphemerisUnavailableError extends Error {
 
 /**
  * 取逐日黄经行（原版响应 `{ Result: { dailyPositions: [...] } }`，此处直接回 `dailyPositions`）。
- * 请求包形状与原版逐键一致（date/time/zone/lat/lon/hsys/zodiacal/startDate/endDate/startTime/endTime/planets/includeTransits）。
  */
 export async function fetchGraphicEphemerisDailyPositions(
   params: Record<string, unknown>,
-): Promise<any[]> {
-  let res: any;
+): Promise<GraphicEphemerisDailyRow[]> {
+  let res: { ResultCode?: number; Result?: { dailyPositions?: unknown } | null } | null;
   try {
-    res = await invokeUniversalBackendRpc<any>("astroextra/ephemeris", params);
+    res = await invokeUniversalBackendRpc<{
+      ResultCode?: number;
+      Result?: { dailyPositions?: unknown } | null;
+    } | null>("astroextra/ephemeris", params);
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     throw new GraphicEphemerisUnavailableError(`（${detail}）`);
@@ -38,5 +47,5 @@ export async function fetchGraphicEphemerisDailyPositions(
   if (!Array.isArray(daily)) {
     throw new GraphicEphemerisUnavailableError("（服务未返回 dailyPositions）");
   }
-  return daily;
+  return daily as GraphicEphemerisDailyRow[];
 }

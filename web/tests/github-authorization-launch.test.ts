@@ -9,7 +9,7 @@ const invoke = vi.hoisted(() => vi.fn());
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
 
 const endpoint = "https://github.com/login/oauth/authorize";
-const authorization = endpoint + "?client_id=fixture&state=synthetic-a_b&redirect_uri=https%3A%2F%2Fhorosa.example";
+const authorization = endpoint + "?client_id=fixture&state=synthetic-a_b&redirect_uri=https%3A%2F%2Fxuanyu.example";
 
 it("Google authorization uses its own external-browser command and allowlist", async () => {
   const url = "https://accounts.google.com/o/oauth2/v2/auth?client_id=fixture&state=synthetic";
@@ -20,10 +20,10 @@ it("Google authorization uses its own external-browser command and allowlist", a
   const postMessage = vi.fn((raw: string) => {
     const request = JSON.parse(raw);
     expect(request).toMatchObject({ type: "openGoogleAuthorization", payload: { url } });
-    window.dispatchEvent(new CustomEvent("horosa:native-response", { detail: { id: request.id, ok: true } }));
+    window.dispatchEvent(new CustomEvent("xuanyu:native-response", { detail: { id: request.id, ok: true } }));
   });
   try {
-    vi.stubGlobal("HorosaNative", { postMessage });
+    vi.stubGlobal("XuanyuNative", { postMessage });
     await expect(bridgeCall("openGoogleAuthorization", { url: authorization })).rejects.toThrow();
     await expect(openOAuthAuthorization("google", url)).resolves.toBe(true);
     expect(postMessage).toHaveBeenCalledOnce();
@@ -56,9 +56,9 @@ it("opens the pinned Discord authorization endpoint in the Web, WebView and Taur
     const postMessage = vi.fn((raw: string) => {
       const request = JSON.parse(raw);
       expect(request).toMatchObject({ type: "openDiscordAuthorization", payload: { url } });
-      window.dispatchEvent(new CustomEvent("horosa:native-response", { detail: { id: request.id, ok: true } }));
+      window.dispatchEvent(new CustomEvent("xuanyu:native-response", { detail: { id: request.id, ok: true } }));
     });
-    vi.stubGlobal("HorosaNative", { postMessage });
+    vi.stubGlobal("XuanyuNative", { postMessage });
     expect(reserveOAuthAuthorizationTab("discord")).toBeNull();
     await expect(bridgeCall("openDiscordAuthorization", { url: authorization })).rejects.toThrow("授权链接不受信任");
     expect(postMessage).not.toHaveBeenCalled();
@@ -189,9 +189,9 @@ describe("GitHub authorization launch", () => {
     const post = vi.fn((raw: string) => {
       const request = JSON.parse(raw);
       expect(request).toMatchObject({ type: "openGitHubAuthorization", payload: { url: authorization } });
-      window.dispatchEvent(new CustomEvent("horosa:native-response", { detail: { id: request.id, ok: true } }));
+      window.dispatchEvent(new CustomEvent("xuanyu:native-response", { detail: { id: request.id, ok: true } }));
     });
-    vi.stubGlobal("HorosaNative", { postMessage: post });
+    vi.stubGlobal("XuanyuNative", { postMessage: post });
     expect(reserveOAuthAuthorizationTab("github")).toBeNull();
     await expect(bridgeCall("openGitHubAuthorization", { url: "https://github.com/" })).rejects.toThrow();
     expect(post).not.toHaveBeenCalled();
@@ -214,7 +214,7 @@ describe("GitHub authorization launch", () => {
     await expect(openOAuthAuthorization("github", authorization)).resolves.toBe(false);
 
     vi.stubGlobal("__TAURI_INTERNALS__", undefined);
-    vi.stubGlobal("HorosaBridge", { postMessage: () => { throw new Error("browser unavailable"); } });
+    vi.stubGlobal("XuanyuBridge", { postMessage: () => { throw new Error("browser unavailable"); } });
     await expect(openOAuthAuthorization("github", authorization)).resolves.toBe(false);
     expect(click).not.toHaveBeenCalled();
   });

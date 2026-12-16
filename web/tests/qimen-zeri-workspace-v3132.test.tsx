@@ -5,8 +5,8 @@ import { archiveRepository } from "../src/archive/repository";
 import { validateCalculation } from "../src/archive/types";
 import { buildQimenScanSeeds, computeQimenScanPan } from "../src/platform/zeri/qimenScanEngine.js";
 
-vi.mock("../src/renderers/QiMenNinePalaceBoard", () => ({
-  QiMenNinePalaceBoard: ({ chart, sidebarExtra, onSave }: any) => <div>
+vi.mock("../src/renderers/qimen/QiMenStudio", () => ({
+  QiMenStudio: ({ chart, sidebarExtra, onSave }: any) => <div>
     <output data-testid="qimen-chart">{JSON.stringify(chart)}</output>{sidebarExtra}<button onClick={onSave}>保存</button>
   </div>,
 }));

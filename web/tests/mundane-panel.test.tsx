@@ -54,7 +54,7 @@ describe("世俗占星面板 · 缺参数一律显式未取数", () => {
   it("完全缺参数时不出任何判定卡，只出「未取数」", () => {
     renderPanel({});
     const root = screen.getByLabelText("世俗占星");
-    expect(within(root).getAllByText(/未取数/).length).toBeGreaterThan(0);
+    expect(within(root).getAllByText(/暂无数据/).length).toBeGreaterThan(0);
     // 无真实盘 → 不得出现金标中的判词
     expect(within(root).queryByText(/定局 · 年主/)).toBeNull();
     expect(within(root).queryByText(/散布型 Splash/)).toBeNull();
@@ -68,7 +68,7 @@ describe("世俗占星面板 · 缺参数一律显式未取数", () => {
     const age = golden("computeCurrentAge", (c) => c.args[0] === YEAR && c.args[1] === "fagan");
     expect(within(root).getByText(new RegExp(`${YEAR} 年春分点`))).toBeTruthy();
     expect(within(root).getByText(new RegExp(esc(`${age.signCn}座时代`)))).toBeTruthy();
-    expect(within(root).getAllByText(/未取数/).length).toBeGreaterThan(0);
+    expect(within(root).getAllByText(/暂无数据/).length).toBeGreaterThan(0);
   });
 });
 

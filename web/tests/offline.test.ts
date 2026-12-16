@@ -5,10 +5,10 @@ import {
   shellWorkerSource,
 } from "../src/offline";
 afterEach(() => vi.unstubAllGlobals());
-const root = "https://horosa.test/app/",
+const root = "https://xuanyu.test/app/",
   assets = [
-    "https://horosa.test/app/assets/app-abc.js",
-    "https://horosa.test/app/assets/app-def.css",
+    "https://xuanyu.test/app/assets/app-abc.js",
+    "https://xuanyu.test/app/assets/app-def.css",
   ];
 it("cache policy whitelists shell/assets and bypasses API, account, AI, payment and non-GET", () => {
   expect(isShellRequest(root, "GET", root, assets)).toBe(true);
@@ -17,8 +17,8 @@ it("cache policy whitelists shell/assets and bypasses API, account, AI, payment 
   expect(isShellRequest(root + "index.html", "GET", root, assets)).toBe(true);
   expect(isShellRequest(assets[0], "GET", root, assets)).toBe(true);
   for (const url of [
-    "https://horosa.test/api/v1/health",
-    "https://horosa.test/api/v1/charts/calculate",
+    "https://xuanyu.test/api/v1/health",
+    "https://xuanyu.test/api/v1/charts/calculate",
     root + "auth/login",
     root + "ai/jobs",
     root + "orders",
@@ -37,6 +37,7 @@ it("only the matching offline shell may serve an explicit versioned navigation",
   expect(isShellRequest(root + "version.json?_xuanyu_release=current", "GET", root, assets, versioned)).toBe(false);
   expect(isShellRequest(assets[0] + "?_xuanyu_release=current", "GET", root, assets, versioned)).toBe(false);
   expect(isShellRequest(root + "?_xuanyu_release=current&_xuanyu_release=next", "GET", root, assets, versioned)).toBe(false);
+  expect(isShellRequest(root + "version.json", "GET", root, assets)).toBe(false);
   expect(isShellRequest(root + "version.json?check=1", "GET", root, assets)).toBe(false);
 });
 it("generated worker installs before deleting only this scope's older app caches and ignores API events", async () => {
@@ -61,8 +62,10 @@ it("generated worker installs before deleting only this scope's older app caches
   const caches = {
     open: async () => cache,
     keys: async () => [
-      "horosa-shell-%2Fapp%2F-old",
-      "horosa-shell-%2Fother%2F-old",
+      "xuanyu-shell-%2Fapp%2F-old",
+      "horosa-shell-%2Fapp%2F-legacy",
+      "xuanyu-shell-%2Fother%2F-old",
+      "horosa-shell-%2Fother%2F-legacy",
       "third-party",
     ],
     delete: async (name: string) => {
@@ -92,12 +95,12 @@ it("generated worker installs before deleting only this scope's older app caches
     },
   });
   await wait;
-  expect(deleted).toEqual(["horosa-shell-%2Fapp%2F-old"]);
+  expect(deleted).toEqual(["xuanyu-shell-%2Fapp%2F-old", "horosa-shell-%2Fapp%2F-legacy"]);
   // Do not take over an uncontrolled document that might be an older build.
   expect(self.clients.claim).not.toHaveBeenCalled();
   for (const request of [
-    { url: "https://horosa.test/api/v1/charts", method: "GET" },
-    { url: "https://horosa.test/api/v1/health", method: "GET" },
+    { url: "https://xuanyu.test/api/v1/charts", method: "GET" },
+    { url: "https://xuanyu.test/api/v1/health", method: "GET" },
     { url: assets[0], method: "POST" },
     { url: "https://evil.test/app/assets/app-abc.js", method: "GET" },
     { url: root + "ai/jobs", method: "GET" },
@@ -114,10 +117,10 @@ it("registration is production browser only, skipping native bridges and debug f
   await registerOfflineShell(false);
   expect(register).not.toHaveBeenCalled();
   for (const flag of [
-    "HorosaNative",
-    "HorosaBridge",
-    "HOROSA_NATIVE_DEBUG",
-    "HOROSA_API_BASE_URL",
+    "XuanyuNative",
+    "XuanyuBridge",
+    "XUANYU_NATIVE_DEBUG",
+    "XUANYU_API_BASE_URL",
   ]) {
     (window as any)[flag] = false;
     await registerOfflineShell(true);
@@ -133,9 +136,9 @@ it.each([
   { title: "waits for an exclusive calculation-cache lock before moving assets", blocked: false, exclusive: true },
   { title: "keeps the retired shell available when copying calculation assets fails", blocked: true, exclusive: false },
 ])("$title", async ({ blocked, exclusive }) => {
-  const shellName = "horosa-shell-%2Fapp%2F-old";
-  const otherScope = "horosa-shell-%2Fapp%2F-nested%2F-old";
-  const engineName = "horosa-engine-%2Fapp%2F";
+  const shellName = "xuanyu-shell-%2Fapp%2F-old";
+  const otherScope = "xuanyu-shell-%2Fapp%2F-nested%2F-old";
+  const engineName = "xuanyu-engine-%2Fapp%2F";
   const engine = root + "engine/verified.wasm";
   const legacy = root + "engine/extended-ephemeris.bin";
   const engineEntries = new Map([[engine, new Response("verified engine")]]);
@@ -216,7 +219,7 @@ it("activates a first shell without waiting for an active calculation download",
     navigator: { locks: { request: async () => { throw new Error("cache lock held"); } } },
     addEventListener: (type: string, listener: (event: any) => void) => { listeners[type] = listener; },
   };
-  const caches = { keys: async () => ["horosa-shell-%2Fapp%2F-first", "horosa-engine-%2Fapp%2F"] };
+  const caches = { keys: async () => ["xuanyu-shell-%2Fapp%2F-first", "xuanyu-engine-%2Fapp%2F"] };
   new Function("self", "caches", "fetch", shellWorkerSource(
     "first", ["index.html"], ["engine/extended-ephemeris.bin"],
   ))(self, caches, vi.fn());
@@ -248,8 +251,8 @@ it("a first-install page identifies its shell resources and stops retrying when 
   try {
     await registerOfflineShell(true);
     await Promise.resolve();
-    expect(postMessage).toHaveBeenCalledWith({type:"horosa-shell-client", resources:[script.src, stylesheet.href]});
-    listeners.get("message")?.({data:{type:"horosa-shell-identify"}});
+    expect(postMessage).toHaveBeenCalledWith({type:"xuanyu-shell-client", resources:[script.src, stylesheet.href]});
+    listeners.get("message")?.({data:{type:"xuanyu-shell-identify"}});
     await Promise.resolve();
     expect(postMessage).toHaveBeenCalledTimes(2);
     await vi.advanceTimersByTimeAsync(10000);

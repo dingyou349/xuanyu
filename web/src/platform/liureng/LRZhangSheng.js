@@ -382,6 +382,47 @@ export const ZhangSheng = {
 
 
 }
+// ── 十二长生取法:五行长生(现有缺省)与十干长生 ──
+export const ZHANGSHENG_GANS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+const ZS_ZHI = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+const GAN_SHENG_ZHI = { 甲: '亥', 乙: '午', 丙: '寅', 丁: '酉', 戊: '寅', 己: '酉', 庚: '巳', 辛: '子', 壬: '申', 癸: '卯' };
+const GAN_WUXING = { 甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水' };
+export function isZhangShengGanKey(key){
+	return GAN_SHENG_ZHI[`${key || ''}`] !== undefined;
+}
+export function zhangShengBranchOf(key, phase){
+	const k = `${key || ''}`;
+	if(isZhangShengGanKey(k)){
+		const pi = ZSList.indexOf(phase);
+		const s = ZS_ZHI.indexOf(GAN_SHENG_ZHI[k]);
+		if(pi < 0 || s < 0){ return ''; }
+		const yang = ZHANGSHENG_GANS.indexOf(k) % 2 === 0;
+		return ZS_ZHI[((s + (yang ? pi : -pi)) % 12 + 12) % 12];
+	}
+	return (ZhangSheng.wxphase[`${k}_${phase}`]) || '';
+}
+export function zhangShengPhaseOf(key, branch){
+	for(let i = 0; i < ZSList.length; i++){
+		if(zhangShengBranchOf(key, ZSList[i]) === branch){ return ZSList[i]; }
+	}
+	return '';
+}
+export function zhangShengKeyLabel(key){
+	const k = `${key || ''}`;
+	if(isZhangShengGanKey(k)){ return `十干·${k}（${ZHANGSHENG_GANS.indexOf(k) % 2 === 0 ? '阳顺' : '阴逆'}）`; }
+	return k;
+}
+export function zhangShengKeyShort(key){
+	const k = `${key || ''}`;
+	return isZhangShengGanKey(k) ? `${k}干` : k;
+}
+export function resolveZhangShengKey(choice, dayGan, fallback){
+	const g = `${dayGan || ''}`.charAt(0);
+	if(choice === 'auto_gan'){ return isZhangShengGanKey(g) ? g : (fallback || '土'); }
+	if(!choice || choice === 'auto'){ return GAN_WUXING[g] || fallback || '土'; }
+	return `${choice}`;
+}
+
 export const WANGXIANG_TABLE = {
 	'木': ['旺', '休', '囚', '死', '相'],
 	'火': ['相', '旺', '休', '囚', '死'],

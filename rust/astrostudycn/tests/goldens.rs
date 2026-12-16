@@ -1,6 +1,6 @@
 //! 金标验收：`rust/server-rs/tests/goldens/{bazi,ziwei}.json.gz` 逐字段比对。
 //!
-//! 判定与 `rust/horosa-engine/src/contract/goldens.rs` 完全一致（不许放宽）：
+//! 判定与 `rust/xuanyu-engine/src/contract/goldens.rs` 完全一致（不许放宽）：
 //! - 对象键集合相同、数组长度与元素相同；
 //! - 数值按 f64 **精确**相等（不设容差；`1` 与 `1.0` 视为相等，`-0.0` 与 `0.0` 相等）；
 //! - 字符串精确相等；
@@ -10,7 +10,7 @@
 //! 跑法（crate 目录下）：
 //! ```text
 //! $env:PATH="C:\Users\mi\.cargo\bin;$env:PATH"
-//! $env:CARGO_TARGET_DIR="$env:TEMP\horosa-engine-target2"; $env:CARGO_INCREMENTAL="0"
+//! $env:CARGO_TARGET_DIR="$env:TEMP\xuanyu-engine-target2"; $env:CARGO_INCREMENTAL="0"
 //! cargo test --offline -- --nocapture
 //! ```
 //!
@@ -35,10 +35,27 @@ fn load_gz(path: &str) -> Value {
 fn goldens(kind: &str) -> Vec<Value> {
     let path = format!("../server-rs/tests/goldens/{kind}.json.gz");
     let data = load_gz(&path);
-    data.get("cases")
+    let mut cases = data
+        .get("cases")
         .and_then(Value::as_array)
         .cloned()
-        .unwrap_or_else(|| panic!("{path}: missing cases"))
+        .unwrap_or_else(|| panic!("{path}: missing cases"));
+    let overlay = load_gz("../xuanyu-contract/test-data/backend-bff-v3161-source.json.gz");
+    assert_eq!(overlay["referenceCommit"], "3ce47211ae9a433cc4a621d9c0496c980a8a4750");
+    if let Some(items) = overlay["kinds"][kind]["cases"].as_array() {
+        for item in items {
+            let id = item["id"].as_str().expect("v3.16.1 overlay id");
+            let target = cases
+                .iter_mut()
+                .find(|c| c["id"].as_str() == Some(id))
+                .unwrap_or_else(|| panic!("{kind}/{id}: missing archived case"));
+            let mut req_diffs = Vec::new();
+            diff(&target["request"], &item["request"], "request", &mut req_diffs);
+            assert!(req_diffs.is_empty(), "{kind}/{id}: request drift: {req_diffs:?}");
+            target["response"]["result"] = item["result"].clone();
+        }
+    }
+    cases
 }
 
 fn short(value: &Value) -> String {

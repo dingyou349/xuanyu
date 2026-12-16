@@ -275,5 +275,312 @@
         }
       ]
     }
+  },
+  "v315": {
+    "referenceCommit": "e417656186391af89bc806747e601da55d753894",
+    "files": {
+      "sanshiOptionSplit.js": {
+        "source": "divination/zeri/sanshiOptionSplit.js",
+        "sourceSha256": "7426f877853cb1aaf8e3e268ae0980fe719806d7b7efffa56fb56951abdbb9ab",
+        "beforeSha256": "4db761e8602d4c992e5cf0bcca96e8ccc1d431bd15eb6122902c5acbca253270",
+        "afterSha256": "33ba330f6398ac7396df7e164b1ab4eae04f0a50ed25f89cc3cb22079a885b7c",
+        "changes": [
+          {
+            "start": 1540,
+            "end": 1647,
+            "before": "ZXhwb3J0IGNvbnN0IFNBTlNISV9UQUlZSV9SRU5BTUVfQkFDSyA9IHsgdGFpeWlTdHlsZTogJ3N0eWxlJywgdGFpeWlBY2N1bTogJ3RuJyB9Ow0K",
+            "after": "ZXhwb3J0IGNvbnN0IFNBTlNISV9UQUlZSV9SRU5BTUVfQkFDSyA9IHsgdGFpeWlTdHlsZTogJ3N0eWxlJywgdGFpeWlBY2N1bTogJ3RuJywgdGFpeWlTY2hvb2w6ICdzY2hvb2wnIH07DQo="
+          },
+          {
+            "start": 1723,
+            "end": 1871,
+            "before": "Y29uc3QgTFJfS0VZUyA9IFsnZ3VpcmVuZ1R5cGUnLCAneXVlTW9kZScsICd5aW55YW5nU3lzdGVtJywgJ2FmdGVyMjNOZXdEYXknLCAnbGF0ZVppSG91clVzZU5leHREYXknXTsNCg==",
+            "after": "Y29uc3QgTFJfS0VZUyA9IFsnZ3VpcmVuZ1R5cGUnLCAneXVlTW9kZScsICd5aW55YW5nU3lzdGVtJywgLi4uU0FOU0hJX1NIQVJFRF9USU1FX0tFWVMsDQoJJ2Zlblpob3VZZScsICdzZUhhaU1ldGhvZCcsICdzZUhhaUJvdW5kYXJ5JywgJ3NoaVJ1S2UnXTsNCg=="
+          },
+          {
+            "start": 3076,
+            "end": 3131,
+            "before": "Y29uc3QgVFlfTUVSR0VEX0tFWVMgPSBbJ3RhaXlpQWNjdW0nXTsNCg==",
+            "after": "Y29uc3QgVFlfTUVSR0VEX0tFWVMgPSBbJ3RhaXlpQWNjdW0nLCAndGFpeWlTY2hvb2wnXTsNCg=="
+          },
+          {
+            "start": 4151,
+            "end": 4250,
+            "before": "ZXhwb3J0IGNvbnN0IFNBTlNISV9aRVJJX0VYVFJBX0tFWVMgPSBbJ2d1aXJlbmdUeXBlJywgJ3l1ZU1vZGUnLCAneWlueWFuZ1N5c3RlbSddOw0K",
+            "after": "ZXhwb3J0IGNvbnN0IFNBTlNISV9aRVJJX0VYVFJBX0tFWVMgPSBbJ2d1aXJlbmdUeXBlJywgJ3l1ZU1vZGUnLCAneWlueWFuZ1N5c3RlbScsICd0YWl5aVNjaG9vbCddOw0K"
+          }
+        ]
+      },
+      "sanshiZeriScanV3132.js": {
+        "source": "divination/zeri/sanshiZeriScanEngine.js",
+        "sourceSha256": "2a505a05ce940cf693e6873d767fbd67fc7f3d886d1f78acec009b5284d9fb75",
+        "beforeSha256": "5f7425f6b0ab66d57eab15d5dd52af3849e87b4fbdf5ca591dac8b042ae21d04",
+        "afterSha256": "62ae86508638578c5841e79e3ccc5823712042b0aaacd2f6570f54408201c825",
+        "changes": [
+          {
+            "start": 1051,
+            "end": 1113,
+            "before": "aW1wb3J0IHsgc3BsaXRTYW5zaGlPcHRpb25zIGFzIHNwbGl0T3JpZ2luYWxPcHRpb25zIH0gZnJvbSAnLi9zYW5zaGlPcHRpb25TcGxpdC5qcyc7DQoNCmZ1bmN0aW9uIHNwbGl0U2Fuc2hpT3B0aW9ucyhvcHRpb25zKSB7DQogIGNvbnN0IHJlc3VsdCA9IHNwbGl0T3JpZ2luYWxPcHRpb25zKG9wdGlvbnMpOw0KICBmb3IgKGNvbnN0IGtleSBvZiBbJ2Zlblpob3VZZScsICdzZUhhaU1ldGhvZCcsICdzZUhhaUJvdW5kYXJ5JywgJ3NoaVJ1S2UnXSkgew0KICAgIGlmIChvcHRpb25zICYmIG9wdGlvbnNba2V5XSAhPT0gdW5kZWZpbmVkKSByZXN1bHQubGl1cmVuZ1trZXldID0gb3B0aW9uc1trZXldOw0KICB9DQogIHJldHVybiByZXN1bHQ7DQp9DQo=",
+            "after": "aW1wb3J0IHsgc3BsaXRTYW5zaGlPcHRpb25zIH0gZnJvbSAnLi9zYW5zaGlPcHRpb25TcGxpdC5qcyc7DQo="
+          }
+        ]
+      },
+      "liurengLocal.js": {
+        "source": "divination/zeri/liurengLocal.js",
+        "sourceSha256": "e2084347f424e3c1e22c64c35beb6e1738396f54582ef2afa6774a6e28ccd640",
+        "beforeSha256": "5e958feeccc37b2be557ff5da8b8625c8562ce9be6442aeb62f35913b7f8dcf5",
+        "afterSha256": "c721d155e0d55e9b97bce0a56ff34b71ee45cad040c479f7087151f0d668ced8",
+        "changes": [
+          {
+            "start": 7749,
+            "end": 7807,
+            "before": "CQl0aW1lQWxnOiAwLA0K",
+            "after": "CQl0aW1lQWxnOiBvLnRpbWVBbGcgPT09IDEgfHwgby50aW1lQWxnID09PSAnMScgPyAxIDogMCwNCg=="
+          }
+        ]
+      },
+      "ziweiOptions.js": {
+        "source": "components/ziwei/ziweiOptions.js",
+        "sourceSha256": "4b583181df95562ddad7447ebd3344d78b9b5a072bb7b67b46aecda9fe39b3ad",
+        "beforeSha256": "6ffdbfc75274efc1d7367475706fb43ea1de65e8c8926b27e3d68c0d5ddbe285",
+        "afterSha256": "9e0a590fbaa8d58a5aabb959f3ee70b4d011f5f712a23186946c398277208712",
+        "changes": [
+          {
+            "start": 12368,
+            "end": 13795,
+            "before": "",
+            "after": "ZXhwb3J0IGNvbnN0IFpJV0VJX1pFUklfUEFHRV9GSUVMRFMgPSBbDQoJeyBrZXk6ICd5ZWFyQm91bmRhcnknLCBsYWJlbDogJ+WumuW5tOeVjOe6vycsIGR2OiAnbHVuYXJfMV8xJywgb3B0aW9uczogWUVBUl9CT1VOREFSWV9PUFRJT05TIH0sDQoJeyBrZXk6ICd6aXdlaUx1bmFyQmFzaXMnLCBsYWJlbDogJ+WuieaYn+WGnOWOhicsIGR2OiAnY2FsZW5kYXInLCBvcHRpb25zOiBbeyB2YWx1ZTogJ2NhbGVuZGFyJywgbGFiZWw6ICfml6Xljobml6UnIH0sIHsgdmFsdWU6ICd6aXdlaScsIGxhYmVsOiAn6ZqP5pel5p+x6L+b5L2NJyB9XSB9LA0KCXsga2V5OiAnbGF0ZVppJywgbGFiZWw6ICfmmZrlrZDml7YnLCBkdjogJ2dsb2JhbCcsIG9wdGlvbnM6IExBVEVfWklfT1BUSU9OUyB9LA0KCXsga2V5OiAnbGVhcE1vbnRoJywgbGFiZWw6ICfpl7DmnIjlvZLmnIgnLCBkdjogJ21pZF9zcGxpdCcsIG9wdGlvbnM6IExFQVBfTU9OVEhfT1BUSU9OUyB9LA0KCXsga2V5OiAndGlhbm1hQmFzaXMnLCBsYWJlbDogJ+WkqemprOS+neaNricsIGR2OiAnbW9udGgnLCBvcHRpb25zOiBUSUFOTUFfQkFTSVNfT1BUSU9OUyB9LA0KCXsga2V5OiAnaHVvbGluZycsIGxhYmVsOiAn54Gr6ZOD6LW35a6rJywgZHY6ICdzYW5oZScsIG9wdGlvbnM6IEhVT0xJTkdfT1BUSU9OUyB9LA0KCXsga2V5OiAna3VpWXVlJywgbGFiZWw6ICfprYHpkrrmrYzor4AnLCBkdjogJ2ppYV93dV9nZW5nJywgb3B0aW9uczogS1VJWVVFX09QVElPTlMgfSwNCgl7IGtleTogJ2tvbmd3YW5nU3R5bGUnLCBsYWJlbDogJ+epuuS6oeaYn+W8jycsIGR2OiAnZG91YmxlJywgb3B0aW9uczogS09OR1dBTkdfU1RZTEVfT1BUSU9OUyB9LA0KCXsga2V5OiAnY2hhbmdzaGVuZ1N0YXJ0JywgbGFiZWw6ICfplb/nlJ/ljYHkuoznpZ4nLCBkdjogJ3NodWlfdHUnLCBvcHRpb25zOiBDSEFOR1NIRU5HX1NUQVJUX09QVElPTlMgfSwNCgl7IGtleTogJ2NoYW5nc2hlbmdEaXJlY3Rpb24nLCBsYWJlbDogJ+mVv+eUn+mhuumAhicsIGR2OiAneWlueWFuZycsIG9wdGlvbnM6IENIQU5HU0hFTkdfRElSRUNUSU9OX09QVElPTlMgfSwNCgl7IGtleTogJ3NoYW5nU2hpJywgbGFiZWw6ICflpKnkvKTlpKnkvb8nLCBkdjogJ2ZpeGVkJywgb3B0aW9uczogU0hBTkdTSElfT1BUSU9OUyB9LA0KCXsga2V5OiAna29uZ05hbWluZycsIGxhYmVsOiAn56m65Yqr5ZG95ZCNJywgZHY6ICdtb2Rlcm4nLCBvcHRpb25zOiBLT05HX05BTUlOR19PUFRJT05TIH0sDQoJeyBrZXk6ICdzdGFyU2V0JywgbGFiZWw6ICfmmJ/pm4YnLCBkdjogJ2Z1bGwnLCBvcHRpb25zOiBTVEFSX1NFVF9PUFRJT05TIH0sDQoJeyBrZXk6ICdsaWZlTWFzdGVyQnknLCBsYWJlbDogJ+WRveS4u+WPluazlScsIGR2OiAneWVhcl9icmFuY2gnLCBvcHRpb25zOiBMSUZFX01BU1RFUl9CWV9PUFRJT05TIH0sDQpdOw0KDQo="
+          }
+        ]
+      },
+      "ziweiZeriSnapshot.js": {
+        "source": "divination/zeri/ziweiZeriSnapshot.js",
+        "sourceSha256": "86bfabcba6b2963a5779c4c9452cf6c6457ff77c95d8c20aafe2ac09219ac483",
+        "beforeSha256": "f975c21d7c1c756a5d66f4b754a4c9753f6ac2153b7d3f592fea8e0a4f66de67",
+        "afterSha256": "0c7c45bd1b3bd562d509c4b6c24c2c0ead0dfef05031cbace6075a7e799cac54",
+        "changes": [
+          {
+            "start": 1438,
+            "end": 1516,
+            "before": "aW1wb3J0IHsgWldFbmdpbmVPcHRpb25zIH0gZnJvbSAnLi96aXdlaU9wdGlvbnMuanMnOw0K",
+            "after": "aW1wb3J0IHsgWldFbmdpbmVPcHRpb25zLCBaSVdFSV9aRVJJX1BBR0VfRklFTERTIH0gZnJvbSAnLi96aXdlaU9wdGlvbnMuanMnOw0K"
+          },
+          {
+            "start": 1967,
+            "end": 2366,
+            "before": "Y29uc3QgWldfQ0FMSUJSRV9MQUJFTFMgPSB7DQoJeWVhckJvdW5kYXJ5OiAn5bm055WMJywgeml3ZWlMdW5hckJhc2lzOiAn5a6J5pif5Yac5Y6GJywgbGF0ZVppOiAn5pma5a2Q5pe2JywgbGVhcE1vbnRoOiAn6Zew5pyIJywgdGlhbm1hQmFzaXM6ICflpKnpqawnLCBodW9saW5nOiAn54Gr6ZODJywNCglrdWlZdWU6ICfprYHpkronLCBrb25nd2FuZ1N0eWxlOiAn56m65LqhJywgY2hhbmdzaGVuZ1N0YXJ0OiAn6ZW/55Sf6LW3JywgY2hhbmdzaGVuZ0RpcmVjdGlvbjogJ+mVv+eUn+W6jycsIHNoYW5nU2hpOiAn5aSp5Lyk5L2/JywNCglrb25nTmFtaW5nOiAn56m65Yqr5ZCNJywgc3RhclNldDogJ+aYn+mbhicsIGxpZmVNYXN0ZXJCeTogJ+WRveS4u+WPluazlScsDQo=",
+            "after": "Y29uc3QgendPcHRpb25MYWJlbCA9IChmaWVsZCwgdmFsdWUpPT5maWVsZC5vcHRpb25zLmZpbmQoKG9wdGlvbik9PmAke29wdGlvbi52YWx1ZX1gID09PSBgJHt2YWx1ZX1gKT8ubGFiZWwgfHwgYCR7dmFsdWV9YDsNCmNvbnN0IHp3RGlzcGxheVZhbHVlID0gKGZpZWxkLCBlbmdpbmUpPT57DQoJY29uc3QgdmFsdWUgPSBlbmdpbmVbZmllbGQua2V5XTsNCglpZih2YWx1ZSAhPT0gdW5kZWZpbmVkICYmIHZhbHVlICE9PSBudWxsKXsgcmV0dXJuIHZhbHVlOyB9DQoJaWYoZmllbGQua2V5ID09PSAneml3ZWlMdW5hckJhc2lzJyl7IHJldHVybiAhZW5naW5lLmxhdGVaaSB8fCBlbmdpbmUubGF0ZVppID09PSAnZ2xvYmFsJyA/ICdjYWxlbmRhcicgOiAneml3ZWknOyB9DQoJcmV0dXJuIGZpZWxkLmR2Ow0K"
+          },
+          {
+            "start": 2590,
+            "end": 2658,
+            "before": "CU9iamVjdC5rZXlzKFpXX0NBTElCUkVfTEFCRUxTKS5mb3JFYWNoKChrKT0+ew0K",
+            "after": "CVpJV0VJX1pFUklfUEFHRV9GSUVMRFMuZm9yRWFjaCgoZmllbGQpPT57DQoJCWNvbnN0IGsgPSBmaWVsZC5rZXk7DQo="
+          },
+          {
+            "start": 2732,
+            "end": 2916,
+            "before": "CQljb25zdCBndiA9IGdba107DQoJCWlmKGAke2d2fWAgIT09IGAke29ba119YCl7IGRpZmZzLnB1c2goYCR7WldfQ0FMSUJSRV9MQUJFTFNba119PSR7b1trXX0o5bel5L2c5Y+wKeKJoCR7Z3YgPT09IHVuZGVmaW5lZCA/ICfpu5jorqQnIDogZ3Z9KOaYvuekuuebmClgKTsgfQ0K",
+            "after": "CQljb25zdCBndiA9IHp3RGlzcGxheVZhbHVlKGZpZWxkLCBnKTsNCgkJaWYoYCR7Z3Z9YCAhPT0gYCR7b1trXX1gKXsgZGlmZnMucHVzaChgJHtmaWVsZC5sYWJlbH09JHt6d09wdGlvbkxhYmVsKGZpZWxkLCBvW2tdKX0o5bel5L2c5Y+wKeKJoCR7endPcHRpb25MYWJlbChmaWVsZCwgZ3YpfSjmmL7npLrnm5gpYCk7IH0NCg=="
+          }
+        ]
+      },
+      "hourlyScanEngine.js": {
+        "source": "divination/zeri/hourlyScanEngine.js",
+        "sourceSha256": "d5e84c79cbe61148b244bf53bf7f95f218e3164b78ac2686c335793fd795fe84",
+        "beforeSha256": "6b41869f2844db1558737bfedce6aca8fd456efae108d2f4a909525704541a28",
+        "afterSha256": "2f6b9701ec6b8177c5fb7a04f361eb817ab07bada92c8fda7f54b007e0d6e7f3",
+        "changes": [
+          {
+            "start": 5096,
+            "end": 5222,
+            "before": "CXJldHVybiBgJHt3Lnl9LSR7cGFkMih3Lm1vKX0tJHtwYWQyKHcuZGQpfWA7DQo=",
+            "after": "CWNvbnN0IHllYXIgPSAody55IDwgMCA/ICctJyA6ICcnKSArIFN0cmluZyhNYXRoLmFicyh3LnkpKS5wYWRTdGFydCg0LCAnMCcpOw0KCXJldHVybiBgJHt5ZWFyfS0ke3BhZDIody5tbyl9LSR7cGFkMih3LmRkKX1gOw0K"
+          }
+        ]
+      },
+      "zeriCoverageMap.js": {
+        "source": "divination/zeri/zeriCoverageMap.js",
+        "sourceSha256": "b7a1eb32d40572f195882d42dfcb52a7acee9ef85f1ec245beff3944de4a7e40",
+        "beforeSha256": "4527363a2eae7355e3543348048fb06320acbb38217cd28fcd3e9011d9eab9b9",
+        "afterSha256": "8cff54d218b68ba3585858e3513ead6181d96c45305c6c0ea5731355316d65f8",
+        "changes": [
+          {
+            "start": 3951,
+            "end": 4054,
+            "before": "CS8vIOKUgOKUgCBbWjFdIOm7hOWOhuaLqeaXpSgxNyDnsbssaHVhbmdsaVplcmlDb25kaXRpb25UeXBlcy5qczvmrrXln7rlupU9aHVhbmdsaSDml6Xor77lv6vnhafmrrUpIOKUgOKUgA0K",
+            "after": "CS8vIOKUgOKUgCDpu4Tljobmi6nml6UoMTcg57G7LGh1YW5nbGlaZXJpQ29uZGl0aW9uVHlwZXMuanM75q615Z+65bqVPWh1YW5nbGkg5pel6K++5b+r54Wn5q61KSDilIDilIANCg=="
+          },
+          {
+            "start": 4797,
+            "end": 4905,
+            "before": "CQkJJ+W5tOW6puWQieaXpeamnCc6IHsgZXhlbXB0OiAnW1EtNDU4XSDpu5jorqTlhbPlgJnpgInmrrU65YWo5bm0IFRvcCDmppwo5oup5ZCJ57uT5p6c6Z2iKSzpnZ7lvZPml6XlvoHosaHph48nIH0sDQo=",
+            "after": "CQkJJ+W5tOW6puWQieaXpeamnCc6IHsgZXhlbXB0OiAn6buY6K6k5YWz5YCZ6YCJ5q61OuWFqOW5tCBUb3Ag5qacKOaLqeWQiee7k+aenOmdoiks6Z2e5b2T5pel5b6B6LGh6YePJyB9LA0K"
+          },
+          {
+            "start": 5220,
+            "end": 5303,
+            "before": "CS8vIOKUgOKUgCBbWjhdIOWNsOW6puaLqeaXpShpbmRpYVplcmlDb25kaXRpb25UeXBlcy5qczvmrrXln7rlupU9aW5kaWEg5q616KGoKSDilIDilIANCg==",
+            "after": "CS8vIOKUgOKUgCDljbDluqbmi6nml6UoaW5kaWFaZXJpQ29uZGl0aW9uVHlwZXMuanM75q615Z+65bqVPWluZGlhIOauteihqCkg4pSA4pSADQo="
+          },
+          {
+            "start": 5358,
+            "end": 5455,
+            "before": "",
+            "after": "CQkvLyDljbDluqbmi6nml6Xlv6vnhacgPSDlhoXltYzljbDljaDpobXnmoTljbDljaDlhajmlocoaW5kaWFjaGFydCDmrrXooajpgJDmrrUpKyDmi6nml7bkuInmrrUNCg=="
+          },
+          {
+            "start": 5470,
+            "end": 12238,
+            "before": "",
+            "after": "CQkJJ+aYn+ebmOS/oeaBryc6IHsgZXhlbXB0OiAn6LW355uY5Y+C5pWw5Zue5pi+5q61LOmdnuW+geixoemdoicgfSwNCgkJCSfotbfnm5jkv6Hmga8nOiB7IGV4ZW1wdDogJ+i1t+ebmOWPguaVsOWbnuaYvuautSzpnZ7lvoHosaHpnaInIH0sDQoJCQkn5L+h5oGvJzogeyBleGVtcHQ6ICfnm5jpnaLmpoLopoHlm57mmL7mrrUs6Z2e5b6B6LGh6Z2iJyB9LA0KCQkJJ+ebuOS9jSc6IHsgZXhlbXB0OiAn55yfIGdhcDrmgZLmmJ/liLbnm7jkvY3pppbniYjmnKrlu7rlj7Ys6KGl5YWo6L2u5b6F6K6uJyB9LA0KCQkJJ+ihjOaYnyc6IHsgdHlwZXM6IFsncGxhbmV0X3NpZ24nLCAncmV0cm8nLCAnbmFrc2hhdHJhJywgJ25ha19wYWRhJywgJ2JoYXZhX2Zyb21fbGFnbmEnXSB9LA0KCQkJJ+W4jOiFiueCuSc6IHsgZXhlbXB0OiAn55yfIGdhcDrluIzohYrngrnpppbniYjmnKrlu7rlj7Ys6KGl5YWo6L2u5b6F6K6uJyB9LA0KCQkJJ+WPpOWFuCc6IHsgZXhlbXB0OiAn55yfIGdhcDrlj6TlhbjlsIrotLXpppbniYjmnKrlu7rlj7Ys6KGl5YWo6L2u5b6F6K6uJyB9LA0KCQkJJ+WPr+iDveaApyc6IHsgZXhlbXB0OiAn55yfIGdhcDrnm5jpnaLnu4TlkIjlj6/og73mgKfpppbniYjmnKrlu7rlj7Ys6KGl5YWo6L2u5b6F6K6uJyB9LA0KCQkJJ+Wkp+i/kERhc2hhJzogeyBleGVtcHQ6ICflpKfov5DkuLrmnKzlkb3mjqjmvJTph48s5LiN6ZqP5YCZ6YCJ5pe25Yi75oup55SoJyB9LA0KCQkJJ+mZhOWKoOWIhuebmCc6IHsgZXhlbXB0OiAn55yfIGdhcDrliIbnm5jokL3luqfpppbniYjmnKrlu7rlj7Ys6KGl5YWo6L2u5b6F6K6uJyB9LA0KCQkJJ1BhbmNoYW5nYSDkupTopoHntKAnOiB7IHR5cGVzOiBbJ3RpdGhpJywgJ3ZhcmEnLCAnbmFrc2hhdHJhJywgJ3lvZ2EnLCAna2FyYW5hJ10gfSwNCgkJCSfljaHmi4nljaHvvIg4IENoYXJhIEthcmFrYXPvvIknOiB7IGV4ZW1wdDogJ0phaW1pbmkg5Y2h5ouJ5Y2h5oyJ5bqm5pWw5o6S5bqP5rS+55SfLOacrOWRveWIhuaekOmdoicgfSwNCgkJCSfoioLngrnkuLvnhafvvIhSYXNpIERyaXNodGnvvIknOiB7IGV4ZW1wdDogJ+ecnyBnYXA65pif5bqn5Li754Wn6aaW54mI5pyq5bu65Y+2LOihpeWFqOi9ruW+heiuricgfSwNCgkJCSfmmJ/mm5znirbmgIEnOiB7IHR5cGVzOiBbJ3JldHJvJ10gfSwNCgkJCSfliIbnm5jlkInkvY0gVmFpxZtl4bmjaWvEgeG5gcWbYSc6IHsgZXhlbXB0OiAn5YiG55uY5ZCJ5L2N5Li65pW055uY5rS+55Sf55qE5Yqb6YePIC8g5YiG5YC86YePLOacrOWRveWIhuaekOmdoicgfSwNCgkJCSflhavliIbngrkgU0FWJzogeyBleGVtcHQ6ICflhavliIbngrnkuLrmlbTnm5jmtL7nlJ/nmoTlipvph48gLyDliIblgLzph48s5pys5ZG95YiG5p6Q6Z2iJyB9LA0KCQkJJ1NvZGh5YSBQaW5kYSDlh53ph48nOiB7IGV4ZW1wdDogJ+WHnemHj+S4uuaVtOebmOa0vueUn+eahOWKm+mHjyAvIOWIhuWAvOmHjyzmnKzlkb3liIbmnpDpnaInIH0sDQoJCQknU2hhZGJhbGEg5YWt5YqbJzogeyBleGVtcHQ6ICflha3lipvkuLrmlbTnm5jmtL7nlJ/nmoTlipvph48gLyDliIblgLzph48s5pys5ZG95YiG5p6Q6Z2iJyB9LA0KCQkJJ0lzaHRhL0thc2h0YSDlkInlh7bmnpwnOiB7IGV4ZW1wdDogJ+WQieWHtuaenOS4uuaVtOebmOa0vueUn+eahOWKm+mHjyAvIOWIhuWAvOmHjyzmnKzlkb3liIbmnpDpnaInIH0sDQoJCQknVmltxZtvcGFrYSDliIbnm5ggMjAg5YiG5YqbJzogeyBleGVtcHQ6ICfliIbnm5ggMjAg5YiG5Yqb5Li65pW055uY5rS+55Sf55qE5Yqb6YePIC8g5YiG5YC86YePLOacrOWRveWIhuaekOmdoicgfSwNCgkJCSdIb3JhIOihjOaYn+aXtic6IHsgdHlwZXM6IFsnaG9yYV92ZWRpYyddIH0sDQoJCQknQ2hvZ2hhZGlhIOawkeeUqOaLqeaXtic6IHsgdHlwZXM6IFsnY2hvZ2hhZGlhJ10gfSwNCgkJCSfmi6nml7YgUGFuY2hha2EvQWJoaWppdCc6IHsgdHlwZXM6IFsncGFuY2hha2EnLCAnbXVodXJ0YV9zZWcnXSB9LA0KCQkJJ03Fq2xhIOWkp+i/kCc6IHsgZXhlbXB0OiAn5aSn6L+Q5Li65pys5ZG95o6o5ryU6YePLOS4jemaj+WAmemAieaXtuWIu+aLqeeUqCcgfSwNCgkJCSdTdWRhcsWbYW5hIENoYWtyYSDlpKfov5AnOiB7IGV4ZW1wdDogJ+Wkp+i/kOS4uuacrOWRveaOqOa8lOmHjyzkuI3pmo/lgJnpgInml7bliLvmi6nnlKgnIH0sDQoJCQknTmFpc2FyZ2lrYSDoh6rnhLblpKfov5AnOiB7IGV4ZW1wdDogJ+Wkp+i/kOS4uuacrOWRveaOqOa8lOmHjyzkuI3pmo/lgJnpgInml7bliLvmi6nnlKgnIH0sDQoJCQkn6KGl5YWF5LiK5Y2H77yIU3VwcGxlbWVudGFyeSBMYWduYXPvvIknOiB7IGV4ZW1wdDogJ+ecnyBnYXA66KGl5YWF5LiK5Y2H6aaW54mI5pyq5bu65Y+2LOihpeWFqOi9ruW+heiuricgfSwNCgkJCSdOxIHhuI3EqyDCtyBCaHJpZ3UgQmluZHUg56aP54K5JzogeyBleGVtcHQ6ICdOxIHhuI3EqyDnpo/ngrnkuLrmnKzlkb3mtL7nlJ/ngrks5pys5ZG95YiG5p6Q6Z2iJyB9LA0KCQkJJ07EgeG4jcSrIMK3IEQxNTAg57qz5Zyw55uYJzogeyBleGVtcHQ6ICdOxIHhuI3EqyDnurPlnLDnm5jkuLrmnKzlkb3nu4bliIbnm5gs5pys5ZG95YiG5p6Q6Z2iJyB9LA0KCQkJJ8SAeXVyZMSBeWEg5a+/5ZG95Z+656GAJzogeyBleGVtcHQ6ICflr7/lkb3mjqjmvJTkuLrmnKzlkb3liIbmnpDpnaIs5LiN6ZqP5YCZ6YCJ5pe25Yi75oup55SoJyB9LA0KCQkJJ+eJueauiuS4iuWNhyBTcGVjaWFsIExhZ25hcyc6IHsgZXhlbXB0OiAn55yfIGdhcDrnibnmrorkuIrljYfpppbniYjmnKrlu7rlj7Ys6KGl5YWo6L2u5b6F6K6uJyB9LA0KCQkJJ0Q2MCDlha3ljYHliIbnm5jlkInlh7YnOiB7IGV4ZW1wdDogJ+WFreWNgeWIhuebmOS4uuacrOWRvee7huWIhuebmCzmnKzlkb3liIbmnpDpnaInIH0sDQoJCQkn5YiG55uY5Y+Y5L2T5a+554WnJzogeyBleGVtcHQ6ICfliIbnm5jlj5jkvZPlr7nnhafkuLrlj6PlvoTor7TmmI7mrrUs6Z2e5b6B6LGh6Z2iJyB9LA0KCQkJJ+WKn+iDveWQieWHtu+8iEZ1bmN0aW9uYWwgTmF0dXJl77yJJzogeyBleGVtcHQ6ICflip/og73lkInlh7bnlLHkuIrljYfmmJ/luqfmtL7nlJ8s57uPIExhZ25hIOadoeS7tumXtOaOpeaLqeWumicgfSwNCgkJCSflrqvkvY3lipvvvIhCaGF2YSBCYWxh77yJJzogeyBleGVtcHQ6ICflrqvkvY3lipvkuLrmlbTnm5jmtL7nlJ/nmoTlipvph48gLyDliIblgLzph48s5pys5ZG95YiG5p6Q6Z2iJyB9LA0KCQkJJ+aYn+abnOaImO+8iEdyYWhhIFl1ZGRoYe+8iSc6IHsgZXhlbXB0OiAn55yfIGdhcDrmmJ/mm5zmiJjpppbniYjmnKrlu7rlj7Ys6KGl5YWo6L2u5b6F6K6uJyB9LA0KCQkJJ+aJqeWxleWkp+i/kO+8iENvbmRpdGlvbmFsIC8gQ2hhcmHvvIknOiB7IGV4ZW1wdDogJ+Wkp+i/kOS4uuacrOWRveaOqOa8lOmHjyzkuI3pmo/lgJnpgInml7bliLvmi6nnlKgnIH0sDQoJCQknS2FydGFyaSDlpLnlh7vmoLzlsYAnOiB7IGV4ZW1wdDogJ+ecnyBnYXA65aS55Ye75qC85bGA6aaW54mI5pyq5bu65Y+2LOihpeWFqOi9ruW+heiuricgfSwNCgkJCSdTdWRhcnNoYW5hIOS4ieebmO+8iOWRvS/ml6Uv5pyI6LW377yJJzogeyBleGVtcHQ6ICdTdWRhcnNoYW5hIOS4ieebmOS4uuacrOWRveaOqOa8lOmdoizkuI3pmo/lgJnpgInml7bliLvmi6nnlKgnIH0sDQoJCQknS1Ag5a6r5aS05qyh5Li75pifIENTTCc6IHsgZXhlbXB0OiAnS1Ag57uG5YiG5Li65pys5ZG9IC8g6Zeu5LqL5YiG5p6Q6Z2iLOmdnuaLqeaXtuW+geixoemdoicgfSwNCgkJCSdLUCDmhI/kuYnogIUgU2lnbmlmaWNhdG9ycyc6IHsgZXhlbXB0OiAnS1Ag57uG5YiG5Li65pys5ZG9IC8g6Zeu5LqL5YiG5p6Q6Z2iLOmdnuaLqeaXtuW+geixoemdoicgfSwNCgkJCSdLUCDlha3nuqfnu4bliIYgLyDlvZPku6TmmJ8nOiB7IGV4ZW1wdDogJ0tQIOe7huWIhuS4uuacrOWRvSAvIOmXruS6i+WIhuaekOmdoizpnZ7mi6nml7blvoHosaHpnaInIH0sDQoJCQkn5pWM5Y+L77yI5aSN5ZCI5LqU5YiG77yJJzogeyBleGVtcHQ6ICflpI3lkIjmlYzlj4vkuLrmlbTnm5jmtL7nlJ/nmoTlipvph48gLyDliIblgLzph48s5pys5ZG95YiG5p6Q6Z2iJyB9LA0KCQkJJ+ihjOi/kCBHb2NoYXJh77yI5LuO5pyIwrflhavliIbngrnvvIknOiB7IGV4ZW1wdDogJ+ihjOi/kOS4uuebuOWvueacrOebmOeahOWQjue7rei/h+i/kCzkuI3pmo/lgJnpgInml7bliLvmi6nnlKgnIH0sDQoJCQkn5YyW6Kej77yI5L+h5oGvwrfpnZ7lpITmlrnvvIknOiB7IGV4ZW1wdDogJ+WMluino+S/oeaBr+S4uuWPmeS6i+autSzpnZ7lvoHosaHpnaInIH0sDQoJCQknSmFpbWluaSBBcmdhbGEg5bmy5raJJzogeyBleGVtcHQ6ICfnnJ8gZ2FwOkFyZ2FsYSDlubLmtonpppbniYjmnKrlu7rlj7Ys6KGl5YWo6L2u5b6F6K6uJyB9LA0KCQkJJ1RhamlrYSBIYXJzaGEgQmFsYSc6IHsgZXhlbXB0OiAnVGFqaWthIOW5tOi/kOS4uuW5tOW6puaOqOi/kOmdoizkuI3pmo/lgJnpgInml7bliLvmi6nnlKgnIH0sDQoJCQknVGFqaWthIFBhbmNoYS1WYXJnZWV5YSc6IHsgZXhlbXB0OiAnVGFqaWthIOW5tOi/kOS4uuW5tOW6puaOqOi/kOmdoizkuI3pmo/lgJnpgInml7bliLvmi6nnlKgnIH0sDQoJCQknVGFqaWthIE11ZGRhIOW5tOi/kCc6IHsgZXhlbXB0OiAnVGFqaWthIOW5tOi/kOS4uuW5tOW6puaOqOi/kOmdoizkuI3pmo/lgJnpgInml7bliLvmi6nnlKgnIH0sDQoJCQkn6KGM6L+QIEdvY2hhcmHvvIjku47lkb3vvIknOiB7IGV4ZW1wdDogJ+ihjOi/kOS4uuebuOWvueacrOebmOeahOWQjue7rei/h+i/kCzkuI3pmo/lgJnpgInml7bliLvmi6nnlKgnIH0sDQoJCQkn5bqn6L+QwrdYJzogeyBleGVtcHQ6ICfluqfov5DkuLrmnKzlkb3mjqjmvJTpnaIs5LiN6ZqP5YCZ6YCJ5pe25Yi75oup55SoJyB9LA0KCQkJJ+eRnOS8veagvOWxgCBZb2dhcyc6IHsgZXhlbXB0OiAn55yfIGdhcDrnkZzkvL3moLzlsYDpppbniYjmnKrlu7rlj7Ys6KGl5YWo6L2u5b6F6K6uJyB9LA0KCQkJJ+WJr+aYnyBVcGFncmFoYSc6IHsgZXhlbXB0OiAn55yfIGdhcDrlia/mmJ/pppbniYjmnKrlu7rlj7Ys6KGl5YWo6L2u5b6F6K6uJyB9LA0KCQkJJ1lvZ2Eg5Yik5a6a6KGoJzogeyBleGVtcHQ6ICfnnJ8gZ2FwOllvZ2Eg5Yik5a6a6aaW54mI5pyq5bu65Y+2LOihpeWFqOi9ruW+heiuricgfSwNCgkJCSfljbDljaDooaXlhYXooagnOiB7IGV4ZW1wdDogJ+ihpeWFheihqOS4uua0vueUn+eCueS4juajgOe0ouihqCzpnZ7mi6nml7blvoHosaHpnaInIH0sDQoJCQkn56m/55WM5pe25Yi7JzogeyBleGVtcHQ6ICfnqb/nlYzooajkuLrotbflp4vml6XkuYvlkI7nmoTkuovku7booags6Z2e5YCZ6YCJ5pe25Yi75b6B6LGh6Z2iJyB9LA0KCQkJJ+aVj+aEn+eCuSBTcGh1dGEnOiB7IGV4ZW1wdDogJ+aVj+aEn+eCueS4uuacrOWRvea0vueUn+eCuSzmnKzlkb3liIbmnpDpnaInIH0sDQoJCQkn5YWo5ZCJ55uYIFNCQyc6IHsgZXhlbXB0OiAn55yfIGdhcDrlhajlkInnm5jpppbniYjmnKrlu7rlj7Ys6KGl5YWo6L2u5b6F6K6uJyB9LA0KCQkJJ+mXruS6iyBQcmHFm25hJzogeyBleGVtcHQ6ICfpl67kuovkuLrljZzpl67pnaIs6Z2e5oup5pe25b6B6LGh6Z2iJyB9LA0KCQkJJ07EgeG4jcSrIMK3IOihjOaYn+e7hOWQiCjlkIzluqflkIgpJzogeyBleGVtcHQ6ICdOxIHhuI3EqyDnu4TlkIjkuLrmnKzlkb3liIbmnpDpnaIs6Z2e5oup5pe25b6B6LGh6Z2iJyB9LA0KCQkJJ07EgeG4jcSrIMK3IOaYn+W6p+S6pOaNoic6IHsgZXhlbXB0OiAnTsSB4biNxKsg57uE5ZCI5Li65pys5ZG95YiG5p6Q6Z2iLOmdnuaLqeaXtuW+geixoemdoicgfSwNCgkJCSdOxIHhuI3EqyDCtyDmnKjmmJ/mjqjov5vml7bpl7TovbQnOiB7IGV4ZW1wdDogJ07EgeG4jcSrIOaOqOi/m+S4uuacrOWRveaOqOa8lOmdoizkuI3pmo/lgJnpgInml7bliLvmi6nnlKgnIH0sDQoJCQknSmFpbWluaSDkuInlr7nms5Xlr7/lkb0nOiB7IGV4ZW1wdDogJ+Wvv+WRveaOqOa8lOS4uuacrOWRveWIhuaekOmdoizkuI3pmo/lgJnpgInml7bliLvmi6nnlKgnIH0sDQoJCQknVHJpcGF0YWtpIOWuv+i3neS4ieaXlyc6IHsgZXhlbXB0OiAn5LiJ5peX55uY5Li65bm05bqm5o6o6L+Q6Z2iLOS4jemaj+WAmemAieaXtuWIu+aLqeeUqCcgfSwNCgkJCSdUcmlwYXRha2kg5LiJ5peX55uY6YCQ5pyI5YeA5YiGJzogeyBleGVtcHQ6ICfkuInml5fnm5jkuLrlubTluqbmjqjov5DpnaIs5LiN6ZqP5YCZ6YCJ5pe25Yi75oup55SoJyB9LA0KCQkJJ+Wvv+WRveWIpOivuyc6IHsgZXhlbXB0OiAn5a+/5ZG95o6o5ryU5Li65pys5ZG95YiG5p6Q6Z2iLOS4jemaj+WAmemAieaXtuWIu+aLqeeUqCcgfSwNCgkJCSfooYzov5AgR29jaGFyYe+8iOS7juaXpe+8iSc6IHsgZXhlbXB0OiAn6KGM6L+Q5Li655u45a+55pys55uY55qE5ZCO57ut6L+H6L+QLOS4jemaj+WAmemAieaXtuWIu+aLqeeUqCcgfSwNCgkJCSfov4fov5DDl+Wkp+i/kOiBlOWKqCc6IHsgZXhlbXB0OiAn6L+H6L+Q5LiO5aSn6L+Q6IGU5Yqo5Li65o6o6L+Q6Z2iLOS4jemaj+WAmemAieaXtuWIu+aLqeeUqCcgfSwNCgkJCSdUYWppa2Eg5bm05Li7JzogeyBleGVtcHQ6ICdUYWppa2Eg5bm06L+Q5Li65bm05bqm5o6o6L+Q6Z2iLOS4jemaj+WAmemAieaXtuWIu+aLqeeUqCcgfSwNCgkJCSdUYWppa2Eg5bm0IFlvZ2luxKsnOiB7IGV4ZW1wdDogJ1RhamlrYSDlubTov5DkuLrlubTluqbmjqjov5DpnaIs5LiN6ZqP5YCZ6YCJ5pe25Yi75oup55SoJyB9LA0KCQkJJ1RhamlrYSBQYXR5xIF5aW7EqyDlubTov5AnOiB7IGV4ZW1wdDogJ1RhamlrYSDlubTov5DkuLrlubTluqbmjqjov5DpnaIs5LiN6ZqP5YCZ6YCJ5pe25Yi75oup55SoJyB9LA0K"
+          },
+          {
+            "start": 13124,
+            "end": 13369,
+            "before": "CQkJJ+S4ieS4u+S4juWMluabnCc6IHsgZXhlbXB0OiAnW1EtMjMxXSDmnKzlkb3kuInkuLso5ZG9L+i6qy/luqbkuLsp5LiO5YyW5puc5oyJ55Sf6L6w5rS+55SfLOS4jemaj+WAmemAieaXtuWIu+WPmOWMlicgfSwNCgkJCSfpmZDms5Xlrp7nrpcnOiB7IGV4ZW1wdDogJ1tRLTQzNF0g5pys5ZG96KGM6L+Q5rOVKOWKqOmZkC/nq6XpmZAv5pyI6ZmQL+Wwj+mZkCnlrp7nrpfmjInnlJ/ovrDkuI7ooYzov5DlubQs6Z2e5YCZ6YCJ5pe25Yi75b6B6LGhJyB9LA0K",
+            "after": "CQkJJ+S4ieS4u+S4juWMluabnCc6IHsgZXhlbXB0OiAn5pys5ZG95LiJ5Li7KOWRvS/ouqsv5bqm5Li7KeS4juWMluabnOaMieeUn+i+sOa0vueUnyzkuI3pmo/lgJnpgInml7bliLvlj5jljJYnIH0sDQoJCQkn6ZmQ5rOV5a6e566XJzogeyBleGVtcHQ6ICfmnKzlkb3ooYzov5Dms5Uo5Yqo6ZmQL+erpemZkC/mnIjpmZAv5bCP6ZmQKeWunueul+aMieeUn+i+sOS4juihjOi/kOW5tCzpnZ7lgJnpgInml7bliLvlvoHosaEnIH0sDQo="
+          },
+          {
+            "start": 15135,
+            "end": 15252,
+            "before": "CQkJLy8gW1EtNDUxL1QtNDE0XSDlha3lo6zmlq3ljablsYLnmoTkuIPmlL/mrrUo5pel5pyI5LqU5pif5Li05pSvL+S6lOihjC/luqYv6YCG6KGMKTrmmL7npLrlsYIs5oup5pel5b6B6LGh5LiN5oyJ5LiD5pS/5Li05pSv5YikDQo=",
+            "after": "CQkJLy8g5YWt5aOs5pat5Y2m5bGC55qE5LiD5pS/5q61KOaXpeaciOS6lOaYn+S4tOaUry/kupTooYwv5bqmL+mAhuihjCk65pi+56S65bGCLOaLqeaXpeW+geixoeS4jeaMieS4g+aUv+S4tOaUr+WIpA0K"
+          },
+          {
+            "start": 17044,
+            "end": 17179,
+            "before": "CQkJJ+mBgeW5sueJueauiic6IHsgdHlwZXM6IFsnbHJfY2h1YW5fZHVuZ2FuJywgJ2xyX3h1bl9kaW5nJ10gfSwJLy8gW1cyIOato+i0pl3kuInkvKDpgYHlubLmlrDnsbs96K+l5q615Li75Yik6Z2iKHh1bl9kaW5nIOWPquWIpOaXrOS4gS/ml6znqbopDQo=",
+            "after": "CQkJJ+mBgeW5sueJueauiic6IHsgdHlwZXM6IFsnbHJfY2h1YW5fZHVuZ2FuJywgJ2xyX3h1bl9kaW5nJ10gfSwJLy8g5LiJ5Lyg6YGB5bmy5paw57G7PeivpeauteS4u+WIpOmdoih4dW5fZGluZyDlj6rliKTml6zkuIEv5pes56m6KQ0K"
+          },
+          {
+            "start": 20341,
+            "end": 20402,
+            "before": "CQkJJ+mBgeW5sueJueauiic6IHsgdHlwZXM6IFsnY2h1YW5fZHVuZ2FuJywgJ3h1bl9kaW5nJ10gfSwJLy8gW1cyIOato+i0pl0NCg==",
+            "after": "CQkJJ+mBgeW5sueJueauiic6IHsgdHlwZXM6IFsnY2h1YW5fZHVuZ2FuJywgJ3h1bl9kaW5nJ10gfSwNCg=="
+          },
+          {
+            "start": 23699,
+            "end": 23780,
+            "before": "CS8vIOKUgOKUgCBbWjJdIOWFq+Wtl+aLqeaXpShiYXppWmVyaUNvbmRpdGlvblR5cGVzLmpzO+auteWfuuW6lT1iYXppIOauteihqCkg4pSA4pSADQo=",
+            "after": "CS8vIOKUgOKUgCDlhavlrZfmi6nml6UoYmF6aVplcmlDb25kaXRpb25UeXBlcy5qczvmrrXln7rlupU9YmF6aSDmrrXooagpIOKUgOKUgA0K"
+          },
+          {
+            "start": 24516,
+            "end": 24663,
+            "before": "",
+            "after": "CQkJJ+WNpumHiic6IHsgZXhlbXB0OiAn5Zub5p+x5Y2m6LGhKOacrOWNpi/kupLljaYv5peB6YCaKeaYr+W5suaUr+eahOWNpuWMlui9rOWGmSzmi6nml7bmnaHku7blt7LmjInlubLmlK/mnKzouqvliKQs5LiN5Y+m6K6+5Y2m6LGh5p2h5Lu257G7JyB9LA0K"
+          }
+        ]
+      },
+      "../yizhangjing/dayBoundary.js": {
+        "source": "astrostudyui/src/utils/dayBoundary.js",
+        "sourceSha256": "dedf6cad0ca3fd56fe3088a53ad2fd883956d7c13644eadf9227a9839c0f1eba",
+        "beforeSha256": "e99a4a1449598ae77e9a65fd27f832540a83c45896e20f5ff66a5e57ce0de836",
+        "afterSha256": "e99a4a1449598ae77e9a65fd27f832540a83c45896e20f5ff66a5e57ce0de836",
+        "changes": []
+      }
+    },
+    "expectedCases": {
+      "sanshi-split/splitSanshiOptions": {
+        "caseId": "zeri-sanshi-split-653",
+        "referenceSha256": "be9a7762c2e61f4b7305884f8a3174655f69849329d60db34f1ba88cbcc2fbb7",
+        "expected": {
+          "liureng": {
+            "guirengType": 0,
+            "timeAlg": 0,
+            "after23NewDay": 1,
+            "lateZiHourUseNextDay": 1
+          },
+          "qimen": {
+            "paiPanType": 3,
+            "qijuMethod": "zhirun",
+            "school": "转盘",
+            "timeAlg": 0,
+            "after23NewDay": 1,
+            "lateZiHourUseNextDay": 1
+          },
+          "taiyi": {
+            "tn": 0,
+            "after23NewDay": 1,
+            "lateZiHourUseNextDay": 1
+          }
+        }
+      },
+      "sanshi-split/SANSHI_SPLIT_ALL_KEYS": {
+        "caseId": "zeri-sanshi-split-655",
+        "referenceSha256": "6982d3199eca71831de1f32f5cf9adc350d4f34448262cfba21fde720ec9ac33",
+        "expected": [
+          "guirengType",
+          "yueMode",
+          "yinyangSystem",
+          "timeAlg",
+          "after23NewDay",
+          "lateZiHourUseNextDay",
+          "fenZhouYe",
+          "seHaiMethod",
+          "seHaiBoundary",
+          "shiRuKe",
+          "paiPanType",
+          "qijuMethod",
+          "zhirunLeapDays",
+          "shuziReportNumber",
+          "school",
+          "zhiShiType",
+          "yueJiaQiJuType",
+          "kongMode",
+          "yimaMode",
+          "shiftPalace",
+          "godsPreset",
+          "anGanMode",
+          "showAnZhi",
+          "jiGongMode",
+          "shiftZhiFuMode",
+          "kongMarkBoth",
+          "showAllKong",
+          "feiXingShun",
+          "feiMenShun",
+          "feiShenShun",
+          "feiMenZhongCan",
+          "feiMenZhongShow",
+          "mixTian",
+          "mixXing",
+          "mixMen",
+          "mixShen",
+          "yearJiaJu",
+          "dayJiaJu",
+          "keJiaFenDun",
+          "keZiZhengHuanShi",
+          "jinhanMenPai",
+          "chartCategory",
+          "fengJu",
+          "taiyiAccum",
+          "taiyiSchool"
+        ]
+      },
+      "snapshot/ziwei:no-explain": {
+        "caseId": "zeri-snapshot-669",
+        "referenceSha256": "cbed99f7f67a4b9beccbd8a6a17b3f5d42e0fdca69d9d9bdf8f0e75f2263462a",
+        "expected": "[择时搜索配置]\n时间范围:2026-10-17 00:00 ~ 2026-10-17 23:59\n地点:福州 时区 +08:00\n用事人本命:本人\n扫描口径:晚子时=子初换日(强制)(工作台)≠跟随全局(默认:柱随全局,安星按当日)(显示盘) —— 命中时段按工作台口径判定,显示盘/紫微段按全局紫微设置排盘\n\n[择时条件]\n五行局·五行局:3\n或 命宫地支·命宫:子\n或 命宫正曜·命宫有:紫微\n或 身宫正曜·身宫有:天府\n\n[命中时段]\n1. 2026-10-17 00:00 ~ 2026-10-17 01:00(60分) 命宫戌·天同·木三局\n2. 2026-10-17 05:00 ~ 2026-10-17 07:00(120分) 命宫未·廉贞七杀·金四局\n3. 2026-10-17 09:00 ~ 2026-10-17 11:00(120分) 命宫巳·紫微七杀·水二局\n4. 2026-10-17 13:00 ~ 2026-10-17 15:00(120分) 命宫卯·紫微贪狼·木三局\n5. 2026-10-17 15:00 ~ 2026-10-17 17:00(120分) 命宫寅·天机太阴·木三局\n6. 2026-10-17 19:00 ~ 2026-10-17 21:00(120分) 命宫子·天同太阴·土五局\n7. 2026-10-17 21:00 ~ 2026-10-17 23:00(120分) 命宫亥·武曲破军·木三局\n8. 2026-10-17 23:00 ~ 2026-10-17 23:59(59分) 命宫戌·天同·木三局"
+      },
+      "snapshot/ziwei:with-explain": {
+        "caseId": "zeri-snapshot-670",
+        "referenceSha256": "2701580f496a8ea9b772264849cfd4db44be13ca58e1e5dc5a0d695ab70badf8",
+        "expected": "[择时搜索配置]\n时间范围:2026-10-17 00:00 ~ 2026-10-17 23:59\n地点:福州 时区 +08:00\n用事人本命:本人\n扫描口径:晚子时=子初换日(强制)(工作台)≠跟随全局(默认:柱随全局,安星按当日)(显示盘) —— 命中时段按工作台口径判定,显示盘/紫微段按全局紫微设置排盘\n\n[择时条件]\n五行局·五行局:3\n或 命宫地支·命宫:子\n或 命宫正曜·命宫有:紫微\n或 身宫正曜·身宫有:天府\n\n[命中时段]\n1. 2026-10-17 00:00 ~ 2026-10-17 01:00(60分) 命宫戌·天同·木三局\n   判读:\n     或(任一满足) ✓\n       · 设定 五行局·五行局:3 → 实际 木三局 ✓\n       · 设定 命宫地支·命宫:子 → 实际 命宫在戌(命宫) ✗\n       · 设定 命宫正曜·命宫有:紫微 → 实际 命宫正曜:天同 ✗\n       · 设定 身宫正曜·身宫有:天府 → 实际 身宫(戌)正曜:天同 ✗\n2. 2026-10-17 05:00 ~ 2026-10-17 07:00(120分) 命宫未·廉贞七杀·金四局\n   判读:\n     或(任一满足) ✓\n       · 设定 五行局·五行局:3 → 实际 金四局 ✗\n       · 设定 命宫地支·命宫:子 → 实际 命宫在未(命宫) ✗\n       · 设定 命宫正曜·命宫有:紫微 → 实际 命宫正曜:廉贞、七杀 ✗\n       · 设定 身宫正曜·身宫有:天府 → 实际 身宫(丑)正曜:天府 ✓\n3. 2026-10-17 09:00 ~ 2026-10-17 11:00(120分) 命宫巳·紫微七杀·水二局\n4. 2026-10-17 13:00 ~ 2026-10-17 15:00(120分) 命宫卯·紫微贪狼·木三局\n5. 2026-10-17 15:00 ~ 2026-10-17 17:00(120分) 命宫寅·天机太阴·木三局\n6. 2026-10-17 19:00 ~ 2026-10-17 21:00(120分) 命宫子·天同太阴·土五局\n7. 2026-10-17 21:00 ~ 2026-10-17 23:00(120分) 命宫亥·武曲破军·木三局\n8. 2026-10-17 23:00 ~ 2026-10-17 23:59(59分) 命宫戌·天同·木三局"
+      },
+      "snapshot/ziwei:empty": {
+        "caseId": "zeri-snapshot-671",
+        "referenceSha256": "6bbe16bd1139ea2a56c23e4a2d63bef8caefda66a7e6c86dcd29c57bbd717bd1",
+        "expected": "[择时搜索配置]\n时间范围:2026-10-17 00:00 ~ 2026-10-17 23:59\n地点:福州 时区 +08:00\n用事人本命:本人\n扫描口径:晚子时=子初换日(强制)(工作台)≠跟随全局(默认:柱随全局,安星按当日)(显示盘) —— 命中时段按工作台口径判定,显示盘/紫微段按全局紫微设置排盘\n\n[择时条件]\n五行局·五行局:3\n或 命宫地支·命宫:子\n或 命宫正曜·命宫有:紫微\n或 身宫正曜·身宫有:天府\n\n[命中时段]\n(尚未择时或无命中)"
+      },
+      "hourly-shell/wallToMs/msToWall": {
+        "caseId": "zeri-hourly-shell-651",
+        "referenceSha256": "8e6e58c60d217987973ad4733228de6700da8238b53a36e853ce185782e95091"
+      },
+      "coverage/ZERI_COVERAGE_MAP": {
+        "caseId": "zeri-coverage-633",
+        "referenceSha256": "84d3b5bdebd42178810b7624159b27ad0e356475ca2a94db7ac0408a5df15eb7"
+      }
+    }
   }
 }

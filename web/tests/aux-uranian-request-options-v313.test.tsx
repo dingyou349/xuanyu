@@ -4,11 +4,12 @@ import { afterEach, expect, it, vi } from "vitest";
 
 const { calculateChartNative } = vi.hoisted(() => ({ calculateChartNative: vi.fn() }));
 vi.mock("../src/platform/tauriBridge", () => ({ calculateChartNative, invokeUniversalBackendRpc: vi.fn(), isTauri: () => false }));
-vi.mock("../src/renderers/AstroWheel", () => ({ AstroWheel: () => null }));
+vi.mock("../src/renderers/astro/AstroWheel", () => ({ AstroWheel: () => null }));
 
 import { UranianDialPanel } from "../src/renderers/germany/UranianDialPanel";
 import { AuxiliaryMidpointPanel } from "../src/renderers/auxiliary/AuxiliaryMidpointPanel";
 import { saveUranianDisplay } from "../src/ai/original/astro/UranianDialStyle";
+import { resetStudioPreferencesForTest } from "../src/hooks/useStudioPreferences";
 
 afterEach(() => { cleanup(); localStorage.clear(); vi.resetAllMocks(); });
 
@@ -54,6 +55,7 @@ it("量化盘用后端结果判断赤纬边界，并在选项变动时丢弃旧�
 });
 
 it("行星中点页重用保存的流派、容许度和严格因子选项", async () => {
+  resetStudioPreferencesForTest({ auxiliary: { mode: "pro", pinned: true } });
   saveUranianDisplay({ school: "cosmo", orb: 2, orbPersonal: 3, strictFactors: true });
   calculateChartNative.mockImplementation(async ({ kind }) => kind === "germany"
     ? { result: { midpoints: [{ idA: "Sun", idB: "Moon", lon: 2, sign: "Aries", signlon: 2 }], aspects: {}, tnp: [] } }

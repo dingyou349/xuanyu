@@ -1,0 +1,857 @@
+@reference "tailwindcss";
+@layer components {
+.pc-astro-svg .wheel-tabular-num { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: "tnum" 1, "lnum" 1; }
+.pc-astro-svg .aspect-chord-group { transition: opacity 180ms var(--xy-ease-snap, cubic-bezier(0.16, 1, 0.3, 1)); }
+.pc-astro-svg .aspect-chord-line { transition: stroke-width 180ms var(--xy-ease-snap, cubic-bezier(0.16, 1, 0.3, 1)); }
+.pc-astro-svg :is(.planet-column-node, .planet-node-inner, .planet-node-outer) {
+  transition: opacity 180ms var(--xy-ease-snap, cubic-bezier(0.16, 1, 0.3, 1));
+}
+.pc-astro-svg :is(.planet-column-node, .planet-node-inner, .planet-node-outer).is-dimmed { opacity: 0.42; }
+.pc-astro-svg .wheel-point-partner-ring {
+  fill: color-mix(in srgb, var(--xy-accent) 10%, transparent);
+  stroke: var(--xy-accent);
+  stroke-width: 1.1;
+  stroke-dasharray: 2.5 2;
+  opacity: 0.85;
+}
+.wheel-telemetry-hud {
+  @apply pointer-events-auto absolute top-2.5 left-2.5 z-(--xy-z-dock) flex flex-col gap-1.5;
+  max-width: min(340px, calc(100% - 20px));
+  padding: 7px 10px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-hairline-strong, var(--xy-border-strong));
+  background: color-mix(in srgb, var(--xy-surface-raised) 96%, transparent);
+  color: var(--xy-text);
+  box-shadow: var(--xy-shadow-floating, var(--xy-shadow-sheet));
+  animation: wheelTelemetryIn 160ms var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.wheel-telemetry-hud.is-pinned {
+  border-color: var(--xy-accent);
+}
+@media (max-width: 767px) {
+  .wheel-telemetry-hud {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 0 8px;
+    box-shadow: none;
+  }
+  .pc-astro-wheel-container .reference-wheel-actions,
+  .reference-single-wheel .reference-wheel-actions {
+    top: auto;
+    bottom: 6px;
+    right: 6px;
+  }
+}
+@keyframes wheelTelemetryIn {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.wheel-telemetry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.wheel-telemetry-glyph { font-size: 14px; line-height: 1; font-weight: 600; }
+.wheel-telemetry-ring-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: var(--xy-radius-sm);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  border: 1px solid var(--xy-hairline-strong);
+}
+.wheel-telemetry-name { font-weight: 600; color: var(--xy-text); }
+.wheel-telemetry-coord { font-size: 11.5px; font-weight: 500; color: var(--xy-text-secondary); }
+.wheel-telemetry-house {
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: var(--xy-radius-sm);
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-hairline);
+  color: var(--xy-text-secondary);
+}
+.wheel-telemetry-retro { font-size: 10px; padding: 1px 5px; }
+.wheel-telemetry-aspects {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--xy-hairline);
+}
+.wheel-telemetry-asp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid var(--xy-hairline-strong);
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-secondary);
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+.wheel-telemetry-asp-chip em { font-style: normal; font-weight: 700; }
+.wheel-telemetry-asp-chip small { color: var(--xy-text-muted); font-size: 10px; }
+.wheel-telemetry-asp-more { font-size: 10px; color: var(--xy-text-muted); padding-inline: 2px; }
+.wheel-zoom-hud {
+  @apply absolute right-2.5 bottom-2.5 z-(--xy-z-dock) inline-flex items-center gap-0.5;
+  padding: 3px;
+  border-radius: var(--xy-radius-full, 999px);
+  border: 1px solid var(--xy-hairline-strong, var(--xy-border-strong));
+  background: color-mix(in srgb, var(--xy-surface-raised) 90%, transparent);
+  box-shadow: var(--xy-shadow-floating, var(--xy-shadow-instrument));
+  opacity: 0.78;
+  transition: opacity 150ms var(--xy-ease-snap, ease), border-color 150ms ease;
+}
+.wheel-zoom-hud[data-zoomed="true"], .wheel-zoom-hud:focus-within { opacity: 1; }
+.wheel-zoom-hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--xy-text-secondary);
+  cursor: pointer;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+.wheel-zoom-hud-btn:disabled { opacity: 0.35; cursor: default; }
+.wheel-zoom-hud-readout {
+  min-width: 4ch;
+  padding-inline: 3px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--xy-text);
+  user-select: none;
+}
+.wheel-zoom-hud-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  margin-left: 2px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--xy-seal) 38%, transparent);
+  background: color-mix(in srgb, var(--xy-seal) 12%, transparent);
+  color: var(--xy-seal);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wheel-zoom-hud:hover { opacity: 1; border-color: var(--xy-accent); }
+  .wheel-zoom-hud-btn:not(:disabled):hover { background: var(--xy-accent-soft); color: var(--xy-accent); }
+  .wheel-zoom-hud-reset:hover { background: var(--xy-seal); color: var(--xy-accent-contrast); }
+  .wheel-telemetry-hud .xy-ask-phenomenon-btn:hover { background: var(--xy-accent); color: var(--xy-accent-contrast); border-color: var(--xy-accent); }
+  .wheel-telemetry-close-btn:hover { background: var(--xy-surface-sunken); color: var(--xy-text); }
+}
+.wheel-zoom-hud-btn:focus-visible, .wheel-zoom-hud-reset:focus-visible, .wheel-telemetry-hud .xy-ask-phenomenon-btn:focus-visible, .wheel-telemetry-close-btn:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 1px; }
+[data-natal-wheel] .pc-astro-svg { filter: none; }
+[data-natal-wheel] .natal-wheel-backplate { fill: var(--xy-surface-sunken, var(--xy-surface)); }
+:root[data-theme="paper"] [data-natal-wheel] .natal-wheel-backplate { fill: var(--xy-surface-raised, var(--xy-surface)); }
+.astro-natal-wheel-tools {
+  @apply z-10 flex shrink-0 flex-wrap items-center justify-end gap-1 self-end;
+}
+.pc-astro-wheel-container > .astro-natal-wheel-tools {
+  order: -1;
+}
+.astro-double-wheel-tools {
+  @apply absolute top-2.5 right-3 z-(--xy-z-dock);
+}
+.astro-wheel-unified-tools .is-toolbar-active {
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+.astro-wheel-style-swatches i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 1px solid var(--xy-hairline-strong, var(--xy-border));
+}
+.astro-wheel-style-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+[data-natal-wheel] .wheel-aspect-legend {
+  @apply flex-wrap gap-x-3 gap-y-1 border-t;
+  border-color: var(--xy-hairline, var(--xy-border));
+  margin-top: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+[data-natal-wheel] .wheel-aspect-legend i {
+  @apply inline-grid h-4 w-4 place-items-center rounded-none bg-transparent text-sm not-italic;
+}
+[data-wheel-visual="celestial_dark"] {
+  --xy-surface: var(--xy-celestial-surface);
+  --xy-surface-raised: var(--xy-celestial-surface-raised);
+  --xy-surface-sunken: var(--xy-celestial-surface-sunken);
+  --xy-control-surface: rgba(19, 33, 59, 0.9);
+  --xy-control-border: rgba(232, 198, 128, 0.3);
+  --xy-control-hover: rgba(30, 48, 82, 0.96);
+  --xy-control-picked: rgba(232, 198, 128, 0.18);
+  --xy-border: rgba(232, 198, 128, 0.24);
+  --xy-border-strong: rgba(232, 198, 128, 0.38);
+  --xy-hairline: rgba(176, 198, 232, 0.16);
+  --xy-hairline-strong: rgba(232, 198, 128, 0.3);
+  --xy-text: var(--xy-celestial-text);
+  --xy-text-secondary: var(--xy-celestial-text-secondary);
+  --xy-text-muted: var(--xy-celestial-text-muted);
+  --xy-accent: var(--xy-celestial-accent);
+  --xy-accent-soft: rgba(232, 198, 128, 0.16);
+  --xy-accent-ink: var(--xy-celestial-accent-ink);
+  --xy-seal: var(--xy-celestial-accent);
+  --xy-accent-contrast: var(--xy-celestial-surface);
+  --secondary: rgba(232, 198, 128, 0.16);
+  --secondary-foreground: var(--xy-celestial-accent-ink);
+  background: radial-gradient(circle at 50% 46%, var(--xy-celestial-surface-raised) 0%, var(--xy-celestial-surface-deep) 74%);
+  border-color: rgba(232, 198, 128, 0.34);
+  color: var(--xy-celestial-text);
+}
+[data-natal-wheel][data-wheel-visual="celestial_dark"] {
+  background: radial-gradient(circle at 50% 46%, var(--xy-celestial-surface-raised) 0%, var(--xy-celestial-surface-deep) 74%);
+  border-color: rgba(232, 198, 128, 0.34);
+}
+[data-wheel-visual="celestial_dark"] .wheel-single-aspect-bar {
+  background: rgba(12, 22, 41, 0.94);
+  border-color: rgba(232, 198, 128, 0.32);
+  color: var(--xy-celestial-text);
+}
+[data-wheel-visual="celestial_dark"] .wheel-single-aspect-actions button {
+  background: rgba(232, 198, 128, 0.16);
+  border-color: rgba(232, 198, 128, 0.42);
+  color: var(--xy-celestial-accent-ink);
+}
+[data-wheel-visual="celestial_dark"] .wheel-aspect-legend {
+  background: transparent;
+  border-color: rgba(176, 198, 232, 0.18);
+}
+[data-wheel-visual="celestial_dark"] .legend-item,
+[data-wheel-visual="celestial_dark"] .legend-item-btn {
+  color: var(--xy-celestial-text-secondary);
+}
+[data-wheel-visual="celestial_dark"] .legend-item-btn.is-active {
+  border-color: rgba(232, 198, 128, 0.65);
+  background: rgba(232, 198, 128, 0.18);
+  color: var(--xy-celestial-accent-ink);
+}
+[data-wheel-visual="celestial_dark"] .astro-wheel-style-trigger {
+  background: rgba(19, 33, 59, 0.92);
+  border-color: rgba(232, 198, 128, 0.32);
+  color: var(--xy-celestial-accent-ink);
+}
+[data-wheel-visual="celestial_dark"] .astro-natal-wheel-tools button:not(.astro-wheel-style-trigger) {
+  background: rgba(19, 33, 59, 0.9);
+  border-color: rgba(232, 198, 128, 0.28);
+  color: var(--xy-celestial-text-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-wheel-visual="celestial_dark"] .wheel-single-aspect-actions button:hover {
+    background: rgba(232, 198, 128, 0.28);
+    border-color: rgba(232, 198, 128, 0.72);
+    color: var(--xy-celestial-accent-bright);
+  }
+  [data-wheel-visual="celestial_dark"] .legend-item-btn:hover {
+    background: rgba(232, 198, 128, 0.12);
+    color: var(--xy-celestial-text);
+  }
+  [data-wheel-visual="celestial_dark"] .astro-natal-wheel-tools button:hover {
+    background: rgba(31, 49, 82, 0.98);
+    border-color: rgba(232, 198, 128, 0.65);
+    color: var(--xy-celestial-accent-ink);
+  }
+}
+.astro-wheel-style-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised, var(--xy-surface));
+  color: var(--xy-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+.astro-wheel-style-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+}
+.astro-wheel-style-option strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.astro-wheel-style-option small {
+  display: block;
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+.legend-item-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--xy-text-secondary);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .astro-wheel-style-trigger:hover {
+    border-color: var(--xy-accent);
+    color: var(--xy-accent);
+  }
+  .legend-item-btn:hover {
+    background: var(--xy-surface-sunken);
+    color: var(--xy-text);
+  }
+}
+.legend-item-btn.is-active {
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-weight: 600;
+}
+.wheel-single-aspect-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-hairline-strong, var(--xy-border));
+  background: var(--xy-surface-raised, var(--xy-surface));
+  color: var(--xy-text);
+  font-size: 12px;
+}
+.wheel-single-aspect-copy {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wheel-single-aspect-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.wheel-single-aspect-orb {
+  font-size: 11.5px;
+  color: var(--xy-text-secondary);
+}
+.wheel-single-aspect-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+[data-natal-wheel] :is(.aspect-chord-group, [data-mobile-aspect]) { transition: opacity 180ms var(--xy-ease-snap, ease-out); }
+[data-natal-wheel] .natal-wheel-point-focus { fill: transparent; stroke: transparent; stroke-width: 1.5; transition: fill 150ms ease, stroke 150ms ease; }
+[data-natal-wheel] .planet-column-node:is(.active, :focus-visible) .natal-wheel-point-focus { fill: var(--xy-accent-soft); stroke: var(--xy-accent); }
+@media (min-width: 768px) {
+  [data-natal-wheel] .wheel-svg-viewport {
+    container-type: size;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    max-block-size: none;
+    max-inline-size: none;
+    aspect-ratio: auto;
+  }
+  [data-natal-wheel] :is(.pc-astro-svg, .astro-wheel-pan-zoom) { inline-size: min(100cqw, 100cqh); block-size: min(100cqw, 100cqh); }
+}
+@media (min-width: 1024px) {
+  [data-natal-wheel][data-wheel-art="classic"] {
+    @apply grid grid-cols-1 items-stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  [data-natal-wheel][data-wheel-art="classic"] :is(.astro-natal-wheel-tools, .wheel-svg-viewport) { grid-area: 1 / 1; }
+  [data-natal-wheel][data-wheel-art="classic"] .astro-natal-wheel-tools {
+    @apply self-start justify-self-end;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-natal-wheel] :is(.aspect-chord-group, [data-mobile-aspect]), .pc-astro-svg :is(.aspect-chord-group, .aspect-chord-line, .planet-column-node, .planet-node-inner, .planet-node-outer), .astro-wheel-pan-zoom-content[data-zoom-animating="true"], .wheel-telemetry-hud, .wheel-zoom-hud {
+    transition: none;
+    animation: none;
+  }
+}
+svg.pc-astro-svg[data-reference-palette="true"] { background: transparent; filter: none; }
+.astro-meaning-tooltip {
+  width: min(560px, calc(100vw - 28px));
+  max-height: min(460px, calc(100vh - 28px));
+  box-sizing: border-box;
+  display: flex;
+  border: 1px solid var(--xy-border-strong);
+  border-radius: 8px;
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  font-size: 13px;
+  line-height: 21px;
+}
+.astro-meaning-tooltip-scroll {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: calc(min(460px, 100vh - 28px) - 2px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px 16px;
+}
+.astro-meaning-tooltip-close {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .astro-meaning-tooltip-close:hover { background: var(--xy-accent-soft); }
+}
+.astro-meaning-tooltip-close:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
+@media (max-width: 680px) {
+  .astro-meaning-tooltip-close { width: 44px; height: 44px; }
+}
+.wheel-planet-popover {
+  position: absolute;
+  z-index: var(--xy-z-tooltip);
+  pointer-events: none;
+  min-width: 220px;
+  max-width: 260px;
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--xy-radius-md);
+  padding: 10px 12px;
+  box-shadow: var(--xy-shadow-sheet);
+  color: var(--xy-text);
+  font-size: 12px;
+  animation: wheelPopoverFadeIn 0.16s ease-out;
+  will-change: transform, opacity;
+}
+@keyframes wheelPopoverFadeIn {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.wheel-planet-popover .popover-header {
+  @apply flex items-center justify-between;
+  border-bottom: 1px solid var(--xy-border);
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+.wheel-planet-popover .popover-title-row { display: flex; align-items: center; gap: 7px; }
+.wheel-planet-popover .popover-glyph { font-size: 18px; line-height: 1; font-weight: normal; }
+.wheel-planet-popover .popover-title { font-size: 13px; font-weight: 600; color: var(--xy-text); }
+.wheel-planet-popover .popover-latin {
+  font-size: 11px;
+  opacity: 0.75;
+  font-weight: 400;
+  font-family: var(--font-mono, monospace);
+  margin-left: 2px;
+}
+.wheel-planet-popover .popover-retro {
+  font-size: 10px;
+  color: var(--xy-danger);
+  background: color-mix(in srgb, var(--xy-danger) 14%, var(--xy-surface));
+  border: 1px solid color-mix(in srgb, var(--xy-danger) 35%, var(--xy-border));
+  padding: 1px 6px;
+  border-radius: var(--xy-radius-sm);
+  font-weight: 600;
+}
+.wheel-planet-popover .popover-direct {
+  font-size: 10px;
+  color: var(--xy-success);
+  background: color-mix(in srgb, var(--xy-success) 14%, var(--xy-surface));
+  border: 1px solid color-mix(in srgb, var(--xy-success) 35%, var(--xy-border));
+  padding: 1px 6px;
+  border-radius: var(--xy-radius-sm);
+}
+.wheel-planet-popover .popover-body { display: flex; flex-direction: column; gap: 5px; }
+.wheel-planet-popover .popover-kv {
+  @apply flex justify-between items-center;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.wheel-planet-popover .kv-label { color: var(--xy-text-secondary); font-size: 11px; }
+.wheel-planet-popover .kv-val { font-weight: 500; color: var(--xy-text); }
+.wheel-planet-popover .kv-val.mono { font-family: var(--font-mono, monospace); color: var(--xy-text); }
+.wheel-planet-popover .kv-val.dignity { color: var(--xy-text); font-weight: 600; }
+.wheel-planet-popover .popover-aspects {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--xy-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wheel-planet-popover .popover-aspect-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.wheel-planet-popover .popover-asp-chip {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  padding: 1.5px 6px;
+  border-radius: var(--xy-radius-sm);
+  background: var(--xy-surface-sunken);
+  border: 1px solid;
+  color: var(--xy-text-secondary);
+}
+.wheel-aspect-legend {
+  @apply w-full flex items-center justify-center flex-wrap;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 3px 8px;
+  background: var(--xy-surface);
+  border-radius: var(--xy-radius-sm);
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--xy-text-secondary);
+}
+.legend-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.pc-astro-info-stage {
+  flex: 0 0 clamp(320px, 22vw, 420px);
+  width: clamp(320px, 22vw, 420px);
+  min-width: 300px;
+  max-width: 440px;
+  @apply h-full max-h-full relative box-border;
+}
+.pc-astro-info-deck {
+  --horosa-surface-solid: var(--xy-surface);
+  --horosa-border: var(--xy-hairline, var(--xy-border));
+  --horosa-muted: var(--xy-text-muted);
+  --horosa-gold: var(--xy-gold);
+  --horosa-danger: var(--xy-danger);
+  --horosa-jade: var(--xy-success);
+  --horosa-accent: var(--xy-accent);
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-hairline-strong, var(--xy-border));
+  border-radius: var(--xy-radius-lg);
+  padding: 10px 12px;
+  box-shadow: var(--xy-shadow-instrument, none);
+  @apply h-full max-h-full flex flex-col box-border overflow-hidden;
+}
+.aspect-item-card, .deck-planet-degree-row { font-variant-numeric: tabular-nums lining-nums; }
+.info-deck-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--xy-border);
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+.deck-tab-btn {
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  border-radius: var(--xy-radius-sm);
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--xy-text-secondary);
+  white-space: nowrap;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .deck-planet-degree-row:hover { background: var(--xy-tab-hover, var(--xy-accent-soft)); }
+  .deck-tab-btn:hover { color: var(--xy-text); background: var(--xy-accent-soft); }
+}
+.deck-tab-btn.active { color: var(--xy-accent); background: var(--xy-accent-soft); border-color: var(--xy-accent); font-weight: 600; }
+.deck-tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  @apply flex-auto min-h-0 overflow-y-auto;
+  overscroll-behavior: auto;
+  padding-right: 2px;
+}
+.deck-section-header { margin-bottom: 4px; }
+.deck-section-header h4 { margin: 0; font-size: 13px; color: var(--xy-accent); font-weight: 600; }
+.deck-classical-pane .deck-section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-left: 9px;
+  border-left: 3px solid var(--xy-gold);
+}
+.deck-classical-pane .deck-section-header h4 { order: 0; }
+.deck-classical-pane .deck-section-header .eyebrow { order: 1; }
+.deck-classical-pane .classical-card-title { padding-bottom: 6px; border-bottom: 1px solid var(--xy-border); }
+.deck-planets-table:not([data-slot="table"]) { border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums lining-nums; }
+.deck-planets-table { width: 100%; font-variant-numeric: tabular-nums lining-nums; }
+.deck-planets-table:not([data-slot="table"]) th, .deck-planets-table:not([data-slot="table"]) td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--xy-hairline, var(--xy-border));
+}
+.deck-planets-table:not([data-slot="table"]) tbody tr:last-child td, .deck-planets-table:not([data-slot="table"]) tbody tr:last-child th {
+  border-bottom: 0;
+}
+.deck-planets-table th, .deck-planets-table td { text-align: left; white-space: nowrap; }
+.deck-planets-table:not([data-slot="table"]) th { color: var(--xy-text-secondary); font-weight: 500; letter-spacing: 0.02em; }
+.p-sym { color: var(--xy-accent); font-weight: 700; }
+.dignity-badge { padding: 1px 4px; border-radius: var(--xy-radius-codex); font-size: 10px; color: var(--xy-text-muted); }
+.dignity-badge.active { color: var(--xy-accent); background: var(--xy-accent-soft); border: 1px solid var(--xy-accent); font-weight: 600; }
+.astro-glyph { font-family: 'ywastro', 'ywastrochart', sans-serif; }
+.deck-planets-pane { overflow-y: auto; max-height: 100%; }
+.deck-planets-scroll { flex: 1 1 0; min-height: 160px; overflow-y: auto; }
+.deck-planets-grouped { display: flex; flex-direction: column; gap: 10px; }
+.deck-planet-card { border: 1px solid var(--xy-border); border-radius: var(--xy-radius-md); padding: 6px 10px 2px; background: var(--xy-surface-sunken); }
+.deck-planet-card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--xy-text);
+  margin-bottom: 4px;
+}
+.deck-planet-card .deck-planets-table:not([data-slot="table"]) th.pl { color: var(--xy-text-secondary); font-weight: 500; }
+.deck-planet-card .deck-planets-table th.pl { width: 84px; white-space: nowrap; }
+.deck-planet-card .deck-planets-table:not([data-slot="table"]) td.pv { color: var(--xy-text); }
+.deck-planet-card .deck-planets-table td.pv { white-space: normal; overflow-wrap: anywhere; }
+.deck-lots-section {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 30%;
+  flex-direction: column;
+  min-height: 170px;
+  padding: 11px;
+  border: 1px solid var(--xy-border);
+  border-radius: 6px;
+  background: var(--xy-surface);
+}
+.deck-lots-scroll {
+  @apply flex-auto min-h-0 overflow-y-auto;
+}
+.deck-lots-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--xy-accent);
+  flex: 0 0 auto;
+  margin: 0 0 6px;
+}
+.pc-astro-info-deck--reference .deck-planet-card { padding: 0; border-radius: 6px; background: transparent; }
+.pc-astro-info-deck--reference .deck-planet-card-title { margin: 0 0 4px; padding: 9px 12px; border-bottom: 1px solid var(--xy-border); font-size: 14px; }
+.pc-astro-info-deck--reference .deck-planets-table:not([data-slot="table"]) th, .pc-astro-info-deck--reference .deck-planets-table:not([data-slot="table"]) td {
+  padding: 2px 12px;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.35;
+}
+@media (min-width: 1024px) {
+  .pc-astro-info-deck--reference { height: calc(100dvh - 150px); max-height: calc(100dvh - 150px); }
+}
+@media (max-width: 1023px) {
+  .pc-astro-settings-stage, .pc-astro-settings-sidebar, .pc-astro-wheel-stage, .pc-astro-wheel-container, .pc-astro-info-stage, .pc-astro-info-deck {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+  }
+  .wheel-svg-viewport,
+  [data-natal-wheel] .wheel-svg-viewport {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    max-height: none;
+    flex: none;
+    aspect-ratio: 1 / 1;
+  }
+}
+@supports not (scrollbar-width: none){
+.pc-astro-dock::-webkit-scrollbar { display: none; } }
+.dock-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--xy-accent);
+  white-space: nowrap;
+  margin-right: 4px;
+}
+.elem-chip {
+  padding: 4px 8px;
+  border-radius: var(--xy-radius-sm);
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+}
+.elem-chip.fire {
+  color: var(--xy-danger);
+  border-color: color-mix(in srgb, var(--xy-danger) 30%, transparent);
+  background: color-mix(in srgb, var(--xy-danger) 8%, transparent);
+}
+.elem-chip.earth {
+  color: var(--xy-warning);
+  border-color: color-mix(in srgb, var(--xy-warning) 30%, transparent);
+  background: color-mix(in srgb, var(--xy-warning) 8%, transparent);
+}
+.elem-chip.air {
+  color: var(--xy-info);
+  border-color: color-mix(in srgb, var(--xy-info) 30%, transparent);
+  background: color-mix(in srgb, var(--xy-info) 8%, transparent);
+}
+.elem-chip.water { color: var(--xy-accent); border-color: color-mix(in srgb, var(--xy-accent) 30%, transparent); background: var(--xy-accent-soft); }
+.elem-chip.modal { color: var(--xy-accent); border-color: var(--xy-border-strong); background: var(--xy-accent-soft); }
+.classical-section-group { margin-bottom: 12px; }
+.cl-label {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: var(--xy-radius-sm);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.cl-label.mutual {
+  background: color-mix(in srgb, var(--xy-success) 14%, var(--xy-surface));
+  color: var(--xy-success);
+  border: 1px solid color-mix(in srgb, var(--xy-success) 32%, var(--xy-border));
+}
+.cl-label.reception { background: var(--xy-accent-soft); color: var(--xy-accent); border: 1px solid var(--xy-border-strong); }
+.cl-label.surround {
+  background: color-mix(in srgb, var(--xy-seal) 14%, var(--xy-surface));
+  color: var(--xy-seal);
+  border: 1px solid color-mix(in srgb, var(--xy-seal) 32%, var(--xy-border));
+}
+.cl-label.parallel {
+  background: color-mix(in srgb, var(--xy-gold) 14%, var(--xy-surface));
+  color: var(--xy-gold);
+  border: 1px solid color-mix(in srgb, var(--xy-gold) 32%, var(--xy-border));
+}
+.cl-label.antiscia { background: var(--xy-accent-soft); color: var(--xy-accent); border: 1px solid var(--xy-border-strong); }
+.refusal-alert { color: var(--xy-danger); margin-left: 4px; }
+.segmented-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--xy-radius-sm);
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border);
+}
+.seg-btn {
+  padding: 3px 8px;
+  font-size: 11px;
+  border: none;
+  background: transparent;
+  color: var(--xy-text-secondary);
+  border-radius: var(--xy-radius-sm);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.seg-btn.active { background: var(--xy-accent); color: var(--xy-accent-contrast); font-weight: 600; }
+@media (hover: hover) and (pointer: fine) {
+  .deck-planets-table tbody tr:hover td, .deck-planets-table tbody tr:hover th { background: var(--xy-tab-hover, var(--xy-accent-soft)); }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .wheel-zoom-hud {
+    gap: 6px;
+    padding: 4px 6px;
+  }
+
+  .wheel-zoom-hud-btn {
+    position: relative;
+    min-width: var(--xy-touch, 44px);
+    min-height: var(--xy-touch, 44px);
+    width: var(--xy-touch, 44px);
+    height: var(--xy-touch, 44px);
+  }
+
+  .wheel-zoom-hud-reset {
+    position: relative;
+    height: var(--xy-touch, 44px);
+    min-height: var(--xy-touch, 44px);
+    padding: 0 12px;
+  }
+
+  .wheel-telemetry-hud .xy-ask-phenomenon-btn,
+  .wheel-telemetry-close-btn {
+    min-width: var(--xy-touch, 44px);
+    min-height: var(--xy-touch, 44px);
+    padding-inline: 12px;
+  }
+
+  .wheel-aspect-legend,
+  [data-natal-wheel] .wheel-aspect-legend {
+    gap: 8px 10px;
+    padding: 6px 8px;
+  }
+
+  .legend-item-btn {
+    position: relative;
+    min-height: 36px;
+    padding: 4px 10px;
+  }
+
+  .legend-item-btn::after {
+    @apply absolute;
+    content: "";
+    inset: -4px -2px;
+    min-width: var(--xy-touch);
+    min-height: var(--xy-touch);
+  }
+
+  .astro-wheel-style-trigger {
+    min-height: var(--xy-touch);
+    height: var(--xy-touch);
+    padding: 0 12px;
+  }
+
+  .seg-btn {
+    min-height: var(--xy-touch);
+    padding: 0 12px;
+  }
+
+  .wheel-single-aspect-actions {
+    gap: 8px;
+  }
+
+  .wheel-single-aspect-actions button {
+    min-height: var(--xy-touch);
+    min-width: var(--xy-touch);
+  }
+}
+}

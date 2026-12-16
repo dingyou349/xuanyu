@@ -5,7 +5,7 @@ use serde_json::Value;
 #[test]
 fn chart_serialization_preserves_the_reference_east_point_for_asc() {
     let fixture: Value = serde_json::from_str(include_str!(
-        "../../horosa-western/test-data/coordinates-v314.json"
+        "../../xuanyu-western/test-data/coordinates-v314.json"
     )).unwrap();
     for case in fixture["cases"].as_array().unwrap() {
         let case_id = case["id"].as_str().unwrap();
@@ -30,7 +30,7 @@ fn chart_serialization_preserves_the_reference_east_point_for_asc() {
 #[test]
 fn fixed_stars_use_the_physical_sky_in_both_zodiac_frames() {
     let fixture: Value = serde_json::from_str(include_str!(
-        "../../horosa-western/test-data/coordinates-v314.json"
+        "../../xuanyu-western/test-data/coordinates-v314.json"
     )).unwrap();
     let mut errors = Vec::new();
     for case in fixture["cases"].as_array().unwrap() {
@@ -67,7 +67,7 @@ fn fixed_stars_use_the_physical_sky_in_both_zodiac_frames() {
 #[test]
 fn polar_stars_use_the_physical_sky_in_both_zodiac_frames() {
     let fixture: Value = serde_json::from_str(include_str!(
-        "../../horosa-western/test-data/coordinates-v314.json"
+        "../../xuanyu-western/test-data/coordinates-v314.json"
     )).unwrap();
     let mut errors = Vec::new();
     for case in fixture["cases"].as_array().unwrap() {

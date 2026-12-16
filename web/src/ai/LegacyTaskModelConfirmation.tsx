@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../components/ui/button';
-import { XQToastNotice } from '../components/xq-ui/XQToast';
+import { ToastNotice } from '../components/shared/ToastHost';
 import { isCurrentCustomModelIdentity, LEGACY_TASK_MODEL_MESSAGE } from './taskModelIdentity';
 
 interface Props {
@@ -42,7 +42,7 @@ export function LegacyTaskModelConfirmation({ title, disabled, isCurrent, loadRu
   }
 
   return <div className="ai-task-model-confirmation">
-    <XQToastNotice message={error} tone="danger" onConsumed={() => setError('')} />
+    <ToastNotice message={error} tone="danger" onConsumed={() => setError('')} />
     <p className="ai-side-hint">{LEGACY_TASK_MODEL_MESSAGE}</p>
     <div className="ai-side-actions"><Button unstyled type="button" disabled={busy || disabled} aria-label={`查看当前模型 ${title}`}
       onClick={() => void run('preview')}>查看当前模型</Button></div>

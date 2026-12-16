@@ -10,6 +10,7 @@
 import {
   castLiuyao,
   analyzeLiuyaoCase,
+  type LiuyaoAnalysisResult,
   type LiuyaoCastInput,
   type LiuyaoNongli,
 } from "./adapter";
@@ -69,7 +70,7 @@ export interface LiuyaoComputeResult {
   };
   nongli?: LiuyaoNongli;
   context?: Record<string, unknown>;
-  analysis?: any;
+  analysis?: LiuyaoAnalysisResult;
 }
 
 function parseLines(value: unknown): number[] | undefined {

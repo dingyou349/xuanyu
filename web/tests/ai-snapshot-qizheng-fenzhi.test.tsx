@@ -8,7 +8,7 @@ import referenceYear from "./fixtures/fenzhi-reference-year-fuzhou.json";
 import {extractChartTechniqueContext} from "../src/aiTechniqueContext";
 import {sourceSignature} from "../src/ai/sourceIdentity";
 import {QiZhengMoiraPanel} from "../src/renderers/qizheng/QiZhengMoiraPanel";
-import {FenZhiJieQiBoard} from "../src/renderers/FenZhiJieQiBoard";
+import {FenZhiJieQiBoard} from "../src/renderers/fenzhi/FenZhiJieQiBoard";
 import {mansionAtLongitude,stellarTableOf} from "../src/renderers/qizheng/qizhengMoiraTables";
 import {isTauri,invokeUniversalBackendRpc} from "../src/platform/tauriBridge";
 
@@ -18,7 +18,7 @@ import {isTauri,invokeUniversalBackendRpc} from "../src/platform/tauriBridge";
  */
 
 vi.mock("../src/platform/tauriBridge",()=>({invokeUniversalBackendRpc:vi.fn(),isTauri:vi.fn()}));
-vi.mock("../src/renderers/AstroWheel",()=>({AstroWheel:()=> <div data-testid="real-astro-wheel">real-astro-wheel</div>}));
+vi.mock("../src/renderers/astro/AstroWheel",()=>({AstroWheel:()=> <div data-testid="real-astro-wheel">real-astro-wheel</div>}));
 vi.mock("../src/SpaceChart",()=>({SpaceChart:()=> <div data-testid="real-3d-wheel">real-3d-wheel</div>}));
 
 beforeEach(()=>{__resetAiSnapshots();__resetTechniqueSnapshots();localStorage.clear();vi.resetAllMocks();});
@@ -140,7 +140,7 @@ describe("分至面板 AI 快照",()=>{
     expect(snap.text).toContain("四柱 丙午 辛卯 癸巳 癸亥；纳音 天河水 松柏木 长流水 大海水");
     expect(snap.text).toContain("冬至");
     // 未选四季页签前没有四季盘结果：不得凭空写盘
-    expect(snap.text).toContain("四季盘：未取数");
+    expect(snap.text).toContain("四季盘：暂无数据");
     expect(invokeUniversalBackendRpc).toHaveBeenCalledWith("jieqi/year", referenceYear.input);
 
     fireEvent.click(screen.getByRole("tab",{name:"星盘"}));
@@ -162,7 +162,7 @@ describe("分至面板 AI 快照",()=>{
     const snap=collectMountedAiSnapshots().find((s)=>s.id==="fenzhi.jieqi")!;
     expect(snap.text).toContain("春分");
     expect(snap.text).toContain("2026-03-20 22:45:57");
-    expect(snap.text).toContain("四季盘：未取数");
+    expect(snap.text).toContain("四季盘：暂无数据");
     expect(invokeUniversalBackendRpc).toHaveBeenCalledWith("jieqi/year", referenceYear.input);
     expect(vi.mocked(invokeUniversalBackendRpc).mock.calls.some(([c])=>c==="jieqi/season-real-swiss")).toBe(false);
     view.unmount();

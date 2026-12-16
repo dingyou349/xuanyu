@@ -1,12 +1,13 @@
-import { chartZoneCurrentCivil } from '../renderers/astroOriginalRadixParams';
+import { chartZoneCurrentCivil } from '../renderers/astro/astroOriginalRadixParams';
 import { normalizeIndiaDashaVariants } from './original/eastern/AstroConst';
 import {readIndiaTableSettings} from '../platform/india/indiaTableSettings';
 
-type Data = Record<string, any>;
+type Data = Record<string, unknown>;
+const asRec = (value: unknown): Data => value && typeof value === 'object' && !Array.isArray(value) ? (value as Data) : {};
 
 /** Normalize the reference headless India options after India-specific house/node defaults. */
 export function indiaMountOptions(params: Data, now = new Date()): Data {
-  const out = { ...params };
+  const out: Data = { ...params };
   const pick = (key: string, field: string) => params[key] !== undefined && params[key] !== null
     ? params[key] : params[field];
   const canonical = [
@@ -18,8 +19,9 @@ export function indiaMountOptions(params: Data, now = new Date()): Data {
   // The Rust bridge flattens `options` back into the top level. Remove the
   // recognized keys there as well, or an omitted default can reappear.
   if (params.options && typeof params.options === 'object' && !Array.isArray(params.options)) {
-    out.options = { ...params.options };
-    for (const key of canonical) delete out.options[key];
+    const opts = { ...asRec(params.options) };
+    for (const key of canonical) delete opts[key];
+    out.options = opts;
   }
   const selected = Number(params.indiaChartnum ?? params.chartnum ?? params.fractal ?? 1);
   out.chartnum = Number.isFinite(selected) && selected > 0 ? selected : 1;

@@ -77,7 +77,8 @@ export function msToWall(ms, offsetMin){
 	};
 }
 export function wallDateStr(w){
-	return `${w.y}-${pad2(w.mo)}-${pad2(w.dd)}`;
+	const year = (w.y < 0 ? '-' : '') + String(Math.abs(w.y)).padStart(4, '0');
+	return `${year}-${pad2(w.mo)}-${pad2(w.dd)}`;
 }
 export function wallTimeStr(w){
 	return `${pad2(w.hh)}:${pad2(w.mm)}:00`;

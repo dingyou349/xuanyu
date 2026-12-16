@@ -5,6 +5,7 @@
   --color-xy-surface: var(--xy-surface);
   --color-xy-surface-raised: var(--xy-surface-raised);
   --color-xy-surface-sunken: var(--xy-surface-sunken);
+  --color-xy-surface-subtle: var(--xy-surface-subtle);
   --color-xy-border: var(--xy-border);
   --color-xy-border-strong: var(--xy-border-strong);
   --color-xy-text: var(--xy-text);
@@ -18,6 +19,7 @@
   --color-xy-accent-ink: var(--xy-accent-ink);
   --color-xy-seal: var(--xy-seal);
   --color-xy-gold: var(--xy-gold);
+  --color-xy-info: var(--xy-info);
   --color-xy-success: var(--xy-success);
   --color-xy-warning: var(--xy-warning);
   --color-xy-danger: var(--xy-danger);

@@ -28,11 +28,11 @@ fn differences(actual: &Value, expected: &Value, path: &str, errors: &mut Vec<St
 #[test]
 fn v312_bce_western_nongli_matches_live_java_source() {
     let oracle: Value =
-        serde_json::from_str(include_str!("../test-data/release-v312-bce-astrology.json")).unwrap();
+        serde_json::from_str(include_str!("../test-data/release-v3161-bce-astrology.json")).unwrap();
     let mut errors = Vec::new();
     for case in oracle["cases"].as_array().unwrap() {
         let args = &case["params"];
-        let core = horosa_bazi::metaphysics::compute_java_bazi(args).unwrap();
+        let core = xuanyu_bazi::metaphysics::compute_java_bazi(args).unwrap();
         let actual = astrostudycn::shared_bazi::java_nongli(args, &core)
             .unwrap_or_else(|error| panic!("{}: {error}", case["id"]));
         let mut expected = case["expected"]["chart"]["nongli"].clone();

@@ -4,7 +4,7 @@
  * 后端 `ModuleInput.validate` 对 `params` 做严格字段白名单：
  *   `date / time / zone / latitude / longitude / gender / hsys / zodiacal / options`
  * 且 `options` 只接受该 kind 在模块目录里声明的 `optionFields`
- * （`rust/horosa-contract/src/lib.rs:364 only_fields`：**多一个键即整体拒收**，
+ * （`rust/xuanyu-contract/src/lib.rs:364 only_fields`：**多一个键即整体拒收**，
  * 返回 400 `INVALID_INPUT`「请求参数不正确」）。
  *
  * 前端内部参数远不止这 8 个（`lat`/`lon`/`cityName`/`place`/`birth`/`siderealAyanamsa`/
@@ -20,10 +20,21 @@
  * Rust 契约是**刻意收窄**的（金标与 technique-dod 门都钉在这份契约上），因此以前端收敛为准，
  * 而不是把契约放宽到「什么都收」。
  */
-import { COMPLETE_MODULE_DIRECTORY } from "../components/moduleForm/completeModuleDirectory";
+import { COMPLETE_MODULE_DIRECTORY } from "../data/completeModuleDirectory";
 import { indiaContractParams } from "./india/contractOptions";
+import { CLASSICAL_PARAM_SPEC } from "../renderers/astroClassical/classicalParamSpec.js";
 
 const MANTIC_DAY_BOUNDARY_KEYS = ["after23NewDay", "lateZiHourUseNextDay"] as const;
+const classicalOptions = CLASSICAL_PARAM_SPEC.filter(field => field.send === "nonDefault");
+const classicalOptionKeys = [
+  ...classicalOptions.map(field => field.backendKey ?? field.key),
+  "fixedStarOrb", "siderealAyanamsa", "userAyanT0", "userAyanDeg", "voidClassical",
+  "tradition", "predictive", "customTermsDay", "customTermsNight",
+];
+const predictiveOptionKeys = [
+  ...classicalOptionKeys, "asporb", "orbs", "orbScale",
+  "nodeRetrograde", "southchart", "virtualPointReceiveAsp",
+];
 
 /** 计算端点 params 的严格白名单（backend `ModuleInput.validate`）。 */
 export const CALCULATE_PARAM_KEYS = [
@@ -38,7 +49,7 @@ export const CALCULATE_PARAM_KEYS = [
 ] as const;
 
 /** 只保留白名单内的 params，并把 `options` 裁剪到该 kind 声明过的字段。 */
-export function sanitizeCalculateParams(
+function sanitizeCalculateParams(
   params: unknown,
   allowedOptions: ReadonlySet<string>,
 ): Record<string, unknown> {
@@ -62,7 +73,7 @@ export function sanitizeCalculateParams(
     clean.gender =
       raw === "female" || raw === "0" || raw === "女" || raw === "坤造" ? "female" : "male";
   }
-  // `date` 必须是 ISO：契约 `check_date`（rust/horosa-contract/src/lib.rs:376）要求
+  // `date` 必须是 ISO：契约 `check_date`（rust/xuanyu-contract/src/lib.rs:376）要求
   // 第 5、8 字节为 '-'，长度正好 10 —— `1990/02/07` 一律 InvalidInput。
   // 前端内部参数（含 `buildVerifiedAstroRadix`）用的是斜杠形式，故在此归一。
   if (typeof clean.date === "string") {
@@ -87,7 +98,8 @@ export function sanitizeCalculateParams(
 }
 
 // 工作台专用字段不必重复出现在模块入口表单，但 HTTP 出口仍须保留。
-// 与 horosa-contract 中各模块的字段白名单保持一致。
+// 与 xuanyu-contract 中各模块的字段白名单保持一致。
+const relativeOptionKeys = ["innerName", "secondName", "innerStrongRecption", "secondStrongRecption", "relativeExactCoordinates"];
 const WORKBENCH_CONTRACT_OPTIONS: Record<string, readonly string[]> = {
   bazi: ["timeAlg", "after23NewDay", "lateZiHourUseNextDay"],
   ziwei: ["timeAlg", "after23NewDay", "lateZiHourUseNextDay", "sihua"],
@@ -97,7 +109,22 @@ const WORKBENCH_CONTRACT_OPTIONS: Record<string, readonly string[]> = {
   wuzhao: ["mode", "manual", "manualSplits", "shifaVariant", "qianThrows", "qianAuto", "zhaoNums", "xingshenMonth", "mingZhi", "gender", "castSeed", ...MANTIC_DAY_BOUNDARY_KEYS],
   taixuan: MANTIC_DAY_BOUNDARY_KEYS,
   "liureng-gods": ["timeAlg", "after23NewDay", "lateZiHourUseNextDay"],
-  qizhengkin: ["qizhengkinSex", "after23NewDay", "lateZiHourUseNextDay", "qizhengKinCurrentYear",
+  analysis: classicalOptionKeys,
+  profection: predictiveOptionKeys,
+  solararc: predictiveOptionKeys,
+  planetaryarc: predictiveOptionKeys,
+  solarreturn: predictiveOptionKeys,
+  lunarreturn: predictiveOptionKeys,
+  zodiacalrelease: [...predictiveOptionKeys, "exactCoordinates"],
+  synastry: relativeOptionKeys,
+  composite: relativeOptionKeys,
+  germany: ["frames", "declination", "orb", "personalOrb", "school", "mpCoord", "siderealAyanamsa",
+    "davisonDate", "davisonTime", "davisonZone", "davisonLatitude", "davisonLongitude", "davisonHsys"],
+  harmonic: ["orb", "westNodeType", "siderealAyanamsa"],
+  draconic: ["draconicHouses", "orb", "westNodeType", "siderealAyanamsa"],
+  secondary: ["minorVariant", "orb"],
+  xianqin: ["xianqinSex"],
+  qizhengkin: ["qizhengkinSex", "qizhengkinExactCoordinates", "after23NewDay", "lateZiHourUseNextDay", "qizhengKinCurrentYear",
     "qizhengKinTransitMode", "qizhengKinTransitDate", "qizhengKinTransitTime", "qizhengKinElectionalStartDate",
     "qizhengKinElectionalCriteria", "qizhengKinElectionalDays"],
   shaozi: ["yearGz", "monthGz", "dayGz", "hourGz", "ke", "useKey", "shaoziSex", "after23NewDay", "lateZiHourUseNextDay"],
@@ -127,13 +154,47 @@ export function allowedOptionKeysForKind(kind: unknown): ReadonlySet<string> {
 export function sanitizeCalculateBody(body: unknown): unknown {
   const raw = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
   const source = raw.kind === "shusuan" ? { ...raw, kind: "shaozi" } : raw;
-  const params = sanitizeCalculateParams(source.kind === "india" ? indiaContractParams((source.params || {}) as Record<string, unknown>) : source.params, allowedOptionKeysForKind(source.kind));
+  const rawParams = (source.params || {}) as Record<string, unknown>;
+  let calculationParams = source.kind === "india" ? indiaContractParams(rawParams) : rawParams;
+  if (typeof source.kind === "string" && ["analysis", "profection", "solararc", "planetaryarc", "solarreturn", "lunarreturn", "zodiacalrelease"].includes(source.kind)) {
+    const fields = source.kind === "analysis" ? classicalOptionKeys : predictiveOptionKeys;
+    const options = { ...(rawParams.options as Record<string, unknown> | undefined) };
+    for (const key of fields) {
+      if (rawParams[key] !== undefined && rawParams[key] !== null) options[key] = rawParams[key];
+    }
+    for (const field of classicalOptions) {
+      const key = field.backendKey ?? field.key;
+      if (field.backendKey && options[field.key] !== undefined) {
+        options[key] ??= options[field.key];
+      }
+      if (field.valueType === "int" && typeof options[key] === "boolean") {
+        options[key] = Number(options[key]);
+      }
+    }
+    if (source.kind === "zodiacalrelease" && typeof rawParams.lat === "number" && typeof rawParams.lon === "number") {
+      options.exactCoordinates ??= true;
+    }
+    calculationParams = { ...rawParams, options };
+  }
+  const params = sanitizeCalculateParams(calculationParams, allowedOptionKeysForKind(source.kind));
   if (source.kind === "bazi") encodeBaziContractFlags(params);
+  if (source.kind === "ziwei") {
+    const options = params.options as Record<string, unknown> | undefined;
+    const sihua = options?.sihua;
+    // The chart contract accepts JSON text for the original per-stem override table.
+    if (options && sihua !== null && typeof sihua === "object" && !Array.isArray(sihua)) {
+      options.sihua = JSON.stringify(sihua);
+    }
+  }
   // Keep the reference workbench's explicit gender separate from the legacy
   // Java adapter's historical default. The top-level field is authoritative.
-  if (typeof source.kind === 'string' && ['shaozi', 'tieban', 'fendjing', 'beiji', 'nanji', 'chunzi', 'qizhengkin'].includes(source.kind)
+  if (typeof source.kind === 'string' && ['shaozi', 'tieban', 'fendjing', 'beiji', 'nanji', 'chunzi', 'qizhengkin', 'xianqin'].includes(source.kind)
       && (params.gender === 'male' || params.gender === 'female')) {
     params.options = { ...(params.options as Record<string, unknown> || {}), [`${source.kind}Sex`]: params.gender };
+  }
+  if (source.kind === 'qizhengkin') {
+    const options = (params.options || {}) as Record<string, unknown>;
+    params.options = { qizhengkinExactCoordinates: true, ...options };
   }
   return {
     ...source,
@@ -145,7 +206,7 @@ function encodeBaziContractFlags(params: Record<string, unknown>) {
   const options = params.options as Record<string, unknown> | undefined;
   if (!options) return;
   // Existing workbench and archive inputs encode these flags as 0/1.
-  for (const key of ["after23NewDay", "lateZiHourUseNextDay", "adjustJieqi", "useZodicalLon"]) {
+  for (const key of ["after23NewDay", "lateZiHourUseNextDay", "adjustJieqi", "useZodicalLon", "withoutLuck"]) {
     const value = options[key];
     if (value === 0 || value === 1) options[key] = value === 1;
   }
@@ -154,7 +215,7 @@ function encodeBaziContractFlags(params: Record<string, unknown>) {
 const BAZI_WORKBENCH_OPTIONS = new Set([
   ...WORKBENCH_CONTRACT_OPTIONS.bazi,
   "phaseType", "godKeyPos", "minggongMethod", "southMonth", "adjustJieqi", "useZodicalLon", "ad",
-  "dayunPrecision", "cangVersion", "fenyeVersion", "tianyiSchool",
+  "dayunPrecision", "cangVersion", "fenyeVersion", "tianyiSchool", "withoutLuck",
 ]);
 
 /** Accept the original frontend options with the same priority as the native form. */

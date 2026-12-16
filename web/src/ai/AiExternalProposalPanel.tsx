@@ -6,7 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { sendApiRequest } from "../platform/apiTransport";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { useEffect, useRef, useState } from "react";
-import { XQToastNotice } from "../components/xq-ui";
+import { ToastNotice } from "../components/shared";
 
 type FieldKey = "name" | "notes";
 interface FieldChange { key: FieldKey; label: string; before: string; after: string; accepted: boolean }
@@ -68,12 +68,12 @@ export function AiExternalProposalPanel({ endpoint, token }: { endpoint: string;
     try {
       const origin = localOrigin(endpoint);
       if (!token.trim() || /\s/.test(token.trim())) throw Error("请填写服务端账号访问令牌");
-      if (!adminToken.trim() || /\s/.test(adminToken.trim())) throw Error("请填写独立的本机审批凭据");
+      if (!adminToken.trim() || /\s/.test(adminToken.trim())) throw Error("请填写独立的本机审批口令");
       const headers = { authorization: `Bearer ${token.trim()}`, "X-Horosa-Admin-Token": adminToken.trim(), "content-type": "application/json" };
       async function request(path: string, body?: object) {
         const response = await sendApiRequest(`${origin}/api/v1/admin/${path}`, { method: body ? "POST" : "GET", headers, signal: controller.signal, redirect: "error", ...(body ? { body: JSON.stringify(body) } : {}) });
         const result = await response.json();
-        if (!response.ok || result.ok !== true) throw Error(typeof result.error?.message === "string" ? result.error.message : "未能读取或处理这次操作，请检查账号和本机审批凭据");
+        if (!response.ok || result.ok !== true) throw Error(typeof result.error?.message === "string" ? result.error.message : "未能读取或处理这次操作，请检查账号和本机审批口令");
         return result.data;
       }
       if (operation) {
@@ -107,11 +107,11 @@ export function AiExternalProposalPanel({ endpoint, token }: { endpoint: string;
   return <section className="ai-external-proposals" aria-label="外部提案审批" style={{ minWidth: 0, overflowWrap: "anywhere", marginTop: 16 }}>
     <h4>提案与撤销</h4>
     <p className="ai-workspace-field-hint">外部工具只提出姓名、备注变更。你可以逐项核对后采纳；删除和出生资料修改不在可写范围。</p>
-    <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>本机审批凭据</>} hint={<> 在本机终端运行 external admin-token 读取。凭据仅保留在当前面板内存中，不交给外部工具。 </>}><ShadcnInput  className="ai-workspace-input" aria-label="本机审批凭据" type="password" autoComplete="off" value={adminToken} onChange={event => { invalidate(); setAdminToken(event.target.value); }} /></FieldRow>
+    <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>本机审批口令</>} hint={<> 在本机终端运行 external admin-token 读取。口令仅保留在当前面板内存中，不交给外部工具。 </>}><ShadcnInput  className="ai-workspace-input" aria-label="本机审批口令" type="password" autoComplete="off" value={adminToken} onChange={event => { invalidate(); setAdminToken(event.target.value); }} /></FieldRow>
     <ShadcnButton unstyled type="button" className="xy-btn xy-btn-secondary" disabled={busy} onClick={() => void run()}>{busy ? "正在处理…" : "读取提案与操作记录"}</ShadcnButton>
     {error && <p role="alert">{error}</p>}
     {needsRefresh && <p className="ai-workspace-field-hint">请刷新后核对操作记录和档案，再决定下一步。</p>}
-    <XQToastNotice message={notice} onConsumed={() => setNotice("")} />
+    <ToastNotice message={notice} onConsumed={() => setNotice("")} />
     {proposals && <>
       <h5>提案</h5>
       {!proposals.length && <p>当前账号没有提案。</p>}

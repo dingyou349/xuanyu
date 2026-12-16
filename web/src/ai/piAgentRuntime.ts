@@ -1,7 +1,6 @@
 import { Agent, type AgentTool, type StreamFn } from "@earendil-works/pi-agent-core";
-import {
-  createAssistantMessageEventStream, type AssistantMessage, type JsonObject, type Message, type Model, type ToolCall,
-} from "@earendil-works/pi-ai";
+import { createAssistantMessageEventStream } from "@earendil-works/pi-ai/utils/event-stream";
+import type { AssistantMessage, JsonObject, Message, Model, ToolCall } from "@earendil-works/pi-ai";
 import type { AiAgentActivity, AiAgentStep } from "./AiAgentRun";
 import type { AiRequestMessage } from "./aiSendContext";
 import type { PiModelMessage, PiModelToolCall, PiToolDefinition } from "./piModelTransport";
@@ -10,10 +9,14 @@ export interface PiPreparedTool {
   content: string;
   label?: string;
   accept?: () => void;
+  progress?: AiAgentActivity["progress"];
 }
 
 export interface PiTool extends PiToolDefinition {
   label: string;
+  timeoutMs?: number;
+  authorizationScope?: "external" | "local";
+  authorize?: (args: unknown) => string;
   prepare: (args: unknown, signal: AbortSignal, callId: string, round: number) => Promise<PiPreparedTool>;
 }
 
@@ -23,7 +26,9 @@ export interface PiRunOptions {
   model?: string;
   tools?: PiTool[];
   reviewToolResults?: boolean;
+  evidence?: ReturnType<typeof createTurnEvidence>;
   isCurrent?: () => boolean;
+  denyTool?: (name: string) => boolean;
   generate: (request: {
     messages: PiModelMessage[];
     tools: PiToolDefinition[];
@@ -33,6 +38,8 @@ export interface PiRunOptions {
   }) => Promise<{ text: string; toolCalls: PiModelToolCall[] }>;
   onActivity?: (activity: AiAgentActivity) => void;
   onText?: (text: string, reasoning: string) => void;
+  onToolDispatch?: (name: string, content: string) => void;
+  onToolCompleted?: (name: string) => void;
 }
 
 interface Answer {
@@ -44,10 +51,10 @@ interface Answer {
 
 export type PiTurnResult = (({ status: "complete" } & Answer)
   | ({ status: "failed"; error: unknown } & Answer)
-  | { status: "aborted" }) & { unsentSteering?: string[] };
+  | ({ status: "aborted" } & Partial<Answer>)) & { unsentSteering?: string[] };
 
 const modelPlaceholder: Model<"openai-completions"> = {
-  id: "horosa", name: "Horosa", api: "openai-completions", provider: "openai", baseUrl: "",
+  id: "xuanyu", name: "Xuanyu", api: "openai-completions", provider: "openai", baseUrl: "",
   reasoning: false, input: ["text"], cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
   contextWindow: 131_072, maxTokens: 16_384,
 };
@@ -57,11 +64,11 @@ const MAX_TOOL_BYTES = 96_000;
 const MAX_STEERING = 4;
 const changed = () => new Error("当前命盘、资料、模型或会话已变化，请重新发起问策。");
 
-async function prepareWithTimeout<T>(parent: AbortSignal, work: (signal: AbortSignal) => Promise<T>): Promise<T> {
+async function prepareWithTimeout<T>(parent: AbortSignal, work: (signal: AbortSignal) => Promise<T>, timeoutMs = 45_000): Promise<T> {
   const controller = new AbortController();
   const cancel = () => controller.abort();
   parent.addEventListener("abort", cancel, { once: true });
-  const timeout = setTimeout(cancel, 45_000);
+  const timeout = setTimeout(cancel, timeoutMs);
   let rejectOnAbort: (() => void) | undefined;
   try {
     if (parent.aborted) cancel();
@@ -124,6 +131,7 @@ export function createPiRun(options: PiRunOptions) {
   const steering: Answer["steering"] = [];
   const toolNamesThisRound = new Set<string>();
   let phase: AiAgentActivity["phase"] = "connecting";
+  let progress: AiAgentActivity["progress"];
   let requestCount = 0;
   let toolCount = 0;
   let toolBytes = 0;
@@ -145,7 +153,7 @@ export function createPiRun(options: PiRunOptions) {
     const visible = [...steps.values()].map(step => stopped ? {
       id: step.id, label: step.label, state: step.state === "approval" ? "error" as const : step.state, detail: step.detail,
     } : step);
-    options.onActivity?.({ phase, steps: visible, steeringPending: queued.size > 0 });
+    options.onActivity?.({ phase, steps: visible, steeringPending: queued.size > 0, ...(progress ? { progress } : {}) });
   }
 
   function showStep(step: AiAgentStep, next: AiAgentActivity["phase"] = "working") {
@@ -172,6 +180,8 @@ export function createPiRun(options: PiRunOptions) {
     });
   }
 
+  const toolEvidence = new Map<string, TurnEvidenceEntry[]>();
+  const dispatchedTools = new Set<string>();
   const tools: AgentTool[] = definitions.map(tool => ({
     name: tool.name, label: tool.label, description: tool.description, parameters: tool.parameters,
     execute: async (id, args, signal = options.signal) => {
@@ -179,7 +189,32 @@ export function createPiRun(options: PiRunOptions) {
       showStep({ ...step, state: "preparing" });
       try {
         checkScope(signal);
-        const prepared = await prepareWithTimeout(signal, scoped => tool.prepare(callMetadata.get(id)?.arguments ?? args, scoped, id, requestCount));
+        if (options.denyTool?.(tool.name)) {
+          showStep({ ...step, state: "denied", detail: "本机规则已拒绝" });
+          return { content: [{ type: "text", text: "本机规则已拒绝执行此工具。" }], details: undefined, isError: true };
+        }
+        const input = callMetadata.get(id)?.arguments ?? args;
+        if (tool.authorize) {
+          const preview = tool.authorize(input);
+          const decision = waitForDecision(id, signal);
+          const isLocalWrite = tool.authorizationScope === "local";
+          showStep(
+            { ...step, state: "approval", preview, ...(isLocalWrite ? { localWrite: true } : { external: true }) },
+            "approval",
+          );
+          const approved = await decision;
+          checkScope(signal);
+          if (!approved) {
+            showStep({ ...step, state: "denied" });
+            return {
+              content: [{ type: "text", text: isLocalWrite ? "用户未批准写入本机数据。" : "用户未批准向外部服务发送这些参数。" }],
+              details: undefined,
+              isError: true,
+            };
+          }
+          showStep({ ...step, state: "preparing" });
+        }
+        const prepared = await prepareWithTimeout(signal, scoped => tool.prepare(input, scoped, id, requestCount), tool.timeoutMs);
         checkScope(signal);
         const content = prepared.content;
         const bytes = new TextEncoder().encode(content).byteLength;
@@ -196,7 +231,9 @@ export function createPiRun(options: PiRunOptions) {
           }
         }
         prepared.accept?.();
+        if (prepared.progress) progress = prepared.progress;
         toolBytes += bytes;
+        if (options.evidence && !prepared.progress) toolEvidence.set(id, options.evidence.addTool(tool.name, label, content));
         showStep(options.reviewToolResults
           ? { id, label, state: "approved", preview: content }
           : { id, label, state: "ready" });
@@ -257,8 +294,11 @@ export function createPiRun(options: PiRunOptions) {
         const advertised = requestCount < MAX_MODEL_CALLS
           ? definitions.map(({ name, description, parameters }) => ({ name, description, parameters })) : [];
         const messages = toModelMessages(context.messages, callMetadata);
+        const evidence = messages.flatMap(message => message.role === "tool" && !message.isError
+          ? toolEvidence.get(message.callId) ?? [] : []);
         const beforeDispatch = () => {
           checkScope(signal);
+          options.evidence?.markDispatched(evidence);
           let changedActivity = false;
           for (const message of context.messages) {
             if (message.role !== "user") continue;
@@ -270,6 +310,11 @@ export function createPiRun(options: PiRunOptions) {
           }
           for (const message of messages) {
             if (message.role !== "tool" || message.isError) continue;
+            if (!dispatchedTools.has(message.callId)) {
+              dispatchedTools.add(message.callId);
+              options.onToolDispatch?.(message.name, message.content);
+              options.onToolCompleted?.(message.name);
+            }
             const step = steps.get(message.callId);
             if (step?.state !== "ready") continue;
             steps.set(step.id, { ...step, state: "sent" });
@@ -277,7 +322,7 @@ export function createPiRun(options: PiRunOptions) {
           }
           if (changedActivity) notify();
         };
-        const reply = await options.generate({ messages, tools: advertised, signal, onChunk: publish, beforeDispatch });
+        const reply = await options.generate({ messages: addEvidenceGuide(messages, evidence), tools: advertised, signal, onChunk: publish, beforeDispatch });
         checkScope(signal);
         if (reply.toolCalls.length > 8 || (reply.toolCalls.length && !advertised.length)) throw new Error("模型超过本轮工具调用上限。");
         const advertisedNames = new Set(advertised.map(tool => tool.name));
@@ -337,15 +382,19 @@ export function createPiRun(options: PiRunOptions) {
       await agent.prompt(transcript.at(-1)!);
       if (fault) throw fault.error;
       checkScope(options.signal);
-      if (!text.trim()) throw new Error("模型没有返回正文，请检查接口后重试");
+      if (!text.trim()) throw new Error("模型没有返回正文，请检查模型服务后重试");
       const unsent = collectUnsentSteering();
       notify("complete");
       return { status: "complete", text, reasoning, steering, steps: [...steps.values()], ...unsent };
     } catch (error) {
       const unsent = collectUnsentSteering();
-      if (options.signal.aborted) { notify("stopped"); return { status: "aborted", ...unsent }; }
-      notify("error");
       const partial = text.trim() || !previouslyDisplayed.text ? { text, reasoning } : previouslyDisplayed;
+      if (options.signal.aborted) {
+        notify("stopped");
+        return { status: "aborted", ...unsent, ...(partial.text || partial.reasoning || steering.length || steps.size
+          ? { ...partial, steering, steps: [...steps.values()] } : {}) };
+      }
+      notify("error");
       return { status: "failed", error: fault?.error ?? error, ...partial, steering, steps: [...steps.values()], ...unsent };
     } finally {
       settled = true;
@@ -361,6 +410,7 @@ export function createPiRun(options: PiRunOptions) {
       if (!pending || options.signal.aborted || settled) return false;
       if (options.isCurrent?.() === false) {
         fault = { error: changed() };
+        notify("error");
         pending(false);
         agent.abort();
         return false;
@@ -380,3 +430,4 @@ export function createPiRun(options: PiRunOptions) {
     },
   };
 }
+import { addEvidenceGuide, type createTurnEvidence, type TurnEvidenceEntry } from "./turnEvidence";

@@ -1,26 +1,27 @@
+import "@/styles/modules/direction/direction-styles";
 import { Table as SharedTable } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button as ShadcnButton } from "@/components/ui/button";
-import {civilInputDateToSlash,parseCivilInputDate,astroYear,displayYear,civilLastDayOfMonth} from "../platform/calendar/civilCalendar";
-import {DIRECTED_FIGURES_SETTINGS_EVENT} from './directedFigureSettings';
+import {civilInputDateToSlash,parseCivilInputDate} from "../platform/calendar/civilCalendar";
+import {readDirectionSettings,writeDirectionSettings} from './directionSettingsStore';
+import {buildComparisonWheelSettings,mobileDisplayProps,shiftDirectionCivilTime} from './directionPanelHelpers';
 /** Planetary arc (solararc.compute with selectable arc source): the chosen
  * planet's secondary-progression displacement uniformly rotates the natal
  * wheel; 0/45/90/135/180 contact web follows the Windows original verbatim.
  */
 import {useEffect,useMemo,useRef,useState} from "react";
 import {invokeAstroPredictiveNative} from "./astroPredictiveNativeRpc";
-import {AstroReturnComparisonWheel} from "./AstroReturnComparisonWheel";
+import {AstroReturnComparisonWheel,type ReturnComparisonChart} from "./AstroReturnComparisonWheel";
 import {useAstroChartDisplay} from "./useAstroChartDisplay";
 import {predictiveNatalEra} from "./AstroPredictiveDateControls";
 import {DivinationTimeField} from "../renderers/horary/DivinationTimeField";
 import {CivilTimeGroup,CivilTimeStepper} from "../components/time/CivilTimeControls";
-import {XQSelect} from "../components/xq-ui";
-import {DISPLAY_PLANETS,DISPLAY_ASPECTS,DISPLAY_OUTER_ASPECTS,showChartDegrees} from "../renderers/astroSettings/chartDisplayStore";
+import {FieldSelect} from "../components/shared";
 import {ReturnMobilePositions} from "./ReturnMobilePositions";
 import {ResponsiveWorkbench} from "../components/workbench/ResponsiveWorkbench";
-import {useCompactViewport} from "../pages/home/useCompactViewport";
-import {chartZoneCurrentCivil} from "../renderers/astroOriginalRadixParams";
-import {shiftAstroCivilTime,type AstroCivilStep} from "../renderers/astroSettings/astroCivilStep";
+import {useCompactViewport} from "../hooks/useCompactViewport";
+import {chartZoneCurrentCivil} from "../renderers/astro/astroOriginalRadixParams";
+import {type AstroCivilStep} from "../renderers/astroSettings/astroCivilStep";
 import {classicalBackendOverridesFromPlain} from "../renderers/astroClassical/classicalChartGlobals.js";
 import {CELESTIAL_NAMES_CN,CELESTIAL_SYMBOLS} from "./directionConstants";
 // [AI 挂载 task-20] 行星弧快照（components/astro/AstroPlanetaryArc.js 的 formatArcSnapshot 本地实现；
@@ -30,30 +31,33 @@ import {invalidateTechniqueSnapshot} from "../ai/techniqueSnapshots";
 import {sourceSignature} from "../ai/sourceIdentity";
 import {transitOrbDefault,useTransitOrb} from "./transitOrbFollow";
 import type {SubmittedPredictiveTarget} from './submittedPredictiveTarget';
-import "./PlanetaryArcV3132.css";
+import {asOptionalRecord,asRecord,asString,asUnknownArray,isRecord,type DirectionChartLike,type DirectionParamsLike,type UnknownRecord} from './directionTypes';
+
 
 export type PlanetaryArcSession={
  date:string;time:string;dirZone:string;step:AstroCivilStep;orbText:string;nodeRetrograde:boolean;arcSource:string;showLots:boolean;showCusps:boolean;
- applied:{date:string;time:string;dirZone:string;ad:number;asporb:number;nodeRetrograde:boolean;arcSource:string};chart:any;
+ applied:{date:string;time:string;dirZone:string;ad:number;asporb:number;nodeRetrograde:boolean;arcSource:string};chart:DirectionChartLike;
 };
-interface Props{chartParams?:any;chart?:any;visible?:boolean;active?:boolean;savedSession?:PlanetaryArcSession;onSessionChange?:(session:PlanetaryArcSession)=>void;initialTarget?:SubmittedPredictiveTarget;}
+interface Props{chartParams?:DirectionParamsLike;chart?:DirectionChartLike;visible?:boolean;active?:boolean;savedSession?:PlanetaryArcSession;onSessionChange?:(session:PlanetaryArcSession)=>void;initialTarget?:SubmittedPredictiveTarget;}
 interface ArcAspect{natalId:string;aspect:number;delta:number;}
 interface ArcRow{directId:string;objects:ArcAspect[];}
 interface ArcPoint{id:string;lon:number;sign?:string;signlon?:number;house?:string;}
 interface ArcResponse{date:string;arcSource?:string;
  chart:{objects:ArcPoint[];aspects:ArcRow[]};
  // 契约层 arc_snapshot：本命盘只带 6 键子集（hsys/houses/objects/nakshatras/siderealAyanamsa/isDiurnal）
- natalChart?:{chart:{hsys?:string;houses:Array<{id:string;lon:number}>;objects:ArcPoint[];isDiurnal?:boolean};aspects?:any;lots?:ArcPoint[]};
+ natalChart?:{chart:{hsys?:string;houses:Array<{id:string;lon:number}>;objects:ArcPoint[];isDiurnal?:boolean};aspects?:unknown;lots?:ArcPoint[]};
  lots:Array<ArcPoint&{sign:string;signlon:number}>;}
+function isLonPoint(v:unknown):v is {id:string;lon:number}{
+ return isRecord(v)&&typeof v.id==='string'&&typeof v.lon==='number';
+}
 function wrapSigned(deg:number){const m=((deg%360)+360)%360;return m>180?m-360:m;}
 const ARC_SOURCES=["Moon","Mercury","Venus","Mars","Jupiter","Saturn","Sun"];
 const ARC_LABELS:Record<string,string>={Moon:"月",Mercury:"水",Venus:"金",Mars:"火",Jupiter:"木",Saturn:"土",Sun:"日"};
 const ASP_GLYPH:Record<number,string>={0:"☌",45:"∠",90:"□",135:"⚼",180:"☍"};
 const ASP_CN:Record<number,string>={0:"合相",45:"半刑",90:"刑相",135:"补刑",180:"冲相"};
 const orbOptions=[0.5,1,1.5,2,2.5,3,4,5];
-const settingsKey="horosa.direction.settings.v1";
-function readNodeRetrograde(){try{return JSON.parse(localStorage.getItem(settingsKey)||'{}')?.values?.nodeRetrograde===true;}catch{return false;}}
-function saveNodeRetrograde(value:boolean){try{const old=JSON.parse(localStorage.getItem(settingsKey)||'{}');const state=old&&typeof old==='object'&&!Array.isArray(old)?old:{};localStorage.setItem(settingsKey,JSON.stringify({...state,v:1,values:{...(state.values||{}),nodeRetrograde:value}}));window.dispatchEvent(new Event(DIRECTED_FIGURES_SETTINGS_EVENT));}catch{/* optional storage */}}
+const readNodeRetrograde=()=>readDirectionSettings().nodeRetrograde===true;
+const saveNodeRetrograde=(value:boolean)=>writeDirectionSettings({nodeRetrograde:value});
 function tomorrowInZone(zone:string){
  const now=new Date(Date.now()+86400000);
  try{const v=chartZoneCurrentCivil(now,zone);return {date:v.date,time:v.time.slice(0,5)};}
@@ -61,55 +65,58 @@ function tomorrowInZone(zone:string){
 }
 export function AstroPlanetaryArcNativePanel({chart,chartParams,visible=true,active=true,savedSession,onSessionChange,initialTarget}:Props){
  const phone=useCompactViewport("(max-width: 767px)");
- const res=chart?.result||chart||{};
- const base=res.params||chart?.params||{};
- const objects:Array<{id:string;lon:number}>=Array.isArray(res.chart?.objects)?res.chart.objects:[];
- const houses:Array<{id:string;lon:number}>=Array.isArray(res.chart?.houses)?res.chart.houses:[];
- const lots:Array<{id:string;lon:number}>=Array.isArray(res.lots)?res.lots:[];
+ const chartRec=asRecord(chart);
+ const cpRec=asRecord(chartParams);
+ const res=asOptionalRecord(chartRec.result)??chartRec;
+ const base=asOptionalRecord(res.params)??asOptionalRecord(chartRec.params)??{};
+ const rawChart=asRecord(res.chart);
+ const objects:Array<{id:string;lon:number}>=asUnknownArray(rawChart.objects).filter(isLonPoint);
+ const houses:Array<{id:string;lon:number}>=asUnknownArray(rawChart.houses).filter(isLonPoint);
+ const lots:Array<{id:string;lon:number}>=asUnknownArray(res.lots).filter(isLonPoint);
  const [arcSource,setArcSource]=useState(savedSession?.arcSource??initialTarget?.arcSource??"Moon");
- const [initialMoment]=useState(()=>initialTarget??tomorrowInZone(String(chartParams?.dirZone||base.dirZone||base.zone||"")));
+ const [initialMoment]=useState(()=>initialTarget??tomorrowInZone(asString(cpRec.dirZone||base.dirZone||base.zone)));
  const [date,setDate]=useState(savedSession?.date??initialMoment.date);
  const validDate=!!parseCivilInputDate(date);
  const [time,setTime]=useState(savedSession?.time??initialMoment.time);
  const [asporb,setOrb,onOrbFollow]=useTransitOrb('planetaryarc',()=>{if(savedSession)return Number(savedSession.orbText);return transitOrbDefault();});
  const orbText=String(asporb);
  const validOrb=orbText.trim()!==""&&Number.isFinite(asporb)&&asporb>=0&&asporb<=12;
- const [dirZone,setDirZone]=useState(savedSession?.dirZone??initialTarget?.zone??String(chartParams?.dirZone||base.dirZone||base.zone||""));
+ const [dirZone,setDirZone]=useState(savedSession?.dirZone??initialTarget?.zone??asString(cpRec.dirZone||base.dirZone||base.zone));
  const validZone=/^[+-](?:0[0-9]|1[0-3]):[0-5][0-9]$|^[+-]14:00$/.test(dirZone.trim());
  const [showLots,setShowLots]=useState(savedSession?.showLots??false);
  const [showCusps,setShowCusps]=useState(savedSession?.showCusps??false);
  const [nodeRetrograde,setNodeRetrograde]=useState(()=>savedSession?.nodeRetrograde??readNodeRetrograde());
  const [step,setStep]=useState<AstroCivilStep>(savedSession?.step??'4m');
- const [applied,setApplied]=useState(()=>savedSession?.applied?{...savedSession.applied,asporb}:({date,time,dirZone,ad:predictiveNatalEra({...base,...chartParams}),asporb,nodeRetrograde,arcSource}));
+ const [applied,setApplied]=useState(()=>savedSession?.applied?{...savedSession.applied,asporb}:({date,time,dirZone,ad:predictiveNatalEra({...base,...cpRec}),asporb,nodeRetrograde,arcSource}));
  onOrbFollow.current=value=>setApplied(previous=>({...previous,asporb:value}));
  const [lastChart,setLastChart]=useState(savedSession?.chart??chart);
  if(chart!==lastChart){
-  const nextZone=String(chartParams?.zone||base.zone||"");
+  const nextZone=asString(cpRec.zone||base.zone);
   const minute=time.slice(0,5);
   setLastChart(chart);
   setDirZone(nextZone);
   setTime(minute);
-  setApplied({date,time:minute,dirZone:nextZone,ad:predictiveNatalEra({...base,...chartParams}),asporb,nodeRetrograde,arcSource});
+  setApplied({date,time:minute,dirZone:nextZone,ad:predictiveNatalEra({...base,...cpRec}),asporb,nodeRetrograde,arcSource});
  }
  const sessionCallback=useRef(onSessionChange);sessionCallback.current=onSessionChange;
  useEffect(()=>{sessionCallback.current?.({date,time,dirZone,step,orbText,nodeRetrograde,arcSource,showLots,showCusps,applied,chart});},[date,time,dirZone,step,orbText,nodeRetrograde,arcSource,showLots,showCusps,applied,chart]);
- const [result,setResult]=useState<{data:ArcResponse;applied:typeof applied;params:any}|null>(null);
- const [error,setError]=useState<{message:string;applied:typeof applied;params:any}|null>(null);
+ const [result,setResult]=useState<{data:ArcResponse;applied:typeof applied;params:UnknownRecord}|null>(null);
+ const [error,setError]=useState<{message:string;applied:typeof applied;params:UnknownRecord}|null>(null);
  const [localError,setLocalError]=useState("");
  const display=useAstroChartDisplay();
- const birth=String(base.birth||"").trim().split(/[ T]/);
+ const birth=asString(base.birth).trim().split(/[ T]/);
  const params=useMemo(()=>{
-  const lat=chartParams?.lat??base.lat??base.latitude;
-  const lon=chartParams?.lon??base.lon??base.longitude;
-  const merged={...base,...chartParams};
+  const lat=cpRec.lat??base.lat??base.latitude;
+  const lon=cpRec.lon??base.lon??base.longitude;
+  const merged:UnknownRecord={...base,...cpRec};
   // The native chart treats a top-level null as an explicit value. Dropping
   // it here would revive a conflicting option from an older saved chart.
-  const choices={...base.options,...chartParams?.options,...Object.fromEntries(Object.entries(merged).filter(([,v])=>v!==undefined))};
+  const choices:UnknownRecord={...asRecord(base.options),...asRecord(cpRec.options),...Object.fromEntries(Object.entries(merged).filter(([,v])=>v!==undefined))};
   return {...merged,...classicalBackendOverridesFromPlain(choices),
    siderealAyanamsa:choices.siderealAyanamsa,userAyanT0:choices.userAyanT0,userAyanDeg:choices.userAyanDeg,
-   date:civilInputDateToSlash(chartParams?.date||base.date||birth[0]),
-   time:String(chartParams?.time||base.time||birth[1]||""),
-   zone:String(chartParams?.zone||base.zone||""),lat,lon,
+   date:civilInputDateToSlash(asString(cpRec.date||base.date||birth[0])),
+   time:asString(cpRec.time||base.time||birth[1]),
+   zone:asString(cpRec.zone||base.zone),lat,lon,
    natalObjects:objects.map(o=>({id:o.id,lon:o.lon})),
    natalCusps:houses.map(h=>({id:h.id,lon:h.lon})),
    natalLots:lots.map(l=>({id:l.id,lon:l.lon}))};
@@ -148,7 +155,7 @@ export function AstroPlanetaryArcNativePanel({chart,chartParams,visible=true,act
    saveMinorSnapshot("planetaryarc", chart, {arcSource:applied.arcSource,datetime:`${applied.date} ${applied.time}`,asporb:applied.asporb,nodeRetrograde:applied.nodeRetrograde,panelSnapshot:true}, arcResult);
   },[data,chart,applied]);
  // 契约层 arc_snapshot 没有 rotation / natalArcLon / progressedArcLon / target：
- // 统一旋转由「推运盘同 id 弧源黄经 − 本命盘同 id 弧源黄经」真差值还原（rust/horosa-contract/src/astro_predictive.rs:588 rotation = moved_lon - org_lon）。
+ // 统一旋转由「推运盘同 id 弧源黄经 − 本命盘同 id 弧源黄经」真差值还原（rust/xuanyu-contract/src/astro_predictive.rs:588 rotation = moved_lon - org_lon）。
  const arcCalc=useMemo(()=>{
   if(!displayed)return null;
   const src=displayed.arcSource||result?.applied.arcSource||arcSource;
@@ -170,9 +177,7 @@ export function AstroPlanetaryArcNativePanel({chart,chartParams,visible=true,act
  const rows=useMemo(()=>!displayed?[]:(displayed.chart?.aspects||[]).flatMap((r:ArcRow)=>
   (r.objects||[]).map(o=>({directId:r.directId,...o}))),[displayed]);
  const apply=(override:Partial<typeof applied>={},minuteOnly=false)=>{setLocalError("");const next={date,time,dirZone,ad:applied.ad,asporb,nodeRetrograde,arcSource,...override};if(!minuteOnly&&/^\d{2}:\d{2}$/.test(next.time))next.time+=':00';const target=parseCivilInputDate(next.date);if(target){if(!minuteOnly&&(override.date!==undefined||override.time!==undefined||override.dirZone!==undefined))next.ad=target.year<0?-1:1;setApplied(next);}};
- const move=(direction:1|-1)=>{try{let next=shiftAstroCivilTime(date,time,step,direction);const current=parseCivilInputDate(date);
-  if(current&&(step==='1mo'||step==='1y')){const total=astroYear(current.year)*12+current.month-1+(step==='1mo'?direction:direction*12),year=displayYear(Math.floor(total/12)),month=((total%12)+12)%12+1;
-   if(current.day>civilLastDayOfMonth(year,month)){const after=total+1,y=displayYear(Math.floor(after/12)),m=((after%12)+12)%12+1;next={...next,date:`${y<0?'-':''}${String(Math.abs(y)).padStart(4,'0')}-${String(m).padStart(2,'0')}-01`};}}
+ const move=(direction:1|-1)=>{try{const next=shiftDirectionCivilTime(date,time,step,direction);
   setDate(next.date);setTime(next.time);apply({date:next.date,time:next.time});}catch(e){setLocalError(String(e instanceof Error?e.message:e));}};
  const now=()=>{try{const next=chartZoneCurrentCivil(new Date(),dirZone);setDate(next.date);setTime(next.time);apply({date:next.date,time:next.time});}catch(e){setLocalError(String(e instanceof Error?e.message:e));}};
  const feedback=<>
@@ -184,13 +189,11 @@ export function AstroPlanetaryArcNativePanel({chart,chartParams,visible=true,act
     {(currentError||localError)&&<p role="alert">{currentError||localError}{displayed?'，当前显示上次结果。':''}</p>}
  </>;
   const stage=<div className="planetary-arc-wheel xy-chart-side-stage" aria-label="行星弧向运星盘">{wheelData&&<>
-     <AstroReturnComparisonWheel natal={displayedNatal} frameChart={chart} returned={wheelData} returnInside={false}
+     <AstroReturnComparisonWheel natal={displayedNatal as ReturnComparisonChart} frameChart={chart as ReturnComparisonChart} returned={wheelData as ReturnComparisonChart} returnInside={false}
        insideLabel="行星弧" outsideLabel="本命" title="行星弧双盘"
-       showDerivedPoints includeLots referenceGlyphs referenceLayout fillDesktopCanvas chartFlags={display.flags} chartInfo={{params,date:displayed?.date||''}} visibleObjects={[...display.planets,...display.lots]}
-       showPointDegrees={showChartDegrees(display.flags)} showNatalAspects
-       showAspectLines={display.flags.includes(DISPLAY_ASPECTS)} includeOuterAspects={display.flags.includes(DISPLAY_OUTER_ASPECTS)}/>
+       fillDesktopCanvas chartInfo={{params,date:displayed?.date||''}} {...buildComparisonWheelSettings(display)}/>
      <ReturnMobilePositions view="doublechart" natal={displayedNatal} returned={wheelData} second={null} returnInside={false}
-       returnLabelOverride="行星弧盘" showPlanets={display.flags.includes(DISPLAY_PLANETS)} showDegrees={showChartDegrees(display.flags)} planets={display.planets} lots={display.lots}/>
+       returnLabelOverride="行星弧盘" {...mobileDisplayProps(display)}/>
    </>}{feedback}</div>;
   const controls=<section data-workbench-settings="" className="planetary-arc-controls xy-chart-side-settings" aria-label="行星弧设置">
     <h3>行星弧</h3>
@@ -204,11 +207,11 @@ export function AstroPlanetaryArcNativePanel({chart,chartParams,visible=true,act
     </CivilTimeGroup>
     <div className="planetary-arc-caption">行星弧设置</div>
     <div className="planetary-arc-settings">
-      <div className="planetary-arc-option"><span>弧源天体</span><XQSelect ariaLabel="弧源天体" value={arcSource}
+      <div className="planetary-arc-option"><span>弧源天体</span><FieldSelect ariaLabel="弧源天体" value={arcSource}
         onChange={source=>{const minute=time.slice(0,5);setArcSource(source);setTime(minute);apply({arcSource:source,time:minute},true);}}
         options={ARC_SOURCES.map(id=>({value:id,label:ARC_LABELS[id]}))}/></div>
-      <div className="planetary-arc-option"><span>南北交逆移</span><XQSelect ariaLabel="交点逆旋" value={String(nodeRetrograde)} onChange={selected=>{const value=selected==='true';setNodeRetrograde(value);saveNodeRetrograde(value);apply({nodeRetrograde:value,date});}} options={[{value:'false',label:'否'},{value:'true',label:'是'}]}/></div>
-      <div className="planetary-arc-option"><span>相位容许度</span><XQSelect ariaLabel="相位容许度" value={orbText} onChange={value=>{setOrb(Number(value));apply({asporb:Number(value),date});}}
+      <div className="planetary-arc-option"><span>南北交逆移</span><FieldSelect ariaLabel="交点逆旋" value={String(nodeRetrograde)} onChange={selected=>{const value=selected==='true';setNodeRetrograde(value);saveNodeRetrograde(value);apply({nodeRetrograde:value,date});}} options={[{value:'false',label:'否'},{value:'true',label:'是'}]}/></div>
+      <div className="planetary-arc-option"><span>相位容许度</span><FieldSelect ariaLabel="相位容许度" value={orbText} onChange={value=>{setOrb(Number(value));apply({asporb:Number(value),date});}}
        options={[...(!orbOptions.includes(asporb)?[{value:orbText,label:`${orbText}度`,disabled:true}]:[]),...orbOptions.map(v=>({value:String(v),label:`${v}度`}))]}/></div>
     </div>
     {phone&&feedback}
@@ -217,7 +220,7 @@ export function AstroPlanetaryArcNativePanel({chart,chartParams,visible=true,act
     <div className="planetary-arc-caption">向运星 → 本命 相位</div>
     {phone&&feedback}
     {displayed&&<div className="planetary-arc-aspects">
-     <SharedTable density="compact" className="horosa-pd-pixel-table" aria-label="行星弧向运对本命相位">
+     <SharedTable stickyHeader density="compact" className="xuanyu-pd-pixel-table" aria-label="行星弧向运对本命相位">
       <thead><tr><th>向运星</th><th>相位</th><th>本命星</th><th>误差</th></tr></thead>
       <tbody>{rows.map((r,i)=><tr key={i}>
        <td>{CELESTIAL_SYMBOLS[r.directId]||""} {CELESTIAL_NAMES_CN[r.directId]||r.directId}</td>
@@ -246,14 +249,14 @@ export function AstroPlanetaryArcNativePanel({chart,chartParams,visible=true,act
       阿拉伯点 · {arcLots.length} 项</label>
    </div>
    {showCusps&&
-     <SharedTable density="compact" containerProps={{"className":"desktop-table-container","style":{maxHeight:210,overflow:"auto",marginBottom:10}}} className="horosa-pd-pixel-table" aria-label="行星弧十二宫头">
+     <SharedTable density="compact" containerProps={{"className":"desktop-table-container","style":{maxHeight:210,overflow:"auto",marginBottom:10}}} className="xuanyu-pd-pixel-table" aria-label="行星弧十二宫头">
       <thead><tr><th>宫头</th><th>本命宫头黄经</th></tr></thead>
       <tbody>{arcHouses.map((h, idx)=><tr key={h.id} className={idx % 2 === 1 ? 'odd-row' : ''}>
        <th>{h.id}</th><td>{Number.isFinite(h.lon)?Number(h.lon).toFixed(6)+"°":"—"}</td></tr>)}</tbody>
      </SharedTable>
    }
    {showLots&&
-     <SharedTable density="compact" containerProps={{"className":"desktop-table-container","style":{maxHeight:260,overflow:"auto",marginBottom:10}}} className="horosa-pd-pixel-table" aria-label="行星弧阿拉伯点目录">
+     <SharedTable density="compact" containerProps={{"className":"desktop-table-container","style":{maxHeight:260,overflow:"auto",marginBottom:10}}} className="xuanyu-pd-pixel-table" aria-label="行星弧阿拉伯点目录">
       <thead><tr><th>阿拉伯点</th><th>本命黄经</th><th>真实推运黄经</th></tr></thead>
       <tbody>{arcLots.map((l, idx)=>{
        // 推运黄经来自响应，本命黄经来自本命盘的独立阿拉伯点目录。

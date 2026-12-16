@@ -144,7 +144,7 @@ export function Panel({ result, ui, p, patch }) {
 			{r.geoScan.rows.map((x, i)=>(
 				<div key={`zdgs-${x.key}-${x.idx}`}>
 					{row(`${x.taken ? '✓ 已采纳' : '待核'}·${x.name}`, x.label, x.taken ? 'bad' : '', `zdgsr-${i}`)}
-					{row('　凭据', `${x.evidence}（可信度 ${CONF_CN[x.confidence] || x.confidence}）`, '', `zdgse-${i}`)}
+					{row('　依据', `${x.evidence}（可信度 ${CONF_CN[x.confidence] || x.confidence}）`, '', `zdgse-${i}`)}
 					{x.taken ? null : (
 						<div className="horosa-fengshui-liqi-note">
 							<span className="horosa-fengshui-liqi-adopt" role="button" tabIndex={0}

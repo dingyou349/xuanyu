@@ -36,7 +36,7 @@ let sent=false;new MutationObserver(()=>{if(!sent&&out.textContent){sent=true;fe
  .observe(out,{childList:true,subtree:true,characterData:true});
 </script>
 <script>
-import('/src/styles/entry.ts').then(()=>import('/src/direction/TimeLordHeadersV3132.css')).then(()=>{
+import('/src/styles/entry.ts').then(()=>{
 const doc=globalThis['document'];
 const result=Object.fromEntries(['triplicity','keypoints','firdaria'].map(name=>{
  const panel=doc.querySelector('.'+name+'-panel');
@@ -63,7 +63,7 @@ async function capture(size:string){
 describe.skipIf(!browser)('时限页面长内容的滚动',()=>{
  beforeAll(async()=>{
   const root=process.platform==='win32'?realpathSync(resolve('node_modules')):realpathSync(tmpdir());
-  cacheDirectory=mkdtempSync(join(root,'horosa-time-lord-vite-'));
+  cacheDirectory=mkdtempSync(join(root,'xuanyu-time-lord-vite-'));
   server=await createServer({cacheDir:cacheDirectory,configFile:false,logLevel:'error',
    optimizeDeps:{noDiscovery:true,entries:[]},server:{host:'127.0.0.1',port:0,hmr:false,watch:null},
    plugins:[{name:'time-lord-scroll-fixture',configureServer(vite){
@@ -85,7 +85,7 @@ describe.skipIf(!browser)('时限页面长内容的滚动',()=>{
   if(cacheDirectory&&existsSync(cacheDirectory)){
    const root=process.platform==='win32'?realpathSync(resolve('node_modules')):realpathSync(tmpdir());
    const actual=realpathSync(cacheDirectory);
-   if(dirname(actual)!==root||!basename(actual).startsWith('horosa-time-lord-vite-'))throw new Error('Unexpected cache path: '+actual);
+   if(dirname(actual)!==root||!basename(actual).startsWith('xuanyu-time-lord-vite-'))throw new Error('Unexpected cache path: '+actual);
    rmSync(actual,{recursive:true,force:true});
   }
  },30000);

@@ -1,6 +1,7 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {useState,type CSSProperties} from 'react';
+import { PlanetIcon } from '../components/shared/PlanetIcon';
 // The point catalog and labels are the vendored reference data.
 // @ts-expect-error source JS module
 import * as AstroConst from '../renderers/astroClassical/astroConst';
@@ -18,7 +19,11 @@ export function AstroPrimaryObjectSelector({planets,lots,onPlanets,onLots,embedd
   const reason=id===AstroConst.LIFEMASTERDEG74?'七政四余盘':'量化盘（汉堡学派）';
   return <label key={id} title={disabled?`本盘不绘制；请到「${reason}」查看`:undefined} style={{display:'flex',gap:5,alignItems:'center',opacity:disabled?0.55:1}}>
    <Checkbox aria-label={AstroTxtMsg[id]||id} disabled={disabled} checked={!disabled&&selected.includes(id)} onCheckedChange={()=>change(toggle(selected,id))}/>
-   <span aria-hidden="true" style={{fontFamily:AstroConst.LIST_URANIAN.includes(id)?'sans-serif':'ywastrochart'}}>{AstroMsg[id]||''}</span>
+   <PlanetIcon
+    planet={id}
+    size={14}
+    fallback={<span aria-hidden="true" style={{fontFamily:AstroConst.LIST_URANIAN.includes(id)?'sans-serif':'ywastrochart'}}>{AstroMsg[id]||''}</span>}
+   />
    <span>{AstroTxtMsg[id]||id}</span>
   </label>;
  };

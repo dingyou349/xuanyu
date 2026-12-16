@@ -1,7 +1,3 @@
-import { Button as ShadcnButton } from "@/components/ui/button";
-import { HolographicLayers, useHolographicMotion } from "@/components/ui/holographic-surface";
-import { BookOpen } from "lucide-react";
-import { useRef, type ReactNode } from "react";
 import {
   SOLAR_TERMS,
   formatTermMoment,
@@ -15,7 +11,7 @@ import { useSolarTerm } from "../design/useSolarTerm";
 export { useSolarTerm };
 
 /** 24 刻表盘：每刻 15°，当前节气所在刻用当令色，表心放季名。 */
-export function SolarTermDial({ state, size }: { state: SolarTermState; size?: number }) {
+function SolarTermDial({ state, size }: { state: SolarTermState; size?: number }) {
   const currentIndex = state.current.index;
   return (
     <span
@@ -67,75 +63,6 @@ export interface TermPromptCard {
   tag: string;
   title: string;
   prompt: string;
-}
-
-export function AiPromptShortcut({ className, onClick, children }: {
-  className: string;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <div className="xy-holographic-slot grid">
-      <ShadcnButton unstyled type="button"
-        className={`${className} xy-holographic-card`} onClick={onClick}>
-        <HolographicLayers />
-        {children}
-      </ShadcnButton>
-    </div>
-  );
-}
-
-/**
- * 空态：常用问句与节气命书快捷入口，选择后预填问题。
- */
-export function SolarTermOpening({
-  cards,
-  season,
-  onAsk,
-  onBook,
-  description,
-  footer,
-}: {
-  cards: TermPromptCard[];
-  season: SolarTermState;
-  onAsk: (prompt: string) => void;
-  onBook?: () => void;
-  description: string;
-  footer?: ReactNode;
-}) {
-  const opening = useRef<HTMLDivElement>(null);
-  useHolographicMotion(opening);
-  return (
-    <div ref={opening} className="ai-hero-empty-state">
-      <div className="ai-term-opening">
-        <SolarTermHead state={season} showSub={false} />
-        <h2 className="ai-term-motto">今天想研判什么</h2>
-        <p>{description}</p>
-      </div>
-
-      <div className="ai-term-cards" role="region" aria-label="提问建议">
-        {cards.map((card) => (
-          <AiPromptShortcut
-            key={card.key}
-            className="ai-term-card"
-            onClick={() => onAsk(card.prompt)}
-          >
-            <span className="ai-term-card-tag">{card.tag}</span>
-            <span className="ai-term-card-title">{card.title}</span>
-          </AiPromptShortcut>
-        ))}
-      </div>
-
-      {onBook && (
-        <AiPromptShortcut className="ai-term-bookline" onClick={onBook}>
-          <BookOpen size={15} aria-hidden="true" />
-          <strong>拟定节气命书问题</strong>
-        </AiPromptShortcut>
-      )}
-
-      {footer}
-    </div>
-  );
 }
 
 /** 消息流里的节气分界：一条细线夹交节时刻。 */

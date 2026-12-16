@@ -1,0 +1,85 @@
+@layer components {
+/* ==========================================================================
+   玄语统一骨架屏视觉令牌与 Apple SwiftUI 原生静谧呼吸动效
+   唯一令牌源：全面使用 color-mix(in oklab, ...) 精准适配 松墨 / 宣纸 / 素白 三主题
+   ========================================================================== */
+
+:root {
+  --xy-skel-tone-strong: color-mix(in oklab, var(--xy-text) 13%, var(--xy-surface));
+  --xy-skel-tone: color-mix(in oklab, var(--xy-text) 8.5%, var(--xy-surface-sunken));
+  --xy-skel-tone-subtle: color-mix(in oklab, var(--xy-text) 5%, var(--xy-surface-sunken));
+  --xy-skel-base: var(--xy-skel-tone);
+  --xy-skel-surface: var(--xy-surface);
+  --xy-skel-border: color-mix(in oklab, var(--xy-text) 8%, transparent);
+  --xy-skel-duration: 1.8s;
+  --xy-skel-ease: cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+:root[data-theme="paper"][data-xuanyu-tone="snow"] {
+  --xy-skel-tone-strong: color-mix(in oklab, var(--xy-text) 11.5%, var(--xy-surface));
+  --xy-skel-tone: color-mix(in oklab, var(--xy-text) 7%, var(--xy-surface-sunken));
+  --xy-skel-tone-subtle: color-mix(in oklab, var(--xy-text) 4.2%, var(--xy-surface-sunken));
+  --xy-skel-border: color-mix(in oklab, var(--xy-text) 7.5%, transparent);
+}
+
+:root[data-theme="ink"] {
+  --xy-skel-tone-strong: color-mix(in oklab, var(--xy-text) 14%, var(--xy-surface-raised));
+  --xy-skel-tone: color-mix(in oklab, var(--xy-text) 9.5%, var(--xy-surface-raised));
+  --xy-skel-tone-subtle: color-mix(in oklab, var(--xy-text) 5.5%, var(--xy-surface-raised));
+  --xy-skel-surface: var(--xy-surface);
+  --xy-skel-border: color-mix(in oklab, var(--xy-text) 9%, transparent);
+}
+
+@keyframes xy-skel-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.56;
+  }
+}
+
+@keyframes xy-skel-appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+[data-slot="skeleton"] {
+  background-color: var(--xy-skel-tone);
+}
+
+[data-slot="skeleton"][data-tone="strong"] {
+  background-color: var(--xy-skel-tone-strong);
+}
+
+[data-slot="skeleton"][data-tone="subtle"] {
+  background-color: var(--xy-skel-tone-subtle);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="skeleton"] {
+    animation: xy-skel-breathe var(--xy-skel-duration) var(--xy-skel-ease) infinite;
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --xy-skel-tone-strong: GrayText;
+    --xy-skel-tone: GrayText;
+    --xy-skel-tone-subtle: GrayText;
+    --xy-skel-base: GrayText;
+  }
+
+  [data-slot="skeleton"] {
+    forced-color-adjust: none;
+    animation: none;
+  }
+}
+}

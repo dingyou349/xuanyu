@@ -13,6 +13,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
 import time
 
 
@@ -42,18 +43,21 @@ def wait_for_port_release(port, timeout=5):
         time.sleep(0.05)
 
 
-def run(command, watch_parent=True, replace=None, handoff=None, private_stop=None, keep_existing=False):
+def run(command, watch_parent=True, replace=None, handoff=None, private_stop=None, keep_existing=False,
+        stop_on_stdin_close=False, require_new_owner=False):
     if os.name != "nt":
         raise RuntimeError("run-owned.py requires Windows 10 or newer")
     if not command:
         raise ValueError("provide an executable and its arguments after --")
+    if stop_on_stdin_close and handoff:
+        raise ValueError("the stdin stop pipe is only for temporary jobs")
     if replace is not None and not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", replace):
         raise ValueError("replacement key must contain only letters, numbers, dot, underscore or hyphen")
     port_match = re.fullmatch(r'port-(\d+)', replace.lower()) if replace else None
     if port_match and not 1 <= int(port_match.group(1)) <= 65535:
         raise ValueError('preview port must be between 1 and 65535')
-    if keep_existing and not port_match:
-        raise ValueError('--ensure requires a port-<number> role')
+    if (keep_existing or require_new_owner) and not port_match:
+        raise ValueError('--ensure and --claim require a port-<number> role')
     executable = shutil.which(command[0])
     if not executable or not executable.lower().endswith(".exe"):
         raise ValueError("command must be an available .exe (invoke node.exe or cargo.exe directly)")
@@ -176,7 +180,7 @@ def run(command, watch_parent=True, replace=None, handoff=None, private_stop=Non
         if replace:
             workspace = os.path.normcase(str(Path(__file__).resolve().parent.parent))
             digest = hashlib.sha256((workspace + "\0" + replace.lower()).encode("utf-8")).hexdigest()
-            name = "Global\\HorosaPreview-" + digest
+            name = "Global\\XuanyuPreview-" + digest
             admission = kernel.CreateMutexW(None, False, name + "-admission")
             checked(admission)
             lifetime = kernel.CreateMutexW(None, False, name + "-lifetime")
@@ -200,9 +204,11 @@ def run(command, watch_parent=True, replace=None, handoff=None, private_stop=Non
 
             acquire(admission)
             admission_owned = True
-            if keep_existing:
+            if keep_existing or require_new_owner:
                 result = _winapi.WaitForSingleObject(lifetime, 0)
                 if result == _winapi.WAIT_TIMEOUT:
+                    if require_new_owner:
+                        raise RuntimeError('another managed service already owns this port')
                     return 0  # The caller still checks the listener's health.
                 if result not in (0, 0x80):
                     raise OSError("could not acquire service ownership lock")
@@ -239,7 +245,7 @@ def run(command, watch_parent=True, replace=None, handoff=None, private_stop=Non
             original = _winapi.GetStdHandle(standard)
             fallback = None
             try:
-                if original is None or original in (0, -1, ctypes.c_void_p(-1).value):
+                if (index == 0 and stop_on_stdin_close) or original in (None, 0, -1, ctypes.c_void_p(-1).value):
                     fallback = os.open(os.devnull, os.O_RDONLY if index == 0 else os.O_WRONLY)
                     original = msvcrt.get_osfhandle(fallback)
                 duplicate = _winapi.DuplicateHandle(_winapi.GetCurrentProcess(), original,
@@ -261,11 +267,29 @@ def run(command, watch_parent=True, replace=None, handoff=None, private_stop=Non
                                       None, None, byref(startup), byref(info)))
         kernel.CloseHandle(info.thread)
         info.thread = None
+        input_closed = threading.Event()
+        input_error = None
+        if stop_on_stdin_close:
+            def wait_for_input_close():
+                nonlocal input_error
+                try:
+                    while os.read(0, 64):
+                        pass
+                except OSError as error:
+                    input_error = error
+                finally:
+                    input_closed.set()
+
+            threading.Thread(target=wait_for_input_close, daemon=True).start()
         # Small waits let Python process Ctrl+C. Persistent services continue
         # only after their launcher completes the explicit ownership handoff.
         while True:
             if parent and _winapi.WaitForSingleObject(parent, 0) == 0:
                 return 1
+            if stop_on_stdin_close and input_closed.is_set():
+                if input_error:
+                    raise input_error
+                return 0
             if handoff_commit and _winapi.WaitForSingleObject(handoff_commit, 0) == 0:
                 # The launcher signals only after writing the ledger and
                 # completing readiness. Acknowledge before it may exit.
@@ -331,7 +355,8 @@ if __name__ == "__main__":
     handoff = None
     private_stop = None
     keep_existing = bool(args and args[0] == '--ensure')
-    if args and args[0] in ('--replace', '--ensure'):
+    require_new_owner = bool(args and args[0] == '--claim')
+    if args and args[0] in ('--replace', '--ensure', '--claim'):
         if len(args) < 2:
             print(f'run-owned: {args[0]} requires a role key', file=sys.stderr)
             sys.exit(1)
@@ -349,11 +374,15 @@ if __name__ == "__main__":
             sys.exit(1)
         private_stop = args[1]
         args = args[2:]
+    stop_on_stdin_close = bool(args and args[0] == '--stop-on-stdin-close')
+    if stop_on_stdin_close:
+        args = args[1:]
     if args and args[0] == "--":
         args = args[1:]
     try:
         sys.exit(run(args, watch_parent=watch_parent, replace=replace, handoff=handoff,
-                     private_stop=private_stop, keep_existing=keep_existing))
+                     private_stop=private_stop, keep_existing=keep_existing, stop_on_stdin_close=stop_on_stdin_close,
+                     require_new_owner=require_new_owner))
     except KeyboardInterrupt:
         sys.exit(130)
     except (OSError, RuntimeError, ValueError) as error:

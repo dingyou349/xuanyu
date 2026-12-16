@@ -50,11 +50,15 @@ export function isManticPanelSnapshotKey(key: string): key is ManticPanelSnapsho
 /** 结果对象里是否有**真实**可供原版 builder 排版的数据。 */
 export function hasRealManticPanelResult(result: unknown): boolean {
   if (!result || typeof result !== "object" || Array.isArray(result)) return false;
-  const pan = result as Record<string, any>;
+  const pan = result as Record<string, unknown>;
   const snapshot = typeof pan.snapshot === "string" ? pan.snapshot.trim() : "";
   if (snapshot) return true;
-  if (Array.isArray(pan.sections) && pan.sections.some((s: any) => s && Array.isArray(s.rows) && s.rows.length > 0)) return true;
-  if (pan.taixuan && Array.isArray(pan.taixuan.allLines) && pan.taixuan.allLines.length > 0) return true;
+  if (Array.isArray(pan.sections) && pan.sections.some((s) => {
+    const sec = s && typeof s === "object" ? (s as { rows?: unknown }) : null;
+    return sec !== null && Array.isArray(sec.rows) && sec.rows.length > 0;
+  })) return true;
+  const taixuan = pan.taixuan && typeof pan.taixuan === "object" ? (pan.taixuan as { allLines?: unknown }) : null;
+  if (taixuan && Array.isArray(taixuan.allLines) && taixuan.allLines.length > 0) return true;
   return false;
 }
 
@@ -67,7 +71,7 @@ export function buildManticPanelResultSnapshot(key: string, result: unknown): st
   if (!hasRealManticPanelResult(result)) return "";
   let text = "";
   try {
-    text = `${(MANTIC_PANEL_SNAPSHOT_BUILDERS[key] as (pan: any) => string)(result) ?? ""}`.trim();
+    text = `${(MANTIC_PANEL_SNAPSHOT_BUILDERS[key] as (pan: unknown) => string)(result) ?? ""}`.trim();
   } catch {
     return ""; /* builder 异常只丢本次快照，不写半截文本 */
   }

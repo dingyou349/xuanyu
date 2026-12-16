@@ -1,6 +1,7 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import zlib from 'node:zlib';
 import { once } from 'node:events';
 import { createGateway, loadGatewayConfig } from './gateway.mjs';
 import { readFileSync } from 'node:fs';
@@ -27,17 +28,17 @@ test('the skill pilot routes only its two explicit operations and reports missin
   assert.equal((await request(enabled, '/api/v1/techniques/catalog')).status, 200);
   assert.equal((await request(enabled, '/api/v1/techniques/memory')).status, 404);
   assert.equal((await request(enabled, '/api/v1/techniques/run')).status, 405);
-  assert.equal(loadGatewayConfig({ HOROSA_GATEWAY_SKILL_ORIGIN: skillOrigin }).skillOrigin, skillOrigin);
+  assert.equal(loadGatewayConfig({ XUANYU_GATEWAY_SKILL_ORIGIN: skillOrigin }).skillOrigin, skillOrigin);
 });
 
-const gatewayPort = Number(process.env.HOROSA_GATEWAY_TEST_PORT || 0);
+const gatewayPort = Number(process.env.XUANYU_GATEWAY_TEST_PORT || 0);
 const ownedServers = new Set();
 
 async function listen(server, port = 0) {
   ownedServers.add(server);
   server.listen(port, '127.0.0.1');
   await once(server, 'listening');
-  if (process.env.HOROSA_PROXY_PORT_TRACE === '1') console.log('PROXY_TEST_LISTEN pid=' + process.pid + ' port=' + server.address().port);
+  if (process.env.XUANYU_PROXY_PORT_TRACE === '1') console.log('PROXY_TEST_LISTEN pid=' + process.pid + ' port=' + server.address().port);
   return `http://127.0.0.1:${server.address().port}`;
 }
 
@@ -47,7 +48,7 @@ async function close(server) {
   ownedServers.delete(server);
   server.closeAllConnections();
   if (server.listening) await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
-  if (process.env.HOROSA_PROXY_PORT_TRACE === '1') console.log('PROXY_TEST_RELEASED pid=' + process.pid + ' port=' + closedPort);
+  if (process.env.XUANYU_PROXY_PORT_TRACE === '1') console.log('PROXY_TEST_RELEASED pid=' + process.pid + ' port=' + closedPort);
 }
 
 after(async () => {
@@ -75,7 +76,7 @@ async function fixture(cloudHandler) {
       req.on('data', chunk => chunks.push(chunk));
       req.on('end', () => {
         const item = { service, method: req.method, path: req.url, authorization: req.headers.authorization,
-          cookie: req.headers.cookie, origin: req.headers.origin, modelTransport: req.headers['x-horosa-model-transport'], body: Buffer.concat(chunks).toString() };
+          cookie: req.headers.cookie, origin: req.headers.origin, modelTransport: req.headers['x-xuanyu-model-transport'], body: Buffer.concat(chunks).toString() };
         seen.push(item);
         res.writeHead(200, { 'Content-Type': 'application/json', 'X-Upstream': service });
         res.end(JSON.stringify(item));
@@ -103,7 +104,7 @@ test('routes calculation and local storage to Rust, account resources to Node, p
   assert.equal(summary.cookie, undefined);
   assert.equal(summary.origin, undefined);
   assert.equal(cloud.headers['access-control-allow-origin'], 'http://127.0.0.1:5173');
-  assert.match(cloud.headers['access-control-expose-headers'] ?? '', /x-horosa-api-version/i);
+  assert.match(cloud.headers['access-control-expose-headers'] ?? '', /x-xuanyu-api-version/i);
 
   const expected = [
     ['/api/v1/charts/calculate', 'rust'], ['/api/v1/predict/native', 'rust'], ['/api/v1/archives', 'rust'],
@@ -175,13 +176,13 @@ test('allows the local model transport preflight and exposes its not-sent marker
   const f = await fixture(); t.after(f.cleanup);
   const preflight = await request(f.origin, '/api/v1/model-transport', { method: 'OPTIONS', headers: {
     Origin: 'http://127.0.0.1:5173', 'Access-Control-Request-Method': 'POST',
-    'Access-Control-Request-Headers': 'content-type,x-horosa-model-transport',
+    'Access-Control-Request-Headers': 'content-type,x-xuanyu-model-transport',
   }});
   assert.equal(preflight.status, 204);
-  assert.match(preflight.headers['access-control-allow-headers'], /x-horosa-model-transport/i);
-  assert.match(preflight.headers['access-control-expose-headers'], /x-horosa-transport-not-sent/i);
+  assert.match(preflight.headers['access-control-allow-headers'], /x-xuanyu-model-transport/i);
+  assert.match(preflight.headers['access-control-expose-headers'], /x-xuanyu-transport-not-sent/i);
   const forwarded = await request(f.origin, '/api/v1/model-transport', { method: 'POST', headers: {
-    Origin: 'http://127.0.0.1:5173', 'Content-Type': 'application/json', 'X-Horosa-Model-Transport': '1',
+    Origin: 'http://127.0.0.1:5173', 'Content-Type': 'application/json', 'X-Xuanyu-Model-Transport': '1',
   }, body: '{}' });
   assert.equal(forwarded.status, 200);
   assert.equal(f.seen[0].service, 'rust');
@@ -223,12 +224,12 @@ test('reports component health and returns a bounded generic error when an upstr
 });
 
 test('configuration refuses non-loopback targets and wildcard, null, or remote origins', () => {
-  assert.throws(() => loadGatewayConfig({ HOROSA_GATEWAY_RUST_ORIGIN: 'http://example.com:8090' }), /loopback/i);
-  assert.throws(() => loadGatewayConfig({ HOROSA_GATEWAY_PREDICT_ORIGIN: 'http://example.com:19089' }), /loopback/i);
+  assert.throws(() => loadGatewayConfig({ XUANYU_GATEWAY_RUST_ORIGIN: 'http://example.com:8090' }), /loopback/i);
+  assert.throws(() => loadGatewayConfig({ XUANYU_GATEWAY_PREDICT_ORIGIN: 'http://example.com:19089' }), /loopback/i);
   for (const raw of ['*', 'null', 'http://example.com', 'http://localhost:5173/path']) {
-    assert.throws(() => loadGatewayConfig({ HOROSA_GATEWAY_ALLOWED_ORIGINS: raw }), /origin/i, raw);
+    assert.throws(() => loadGatewayConfig({ XUANYU_GATEWAY_ALLOWED_ORIGINS: raw }), /origin/i, raw);
   }
-  assert.throws(() => loadGatewayConfig({ HOROSA_GATEWAY_PORT: '99999' }), /port/i);
+  assert.throws(() => loadGatewayConfig({ XUANYU_GATEWAY_PORT: '99999' }), /port/i);
 });
 
 test('forwards only registered public v2 operations to cloud with their method, query and body intact', async t => {
@@ -246,6 +247,8 @@ test('forwards only registered public v2 operations to cloud with their method, 
     ['POST', '/api/v2/orders/order_1-2/pay'],
     ['POST', '/api/v2/orders/order_1-2/sync'],
     ['POST', '/api/v2/ai/consent'],
+    ['POST', '/api/v2/ai/agent/plan'],
+    ['POST', '/api/v2/ai/agent/turn'],
   ];
   for (const [method, path] of routes) {
     const body = method === 'POST' ? '{"idempotencyKey":"synthetic-key"}' : undefined;
@@ -309,4 +312,77 @@ test('a registered v2 operation reports an unavailable cloud instead of a succes
   assert.equal(JSON.parse(result.body).code, 'BACKEND_UNAVAILABLE');
   assert.doesNotMatch(result.body, /127\.0\.0\.1|Bearer|password/i);
   assert.equal(f.seen.length, 0);
+});
+
+test('compresses large JSON calculation responses when the client accepts gzip', async t => {
+  const largePayload = JSON.stringify({ kind: 'bazi', filler: '丙寅丁卯戊辰己巳'.repeat(400) });
+  const rust = http.createServer((req, res) => {
+    req.resume();
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Content-Length': String(Buffer.byteLength(largePayload)),
+    });
+    res.end(largePayload);
+  });
+  const rustOrigin = await listen(rust);
+  const gateway = createGateway({ rustOrigin, allowedOrigins: ['http://127.0.0.1:5173'] });
+  const origin = await listen(gateway);
+  t.after(async () => Promise.all([close(gateway), close(rust)]));
+
+  const rawReply = await new Promise((resolve, reject) => {
+    const req = http.request(origin, {
+      path: '/api/v1/charts/calculate',
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept-Encoding': 'gzip' },
+      agent: false,
+    }, res => {
+      const chunks = [];
+      res.on('data', chunk => chunks.push(chunk));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, raw: Buffer.concat(chunks) }));
+      res.on('error', reject);
+    });
+    req.on('error', reject);
+    req.end('{}');
+  });
+  assert.equal(rawReply.status, 200);
+  assert.equal(rawReply.headers['content-encoding'], 'gzip');
+  assert.match(rawReply.headers.vary ?? '', /Accept-Encoding/i);
+  assert.ok(rawReply.raw.length < Buffer.byteLength(largePayload) / 4);
+  assert.equal(zlib.gunzipSync(rawReply.raw).toString('utf8'), largePayload);
+});
+
+test('listenWithFallback skips occupied port and gateway recovers when upstream drifts', async t => {
+  const { listenWithFallback } = await import('./main.mjs');
+  const blocker = http.createServer((_req, res) => res.end('foreign'));
+  const blockedOrigin = await listen(blocker);
+  const blockedPort = Number(new URL(blockedOrigin).port);
+
+  const probeServer = createGateway({});
+  ownedServers.add(probeServer);
+  t.after(async () => Promise.all([close(probeServer), close(blocker)]));
+  const bound = await listenWithFallback(probeServer, blockedPort, { host: '127.0.0.1', fallback: true, range: 5, allowEphemeral: true });
+  assert.equal(bound.drifted, true);
+  assert.notEqual(bound.port, blockedPort);
+
+  // Upstream drift failover on ECONNREFUSED:
+  const replacementRust = http.createServer((req, res) => {
+    req.resume();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ driftedRust: true, path: req.url }));
+  });
+  const replacementOrigin = await listen(replacementRust);
+  const deadRust = http.createServer((_req, res) => res.end('dead'));
+  const deadOrigin = await listen(deadRust);
+  await close(deadRust);
+
+  const gw = createGateway({
+    rustOrigin: deadOrigin,
+    resolveUpstreamOrigin: async kind => kind === 'rust' ? replacementOrigin : null,
+  });
+  const gwOrigin = await listen(gw);
+  t.after(async () => Promise.all([close(gw), close(replacementRust)]));
+
+  const res = await request(gwOrigin, '/api/v1/charts/calculate', { method: 'POST', body: '{}' });
+  assert.equal(res.status, 200);
+  assert.deepEqual(JSON.parse(res.body), { driftedRust: true, path: '/api/v1/charts/calculate' });
 });

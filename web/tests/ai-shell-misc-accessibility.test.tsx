@@ -36,9 +36,9 @@ describe('shared UI interaction semantics', () => {
       return <AiAdvancedPanel settings={settings} onChangeSettings={setSettings} />;
     }
     render(<Fixture />);
-    const checkbox = screen.getByRole('checkbox', { name: 'JSON 输出模式' });
+    const checkbox = screen.getByRole('checkbox', { name: '按结构化格式输出（JSON）' });
     expect(checkbox).not.toBeChecked();
-    fireEvent.click(screen.getByText('JSON 输出模式'));
+    fireEvent.click(screen.getByText('按结构化格式输出（JSON）'));
     expect(checkbox).toBeChecked();
   });
 
@@ -69,7 +69,7 @@ describe('shared UI interaction semantics', () => {
       params: { date: '2000-01-01', time: '12:00:00', zone: '+08:00', latitude: 30, longitude: 120, gender: 'male' },
       coreVersion: 'test', calculatedAt: '2026-01-01' }], ids: [], onToggleSource: toggle,
       busy: false, isJobActive: false, parent: null, onPreparePreview: vi.fn(), preview: null, consent: false, onSetConsent: vi.fn(),
-      question: '', onSetQuestion: vi.fn(), template: 'general', onSetTemplate: vi.fn(), isStreaming: false,
+      question: '', onSetQuestion: vi.fn(), isStreaming: false,
       onSendStreamChat: vi.fn(), canSubmit: false, onSubmit: vi.fn(), mode: 'inspector-full' };
     render(<AiPromptComposer {...props} />);
     const caption = screen.getByText('测试存档');

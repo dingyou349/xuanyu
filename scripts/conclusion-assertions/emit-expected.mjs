@@ -13,15 +13,20 @@
 // 只读 spec.json / 金标 / oracle，只写本目录 expected.json。
 import fs from 'node:fs';
 import path from 'node:path';
-import zlib from 'node:zlib';
-import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..', '..');
-const GOLD_DIR = 'rust/server-rs/tests/goldens';
-const ORACLE = 'web/src-tauri/test-data/lingqi-original-oracle.json';
-const SPECP = path.join(__dirname, 'spec.json');
-const OUTP = path.join(__dirname, 'expected.json');
+import {
+  GOLD_DIR,
+  HERE,
+  LINGQI_PATHS,
+  ORACLE_REL,
+  countDistinct,
+  loadGolden,
+  loadOracle,
+  loadSpec,
+  resolveRelPath,
+  sha256,
+} from './lib.mjs';
+
+const OUTP = path.join(HERE, 'expected.json');
 
 // 端点级样本：18 个技法 kind 目前只有 /charts/calculate 的 kind 级金标、没有任何端点级
 // 对照（docs/parity/2026-10-22-golden-coverage-audit.md §4 末段）。每条样本钉住
@@ -38,27 +43,11 @@ const ENDPOINTS = [
   { endpoint: '/geomancy/reading', kind: 'geomancy', caseId: 'b02-q', fields: ['reading.ascendantFigure.nameZh', 'reading.judge.nameZh', 'figures[0].nameZh'] },
 ];
 
-const SPEC = JSON.parse(fs.readFileSync(SPECP, 'utf8'));
-const resolve = (root, p) => {
-  let cur = root;
-  for (const seg of p.split('.')) {
-    if (cur == null) return { ok: false };
-    const m = seg.match(/^(.*?)\[(\d+)\]$/);
-    if (m) {
-      const base = m[1] ? cur[m[1]] : cur;
-      if (!Array.isArray(base) || base.length <= Number(m[2])) return { ok: false };
-      cur = base[Number(m[2])];
-    } else {
-      if (typeof cur !== 'object' || !(seg in cur)) return { ok: false };
-      cur = cur[seg];
-    }
-  }
-  return { ok: true, v: cur };
-};
+const SPEC = loadSpec();
+const resolve = resolveRelPath;
 // spec.json 的路径带 "result." 前缀（金标 case.response.result 之下的路径），
 // oracle 的路径带 "oracle." 前缀。冻结件里原样保留前缀，Rust 侧按前缀选根。
 const stripResult = (p) => (p.startsWith('result.') ? p.slice('result.'.length) : p);
-const loadGolden = (kind) => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, GOLD_DIR, kind + '.json.gz'))).toString('utf8'));
 
 const kinds = [];
 let rows = 0;
@@ -74,13 +63,12 @@ for (const kind of Object.keys(SPEC)) {
     const rel = stripResult(p);
     const r0 = resolve(first.response.result, rel);
     if (!r0.ok) throw new Error('path missing in first case: ' + kind + ' :: ' + p);
-    const seen = new Set();
-    for (const c of file.cases) { const r = resolve(c.response.result, rel); if (r.ok) seen.add(JSON.stringify(r.v)); }
+    const distinct = countDistinct(file.cases, rel);
     assertions.push({
       path: p,
       value: r0.v,
-      distinctAcrossCases: seen.size,
-      constantAcrossCases: file.cases.length >= 8 && seen.size === 1,
+      distinctAcrossCases: distinct,
+      constantAcrossCases: file.cases.length >= 8 && distinct === 1,
     });
   }
   rows += assertions.length;
@@ -88,17 +76,9 @@ for (const kind of Object.keys(SPEC)) {
 }
 
 // lingqijing 与 build.mjs 的 LINGQI 列表一致：参考真值在桌面端 JS oracle，不在 BFF 金标。
-const LINGQI = [
-  'oracle.seededCases[0].expected.counts',
-  'oracle.structuralCases[0].counts',
-  'oracle.structuralCases[0].expectedGuaName',
-  'oracle.structuralCases[0].expectedGuaYao',
-  'oracle.structuralCases[0].expected.layers[0].xing',
-  'oracle.timeCases[0].expectedSeed',
-];
-const oracle = JSON.parse(fs.readFileSync(path.join(ROOT, ORACLE), 'utf8'));
-const lingqi = { oraclePath: ORACLE, assertions: [] };
-for (const p of LINGQI) {
+const oracle = loadOracle();
+const lingqi = { oraclePath: ORACLE_REL, assertions: [] };
+for (const p of LINGQI_PATHS) {
   const r = resolve(oracle, p.slice('oracle.'.length));
   if (!r.ok) throw new Error('path missing in oracle: ' + p);
   lingqi.assertions.push({ path: p, value: r.v });
@@ -129,7 +109,7 @@ for (const e of ENDPOINTS) {
 
 const payload = {
   schema: 1,
-  provenance: 'scripts/conclusion-assertions/emit-expected.mjs <= ' + GOLD_DIR + '/*.json.gz + ' + ORACLE + '；冻结当前结论值，重录金标或改 spec.json 后必须重跑本脚本并 review diff',
+  provenance: 'scripts/conclusion-assertions/emit-expected.mjs <= ' + GOLD_DIR + '/*.json.gz + ' + ORACLE_REL + '；冻结当前结论值，重录金标或改 spec.json 后必须重跑本脚本并 review diff',
   spec: 'scripts/conclusion-assertions/spec.json',
   kinds,
   lingqijing: lingqi,
@@ -137,7 +117,7 @@ const payload = {
 };
 const text = JSON.stringify(payload, null, 2) + '\n';
 fs.writeFileSync(OUTP, text, 'utf8');
-const sha = crypto.createHash('sha256').update(text).digest('hex');
+const sha = sha256(text);
 console.log('expected.json: kinds ' + kinds.length + ' / rows ' + rows + ' + lingqi ' + lingqi.assertions.length + ' = ' + (rows + lingqi.assertions.length) + ' / endpoints ' + endpoints.length);
 console.log('endpoint cases differing from first case: ' + endpoints.filter((e) => e.differsFromFirstCase).length + '/' + endpoints.length);
 console.log('bytes ' + Buffer.byteLength(text) + ' sha256 ' + sha);

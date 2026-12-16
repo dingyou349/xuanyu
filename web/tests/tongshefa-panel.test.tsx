@@ -1,13 +1,15 @@
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { TongSheFaPanel, __resetTongSheFaDrafts } from "../src/renderers/TongSheFaPanel";
+import { TongSheFaPanel, __resetTongSheFaDrafts } from "../src/renderers/tongshefa/TongSheFaPanel";
 import { computeTongSheFa, DEFAULT_SELECTION } from "../src/platform/tongshefa/compute";
 import { collectAiSnapshots, collectMountedAiSnapshots, __resetAiSnapshots } from "../src/ai/snapshotRegistry";
 // [task-17] collectAiSnapshots() 现会并入 techniqueSnapshots 的持久化模块快照（原版 moduleAiSnapshot 语义：
 // 出盘即存、跨页可挂载）。故测试隔离需同时清空它；「unmount 后不再注册」仍以挂载视图断言，原意不变。
 import { __resetTechniqueSnapshots, loadTechniqueSnapshot } from "../src/ai/techniqueSnapshots";
 import { techniqueContentStore } from "../src/ai/techniqueContentSettings";
+import { writeFileSync } from "node:fs";
+import { shortTongSheFaName, tongSheFaChoices, tongSheFaPlan } from "../../scripts/audit/lib/technique-workbench-choices.mjs";
 
 const archive = vi.hoisted(() => ({ saveLocal: vi.fn() }));
 vi.mock("../src/archive/repository", () => ({ archiveRepository: archive }));
@@ -35,6 +37,49 @@ beforeEach(() => {
 });
 
 const defaultChart = { kind: "tongshefa", name: "统摄法", params: { options: { ...DEFAULT_SELECTION } } };
+
+it("逐项实际改选四个八卦控件，绑定三个盘面和完整挂载快照", async () => {
+  techniqueContentStore.save({ "tongshefa:爻位": true });
+  render(<TongSheFaPanel chart={defaultChart} />);
+  const rows = [];
+  for (const item of tongSheFaPlan) {
+    const controls = () => Object.fromEntries(Object.entries(tongSheFaChoices).map(([field, label]) => {
+      const text = screen.getByRole("combobox", { name: label }).textContent?.trim() ?? "";
+      const value = /^[☰☱☲☳☴☵☶☷]\s+([乾兑离震巽坎艮坤])/.exec(text)?.[1];
+      expect(value, `${label}: ${text}`).toBeTruthy();
+      return [field, value];
+    }));
+    const before = controls();
+    expect(before[item.field]).not.toBe(item.value);
+    const label = tongSheFaChoices[item.field];
+    fireEvent.click(screen.getByRole("combobox", { name: label }));
+    const offered = screen.getAllByRole("option");
+    const option = offered.find(node => node.textContent?.trim().endsWith(`（${item.value}）`));
+    expect(option, item.id).toBeDefined();
+    const choices = offered.map(node => node.textContent?.trim());
+    fireEvent.pointerDown(option!, { pointerType: "mouse" });
+    fireEvent.click(option!);
+    const selection = controls();
+    expect(selection).toEqual(item.selection);
+    const panels = Object.fromEntries(["本卦", "互潜", "错亲"].map(title => {
+      const panel = screen.getByLabelText(`统摄盘·${title}`);
+      const names = [...panel.querySelectorAll(".tongshefa-hexagrams strong")].map(el => shortTongSheFaName(el.textContent ?? ""));
+      const stacks = [...panel.querySelectorAll("tbody [role=img]")].map(el => el.getAttribute("aria-label")?.replace(/^自上而下 /, ""));
+      expect(names, title).toHaveLength(2);
+      expect(stacks, title).toHaveLength(4);
+      return [title, { names, stacks }];
+    }));
+    const mounted = collectMountedAiSnapshots();
+    const saved = loadTechniqueSnapshot("tongshefa")?.content;
+    expect(mounted).toHaveLength(1);
+    expect(mounted[0].id).toBe("tongshefa.pan");
+    expect(mounted[0].text).toBe(saved);
+    rows.push({ id: item.id, before, choices, selection, panels, snapshot: saved });
+  }
+  if (process.env.XUANYU_WORKBENCH_CHOICE_OUTPUT) {
+    writeFileSync(process.env.XUANYU_WORKBENCH_CHOICE_OUTPUT, JSON.stringify(rows), { flag: "wx" });
+  }
+}, 30_000);
 
 describe("统摄法面板 · 统摄盘与起局输入", () => {
   it("占时使用紧凑输入，改变上下文不重起统摄盘", () => {

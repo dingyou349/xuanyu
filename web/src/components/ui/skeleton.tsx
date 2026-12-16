@@ -1,14 +1,21 @@
-import { cn } from "@/design/cn"
+import { cn } from "@/design/cn";
+import "./skeleton.css";
 
-function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+export type SkeletonTone = "strong" | "base" | "subtle";
+
+export interface SkeletonProps extends React.ComponentProps<"div"> {
+  tone?: SkeletonTone;
+}
+
+function Skeleton({ className, tone = "base", ...props }: SkeletonProps) {
   return (
     <div
       data-slot="skeleton"
-      data-solid-glass="skeleton"
-      className={cn("motion-safe:animate-pulse rounded-md bg-muted", className)}
+      data-tone={tone === "base" ? undefined : tone}
+      className={cn("rounded-md", className)}
       {...props}
     />
-  )
+  );
 }
 
-export { Skeleton }
+export { Skeleton };

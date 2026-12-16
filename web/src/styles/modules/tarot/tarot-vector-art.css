@@ -1,0 +1,193 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ============================================================================
+ * 塔罗精致烫金牌背 SVG、6 套古典牌矢量神秘学卡面与放大灯箱
+ * ============================================================================ */
+
+.tarot-card-back {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+  background:
+    radial-gradient(circle at 50% 42%, var(--tarot-back-center) 0%, var(--tarot-back-mid) 62%, var(--tarot-back-edge) 100%);
+  border: 1px solid var(--tarot-back-border);
+  overflow: hidden;
+  color: var(--tarot-back-gold);
+}
+
+.tarot-card-back-svg { width: 100%; height: 100%; display: block; }
+
+.tarot-card-back-prompt {
+  @apply absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 7px;
+  border-radius: var(--xy-radius-full);
+  background: var(--tarot-back-prompt-bg);
+  border: 1px solid var(--tarot-back-border);
+  color: var(--tarot-back-gold);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.tarot-vector-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 6% 7%;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 50% 44%, var(--tarot-foil-gold-soft) 0%, transparent 62%),
+    linear-gradient(180deg, var(--tarot-vector-top) 0%, var(--tarot-vector-bottom) 100%);
+  color: var(--tarot-vector-ink);
+  overflow: hidden;
+}
+
+.tarot-vector-face::before {
+  content: "";
+  @apply pointer-events-none absolute inset-1;
+  border-radius: 3px;
+  border: 1px solid var(--tarot-back-border);
+}
+
+.tarot-vector-face.is-reversed-face { transform: rotate(180deg); }
+
+.tarot-vector-face-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  font-size: clamp(8.5px, calc(var(--tarot-card-width, 96px) / 11), 11px);
+  color: var(--tarot-back-gold);
+  font-family: var(--xy-font-mono);
+  line-height: 1.1;
+}
+
+.tarot-face-preview-popup .tarot-vector-face-top { font-size: 15px; padding: 2px 4px; }
+.tarot-face-preview-popup .tarot-vector-face-en { font-size: 13px; letter-spacing: 0.1em; }
+.tarot-face-preview-popup .tarot-thoth-scale-bar > span { width: 11px; height: 5px; }
+
+.tarot-vector-face-emblem {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  color: var(--tarot-back-gold);
+}
+
+.tarot-vector-face-svg { width: 68%; max-width: 68px; height: auto; max-height: 76%; }
+.tarot-vector-plate-svg { width: 92%; height: 94%; max-width: 100%; max-height: 100%; display: block; }
+
+.tarot-vector-face.tarot-vector-thoth {
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--thoth-accent) 24%, transparent) 0%, transparent 62%),
+    linear-gradient(180deg, var(--thoth-bg-dark) 0%, var(--tarot-back-edge) 100%);
+}
+
+.tarot-vector-face.tarot-vector-thoth::before {
+  border-color: color-mix(in srgb, var(--thoth-accent) 54%, transparent);
+}
+
+.tarot-thoth-glyphs { letter-spacing: 0.06em; color: var(--thoth-accent); }
+.tarot-thoth-scale-bar { display: inline-flex; align-items: center; gap: 2.5px; margin-bottom: 1px; }
+.tarot-thoth-scale-bar > span { display: inline-block; width: 6px; height: 3.5px; border-radius: 1px; border: 0.5px solid var(--tarot-scale-border); }
+
+.tarot-vector-face.tarot-vector-kipper {
+  background:
+    radial-gradient(circle at 50% 48%, var(--tarot-foil-gold-soft) 0%, transparent 64%),
+    linear-gradient(180deg, var(--tarot-kipper-top) 0%, var(--tarot-kipper-bottom) 100%);
+  color: var(--tarot-vector-ink);
+}
+
+.tarot-vector-face.tarot-vector-kipper::before { border-color: var(--tarot-kipper-border); }
+.tarot-kipper-polarity { font-size: 1.05em; filter: brightness(1.3); }
+
+.tarot-vector-face.tarot-vector-renaissance {
+  background:
+    repeating-linear-gradient(45deg, var(--tarot-ren-hatch) 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(-45deg, var(--tarot-ren-hatch) 0 6px, transparent 6px 12px),
+    linear-gradient(180deg, var(--tarot-ren-top) 0%, var(--tarot-ren-bottom) 100%);
+}
+
+.tarot-vector-face.tarot-vector-renaissance::before { border-color: var(--tarot-ren-border); }
+
+.tarot-vector-gap-badge {
+  font-size: clamp(7px, calc(var(--tarot-card-width, 96px) / 14), 8.5px);
+  color: var(--tarot-ren-gold);
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+}
+
+.tarot-art-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border-radius: var(--xy-radius-full);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  border: 1px solid transparent;
+}
+
+.tarot-art-tier-pill.is-historical {
+  background: color-mix(in srgb, var(--xy-accent) 13%, transparent);
+  border-color: color-mix(in srgb, var(--xy-accent) 34%, transparent);
+  color: var(--xy-accent);
+}
+
+.tarot-art-tier-pill.is-public_domain_skin {
+  background: color-mix(in srgb, var(--tarot-tier-pd) 14%, transparent);
+  border-color: color-mix(in srgb, var(--tarot-tier-pd) 38%, transparent);
+  color: color-mix(in srgb, var(--tarot-tier-pd-ink) 80%, var(--xy-text));
+}
+
+.tarot-art-tier-pill.is-vector_art {
+  background: color-mix(in srgb, var(--tarot-tier-vector) 14%, transparent);
+  border-color: color-mix(in srgb, var(--tarot-tier-vector) 36%, transparent);
+  color: color-mix(in srgb, var(--tarot-tier-vector) 76%, var(--xy-text));
+}
+
+.tarot-vector-face-glyph { font-size: clamp(16px, calc(var(--tarot-card-width, 96px) * 0.28), 34px); line-height: 1; }
+
+.tarot-vector-face-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding-top: 3px;
+  border-top: 1px solid var(--tarot-altar-inner-line);
+}
+
+.tarot-vector-face-en {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(7.5px, calc(var(--tarot-card-width, 96px) / 13), 9.5px);
+  color: var(--tarot-vector-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ---------- 放大牌面灯箱 ---------- */
+.tarot-face-preview-stage {
+  background:
+    radial-gradient(ellipse 70% 62% at 50% 45%, var(--tarot-altar-center) 0%, var(--tarot-altar-bg) 60%, var(--tarot-altar-edge) 100%);
+  border: 1px solid var(--tarot-altar-border);
+}
+
+.tarot-face-preview-glyph { color: var(--tarot-foil-gold); }
+.tarot-face-preview-caption { color: var(--tarot-altar-text-secondary); }
+}

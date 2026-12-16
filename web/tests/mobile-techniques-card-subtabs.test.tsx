@@ -30,7 +30,7 @@ function mount(onSelectTarget = vi.fn()) {
 it.each([
   ["占星", "西方本命"],
   ["辅盘", "14 个子技法"],
-  ["组合盘（独立计算）", "双人组合星盘"],
+  ["合盘", "7 个子技法"],
 ])("技法卡片主按钮只显示名称：%s", (name, description) => {
   mount();
   const tile = within(moduleCard(name)).getByRole("button", { name });
@@ -112,14 +112,17 @@ describe("模块与菜单的归属歧义", () => {
     expect(onSelectTarget).toHaveBeenCalledExactlyOnceWith(menu, tab);
   });
 
-  it("七政使用工作台名称，专项组合盘仍可直接计算", () => {
-    const { onSelectTarget, onSelectTechnique } = mount();
+  it("七政使用工作台名称，且不再额外拆出独立计算组合盘", () => {
+    const { onSelectTarget } = mount();
     const card = moduleCard("七政");
     expect(within(card).queryByRole("group", { name: /子技法/ })).toBeNull();
     fireEvent.click(within(card).getByRole("button", { name: "七政" }));
     expect(onSelectTarget).toHaveBeenCalledExactlyOnceWith("guolao");
-    fireEvent.click(screen.getByRole("button", { name: "组合盘（独立计算）" }));
-    expect(onSelectTechnique).toHaveBeenCalledExactlyOnceWith("composite");
+    expect(screen.queryByRole("button", { name: "组合盘（独立计算）" })).toBeNull();
+    const composite = within(within(moduleCard("合盘")).getByRole("group", { name: "合盘子技法" }))
+      .getByRole("button", { name: "组合盘" });
+    fireEvent.click(composite);
+    expect(onSelectTarget).toHaveBeenCalledWith("relativechart", "Composite");
   });
 
   it("辅盘只标记当前子页，即使多个子页使用同一个计算 kind", () => {

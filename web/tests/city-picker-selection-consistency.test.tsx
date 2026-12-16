@@ -1,77 +1,77 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { CityPickerModal } from "../src/components/CityPickerModal";
 import { AuxiliaryDerivedSidebar } from "../src/renderers/auxiliary/AuxiliaryDerivedSidebar";
 
-it("matches the default district and displayed coordinates to a city selected by name", () => {
+it("selects a hot city chip with matching coordinates and auto-detected timezone", () => {
   const confirm = vi.fn();
-  render(<CityPickerModal isOpen initialCityName="杭州" initialLongitude={0} initialLatitude={0}
+  render(<CityPickerModal isOpen initialCityName="北京" initialLongitude={116.4} initialLatitude={39.9}
     onConfirm={confirm} onCancel={() => {}} />);
-  expect(screen.getByText(/浙江 · 杭州 · 上城区/)).toBeVisible();
-  expect(screen.getByText(/E 120\.17° · N 30\.24°/)).toBeVisible();
+  const hotCities = screen.getByRole("group", { name: "常用城市快选" });
+  fireEvent.click(within(hotCities).getByRole("button", { name: "杭州" }));
+  expect(screen.getByText(/120°9′/)).toBeVisible();
+  expect(screen.getByText(/30°16′/)).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "确定" }));
   expect(confirm).toHaveBeenCalledWith(expect.objectContaining({
-    province: "浙江", city: "杭州", district: "上城区", fullName: "浙江 杭州 上城区",
-    longitude: 120.1693, latitude: 30.2425,
+    city: "杭州", fullName: "杭州", zone: "+08:00",
+    longitude: 120.1551, latitude: 30.2741,
   }));
 });
 
-it("resets the default city and district together when only a province is named", () => {
+it("finds cities in a province via global city search and confirms accurate coordinates", async () => {
   const confirm = vi.fn();
-  render(<CityPickerModal isOpen initialCityName="浙江" initialLongitude={0} initialLatitude={0}
+  render(<CityPickerModal isOpen initialCityName="北京" initialLongitude={116.4} initialLatitude={39.9}
     onConfirm={confirm} onCancel={() => {}} />);
-  expect(screen.getByText(/浙江 · 杭州 · 上城区/)).toBeVisible();
+  const search = screen.getByRole("combobox", { name: "搜索城市地区" });
+  fireEvent.change(search, { target: { value: "杭州" } });
+  const option = await screen.findByRole("option", { name: /杭州/ });
+  fireEvent.click(option);
   fireEvent.click(screen.getByRole("button", { name: "确定" }));
-  expect(confirm).toHaveBeenCalledWith(expect.objectContaining({province: "浙江", city: "杭州", district: "上城区"}));
+  expect(confirm).toHaveBeenCalledWith(expect.objectContaining({
+    city: expect.stringContaining("杭州"), zone: "+08:00",
+  }));
 });
 
-it("lets a keyboard user select a city search result", () => {
+it("lets a user search and select an overseas city with automatic DST-aware timezone", async () => {
   const confirm = vi.fn();
   render(<CityPickerModal isOpen onConfirm={confirm} onCancel={() => {}} />);
   const search = screen.getByRole("combobox", { name: "搜索城市地区" });
-  expect(search).toHaveAttribute("aria-expanded", "false");
   fireEvent.change(search, { target: { value: "东京" } });
-  expect(search).toHaveAttribute("aria-expanded", "true");
-  expect(screen.getAllByRole("option").length).toBeGreaterThan(0);
-  fireEvent.keyDown(search, { key: "ArrowDown" });
-  expect(search.getAttribute("aria-activedescendant")).toBeTruthy();
-  fireEvent.keyDown(search, { key: "Enter" });
-  expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ fullName: expect.stringContaining("东京") }));
+  const tokyo = await screen.findByRole("option", { name: /东京/ });
+  fireEvent.click(tokyo);
+  fireEvent.click(screen.getByRole("button", { name: "确定" }));
+  expect(confirm).toHaveBeenCalledWith(expect.objectContaining({
+    fullName: expect.stringContaining("东京"),
+    zone: "+09:00",
+  }));
 });
 
 it("associates the visible custom location label with its input", () => {
   render(<CityPickerModal isOpen onConfirm={() => {}} onCancel={() => {}} />);
-  fireEvent.click(screen.getByRole("button", { name: /自定义地址/ }));
   expect(screen.getByRole("textbox", { name: "地点名称" })).toBeVisible();
 });
 
-
-it("lets Escape dismiss city suggestions while preserving the location picker", () => {
+it("lets a user clear search text via the clear button while keeping the picker open", () => {
   const cancel = vi.fn();
   render(<CityPickerModal isOpen onConfirm={() => {}} onCancel={cancel} />);
   const search = screen.getByRole("combobox", { name: "搜索城市地区" });
   fireEvent.change(search, { target: { value: "东京" } });
-  search.focus();
-  fireEvent.keyDown(search, { key: "Escape" });
-  expect(screen.queryByRole("option")).not.toBeInTheDocument();
   expect(search).toHaveValue("东京");
+  fireEvent.click(screen.getByRole("button", { name: "清除城市搜索" }));
+  expect(search).toHaveValue("");
   expect(cancel).not.toHaveBeenCalled();
-  expect(search).toHaveAttribute("aria-expanded", "false");
-  fireEvent.keyDown(search, { key: "Escape" });
-  expect(cancel).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("dialog", { name: "出生地点选择" })).toBeVisible();
 });
 
-
-it("does not confirm a highlighted city during IME composition", () => {
+it("does not apply manual coordinates during IME composition on Enter", async () => {
   const confirm = vi.fn();
-  render(<CityPickerModal isOpen onConfirm={confirm} onCancel={() => {}} />);
-  const search = screen.getByRole("combobox", { name: "搜索城市地区" });
-  fireEvent.change(search, { target: { value: "东京" } });
-  search.focus();
-  fireEvent.keyDown(search, { key: "ArrowDown" });
-  fireEvent.keyDown(search, { key: "Enter", keyCode: 13, which: 13, isComposing: true });
-  expect(confirm).not.toHaveBeenCalled();
-  expect(search).toHaveValue("东京");
+  render(<CityPickerModal isOpen initialCityName="北京" initialLongitude={116.4} initialLatitude={39.9}
+    onConfirm={confirm} onCancel={() => {}} />);
+  const nameInput = screen.getByRole("textbox", { name: "地点名称" });
+  fireEvent.change(nameInput, { target: { value: "东京测试" } });
+  fireEvent.keyDown(nameInput, { key: "Enter", keyCode: 229, isComposing: true });
+  await waitFor(() => expect(confirm).not.toHaveBeenCalled());
+  expect(screen.getByText(/116°24′/)).toBeVisible();
 });
 
 it("changes a divisional chart's location and date-specific zone without changing its clock", () => {

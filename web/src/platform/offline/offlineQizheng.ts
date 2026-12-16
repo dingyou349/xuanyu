@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * 离线计算引擎 - 七政四余古法 (QiZheng / GuoLao)
  *
@@ -9,9 +8,9 @@
  */
 import { offlineTechniqueUnavailable } from "./offlineUnavailable";
 
-export function computeQizhengFull(_params: any): any {
-  offlineTechniqueUnavailable(
+export function computeQizhengFull(_params?: unknown): never {
+  return offlineTechniqueUnavailable(
     "qizheng",
-    "七政四余本命的原生 Rust 引擎尚未接入，离线近似星位一律拒绝"
+    "七政四余需调用本机高精度历算核心，当前环境暂不可用"
   );
 }

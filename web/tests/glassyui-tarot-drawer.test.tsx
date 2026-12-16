@@ -1,12 +1,11 @@
 import React, { useRef, useState } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { TarotCardDetailDrawer } from "../src/renderers/tarot/TarotCardDetailDrawer";
 import { sourceDeck } from "../src/renderers/tarot/starqueNativeContract";
 
 const card = { id: 68, sid: "p06", name_cn: "钱币六", name_en: "Six of Pentacles", arcana: "minor", suit: "pentacles", number: 6, element: "earth", symbol: "●", astro: "taurus", path: 26, sephira: 6, decanTitle: "Success", decanPlanet: "moon", decanSign: "taurus", meaningsManual: { up: "公平分享", rev: "不公" } };
 const draws = [{ position: { label: "过去" } }, { position: { label: "现在" } }];
-afterEach(cleanup);
 
 describe("塔罗单卡详情玻璃抽屉", () => {
   it("点触牌位后保留抽屉的返回目标，即使浏览器没有聚焦该按钮", async () => {
@@ -36,7 +35,7 @@ describe("塔罗单卡详情玻璃抽屉", () => {
     const drawer = await screen.findByRole("dialog", {name:"单卡全景详情"});
     await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
     expect(document.body.style.overflow).toBe("hidden");
-    fireEvent.click(within(drawer).getByRole("button", {name:"下一牌位 ›"}));
+    fireEvent.click(within(drawer).getByRole("button", {name:"下一牌位"}));
     expect(select).toHaveBeenCalledWith(1);
     expect(screen.getByRole("dialog", {name:"单卡全景详情"})).toBeInTheDocument();
     fireEvent.keyDown(document.activeElement!, {key:"Escape"});

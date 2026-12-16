@@ -2,11 +2,14 @@
 import { describe, expect, it } from "vitest";
 import { readRoute, routeHash, bottomTabForPage } from "../src/routes/appRoute";
 import { TECHNIQUE_MENU, menuGroups } from "../src/design/techniqueMenu";
-import { COMPLETE_MODULE_DIRECTORY } from "../src/components/moduleForm/completeModuleDirectory";
-import { CLIENT_STANDALONE_MODULES } from "../src/components/moduleForm/moduleConstants";
+import { COMPLETE_MODULE_DIRECTORY } from "../src/components/module-form/completeModuleDirectory";
+import { CLIENT_STANDALONE_MODULES } from "../src/components/module-form/moduleConstants";
 import * as registry from "../src/domainRegistry";
 import { METAPHYSICAL_REALMS, TECHNIQUE_METADATA, getClusterForModule, getRealmForModule } from "../src/domainRegistry";
-import { MENU_UNREACHABLE_KIND_SET } from "../src/design/kindEntry";
+const MENU_UNREACHABLE_KIND_SET: ReadonlySet<string> = new Set([
+  "secondary", "profection", "solararc", "solarreturn", "lunarreturn", "planetaryarc", "zodiacalrelease",
+  "analysis", "harmonic", "draconic", "relocation", "composite", "nongli",
+]);
 import { contractKinds, menuReachableKinds } from "./helpers/contractCatalog";
 
 describe("design-routes", () => {
@@ -62,6 +65,8 @@ describe("routes", () => {
     expect(bottomTabForPage("astrodata")).toBe("lidian");
     expect(bottomTabForPage("xuanshi")).toBe("lidian");
     expect(bottomTabForPage("planetarium")).toBe("lidian");
+    expect(bottomTabForPage("dianji")).toBe("lidian");
+    expect(bottomTabForPage("verify")).toBe("lidian");
     expect(bottomTabForPage("home")).toBe("home");
     expect(bottomTabForPage("ai")).toBe("ai");
   });
@@ -71,9 +76,11 @@ describe("routes", () => {
   });
 
   it("keeps content page hashes stable", () => {
-    window.location.hash = "#astrodata";
-    expect(readRoute()).toMatchObject({ page: "astrodata", step: "input" });
-    expect(routeHash(readRoute())).toBe("#astrodata");
+    for (const contentPage of ["astrodata", "dianji", "verify"] as const) {
+      window.location.hash = `#${contentPage}`;
+      expect(readRoute()).toMatchObject({ page: contentPage, step: "input" });
+      expect(routeHash(readRoute())).toBe(`#${contentPage}`);
+    }
   });
 
   it("redirects legacy auxiliary pages into the 辅盘 workbench", () => {
@@ -103,8 +110,8 @@ describe("routes", () => {
 
 describe("design-technique-menu", () => {
 describe("technique menu", () => {
-  it("covers the remaining 27 main menus", () => {
-    expect(TECHNIQUE_MENU).toHaveLength(27);
+  it("covers the 29 main menus (including dianji & verify)", () => {
+    expect(TECHNIQUE_MENU).toHaveLength(29);
     expect(menuGroups()).toEqual(["命", "卜", "工具"]);
   });
 
@@ -144,7 +151,7 @@ describe("technique menu", () => {
     expect(searchText("zeri")).toContain("择吉");
   });
 
-  it("子页签结构锁：8 组子页签菜单 + 19 条单技法入口", () => {
+  it("子页签结构锁：8 组子页签菜单 + 21 条单技法入口", () => {
     const withSubtabs = TECHNIQUE_MENU.filter((item) => item.subtabs?.length);
     expect(withSubtabs.map((item) => item.id)).toEqual([
       "auxchart",
@@ -169,7 +176,7 @@ describe("technique menu", () => {
       cntradition: 3,
       zeri: 10,
     });
-    expect(TECHNIQUE_MENU.filter((item) => !item.subtabs?.length)).toHaveLength(19);
+    expect(TECHNIQUE_MENU.filter((item) => !item.subtabs?.length)).toHaveLength(21);
   });
 
   it("keeps ids unique and subtabs routable", () => {
@@ -215,8 +222,8 @@ describe("IA 单入口：菜单是唯一导航真值", () => {
     for (const kind of menuKinds) expect(MENU_UNREACHABLE_KIND_SET.has(kind)).toBe(false);
   });
 
-  it("27 条菜单的 kind/子页 kind 都能解析到具体计算 kind", () => {
-    expect(TECHNIQUE_MENU).toHaveLength(27);
+  it("29 条菜单的 kind/子页 kind 都能解析到具体计算 kind", () => {
+    expect(TECHNIQUE_MENU).toHaveLength(29);
     for (const kind of menuKinds) expect(kind.length).toBeGreaterThan(0);
   });
 });

@@ -1,0 +1,338 @@
+@layer components {
+/* ==========================================================================
+ * 公共多栏工作台骨架：桌面宽适两栏 / 专业可固定三栏 + 单例参数抽屉
+ * ========================================================================== */
+
+.xy-studio-shell {
+  container-type: inline-size;
+  container-name: xy-studio;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  color: var(--xy-text);
+  padding: 0 0 calc(var(--xy-safe-bottom, 0px) + 12px);
+}
+
+.xy-studio-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  min-width: 0;
+}
+
+.xy-studio-pinned-col {
+  min-width: 0;
+  border: 0;
+  border-right: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  background: transparent;
+  padding: 4px 12px 12px 2px;
+}
+
+.xy-studio-stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.xy-studio-deck-col {
+  container-type: inline-size;
+  container-name: xy-deck;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+@container xy-studio (max-width: 919px) {
+  .xy-observatory-chart-preview .xy-studio-pinned-col {
+    display: none;
+  }
+
+  .xy-studio-body,
+  .xy-studio-body.is-two-col,
+  .xy-studio-body.is-three-col,
+  .xy-studio-body.is-stage-only,
+  .xy-studio-body.is-three-col.is-stage-only {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: start;
+  }
+
+  .xy-studio-pinned-col,
+  .xy-studio-stage-col,
+  .xy-studio-deck-col {
+    position: static;
+    top: auto;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* 首页右侧实盘分屏预览（1440px / 1920px 默认分屏 < 1080px）：盘面独享 100% 宽度，判读舱自然流式置底，全屏星台 >= 1080px 自动恢复并排双栏 */
+@container xy-studio (max-width: 1079px) {
+  .xy-observatory-chart-preview .xy-studio-pinned-col {
+    display: none;
+  }
+
+  .xy-observatory-chart-preview .xy-studio-body,
+  .xy-observatory-chart-preview .xy-studio-body:is(.is-two-col, .is-three-col, .is-stage-only) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    overflow-y: auto;
+    overflow-x: hidden;
+    gap: 12px;
+  }
+
+  .xy-observatory-chart-preview .xy-studio-body > :is(.xy-studio-stage-col, .xy-studio-deck-col) {
+    position: static;
+    top: auto;
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+    contain: none;
+  }
+}
+
+@container xy-studio (min-width: 920px) {
+  .xy-studio-body {
+    grid-template-columns: minmax(0, 1fr) var(--xy-studio-deck-width, minmax(330px, 410px));
+  }
+
+  .xy-studio-body.is-three-col {
+    grid-template-columns: var(--xy-studio-sidebar-width, 224px) minmax(0, 1fr) var(--xy-studio-deck-width, minmax(280px, 340px));
+  }
+
+  .xy-studio-body.is-stage-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .xy-studio-body.is-three-col.is-stage-only {
+    grid-template-columns: var(--xy-studio-sidebar-width, 224px) minmax(0, 1fr);
+  }
+
+  .xy-studio-pinned-col {
+    position: sticky;
+    top: calc(var(--xy-header-h, 56px) + 12px);
+    max-height: calc(100dvh - var(--xy-header-h, 56px) - 24px);
+    overflow-y: auto;
+  }
+
+  .xy-studio-deck-col {
+    position: sticky;
+    top: calc(var(--xy-header-h, 56px) + 12px);
+    max-height: calc(100dvh - var(--xy-header-h, 56px) - 24px);
+    overflow-y: auto;
+  }
+}
+
+@container xy-studio (min-width: 1080px) and (max-width: 1119px) {
+  .xy-observatory-chart-preview .xy-studio-pinned-col {
+    display: none;
+  }
+
+  .xy-observatory-chart-preview .xy-studio-body.is-three-col {
+    grid-template-columns: minmax(0, 1fr) var(--xy-studio-deck-width, minmax(310px, 390px));
+  }
+
+  .xy-observatory-chart-preview .xy-studio-body.is-three-col.is-stage-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container xy-studio (min-width: 1120px) {
+  .xy-studio-body.is-three-col {
+    grid-template-columns: var(--xy-studio-sidebar-width, 248px) minmax(0, 1fr) var(--xy-studio-deck-width, minmax(310px, 390px));
+  }
+
+  .xy-studio-body.is-three-col.is-stage-only {
+    grid-template-columns: var(--xy-studio-sidebar-width, 248px) minmax(0, 1fr);
+  }
+}
+
+@container xy-studio (min-width: 1320px) {
+  .xy-studio-body {
+    grid-template-columns: minmax(0, 1.28fr) minmax(460px, 1fr);
+    gap: 10px;
+  }
+
+  .xy-studio-body.is-three-col {
+    grid-template-columns: var(--xy-studio-sidebar-width-wide, var(--xy-studio-sidebar-width, 268px)) minmax(0, 1fr) minmax(390px, 430px);
+    gap: 10px;
+  }
+
+  .xy-studio-body.is-stage-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .xy-studio-body.is-three-col.is-stage-only {
+    grid-template-columns: var(--xy-studio-sidebar-width-wide, var(--xy-studio-sidebar-width, 268px)) minmax(0, 1fr);
+  }
+}
+
+@container xy-studio (min-width: 1600px) {
+  .xy-studio-body {
+    grid-template-columns: minmax(0, 1.15fr) minmax(600px, 1fr);
+    gap: 12px;
+  }
+
+  .xy-studio-body.is-three-col {
+    grid-template-columns: var(--xy-studio-sidebar-width-xl, var(--xy-studio-sidebar-width, 292px)) minmax(0, 1fr) minmax(430px, 470px);
+    gap: 12px;
+  }
+
+  .xy-studio-body.is-stage-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .xy-studio-body.is-three-col.is-stage-only {
+    grid-template-columns: var(--xy-studio-sidebar-width-xl, var(--xy-studio-sidebar-width, 292px)) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .xy-studio-shell {
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  .xy-studio-body {
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  @container xy-studio (min-width: 920px) {
+    .xy-studio-body {
+      grid-template-rows: minmax(0, 1fr);
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    .xy-studio-pinned-col {
+      position: static;
+      top: auto;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+      contain: layout style;
+    }
+
+    .xy-studio-stage-col {
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      contain: layout style;
+    }
+
+    .xy-studio-deck-col {
+      position: static;
+      top: auto;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      contain: layout style;
+    }
+  }
+
+  @container xy-studio (max-width: 1079px) {
+    .xy-observatory-chart-preview .xy-studio-body {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      overflow-y: auto;
+      overflow-x: hidden;
+      gap: 12px;
+    }
+
+    .xy-observatory-chart-preview .xy-studio-stage-col,
+    .xy-observatory-chart-preview .xy-studio-deck-col {
+      flex: 0 0 auto;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      overflow: visible;
+      contain: none;
+    }
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  .xy-studio-pinned-col,
+  .xy-studio-stage-col,
+  .xy-studio-deck-col {
+    scrollbar-width: auto;
+  }
+}
+
+@media (max-width: 1023px) {
+  .xy-studio-shell {
+    flex: none;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    padding-bottom: calc(96px + var(--xy-safe-bottom, 0px));
+  }
+  .xy-studio-body,
+  .xy-studio-body.is-two-col,
+  .xy-studio-body.is-three-col,
+  .xy-studio-body.is-stage-only,
+  .xy-studio-body.is-three-col.is-stage-only {
+    flex: none;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .xy-studio-stage-col {
+    flex: none;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .xy-studio-deck-col {
+    flex: none;
+    position: static;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 767px) {
+  .xy-studio-shell {
+    gap: 8px;
+    padding-top: 0;
+    padding-bottom: calc(var(--xy-tabbar-h, 56px) + var(--xy-safe-bottom, 0px) + 16px);
+  }
+  .xy-studio-stage-col {
+    gap: 8px;
+  }
+}
+}

@@ -4,12 +4,22 @@ export interface MountBudgetSource {
   layers: { key: string; title: string; content: string }[];
 }
 
+export interface MountLayerBudgetStat {
+  key: string;
+  title: string;
+  rawChars: number;
+  keptChars: number;
+  clipped: boolean;
+  dropped: boolean;
+}
+
 export interface MountBudgetResult {
   text: string;
   budgetChars: number;
   rawChars: number;
   clipped: string[];
   omitted: string[];
+  layerStats: Record<string, MountLayerBudgetStat>;
 }
 
 // Match the reference's conservative CJK budget. These are estimates, not a
@@ -23,7 +33,11 @@ const MODEL_WINDOWS: ReadonlyArray<[string, number]> = [
   ['gpt-4.1', 1_000_000], ['gpt-4o', 128_000], ['o3', 200_000],
   ['gemini-', 1_048_576], ['deepseek', 131_072], ['kimi', 262_144],
   ['qwen', 131_072], ['glm', 131_072], ['llama', 131_072],
-  ['mistral', 131_072], ['grok', 262_144],
+  ['mistral', 131_072], ['grok', 262_144], ['neon', 200_000],
+  ['doubao', 131_072], ['minimax', 200_000], ['hunyuan', 131_072],
+  ['seed', 131_072], ['step', 131_072], ['yi-', 131_072],
+  ['moonshot', 131_072], ['ernie', 131_072], ['spark', 131_072],
+  ['xuanyu', 200_000],
 ];
 
 export function mountBudgetForModel(model?: string): number {
@@ -85,7 +99,21 @@ export function budgetMountSource(source: MountBudgetSource, facts: string, budg
   const all = source.layers.filter(layer => layer.content).map(layer => ({ ...layer, title: titleOf(layer.title) }));
   const textFor = (layers: typeof all) => [prefix, ...layers.map(layer => `【${layer.title}】\n${layer.content}`), facts].filter(Boolean).join('\n\n');
   const rawChars = textFor(all).length;
-  if (rawChars <= budget) return { text: textFor(all), budgetChars: budget, rawChars, clipped: [], omitted: [] };
+  const fullLayerStats = (): Record<string, MountLayerBudgetStat> => {
+    const stats: Record<string, MountLayerBudgetStat> = {};
+    for (const layer of all) {
+      stats[layer.key] = {
+        key: layer.key,
+        title: layer.title,
+        rawChars: layer.content.length,
+        keptChars: layer.content.length,
+        clipped: false,
+        dropped: false,
+      };
+    }
+    return stats;
+  };
+  if (rawChars <= budget) return { text: textFor(all), budgetChars: budget, rawChars, clipped: [], omitted: [], layerStats: fullLayerStats() };
 
   // Each retained layer needs its label and up to 600 characters. As in the
   // reference, later layers are omitted if even that floor cannot be met.
@@ -106,24 +134,73 @@ export function budgetMountSource(source: MountBudgetSource, facts: string, budg
     available = Math.max(0, available - keptFacts.length - (keptFacts && prefix ? 2 : 0));
     const keptPrefix = clipContent(prefix, available);
     const clipped = [keptPrefix !== prefix ? '案例前提' : '', keptFacts !== facts ? '命主事实' : ''].filter(Boolean);
-    return { text: [compactNotice, keptPrefix, keptFacts].filter(Boolean).join('\n\n'), budgetChars: budget, rawChars, clipped, omitted: dropped.map(layer => layer.title) };
+    const layerStats: Record<string, MountLayerBudgetStat> = {};
+    for (const layer of dropped) {
+      layerStats[layer.key] = { key: layer.key, title: layer.title, rawChars: layer.content.length, keptChars: 0, clipped: false, dropped: true };
+    }
+    return { text: [compactNotice, keptPrefix, keptFacts].filter(Boolean).join('\n\n'), budgetChars: budget, rawChars, clipped, omitted: dropped.map(layer => layer.title), layerStats };
   }
   const overhead = [prefix, ...active.map(layer => `【${layer.title}】\n`), notice, facts].filter(Boolean).join('\n\n').length;
   let left = Math.max(0, budget - overhead);
   const result = new Map<(typeof all)[number], string>();
   const clipped: string[] = [];
-  const sorted = [...active].sort((a, b) => a.content.length - b.content.length);
+  const layerStats: Record<string, MountLayerBudgetStat> = {};
+  for (const layer of dropped) {
+    layerStats[layer.key] = { key: layer.key, title: layer.title, rawChars: layer.content.length, keptChars: 0, clipped: false, dropped: true };
+  }
+  const sorted = active.toSorted((a, b) => a.content.length - b.content.length);
   sorted.forEach((layer, index) => {
     const share = Math.floor(left / (sorted.length - index));
     const take = Math.min(layer.content.length, Math.max(share, Math.min(600, layer.content.length)), left);
     const content = clipContent(layer.content, take);
     result.set(layer, content);
-    if (content !== layer.content) clipped.push(layer.title);
+    const isClipped = content !== layer.content;
+    if (isClipped) clipped.push(layer.title);
+    layerStats[layer.key] = {
+      key: layer.key,
+      title: layer.title,
+      rawChars: layer.content.length,
+      keptChars: content.length,
+      clipped: isClipped,
+      dropped: false,
+    };
     left -= content.length;
   });
   let text = [prefix, ...active.map(layer => `【${layer.title}】\n${result.get(layer) || ''}`), notice, facts].filter(Boolean).join('\n\n');
   // A single enormous mandatory prefix or fact block can itself exceed the
   // available budget. Keep the explicit marker rather than silently slicing.
   if (text.length > budget) text = clipContent(text, budget);
-  return { text, budgetChars: budget, rawChars, clipped, omitted: dropped.map(layer => layer.title) };
+  return { text, budgetChars: budget, rawChars, clipped, omitted: dropped.map(layer => layer.title), layerStats };
+}
+
+/**
+ * 参照星阙 snapshotSourceMismatch 口径（宁漏勿误伤）：
+ * 从技法快照前部提取起盘日期时间（裁至分钟）并与当前挂载案例对比；
+ * 任一侧信息缺失时返回 'unknown'，仅在确认冲突时返回 'mismatch'。
+ */
+export function detectSnapshotSourceMismatch(
+  content: string | undefined,
+  chart: { params?: { date?: string; time?: string }; recordType?: string } | null | undefined,
+): 'match' | 'mismatch' | 'unknown' {
+  if (!content || !chart?.params?.date || chart.recordType === 'case') return 'unknown';
+  const normWhen = (raw: string) => {
+    const s = raw.trim().replace('T', ' ').replace(/\//g, '-').replace(/\s+/g, ' ');
+    const m = /^(-?)(\d{1,4})-(\d{1,2})-(\d{1,2})(?: (\d{1,2}):(\d{1,2}))?/.exec(s);
+    if (!m) return null;
+    const pad = (x: string) => x.padStart(2, '0');
+    return {
+      day: `${m[1]}${m[2].padStart(4, '0')}-${pad(m[3])}-${pad(m[4])}`,
+      minute: m[5] !== undefined ? `${pad(m[5])}:${pad(m[6])}` : '',
+    };
+  };
+  const recWhen = normWhen(`${chart.params.date} ${chart.params.time || ''}`);
+  if (!recWhen) return 'unknown';
+  const head = content.slice(0, 800);
+  const dateMatch = /(?:公历生辰|出生时间|公历|日期|时间|起盘时间)\s*[：:]\s*(-?\d{1,4}[-/]\d{1,2}[-/]\d{1,2}(?:[ T]\d{1,2}:\d{1,2})?)/.exec(head);
+  if (!dateMatch) return 'unknown';
+  const snapWhen = normWhen(dateMatch[1]);
+  if (!snapWhen) return 'unknown';
+  if (snapWhen.day !== recWhen.day) return 'mismatch';
+  if (snapWhen.minute && recWhen.minute && snapWhen.minute !== recWhen.minute) return 'mismatch';
+  return 'match';
 }

@@ -1,11 +1,26 @@
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { Table as SharedTable } from "@/components/ui/table";
 import { Card as SharedCard } from "@/components/ui/card";
 import { INFO_CARD } from "@/components/shared/surfaces";
 import { SectionHeader as SharedSectionHeader } from "@/components/shared/SectionHeader";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import React, { useState } from 'react';
-import { INDIA_PLANET_CN_NAMES } from './vedicConstants';
+import { hasIndiaValue, INDIA_MISSING_TEXT, indiaJoin, indiaText } from './vedicChartDisplay';
+import { formatSignLonDms } from '../shared/angleFormat';
+import {
+  formatVedicPlanetName,
+  INDIA_PLANET_CN_NAMES,
+  INDIA_PLANET_ORDER,
+} from './vedicConstants';
+import {
+  asRecord,
+  asRecordArray,
+  asString,
+  type VedicCharaKarakaRow,
+  type VedicNakshatraInfo,
+  type VedicPlanetaryState,
+  type VedicShadbalaRow,
+} from './vedicTypes';
 
 /**
  * 星曜明细面板 —— 只渲染原生 Rust 真值：
@@ -20,22 +35,17 @@ import { INDIA_PLANET_CN_NAMES } from './vedicConstants';
  */
 
 export interface VedicPlanetDetailPanelProps {
-  jyotish?: any;
+  jyotish?: unknown;
+  selectedPlanetId?: string | null;
+  onSelectPlanet?: (planetId: string) => void;
 }
 
-const MISSING = '未取数';
+const MISSING = INDIA_MISSING_TEXT;
+const hasValue = hasIndiaValue;
+const text = indiaText;
+const join = indiaJoin;
 
-const hasValue = (value: any): boolean => value !== undefined && value !== null && value !== '';
-
-const text = (value: any): string => (hasValue(value) ? String(value) : MISSING);
-
-const join = (parts: Array<string | null | undefined>): string => {
-  const kept = parts.filter((part): part is string => typeof part === 'string' && part.length > 0);
-  return kept.length > 0 ? kept.join(' · ') : MISSING;
-};
-
-/** 原生 Rasi 九曜 + 上升（Rust JYOTISH_PLANETS 顺序 + Asc）。 */
-const PLANET_ORDER = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'North Node', 'South Node', 'Asc'];
+const PLANET_ORDER = INDIA_PLANET_ORDER;
 
 const SEVEN = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
 
@@ -60,113 +70,120 @@ const VIMSOPAKA_GROUPS: Array<[string, string]> = [
   ['shodasavarga', '十六分力 Shodasavarga'],
 ];
 
-const planetName = (id: string): string => {
-  const cn = INDIA_PLANET_CN_NAMES[id];
-  return cn && cn !== id ? `${cn}（${id}）` : id;
-};
+const planetName = formatVedicPlanetName;
 
 /** 原生 perChart 值为数字（原生 round 后的权重分）时转为文本，null/缺省一律未取数。 */
-const numberText = (value: any): string =>
+const numberText = (value: unknown): string =>
   typeof value === 'number' && Number.isFinite(value) ? String(value) : MISSING;
 
-const signDegree = (value: any): string => {
+const signDegree = (value: unknown): string => {
   if (typeof value !== 'number' || !Number.isFinite(value)) return MISSING;
-  const minutes = Math.floor((((value % 30) + 30) % 30) * 60);
-  return `${Math.floor(minutes / 60)}°${String(minutes % 60).padStart(2, '0')}′`;
+  return formatSignLonDms(value);
 };
 
 /** 原生 dignity 档位键：中文读数 + 原生键；未知键回退显示原生键本身。 */
-const dignityText = (dignity: any): string => {
+const dignityText = (dignity: unknown): string => {
   if (!hasValue(dignity)) return MISSING;
   const key = String(dignity);
   return DIGNITY_CN[key] ? `${DIGNITY_CN[key]} ${key}` : key;
 };
 
-export const VedicPlanetDetailPanel: React.FC<VedicPlanetDetailPanelProps> = ({ jyotish }) => {
+export const VedicPlanetDetailPanel: React.FC<VedicPlanetDetailPanelProps> = ({
+  jyotish,
+  selectedPlanetId,
+  onSelectPlanet,
+}) => {
   // Vimśopaka 逐分盘钻取：默认取原生首个曜与首个分组，全部取自 shadbalaBphs 真值。
   const [vimsPlanet, setVimsPlanet] = useState<string | null>(null);
   const [vimsGroup, setVimsGroup] = useState<string | null>(null);
-  const nakshatras =
-    jyotish?.nakshatras && typeof jyotish.nakshatras === 'object' ? jyotish.nakshatras : null;
-  const statesList = Array.isArray(jyotish?.strengths?.planetaryStates)
-    ? jyotish.strengths.planetaryStates
-    : [];
-  const stateById: Record<string, any> = {};
-  statesList.forEach((state: any) => {
-    if (state && hasValue(state.id)) stateById[String(state.id)] = state;
+  const root = asRecord(jyotish);
+  const nakshatras = asRecord(root?.nakshatras);
+  const strengths = asRecord(root?.strengths);
+  const statesList = asRecordArray(strengths?.planetaryStates) as VedicPlanetaryState[];
+  const stateById: Record<string, VedicPlanetaryState> = {};
+  statesList.forEach((state) => {
+    if (hasValue(state.id)) stateById[String(state.id)] = state;
   });
-  const karakaById: Record<string, any> = {};
-  (Array.isArray(jyotish?.jaimini?.charaKarakas) ? jyotish.jaimini.charaKarakas : []).forEach(
-    (row: any) => {
-      if (row && hasValue(row.planet)) karakaById[String(row.planet)] = row;
+  const jaimini = asRecord(root?.jaimini);
+  const karakaById: Record<string, VedicCharaKarakaRow> = {};
+  (asRecordArray(jaimini?.charaKarakas) as VedicCharaKarakaRow[]).forEach(
+    (row) => {
+      if (hasValue(row.planet)) karakaById[String(row.planet)] = row;
     },
   );
-  const shadbala =
-    jyotish?.shadbalaBphs && typeof jyotish.shadbalaBphs === 'object' ? jyotish.shadbalaBphs : null;
-  const vimsopakaIds = shadbala ? SEVEN.filter((id) => shadbala[id]) : [];
+  const shadbala = asRecord(root?.shadbalaBphs);
+  const shadbalaRow = (id: string): VedicShadbalaRow | null => asRecord(shadbala?.[id]) as VedicShadbalaRow | null;
+  const vimsopakaIds = shadbala ? SEVEN.filter((id) => Boolean(shadbalaRow(id))) : [];
 
   // 逐分盘明细：仅取原生已给 vimsopaka 对象的曜；分组按原生键存在性列出。
   const perChartPlanetIds = shadbala
-    ? SEVEN.filter(
-        (id) => shadbala[id]?.vimsopaka && typeof shadbala[id].vimsopaka === 'object',
-      )
+    ? SEVEN.filter((id) => Boolean(asRecord(shadbalaRow(id)?.vimsopaka)))
     : [];
   const activeVimsPlanet =
     perChartPlanetIds.find((id) => id === vimsPlanet) ?? perChartPlanetIds[0] ?? null;
-  const activeVimsopaka = activeVimsPlanet ? shadbala?.[activeVimsPlanet]?.vimsopaka : null;
+  const activeVimsopaka = activeVimsPlanet ? asRecord(shadbalaRow(activeVimsPlanet)?.vimsopaka) : null;
   const activeVimsGroups = activeVimsopaka
-    ? VIMSOPAKA_GROUPS.filter(([group]) => activeVimsopaka[group]).map(([group]) => group)
+    ? VIMSOPAKA_GROUPS.filter(([group]) => Boolean(activeVimsopaka[group])).map(([group]) => group)
     : [];
   const activeVimsGroup =
     activeVimsGroups.find((group) => group === vimsGroup) ?? activeVimsGroups[0] ?? null;
-  const activeVims = activeVimsGroup ? activeVimsopaka?.[activeVimsGroup] : null;
-  const perChart =
-    activeVims?.perChart && typeof activeVims.perChart === 'object' ? activeVims.perChart : null;
+  const activeVims = activeVimsGroup ? asRecord(activeVimsopaka?.[activeVimsGroup]) : null;
+  const perChart = asRecord(activeVims?.perChart);
   const perChartKeys = perChart ? Object.keys(perChart) : [];
 
-  const ids = PLANET_ORDER.filter((id) => nakshatras?.[id] || stateById[id]);
+  const getNakshatra = (id: string, state?: VedicPlanetaryState): VedicNakshatraInfo | null =>
+    (asRecord(nakshatras?.[id]) ?? asRecord(state?.nakshatra)) as VedicNakshatraInfo | null;
+
+  const ids = PLANET_ORDER.filter((id) => Boolean(nakshatras?.[id]) || Boolean(stateById[id]));
 
   if (ids.length === 0 && vimsopakaIds.length === 0) {
     return (
-      <SharedCard as="div" size="sm" className={`${INFO_CARD} horosa-info-card`} data-testid="vedic-planet-detail-panel">
-        <SharedSectionHeader title={<>星曜明细 · 宿/pada/Karaka · Vimśopaka 20 分力</>} titleAs="h3" titleClassName="horosa-info-card-title" />
-        <ResultFeedback className="horosa-india-card-note" status={<>
-          本次排盘未返回原生星曜宿位与强度明细（jyotish.nakshatras / jyotish.strengths /
-          jyotish.shadbalaBphs 均缺失），未取数。
+      <SharedCard as="div" size="sm" className={`${INFO_CARD} xuanyu-info-card`} data-testid="vedic-planet-detail-panel">
+        <SharedSectionHeader title={<>星曜明细 · 宿/pada/Karaka · Vimśopaka 20 分力</>} titleAs="h3" titleClassName="xuanyu-info-card-title" />
+        <ResultFeedback className="xuanyu-india-card-note" status={<>
+          当前盘面暂缺星曜宿位与强度明细，请重新排盘。
         </>} />
       </SharedCard>
     );
   }
 
   return (
-    <SharedCard as="div" size="sm" className={`${INFO_CARD} horosa-info-card`} data-testid="vedic-planet-detail-panel">
-      <SharedSectionHeader title={<>行星表 · 经度 / 顺逆 / 宫 / 宿 / Karaka</>} titleAs="h3" titleClassName="horosa-info-card-title" />
+    <SharedCard as="div" size="sm" className={`${INFO_CARD} xuanyu-info-card`} data-testid="vedic-planet-detail-panel">
+      <SharedSectionHeader title={<>行星表 · 经度 / 顺逆 / 宫 / 宿 / Karaka</>} titleAs="h3" titleClassName="xuanyu-info-card-title" />
       {ids.length === 0 ? (
-        <ResultFeedback className="horosa-india-card-note" status={<>本次排盘未返回原生宿位与行星状态数据，未取数。</>} />
+        <ResultFeedback className="xuanyu-india-card-note" status={<>当前盘面暂未生成宿位与行星状态数据。</>} />
       ) : (
         <>
         
-          <SharedTable density="dense" containerProps={{"className":"horosa-india-table-scroll"}} aria-label="行星表" className="horosa-india-shad-table horosa-india-planet-summary">
+          <SharedTable density="dense" containerProps={{"className":"xuanyu-india-table-scroll"}} aria-label="行星表" className="xuanyu-india-shad-table xuanyu-india-planet-summary">
             <thead><tr><th scope="col">曜</th><th scope="col">星座 · 度</th><th scope="col">顺逆</th><th scope="col">宫</th><th scope="col">宿 · pada</th><th scope="col">Karaka</th></tr></thead>
             <tbody>{ids.map((id) => {
               const state = stateById[id];
-              const nak = nakshatras?.[id] ?? state?.nakshatra;
+              const nak = getNakshatra(id, state);
               const nakName = nak?.name ?? nak?.label;
-              return <tr key={id}>
-                <th scope="row">{INDIA_PLANET_CN_NAMES[id] || id}</th>
+              const isSelected = selectedPlanetId === id || (selectedPlanetId === 'Ascendant' && id === 'Asc');
+              return <tr key={id} className={onSelectPlanet ? `vedic-table-row-clickable${isSelected ? ' is-selected' : ''}` : undefined}
+                onClick={onSelectPlanet ? () => onSelectPlanet(id) : undefined}>
+                <th scope="row">
+                  {onSelectPlanet ? (
+                    <button type="button" className="vedic-table-planet-btn" onClick={(e) => { e.stopPropagation(); onSelectPlanet(id); }}>
+                      {INDIA_PLANET_CN_NAMES[id] || id}
+                    </button>
+                  ) : (INDIA_PLANET_CN_NAMES[id] || id)}
+                </th>
                 <td>{text(state?.signLabel ?? state?.sign)} {signDegree(state?.signlon)}</td>
                 <td>{typeof state?.retrograde === 'boolean' ? state.retrograde ? 'R' : '顺' : MISSING}</td>
                 <td>{text(state?.house)}</td>
-                <td>{hasValue(nakName) ? `${nakName}${hasValue(nak?.pada) ? `-${nak.pada}` : ''}` : MISSING}</td>
+                <td>{hasValue(nakName) ? `${nakName}${hasValue(nak?.pada) ? `-${nak?.pada}` : ''}` : MISSING}</td>
                 <td>{text(karakaById[id]?.karakaLabel)}</td>
               </tr>;
             })}</tbody>
           </SharedTable>
         
-        <details className="horosa-india-planet-details">
+        <details className="xuanyu-india-planet-details">
           <summary>展开星曜完整资料</summary>
         
-          <SharedTable density="compact" containerProps={{"style":{ overflowX: 'auto' }}} className="horosa-india-shad-table">
+          <SharedTable density="compact" containerProps={{"style":{ overflowX: 'auto' }}} className="xuanyu-india-shad-table">
             <thead>
               <tr>
                 <th>星曜</th>
@@ -180,28 +197,28 @@ export const VedicPlanetDetailPanel: React.FC<VedicPlanetDetailPanelProps> = ({ 
             <tbody>
               {ids.map((id) => {
                 const state = stateById[id];
-                const nak = nakshatras?.[id] ?? state?.nakshatra;
+                const nak = getNakshatra(id, state);
                 const karaka = karakaById[id];
                 const dignity = state?.dignity;
                 const flags = join([
                   state?.retrograde ? '逆行' : null,
                   state?.combust ? '燃烧' : null,
                   state?.vargottama ? 'Vargottama' : null,
-                  hasValue(state?.motion) ? `行度 ${state.motion}` : null,
+                  hasValue(state?.motion) ? `行度 ${state?.motion}` : null,
                 ]);
                 return (
                   <tr key={id} data-testid={`planet-row-${id}`}>
                     <td><strong>{planetName(id)}</strong></td>
                     <td>{text(state?.signLabel ?? state?.sign)} {typeof state?.signlon === 'number' && Number.isFinite(state.signlon) ? `${state.signlon.toFixed(2)}°` : ''}
-                      <small className="horosa-india-cell-detail">黄经 {typeof state?.lon === 'number' && Number.isFinite(state.lon) ? `${state.lon.toFixed(2)}°` : MISSING}</small></td>
-                    <td>{state ? state.retrograde ? 'R' : '顺' : MISSING}<small className="horosa-india-cell-detail">{flags}</small></td>
-                    <td>{hasValue(state?.house) ? `第 ${state.house} 宫` : MISSING}</td>
-                    <td>{nak ? join([nak.name, nak.label]) : MISSING}<small className="horosa-india-cell-detail">{hasValue(nak?.pada) ? `第 ${nak.pada} pada` : MISSING} · 宿主 {text(nak?.lord)}</small></td>
+                      <small className="xuanyu-india-cell-detail">黄经 {typeof state?.lon === 'number' && Number.isFinite(state.lon) ? `${state.lon.toFixed(2)}°` : MISSING}</small></td>
+                    <td>{state ? state.retrograde ? 'R' : '顺' : MISSING}<small className="xuanyu-india-cell-detail">{flags}</small></td>
+                    <td>{hasValue(state?.house) ? `第 ${state?.house} 宫` : MISSING}</td>
+                    <td>{nak ? join([asString(nak.name), asString(nak.label)]) : MISSING}<small className="xuanyu-india-cell-detail">{hasValue(nak?.pada) ? `第 ${nak?.pada} pada` : MISSING} · 宿主 {text(nak?.lord)}</small></td>
                     <td>
                       {karaka
                         ? `${text(karaka.karakaLabel)}${hasValue(karaka.karaka) ? `（${karaka.karaka}）` : ''}`
                         : MISSING}
-                      <small className="horosa-india-cell-detail">{hasValue(dignity) ? dignityText(dignity) : MISSING}</small>
+                      <small className="xuanyu-india-cell-detail">{hasValue(dignity) ? dignityText(dignity) : MISSING}</small>
                     </td>
                   </tr>
                 );
@@ -213,13 +230,13 @@ export const VedicPlanetDetailPanel: React.FC<VedicPlanetDetailPanelProps> = ({ 
         </>
       )}
 
-      <div className="horosa-info-card-title" style={{ marginTop: 10 }}>Vimśopaka 20 分力（Rust 六力块原生输出）</div>
+      <div className="xuanyu-info-card-title" style={{ marginTop: 10 }}>Vimśopaka 二十分力</div>
       {vimsopakaIds.length === 0 ? (
-        <ResultFeedback className="horosa-india-card-note" status={<>
-          本次排盘未返回原生 Vimśopaka 分力数据（jyotish.shadbalaBphs 缺失），未取数。
+        <ResultFeedback className="xuanyu-india-card-note" status={<>
+          当前盘面暂缺分力明细，请重新排盘。
         </>} />
       ) : (
-        <table className="horosa-india-shad-table">
+        <SharedTable density="compact" containerProps={{ role: "region", tabIndex: 0, "aria-label": "二十分力表，可横向滚动" }} className="xuanyu-india-shad-table">
           <thead>
             <tr>
               <th>星曜</th>
@@ -233,7 +250,8 @@ export const VedicPlanetDetailPanel: React.FC<VedicPlanetDetailPanelProps> = ({ 
               <tr key={id}>
                 <td><strong>{planetName(id)}</strong></td>
                 {VIMSOPAKA_GROUPS.map(([group]) => {
-                  const entry = shadbala?.[id]?.vimsopaka?.[group];
+                  const vims = asRecord(shadbalaRow(id)?.vimsopaka);
+                  const entry = asRecord(vims?.[group]);
                   const ok = entry && typeof entry.total === 'number' && Number.isFinite(entry.total);
                   return (
                     <td key={group} data-testid={`vimsopaka-${id}-${group}`}>
@@ -244,16 +262,16 @@ export const VedicPlanetDetailPanel: React.FC<VedicPlanetDetailPanelProps> = ({ 
               </tr>
             ))}
           </tbody>
-        </table>
+        </SharedTable>
       )}
 
       <div data-testid="vimchart-section" style={{ marginTop: 10 }}>
-        <div className="horosa-india-card-note">
-          Vimśopaka 逐分盘明细（perChart：分盘除数 → 原生尊贵档位与权重分）
+        <div className="xuanyu-india-card-note">
+          Vimśopaka 逐分盘明细（分盘除数 → 尊贵档位与权重分）
         </div>
         {perChartPlanetIds.length === 0 ? (
-          <ResultFeedback className="horosa-india-card-note" status={<>
-            本次排盘未返回原生 Vimśopaka 逐分盘明细（shadbalaBphs[planet].vimsopaka 缺失），未取数。
+          <ResultFeedback className="xuanyu-india-card-note" status={<>
+            当前盘面暂缺 Vimśopaka 逐分盘明细，请重新排盘。
           </>} />
         ) : (
           <>
@@ -264,7 +282,7 @@ export const VedicPlanetDetailPanel: React.FC<VedicPlanetDetailPanelProps> = ({ 
                   key={id}
                   value={id}
                   data-testid={`vimchart-opt-${id}`}
-                  className={`horosa-deck-tab ${id === activeVimsPlanet ? 'is-active' : ''}`}
+                  className={`xuanyu-deck-tab ${id === activeVimsPlanet ? 'is-active' : ''}`}
                   style={{ flex: '0 0 auto', padding: '4px 10px' }}
                 >
                   {planetName(id)}
@@ -280,7 +298,7 @@ export const VedicPlanetDetailPanel: React.FC<VedicPlanetDetailPanelProps> = ({ 
                     key={group}
                     value={group}
                     data-testid={`vimchart-group-${group}`}
-                    className={`horosa-deck-tab ${group === activeVimsGroup ? 'is-active' : ''}`}
+                    className={`xuanyu-deck-tab ${group === activeVimsGroup ? 'is-active' : ''}`}
                     style={{ flex: '0 0 auto', padding: '4px 10px' }}
                   >
                     {label}
@@ -288,29 +306,28 @@ export const VedicPlanetDetailPanel: React.FC<VedicPlanetDetailPanelProps> = ({ 
                 );
               })}
             </RadioGroup>
-            <div className="horosa-india-card-note" data-testid="vimchart-summary">
+            <div className="xuanyu-india-card-note" data-testid="vimchart-summary">
               {activeVimsPlanet && activeVimsGroup
-                ? `${planetName(activeVimsPlanet)} · ${activeVimsGroup}：总分 ${text(activeVims?.total)} / ${text(activeVims?.max)}（原生 vimsopaka.total / max）`
+                ? `${planetName(activeVimsPlanet)} · ${VIMSOPAKA_GROUPS.find(([key]) => key === activeVimsGroup)?.[1] ?? activeVimsGroup}：总分 ${text(activeVims?.total)} / ${text(activeVims?.max)}`
                 : MISSING}
             </div>
             {!perChart || perChartKeys.length === 0 ? (
-              <ResultFeedback className="horosa-india-card-note" status={<>
-                本次排盘未返回该曜该组的原生逐分盘明细（vimsopaka
-                {activeVimsGroup ? `.${activeVimsGroup}` : ''}.perChart 缺失），未取数。
+              <ResultFeedback className="xuanyu-india-card-note" status={<>
+                当前盘面暂未生成该曜该组的逐分盘明细，请重新排盘。
               </>} />
             ) : (
               
-                <SharedTable density="compact" containerProps={{"style":{ overflowX: 'auto' }}} className="horosa-india-shad-table">
+                <SharedTable density="compact" containerProps={{"style":{ overflowX: 'auto' }}} className="xuanyu-india-shad-table">
                   <thead>
                     <tr>
                       <th>分盘</th>
-                      <th>尊贵档位 dignity</th>
-                      <th>权重分 contribution</th>
+                      <th>尊贵档位</th>
+                      <th>权重分</th>
                     </tr>
                   </thead>
                   <tbody>
                     {perChartKeys.map((key) => {
-                      const entry = perChart[key] ?? {};
+                      const entry = asRecord(perChart[key]);
                       return (
                         <tr
                           key={key}
@@ -318,10 +335,10 @@ export const VedicPlanetDetailPanel: React.FC<VedicPlanetDetailPanelProps> = ({ 
                         >
                           <td><strong>D{key}</strong></td>
                           <td data-testid={`vimchart-dignity-${activeVimsPlanet}-${activeVimsGroup}-${key}`}>
-                            {dignityText(entry.dignity)}
+                            {dignityText(entry?.dignity)}
                           </td>
                           <td data-testid={`vimchart-contribution-${activeVimsPlanet}-${activeVimsGroup}-${key}`}>
-                            {numberText(entry.contribution)}
+                            {numberText(entry?.contribution)}
                           </td>
                         </tr>
                       );
@@ -334,8 +351,8 @@ export const VedicPlanetDetailPanel: React.FC<VedicPlanetDetailPanelProps> = ({ 
         )}
       </div>
 
-      <div className="horosa-india-card-note">
-        Karaka 列为原生 Chara Karaka（Jaimini 分盘取值）；Vimśopaka 四组权重与尊贵档位均由 Rust 计算，未取数项不回退示例值。
+      <div className="xuanyu-india-card-note">
+        Karaka 列取自 Jaimini 动曜法；Vimśopaka 四组权重与尊贵档位按古法逐盘实算，暂缺项保持留空。
       </div>
     </SharedCard>
   );

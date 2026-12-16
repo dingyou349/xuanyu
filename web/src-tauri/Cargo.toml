@@ -1,32 +1,32 @@
 [package]
-name = "horosa"
+name = "xuanyu"
 version = "0.3.0"
-description = "Horosa Astrology & Metaphysics App"
-authors = ["Horosa Team"]
+description = "Xuanyu Astrology & Metaphysics App"
+authors = ["Xuanyu Team"]
 edition = "2021"
 rust-version.workspace = true
 
 [lib]
-name = "horosa_lib"
+name = "xuanyu_lib"
 crate-type = ["staticlib", "cdylib", "lib"]
 
 [build-dependencies]
 tauri-build = { version = "2.0.0-rc.2", features = [] }
 
 [dependencies]
-horosa-bazi = { path = "../../rust/horosa-bazi" }
-horosa-contract = { path = "../../rust/horosa-contract" }
-horosa-core = { path = "../../rust/horosa-core" }
-horosa-cnyibu = { path = "../../rust/horosa-cnyibu" }
-horosa-ephe = { path = "../../rust/horosa-ephe" }
-horosa-western = { path = "../../rust/horosa-western" }
-horosa-qizheng = { path = "../../rust/horosa-qizheng" }
-horosa-qimen = { path = "../../rust/horosa-qimen" }
-horosa-secondary = { path = "../../rust/horosa-secondary" }
-horosa-shusuan = { path = "../../rust/horosa-shusuan" }
-horosa-india = { path = "../../rust/horosa-india" }
-horosa-tarot = { path = "../../rust/horosa-tarot" }
-horosa-service = { path = "../../rust/horosa-service" }
+xuanyu-bazi = { path = "../../rust/xuanyu-bazi" }
+xuanyu-contract = { path = "../../rust/xuanyu-contract" }
+xuanyu-core = { path = "../../rust/xuanyu-core" }
+xuanyu-cnyibu = { path = "../../rust/xuanyu-cnyibu" }
+xuanyu-ephe = { path = "../../rust/xuanyu-ephe" }
+xuanyu-western = { path = "../../rust/xuanyu-western" }
+xuanyu-qizheng = { path = "../../rust/xuanyu-qizheng" }
+xuanyu-qimen = { path = "../../rust/xuanyu-qimen" }
+xuanyu-secondary = { path = "../../rust/xuanyu-secondary" }
+xuanyu-shusuan = { path = "../../rust/xuanyu-shusuan" }
+xuanyu-india = { path = "../../rust/xuanyu-india" }
+xuanyu-tarot = { path = "../../rust/xuanyu-tarot" }
+xuanyu-service = { path = "../../rust/xuanyu-service" }
 serde_json = { version = "1.0", features = ["float_roundtrip", "preserve_order", "arbitrary_precision"] }
 serde = { version = "1.0", features = ["derive"] }
 tauri = { version = "2.0.0-rc.2", features = [] }
@@ -34,6 +34,17 @@ tauri-plugin-opener = "2.7.3"
 chrono = "0.4.45"
 sha2 = "0.11"
 tokio = { version = "1", features = ["sync"] }
+
+[target.'cfg(all(target_os = "windows", target_arch = "x86_64"))'.dependencies]
+base64 = "0.22"
+flate2 = "1.1.10"
+memmap2 = "0.9"
+minisign-verify = "0.3"
+reqwest = { version = "0.13.5", default-features = false, features = ["blocking", "rustls", "system-proxy"] }
+semver = "1"
+windows = { version = "0.62.2", features = ["Win32_UI_WindowsAndMessaging"] }
+winreg = "0.56"
+zstd = { version = "0.13.3", default-features = false }
 
 [dev-dependencies]
 flate2 = "1.1.10"

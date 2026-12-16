@@ -1,8 +1,8 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { GeoMancyHouseLayouts } from "../../src/renderers/mantic/GeoMancyHouseLayouts";
-import { GeoMancyHouseWheel } from "../../src/renderers/mantic/GeoMancyHouseWheel";
-import "../../src/renderers/mantic/geomancyShield.css";
+import { GeoMancyHouseLayouts } from "../../src/renderers/geomancy/GeomancyHouseLayouts";
+import { GeoMancyHouseWheel } from "../../src/renderers/geomancy/GeomancyHouseWheel";
+import "../../src/renderers/geomancy/geomancy-shield.css";
 const doc = globalThis.document;
 const fig = { nameZh: "大吉", nameEn: "Fortuna Maior", displayName: "Fortuna Maior", dots: [1, 0, 1, 0] };
 const reading = { houses: Array.from({ length: 12 }, (_, i) => ({ house: i + 1, figure: fig, sign: "Aries" })),

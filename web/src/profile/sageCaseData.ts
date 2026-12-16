@@ -347,3 +347,24 @@ export function sageToUserProfile(sage: SageCase): UserProfile {
 export function getAllSageCases(): SageCase[] {
   return SAGE_CASES;
 }
+
+const SAGE_FILTER_ALIAS: Record<string, string> = {
+  全部: "all", 东方: "eastern", 西方: "western", 帝王: "emperor", 大儒: "sage", 科学: "science",
+};
+
+/** Filter classic sage cases by category key (or modal Chinese label) and search query. */
+export function filterSageCases(category: string, query: string): SageCase[] {
+  const norm = SAGE_FILTER_ALIAS[category] ?? category;
+  const q = query.trim().toLowerCase();
+  return SAGE_CASES.filter((c) => {
+    if (norm === "eastern" && c.school !== "eastern") return false;
+    if (norm === "western" && c.school !== "western") return false;
+    if (norm === "emperor" && c.category !== "emperor") return false;
+    if (norm === "sage" && c.category !== "sage") return false;
+    if (norm === "science" && c.category !== "science") return false;
+    if (norm === "art" && c.category !== "art" && c.category !== "scholar") return false;
+    if (!q) return true;
+    return [c.nameZh, c.nameEn, c.title, c.era, c.bazi || "", c.classicSource, c.cityName, c.solarSign, c.categoryLabel, c.desc]
+      .join(" ").toLowerCase().includes(q);
+  });
+}

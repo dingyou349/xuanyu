@@ -1,0 +1,93 @@
+{
+ "channels": [
+  {
+   "id": 1,
+   "slug": "today",
+   "name": "今日观象",
+   "subtitle": "历史上的今天与你",
+   "icon": "☼",
+   "accent_color": "#a63d2a",
+   "sort_order": 10,
+   "is_published": 1,
+   "cover_kind": null,
+   "story_count": 0
+  },
+  {
+   "id": 2,
+   "slug": "figures",
+   "name": "玄学名家",
+   "subtitle": "千年术士、方士、相师列传",
+   "icon": "👤",
+   "accent_color": "#b48a3c",
+   "sort_order": 20,
+   "is_published": 1,
+   "cover_kind": null,
+   "story_count": 0
+  },
+  {
+   "id": 3,
+   "slug": "techniques",
+   "name": "术数百科",
+   "subtitle": "六壬遁甲、太一禄命、堪舆占梦",
+   "icon": "⚗",
+   "accent_color": "#4d7560",
+   "sort_order": 30,
+   "is_published": 1,
+   "cover_kind": null,
+   "story_count": 0
+  },
+  {
+   "id": 4,
+   "slug": "celestial",
+   "name": "星象大典",
+   "subtitle": "日月食、彗孛、流星、五星",
+   "icon": "☄",
+   "accent_color": "#6c8a99",
+   "sort_order": 40,
+   "is_published": 1,
+   "cover_kind": null,
+   "story_count": 0
+  },
+  {
+   "id": 5,
+   "slug": "stories",
+   "name": "灵异秘录",
+   "subtitle": "占梦、神判、巫蛊、预言",
+   "icon": "🜃",
+   "accent_color": "#8a4d7e",
+   "sort_order": 50,
+   "is_published": 1,
+   "cover_kind": null,
+   "story_count": 30
+  },
+  {
+   "id": 6,
+   "slug": "dynasties",
+   "name": "朝代游历",
+   "subtitle": "从西周到大明的玄学世界",
+   "icon": "🏯",
+   "accent_color": "#a06046",
+   "sort_order": 60,
+   "is_published": 1,
+   "cover_kind": null,
+   "story_count": 0
+  }
+ ],
+ "provenance": {
+  "source": "astropy/astrostudy/xuanshi/data/editorial.sqlite",
+  "sourceSha256": "19fa6d960efdf7ebec19350f6740446bd05d8637c2d8d2ef7453ab68a0fdcf94",
+  "queries": {
+   "channels": "SELECT COUNT(*) AS n FROM channel WHERE is_published=1",
+   "stories_published": "SELECT COUNT(*) AS n FROM story WHERE status='published'",
+   "figures_published": "SELECT COUNT(*) AS n FROM figure WHERE status='published'",
+   "figures_total": "SELECT COUNT(*) AS n FROM figure WHERE status IN ('published','auto')",
+   "techniques_published": "SELECT COUNT(*) AS n FROM technique WHERE status='published'",
+   "celestial_terms": "SELECT COUNT(*) AS n FROM celestial_term WHERE status='published'",
+   "dynasty_terms": "SELECT COUNT(*) AS n FROM dynasty_term WHERE status='published'",
+   "translations_published": "SELECT COUNT(*) AS n FROM translation WHERE status IN ('published','published-partial')",
+   "daily_picks": "SELECT COUNT(*) AS n FROM daily_pick",
+   "list_channels": "SELECT c.*,\n  (SELECT COUNT(*) FROM story s WHERE s.channel_id=c.id AND s.status='published') AS story_count\nFROM channel c WHERE c.is_published=1 ORDER BY c.sort_order, c.id"
+  },
+  "extractedBy": "scripts/extract-xuanshi-editorial.cjs（node:sqlite 只读）"
+ }
+}

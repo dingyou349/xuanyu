@@ -1,23 +1,29 @@
-import React from 'react';
-import {arc} from 'd3';
-import {CX,CY} from './astroWheelMath';
-// @ts-expect-error source JS module
-import {LIST_SU,LIST_SU_RELATION,SU27} from '../astroClassical/astroConst';
+import React from "react";
+import { arc } from "d3";
+import { CX, CY } from "./astroWheelMath";
+import { LIST_SU, LIST_SU_RELATION, SU27 } from "./astroClassicalBridge";
+import { asRecord } from "./astroTypes";
 
-type SuHouse={id:string;category:string;sixhouse?:string|null};
-export type Su27Data={byId:Map<string,SuHouse>;lifeIndex:number};
+type SuHouse = { id: string; category: string; sixhouse?: string | null };
+export type Su27Data = { byId: Map<string, SuHouse>; lifeIndex: number };
 
 /** The category and life mansion belong to the actual chart, not a static guess. */
-export function referenceSu27Data(source:any):Su27Data|null{
- const houses=source?.houses;
- if(!Array.isArray(houses)||houses.length!==27)return null;
- const byId=new Map<string,SuHouse>();
- for(const house of houses){
-  if(!house||!LIST_SU.includes(house.id)||typeof house.category!=='string'||!house.category||byId.has(house.id))return null;
-  byId.set(house.id,house);
- }
- const lifeIndex=LIST_SU.indexOf(houses[0].id);
- return byId.size===27&&lifeIndex>=0?{byId,lifeIndex}:null;
+export function referenceSu27Data(source: unknown): Su27Data | null {
+  const houses = asRecord(source).houses;
+  if (!Array.isArray(houses) || houses.length !== 27) return null;
+  const byId = new Map<string, SuHouse>();
+  let firstId = "";
+  for (let i = 0; i < houses.length; i++) {
+    const house = asRecord(houses[i]);
+    const id = typeof house.id === "string" ? house.id : "";
+    const category = typeof house.category === "string" ? house.category : "";
+    const sixhouse = typeof house.sixhouse === "string" ? house.sixhouse : null;
+    if (!id || !LIST_SU.includes(id) || !category || byId.has(id)) return null;
+    if (i === 0) firstId = id;
+    byId.set(id, { id, category, sixhouse });
+  }
+  const lifeIndex = LIST_SU.indexOf(firstId);
+  return byId.size === 27 && lifeIndex >= 0 ? { byId, lifeIndex } : null;
 }
 
 type Props={data:Su27Data;houseInner:number;scale:number;ascLon:number;strokeColor:string;highlightColor:string;outerDegreeTicks:boolean};

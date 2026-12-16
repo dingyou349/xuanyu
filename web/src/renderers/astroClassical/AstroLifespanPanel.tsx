@@ -8,8 +8,82 @@ import { PLANETARY_YEARS } from "./lifespanData.js";
 import { SIGNS } from "./signs.js";
 import { chartIdOfKey } from "./chartUtils.js";
 import { astroSymbol, fmtNum, SmallTable } from "./AstroExtraCommon";
-import { BORDER, ClassicalBlock, kvStyle, MUTED, subTitle } from "./classicalCommon";
+import { BORDER, ClassicalBlock, type ClassicalChartObject, kvStyle, MUTED, subTitle } from "./classicalCommon";
 import { GLOBAL_SETTINGS_EVENT } from "../../shell/globalSettings";
+
+interface LifespanStateRow {
+  planet: string;
+  hayyiz?: string;
+  sunState?: string;
+  orient?: string;
+  motion?: string;
+  inSect?: boolean;
+  house?: number;
+}
+
+interface LifespanCandidateRow {
+  key: string;
+  house?: number;
+  aphetic?: boolean;
+  rank?: number | null;
+  reason?: string;
+}
+
+interface LifespanTimelineRow {
+  _key: string;
+  planet: string;
+  aspect: number;
+  aspectKind?: string;
+  dangerSign: string;
+  dangerLon: number;
+  arc: number;
+  age: number;
+}
+
+interface LifespanModifier {
+  kind?: string;
+  planet: string;
+  aspect: string;
+  delta: number;
+}
+
+interface LifespanAffliction {
+  planet: string;
+  aspect: string;
+}
+
+interface LifespanResult {
+  isDiurnal?: boolean;
+  birthType?: string;
+  hyleg?: { key: string; sign: string; signlon: number | null; house?: number } | null;
+  alcocoden?: {
+    alcocoden?: string;
+    viaDignity?: string;
+    aspectToHyleg?: string;
+    house?: number;
+    angularity?: string;
+    band?: string;
+    baseYears?: number;
+    modifiers?: LifespanModifier[];
+    predictedYears?: number | null;
+  } | null;
+  rulers?: {
+    epikratetor: string;
+    oikodespotes?: string;
+    kurios?: string;
+    concordant?: boolean;
+  } | null;
+  candidates: LifespanCandidateRow[];
+  states: { rows: LifespanStateRow[] };
+  medical: {
+    sixthSign?: string;
+    sixthRuler?: string;
+    hylegAfflictions?: LifespanAffliction[];
+    bodyHyleg?: string[];
+    note?: string;
+  };
+  timeline?: { rows?: Array<Omit<LifespanTimelineRow, "_key">>; note?: string };
+}
 
 /**
  * 古典寿命格局面板（components/astro/AstroLifespan.js 的面板移植）。
@@ -34,11 +108,11 @@ const YEARBAND_CN: Record<string, string> = { least: "小限", mean: "中限", g
 
 const sym = (key: string) => astroSymbol(chartIdOfKey(key) || key);
 const sn = (sign: string) => (sign && SIGNS[sign] ? SIGNS[sign].cn : sign || "-");
-const degText = (signlon: any) => (signlon == null ? "-" : `${fmtNum(signlon, 1)}°`);
-const houseText = (h: any) => (h ? `${h}宫` : "-");
-const posText = (sign: string, signlon: any) => `${sn(sign)} ${degText(signlon)}`;
+const degText = (signlon: unknown) => (signlon == null ? "-" : `${fmtNum(signlon, 1)}°`);
+const houseText = (h: unknown) => (h ? `${String(h)}宫` : "-");
+const posText = (sign: string, signlon: unknown) => `${sn(sign)} ${degText(signlon)}`;
 
-export function AstroLifespanPanel({ value, parts: partsProp }: { value: any; parts?: string[] }) {
+export function AstroLifespanPanel({ value, parts: partsProp }: { value: ClassicalChartObject | null | undefined; parts?: string[] }) {
   const [method, setMethod] = useState<string>(() => safeLocalStorageGet("horosa.lifespan.method") || "ptolemy");
   const [timelineOpen, setTimelineOpen] = useState(false);
   /**
@@ -53,7 +127,7 @@ export function AstroLifespanPanel({ value, parts: partsProp }: { value: any; pa
   if (!value || !value.chart) {
     return (
       <ClassicalBlock title={<span>寿命格局 <span style={{ fontSize: 11, fontWeight: 400, opacity: 0.6 }}>Length of Life</span></span>}>
-        <div style={{ fontSize: 12, opacity: 0.72, padding: "4px 0" }}>未取数：本命盘（chart）——生命主/寿主星链无从起算。</div>
+        <div style={{ fontSize: 12, opacity: 0.72, padding: "4px 0" }}>暂无数据：请先完成本命排盘以推算生命主/寿主星链。</div>
       </ClassicalBlock>
     );
   }
@@ -62,22 +136,23 @@ export function AstroLifespanPanel({ value, parts: partsProp }: { value: any; pa
   const pick = (k: string) => (p[k] !== undefined && p[k] !== null && p[k] !== "" ? Number(p[k]) : Number(classicalGlobalValue(k)));
   const solarOrbOpts = { cazimiOrb: pick("cazimiOrb"), combustOrb: pick("combustOrb"), underBeamsOrb: pick("underBeamsOrb") };
 
-  let res: any = null;
-  let facts: any = null;
+  let res: LifespanResult | null = null;
+  let facts: unknown = null;
   try {
     facts = buildFacts(value, solarOrbOpts);
-    res = facts ? runLifespan(facts, { method }) : null;
-  } catch (e: any) {
+    res = facts ? (runLifespan(facts, { method }) as LifespanResult | null) : null;
+  } catch (e: unknown) {
+    const errMsg = e instanceof Error ? e.message : String(e);
     return (
       <ClassicalBlock title="寿命格局 Length of Life">
-        <div style={{ fontSize: 12, color: "var(--horosa-danger, #cf1322)" }}>寿命格局计算出错：{String((e && e.message) || e)}</div>
+        <div style={{ fontSize: 12, color: "var(--xy-danger)" }}>寿命格局计算出错：{errMsg}</div>
       </ClassicalBlock>
     );
   }
   if (!res) {
     return (
       <ClassicalBlock title="寿命格局 Length of Life">
-        <div style={{ fontSize: 12, opacity: 0.72, padding: "4px 0" }}>未取数：本命盘 objects（无法解析本命盘）。</div>
+        <div style={{ fontSize: 12, opacity: 0.72, padding: "4px 0" }}>暂无数据：缺少星体位置，无法解析本命盘。</div>
       </ClassicalBlock>
     );
   }
@@ -87,23 +162,24 @@ export function AstroLifespanPanel({ value, parts: partsProp }: { value: any; pa
   const activeMethod = METHODS.find((m) => m.value === method) || METHODS[0];
   const predicted = alc && alc.predictedYears != null ? alc.predictedYears : null;
   const tl = res.timeline || { rows: [], note: "" };
-  const timelineRows = (tl.rows || []).map((r: any, i: number) => ({ ...r, _key: `${r.planet}-${r.aspectKind}-${i}` }));
-  const py = alc && alc.alcocoden ? (PLANETARY_YEARS as any)[alc.alcocoden] : null;
+  const timelineRows: LifespanTimelineRow[] = (tl.rows || []).map((r, i) => ({ ...r, _key: `${r.planet}-${r.aspectKind}-${i}` }));
+  const planetaryYearsMap = PLANETARY_YEARS as Record<string, { least: number; mean: number; greatest: number }>;
+  const py = alc && alc.alcocoden ? planetaryYearsMap[alc.alcocoden] : null;
 
   const renderStatus = () => (
     <ClassicalBlock title={<span>行星状态盘 <span style={{ fontSize: 11, fontWeight: 400, opacity: 0.6 }}>Planetary Conditions</span></span>}>
-      <SmallTable
+      <SmallTable<LifespanStateRow>
         scrollX
-        rowKey={(r: any) => r.planet}
+        rowKey={(r) => r.planet}
         rows={res.states.rows}
         columns={[
-          { key: "planet", title: "行星", render: (v: any) => sym(v) },
-          { key: "hayyiz", title: "得时", render: (v: any) => (HAYYIZ_CN[v] || "—") },
-          { key: "sunState", title: "日下", render: (v: any) => (SUNSTATE_CN[v] || "—") },
-          { key: "orient", title: "出没", render: (v: any) => (ORIENT_CN[v] || "—") },
-          { key: "motion", title: "行度", render: (v: any) => (v === "retro" ? "逆" : "顺") },
-          { key: "inSect", title: "同区分", render: (v: any) => (v ? "✓" : "—") },
-          { key: "house", title: "宫", render: (v: any) => houseText(v) },
+          { key: "planet", title: "行星", render: (v) => sym(String(v ?? "")) },
+          { key: "hayyiz", title: "得时", render: (v) => (HAYYIZ_CN[String(v ?? "")] || "—") },
+          { key: "sunState", title: "日下", render: (v) => (SUNSTATE_CN[String(v ?? "")] || "—") },
+          { key: "orient", title: "出没", render: (v) => (ORIENT_CN[String(v ?? "")] || "—") },
+          { key: "motion", title: "行度", render: (v) => (v === "retro" ? "逆" : "顺") },
+          { key: "inSect", title: "同区分", render: (v) => (v ? "✓" : "—") },
+          { key: "house", title: "宫", render: (v) => houseText(v) },
         ]}
       />
     </ClassicalBlock>
@@ -127,8 +203,8 @@ export function AstroLifespanPanel({ value, parts: partsProp }: { value: any; pa
               style={{
                 cursor: "pointer", fontSize: 12, padding: "2px 10px", borderRadius: 6,
                 border: `1px solid ${BORDER}`,
-                background: method === m.value ? "var(--horosa-accent, #6c5ce7)" : "transparent",
-                color: method === m.value ? "var(--horosa-on-accent, #fff)" : "inherit",
+                background: method === m.value ? "var(--xy-accent)" : "transparent",
+                color: method === m.value ? "var(--xy-accent-contrast)" : "inherit",
               }}
             >
               {m.label}<span style={{ fontSize: 10, opacity: 0.7, marginLeft: 4 }}>{m.en}</span>
@@ -143,16 +219,16 @@ export function AstroLifespanPanel({ value, parts: partsProp }: { value: any; pa
 
       {/* 生命主候选 */}
       <ClassicalBlock title={<span>生命主（Hyleg<span style={{ fontWeight: 400, opacity: 0.65, fontSize: 12 }}> · {activeMethod.label}法</span>）{hy ? <span>　→　{sym(hy.key)} {posText(hy.sign, hy.signlon)}（{houseText(hy.house)}）</span> : "　→　未定"}</span>}>
-        <SmallTable
+        <SmallTable<LifespanCandidateRow>
           scrollX
-          rowKey={(r: any) => r.key}
+          rowKey={(r) => r.key}
           rows={res.candidates}
           columns={[
-            { key: "key", title: "候选点", render: (v: any) => sym(v) },
-            { key: "house", title: "宫位", render: (v: any) => houseText(v) },
-            { key: "aphetic", title: "释放位", render: (v: any) => (v ? "✓" : "—") },
-            { key: "rank", title: "权重", render: (v: any) => (v == null ? "-" : v) },
-            { key: "reason", title: "判定", render: (v: any) => <span style={{ opacity: 0.85 }}>{v}</span> },
+            { key: "key", title: "候选点", render: (v) => sym(String(v ?? "")) },
+            { key: "house", title: "宫位", render: (v) => houseText(v) },
+            { key: "aphetic", title: "释放位", render: (v) => (v ? "✓" : "—") },
+            { key: "rank", title: "权重", render: (v) => (v == null ? "-" : String(v)) },
+            { key: "reason", title: "判定", render: (v) => <span style={{ opacity: 0.85 }}>{String(v ?? "")}</span> },
           ]}
         />
       </ClassicalBlock>
@@ -162,12 +238,12 @@ export function AstroLifespanPanel({ value, parts: partsProp }: { value: any; pa
         {alc && alc.alcocoden ? (
           <div style={kvStyle}>
             <span>寿主星：{sym(alc.alcocoden)}</span>
-            <span>经由：{DIGNITY_CN[alc.viaDignity] || alc.viaDignity || "-"}</span>
+            <span>经由：{alc.viaDignity ? (DIGNITY_CN[alc.viaDignity] || alc.viaDignity) : "-"}</span>
             <span>与生命主：{alc.aspectToHyleg || "-"}</span>
             <span>宫位：{houseText(alc.house)}（{alc.angularity === "angular" ? "角宫" : alc.angularity === "succedent" ? "续宫" : "果宫"}）</span>
-            <span>寿数档：{BAND_CN[alc.band] || alc.band}（基础 {alc.baseYears} 年）</span>
-            {(alc.modifiers || []).map((m: any, i: number) => (
-              <span key={i} style={{ color: m.kind === "malefic" ? "#c0392b" : (m.kind === "benefic" ? "#27ae60" : "inherit") }}>
+            <span>寿数档：{alc.band ? (BAND_CN[alc.band] || alc.band) : "-"}（基础 {alc.baseYears} 年）</span>
+            {(alc.modifiers || []).map((m, i) => (
+              <span key={i} style={{ color: m.kind === "malefic" ? "var(--xy-danger)" : (m.kind === "benefic" ? "var(--xy-success)" : "inherit") }}>
                 {sym(m.planet)}{m.aspect}{m.delta > 0 ? "+" : ""}{m.delta}
               </span>
             ))}
@@ -185,21 +261,21 @@ export function AstroLifespanPanel({ value, parts: partsProp }: { value: any; pa
             <span>占控星 Epikratetor：{sym(res.rulers.epikratetor)}</span>
             <span>家主星 Oikodespotes（船主）：{res.rulers.oikodespotes ? sym(res.rulers.oikodespotes) : "-"}</span>
             <span>盘主星 Kurios（舵手）：{res.rulers.kurios ? sym(res.rulers.kurios) : "-"}</span>
-            {res.rulers.concordant ? <span style={{ color: "#27ae60" }}>家主=盘主，格局相合</span> : null}
+            {res.rulers.concordant ? <span style={{ color: "var(--xy-success)" }}>家主=盘主，格局相合</span> : null}
           </div>
-        ) : <span style={{ fontSize: 12, opacity: 0.7 }}>未取数。</span>}
+        ) : <span style={{ fontSize: 12, opacity: 0.7 }}>暂无数据。</span>}
       </ClassicalBlock>
 
       {/* 行星状态盘（原版把它挂在古典 tab 的「状态」节，见 parts 注释） */}
       {show("status") ? renderStatus() : null}
 
       {/* 医疗危机 */}
-      <ClassicalBlock title={<span>医疗危机 <span style={{ fontSize: 11, fontWeight: 400, opacity: 0.6 }}>Medical Crisis</span>（Zoller 法 v1）</span>}>
+      <ClassicalBlock title={<span>医疗危机 <span style={{ fontSize: 11, fontWeight: 400, opacity: 0.6 }}>Medical Crisis</span>（佐勒医疗法）</span>}>
         <div style={kvStyle}>
           <span>第六宫：{res.medical.sixthSign ? sn(res.medical.sixthSign) : "-"}</span>
           <span>六宫主：{res.medical.sixthRuler ? sym(res.medical.sixthRuler) : "-"}</span>
           <span>生命主受克：{(res.medical.hylegAfflictions && res.medical.hylegAfflictions.length)
-            ? res.medical.hylegAfflictions.map((a: any, i: number) => <span key={i} style={{ color: "#c0392b", marginRight: 6 }}>{sym(a.planet)}{a.aspect}</span>)
+            ? res.medical.hylegAfflictions.map((a, i) => <span key={i} style={{ color: "var(--xy-danger)", marginRight: 6 }}>{sym(a.planet)}{a.aspect}</span>)
             : "无"}</span>
           {res.medical.bodyHyleg ? <span>生命主部位：{res.medical.bodyHyleg.join("、")}</span> : null}
         </div>
@@ -235,18 +311,18 @@ export function AstroLifespanPanel({ value, parts: partsProp }: { value: any; pa
               </div>
               <div style={{ ...subTitle, margin: "10px 0 2px" }}>向运至杀星时间轴（升序）</div>
               {timelineRows.length ? (
-                <SmallTable
+                <SmallTable<LifespanTimelineRow>
                   scrollX
-                  rowKey={(r: any) => r._key}
+                  rowKey={(r) => r._key}
                   rows={timelineRows}
-                  rowStyle={(r: any) => (predicted != null && r.age <= predicted ? { background: "rgba(207,19,32,.08)" } : undefined)}
+                  rowStyle={(r) => (predicted != null && r.age <= predicted ? { background: "color-mix(in srgb, var(--xy-danger) 12%, transparent)" } : undefined)}
                   columns={[
-                    { key: "planet", title: "杀星", render: (v: any) => sym(v) },
-                    { key: "aspect", title: "相位", render: (v: any, r: any) => <span style={{ opacity: 0.9 }}>{RAY_CN[`${v}`] || `${v}°`}{r.aspectKind && RAYKIND_CN[r.aspectKind] && v !== 0 ? <span style={{ fontSize: 10, opacity: 0.55, marginLeft: 3 }}>{RAYKIND_CN[r.aspectKind]}</span> : null}</span> },
-                    { key: "dangerSign", title: "危险度", render: (v: any, r: any) => `${sn(v)} ${fmtNum(r.dangerLon % 30, 1)}°` },
-                    { key: "arc", title: "向运弧", render: (v: any) => `${fmtNum(v, 1)}°` },
-                    { key: "age", title: "对应岁数", render: (v: any, r: any) => (
-                      <span style={{ fontWeight: 700, color: (predicted != null && v <= predicted) ? "#cf1322" : "inherit" }}>
+                    { key: "planet", title: "杀星", render: (v) => sym(String(v ?? "")) },
+                    { key: "aspect", title: "相位", render: (v, r) => <span style={{ opacity: 0.9 }}>{RAY_CN[`${String(v)}`] || `${String(v)}°`}{r.aspectKind && RAYKIND_CN[r.aspectKind] && v !== 0 ? <span style={{ fontSize: 10, opacity: 0.55, marginLeft: 3 }}>{RAYKIND_CN[r.aspectKind]}</span> : null}</span> },
+                    { key: "dangerSign", title: "危险度", render: (v, r) => `${sn(String(v ?? ""))} ${fmtNum(r.dangerLon % 30, 1)}°` },
+                    { key: "arc", title: "向运弧", render: (v) => `${fmtNum(v, 1)}°` },
+                    { key: "age", title: "对应岁数", render: (v, r) => (
+                      <span style={{ fontWeight: 700, color: (predicted != null && Number(v) <= predicted) ? "var(--xy-danger)" : "inherit" }}>
                         {fmtNum(v, 1)} 岁{r.aspect === 0 ? <span style={{ fontSize: 10, opacity: 0.6, marginLeft: 3 }}>合</span> : null}
                       </span>
                     ) },

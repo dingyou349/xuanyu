@@ -26,7 +26,7 @@ export interface ParsedMoment {
 
 const MOMENT_RE = /^(-?\d{1,6})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/;
 
-export class DateTime {
+class DateTime {
   year = 0;
   month = 1;
   day = 1;

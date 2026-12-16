@@ -1,0 +1,1135 @@
+@layer components {
+/* ==========================================================================
+   Astrology Studio Workspace Styles (Shared StudioCommandBar + StudioWorkspaceShell)
+   ========================================================================== */
+
+.astro-studio-shell {
+  width: 100%;
+  min-width: 0;
+}
+
+.astro-studio-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--xy-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.astro-studio-meta-name {
+  color: var(--xy-text);
+  font-weight: 600;
+}
+
+.astro-studio-meta-sep {
+  opacity: 0.45;
+}
+
+.astro-topbar-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised, var(--xy-surface));
+  color: var(--xy-text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.astro-wheel-stage-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+}
+
+.astro-simple-reading-deck {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+@media (min-width: 1024px) {
+  .astro-simple-inspector:not(.is-compact) .astro-simple-reading-deck {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+    gap: 0;
+  }
+
+  .astro-simple-inspector:not(.is-compact) .astro-simple-reading-deck > [role="tabpanel"] {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .astro-simple-inspector:not(.is-compact) .astro-simple-inspector-scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .astro-studio-root .astro-studio-meta-pill {
+    display: none;
+  }
+
+  .astro-studio-shell .pc-astro-wheel-container {
+    width: 100%;
+    padding: 6px 12px;
+  }
+
+  .astro-studio-root .astro-studio-shell .pc-astro-wheel-container .wheel-svg-viewport {
+    width: min(100%, 488px);
+    height: auto;
+    max-width: 488px;
+    max-height: 488px;
+    aspect-ratio: 1 / 1;
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .result-structured-stage:has(> .astro-studio-root) {
+    overflow: hidden;
+  }
+
+  .astro-studio-root,
+  .astro-studio-shell {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .astro-studio-shell .astro-wheel-stage {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .astro-studio-shell .astro-wheel-stage-canvas {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+  }
+
+  .astro-studio-shell .pc-astro-wheel-container {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 6px 12px 8px;
+    gap: 4px;
+  }
+
+  .astro-studio-shell .pc-astro-wheel-container[data-natal-wheel][data-wheel-art="classic"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    align-items: stretch;
+    justify-items: stretch;
+  }
+
+  .astro-studio-shell .pc-astro-wheel-container[data-natal-wheel][data-wheel-art="classic"] > .wheel-svg-viewport,
+  .astro-studio-shell .pc-astro-wheel-container[data-natal-wheel][data-wheel-art="classic"] > .astro-natal-wheel-tools {
+    grid-area: 1 / 1;
+  }
+
+  .astro-studio-shell .pc-astro-wheel-container[data-natal-wheel][data-wheel-art="classic"] > .astro-natal-wheel-tools {
+    align-self: start;
+    justify-self: end;
+  }
+
+  .astro-studio-shell .pc-astro-wheel-container .wheel-svg-viewport,
+  .astro-studio-shell [data-natal-wheel] .wheel-svg-viewport {
+    flex: 1 1 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-inline-size: none;
+    max-height: none;
+    max-block-size: none;
+    min-width: 0;
+    min-height: 0;
+    aspect-ratio: auto;
+    margin: 0;
+    align-self: stretch;
+    justify-self: stretch;
+    container-type: size;
+    display: grid;
+    place-items: center;
+  }
+
+  .astro-studio-shell .pc-astro-wheel-container .wheel-svg-viewport > :is(.astro-wheel-pan-zoom, .pc-astro-svg, .wheelart-viewport-wrapper) {
+    inline-size: min(100cqw, 100cqh, var(--xy-wheel-max-size, 760px));
+    block-size: min(100cqw, 100cqh, var(--xy-wheel-max-size, 760px));
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    margin: 0 auto;
+  }
+
+  .astro-studio-shell .astro-wheel-stage-inner > .xy-studio-term-strip {
+    border: 0;
+    background: transparent;
+    padding: 0 4px;
+    gap: 4px 8px;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .astro-studio-shell .xy-compare-bar {
+    padding: 5px 10px;
+  }
+
+  .astro-studio-shell .astro-info-stage {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  @container xy-studio (min-width: 920px) {
+    .astro-studio-shell .astro-info-stage {
+      overflow: hidden;
+    }
+
+    .astro-studio-shell .xy-studio-pinned-col {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .astro-studio-shell .xy-studio-pinned-col .pc-astro-settings-sidebar {
+      border: 0;
+      border-radius: 0;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+  }
+}
+
+/* 4. Fix Settings Sidebar Overlapping Sticky Footer Bug */
+.pc-astro-settings-sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  gap: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.astro-settings-scroll-body {
+  --xy-scroll-pad-block: 12px;
+  --xy-scroll-pad-inline: 12px;
+  --xy-scroll-gap: 10px;
+  flex: 1 1 0;
+  min-height: 0;
+  min-block-size: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.pc-astro-settings-sidebar.is-drawer-mode .astro-settings-scroll-body {
+  flex: none;
+  overflow: visible;
+  padding: 4px 0 12px;
+  scrollbar-gutter: auto;
+}
+
+.astro-settings-scroll-body > * {
+  flex-shrink: 0;
+}
+
+.pc-astro-settings-sidebar .sidebar-bottom-actions {
+  position: static;
+  flex-shrink: 0;
+  margin-top: 0;
+  padding: 10px 4px;
+  border-top: 1px solid var(--xy-hairline, var(--xy-border));
+  background: transparent;
+  display: flex;
+  gap: 8px;
+}
+
+.pc-astro-settings-sidebar.is-drawer-mode .sidebar-bottom-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-inline: -16px;
+  padding: 10px 16px calc(10px + var(--xy-safe-bottom, 0px));
+}
+
+.pc-astro-settings-sidebar .sidebar-bottom-actions > button {
+  flex: 1 1 auto;
+}
+
+/* 5. Pro Inspector Single-Row Tabs + Overflow Dropdown (zero 2-row wrapping) */
+.astro-natal-deck--single-row .astro-natal-deck-header {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--xy-hairline, var(--xy-border));
+}
+
+.astro-natal-deck-tabs-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.astro-natal-deck--single-row .astro-natal-deck-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.astro-deck-overflow-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised, var(--xy-surface));
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.astro-deck-overflow-trigger.is-active {
+  border-color: var(--xy-accent);
+  color: var(--xy-accent);
+}
+
+/* Bidirectional Row Highlighting inside Pro Deck */
+.deck-planet-card.is-highlighted {
+  border-color: var(--xy-accent);
+  background: color-mix(in srgb, var(--xy-accent) 7%, var(--xy-surface));
+}
+
+.aspect-item-card.is-interactive {
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.aspect-item-card.is-highlighted {
+  border-color: var(--xy-accent);
+  background: color-mix(in srgb, var(--xy-accent) 9%, var(--xy-surface-raised, var(--xy-surface)));
+}
+
+/* 6. Beginner Simple Inspector Shell (PC Right Column) */
+
+.astro-simple-inspector-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  overscroll-behavior: auto;
+}
+
+/* 7. Beginner Overview Cards (Shared PC & Mobile) */
+
+.astro-beginner-sec-title {
+  margin: 0;
+  font-family: var(--xy-font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.astro-beginner-sec-hint {
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+.astro-big3-card {
+  align-items: stretch;
+  gap: 5px;
+  padding: 10px 6px;
+  text-align: left;
+  color: var(--xy-text);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.astro-big3-card.is-active {
+  border-bottom-color: var(--xy-accent);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-accent-soft);
+}
+
+.astro-big3-role {
+  font-size: 11.5px;
+  color: var(--xy-text-secondary);
+}
+
+.astro-big3-sym {
+  font-size: 16px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.astro-big3-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.astro-big3-main strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: var(--xy-font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.astro-big3-deg {
+  font-size: 11.5px;
+  white-space: nowrap;
+  color: var(--xy-text-secondary);
+}
+
+.astro-big3-desc {
+  margin: 0;
+  font-family: var(--xy-font-prose);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--xy-text-secondary);
+}
+
+/* Energy Bars Card */
+.astro-energy-card {
+  padding: 12px 2px;
+  gap: 10px;
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.astro-energy-badge {
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+.astro-energy-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.astro-energy-name small {
+  font-weight: 400;
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+.astro-energy-dot {
+  display: none;
+}
+
+.astro-energy-val {
+  font-size: 11.5px;
+  color: var(--xy-text-secondary);
+}
+
+.astro-energy-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 260ms ease;
+}
+
+.astro-modality-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--xy-hairline, var(--xy-border));
+}
+
+.astro-modality-pill {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-secondary);
+}
+
+.astro-modality-pill strong {
+  color: var(--xy-text);
+  margin-left: 3px;
+}
+
+.astro-modality-pill.is-note {
+  background: color-mix(in srgb, var(--xy-warning) 14%, transparent);
+  color: var(--xy-warning);
+}
+
+/* Life Themes Grid */
+
+.astro-theme-card {
+  align-items: stretch;
+  gap: 5px;
+  padding: 10px 6px;
+  text-align: left;
+  color: var(--xy-text);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.astro-theme-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--xy-accent);
+}
+
+.astro-theme-card-top strong {
+  color: var(--xy-text);
+  font-weight: 600;
+}
+
+.astro-theme-card-sub {
+  font-family: var(--xy-font-prose);
+  font-size: 12.5px;
+  color: var(--xy-text-secondary);
+  line-height: 1.5;
+}
+
+/* Beginner Simple Aspects */
+.astro-aspect-filter-bar {
+  margin-bottom: 10px;
+}
+
+.astro-simple-aspect-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 6px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--xy-hairline);
+  background: transparent;
+  color: var(--xy-text);
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.astro-simple-aspect-row.is-active {
+  border-bottom-color: var(--xy-accent);
+  border-radius: var(--xy-radius-sm);
+  background: var(--xy-accent-soft);
+}
+
+.astro-simple-asp-bodies {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.astro-simple-asp-sym {
+  font-style: normal;
+  font-size: 14px;
+  color: var(--xy-accent);
+}
+
+.astro-simple-asp-meta small {
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+.astro-tone-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.astro-tone-pill.tone-harmony {
+  background: color-mix(in srgb, var(--xy-natal-aspect-120, var(--xy-chart-aspect-120)) 14%, transparent);
+  color: color-mix(in oklab, var(--xy-natal-aspect-120, var(--xy-chart-aspect-120)) 82%, var(--xy-text));
+}
+
+.astro-tone-pill.tone-tension {
+  background: color-mix(in srgb, var(--xy-natal-aspect-90, var(--xy-chart-aspect-90)) 14%, transparent);
+  color: color-mix(in oklab, var(--xy-natal-aspect-90, var(--xy-chart-aspect-90)) 78%, var(--xy-text));
+}
+
+.astro-tone-pill.tone-fusion {
+  background: color-mix(in srgb, var(--xy-natal-aspect-0, var(--xy-chart-aspect-0)) 14%, transparent);
+  color: color-mix(in oklab, var(--xy-natal-aspect-0, var(--xy-chart-aspect-0)) 82%, var(--xy-text));
+}
+
+.astro-beginner-next-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+/* Beginner Planet Cards */
+
+.astro-beginner-planet-card {
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised, var(--xy-surface));
+  overflow: hidden;
+  transition: border-color 140ms ease;
+}
+
+.astro-beginner-planet-card.is-active {
+  border-color: var(--xy-accent);
+}
+
+/* Wide-screen adaptive deck layouts (via StudioWorkspaceShell .xy-studio-deck-col container) */
+@container xy-deck (min-width: 540px) {
+  .astro-simple-inspector-scroll {
+    padding: 14px 16px;
+  }
+
+  .astro-beginner-flow {
+    gap: 16px;
+  }
+
+  .astro-energy-bars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+  }
+
+  .astro-simple-aspect-list,
+  .aspects-list-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .astro-beginner-planets-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: start;
+  }
+
+  .astro-beginner-planet-card:is(.is-open, .is-active) {
+    grid-column: 1 / -1;
+  }
+}
+
+@container xy-deck (min-width: 680px) {
+  .astro-themes-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.astro-beginner-planet-trigger {
+  width: 100%;
+  min-height: 50px;
+  padding: 9px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--xy-text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.astro-bp-sym {
+  width: 24px;
+  text-align: center;
+  font-size: 19px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.astro-bp-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.astro-bp-copy strong {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.astro-bp-copy small {
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
+.astro-bp-retro {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--xy-danger);
+}
+
+.astro-bp-pos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  color: var(--xy-text-secondary);
+}
+
+.astro-bp-pos b {
+  font-size: 12.5px;
+  color: var(--xy-text);
+}
+
+.astro-bp-chev {
+  color: var(--xy-text-muted);
+  flex-shrink: 0;
+  transition: transform 160ms ease;
+}
+
+.astro-beginner-planet-body {
+  padding: 0 12px 12px;
+  border-top: 1px solid var(--xy-hairline, var(--xy-border));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--xy-text-secondary);
+}
+
+.astro-bp-meaning {
+  padding-top: 8px;
+}
+
+.astro-bp-submeaning {
+  margin: 0;
+  padding: 6px 0 0;
+}
+
+.astro-bp-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.astro-simple-notes-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.astro-simple-ai-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid color-mix(in srgb, var(--xy-accent) 32%, var(--xy-border));
+  background: color-mix(in srgb, var(--xy-accent) 7%, var(--xy-surface-raised, var(--xy-surface)));
+}
+
+.astro-simple-ai-banner strong {
+  display: block;
+  font-size: 13px;
+  color: var(--xy-text);
+}
+
+.astro-simple-ai-banner p {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--xy-text-secondary);
+}
+
+/* 8. Focused Planet Card (PC Right Column + Mobile Inline) */
+.astro-focused-planet-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  border: 1px solid var(--xy-accent);
+  border-radius: var(--xy-radius-lg);
+  background: var(--xy-surface);
+  overflow: hidden;
+}
+
+.astro-focused-planet-card.is-inline {
+  height: auto;
+  box-shadow: var(--xy-shadow-instrument);
+}
+
+.astro-focused-badge {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.astro-focused-step-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.astro-focused-planet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.astro-focused-planet-card.is-inline .astro-focused-planet-body {
+  overflow: visible;
+  max-height: none;
+}
+
+.astro-empty-hint {
+  margin: 12px 0;
+  font-size: 12.5px;
+  color: var(--xy-text-muted);
+  text-align: center;
+}
+
+/* 9. Direction & Synastry Unified Mode Header */
+
+.astro-synastry-partner-tabs {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--xy-border);
+}
+
+.astro-synastry-partner-tab {
+  min-height: 36px;
+  color: var(--xy-text-secondary);
+}
+
+.astro-synastry-partner-tab.is-active-a {
+  color: var(--xy-accent);
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--xy-accent);
+}
+
+.astro-synastry-partner-tab.is-active-b {
+  color: var(--xy-chart-aspect-60, var(--xy-natal-aspect-60));
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--xy-chart-aspect-60, var(--xy-natal-aspect-60));
+}
+
+.astro-synastry-col-a {
+  color: var(--xy-accent);
+  font-weight: 600;
+}
+
+.astro-synastry-col-b {
+  color: var(--xy-chart-aspect-60, var(--xy-natal-aspect-60));
+  font-weight: 600;
+}
+
+.astro-synastry-asp-row {
+  cursor: pointer;
+}
+
+.astro-synastry-asp-row.is-selected {
+  background: color-mix(in srgb, var(--xy-accent) 10%, transparent);
+}
+
+.astro-synastry-asp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: var(--xy-radius-sm);
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid currentColor;
+}
+
+.astro-synastry-asp-badge.nature-harmonic {
+  color: var(--xy-chart-aspect-120, var(--xy-natal-aspect-120));
+}
+
+.astro-synastry-asp-badge.nature-tense {
+  color: var(--xy-chart-aspect-90, var(--xy-natal-aspect-90));
+}
+
+.astro-synastry-asp-badge.nature-neutral {
+  color: var(--xy-chart-aspect-0, var(--xy-natal-aspect-0));
+}
+
+@media (max-width: 767px) {
+
+  .mobile-direction-ribbon-bar :where(button, [role="tab"]) {
+    min-height: 44px;
+  }
+}
+
+/* === Mobile Natural Scroll Stream (merged from astro-mobile-workbench.css) === */
+@media (max-width: 767px) {
+  .astro-studio-root.astro-mobile-workbench { gap: 8px; }
+  .astro-mobile-workbench, .astro-mobile-stage { min-width: 0; }
+  .astro-mobile-stream-root {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 28px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Sticky Mini-Wheel Bar (appears once wheel scrolls out of viewport, strictly below sticky mobile topbar) */
+  .astro-mobile-sticky-mini {
+    position: sticky;
+    top: calc(var(--xy-mobile-header-h, 46px) + var(--xy-safe-top, 0px) + 4px);
+    z-index: calc(var(--xy-z-navigation, 80) - 5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 10px;
+    border: 1px solid var(--xy-border-strong, var(--xy-border));
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface-raised, var(--xy-surface));
+    box-shadow: var(--xy-shadow-floating);
+  }
+
+  .astro-mobile-sticky-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 auto;
+    min-height: var(--xy-touch, 44px);
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--xy-text);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .astro-mobile-sticky-summary span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .astro-mobile-workbench .pc-astro-wheel-container {
+    gap: 6px;
+    padding: 2px 0 6px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .astro-mobile-workbench .astro-natal-wheel-tools {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+    padding-inline: 0;
+  }
+  .astro-mobile-workbench .astro-natal-wheel-tools :where(button) {
+    min-width: var(--xy-touch, 44px);
+    min-height: var(--xy-touch, 44px);
+    height: var(--xy-touch, 44px);
+    padding-inline: 8px;
+    border-color: var(--xy-hairline);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface);
+    box-shadow: none;
+  }
+
+  /* Inline Focused Planet Card */
+
+  /* Mobile Compact Chronometer (Pro Mode) */
+  .astro-mobile-chronometer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface);
+  }
+
+  .astro-mobile-chrono-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .astro-mobile-chrono-time {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 13px;
+    color: var(--xy-text);
+  }
+
+  .astro-mobile-chrono-time small {
+    font-size: 11px;
+    color: var(--xy-text-muted);
+  }
+
+  .astro-mobile-chrono-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .astro-mobile-chrono-step {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .astro-mobile-chrono-units {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface-sunken);
+  }
+
+  /* Quick Family Navigation Pills (>= 44px height) */
+
+  /* Editorial Scroll Body & Segmented Tabs */
+  .astro-mobile-editorial-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .astro-mobile-editorial-body .astro-big3-grid,
+  .astro-mobile-editorial-body .astro-themes-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .astro-mobile-editorial-body .astro-big3-card,
+  .astro-mobile-editorial-body .astro-theme-card,
+  .astro-mobile-editorial-body .astro-simple-aspect-row,
+  .astro-mobile-editorial-body .astro-beginner-planet-trigger {
+    min-height: 48px;
+  }
+
+  .astro-mobile-editorial-body .astro-aspect-filter-chip {
+    min-height: var(--xy-touch, 44px);
+    padding: 0 12px;
+  }
+
+  .astro-mobile-editorial-body .pc-astro-info-deck {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .astro-mobile-editorial-body .astro-natal-deck-scroll {
+    overflow: visible;
+    max-height: none;
+  }
+
+  .astro-mobile-editorial-body .mobile-deck-tabs-ribbon {
+    width: 100%;
+  }
+  .astro-mobile-workbench .wheel-svg-viewport { width: 100%; max-width: 100%; max-height: none; }
+  .astro-mobile-workbench .pc-astro-svg { filter: none; }
+  .astro-mobile-wheel-point, .astro-mobile-wheel-axis { cursor: pointer; outline: none; }
+  .astro-mobile-wheel-point:focus-visible circle, .astro-mobile-wheel-axis:focus-visible rect { stroke: var(--xy-focus); stroke-width: 4; }
+  .astro-mobile-workbench .wheel-aspect-legend {
+    width: 100%;
+    justify-content: center;
+    gap: 4px 10px;
+    padding: 6px 4px 0;
+    border-color: var(--xy-hairline);
+  }
+  .astro-mobile-workbench .legend-item { font-size: 11px; color: var(--xy-text-secondary); }
+  .astro-mobile-overlay .pc-astro-settings-sidebar, .astro-mobile-overlay .planet-telemetry-ribbon, .astro-mobile-overlay .pc-astro-info-deck {
+    max-width: 100%;
+    background: var(--xy-surface);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .astro-mobile-overlay .pc-astro-settings-sidebar { width: 100%; height: auto; max-height: none; overflow: visible; }
+  .astro-mobile-overlay .pc-astro-settings-sidebar.is-drawer-mode .sidebar-header-box { display: flex; }
+  .astro-mobile-overlay .sidebar-header-box .sidebar-main-title { display: none; }
+  .astro-mobile-overlay .sidebar-header-box .xy-segmented { width: 100%; }
+  .astro-mobile-overlay .planet-row-card { min-height: 44px; }
+  .astro-mobile-overlay .astro-mobile-data-deck { background: var(--xy-surface); border-color: var(--xy-border); box-shadow: none; }
+  .astro-mobile-overlay .mobile-deck-panel-body { max-height: none; overflow: visible; }
+  .astro-mobile-more { display: grid; gap: 12px; min-width: 0; }
+  .astro-mobile-overlay [role="tablist"] [role="tab"] { min-height: 44px; }
+  .astro-mobile-overlay .pc-astro-info-deck { height: auto; max-height: none; }
+  .astro-mobile-overlay .xy-chart-note-card { margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aspect-item-card.is-interactive,
+  .astro-big3-card,
+  .astro-energy-fill,
+  .astro-theme-card,
+  .astro-simple-aspect-row,
+  .astro-beginner-planet-card,
+  .astro-bp-chev {
+    transition: none;
+  }
+}
+}

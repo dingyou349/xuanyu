@@ -79,25 +79,26 @@ export async function invokeQizhengElectionRpc<T = unknown>(
   } catch (reason) {
     const detail = reason instanceof Error ? reason.message : String(reason);
     throw new Error(
-      `取数失败：七政原生接口 ${endpoint} 调用失败${detail ? `：${detail}` : ""}`,
+      `计算暂未完成：七政排盘服务调用失败${detail ? `（${detail}）` : ""}`,
+      { cause: reason },
     );
   }
 
   if (!envelope || typeof envelope !== "object" || Array.isArray(envelope)) {
-    throw new Error(`取数失败：七政原生接口 ${endpoint} 未返回结果信封`);
+    throw new Error("计算暂未完成：七政排盘服务未返回有效数据");
   }
   const resultCode = envelope.ResultCode;
   if (typeof resultCode !== "number" || !Number.isFinite(resultCode) || resultCode !== 0) {
     throw new Error(
-      `取数失败：七政原生接口 ${endpoint} 返回错误（${errorDetailOf(envelope)}）`,
+      `计算暂未完成：七政排盘服务返回异常（${errorDetailOf(envelope)}）`,
     );
   }
   if (!Object.prototype.hasOwnProperty.call(envelope, "Result")) {
-    throw new Error(`取数失败：七政原生接口 ${endpoint} 缺少 Result`);
+    throw new Error("计算暂未完成：七政排盘结果数据缺失");
   }
   if (options.incompleteFlag !== undefined && envelope[options.incompleteFlag] !== false) {
     throw new Error(
-      `取数失败：七政原生接口 ${endpoint} 未声明 ${options.incompleteFlag}=false`,
+      "计算暂未完成：七政排盘结果尚不完整，请重试",
     );
   }
   return envelope.Result as T;

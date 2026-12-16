@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
-import { GeoMancyBoard } from "../src/renderers/mantic/GeoMancyBoard";
+import { render, screen, within } from "@testing-library/react";
+import { GeoMancyBoard } from "../src/renderers/geomancy/GeomancyBoard";
 import { buildManticVerbatimSnapshot } from "../src/ai/original/mantic";
 import { __resetTechniqueSnapshots, loadTechniqueSnapshot, resolveTechniqueSnapshot } from "../src/ai/techniqueSnapshots";
 
@@ -32,7 +32,6 @@ const resultFor = (names: FigureName[], settings: Record<string, unknown> = {}) 
 const card = (slot: string) => screen.getByRole("article", { name: slot });
 
 afterEach(() => {
-  cleanup();
   __resetTechniqueSnapshots();
 });
 
@@ -42,11 +41,11 @@ describe("地占护盾使用当前起盘结果", () => {
     expect(screen.getByRole("heading", { name: /护盾方盘/ })).toBeTruthy();
     expect(within(card("母一")).getByText("大吉")).toBeTruthy();
     expect(within(card("判官")).getByText("大吉")).toBeTruthy();
-    expect(within(card("母一")).getByRole("img").querySelectorAll("circle")).toHaveLength(6);
+    expect(within(card("母一")).getByRole("img").querySelectorAll("[data-mark]")).toHaveLength(6);
     view.rerender(<GeoMancyBoard result={resultFor(second)} />);
     expect(within(card("母一")).getByText("忧伤")).toBeTruthy();
     expect(within(card("判官")).getByText("获得")).toBeTruthy();
-    expect(within(card("母一")).getByRole("img").querySelectorAll("circle")).toHaveLength(7);
+    expect(within(card("母一")).getByRole("img").querySelectorAll("[data-mark]")).toHaveLength(7);
     expect(within(screen.getByRole("group", { name: "见证·判官" })).getAllByRole("article")).toHaveLength(4);
   });
 

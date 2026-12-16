@@ -1,4 +1,4 @@
-import { TechniqueQuickFunctions } from "../../components/result/TechniqueQuickFunctions";
+import { TechniqueQuickFunctions } from "../../components/workbench/TechniqueQuickFunctions";
 
 import { TECHNIQUE_CONFIG, type ShuSuanSchool, type ShuSuanInfoTab } from "./shusuanConstants";
 

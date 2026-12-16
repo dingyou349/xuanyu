@@ -18,93 +18,100 @@
  * 纪律：本文件不产生任何数值，只做键名/容器搬运；任何 missing 都交给原版 builder 的「无」分支。
  */
 
-export interface NatalContext {
-	params: Record<string, any>;
-	chart: Record<string, any>;
-	[key: string]: any;
+type UnknownRecord = Record<string, unknown>;
+
+function asRecord(value: unknown): UnknownRecord {
+	return value && typeof value === 'object' && !Array.isArray(value) ? (value as UnknownRecord) : {};
 }
 
-// PerChart.getParallel walks this original body sequence when it builds its
-// contra-parallel map. Rust JSON maps are serialized by key, so restore that
-// sequence for text exports without changing any of the calculated pairs.
+export interface NatalContext {
+	params: UnknownRecord;
+	chart: UnknownRecord;
+	[key: string]: unknown;
+}
+
 const PARALLEL_BODY_ORDER = [
 	'Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto',
 	'Chiron','North Node','South Node','Syzygy','Pars Fortuna','Dark Moon','Purple Clouds','Pholus',
 	'Ceres','Pallas','Juno','Vesta','Intp_Apog','Intp_Perg','MC','IC','Asc','Desc',
 ];
-function orderedDeclParallel(value: any): any {
-	const contra=value?.contraParallel;
+function orderedDeclParallel(value: unknown): unknown {
+	const rec = asRecord(value);
+	const contra = rec.contraParallel;
 	if (!contra || typeof contra !== 'object' || Array.isArray(contra)) return value;
-	const remaining=Object.keys(contra).filter(key=>!PARALLEL_BODY_ORDER.includes(key));
-	const entries=[...PARALLEL_BODY_ORDER,...remaining]
-		.filter(key=>Object.prototype.hasOwnProperty.call(contra,key)).map(key=>[key,contra[key]]);
-	return {...value,contraParallel:Object.fromEntries(entries)};
+	const contraRec = contra as UnknownRecord;
+	const remaining = Object.keys(contraRec).filter(key => !PARALLEL_BODY_ORDER.includes(key));
+	const entries = [...PARALLEL_BODY_ORDER, ...remaining]
+		.filter(key => Object.prototype.hasOwnProperty.call(contraRec, key)).map(key => [key, contraRec[key]]);
+	return { ...rec, contraParallel: Object.fromEntries(entries) };
 }
 
 /** 本仓命盘 result（`{result:{chart}}` 或 `{chart}`）→ 原版 natalChartObj 形状。 */
-export function natalChatObjFrom(chart: any): NatalContext {
-	const payload = chart && chart.result !== undefined ? chart.result : chart;
-	const c = (payload && payload.chart) || (chart && chart.chart) || {};
-	// 输入参数保留日期、时间等移动端字段；实算回包中的同名参数优先，
-	// 例如经纬度的原版度分表示与实际排盘口径一致。
-	const params = { ...((chart && chart.params) || {}), ...((payload && payload.params) || {}) };
-	return { ...(payload || {}), params, chart: c,
-		...(payload?.declParallel ? {declParallel:orderedDeclParallel(payload.declParallel)} : {}) };
+export function natalChatObjFrom(chart: unknown): NatalContext {
+	const chartRec = asRecord(chart);
+	const payload = chartRec.result !== undefined ? asRecord(chartRec.result) : chartRec;
+	const c = asRecord(payload.chart ?? chartRec.chart);
+	const params = { ...asRecord(chartRec.params), ...asRecord(payload.params) };
+	return { ...payload, params, chart: c,
+		...(payload.declParallel ? { declParallel: orderedDeclParallel(payload.declParallel) } : {}) };
 }
 
 /** Page snapshot state shared by the original solar-arc and profection forms. */
 export function timedPredictiveSnapshotParams(
 	natal: NatalContext,
-	base: Record<string, any>,
+	base: UnknownRecord,
 	applied: {date:string;time:string;zone:string;ad:number;orb:number;node:boolean},
-): Record<string, any> {
-	// These forms retain tmType='y' in their own state. The independent +/-
-	// selector starts at four minutes and does not update this snapshot field.
+): UnknownRecord {
 	const time = /^\d{2}:\d{2}$/.test(applied.time) ? `${applied.time}:00` : applied.time;
-	return {...base, lon:natal.params?.lon??base.lon, lat:natal.params?.lat??base.lat,
-		dirLon:undefined, dirLat:undefined, datetime:`${applied.date} ${time}`, tmType:'y',
-		ad:applied.ad, dirZone:applied.zone, asporb:applied.orb, nodeRetrograde:applied.node};
+	return { ...base, lon: natal.params?.lon ?? base.lon, lat: natal.params?.lat ?? base.lat,
+		dirLon: undefined, dirLat: undefined, datetime: `${applied.date} ${time}`, tmType: 'y',
+		ad: applied.ad, dirZone: applied.zone, asporb: applied.orb, nodeRetrograde: applied.node };
 }
 
 /** 本仓推运结果（金标嵌套 aspects 优先，旧扁平 aspectsToNatal 兼容）→ 原版 dirChart `result` 形状。 */
-export function dirResultFrom(panelResult: any): Record<string, any> | null {
-	if (!panelResult) return null;
-	const chart =
-		panelResult.chart ||
-		(panelResult.dirChart && panelResult.dirChart.chart) ||
-		panelResult.dirChart ||
-		null;
-	const objects = Array.isArray(chart && chart.objects) ? chart.objects : [];
+export function dirResultFrom(panelResult: unknown): UnknownRecord | null {
+	if (!panelResult || typeof panelResult !== 'object') return null;
+	const res = panelResult as UnknownRecord;
+	const dirChart = asRecord(res.dirChart);
+	const dirChartInner = asRecord(dirChart.chart);
+	const chart = asRecord(res.chart ?? dirChart.chart ?? res.dirChart);
+	const objects = Array.isArray(chart.objects) ? chart.objects : [];
 	if (!objects.length) return null;
-	// houses：太阳弧 chart 无 houses，退到流年整盘快照 dirChart.chart.houses；都没有就留空（不编宫位）。
-	const houses = Array.isArray(chart && chart.houses) && chart.houses.length
+	const houses = Array.isArray(chart.houses) && chart.houses.length
 		? chart.houses
-		: Array.isArray(panelResult.dirChart && panelResult.dirChart.chart && panelResult.dirChart.chart.houses)
-		? panelResult.dirChart.chart.houses
+		: Array.isArray(dirChartInner.houses)
+		? dirChartInner.houses
 		: [];
-	// aspects：金标形状直接是原版 {directId, objects:[{natalId, aspect, delta}]}（delta 即容许度），原样搬运；
-	// 旧扁平 {a,b,aspect,orb} 才需要键名映射。
-	const nested = Array.isArray(chart && chart.aspects) ? chart.aspects : [];
+	const nested = Array.isArray(chart.aspects) ? chart.aspects : [];
 	const aspects = nested.length
-		? nested.map((group: any) => ({
-			directId: group && group.directId,
-			objects: Array.isArray(group && group.objects)
-				? group.objects.map((item: any) => ({
-					natalId: item && item.natalId,
-					aspect: item && item.aspect,
-					delta: item && item.delta,
-				}))
-				: [],
-		}))
-		: Array.isArray(panelResult.aspectsToNatal)
-		? panelResult.aspectsToNatal.map((item: any) => ({
-			directId: item.a,
-			objects: [{
-				natalId: item.b,
-				aspect: item.aspect,
-				delta: item.orb,
-			}],
-		}))
+		? nested.map((rawGroup) => {
+			const group = asRecord(rawGroup);
+			return {
+				directId: group.directId,
+				objects: Array.isArray(group.objects)
+					? group.objects.map((rawItem) => {
+						const item = asRecord(rawItem);
+						return {
+							natalId: item.natalId,
+							aspect: item.aspect,
+							delta: item.delta,
+						};
+					})
+					: [],
+			};
+		})
+		: Array.isArray(res.aspectsToNatal)
+		? res.aspectsToNatal.map((rawItem) => {
+			const item = asRecord(rawItem);
+			return {
+				directId: item.a,
+				objects: [{
+					natalId: item.b,
+					aspect: item.aspect,
+					delta: item.orb,
+				}],
+			};
+		})
 		: [];
 	return {
 		chart: {
@@ -119,6 +126,6 @@ export function dirResultFrom(panelResult: any): Record<string, any> | null {
  * 小限（profection）用的 params：原版 `AstroProfection.snapshotParams` 把页面粒度/起点并入 params，
  * 这里按面板当前选择透传（`profGrain`/`profStart`），其余推运参数原样带过去。
  */
-export function profectionParams(base: Record<string, any>, grain: string, start: string): Record<string, any> {
+export function profectionParams(base: UnknownRecord, grain: string, start: string): UnknownRecord {
 	return { ...(base || {}), profGrain: grain, profStart: start };
 }

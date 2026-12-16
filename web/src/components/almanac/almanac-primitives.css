@@ -1,0 +1,402 @@
+@layer components {
+/* ==========================================================================
+   共享黄历 Apple Bento 原语样式（老黄历 / 农历 / 日子馆 / 历典今日通书同源）
+   纯语义令牌驱动，适配 松墨 / 宣纸 / 素白 三主题。
+   ========================================================================== */
+
+/* 1. 四柱干支模块带 */
+.xy-almanac-pillars {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.xy-almanac-pillar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface);
+  min-width: 0;
+}
+
+.xy-almanac-pillars.is-compact .xy-almanac-pillar {
+  padding: 7px 6px;
+  border-radius: var(--xy-radius-row, 10px);
+}
+
+.xy-almanac-pillar.is-primary {
+  border-color: color-mix(in oklab, var(--xy-accent) 42%, var(--xy-hairline));
+  background: var(--xy-accent-soft);
+}
+
+.xy-almanac-pillar dt {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--xy-text-muted);
+  white-space: nowrap;
+}
+
+.xy-almanac-pillar dd {
+  margin: 0;
+  font-family: var(--xy-font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--xy-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.xy-almanac-pillars.is-compact .xy-almanac-pillar dd {
+  font-size: 14.5px;
+}
+
+.xy-almanac-pillar.is-primary dd {
+  color: var(--xy-accent);
+}
+
+/* 2. 宜忌 / 吉神凶煞胶囊块 */
+.xy-almanac-yiji {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.xy-almanac-yiji-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.xy-almanac-yiji-badge {
+  flex: 0 0 auto;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--xy-font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  margin-top: 1px;
+  white-space: nowrap;
+}
+
+.xy-almanac-yiji-badge.is-good {
+  background: color-mix(in oklab, var(--xy-success) 14%, var(--xy-surface-raised));
+  border: 1px solid color-mix(in oklab, var(--xy-success) 38%, var(--xy-hairline));
+  color: var(--xy-success);
+}
+
+.xy-almanac-yiji-badge.is-bad {
+  background: color-mix(in oklab, var(--xy-danger) 12%, var(--xy-surface-raised));
+  border: 1px solid color-mix(in oklab, var(--xy-danger) 36%, var(--xy-hairline));
+  color: var(--xy-danger);
+}
+
+.xy-almanac-yiji-chips {
+  display: flex;
+  flex-wrap: wrap;
+  flex-wrap: balance;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.xy-almanac-yiji-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--xy-radius-full, 999px);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--xy-text);
+  border: 1px solid transparent;
+}
+
+.xy-almanac-yiji-chip.is-good {
+  background: color-mix(in oklab, var(--xy-success) 10%, var(--xy-surface-raised));
+  border-color: color-mix(in oklab, var(--xy-success) 18%, transparent);
+}
+
+.xy-almanac-yiji-chip.is-bad {
+  background: color-mix(in oklab, var(--xy-surface-sunken) 92%, transparent);
+  border-color: var(--xy-hairline);
+  color: var(--xy-text-secondary);
+}
+
+.xy-almanac-yiji-empty {
+  font-size: 12.5px;
+  color: var(--xy-text-muted);
+  padding-top: 2px;
+}
+
+.xy-almanac-yiji-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 10px;
+  border-radius: var(--xy-radius-full, 999px);
+  border: 1px solid var(--xy-hairline-strong);
+  background: transparent;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--xy-accent);
+  cursor: pointer;
+  transition: border-color 140ms var(--xy-ease-spring, ease), background-color 140ms var(--xy-ease-spring, ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .xy-almanac-yiji-more:hover {
+    border-color: var(--xy-accent);
+    background: var(--xy-accent-soft);
+  }
+}
+
+.xy-almanac-yiji-more:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+/* 3. 五神方位精密 Bento 格 + 事实条 */
+.xy-almanac-compass-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.xy-almanac-compass-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-hairline);
+}
+
+.xy-almanac-compass-grid[data-columns="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.xy-almanac-compass-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  background: var(--xy-surface-raised);
+  min-width: 0;
+}
+
+.xy-almanac-compass-cell dt {
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+.xy-almanac-compass-cell dd {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--xy-text);
+  overflow-wrap: anywhere;
+}
+
+.xy-almanac-facts-list {
+  margin: 0;
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.xy-almanac-fact-row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.xy-almanac-fact-row dt {
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+  white-space: nowrap;
+}
+
+.xy-almanac-fact-row dd {
+  margin: 0;
+  color: var(--xy-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.xy-almanac-fact-row dd.is-seal {
+  color: var(--xy-seal);
+  font-weight: 600;
+}
+
+/* 4. 交互式十二时辰快览带 */
+.xy-almanac-hours-ribbon-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.xy-almanac-hours-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  font-family: var(--xy-font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.xy-almanac-now-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--xy-radius-full, 999px);
+  background: var(--xy-seal);
+  flex-shrink: 0;
+}
+
+.xy-almanac-hours-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+.xy-almanac-hour-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 9px 6px;
+  border-radius: var(--xy-radius-md);
+  border: 0;
+  background: var(--xy-surface);
+  color: var(--xy-text);
+  cursor: pointer;
+  min-width: 0;
+  transition: background-color 140ms var(--xy-ease-spring, ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .xy-almanac-hour-tile:hover {
+    border-color: var(--xy-hairline-strong);
+    background: var(--xy-surface-raised);
+  }
+}
+
+.xy-almanac-hour-tile:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.xy-almanac-hour-tile.is-active {
+  border-color: color-mix(in oklab, var(--xy-accent) 62%, var(--xy-hairline));
+  background: var(--xy-accent-soft);
+  box-shadow: inset 0 1px 0 var(--xy-specular-top);
+}
+
+.xy-almanac-hour-tile.is-now:not(.is-active) {
+  border-color: color-mix(in oklab, var(--xy-seal) 42%, var(--xy-hairline));
+}
+
+.xy-almanac-hour-gz {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--xy-text);
+  white-space: nowrap;
+}
+
+.xy-almanac-hour-range {
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+  white-space: nowrap;
+}
+
+.xy-almanac-hour-luck {
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.xy-almanac-hour-tile.is-good .xy-almanac-hour-luck {
+  color: var(--xy-success);
+}
+
+.xy-almanac-hour-tile.is-bad .xy-almanac-hour-luck {
+  color: var(--xy-danger);
+}
+
+.xy-almanac-hour-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  padding: 9px 12px;
+  border-radius: var(--xy-radius-row, 10px);
+  border: 1px solid var(--xy-hairline);
+  background: var(--xy-surface-sunken);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--xy-text-secondary);
+}
+
+@media (max-width: 767px) {
+  .xy-almanac-hours-grid {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    gap: 8px;
+    padding-bottom: 2px;
+  }
+
+  @supports not (scrollbar-width: none) {
+    .xy-almanac-hours-grid::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .xy-almanac-hour-tile {
+    flex: 0 0 82px;
+    min-height: 62px;
+    scroll-snap-align: center;
+  }
+
+  .xy-almanac-yiji-more {
+    min-height: 32px;
+    padding: 4px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-almanac-yiji-more,
+  .xy-almanac-hour-tile {
+    transition: none;
+  }
+}
+}

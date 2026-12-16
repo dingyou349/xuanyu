@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { useState } from 'react';
 
-import { XQCheckbox } from '../components/xq-ui/XQCheckbox';
-import { XQInput } from '../components/xq-ui/XQInput';
-import { XQSelect } from '../components/xq-ui/XQSelect';
+import { CheckboxField } from '../components/shared/CheckboxField';
+import { TextInput } from '../components/shared/FormInputs';
+import { FieldSelect } from '../components/shared/FieldSelect';
 import { AiWorkspaceSection } from './AiWorkspaceCard';
 import { AI_MEMORY_TEXT_LIMIT, type AiMemory, type AiMemoryRead, type AiMemorySubjectType } from './aiMemory';
 
@@ -34,8 +34,8 @@ function CandidateRow({ item, chart, onConfirm, onRemove }: {
   if (bound) options.push({ value: bound.type, label: `${bound.type === 'case' ? '事盘' : '命主'} · ${bound.title || '已绑定档案'}` });
   if (!bound || bound.type !== chartType) options.push({ value: chartType, label: chartType === 'case' ? '当前事盘' : '当前命主', disabled: !chart?.id });
   return <div className="ai-memory-candidate">
-    <XQSelect ariaLabel="候选记忆主体" value={type} options={options} onChange={setType} />
-    <XQInput aria-label="编辑候选记忆" value={text} maxLength={AI_MEMORY_TEXT_LIMIT} onChange={event => setText(event.target.value)} />
+    <FieldSelect ariaLabel="候选记忆主体" value={type} options={options} onChange={setType} />
+    <TextInput aria-label="编辑候选记忆" value={text} maxLength={AI_MEMORY_TEXT_LIMIT} onChange={event => setText(event.target.value)} />
     <div className="ai-memory-actions">
       <Button variant="default" disabled={!text.trim()} onClick={() => onConfirm(item.id, text, type)} type="button">确认记忆</Button>
       <Button onClick={() => onRemove(item.id)} aria-label={`丢弃候选：${item.text}`} variant="outline" type="button">丢弃</Button>
@@ -49,9 +49,9 @@ export function AiMemoryPanel({ memory, chart, onSetInject, onSetCapture, onAdd,
   const confirmed = memory.state.items.filter(item => item.status === 'confirmed');
   return <AiWorkspaceSection className="ai-memory-panel" ariaLabel="记忆管理" title="记忆"
     hint="仅保存在当前浏览器，同一浏览器的账号共用；启用后，已确认且开启的记忆会随对话发送给所选模型服务。与排盘数据冲突时以排盘为准。">
-    {!memory.valid && <p className="ai-workspace-error" role="alert">本机记忆数据无法读取，注入已关闭；请检查浏览器存储，原数据未被覆盖。</p>}
-    <XQCheckbox label="启用记忆注入" checked={memory.state.inject} disabled={!memory.valid} onChange={onSetInject} />
-    <XQCheckbox label="自动沉淀候选" subtitle="从新消息中在本机提取候选，确认后才会注入。" checked={memory.state.capture} disabled={!memory.valid} onChange={onSetCapture} />
+    {!memory.valid && <p className="ai-workspace-error" role="alert">本机记忆数据无法读取，已暂停自动附带；请检查浏览器存储，原数据未被覆盖。</p>}
+    <CheckboxField label="提问时自动附带记忆" checked={memory.state.inject} disabled={!memory.valid} onChange={onSetInject} />
+    <CheckboxField label="自动沉淀候选" subtitle="从新消息中在本机提取候选记忆，经你确认后才会附带给 AI。" checked={memory.state.capture} disabled={!memory.valid} onChange={onSetCapture} />
     <div className="ai-memory-actions">
       <Button disabled={!memory.valid || !canExtract || extracting} onClick={onExtract} variant="outline" type="button">从本会话提炼</Button>
       {extracting && <Button onClick={onCancelExtract} variant="outline" type="button">停止提炼</Button>}
@@ -64,13 +64,13 @@ export function AiMemoryPanel({ memory, chart, onSetInject, onSetCapture, onAdd,
     {confirmed.length > 0 && <div className="ai-memory-list" aria-label="已确认记忆">
       {confirmed.map(item => <div className="ai-memory-item" key={item.id}>
         <span className="ai-memory-subject">{item.subject.type === 'user' ? '你本人' : item.subject.type === 'global' ? '全局' : item.subject.title || (item.subject.type === 'case' ? '事盘' : '命主')}</span>
-        <XQCheckbox aria-label={`启用记忆：${item.text}`} checked={item.enabled} onChange={enabled => onToggle(item.id, enabled)} />
+        <CheckboxField aria-label={`启用记忆：${item.text}`} checked={item.enabled} onChange={enabled => onToggle(item.id, enabled)} />
         <span className="ai-memory-text">{item.text}</span>
         <Button aria-label={`删除记忆：${item.text}`} onClick={() => onRemove(item.id)} variant="outline" type="button">删除</Button>
       </div>)}
     </div>}
     <div className="ai-memory-add">
-      <XQInput aria-label="新增记忆" value={manual} maxLength={AI_MEMORY_TEXT_LIMIT} disabled={!memory.valid} onChange={event => setManual(event.target.value)} placeholder="添加关于你本人的记忆" />
+      <TextInput aria-label="新增记忆" value={manual} maxLength={AI_MEMORY_TEXT_LIMIT} disabled={!memory.valid} onChange={event => setManual(event.target.value)} placeholder="添加关于你本人的记忆" />
       <Button variant="default" disabled={!memory.valid || !manual.trim()} onClick={() => { if (onAdd(manual)) setManual(''); }} type="button">加入记忆</Button>
     </div>
   </AiWorkspaceSection>;

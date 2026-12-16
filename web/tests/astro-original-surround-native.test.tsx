@@ -1,8 +1,7 @@
 import React from "react";
-import {describe,it,expect,afterEach} from "vitest";
-import {cleanup,render,fireEvent,screen} from "@testing-library/react";
-import {AstroOriginalSurroundPanel} from "../src/components/result/AstroOriginalSurroundPanel";
-afterEach(cleanup);
+import { describe, it, expect } from "vitest";
+import { render, fireEvent, screen } from "@testing-library/react";
+import {AstroOriginalSurroundPanel} from "../src/renderers/astro/AstroOriginalSurroundPanel";
 const obj=(id:string,delta:number,aspect=0)=>({id,delta,aspect,lon:72,sign:"Gemini",signlon:12});
 describe("西洋本命七曜三种围攻/夹制",()=>{
  it("三种真实本命围攻输出显示星体/相位/前后位置，不做前端二次预测",()=>{
@@ -60,7 +59,7 @@ describe("西洋本命七曜三种围攻/夹制",()=>{
  it("老版空围攻字段缺失时明确显示不可验证，不能冒充已算",()=>{
   render(<AstroOriginalSurroundPanel chart={{result:{chart:{objects:[]}}}}/>);
   fireEvent.click(screen.getByText(/古典围攻 · 行星夹持/));
-  expect(screen.getByRole("status").textContent).toContain("尚未返回三类围攻结构");
+  expect(screen.getByRole("status").textContent).toContain("当前本命盘暂未包含三类围攻数据");
   expect(screen.queryByRole("table")).toBeNull();
  });
  it("旧的空对象占位也不能误判为已返回全部围攻",()=>{

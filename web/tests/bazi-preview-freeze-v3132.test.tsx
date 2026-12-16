@@ -21,7 +21,7 @@ describe("八字择日冻结口径", () => {
     fireEvent.click(screen.getByRole("button", { name: "模拟已冻结结果" }));
     expect(dayRow().textContent).not.toContain("天医");
     expect(screen.getByText("时间").parentElement!.textContent).toContain("-04:00");
-    fireEvent.click(screen.getByRole("button", { name: "返回宿主时刻" }));
+    fireEvent.click(screen.getByRole("button", { name: "返回当前时刻" }));
     expect(dayRow().textContent).toContain("天医");
     expect(screen.getByText("时间").parentElement!.textContent).toContain("+08:00");
   });

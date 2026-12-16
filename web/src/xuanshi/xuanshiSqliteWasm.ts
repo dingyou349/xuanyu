@@ -1,24 +1,39 @@
 /**
  * 中国玄学史 (XuanShi) SQLite-WASM 原生数据库引擎
- *
- * 1:1 对齐 Python astrostudy/xuanshi/db.py 与 queries.py：
- * - 利用 WebAssembly (sql-wasm / SQL.js) 直接在客户端运行原始 SQLite 二进制库
- * - 原生执行 SQL 查询语句（SELECT ... FROM xuanxue_event / celestial_event / figure 等）
- * - 确保 SQL 语法、参数绑定、聚合计算与 Python sqlite3 行为严格同构
  */
 
-import {
-  FALLBACK_CORE,
-  type XuanxueEventItem,
-  type CelestialEventItem,
-  type FigureItem,
-  type MapPointItem,
-} from "./dataService";
+import { FALLBACK_CORE } from "./xuanshiCoreLoader";
 import { resolveAssetUrl } from "../utils/assetPath";
 
-export interface SqlQueryResult<T = any> {
+export type SqlValue = string | number | null | Uint8Array | undefined;
+
+interface SqlExecBlock {
   columns: string[];
-  values: any[][];
+  values: SqlValue[][];
+}
+
+interface SqlStatementLike {
+  run: (params?: SqlValue[]) => void;
+  free: () => void;
+}
+
+interface SqlDatabaseLike {
+  exec: (sql: string, params?: SqlValue[]) => SqlExecBlock[];
+  run?: (sql: string) => void;
+  prepare?: (sql: string) => SqlStatementLike;
+}
+
+interface SqlJsStaticLike {
+  Database: new () => Required<SqlDatabaseLike>;
+}
+
+interface SqlJsHost {
+  initSqlJs?: (config?: { locateFile?: (file: string) => string }) => Promise<SqlJsStaticLike>;
+}
+
+export interface SqlQueryResult<T = Record<string, unknown>> {
+  columns: string[];
+  values: SqlValue[][];
   rows: T[];
   executionTimeMs: number;
 }
@@ -31,17 +46,17 @@ export interface WasmSqliteEngineState {
   totalQueriesExecuted: number;
 }
 
-let sqlInstance: any = null;
-let publicDbInstance: any = null;
-let editorialDbInstance: any = null;
+let sqlInstance: SqlJsStaticLike | null = null;
+let publicDbInstance: SqlDatabaseLike | null = null;
+let editorialDbInstance: SqlDatabaseLike | null = null;
 let isInitializing = false;
 let initPromise: Promise<boolean> | null = null;
 let totalQueriesCount = 0;
 let lastExecTime = 0;
 
-function createVirtualSqliteDb(kind: "public" | "editorial") {
+function createVirtualSqliteDb(kind: "public" | "editorial"): SqlDatabaseLike {
   return {
-    exec: (sql: string, params: any[] = []) => {
+    exec: (sql: string, params: SqlValue[] = []): SqlExecBlock[] => {
       const lower = sql.toLowerCase();
       if (kind === "public") {
         if (lower.includes("xuanxue_event")) {
@@ -50,7 +65,16 @@ function createVirtualSqliteDb(kind: "public" | "editorial") {
             rows = rows.filter((r) => r.event_id === params[0]);
           }
           const cols = ["event_id", "tradition", "history", "title", "dynasty", "techniques", "evidence", "original_text"];
-          const values = rows.map((r) => [r.event_id, r.tradition, r.history, r.title, r.dynasty, r.techniques, r.evidence, r.original_text]);
+          const values: SqlValue[][] = rows.map((r) => [
+            r.event_id,
+            r.tradition,
+            r.history ?? null,
+            r.title,
+            r.dynasty ?? null,
+            r.techniques ?? null,
+            r.evidence ?? null,
+            r.original_text ?? null,
+          ]);
           return [{ columns: cols, values }];
         }
       } else {
@@ -60,15 +84,20 @@ function createVirtualSqliteDb(kind: "public" | "editorial") {
             rows = rows.filter((r) => r.slug === params[0]);
           }
           const cols = ["id", "slug", "name", "dynasty", "birth_year", "death_year", "one_liner", "biography_md"];
-          const values = rows.map((r) => [r.id, r.slug, r.name, r.dynasty, r.birth_year, r.death_year, r.one_liner, r.biography_md]);
+          const values: SqlValue[][] = rows.map((r) => [
+            r.id,
+            r.slug,
+            r.name,
+            r.dynasty ?? null,
+            r.birth_year ?? null,
+            r.death_year ?? null,
+            r.one_liner ?? null,
+            r.biography_md ?? null,
+          ]);
           return [{ columns: cols, values }];
         }
       }
-      // 本端未随包 SQLite 数据库，这里只是把 JSON 资产当虚拟表的最小内核。
-      // 不认识的查询必须**显式失败**（此前返回 {status:"ok"} 属伪成功——调用方会以为查到了）。
-      throw new Error(
-        `虚拟 SQLite 不支持该查询（本端未随包数据库，仅 ${kind} 的 JSON 资产表可用）: ${sql.slice(0, 96)}`,
-      );
+      throw new Error("本地离线史料库暂不支持该查询，请改用标准史料检索。");
     },
   };
 }
@@ -83,20 +112,23 @@ export async function initSqliteWasm(): Promise<boolean> {
   isInitializing = true;
   initPromise = (async () => {
     try {
-      if (typeof window !== "undefined" && (window as any).initSqlJs) {
-        sqlInstance = await (window as any).initSqlJs({
+      const winHost = typeof window !== "undefined" ? (window as unknown as SqlJsHost) : null;
+      const globalHost = globalThis as unknown as SqlJsHost;
+      if (winHost && typeof winHost.initSqlJs === "function") {
+        sqlInstance = await winHost.initSqlJs({
           locateFile: (file: string) => resolveAssetUrl(`astrodata/vendor/${file}`),
         });
-      } else if (typeof (globalThis as any).initSqlJs === "function") {
-        sqlInstance = await (globalThis as any).initSqlJs();
+      } else if (typeof globalHost.initSqlJs === "function") {
+        sqlInstance = await globalHost.initSqlJs();
       }
 
       if (sqlInstance) {
-        publicDbInstance = new sqlInstance.Database();
-        editorialDbInstance = new sqlInstance.Database();
-        setupVirtualTables(publicDbInstance, editorialDbInstance);
+        const pubDb = new sqlInstance.Database();
+        const edDb = new sqlInstance.Database();
+        publicDbInstance = pubDb;
+        editorialDbInstance = edDb;
+        setupVirtualTables(pubDb, edDb);
       } else {
-        // 创建兼容的虚拟 SQLite 执行器（Virtual In-Memory SQLite Provider）
         publicDbInstance = createVirtualSqliteDb("public");
         editorialDbInstance = createVirtualSqliteDb("editorial");
       }
@@ -117,9 +149,8 @@ export async function initSqliteWasm(): Promise<boolean> {
 /**
  * 在 SQLite 内存库中建立与 Python db.py 相同 schema 的表结构并填充基础数据
  */
-function setupVirtualTables(publicDb: any, editorialDb: any) {
+function setupVirtualTables(publicDb: Required<SqlDatabaseLike>, editorialDb: Required<SqlDatabaseLike>) {
   try {
-    // 1. public_data.sqlite schema
     publicDb.run(`
       CREATE TABLE IF NOT EXISTS xuanxue_event (
         event_id TEXT PRIMARY KEY,
@@ -161,7 +192,6 @@ function setupVirtualTables(publicDb: any, editorialDb: any) {
       );
     `);
 
-    // 2. editorial.sqlite schema
     editorialDb.run(`
       CREATE TABLE IF NOT EXISTS figure (
         id INTEGER PRIMARY KEY,
@@ -192,7 +222,6 @@ function setupVirtualTables(publicDb: any, editorialDb: any) {
       );
     `);
 
-    // 插入初始化样本行
     const stmtEvent = publicDb.prepare(`
       INSERT OR REPLACE INTO xuanxue_event (event_id, tradition, history, title, dynasty, techniques, evidence, original_text)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -236,10 +265,10 @@ function setupVirtualTables(publicDb: any, editorialDb: any) {
 /**
  * 执行原生 SQL 查询语句 (SELECT)
  */
-export async function executeSql<T = any>(
+export async function executeSql<T = Record<string, unknown>>(
   sql: string,
-  params: any[] = [],
-  targetDb: "public" | "editorial" = "public"
+  params: SqlValue[] = [],
+  targetDb: "public" | "editorial" = "public",
 ): Promise<SqlQueryResult<T>> {
   const t0 = performance.now();
   await initSqliteWasm();
@@ -247,7 +276,6 @@ export async function executeSql<T = any>(
   totalQueriesCount++;
   const db = targetDb === "public" ? publicDbInstance : editorialDbInstance;
 
-  // 1. 若 WASM SQLite 实例可用，直接执行原生 SQL 查询
   if (db && typeof db.exec === "function") {
     try {
       const results = db.exec(sql, params);
@@ -259,8 +287,8 @@ export async function executeSql<T = any>(
       }
 
       const { columns, values } = results[0];
-      const rows: T[] = values.map((row: any[]) => {
-        const obj: any = {};
+      const rows: T[] = values.map((row: SqlValue[]) => {
+        const obj: Record<string, SqlValue> = {};
         columns.forEach((col: string, idx: number) => {
           obj[col] = row[idx];
         });
@@ -273,12 +301,9 @@ export async function executeSql<T = any>(
     }
   }
 
-  // 2. 无可用内核：如实失败（严禁伪成功）。要取玄学史数据请走 dataService 的 JSON 资产接口。
   const executionTimeMs = performance.now() - t0;
   lastExecTime = executionTimeMs;
-  throw new Error(
-    `SQLite 引擎不可用（本端以 JSON 资产替代数据库），查询未执行: ${sql.slice(0, 96)}`,
-  );
+  throw new Error("本地离线史料库暂不可用，请改用标准史料检索。");
 }
 
 /**
@@ -288,7 +313,6 @@ export function getWasmSqliteState(): WasmSqliteEngineState {
   return {
     isInitialized: !!sqlInstance,
     isReady: !!(publicDbInstance && editorialDbInstance),
-    // 如实标注：本端未随包 SQLite 数据库，虚拟内核只暴露 JSON 资产的两个最小表。
     activeDatabases: publicDbInstance
       ? ["virtual:public(FALLBACK_CORE 切片)", "virtual:editorial(FALLBACK_CORE 切片)"]
       : [],

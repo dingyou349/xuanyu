@@ -1,35 +1,35 @@
 {
-  "source": "v3.13.2 original JS local algorithms; synthetic input",
-  "revision": "af88b0de95796e3b3024ca9f7709bd5312a96f7e",
+  "source": "v3.16.1 original JS local algorithms; synthetic input",
+  "revision": "3ce47211ae9a433cc4a621d9c0496c980a8a4750",
   "hashes": {
     "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/lunarDomainGuard.js": "eefca950e9794884f166d0384aacbb21e4fc9bd4332363056a2714b9ce6ff89a",
-    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/components/ziwei/ziweiSchools.js": "739a5d69dafb580c012caa893ebf77b0dd888e37f4b74a5c19766280878afb44",
-    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/constants/ZWConst.js": "e0a659553b15eef0e0331aee3276a6744a61e1c6ab5825bccfcdfd3547a651a2",
-    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/baziShenShaLocal.js": "e46b02fa864be6e2d028d2f1cd0008de875ab0baa3fcf30176d152606f11d605",
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/components/ziwei/ziweiSchools.js": "94751bd3663e14ca7c3a41a4d4d22f14caa8c4ee542cdaa82387e052b910b093",
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/constants/ZWConst.js": "2a64a14d4f05d76f9e662bc2855515b59e171e218879692cb8a8f59bec88278e",
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/baziShenShaLocal.js": "52b369bafb214937177c239bad33cbbffc397d8cddce6c0b147b0e5f6ecd3a37",
     "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/baziWuxing.js": "23848191de8b9fad06decdd7cd2a6425f5092d016e8c330e582e6fb6121b465b",
-    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/baziFenYe.js": "b9a68aa2299d39b5332db00db572bc0b53da9c44efad0e5ee56ddde7dc61fbf9",
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/baziFenYe.js": "073b774713c39e1af68d6e0a9a97fca3b07cebe2ceaf37365b975c92a6819aa8",
     "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/baziTiaoHou.js": "87d64d4fcafcf08be7b6c12d094532abe8fc10bb54bdfa5a47a8aa12e05925cb",
     "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/baziZaGe.js": "95dd6663cc3298ada257e649031932d3eb02f182b54befd4eaacaf6f2dd25ed4",
-    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/baziGejuYongShen.js": "ffb7aba97499d82029bda13efd8dd4ab4d2f1357617b96118a216f9e9724ed16",
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/baziGejuYongShen.js": "c76c05b15c6a1b3d57b89f8ada622a45cee62731afcc17b8ff6082a94d0e8048",
     "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/baziMangPai.js": "3557a7976da1e524c265ddcfb1b8fd301177585d00fc2725985dc1efb6330990",
     "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/civilCalendar.js": "1bc8ac25329106a4364c03ad8bd7277b7a403fbb562e4867953aac8453898696",
     "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/dateTimeParse.js": "b5a409eb48690d80e5fd0285ec3d413dfc3bea4d8a261c4ea50513faf2150039",
     "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/dateStrSafe.js": "c3b6b7d0b20bb19364117e34b0846e67f6bfb7c66a0c4f3d7f68f252881dc9b3",
-    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/beijingTimeShift.js": "ad2c81b69f133e34944e477188d24a99d6c8eb0825a87d7a1ebd84ee360e3bef",
-    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/divination/zeri/schemeIdentity.js": "2a71f42877f8e6ff937e161d4fae84b4a76b96ce87f812d83d47c61b35066f36",
-    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/components/geomancy/geomancyHistory.js": "29bb6ce6197997e942b52fe663b55b074160cfb510e5b0972ef623c7a70d21ce",
-    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/storageKeyRegistry.js": "cc00099e83270b319a3e3943766ec0519efc881ff398a703a2e80210acb89fd7",
-    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/safeStorage.js": "0285fb79d72be9069089a6e5147f6c0ab8d0f5d44b42be6833933473968b5ea2",
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/beijingTimeShift.js": "fd15f3cc50082ea503c737272d0f9c997873af859a690a019db03049d4c56eae",
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/divination/zeri/schemeIdentity.js": "91609fce40f349cf2aa36359f36ed09d0b110bcfce26deb61d083952f2c57308",
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/components/geomancy/geomancyHistory.js": "397de5d728f4ca4875a86727a8812f8c7244ff768af5ea8cb783cc8eadedb23c",
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/storageKeyRegistry.js": "85347a0b7e640e0297298b1faff7984a2dc9eab299481d48d24b920b66e72c68",
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/safeStorage.js": "aea929df87222caa7c387d21697b25969bbf4d79eb701bb41d77d655320ba309",
     "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/globalSetupStore.js": "13ce00e7d17950519b360d784285d168f738a91200f81dde7e50b1c084b3c3a6",
     "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/dayBoundary.js": "dedf6cad0ca3fd56fe3088a53ad2fd883956d7c13644eadf9227a9839c0f1eba",
     "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/dayBoundaryResolve.js": "beb7f68d1fe6f059bd8ca50dccd4245cd1975b46a33a2c5d143676b613e111b0",
-    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/baziLunarLocal.js": "562434609e89a6d069cd607c30fb81cae19ac22c7edc718c45cda42e6fe4923e",
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/baziLunarLocal.js": "1206eccb25b14049b8707d450e12c12c3ede4008fc4e5b1ec7b51262d5145d3a",
     "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/components/taiyi/core/taiyiShuli.js": "fd26c6aa9d7f613176457fac40afbfdec7d6d43d54a8ecaf21fdcca6622a9213",
     "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/lunarText.js": "9f8808a2adabfbd15ad8f2d02f76136458af446f25aab356cc541fdbadf19e15",
-    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/components/taiyi/core/taiyiGeju.js": "a77c03ab2cb798a97fa1d9e418ae3fa7d2eec7995557e6c61d6d33ae7cb19cd6",
-    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/components/taiyi/core/taiyiDuanfa.js": "5b47aa90180762607c0013902bf755040576a8e662f920b55632d4517d712a57",
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/components/taiyi/core/taiyiGeju.js": "28d4de1a80b2af0ed363beab4772971260c8cdee61b9a8c2dfaf62cdead18a97",
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/components/taiyi/core/taiyiDuanfa.js": "f1759d6a50c852b96f88cbfd6ba54ce9898ad5d45e0593d36d95733f9340b3e7",
     "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/components/taiyi/core/taiyiNayin.js": "be7d93e3669d69b7ccda0576a6d7d19f800f896fcaf1f8cb1280f705e2737eb2",
-    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/components/taiyi/core/TaiYiCore.js": "b883a90b60b3c7bbfcebb9769237321ea3d1610a8841a1ac9a210afa328732f8"
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/components/taiyi/core/TaiYiCore.js": "e4964f7fb14e84faeadb4553b24ec6633dae81a78cd0eb21649636ca29b43c84"
   },
   "cases": [
     {
@@ -181,7 +181,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -336,7 +338,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -491,7 +495,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -646,7 +652,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -801,7 +809,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -956,7 +966,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -1111,7 +1123,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -1266,7 +1280,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -1421,7 +1437,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -1576,7 +1594,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -1731,7 +1751,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -1886,7 +1908,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -2041,7 +2065,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -2196,7 +2222,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -2351,7 +2379,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -2506,7 +2536,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -2661,7 +2693,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -2727,6 +2761,7 @@
           {
             "palace": "艮",
             "items": [
+              "定大",
               "小游"
             ]
           },
@@ -2755,6 +2790,7 @@
             "palace": "巽",
             "items": [
               "太乙",
+              "定参",
               "三风"
             ]
           },
@@ -2972,7 +3008,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -3038,6 +3076,7 @@
           {
             "palace": "艮",
             "items": [
+              "定大",
               "小游"
             ]
           },
@@ -3066,6 +3105,7 @@
             "palace": "巽",
             "items": [
               "太乙",
+              "定参",
               "三风"
             ]
           },
@@ -3283,7 +3323,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -3349,6 +3391,7 @@
           {
             "palace": "艮",
             "items": [
+              "定大",
               "小游"
             ]
           },
@@ -3377,6 +3420,7 @@
             "palace": "巽",
             "items": [
               "太乙",
+              "定参",
               "三风"
             ]
           },
@@ -3594,7 +3638,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -3660,6 +3706,7 @@
           {
             "palace": "艮",
             "items": [
+              "定大",
               "小游"
             ]
           },
@@ -3688,6 +3735,7 @@
             "palace": "巽",
             "items": [
               "太乙",
+              "定参",
               "三风"
             ]
           },
@@ -3905,7 +3953,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -3971,6 +4021,7 @@
           {
             "palace": "艮",
             "items": [
+              "定大",
               "小游"
             ]
           },
@@ -3999,6 +4050,7 @@
             "palace": "巽",
             "items": [
               "太乙",
+              "定参",
               "三风"
             ]
           },
@@ -4216,7 +4268,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -4282,6 +4336,7 @@
           {
             "palace": "艮",
             "items": [
+              "定大",
               "小游"
             ]
           },
@@ -4310,6 +4365,7 @@
             "palace": "巽",
             "items": [
               "太乙",
+              "定参",
               "三风"
             ]
           },
@@ -4527,7 +4583,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -4593,6 +4651,7 @@
           {
             "palace": "艮",
             "items": [
+              "定大",
               "小游"
             ]
           },
@@ -4621,6 +4680,7 @@
             "palace": "巽",
             "items": [
               "太乙",
+              "定参",
               "三风"
             ]
           },
@@ -4838,7 +4898,9 @@
             "items": [
               "地乙",
               "客大",
-              "客参"
+              "客参",
+              "定大",
+              "定参"
             ]
           }
         ]
@@ -4904,6 +4966,7 @@
           {
             "palace": "艮",
             "items": [
+              "定大",
               "小游"
             ]
           },
@@ -4932,6 +4995,7 @@
             "palace": "巽",
             "items": [
               "太乙",
+              "定参",
               "三风"
             ]
           },
@@ -5046,6 +5110,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -5071,6 +5136,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -5200,6 +5266,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -5225,6 +5292,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -5354,6 +5422,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -5379,6 +5448,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -5508,6 +5578,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -5533,6 +5604,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -5662,6 +5734,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -5687,6 +5760,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -5816,6 +5890,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -5841,6 +5916,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -5970,6 +6046,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -5995,6 +6072,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -6124,6 +6202,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -6149,6 +6228,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -6278,6 +6358,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -6303,6 +6384,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -6432,6 +6514,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -6457,6 +6540,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -6586,6 +6670,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -6611,6 +6696,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -6740,6 +6826,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -6765,6 +6852,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -6894,6 +6982,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -6919,6 +7008,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -7048,6 +7138,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -7073,6 +7164,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -7202,6 +7294,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -7227,6 +7320,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -7356,6 +7450,7 @@
             "palace": "子",
             "items": [
               "太岁",
+              "定大",
               "太尊"
             ]
           },
@@ -7381,6 +7476,7 @@
             "palace": "卯",
             "items": [
               "太乙",
+              "定参",
               "三风",
               "大游"
             ]
@@ -7524,6 +7620,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -7547,7 +7644,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -7679,6 +7777,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -7702,7 +7801,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -7834,6 +7934,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -7857,7 +7958,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -7989,6 +8091,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -8012,7 +8115,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -8144,6 +8248,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -8167,7 +8272,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -8299,6 +8405,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -8322,7 +8429,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -8454,6 +8562,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -8477,7 +8586,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -8609,6 +8719,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -8632,7 +8743,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -8764,6 +8876,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -8787,7 +8900,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -8919,6 +9033,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -8942,7 +9057,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -9074,6 +9190,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -9097,7 +9214,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -9229,6 +9347,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -9252,7 +9371,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -9384,6 +9504,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -9407,7 +9528,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -9539,6 +9661,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -9562,7 +9685,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -9694,6 +9818,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -9717,7 +9842,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -9849,6 +9975,7 @@
             "palace": "艮",
             "items": [
               "客大",
+              "定大",
               "小游"
             ]
           },
@@ -9872,7 +9999,8 @@
             "palace": "巽",
             "items": [
               "地乙",
-              "客参"
+              "客参",
+              "定参"
             ]
           },
           {
@@ -9944,5 +10072,6 @@
         ]
       }
     }
-  ]
+  ],
+  "v3161TaiyiUpdatedCases": 0
 }

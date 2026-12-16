@@ -1,6 +1,6 @@
 // 玄空大卦（三元易卦派 · 六十四卦）· 框架版（正统体系）。
 // 64卦识别(6.7) + 零正收山出煞(6.3) + 卦气合十/合十五(6.4) + 真假夫妇(6.10) + 三般卦(6.9)。
-//  逐卦「卦运」各门派秘授有别、须以实体三元易盘为准(6.8)：做成 结构推定 / 用户输入 两方案，不臆造单一表。
+// 🔴 逐卦「卦运」各门派秘授有别、须以实体三元易盘为准(6.8)：做成 结构推定 / 用户输入 两方案，不臆造单一表。
 import { gua64Of, gua64AtDeg, GUAYUN_PAIRS, GUAYUN_YUAN } from './liqiCore';
 import {
 	ERYUAN_8YUN, eryuanAt, eryuanZhengLing, ERYUAN_NOTE,
@@ -165,7 +165,7 @@ export function dagua({ xiangLower = '乾', xiangUpper = '乾', yun = 9, yunSche
 		zhenFuFu, heShi, heShiWu, tongYuan, xiangDeLing, zuoDeLing, flags, deep,
 		sanban: SANBAN_GROUPS,
 		degPerGua: DEG_PER_GUA, degPerYao: DEG_PER_YAO,
-		note: '逐卦卦运须按实体三元易盘(门派秘授);本盘卦运='
+		note: '🔴逐卦卦运须按实体三元易盘(门派秘授);本盘卦运='
 			+ (yunScheme === 'input' ? '用户输入' : '结构推定(框架)') + '。零正收山出煞按元运可靠;识卦(6.7)确定。',
 	};
 }

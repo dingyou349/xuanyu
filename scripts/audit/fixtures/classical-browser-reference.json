@@ -42,7 +42,7 @@
       ]
     },
     "taiyi": {
-      "root": ".horosa-taiyi-board-svg",
+      "root": ".xuanyu-taiyi-board-svg",
       "fields": [
         { "selector": ":scope > text[dominant-baseline='hanging'][text-anchor='end'] > tspan:nth-child(n+3):nth-child(-n+6)", "read": "text-sequence", "expected": "局:陰遁五十五局\n定算:18\n主算:16\n客算:18" }
       ]

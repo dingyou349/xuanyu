@@ -7,7 +7,7 @@ vi.mock("../src/platform/tauriBridge",()=>({
  isTauri:()=>native.active,invokeRustBackend:native.invoke,
  invokeUniversalBackendRpc:native.invoke
 }));
-vi.mock("../src/renderers/astroOriginalRadixParams",()=>({
+vi.mock("../src/renderers/astro/astroOriginalRadixParams",()=>({
  buildVerifiedAstroRadix:()=>({
   hasBirth:native.hasBirth,params:{date:"2000/01/01",time:"12:00:00",
    zone:"+08:00",lat:"39N54",lon:"116E24"}

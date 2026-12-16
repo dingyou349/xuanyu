@@ -1,19 +1,24 @@
 import { Table as SharedTable } from "@/components/ui/table";
-import { Input as ShadcnInput } from "@/components/ui/input";
-import { Button as ShadcnButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useMemo, useState } from "react";
 import { publicApi } from "../../api";
-import {VedicSouthChart} from "../vedic/VedicSouthChart";
-import {VedicNorthChart} from "../vedic/VedicNorthChart";
-import {VedicEastChart} from "../vedic/VedicEastChart";
-import {useIndiaChartStyle,writeIndiaChartStyle} from "../vedic/indiaChartStyleStore";
+import { TextInput } from "../../components/shared";
+import { VedicSouthChart } from "../vedic/VedicSouthChart";
+import { VedicNorthChart } from "../vedic/VedicNorthChart";
+import { VedicEastChart } from "../vedic/VedicEastChart";
+import { useIndiaChartStyle, writeIndiaChartStyle } from "../vedic/vedicChartStyleStore";
 import { IN_NAK27, IN_SIGNS } from "../../platform/zeri/indiaZeriConditionTypes.js";
 import { DEFAULT_OBJECTS, DEFAULT_LOTS } from "../astroClassical/astroConst.js";
 import { invokeUniversalBackendRpc } from "../../platform/tauriBridge";
 import { ConditionBuilder } from "./ConditionBuilder";
 import { ZERI_CONDITION_REGISTRIES, type ZeriUiNode } from "./zeriRegistries";
-import { ZERI_C, ZeriKV, ZeriNotFetched, ZeriSection, ZeriSelect } from "./zeriUi";
-import { notFetchedLine, useZeriAiSnapshot, useZeriConditionTree, zeriDateTimeOf, type ZeriPanelProps } from "./zeriPanelBits";
+import { ZeriKV, ZeriNotFetched, ZeriSection, ZeriSelect } from "./zeriUi";
+import { coordFromChart, notFetchedLine, useZeriAiSnapshot, useZeriConditionTree, zeriDateTimeOf, type ZeriPanelProps } from "./zeriPanelBits";
+import {
+  asZeriRecord, isZeriRecord,
+  type ZeriIndiaCelestialItem, type ZeriIndiaMuhurta, type ZeriIndiaPanchanga,
+  type ZeriIndiaScanInterval, type ZeriIndiaScanResult, type ZeriRecord, type ZeriUniversalRpcResponse,
+} from "./zeriTypes";
 
 /**
  * 印度择日分册（原版 IndiaZeriMain + IndiaZeriWorkbench 的移动端等价物）。
@@ -22,7 +27,7 @@ import { notFetchedLine, useZeriAiSnapshot, useZeriConditionTree, zeriDateTimeOf
  * 远端 astropy /indiaelectionscan（Muhurta：Panchanga 五肢/Lagna/日凶段/本命 Tara·Chandra，分钟粒度）。
  * 本机：显示盘五支/须臾=原生 Rust india/chart（india_engine::compute_india_chart → jyotish.panchanga
  * + jyotish.muhurta，与主印度页同一引擎；离线 TS 近似已被 fail-closed 拒绝）；命中时段扫描=
- * `horosa-india::india_election_scan`（原版 695 行逐函数移植，86 scan + 31 explain 金标），
+ * `xuanyu-india::india_election_scan`（原版 695 行逐函数移植，86 scan + 31 explain 金标），
  * 桌面走 universal_backend_rpc、网页走 /predict/native。缺 dateStr/timeStr / 缺实测经纬度 /
  * 返回结构缺 jyotish.panchanga 一律显式未取数。
  */
@@ -33,10 +38,10 @@ export function IndiaZeriPanel(props: ZeriPanelProps) {
   const [nodeType, setNodeType] = useState<string>("mean");
   const [latStr, setLatStr] = useState<string>(() => coordFromChart(props.chart, "lat"));
   const [lonStr, setLonStr] = useState<string>(() => coordFromChart(props.chart, "lon"));
-  const [panchanga, setPanchanga] = useState<any | null>(null);
-  const [indiaChart, setIndiaChart] = useState<{result:any;ayanamsa:string} | null>(null);
+  const [panchanga, setPanchanga] = useState<ZeriIndiaPanchanga | null>(null);
+  const [indiaChart, setIndiaChart] = useState<{ result: ZeriRecord; ayanamsa: string } | null>(null);
   const chartStyle = useIndiaChartStyle() ?? "south";
-  const [muhurta, setMuhurta] = useState<any | null>(null);
+  const [muhurta, setMuhurta] = useState<ZeriIndiaMuhurta | null>(null);
   // 本命与择日时刻是两个独立的盘；不得用择日盘月亮冒充本命。
   const [natalMoonNak, setNatalMoonNak] = useState(0);
   const [natalMoonSign, setNatalMoonSign] = useState(0);
@@ -46,8 +51,8 @@ export function IndiaZeriPanel(props: ZeriPanelProps) {
   // 命中时段扫描：原版 /indiaelectionscan/scan（分钟粒度区间）。
   const [scanStart, setScanStart] = useState<string>(() => props.dateStr || "");
   const [scanEnd, setScanEnd] = useState<string>(() => addDays(props.dateStr || "", 30));
-  const [scan, setScan] = useState<any | null>(null);
-  const [scanStamp, setScanStamp] = useState<{key:string;startDate:string;endDate:string;enabledLeaves:number} | null>(null);
+  const [scan, setScan] = useState<ZeriIndiaScanResult | null>(null);
+  const [scanStamp, setScanStamp] = useState<{ key: string; startDate: string; endDate: string; enabledLeaves: number } | null>(null);
   const [scanError, setScanError] = useState<string>("");
   const [scanBusy, setScanBusy] = useState<boolean>(false);
 
@@ -61,8 +66,8 @@ export function IndiaZeriPanel(props: ZeriPanelProps) {
   const basisKeyOf = () => JSON.stringify({ dateStr: ctx?.dateStr, timeStr: ctx?.timeStr, zone: ctx?.zone, latStr, lonStr, ayanamsa, nodeType });
   const stale = !!panchanga && stamp !== basisKeyOf();
   const natal = {
-    ...(Number.isInteger(natalMoonNak) && natalMoonNak >= 1 && natalMoonNak <= 27 ? {moonNak:natalMoonNak} : {}),
-    ...(Number.isInteger(natalMoonSign) && natalMoonSign >= 1 && natalMoonSign <= 12 ? {moonSign:natalMoonSign - 1} : {}),
+    ...(Number.isInteger(natalMoonNak) && natalMoonNak >= 1 && natalMoonNak <= 27 ? { moonNak: natalMoonNak } : {}),
+    ...(Number.isInteger(natalMoonSign) && natalMoonSign >= 1 && natalMoonSign <= 12 ? { moonSign: natalMoonSign - 1 } : {}),
   };
   const scanParams = {
     startDate: scanStart, startTime: "00:00:00", endDate: scanEnd, endTime: "23:59:59",
@@ -99,7 +104,7 @@ export function IndiaZeriPanel(props: ZeriPanelProps) {
         lines.push(`日出/日落：${muhurta.sunrise || "—"} / ${muhurta.sunset || "—"}`);
       }
     } else if (panchanga) {
-      lines.push(notFetchedLine("须臾（muhurta）", "原生返回结构不含 jyotish.muhurta"));
+      lines.push(notFetchedLine("须臾", "当前盘面暂未生成须臾信息"));
     }
     if (scan) {
       const intervals = Array.isArray(scan.intervals) ? scan.intervals : [];
@@ -112,19 +117,19 @@ export function IndiaZeriPanel(props: ZeriPanelProps) {
         lines.push(`  ${row.start} → ${row.end}（取 ${row.pick}）`);
       }
     } else {
-      lines.push(notFetchedLine("命中时段扫描", scanError || "尚未运行 /indiaelectionscan/scan"));
+      lines.push(notFetchedLine("命中时段扫描", scanError || "尚未执行扫描"));
     }
-    lines.push(outcome.ok ? `当前择时条件（已编译）：${outcome.enabledLeaves} 条启用` : `当前择时条件：编译不通过——${outcome.error}`);
+    lines.push(outcome.ok ? `当前择时条件（已启用）：${outcome.enabledLeaves} 条` : `当前择时条件有误：${outcome.error}`);
     return lines.join("\n");
   }, [ctx?.dateStr, ctx?.timeStr, ctx?.zone, latStr, lonStr, ayanamsa, nodeType, stamp, panchanga, muhurta, stale, outcome.ok, outcome.error, outcome.enabledLeaves, scan, scanStamp, scanStale, scanError]);
 
   const runChart = async () => {
     setError("");
-    if (!ctx) { setError("未取数：缺 dateStr/timeStr 参数（需提供 dateStr/timeStr 参数）。"); return; }
-    if (!coordsOk) { setError("未取数：印度择日须实测经纬度（日出界/上升/昼段切分依赖地点），缺则不以近似值顶替。"); return; }
+    if (!ctx) { setError("暂无数据：请先填写日期与时刻。"); return; }
+    if (!coordsOk) { setError("暂无数据：印度择日需填写经纬度（日出与上升点依赖地点）。"); return; }
     setBusy(true);
     try {
-      const data: any = await publicApi("/charts/calculate", "POST", {
+      const data = await publicApi<ZeriRecord>("/charts/calculate", "POST", {
         kind: "india",
         name: "印度择日",
         params: {
@@ -142,25 +147,33 @@ export function IndiaZeriPanel(props: ZeriPanelProps) {
           nodeType,
         },
       });
-      const r = data && data.result ? data.result : data;
-      const pan = r && r.jyotish && typeof r.jyotish.panchanga === "object" ? r.jyotish.panchanga : null;
-      if (!pan) {
+      const r = asZeriRecord(data?.result) ?? asZeriRecord(data);
+      const jyotish = asZeriRecord(r?.jyotish);
+      const pan = asZeriRecord(jyotish?.panchanga) as ZeriIndiaPanchanga | null;
+      if (!r || !pan) {
         setPanchanga(null);
         setMuhurta(null);
         setIndiaChart(null);
-        setError("未取数：原生返回结构不含 jyotish.panchanga（不以示例值顶替）。");
+        setError("当前盘面暂未生成五支（Panchanga）数据，请稍后重试。");
         return;
       }
       setPanchanga(pan);
-      const objects = r?.chart?.objects;
-      const validObjects = Array.isArray(objects)
-        ? objects.filter((item: any) => typeof item?.id === "string" && Number.isFinite(item.lon)) : [];
-      const hasPosition = (ids: string[]) => validObjects.some((item: any) => ids.includes(item.id));
+      const chartRec = asZeriRecord(r.chart);
+      const validObjects = Array.isArray(chartRec?.objects)
+        ? chartRec.objects.filter((item): item is ZeriIndiaCelestialItem => isZeriRecord(item) && typeof item.id === "string" && Number.isFinite(item.lon)) : [];
+      const hasPosition = (ids: string[]) => validObjects.some((item) => ids.includes(item.id));
       const validChart = hasPosition(["Sun"]) && hasPosition(["Moon"]) && hasPosition(["Asc", "Ascendant", "ASC"]);
       setIndiaChart(validChart
-        ? {result:{...r,chart:{...r.chart,objects:validObjects.filter((item: any)=>INDIA_DEFAULT_DISPLAY.has(item.id))},
-          lots:Array.isArray(r.lots) ? r.lots.filter((item: any)=>(INDIA_DEFAULT_DISPLAY.has(item?.id) || INDIA_DEFAULT_LOTS.has(item?.id)) && Number.isFinite(item?.lon)) : []},ayanamsa} : null);
-      setMuhurta(r.jyotish.muhurta && typeof r.jyotish.muhurta === "object" ? r.jyotish.muhurta : null);
+        ? {
+            result: {
+              ...r,
+              chart: { ...(chartRec ?? {}), objects: validObjects.filter((item) => INDIA_DEFAULT_DISPLAY.has(item.id)) },
+              lots: Array.isArray(r.lots) ? r.lots.filter((item): item is ZeriIndiaCelestialItem => isZeriRecord(item) && typeof item.id === "string" && (INDIA_DEFAULT_DISPLAY.has(item.id) || INDIA_DEFAULT_LOTS.has(item.id)) && Number.isFinite(item.lon)) : [],
+            },
+            ayanamsa,
+          }
+        : null);
+      setMuhurta(asZeriRecord(jyotish?.muhurta) as ZeriIndiaMuhurta | null);
       setStamp(basisKeyOf());
     } catch (e) {
       setPanchanga(null);
@@ -174,14 +187,14 @@ export function IndiaZeriPanel(props: ZeriPanelProps) {
 
   const runScan = async () => {
     setScanError("");
-    if (!ctx) { setScanError("未取数：缺 dateStr/timeStr 参数。"); return; }
-    if (!coordsOk) { setScanError("未取数：扫描须实测经纬度（日出界/上升/昼段切分依赖地点）。"); return; }
-    if (!outcome.ok) { setScanError(`择时条件编译不通过：${outcome.error}`); return; }
+    if (!ctx) { setScanError("暂无数据：请先填写日期与时刻。"); return; }
+    if (!coordsOk) { setScanError("暂无数据：扫描需填写经纬度（日出与上升点依赖地点）。"); return; }
+    if (!outcome.ok) { setScanError(`择时条件有误：${outcome.error}`); return; }
     if (!scanStart || !scanEnd) { setScanError("请填写扫描起止日期。"); return; }
     if (scanEnd < scanStart) { setScanError("结束日期必须不早于开始日期。"); return; }
     setScanBusy(true);
     try {
-      const response: any = await invokeUniversalBackendRpc("indiaelectionscan/scan", scanParams);
+      const response = await invokeUniversalBackendRpc("indiaelectionscan/scan", scanParams) as ZeriUniversalRpcResponse<ZeriIndiaScanResult>;
       if (response?.ResultCode !== 0) {
         const payload = response?.Result;
         const detail = payload?.detail ? `${payload.err || "scan"}: ${payload.detail}` : payload?.err;
@@ -189,10 +202,10 @@ export function IndiaZeriPanel(props: ZeriPanelProps) {
       }
       const result = response?.Result;
       if (!result || !Array.isArray(result.intervals)) {
-        throw new Error("印度择日扫描未返回 intervals（不以示例时段顶替）");
+        throw new Error("印度择日扫描未返回有效时段");
       }
       setScan(result);
-      setScanStamp({key:scanKey,startDate:scanStart,endDate:scanEnd,enabledLeaves:outcome.enabledLeaves});
+      setScanStamp({ key: scanKey, startDate: scanStart, endDate: scanEnd, enabledLeaves: outcome.enabledLeaves });
     } catch (e) {
       setScan(null);
       setScanStamp(null);
@@ -208,13 +221,13 @@ export function IndiaZeriPanel(props: ZeriPanelProps) {
   );
 
   return (
-    <div style={{ padding: 12 }}>
-      <ZeriSection title="印度择日（原生 Rust Jyotish）" hint="显示盘=india/chart（五支/须臾）；判定扫描=indiaelectionscan 原生实现">
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8, alignItems: "center" }}>
-          <span style={{ fontSize: 11, color: ZERI_C.dim }}>纬度</span>
-          <ShadcnInput unstyled aria-label="印度纬度" type="number" value={latStr} onChange={(e) => setLatStr(e.target.value)} style={inputStyle} />
-          <span style={{ fontSize: 11, color: ZERI_C.dim }}>经度</span>
-          <ShadcnInput unstyled aria-label="印度经度" type="number" value={lonStr} onChange={(e) => setLonStr(e.target.value)} style={inputStyle} />
+    <div className="zeri-panel-stack">
+      <ZeriSection title="印度择日" hint="支持五支、须臾、上升点与本命月宿综合筛选，单次最长 93 天。">
+        <div className="zeri-control-row">
+          <span className="zeri-inline-label">纬度</span>
+          <TextInput size="small" className="zeri-plain-input" aria-label="印度纬度" type="number" value={latStr} onChange={(e) => setLatStr(e.target.value)} />
+          <span className="zeri-inline-label">经度</span>
+          <TextInput size="small" className="zeri-plain-input" aria-label="印度经度" type="number" value={lonStr} onChange={(e) => setLonStr(e.target.value)} />
           <ZeriSelect
             label="印度岁差制"
             value={ayanamsa}
@@ -234,43 +247,43 @@ export function IndiaZeriPanel(props: ZeriPanelProps) {
             width={132}
           />
         </div>
-        <ZeriKV label="时刻" value={ctx ? `${ctx.dateStr} ${ctx.timeStr}（${ctx.zone}）` : "未取数（缺 dateStr/timeStr）"} />
-        <ZeriKV label="地点" value={coordsOk ? `经度 ${lonStr}　纬度 ${latStr}` : "未取数（缺实测经纬度）"} />
-        <div style={{ marginTop: 4, fontSize: 11, color: ZERI_C.dim }}>
-          原生 Rust india/chart 与主印度页同一引擎（22 份基准样本）；离线 TS 近似已被 fail-closed 拒绝。
+        <ZeriKV label="时刻" value={ctx ? `${ctx.dateStr} ${ctx.timeStr}（${ctx.zone}）` : "暂无数据（请填写日期与时刻）"} />
+        <ZeriKV label="地点" value={coordsOk ? `经度 ${lonStr}　纬度 ${latStr}` : "暂无数据（请填写经纬度）"} />
+        <div className="zeri-hint-text">
+          与主印度占星盘使用同一高精度星历推算口径。
         </div>
-        {error ? <div role="alert" style={{ marginTop: 6, fontSize: 12, color: ZERI_C.danger }}>{error}</div> : null}
+        {error ? <div role="alert" className="zeri-alert-text">{error}</div> : null}
       </ZeriSection>
 
       <ZeriSection title="印度择日星盘">
         <ZeriSelect label="印度择日盘式" value={chartStyle} options={[
-          {value:"south",label:"南印"}, {value:"north",label:"北印"}, {value:"east",label:"东印"},
+          { value: "south", label: "南印" }, { value: "north", label: "北印" }, { value: "east", label: "东印" },
         ]} onChange={writeIndiaChartStyle} />
-        {indiaChart && stale ? <div role="status" style={{marginTop:6,color:ZERI_C.danger}}>时刻、地点或口径已改动，星盘显示上一次实算结果。</div> : null}
+        {indiaChart && stale ? <div role="status" className="zeri-status-banner is-stale">时刻、地点或口径已改动，星盘显示上一次实算结果。</div> : null}
         {indiaChart ? (
-          <div aria-label="印度择日星盘" style={{width:"min(100%, 600px)",aspectRatio:"1 / 1",margin:"8px auto 0"}}>
+          <div aria-label="印度择日星盘" className="zeri-india-chart-stage">
             {chartStyle === "north" ? <VedicNorthChart chartObj={indiaChart.result} label="择日盘" ayanamsaLabel={indiaChart.ayanamsa} />
               : chartStyle === "east" ? <VedicEastChart chartObj={indiaChart.result} label="择日盘" ayanamsaLabel={indiaChart.ayanamsa} />
               : <VedicSouthChart chartObj={indiaChart.result} label="择日盘" ayanamsaLabel={indiaChart.ayanamsa} />}
           </div>
-        ) : <ZeriNotFetched label="星盘" reason={panchanga ? "星位缺太阳、月亮或上升点，无法绘制宫位" : "按时刻排盘后显示服务端返回的星位"} />}
+        ) : <ZeriNotFetched label="星盘" reason={panchanga ? "星位缺太阳、月亮或上升点，暂无法绘制宫位" : "点击下方「按时刻排盘」后显示星位"} />}
       </ZeriSection>
 
-      <ZeriSection title="本时刻五支与须臾（原生）" hint="panchanga tithi/vara/nakshatra/yoga/karana + muhurta 须臾/Abhijit/Panchaka">
+      <ZeriSection title="本时刻五支与须臾" hint="查看当日五支（Panchanga）与须臾（Muhurta）吉凶时段">
         {!ctx ? (
-          <ZeriNotFetched label="五支与须臾" reason="缺 dateStr/timeStr 参数（需提供 dateStr/timeStr 参数）" />
+          <ZeriNotFetched label="五支与须臾" reason="请先填写日期与时刻" />
         ) : (
           <>
             {!coordsOk ? (
-              <ZeriNotFetched label="五支与须臾" reason="需实测经纬度（面板输入或宿主 chart.params），缺则不以近似值顶替" />
+              <ZeriNotFetched label="五支与须臾" reason="请先填写经纬度" />
             ) : null}
-            <ShadcnButton unstyled type="button" disabled={busy || !canRun} onClick={() => { void runChart(); }}>
-              {busy ? "排盘中…" : "按时刻排盘（原生 india/chart）"}
-            </ShadcnButton>
+            <Button size="sm" variant="outline" type="button" disabled={busy || !canRun} onClick={() => { void runChart(); }}>
+              {busy ? "排盘中…" : "按时刻排盘"}
+            </Button>
             {panchanga ? (
-              <div style={{ marginTop: 8 }}>
+              <div className="zeri-result-block">
                 {stale ? (
-                  <div style={{ fontSize: 12, color: ZERI_C.danger, marginBottom: 4 }}>
+                  <div className="zeri-status-banner is-stale">
                     时刻/地点/岁差制已改动：下方为「上一次实算」结果，请重新点「按时刻排盘」。
                   </div>
                 ) : null}
@@ -294,7 +307,7 @@ export function IndiaZeriPanel(props: ZeriPanelProps) {
                     value={`${muhurta.birthMuhurta.index}.${muhurta.birthMuhurta.name}（${muhurta.birthMuhurta.nameEn || ""}·${muhurta.birthMuhurta.period === "night" ? "夜" : "昼"}·${muhurta.birthMuhurta.nature || ""}）`}
                   />
                 ) : (
-                  <ZeriNotFetched label="须臾" reason="原生返回结构不含 jyotish.muhurta.birthMuhurta" />
+                  <ZeriNotFetched label="须臾" reason="当前盘面暂未生成出生须臾信息" />
                 )}
                 {muhurta?.sunrise ? <ZeriKV label="日出/日落" value={`${muhurta.sunrise || "—"} / ${muhurta.sunset || "—"}`} /> : null}
                 {muhurta?.panchaka ? (
@@ -315,68 +328,65 @@ export function IndiaZeriPanel(props: ZeriPanelProps) {
         )}
       </ZeriSection>
 
-      <ZeriSection title="择时条件" hint="五肢/上升/曜位/日段/本命（Tara·Chandra）· 条件注册表（编译为后端扫描 conditions）">
+      <ZeriSection title="择时条件" hint="五支、上升、曜位、日段与本命（Tara · Chandra）条件组合">
         <ConditionBuilder registry={registry} tree={tree} onChange={(next: ZeriUiNode) => setTree(next)} />
       </ZeriSection>
 
-      <ZeriSection title="命中时段扫描" hint="原生 /indiaelectionscan（分钟粒度，Muhurta）">
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 6 }}>
-          <span style={{ fontSize: 11, color: ZERI_C.dim }}>起</span>
-          <ShadcnInput unstyled aria-label="印度扫描开始日期" type="date" value={scanStart} onChange={(e) => setScanStart(e.target.value)} style={inputStyle} />
-          <span style={{ fontSize: 11, color: ZERI_C.dim }}>止</span>
-          <ShadcnInput unstyled aria-label="印度扫描结束日期" type="date" value={scanEnd} onChange={(e) => setScanEnd(e.target.value)} style={inputStyle} />
-          <ShadcnButton unstyled type="button" disabled={scanBusy || !canRun || !outcome.ok} onClick={() => { void runScan(); }}>
-            {scanBusy ? "扫描中…" : "扫描命中时段（原生 Muhurta）"}
-          </ShadcnButton>
+      <ZeriSection title="命中时段扫描" hint="按分钟粒度筛选符合条件的吉时区间">
+        <div className="zeri-control-row">
+          <span className="zeri-inline-label">起</span>
+          <TextInput size="small" className="zeri-plain-input" aria-label="印度扫描开始日期" type="date" value={scanStart} onChange={(e) => setScanStart(e.target.value)} />
+          <span className="zeri-inline-label">止</span>
+          <TextInput size="small" className="zeri-plain-input" aria-label="印度扫描结束日期" type="date" value={scanEnd} onChange={(e) => setScanEnd(e.target.value)} />
+          <Button size="sm" variant="outline" type="button" disabled={scanBusy || !canRun || !outcome.ok} onClick={() => { void runScan(); }}>
+            {scanBusy ? "扫描中…" : "扫描命中时段"}
+          </Button>
         </div>
-        <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
-          <span style={{fontSize:11,color:ZERI_C.dim}}>本命月宿</span>
+        <div className="zeri-control-row">
+          <span className="zeri-inline-label">本命月宿</span>
           <ZeriSelect label="本命月宿" value={natalMoonNak} options={[
-            {value:0,label:"本命月宿·未设"}, ...IN_NAK27.map((name:string,index:number)=>({value:index+1,label:`${index+1}.${name}`})),
-          ]} onChange={(value)=>setNatalMoonNak(Number(value))} width={160} />
-          <span style={{fontSize:11,color:ZERI_C.dim}}>本命月座</span>
+            { value: 0, label: "本命月宿·未设" }, ...IN_NAK27.map((name: string, index: number) => ({ value: index + 1, label: `${index + 1}.${name}` })),
+          ]} onChange={(value) => setNatalMoonNak(Number(value))} width={160} />
+          <span className="zeri-inline-label">本命月座</span>
           <ZeriSelect label="本命月座" value={natalMoonSign} options={[
-            {value:0,label:"本命月座·未设"}, ...IN_SIGNS.map((name:string,index:number)=>({value:index+1,label:name})),
-          ]} onChange={(value)=>setNatalMoonSign(Number(value))} width={130} />
+            { value: 0, label: "本命月座·未设" }, ...IN_SIGNS.map((name: string, index: number) => ({ value: index + 1, label: name })),
+          ]} onChange={(value) => setNatalMoonSign(Number(value))} width={130} />
         </div>
-        <div style={{marginTop:4,fontSize:11,color:ZERI_C.dim}}>本命月宿和月座请按本命盘选择；择日盘不会自动作为本命。未设的本命条件不命中。</div>
-        {scanError ? <div role="alert" style={{ marginTop: 6, fontSize: 12, color: ZERI_C.danger }}>{scanError}</div> : null}
+        <div className="zeri-hint-text">本命月宿和月座请按本命盘选择；择日盘不会自动作为本命。未设的本命条件不命中。</div>
+        {scanError ? <div role="alert" className="zeri-alert-text">{scanError}</div> : null}
         {scan ? (
-          <div style={{ marginTop: 6 }}>
-            {scanStale ? <div role="status" style={{color:ZERI_C.danger}}>扫描参数已改动，以下为上一次扫描结果。</div> : null}
+          <div className="zeri-result-block">
+            {scanStale ? <div role="status" className="zeri-status-banner is-stale">扫描参数已改动，以下为上一次扫描结果。</div> : null}
             <ZeriKV
               label="结果"
               value={`${scanIntervals.length} 段${scan.truncated ? "（已截断）" : ""}　评估点 ${scan.stats?.evalPoints ?? "—"}　岁差制 ${scan.stats?.ayanamsa || "—"}`}
             />
             {scanIntervals.length ? (
-              
-                <SharedTable density="compact" containerProps={{"style":{ marginTop: 4, maxHeight: 220, overflow: "auto", border: `1px solid ${ZERI_C.border}`, borderRadius: 6 }}} style={{width: "100%"}}>
-                  <thead>
-                    <tr style={{ color: ZERI_C.dim, textAlign: "left" }}>
-                      <th style={cellStyle}>开始</th>
-                      <th style={cellStyle}>结束</th>
-                      <th style={cellStyle}>取用</th>
+              <SharedTable density="compact" containerProps={{ className: "zeri-india-table-wrap" }} className="w-full">
+                <thead>
+                  <tr className="zeri-india-table-head">
+                    <th className="zeri-india-table-cell">开始</th>
+                    <th className="zeri-india-table-cell">结束</th>
+                    <th className="zeri-india-table-cell">取用</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {scanIntervals.slice(0, 100).map((row: ZeriIndiaScanInterval, index: number) => (
+                    <tr key={`${row.start}-${row.end}-${index}`}>
+                      <td className="zeri-india-table-cell">{row.start || "—"}</td>
+                      <td className="zeri-india-table-cell">{row.end || "—"}</td>
+                      <td className="zeri-india-table-cell">{row.pick || "—"}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {scanIntervals.slice(0, 100).map((row: any, index: number) => (
-                      <tr key={`${row.start}-${row.end}-${index}`}>
-                        <td style={cellStyle}>{row.start || "—"}</td>
-                        <td style={cellStyle}>{row.end || "—"}</td>
-                        <td style={cellStyle}>{row.pick || "—"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </SharedTable>
-              
+                  ))}
+                </tbody>
+              </SharedTable>
             ) : (
-              <div style={{ marginTop: 4, fontSize: 12, color: ZERI_C.dim }}>该区间内无满足全部启用条件的时段。</div>
+              <div className="zeri-empty-note">该区间内无满足全部启用条件的时段。</div>
             )}
           </div>
         ) : null}
-        <div style={{ marginTop: 4, fontSize: 11, color: ZERI_C.dim }}>
-          条件树在此面板内先行编译（条件注册表同源）；扫描由 horosa-india 引擎按分钟栅格真算，
-          单次上限 93 天。本命 Tara/Chandra Bala 使用上方单独选择的本命月宿/月座。
+        <div className="zeri-hint-text">
+          按分钟粒度推算命中时段，单次最长 93 天。本命 Tara/Chandra Bala 使用上方单独选择的本命月宿与月座。
         </div>
       </ZeriSection>
     </div>
@@ -384,16 +394,10 @@ export function IndiaZeriPanel(props: ZeriPanelProps) {
 }
 
 // 与上游嵌入式 IndiaChartMain 的默认显示集一致；上升别名兼容旧数据。
-const INDIA_DEFAULT_DISPLAY = new Set<string>([...DEFAULT_OBJECTS,"Ascendant","ASC"]);
+const INDIA_DEFAULT_DISPLAY = new Set<string>([...DEFAULT_OBJECTS, "Ascendant", "ASC"]);
 const INDIA_DEFAULT_LOTS = new Set<string>(DEFAULT_LOTS);
 
 // ── 输入换算（与七政面板同律） ──
-const cellStyle = {
-  padding: "4px 6px",
-  borderTop: `1px solid ${ZERI_C.border}`,
-  whiteSpace: "nowrap",
-} as const;
-
 function addDays(dateStr: string, days: number): string {
   const match = /^(\d{1,4})-(\d{1,2})-(\d{1,2})$/.exec(String(dateStr || "").trim());
   if (!match) return "";
@@ -401,15 +405,4 @@ function addDays(dateStr: string, days: number): string {
   if (!Number.isFinite(date.getTime())) return "";
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
-}
-
-const inputStyle = {
-  background: ZERI_C.control, color: ZERI_C.text, border: `1px solid ${ZERI_C.border}`,
-  borderRadius: 6, fontSize: 12, padding: "3px 6px", width: 130,
-} as const;
-
-function coordFromChart(chart: any, which: "lat" | "lon"): string {
-  const p = (chart && (chart.params || (chart.result && chart.result.params))) || {};
-  const v = which === "lat" ? (p.latitude ?? p.lat ?? p.gpsLat) : (p.longitude ?? p.lon ?? p.gpsLon);
-  return v === undefined || v === null || v === "" ? "" : String(v);
 }

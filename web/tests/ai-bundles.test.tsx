@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AIPanel } from "../src/AIPanel";
-import { streamChatCompletion } from "../src/aiModelService";
+import { getDefaultCustomConfig, saveStoredCustomConfig, setStoredAiMode, streamChatCompletion } from "../src/aiModelService";
 import { AiBundlePanel } from "../src/ai/AiBundlePanel";
 import { closeAiSettings, openAiSettingsTab } from "./helpers/aiWorkspaceNavigation";
 import {
@@ -29,13 +29,16 @@ const chart = {
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
+  setStoredAiMode("custom");
+  saveStoredCustomConfig(getDefaultCustomConfig());
   vi.mocked(streamChatCompletion).mockClear();
 });
 afterEach(() => vi.useRealTimers());
 
 describe("AI 组合", () => {
   it("组合恢复采样参数并将它们用于实际对话请求", async () => {
-    localStorage.setItem("horosa.ai.mode", "custom");
+    localStorage.setItem("xuanyu.ai.mode", "custom");
+    localStorage.setItem("xuanyu.ai.custom_config", JSON.stringify({ ...getDefaultCustomConfig(), utility: { model: "utility-model" } }));
     render(<AIPanel currentChart={chart as any} />);
     await openAiSettingsTab("进阶");
     fireEvent.change(screen.getByLabelText("对话温度"), { target: { value: "0.3" } });
@@ -69,7 +72,7 @@ describe("AI 组合", () => {
     await openAiSettingsTab("模版");
     fireEvent.click(screen.getByRole("button", { name: "保存当前组合" }));
     fireEvent.change(screen.getByLabelText("组合名称"), { target: { value: "我的组合" } });
-    fireEvent.change(screen.getByLabelText("组合系统提示词"), { target: { value: "请按古典口径说明依据" } });
+    fireEvent.change(screen.getByLabelText("组合附加指令"), { target: { value: "请按古典口径说明依据" } });
     fireEvent.click(screen.getByRole("button", { name: "保存组合" }));
 
     fireEvent.click(screen.getByLabelText("停用模版 口径"));
@@ -120,7 +123,7 @@ describe("AI 组合", () => {
     await openAiSettingsTab("模版");
     fireEvent.click(screen.getByRole("button", { name: "保存当前组合" }));
     fireEvent.change(screen.getByLabelText("组合名称"), { target: { value: "可停用组合" } });
-    fireEvent.change(screen.getByLabelText("组合系统提示词"), { target: { value: "只用于当前组合的指令" } });
+    fireEvent.change(screen.getByLabelText("组合附加指令"), { target: { value: "只用于当前组合的指令" } });
     fireEvent.click(screen.getByRole("button", { name: "保存组合" }));
     fireEvent.click(screen.getByRole("button", { name: "套用组合 可停用组合" }));
     await closeAiSettings();

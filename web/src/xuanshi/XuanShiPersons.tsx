@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { ArrowRight, BookOpen, ChevronDown, Search, X } from "lucide-react";
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -59,7 +59,7 @@ function GraphFilter({ name, value, applied, onChange }: {
   );
 }
 
-export function XuanShiPersons({ ui, onPersist, onHome, onOpenPerson }: XuanShiPersonsProps) {
+function XuanShiPersons({ ui, onPersist, onHome, onOpenPerson }: XuanShiPersonsProps) {
   const phone = useMediaQuery(RESPONSIVE_QUERIES.workbenchPhone, false, { widthFallback: true });
   const [request, setRequest] = useState(() => ({
     filters: {
@@ -173,7 +173,7 @@ export function XuanShiPersons({ ui, onPersist, onHome, onOpenPerson }: XuanShiP
       {status === "error" && <ResultFeedback className="mt-3" error={result ? "图谱载入失败，仍显示上次结果。" : "图谱载入失败。"}
         action={<Button type="button" size="sm" variant="outline" onClick={retry}>重试</Button>} />}
       {data?.partial && <div className="xuanshi-person-notice">
-        <ResultFeedback status="全量关系数据暂不可用，当前显示内置样本。" />
+        <ResultFeedback status="完整人物关系暂未加载完成，当前仅显示部分精选人物，点击「重新载入」获取全部内容。" />
         <Button type="button" size="sm" variant="ghost" disabled={loading} onClick={retry}>重新载入</Button>
       </div>}
 

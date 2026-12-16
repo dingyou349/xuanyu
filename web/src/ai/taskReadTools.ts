@@ -1,3 +1,4 @@
+import { directoryIdsFromPayload } from './readOnlyToolHelpers';
 import type { ReadOnlyToolCall, TaskToolData } from './readOnlyTools';
 import { ensureScriptConverter, matchesUserQuery } from '../locale/scriptMode';
 
@@ -21,22 +22,12 @@ const clip = (value: string | undefined, limit: number) => typeof value === 'str
 const usableId = (id: string) => /^[A-Za-z0-9_-]{1,128}$/.test(id);
 const bounded = (value: unknown, limit: number) => clip(JSON.stringify(value, null, 2), limit);
 const taskIdPattern = /^(goal|scheduled):[A-Za-z0-9_-]{1,128}$/;
-const object = (value: unknown): Record<string, unknown> | undefined =>
-  value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
 
 /** Only IDs actually displayed in the approved JSON directory become readable. */
 export function taskIdsFromDirectory(data: TaskToolData[]): string[] {
   const entry = data.find(value => value.tool === 'list_tasks');
-  if (!entry) return [];
-  let payload: unknown;
-  try { payload = JSON.parse(entry.content); } catch { throw Error('任务目录无效，本轮未发送。'); }
-  const items = object(payload)?.items;
-  if (!Array.isArray(items) || items.length > 40) throw Error('任务目录无效，本轮未发送。');
-  const ids = items.map(item => object(item)?.taskId);
-  if (ids.some(id => typeof id !== 'string' || !taskIdPattern.test(id)) || new Set(ids).size !== ids.length ||
-      !Array.isArray(entry.taskIds) || entry.taskIds.length !== ids.length || entry.taskIds.some((id, index) => id !== ids[index]))
-    throw Error('任务目录标识不一致，本轮未发送。');
-  return ids as string[];
+  return directoryIdsFromPayload(entry, entry?.taskIds, 'taskId', id => taskIdPattern.test(id),
+    '任务目录无效，本轮未发送。', '任务目录标识不一致，本轮未发送。');
 }
 
 /** Only explicit, bounded fields are exposed, and repository results are filtered again by owner. */

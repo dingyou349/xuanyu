@@ -2,11 +2,17 @@ import { Button } from "@/components/ui/button";
 import { useRef, useState, type ReactNode } from "react";
 import { Check, ChevronRight, SlidersHorizontal } from "lucide-react";
 import type { AstroSettings } from "./astroSettingsConstants";
-import { XQSelect, XQDrawer } from "../../components/xq-ui";
+import { FieldSelect, SlideDrawer } from "../../components/shared";
 import {ChartDisplayOptions} from './ChartDisplayOptions';
 import { AstroAspectSettings, type AstroChartSettingsMode, type OpenAstroChartSettings } from "./AstroChartSettings";
 import { AstroSettingsSection } from "./AstroSettingsSection";
 import {useWheelArt,writeWheelArt,writeRingStyle,WHEEL_ART_OPTIONS} from './wheelArtStore';
+import {
+  ASTRO_WHEEL_VISUAL_PRESETS,
+  astroWheelVisualShortLabel,
+  useAstroWheelVisualStyle,
+  type AstroWheelVisualStyle,
+} from '../astro/astroWheelVisualStore';
 import {
   DISPLAY_PLANETS,DISPLAY_ASPECTS,DISPLAY_ANGLE_LINES,DISPLAY_TERMS,DISPLAY_PLANET_DEGREES,
   DISPLAY_GLYPH_ONLY,updateChartDisplay,useChartDisplayMask,
@@ -43,6 +49,7 @@ export function AstroDisplayStyleSection({
   const closeSettings = () => setLocalDialog(null);
   const restoreFocus = () => localTrigger.current;
   const wheelArt=useWheelArt();
+  const [wheelVisualStyle, setWheelVisualStyle] = useAstroWheelVisualStyle();
   const displayMask=useChartDisplayMask();
   const hasDisplay=(flag:number)=>(displayMask&flag)!==0;
   const syncSetting=(flag:number,enabled:boolean)=>{
@@ -68,23 +75,33 @@ export function AstroDisplayStyleSection({
       ? "original"
       : "current";
   const wheelLabel = WHEEL_ART_OPTIONS.find(option => option.value === wheelArt)?.label ?? "经典圆盘";
+  const visualLabel = astroWheelVisualShortLabel(wheelVisualStyle);
 
   return (
     <>
       <AstroSettingsSection title="星盘样式" compact={compact}
-        summary={isClassicWheel ? `${wheelLabel} · ${normalizedRingStyle === "original" ? "经典外环" : "清简外环"}` : wheelLabel}>
+        summary={isClassicWheel ? `${visualLabel} · ${wheelLabel}` : `${visualLabel} · ${wheelLabel}`}>
         <div className="xy-workbench-settings-grid astro-wheel-style-fields">
-          <XQSelect
+          <FieldSelect<AstroWheelVisualStyle>
+            label="盘面风格"
+            value={wheelVisualStyle}
+            onChange={(val) => setWheelVisualStyle(val)}
+            options={ASTRO_WHEEL_VISUAL_PRESETS.map((preset) => ({
+              value: preset.key,
+              label: preset.shortLabel,
+            }))}
+          />
+          <FieldSelect
             label="盘面美术"
             value={wheelArt}
             onChange={(val) => { updateSetting("wheelStyle", val); writeWheelArt(val); }}
             options={[...WHEEL_ART_OPTIONS]}
           />
-          <XQSelect
+          <FieldSelect
             label="外环样式"
             value={normalizedRingStyle}
-            disabled={!isClassicWheel}
-            title={isClassicWheel ? undefined : "外环样式仅适用于经典圆盘"}
+            disabled={!isClassicWheel || wheelVisualStyle !== "classical"}
+            title={!isClassicWheel ? "外环样式仅适用于经典圆盘" : wheelVisualStyle !== "classical" ? "切换为古典细线后可调整外环样式" : undefined}
             onChange={(val) => { updateSetting("ringStyle", val); writeRingStyle(val); }}
             options={[
               { value: "current", label: "清简" },
@@ -135,10 +152,10 @@ export function AstroDisplayStyleSection({
         </div>
       </AstroSettingsSection>
       {!onOpenChartSettings && <>
-        <XQDrawer open={localDialog === "chart"} onClose={closeSettings} finalFocus={restoreFocus}
+        <SlideDrawer open={localDialog === "chart"} onClose={closeSettings} finalFocus={restoreFocus}
           title="星盘设置" width="min(480px, 100vw)" className="xy-workbench-side">
           <ChartDisplayOptions onFlagChange={syncSetting} returnValues={returnValues} />
-        </XQDrawer>
+        </SlideDrawer>
         <AstroAspectSettings open={localDialog === "aspects"} onClose={closeSettings} finalFocus={restoreFocus} />
       </>}
     </>

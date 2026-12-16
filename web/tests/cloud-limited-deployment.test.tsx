@@ -38,7 +38,7 @@ it('登录后仅请求可用的账号和对话功能，不轮询未启用的档�
   render(<AIPanel session={session} currentChart={null} />);
   await waitFor(() => expect(listLocal).toHaveBeenCalled());
   const tasks = await openAiTaskCenter();
-  expect(within(tasks).getByText('服务端分析任务尚未启用。')).toBeVisible();
+  expect(within(tasks).getByText('云端分析任务尚未启用。')).toBeVisible();
   expect(requests.some(url => /\/charts\/summaries|\/ai\/analyses/.test(url))).toBe(false);
   expect(screen.queryByText(/云端档案读取失败/)).toBeNull();
 });
@@ -48,7 +48,7 @@ it('档案页面和保存窗口只提供当前可用的本机保存', async () =
   const view = render(<ArchivePanel session={session} generation={getSessionGeneration()} onLogin={vi.fn()} onOpen={vi.fn()} onSave={vi.fn()} />);
   await waitFor(() => expect(listLocal).toHaveBeenCalled());
   expect(screen.queryByRole('tab', { name: '云端' })).toBeNull();
-  expect(screen.getByLabelText('当前档案位置')).toHaveTextContent('本机 SQLite');
+  expect(screen.getByLabelText('当前档案位置')).toHaveTextContent('本机档案库');
   expect(fetch).not.toHaveBeenCalled();
   view.unmount();
   render(<SavePanel chart={chart} generation={getSessionGeneration()} operations={[]} provenance={{ origin: 'new' } as any} onLogin={vi.fn()} onClose={vi.fn()} />);

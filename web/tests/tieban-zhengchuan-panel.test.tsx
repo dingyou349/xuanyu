@@ -50,14 +50,14 @@ describe("数算 · 铁板正传面板（完整条文）", () => {
   it("缺农历且无出生年时正传显式未取数，框架层仍独立可看", () => {
     render(<TiebanFrameworkPanel pillars={pillars} opts={{ gender: c.input.gender, school: "south", keSystem: "qing8", ke: 1 }} />);
     const panel = screen.getByLabelText("铁板神数框架层");
-    expect(panel).toHaveTextContent("正传完整起数未取数");
+    expect(panel).toHaveTextContent("正传完整起数暂无数据");
     expect(panel).toHaveTextContent("框架层（独立视图）");
     expect(panel).toHaveTextContent("考刻六亲");
   });
 
   it("缺四柱：整体显式未取数，不补造", () => {
     render(<TiebanFrameworkPanel pillars={null} opts={opts} />);
-    expect(screen.getByText(/未取数/)).toBeTruthy();
+    expect(screen.getByText(/暂无数据/)).toBeTruthy();
   });
 
   it("注册 tieban.zhengchuan AI 快照：含完整条文正文；tieban.framework 保留", async () => {

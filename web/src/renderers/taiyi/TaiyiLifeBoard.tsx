@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { TAIYI_FONT, taiyiSectionValue } from "./TaiyiBoardSvg";
+import { asTaiyiPan, type TaiyiPanData } from "./taiyiTypes";
 
 // 星阙十二宫命盘的固定格位；宫名和落神只取当前后端盘的数据。
 const BRANCHES = "子丑寅卯辰巳午未申酉戌亥".split("");
@@ -17,7 +18,8 @@ function sectionValue(pan: unknown, ...keys: string[]): string {
   return "";
 }
 
-export function TaiyiLifeBoard({ pan, pending = false }: { pan: any; pending?: boolean }) {
+export function TaiyiLifeBoard({ pan: rawPan, pending = false }: { pan: TaiyiPanData | Record<string, unknown> | null | undefined; pending?: boolean }) {
+  const pan = asTaiyiPan(rawPan);
   const descriptionId = useId();
   const arrangement = sectionValue(pan, "十二命宫", "十二命宮排列");
   const palaces: Record<string, string> = {};
@@ -26,7 +28,7 @@ export function TaiyiLifeBoard({ pan, pending = false }: { pan: any; pending?: b
     if (text.length >= 2 && BRANCHES.includes(text[0])) palaces[text[0]] = text.slice(1);
   });
   if (!Object.keys(palaces).length) {
-    return <div role="status" className="horosa-taiyi-empty horosa-taiyi-board-empty">
+    return <div role="status" className="xuanyu-taiyi-empty xuanyu-taiyi-board-empty">
       {pending ? "正在读取太乙命法盘…" : "命法盘数据未取到，请检查计算服务后重试。"}
     </div>;
   }
@@ -41,14 +43,14 @@ export function TaiyiLifeBoard({ pan, pending = false }: { pan: any; pending?: b
   const sex = String(pan?.options?.sexLabel || pan?.sex || "");
   const zao = pan?.zhao || (sex.includes("女") ? "坤造" : sex.includes("男") ? "乾造" : "");
   const center = [
-    [zao, sex].filter(Boolean).join(" · ") || "未取数",
+    [zao, sex].filter(Boolean).join(" · ") || "暂无数据",
     `命宫 ${ming || "—"}　身宫 ${shen || "—"}`,
-    String(pan?.kook?.text || sectionValue(pan, "命局") || "未取数"),
+    String(pan?.kook?.text || sectionValue(pan, "命局") || "暂无数据"),
     ...(yearGua || monthGua ? [`年卦 ${yearGua || "—"}　月卦 ${monthGua || "—"}`] : []),
   ];
   const itemsByBranch = new Map<string, string[]>();
   if (Array.isArray(pan?.branch12)) {
-    pan.branch12.forEach((entry: any) => {
+    pan.branch12.forEach((entry) => {
       if (entry?.branch && Array.isArray(entry.items)) {
         itemsByBranch.set(String(entry.branch), entry.items.filter(Boolean).map(String));
       }
@@ -62,12 +64,12 @@ export function TaiyiLifeBoard({ pan, pending = false }: { pan: any; pending?: b
   const cell = 180;
   const description = [center.join("，"), ...BRANCHES.map((zhi) => {
     const markers = [zhi === lu ? "飞禄" : "", zhi === ma ? "飞马" : "", zhi === fu ? "黑符" : ""].filter(Boolean);
-    return [zhi, palaces[zhi] || "宫名未取数", ...(itemsByBranch.get(zhi) || []), ...markers].join("、");
+    return [zhi, palaces[zhi] || "宫名暂无数据", ...(itemsByBranch.get(zhi) || []), ...markers].join("、");
   })].join("；");
 
-  return <div className="horosa-taiyi-board-canvas">
-    <div className="horosa-taiyi-board-svg-wrap">
-      <svg className="horosa-taiyi-board-svg" role="img" aria-label="太乙十二宫命法盘" aria-describedby={descriptionId}
+  return <div className="xuanyu-taiyi-board-canvas">
+    <div className="xuanyu-taiyi-board-svg-wrap">
+      <svg className="xuanyu-taiyi-board-svg" role="img" aria-label="太乙十二宫命法盘" aria-describedby={descriptionId}
         viewBox="-8 -8 736 736" preserveAspectRatio="xMidYMid meet">
         <desc id={descriptionId}>{description}</desc>
         {BRANCHES.map((zhi) => {
@@ -84,7 +86,7 @@ export function TaiyiLifeBoard({ pan, pending = false }: { pan: any; pending?: b
             <rect x={x} y={y} width={cell} height={cell} fill={isMing || isShen ? accent : "transparent"}
               fillOpacity={isMing ? .13 : isShen ? .07 : 0} stroke={isMing ? accent : border} strokeWidth={isMing ? 2 : 1} />
             <text x={x + 12} y={y + 30} dominantBaseline="middle" fill={isMing ? accent : text}
-              fontSize="24" fontWeight={isMing ? 700 : 600} fontFamily={TAIYI_FONT}>{palaces[zhi] || "未取数"}</text>
+              fontSize="24" fontWeight={isMing ? 700 : 600} fontFamily={TAIYI_FONT}>{palaces[zhi] || "暂无数据"}</text>
             <text x={x + cell - 10} y={y + 26} textAnchor="end" dominantBaseline="middle"
               fill={badge ? accent : muted} fontSize="19" fontFamily={TAIYI_FONT}>{zhi}{badge ? `·${badge}` : ""}</text>
             {(itemsByBranch.get(zhi) || []).slice(0, 5).map((item, index) =>

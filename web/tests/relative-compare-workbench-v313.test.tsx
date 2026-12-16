@@ -31,37 +31,38 @@ describe("比较盘方向与信息页", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ media: query, matches: query === "(max-width: 767px)",
       addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     render(<RelativeComparePanel referenceLayout mobileSettings={<button type="button">选择双方</button>} />);
-    expect(screen.getByRole("status")).toHaveTextContent(/缺少两张/);
-    fireEvent.click(screen.getByRole("button", { name: "比较盘参数" }));
-    expect(within(screen.getByRole("dialog", { name: "比较盘参数" })).getByRole("button", { name: "选择双方" })).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent(/请先补充两张完整出生档案/);
+    const sheet = screen.getByRole("dialog", { name: "比较盘" });
+    fireEvent.click(within(sheet).getByRole("button", { name: "展开半屏" }));
+    expect(within(sheet).getByRole("button", { name: "选择双方" })).toBeVisible();
   });
-  it("手机首屏显示双轮盘，参数和各方向的判读在抽屉中保留", () => {
+  it("手机首屏显示双轮盘，map-sheet 参数和各方向的判读在抽屉中保留", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ media: query, matches: query === "(max-width: 767px)",
       addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     render(<RelativeComparePanel partners={partners} result={result} referenceLayout
       mobileSettings={<label>备注<input aria-label="比较盘备注" defaultValue="初始" /></label>} />);
     expect(screen.getByRole("img", { name: "比较盘：内圈乙，外圈甲" })).toBeVisible();
-    expect(screen.queryByRole("tablist", { name: "比较盘信息" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "比较盘判读" }));
-    let info = screen.getByRole("tablist", { name: "比较盘信息" });
+    const sheet = screen.getByRole("dialog", { name: "比较盘" });
+    expect(sheet).toHaveAttribute("data-snap-point", "74px");
+    fireEvent.click(within(sheet).getByRole("button", { name: "判读" }));
+    let info = within(sheet).getByRole("tablist", { name: "比较盘信息" });
     fireEvent.click(within(info).getByRole("tab", { name: "中点" }));
-    expect(screen.getByRole("group", { name: "甲 太阳的中点" })).toBeVisible();
-    fireEvent.click(within(screen.getByRole("dialog", { name: "比较盘判读" })).getByRole("button", { name: "关闭" }));
+    expect(within(sheet).getByRole("group", { name: "甲 太阳的中点" })).toBeVisible();
+    fireEvent.click(within(sheet).getByRole("button", { name: "收起到底部摘要" }));
     fireEvent.click(within(screen.getByRole("radiogroup", { name: "双盘切换" })).getByRole("radio", { name: "乙" }));
     expect(screen.getByRole("img", { name: "比较盘：内圈甲，外圈乙" })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "比较盘判读" }));
-    info = screen.getByRole("tablist", { name: "比较盘信息" });
+    fireEvent.click(within(sheet).getByRole("button", { name: "判读" }));
+    info = within(sheet).getByRole("tablist", { name: "比较盘信息" });
     expect(within(info).getByRole("tab", { name: "相位" })).toHaveAttribute("aria-selected", "true");
-    fireEvent.click(within(screen.getByRole("dialog", { name: "比较盘判读" })).getByRole("button", { name: "关闭" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "收起到底部摘要" }));
     fireEvent.click(within(screen.getByRole("radiogroup", { name: "双盘切换" })).getByRole("radio", { name: "甲" }));
-    fireEvent.click(screen.getByRole("button", { name: "比较盘判读" }));
-    expect(within(screen.getByRole("tablist", { name: "比较盘信息" })).getByRole("tab", { name: "中点" })).toHaveAttribute("aria-selected", "true");
-    fireEvent.click(within(screen.getByRole("dialog", { name: "比较盘判读" })).getByRole("button", { name: "关闭" }));
-    fireEvent.click(screen.getByRole("button", { name: "比较盘参数" }));
-    fireEvent.change(screen.getByRole("textbox", { name: "比较盘备注" }), { target: { value: "保留" } });
-    fireEvent.click(within(screen.getByRole("dialog", { name: "比较盘参数" })).getByRole("button", { name: "关闭" }));
-    fireEvent.click(screen.getByRole("button", { name: "比较盘参数" }));
-    expect(screen.getByRole("textbox", { name: "比较盘备注" })).toHaveValue("保留");
+    fireEvent.click(within(sheet).getByRole("button", { name: "判读" }));
+    expect(within(sheet).getByRole("tablist", { name: "比较盘信息" }).querySelector('[role="tab"][aria-selected="true"]')).toHaveTextContent("中点");
+    fireEvent.click(within(sheet).getByRole("button", { name: "参数" }));
+    fireEvent.change(within(sheet).getByRole("textbox", { name: "比较盘备注" }), { target: { value: "保留" } });
+    fireEvent.click(within(sheet).getByRole("button", { name: "收起到底部摘要" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "参数" }));
+    expect(within(sheet).getByRole("textbox", { name: "比较盘备注" })).toHaveValue("保留");
   });
   it("甲页以乙为内圈、甲为外圈，三页使用对应方向的严格数据；乙页互换", () => {
     render(<RelativeComparePanel partners={partners} result={result} referenceLayout />);
@@ -102,7 +103,7 @@ describe("比较盘方向与信息页", () => {
   });
 
   it("响应共享星体显示设置，隐藏未选星体", () => {
-    localStorage.setItem("horosa.astro.visibleStars", JSON.stringify(["Sun"]));
+    localStorage.setItem("xuanyu.astro.visibleStars", JSON.stringify(["Sun"]));
     render(<RelativeComparePanel partners={partners} result={result} referenceLayout />);
     const wheel = screen.getByRole("img", { name: "比较盘：内圈乙，外圈甲" });
     expect(wheel.querySelector('[data-body="Sun"]')).toBeTruthy();
@@ -110,7 +111,7 @@ describe("比较盘方向与信息页", () => {
   });
 
   it("中点只列参考端指定且当前勾选的主体；相位与映点不受星体勾选影响", () => {
-    localStorage.setItem("horosa.astro.visibleStars", JSON.stringify(["Sun", "Pholus"]));
+    localStorage.setItem("xuanyu.astro.visibleStars", JSON.stringify(["Sun", "Pholus"]));
     render(<RelativeComparePanel partners={partners} result={result} referenceLayout />);
     const info = screen.getByRole("tablist", { name: "比较盘信息" });
     expect(screen.getByText(/误差0\.125/)).toBeTruthy();
@@ -120,8 +121,8 @@ describe("比较盘方向与信息页", () => {
     expect(screen.getByText(/误差0\.3/)).toBeTruthy();
     expect(screen.queryByText(/误差0\.4/)).toBeNull();
     expect(screen.queryByText(/误差0\.5/)).toBeNull();
-    localStorage.setItem("horosa.astro.visibleStars", JSON.stringify(["Mercury", "Pholus"]));
-    fireEvent(window, new Event("horosa:astro-visible-stars-changed"));
+    localStorage.setItem("xuanyu.astro.visibleStars", JSON.stringify(["Mercury", "Pholus"]));
+    fireEvent(window, new Event("xuanyu:astro-visible-stars-changed"));
     expect(screen.queryByText(/误差0\.3/)).toBeNull();
     expect(screen.getByText(/误差0\.4/)).toBeTruthy();
     expect(screen.queryByText(/误差0\.5/)).toBeNull();

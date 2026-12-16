@@ -1,14 +1,19 @@
-.xy-field[data-field-density="compact"] :is(input[data-solid-glass="field"], select[data-solid-glass="field"], [data-slot="select-trigger"], [data-slot="combobox-trigger"], [data-slot="number-field-group"]) { height:var(--xy-field-height-compact); min-height:var(--xy-field-height-compact); }
-.xy-field[data-field-density="compact"] :is([data-slot="select-trigger"], [data-slot="combobox-trigger"])[data-wrap-value] { height:auto; }
-@media (max-width:767px), (pointer:coarse) {
-  .xy-field[data-field-density] :is(input[data-solid-glass="field"], select[data-solid-glass="field"], [data-slot="select-trigger"], [data-slot="combobox-trigger"], [data-slot="number-field-group"]) { min-height:var(--xy-touch); }
+@layer components {
+.xy-field[data-field-density="compact"] :is(input[data-solid-glass="field"], select[data-solid-glass="field"], [data-slot="select-trigger"], [data-slot="combobox-trigger"], [data-slot="number-field-group"]) {
+  height: var(--xy-field-height-compact);
+  min-height: var(--xy-field-height-compact);
 }
-
-/* Flow spacing belongs to the page; Card owns its frame. */
-.zeri-section { margin-block-end:var(--xy-space-3); }
-
-/* The input itself remains a full touch target inside its bordered field. */
+.xy-field[data-field-density="compact"] :is([data-slot="select-trigger"], [data-slot="combobox-trigger"])[data-wrap-value] { height: auto; }
+@media (max-width:767px), (pointer:coarse) {
+  .xy-field[data-field-density] :is(input[data-solid-glass="field"], select[data-solid-glass="field"], [data-slot="select-trigger"], [data-slot="combobox-trigger"], [data-slot="number-field-group"]) {
+    min-height: var(--xy-touch);
+  }
+}
+.zeri-section { margin-block-end: var(--xy-space-3); }
 @media (max-width: 767px), (pointer: coarse) {
-  .zeri-board div[data-solid-glass="field"]:has(> input[data-slot="input"].bg-transparent[type="number"]) { min-height: calc(var(--xy-touch, 44px) + 2px); }
+  .zeri-board div[data-solid-glass="field"]:has(> input[data-slot="input"].bg-transparent[type="number"]) {
+    min-height: calc(var(--xy-touch, 44px) + 2px);
+  }
   .zeri-board [data-solid-glass="field"] > input[data-slot="input"].bg-transparent[type="number"] { min-height: var(--xy-touch, 44px); }
+}
 }

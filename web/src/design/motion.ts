@@ -1,4 +1,5 @@
 import { animate } from "motion/mini";
+export * from "../../../shared/design/motion";
 
 export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -67,7 +68,7 @@ export function animateUi(
   element: HTMLElement,
   keyframes: Parameters<typeof animate>[1],
   { duration = "--xy-fast", ease = "--xy-ease", onComplete }: {
-    duration?: "--xy-fast" | "--xy-tab-motion";
+    duration?: "--xy-fast" | "--xy-base" | "--xy-tab-motion" | "--xy-primary-nav-motion";
     ease?: "--xy-ease" | "--xy-tab-ease";
     onComplete?: () => void;
   } = {},

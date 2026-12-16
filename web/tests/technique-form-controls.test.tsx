@@ -36,7 +36,9 @@ describe("排盘表单控件", () => {
     const details = screen.getByRole("region", { name: "出生资料" });
     const parameters = screen.getByRole("region", { name: "计算参数" });
     expect(within(setup).getByRole("combobox", { name: "排盘模块" })).toBeVisible();
-    expect(within(parameters).getByRole("button", { name: "手动时空参数" })).toBeVisible();
+    // 合盘模式下星盘A的时空微调归入左列「星盘A · 出生资料」，右列专设「星盘B · 手动录入」
+    expect(within(details).getByRole("button", { name: "手动时空参数" })).toBeVisible();
+    expect(within(parameters).getByRole("button", { name: "星盘B · 手动录入" })).toBeVisible();
     fireEvent.click(within(details).getByRole("button", { name: "修改时间" }));
     fireEvent.click(within(details).getByRole("button", { name: "修改地点" }));
     expect(onOpenDate).toHaveBeenCalledOnce();
@@ -123,6 +125,7 @@ describe("排盘表单控件", () => {
     });
     render(<DraftForm
       activeProfile={DEFAULT_PROFILES[0]}
+      subtabId="Ashtakoota"
       module={module}
       modules={[module]}
       calculating={false}
@@ -136,10 +139,7 @@ describe("排盘表单控件", () => {
 
     fireEvent.click(screen.getByText("手动时空参数"));
     fireEvent.change(screen.getByLabelText("纬度"), { target: { value: "0" } });
-    fireEvent.click(screen.getByRole("combobox", { name: "性别" }));
-    const female = await within(await screen.findByRole("listbox")).findByRole("option", { name: "女" });
-    fireEvent.pointerDown(female, { pointerType: "mouse" });
-    fireEvent.click(female);
+    fireEvent.click(within(screen.getByRole("group", { name: "性别" })).getByRole("button", { name: "女" }));
     expect(onDraftChange).toHaveBeenLastCalledWith(expect.objectContaining({ latitude: "0", gender: "female" }));
     fireEvent.change(screen.getByLabelText("第二人纬度"), { target: { value: "0" } });
     expect(onDraftChange).toHaveBeenLastCalledWith(expect.objectContaining({
@@ -218,15 +218,16 @@ describe("排盘表单控件", () => {
       ] },
     ] };
     const renderForm = (draft: Record<string, string>) => <TechniqueInput
-      activeProfile={DEFAULT_PROFILES[0]} module={configured} modules={[configured]}
+      activeProfile={DEFAULT_PROFILES[0]} subtabId="Ashtakoota" module={configured} modules={[configured]}
       calculating={false} draft={draft} onDraftChange={vi.fn()} onSubmit={vi.fn()}
       onOpenProfile={vi.fn()} onOpenDate={vi.fn()} onOpenCity={vi.fn()} onKindChange={vi.fn()}
     />;
     const view = render(renderForm({}));
     view.rerender(renderForm({ gender: "female", "option.style": "b", "option.includeMoon": "false" }));
-    // 手动时空参数默认收起（可访问性上的正确行为），回填断言先展开该分组。
-    fireEvent.click(screen.getByText("手动时空参数"));
-    expect(screen.getByRole("combobox", { name: "性别" })).toHaveTextContent("女");
+    // 性别已提升至顶层分段开关，无需展开「手动时空参数」即可直接查看。
+    const genderGroup = screen.getByRole("group", { name: "性别" });
+    expect(within(genderGroup).getByRole("button", { name: "女" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(genderGroup).getByRole("button", { name: "男" })).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByRole("combobox", { name: "计算流派" })).toHaveTextContent("乙流派");
     expect(screen.getByRole("checkbox", { name: "包含月亮" })).not.toBeChecked();
     const form = screen.getByRole("button", { name: "开始排盘" }).closest("form")!;
@@ -234,5 +235,157 @@ describe("排盘表单控件", () => {
     expect(submitted.get("gender")).toBe("female");
     expect(submitted.get("option.style")).toBe("b");
     expect(submitted.has("option.includeMoon")).toBe(false);
+  });
+
+  it("手机端（<=767px）奇门起课按事件能力隐藏命主与性别，展示起课时间与起课地点", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      media: query,
+      matches: query === "(max-width: 767px)",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    try {
+      const configured: ModuleDefinition = {
+        ...module,
+        kind: "qimen",
+        label: "奇门遁甲",
+        optionFields: [
+          {
+            key: "style",
+            label: "起局流派",
+            type: "select",
+            required: false,
+            default: "chaibu",
+            choices: [
+              { value: "chaibu", label: "拆补局" },
+              { value: "zhirun", label: "置闰局" },
+            ],
+          },
+        ],
+      };
+      const onOpenProfile = vi.fn();
+      const onOpenDate = vi.fn();
+      const onOpenCity = vi.fn();
+      const onSubmit = vi.fn((event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        return Object.fromEntries(new FormData(event.currentTarget).entries());
+      });
+      render(
+        <DraftForm
+          activeProfile={DEFAULT_PROFILES[0]}
+          menuId="dunjia"
+          module={configured}
+          modules={[configured]}
+          calculating={false}
+          source="profile"
+          onSourceChange={vi.fn()}
+          onSubmit={onSubmit}
+          onOpenProfile={onOpenProfile}
+          onOpenDate={onOpenDate}
+          onOpenCity={onOpenCity}
+          onKindChange={vi.fn()}
+        />,
+      );
+
+      // 不渲染重复顶层模块下拉、命主与来源卡、出生时间或性别
+      expect(screen.queryByRole("combobox", { name: "排盘模块" })).toBeNull();
+      expect(screen.queryByRole("region", { name: "命主与来源" })).toBeNull();
+      expect(screen.queryByRole("button", { name: /出生时间/ })).toBeNull();
+
+      const spacetimeCard = screen.getByRole("region", { name: "时空坐标" });
+      const optionsCard = screen.getByRole("region", { name: "模块参数" });
+
+      fireEvent.click(within(spacetimeCard).getByRole("button", { name: /起课时间/ }));
+      fireEvent.click(within(spacetimeCard).getByRole("button", { name: /起课地点/ }));
+      expect(onOpenDate).toHaveBeenCalledOnce();
+      expect(onOpenCity).toHaveBeenCalledOnce();
+
+      const summary = spacetimeCard.querySelector<HTMLElement>(".xy-input-parameter-summary");
+      expect(summary).not.toBeNull();
+      expect(within(summary!).getByText("时区")).toBeInTheDocument();
+      fireEvent.click(within(spacetimeCard).getByRole("button", { name: "手动时空参数" }));
+      expect(within(spacetimeCard).queryByRole("combobox", { name: "性别" })).toBeNull();
+
+      fireEvent.click(within(optionsCard).getByRole("button", { name: /高级设置/ }));
+      const styleSelect = within(optionsCard).getByRole("combobox", { name: "起局流派" });
+      fireEvent.click(styleSelect);
+      const zhirunOption = await screen.findByRole("option", { name: "置闰局" });
+      fireEvent.pointerDown(zhirunOption, { pointerType: "mouse" });
+      fireEvent.click(zhirunOption);
+
+      const cta = screen.getByRole("button", { name: "立即起局" });
+      expect(cta).toHaveClass("xy-technique-pill-cta");
+      fireEvent.click(cta);
+      expect(onSubmit).toHaveBeenCalledOnce();
+      const submitted = onSubmit.mock.results[0].value as Record<string, unknown>;
+      expect(submitted).toEqual(expect.objectContaining({ "option.style": "zhirun" }));
+      expect(submitted).not.toHaveProperty("hsys");
+      expect(submitted).not.toHaveProperty("zodiacal");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("手机端（<=767px）本命盘保留三张分组卡（命主与来源 / 时空坐标 / 模块参数）及性别选择", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      media: query,
+      matches: query === "(max-width: 767px)",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    try {
+      const baziModule: ModuleDefinition = {
+        ...module,
+        kind: "bazi",
+        label: "四柱八字",
+        group: "中式命理",
+        optionFields: [],
+      };
+      const onOpenProfile = vi.fn();
+      const onOpenDate = vi.fn();
+      const onOpenCity = vi.fn();
+      const onSubmit = vi.fn((event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        return Object.fromEntries(new FormData(event.currentTarget).entries());
+      });
+      render(
+        <DraftForm
+          activeProfile={DEFAULT_PROFILES[0]}
+          menuId="bazi"
+          module={baziModule}
+          modules={[baziModule]}
+          calculating={false}
+          source="profile"
+          onSourceChange={vi.fn()}
+          onSubmit={onSubmit}
+          onOpenProfile={onOpenProfile}
+          onOpenDate={onOpenDate}
+          onOpenCity={onOpenCity}
+          onKindChange={vi.fn()}
+        />,
+      );
+
+      const identityCard = screen.getByRole("region", { name: "命主与来源" });
+      const spacetimeCard = screen.getByRole("region", { name: "时空坐标" });
+      expect(screen.getByRole("region", { name: "模块参数" })).toBeVisible();
+
+      fireEvent.click(within(identityCard).getByRole("button", { name: "切换当前档案" }));
+      expect(onOpenProfile).toHaveBeenCalledOnce();
+      fireEvent.click(within(spacetimeCard).getByRole("button", { name: /出生时间/ }));
+      fireEvent.click(within(spacetimeCard).getByRole("button", { name: /出生地点/ }));
+      expect(onOpenDate).toHaveBeenCalledOnce();
+      expect(onOpenCity).toHaveBeenCalledOnce();
+
+      // 性别切换已提升至顶层「命主与来源」卡片内，无需展开「手动时空参数」即可直选
+      const genderGroup = within(identityCard).getByRole("group", { name: "性别" });
+      fireEvent.click(within(genderGroup).getByRole("button", { name: "女" }));
+
+      fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
+      expect(onSubmit).toHaveBeenCalledOnce();
+      expect(onSubmit.mock.results[0].value).toEqual(expect.objectContaining({ gender: "female" }));
+      expect(onSubmit.mock.results[0].value).not.toHaveProperty("hsys");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

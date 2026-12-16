@@ -11,7 +11,7 @@ const repo = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const script = join(repo, 'scripts', 'test-health.mjs');
 
 function withReport(report, check, extraArgs = []) {
-  const dir = mkdtempSync(join(tmpdir(), 'horosa-health-test-'));
+  const dir = mkdtempSync(join(tmpdir(), 'xuanyu-health-test-'));
   const file = join(dir, 'result.json');
   try {
     writeFileSync(file, typeof report === 'string' ? report : JSON.stringify(report));
@@ -124,7 +124,7 @@ test('不允许无意启动全量或传入更新快照等额外参数', () => {
 });
 
 test('保存完整摘要并标明摘要生成时的工作区状态', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'horosa-health-save-'));
+  const dir = mkdtempSync(join(tmpdir(), 'xuanyu-health-save-'));
   const file = join(dir, 'report.json');
   const output = join(dir, 'summary.json');
   try {
@@ -151,7 +151,7 @@ test('保存完整摘要并标明摘要生成时的工作区状态', () => {
 });
 
 test('保存摘要时不覆盖已有文件', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'horosa-health-save-'));
+  const dir = mkdtempSync(join(tmpdir(), 'xuanyu-health-save-'));
   const file = join(dir, 'report.json');
   const output = join(dir, 'existing.json');
   try {

@@ -103,8 +103,8 @@ it("节气边界的当事人时区随页面选择传给八字和 AI 快照", asy
   expect(screen.getByTestId("rizi-bazi-missing-self")).toHaveTextContent("时区");
   expect(resolveTechniqueSnapshot("rizi")).toBeNull();
   expect(resolveTechniqueSnapshot("calendar-rizi")).toBeNull();
-  await waitFor(() => expect(collectAiSnapshots().find((s) => s.id === "calendar.rizi")?.text).toContain("本人八字未取数"));
-  expect(collectAiSnapshots().find((s) => s.id === "calendar.rizi")?.text).toContain("该命主不参与评分");
+  await waitFor(() => expect(collectAiSnapshots().find((s) => s.id === "calendar.rizi")?.text).toContain("本人八字暂无数据"));
+  expect(collectAiSnapshots().find((s) => s.id === "calendar.rizi")?.text).toContain("暂不参与评分");
 });
 
 it("日界和晚子时设置改变时重新排当事人八字与择日榜", async () => {

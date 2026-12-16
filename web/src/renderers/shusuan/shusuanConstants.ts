@@ -9,10 +9,13 @@ export interface ShuSuanBoardProps {
     calculationId?: string;
     calculatedAt?: string;
     coreVersion?: string;
-    params?: any;
+    params?: unknown;
   };
+  /** Active school/sub-tab routed from the top workbench tab bar (hides duplicate school bar). */
+  variant?: string;
+  hideSchoolBar?: boolean;
   resultViewIdentity?: number;
-  onRecalculate?: (patch: any) => void;
+  onRecalculate?: (patch: Record<string, unknown>) => void;
   calculating?: boolean;
   onSelectSchool?: (school: ShuSuanSchool) => void;
   onWorkspaceOptionsChange?: (options: Record<string, string | number | boolean>) => void;
@@ -216,7 +219,7 @@ export const SCHOOL_NAV = workbenchTabs(menuById("shusuan"))
 
 export type ShuSuanInfoTab = string;
 
-export const PALACE_ORDER = [
+const PALACE_ORDER = [
   "命宮",
   "兄弟宮",
   "夫妻宮",
@@ -231,7 +234,7 @@ export const PALACE_ORDER = [
   "父母宮",
 ];
 
-export const DEFAULT_PALACE_VERSES: Record<string, { branch: string; number: string; verse: string; category: string }> = {
+const DEFAULT_PALACE_VERSES: Record<string, { branch: string; number: string; verse: string; category: string }> = {
   命宮: { branch: "子", number: "0033", verse: "和气景象人有乐意，文星高照富贵双全", category: "综合" },
   兄弟宮: { branch: "亥", number: "3820", verse: "兄弟六人先损其一，各自成家立业有成", category: "兄弟" },
   夫妻宮: { branch: "戌", number: "3011", verse: "夫别阳阁去于愁泪，良缘天定白首同心", category: "夫妻" },
@@ -246,6 +249,6 @@ export const DEFAULT_PALACE_VERSES: Record<string, { branch: string; number: str
   父母宮: { branch: "丑", number: "2087", verse: "壬事靡荡不违将父，椿萱并茂长寿无疆", category: "父母" },
 };
 
-export function asRecord(val: unknown): Record<string, any> {
-  return val && typeof val === "object" ? (val as Record<string, any>) : {};
+export function asRecord(val: unknown): Record<string, unknown> {
+  return val && typeof val === "object" ? (val as Record<string, unknown>) : {};
 }

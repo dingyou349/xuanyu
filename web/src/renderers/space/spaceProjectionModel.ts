@@ -13,7 +13,7 @@ const logDistance = (au: number) => Math.log1p(au / 0.01);
 export const isDirectionOnly = (point: Pick<SpaceCoordinate, "id" | "distDefined" | "nodeType">) =>
   typeof point.nodeType === "string" || point.distDefined === false || /Node$/.test(point.id ?? "");
 
-export function eclipticVector(lon: number, lat: number, radius = 1): Vector {
+function eclipticVector(lon: number, lat: number, radius = 1): Vector {
   const longitude = (lon % 360) * radians;
   const latitude = lat * radians;
   const equatorialRadius = radius * Math.cos(latitude);
@@ -83,7 +83,7 @@ export function layoutProjectionLabels(items: { index: number; point: PlotPoint;
   const visible = items.filter(({ point }) => point.x >= 0 && point.x <= width && point.y >= 0 && point.y <= height);
   const occupied = [center, ...visible.map(({ point }) => ({ x: point.x - 5, y: point.y - 5, width: 10, height: 10 }))];
   const labels = new Map<number, Bounds>();
-  const priority = [...visible].sort((a, b) => Number(b.index === selected) - Number(a.index === selected));
+  const priority = visible.toSorted((a, b) => Number(b.index === selected) - Number(a.index === selected));
   for (const item of priority) {
     const { point, width: labelWidth } = item;
     const labelHeight = projectionLabelHeight;

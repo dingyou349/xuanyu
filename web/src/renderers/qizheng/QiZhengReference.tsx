@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { TechniqueGlassDialog } from '../../components/TechniqueGlassDialog';
+import { useTabScrollFades } from '@/components/ui/useTabScrollFades';
+import { AppModal } from '../../components/shared';
 import { Icon } from '../../design/icons';
 import {
   DIGNITY_TABLE, DIZHI, DONGWEI_PALACE_YEARS, EQUATORIAL_TOTAL_DEGREE, GAN, HUAYAO_A,
@@ -77,29 +78,33 @@ const REFERENCE_SECTIONS = [
 
 export function QiZhengReference() {
   const [open, setOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState(REFERENCE_SECTIONS[0].title);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const { fadeStart, fadeEnd } = useTabScrollFades({ listRef, activeKey: activeTab, enabled: open });
   return <>
-    <Button type="button" variant="outline" size="field" aria-haspopup="dialog"
+    <Button ref={triggerRef} type="button" variant="outline" size="field" aria-haspopup="dialog"
       className="w-full justify-start gap-1.5" onClick={() => setOpen(true)}>
       <Icon name="book" className="size-3.5 text-xy-text-muted" />
       <span className="flex-1 text-left">{REFERENCE_TITLE}</span>
       <Icon name="chevron" className="size-3 text-xy-text-muted" />
     </Button>
-    {open && <TechniqueGlassDialog label={`${REFERENCE_TITLE}（古法立成）`}
-      className="qizheng-modal-content qizheng-reference-dialog" backdropClassName="qizheng-modal-backdrop" onClose={() => setOpen(false)}>
-      <Tabs defaultValue={REFERENCE_SECTIONS[0].title} className="min-h-0 min-w-0 flex-col gap-0">
-        <div className="shrink-0 border-b border-xy-border bg-xy-surface-raised">
-          <div className="qizheng-modal-header">
-            <h3>{REFERENCE_TITLE}</h3>
-            <Button variant="ghost" size="icon-sm" aria-label="关闭资料速查" onClick={() => setOpen(false)}><Icon name="close" /></Button>
-          </div>
-          <div className="p-2 sm:px-3.5">
-            <TabsList aria-label="七政资料分类" className="grid w-full grid-cols-4 sm:grid-cols-7">
-              {REFERENCE_SECTIONS.map(({ title }) => <TabsTrigger key={title} value={title}>{title}</TabsTrigger>)}
-            </TabsList>
-          </div>
+    <AppModal
+      open={open}
+      title={`${REFERENCE_TITLE}（古法立成）`}
+      width="min(780px, 94vw)"
+      className="qizheng-reference-dialog"
+      finalFocus={() => triggerRef.current}
+      onClose={() => setOpen(false)}
+    >
+      <Tabs value={activeTab} onValueChange={(next) => { if (typeof next === 'string') setActiveTab(next); }} className="min-h-0 min-w-0 flex-col gap-0">
+        <div className="shrink-0">
+          <TabsList ref={listRef} variant="line" fill fadeStart={fadeStart} fadeEnd={fadeEnd} aria-label="七政资料分类">
+            {REFERENCE_SECTIONS.map(({ title }) => <TabsTrigger key={title} value={title}>{title}</TabsTrigger>)}
+          </TabsList>
         </div>
         {REFERENCE_SECTIONS.map(({ title, note, tables }) => <TabsContent key={title} value={title}
-          className="qizheng-modal-body min-h-0 min-w-0 space-y-3 overflow-y-auto overscroll-contain">
+          className="qizheng-modal-body min-h-0 min-w-0 space-y-3 overflow-y-auto overscroll-contain pt-3">
           <p className="m-0 text-xs leading-relaxed text-xy-text-secondary">{note}</p>
           {tables.map(table => <Table key={table.title} aria-label={table.title} density="compact" stickyFirstColumn wrap>
             <TableHeader><TableRow>{table.columns.map(column => <TableHead key={column} scope="col">{column}</TableHead>)}</TableRow></TableHeader>
@@ -110,6 +115,6 @@ export function QiZhengReference() {
           </Table>)}
         </TabsContent>)}
       </Tabs>
-    </TechniqueGlassDialog>}
+    </AppModal>
   </>;
 }

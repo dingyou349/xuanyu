@@ -3,8 +3,13 @@ import { ArrowLeft, ChevronRight, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { XQSelect, type XQSelectOption } from "@/components/xq-ui/XQSelect";
+import { type FieldSelectOption } from "@/components/shared/FieldSelect";
 import { dynClass } from "./xuanshiDynClass";
+
+function splitOptionCount(label: string): [string, string | null] {
+  const match = label.match(/^(.+?)\s*\(([^)]+)\)$/);
+  return match ? [match[1], match[2]] : [label, null];
+}
 
 export function XuanShiArchiveFilter({ query, searchLabel, placeholder, onQuery, onSearch, onClear,
   dynasty, dynastyLabel, dynastyOptions, onDynasty }: {
@@ -16,7 +21,7 @@ export function XuanShiArchiveFilter({ query, searchLabel, placeholder, onQuery,
   onClear?: () => void;
   dynasty: string;
   dynastyLabel: string;
-  dynastyOptions: XQSelectOption<string>[];
+  dynastyOptions: FieldSelectOption<string>[];
   onDynasty: (dynasty: string) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -29,14 +34,36 @@ export function XuanShiArchiveFilter({ query, searchLabel, placeholder, onQuery,
         <div className="xuanshi-archive-search-field">
           <Search aria-hidden="true" />
           <Input ref={input} type="text" aria-label={searchLabel} placeholder={placeholder}
-            className={onClear ? "pe-11" : undefined} value={query} onChange={event => onQuery(event.currentTarget.value)} />
+            className={onClear ? "ps-9 pe-10" : "ps-9"} value={query} onChange={event => onQuery(event.currentTarget.value)} />
           {onClear && <Button type="button" size="icon-sm" variant="ghost" aria-label="清除搜索"
             onClick={() => { onClear(); input.current?.focus(); }}><X aria-hidden="true" /></Button>}
         </div>
-        <Button type="submit" size="field">搜索</Button>
+        <Button type="submit" size="sm">搜索</Button>
       </form>
-      <XQSelect ariaLabel={dynastyLabel} value={dynasty}
-        options={[{ value: "", label: "全部朝代" }, ...dynastyOptions]} onChange={onDynasty} />
+      {dynastyOptions.length > 0 && (
+        <div className="xuanshi-archive-dynasties">
+          <span className="xuanshi-archive-dynasty-key" aria-hidden="true">朝代</span>
+          <div className="xuanshi-archive-dynasty-pills" role="group" aria-label={dynastyLabel}>
+            <Button type="button" size="xs" variant={dynasty === "" ? "default" : "pill"}
+              className="xuanshi-archive-dynasty-pill" aria-pressed={dynasty === ""}
+              onClick={() => onDynasty("")}>
+              全部朝代
+            </Button>
+            {dynastyOptions.map(option => {
+              const active = dynasty === option.value;
+              const [name, count] = splitOptionCount(option.label);
+              return (
+                <Button key={option.value} type="button" size="xs" variant={active ? "default" : "pill"}
+                  className="xuanshi-archive-dynasty-pill" aria-pressed={active}
+                  onClick={() => onDynasty(active ? "" : option.value)}>
+                  <span>{name}</span>
+                  {count && <span className="xuanshi-archive-pill-count">{count}</span>}
+                </Button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </Card>
   );
 }

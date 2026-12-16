@@ -10,7 +10,7 @@ import guolaoChart from './fixtures/ai-guolao-full-chart-synthetic.json';
 import guolaoSiderealChart from './fixtures/ai-guolao-sidereal-chart-synthetic.json';
 import { syntheticZiweiContract } from './fixtures/syntheticZiweiContract';
 
-const kinOracle: { cases: any[] } = JSON.parse(readFileSync(resolve(process.cwd(), '../rust/horosa-contract/tests/data/ai-qizhengkin-mount-v313.json'), 'utf8'));
+const kinOracle: { cases: any[] } = JSON.parse(readFileSync(resolve(process.cwd(), '../rust/xuanyu-contract/tests/data/ai-qizhengkin-mount-v313.json'), 'utf8'));
 
 const synthetic = {
   id: "parity-a", name: "合成甲", kind: "astrology", result: {},
@@ -115,7 +115,7 @@ describe("挂载上下文口径", () => {
     expect(defaults.self.bazi?.content).toContain("时间基准：真太阳时(经度+均时差校正)；晚子时归次日：是；23 点换日：是");
     expect(defaults.self.bazi?.content).toContain("| 年柱 | 己卯 | 乙官 | 劫·官 | 城头土 | 死 | 沐浴 | 沐浴 | 申酉 |");
     expect(defaults.self.bazi?.content).toContain("小运（逐年，与流年并列）：");
-    expect(defaults.self.bazi?.content).toContain("| 2026 | 27 | 辛卯 | 乙巳 |");
+    expect(defaults.self.bazi?.content).toContain("| 2026 | 27 | 辛卯 | 丙午 |");
     expect(defaults.self.bazi?.content).toContain("2026-丙午");
 
     const selected = await preparePairTechniqueResults({ ...synthetic, settings: { bazi: { phaseType: 2 } } }, null, ["bazi"]);

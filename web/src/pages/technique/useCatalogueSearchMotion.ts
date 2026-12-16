@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { copyUiVisual, placeUiVisual, playUiFrames, REDUCED_MOTION, uiBox, uiMotionTiming, type UiBox } from "../../design/motion";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { subscribeShellScroll } from "../../shell/shellScroll";
 
 type VisibleCard = { box: UiBox; row: number; opacity: number; node: HTMLElement };
 
@@ -89,10 +90,10 @@ export function useCatalogueSearchMotion(needle: string, desktop: boolean) {
 
   useLayoutEffect(() => {
     window.addEventListener("resize", cancel);
-    window.addEventListener("scroll", cancel, { passive: true });
+    const unsubscribeScroll = subscribeShellScroll(cancel, { passive: true });
     return () => {
       window.removeEventListener("resize", cancel);
-      window.removeEventListener("scroll", cancel);
+      unsubscribeScroll();
       cancel();
     };
   }, [cancel, desktop, reduced]);

@@ -55,7 +55,7 @@ export const DIGNITY_TABLE: Record<string, string[]> = {
 };
 
 // Moira 星辰庙旺（殿垣庙旺乐喜怒）
-export const SIGN_STATUS_SEQ = ['殿', '垣', '庙', '旺', '乐', '喜', '怒'];
+const SIGN_STATUS_SEQ = ['殿', '垣', '庙', '旺', '乐', '喜', '怒'];
 const SIGN_STATUS_RAW: Record<string, string> = {
   日: '午:垣,午:庙,巳:旺,戌:旺,午:乐,辰:乐,寅:喜',
   月: '未:垣,戌:庙,酉:旺,未:乐,卯:喜,亥:喜',
@@ -70,7 +70,7 @@ const SIGN_STATUS_RAW: Record<string, string> = {
   孛: '未:庙,巳:旺,寅:旺,子:乐,酉:乐,亥:喜',
 };
 
-export const SIGN_STATUS_TABLE: Record<string, Record<string, string[]>> = (() => {
+const SIGN_STATUS_TABLE: Record<string, Record<string, string[]>> = (() => {
   const seqIdx = (s: string) => SIGN_STATUS_SEQ.indexOf(s);
   const out: Record<string, Record<string, string[]>> = {};
   Object.keys(SIGN_STATUS_RAW).forEach((star) => {
@@ -99,7 +99,7 @@ export function starDignityStatuses(star: string, zhi: string, atExaltPeak?: boo
   return base;
 }
 
-export const DIGNITY_BADGE_CHAR: Record<string, string> = {
+const DIGNITY_BADGE_CHAR: Record<string, string> = {
   '入庙': '庙', '庙': '庙', '入垣': '垣', '垣': '垣',
   '旺': '旺', '得地': '得', '得': '得', '升殿': '殿',
   '陷': '陷', '失': '失', '落': '落', '失垣': '失', '落陷': '陷', '平': '平', '不': '不',
@@ -112,7 +112,7 @@ export function dignityBadgeChar(dignity: string): string {
 }
 
 // Moira 星曜速度状态阈值 (度/日)
-export const STAR_SPEED_SPEC: Record<string, { stat: number; invisible: number; slow: number; fast: number }> = {
+const STAR_SPEED_SPEC: Record<string, { stat: number; invisible: number; slow: number; fast: number }> = {
   金: { stat: 0.15, invisible: 3.0, slow: 0.71, fast: 1.245 },
   木: { stat: 0.07, invisible: 3.0, slow: 0.05, fast: 0.23 },
   水: { stat: 0.10, invisible: 3.0, slow: 0.88, fast: 1.50 },
@@ -120,7 +120,7 @@ export const STAR_SPEED_SPEC: Record<string, { stat: number; invisible: number; 
   土: { stat: 0.05, invisible: 3.0, slow: 0.02, fast: 0.13 },
 };
 
-export const OUTER_SPEED_SPEC: Record<string, { stat: number; slow: number; fast: number }> = {
+const OUTER_SPEED_SPEC: Record<string, { stat: number; slow: number; fast: number }> = {
   天: { stat: 0.004, slow: 0.020, fast: 0.050 },
   海: { stat: 0.003, slow: 0.012, fast: 0.032 },
   冥: { stat: 0.003, slow: 0.012, fast: 0.030 },
@@ -216,7 +216,7 @@ export const SU28_MODE_GROUPS = [
 ];
 
 export const SU28_MODE_LABEL: Record<number, string> = SU28_MODE_GROUPS.reduce((acc, g) => {
-  g.options.forEach((o) => { (acc as any)[o.value] = o.label; });
+  g.options.forEach((o) => { acc[o.value] = o.label; });
   return acc;
 }, {} as Record<number, string>);
 
@@ -225,12 +225,12 @@ export const SU28_MODE_LABEL: Record<number, string> = SU28_MODE_GROUPS.reduce((
  * 只有宿度制「回归今宿(2)」「回归古制开禧(3)」能按 label 精确匹配；
  * 其余档位（恒星制/赤道制等）在契约中**没有**对应真值，必须显示未取数。
  */
-export const CONTRACT_MANSION_SYSTEM_BY_SU28_MODE: Record<number, '今制' | '古制'> = {
+const CONTRACT_MANSION_SYSTEM_BY_SU28_MODE: Record<number, '今制' | '古制'> = {
   2: '今制',
   3: '古制',
 };
 
-export function contractMansionSystemLabel(mode: any): '今制' | '古制' | null {
+export function contractMansionSystemLabel(mode: unknown): '今制' | '古制' | null {
   if (mode === undefined || mode === null || mode === '') return null;
   return CONTRACT_MANSION_SYSTEM_BY_SU28_MODE[Number(mode)] ?? null;
 }
@@ -247,7 +247,7 @@ export const BODY_MODE_OPTIONS = [
   { value: 'youjin', label: '逢酉(琴堂)' },
 ];
 
-export const GUOLAO_DIZHI_LIST = '子丑寅卯辰巳午未申酉戌亥'.split('');
+const GUOLAO_DIZHI_LIST = '子丑寅卯辰巳午未申酉戌亥'.split('');
 export const LIFE_CUSTOM_ZHI_OPTIONS = GUOLAO_DIZHI_LIST.map((z) => ({ value: z, label: `自定命宫·${z}` }));
 export const BODY_CUSTOM_ZHI_OPTIONS = GUOLAO_DIZHI_LIST.map((z) => ({ value: z, label: `自定身宫·${z}` }));
 
@@ -341,7 +341,7 @@ export const HSYS_OPTIONS: [string, string][] = [
   ['T', '顶心 (Topocentric)'],
   ['B', '阿尔卡比特 (Alcabitius)'],
 ];
-export const HSYS_NAME: Record<string, string> = HSYS_OPTIONS.reduce((acc, [v, l]) => {
+const HSYS_NAME: Record<string, string> = HSYS_OPTIONS.reduce((acc, [v, l]) => {
   acc[v] = l;
   return acc;
 }, {} as Record<string, string>);
@@ -377,7 +377,7 @@ export const MOIRA_PLANET_DEFS: PlanetDef[] = [
   { id: 'MC', label: '顶', fullName: '天顶中天', type: 'angle', defaultElement: '顶' },
 ];
 
-export const PLANET_ORDER = MOIRA_PLANET_DEFS;
+const PLANET_ORDER = MOIRA_PLANET_DEFS;
 
 // 相位定义
 export interface AspectDef {
@@ -390,13 +390,13 @@ export interface AspectDef {
 }
 
 export const MOIRA_ASPECT_DEFS: AspectDef[] = [
-  { key: '會', angle: 0, orb: 12, color: '#00b35a', dash: '5 3' },
-  { key: '衝', angle: 180, orb: 6, color: '#8a4bff', dash: '8 3 2 3' },
-  { key: '刑', angle: 90, orb: 3, color: '#e07a18', dash: '' },
-  { key: '合', angle: 120, orb: 4, color: '#d23b3b', dash: '10 4' },
-  { key: '半合', angle: 60, orb: 2, color: '#c79a1e', dash: '2 3' },
-  { key: '半刑', angle: 45, alt: 135, orb: 1.5, color: '#c64fb8', dash: '2 3' },
-  { key: '四合', angle: 30, alt: 150, orb: 1, color: '#8a8a3a', dash: '2 3' },
+  { key: '會', angle: 0, orb: 12, color: 'var(--qizheng-aspect-conjunction, var(--xy-chart-aspect-0))', dash: '5 3' },
+  { key: '衝', angle: 180, orb: 6, color: 'var(--qizheng-aspect-opposition, var(--xy-chart-aspect-180))', dash: '8 3 2 3' },
+  { key: '刑', angle: 90, orb: 3, color: 'var(--qizheng-aspect-square, var(--xy-chart-aspect-90))', dash: '' },
+  { key: '合', angle: 120, orb: 4, color: 'var(--qizheng-aspect-trine, var(--xy-chart-aspect-120))', dash: '10 4' },
+  { key: '半合', angle: 60, orb: 2, color: 'var(--qizheng-aspect-sextile, var(--xy-chart-aspect-60))', dash: '2 3' },
+  { key: '半刑', angle: 45, alt: 135, orb: 1.5, color: 'var(--qizheng-aspect-semisquare, var(--xy-chart-aspect-45))', dash: '2 3' },
+  { key: '四合', angle: 30, alt: 150, orb: 1, color: 'var(--qizheng-aspect-semisextile, var(--xy-chart-aspect-30))', dash: '2 3' },
 ];
 export const GUOLAO_ALL_ASPECTS = ['會', '衝', '刑', '合', '半合', '半刑', '四合'];
 export const MOIRA_DEFAULT_ASPECTS = ['會', '衝', '刑', '合', '半合'];
@@ -428,7 +428,7 @@ export const HALF_STELLAR = ['娄', '胃', '昴', '毕', '觜', '参', '井', '�
 export const FULL_STELLAR = ['娄金', '胃土', '昴日', '毕月', '觜火', '参水', '井木', '鬼金', '柳土', '星日', '张月', '翼火', '轸水', '角木', '亢金', '氐土', '房日', '心月', '尾火', '箕水', '斗木', '牛金', '女土', '虚日', '危月', '室火', '壁水', '奎木'];
 
 // 样式模式
-export const GUOLAO_CHART_STYLE_MOIRA = 'moira';
-export const GUOLAO_CHART_STYLE_CLASSIC = 'classic';
-export const GUOLAO_CHART_STYLE_PICK = 'pick';
-export const GUOLAO_CHART_STYLE_QIZHENG = 'qizhengkin';
+const GUOLAO_CHART_STYLE_MOIRA = 'moira';
+const GUOLAO_CHART_STYLE_CLASSIC = 'classic';
+const GUOLAO_CHART_STYLE_PICK = 'pick';
+const GUOLAO_CHART_STYLE_QIZHENG = 'qizhengkin';

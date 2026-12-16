@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const catalogue = JSON.parse(readFileSync(path.join(root, 'web/tests/fixtures/ai-technique-catalog-v314.json'), 'utf8'));
 const testFile = 'web/tests/ai-catalog-live-v314.test.ts';
 const out = path.join(root, 'target/reference-ai-mount');
-const origin = new URL(process.env.HOROSA_MOUNT_TEST_URL || 'http://127.0.0.1:8092');
+const origin = new URL(process.env.XUANYU_MOUNT_TEST_URL || 'http://127.0.0.1:8092');
 const flags = new Set(process.argv.slice(2).filter(option => option !== '--'));
 if ([...flags].some(flag => !['--record', '--v315'].includes(flag))) throw Error('Usage: pnpm test:ai-mount [--v315] [--record]');
 const v315 = flags.has('--v315');
@@ -31,7 +31,7 @@ if (record) {
   for (const args of v315 ? [[], ['--boundaries']] : [[]]) {
     const result = spawnSync(process.execPath, [path.join(root, 'scripts/audit/record-ai-mount-reference.mjs'), ...args],
       { cwd: root, stdio: 'inherit', timeout: 15 * 60_000,
-        env: { ...process.env, HOROSA_AI_REFERENCE_VERSION: version } });
+        env: { ...process.env, XUANYU_AI_REFERENCE_VERSION: version } });
     if (result.error) throw result.error;
     if (result.status !== 0) process.exit(result.status || 1);
   }
@@ -66,8 +66,8 @@ const run = spawnSync(process.execPath, [
   path.join(web, 'node_modules/vitest/vitest.mjs'), 'run', testFile.slice('web/'.length),
   '--maxWorkers=1', '--no-allowOnly', '--reporter=dot', '--reporter=json', `--outputFile.json=${report}`,
 ], { cwd: web, stdio: 'inherit', timeout: 15 * 60_000, env: { ...process.env, TZ: 'Asia/Shanghai',
-  HOROSA_MOUNT_TEST_URL: origin.origin, HOROSA_AI_MOUNT_REFERENCE: input, HOROSA_AI_REFERENCE_VERSION: version,
-  HOROSA_AI_MOUNT_BOUNDARIES: boundsPath || '', HOROSA_AI_MOUNT_REPORT: '1', HOROSA_AI_MOUNT_NO_REPORT: '' } });
+  XUANYU_MOUNT_TEST_URL: origin.origin, XUANYU_AI_MOUNT_REFERENCE: input, XUANYU_AI_REFERENCE_VERSION: version,
+  XUANYU_AI_MOUNT_BOUNDARIES: boundsPath || '', XUANYU_AI_MOUNT_REPORT: '1', XUANYU_AI_MOUNT_NO_REPORT: '' } });
 if (run.error) throw run.error;
 const data = (statSync(report, { throwIfNoEntry: false })?.mtimeMs ?? 0) >= started
   ? JSON.parse(readFileSync(report, 'utf8')) : null;

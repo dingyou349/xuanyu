@@ -21,7 +21,7 @@ function collectReminders(now: Date, daysAhead: number, read: (key: string) => s
   for (const [family, key] of SCHEMES) {
     const raw = read(key);
     if (raw === null) continue;
-    let data: any;
+    let data: { schemes?: Array<{ name?: unknown; config?: { cfg?: { startDate?: unknown } } }> };
     try { data = JSON.parse(raw); } catch { throw Error(`${family}择日方案无法读取，请检查本机数据。`); }
     if (!data || !Array.isArray(data.schemes)) throw Error(`${family}择日方案格式无效，请检查本机数据。`);
     for (const row of data.schemes) {

@@ -1,8 +1,8 @@
 import { CivilPlaceField, CivilTimeGroup, CivilTimeStepper } from "../../components/time/CivilTimeControls";
 import React from "react";
 import type { AstroSettings } from "./astroSettingsConstants";
-import { XQSwitch, XQSegmentedControl } from "../../components/xq-ui";
-import { DivinationTimeField, type DivinationMoment } from "../horary/DivinationTimeField";
+import { SwitchField, RadioSegmentedControl } from "../../components/shared";
+import { DivinationTimeField, type DivinationMoment } from "../shared/DivinationTimeField";
 
 export interface AstroDateTimeLocationSectionProps {
   settings: AstroSettings;
@@ -49,11 +49,11 @@ export const AstroDateTimeLocationSection: React.FC<
       <div className="sidebar-header-box">
         <h3 className="sidebar-main-title">命盘设置</h3>
         <div style={{ minWidth: 140 }}>
-          <XQSegmentedControl
+          <RadioSegmentedControl
             size="sm"
             ariaLabel="命盘模式"
             value={settings.mode || "single"}
-            onChange={(m) => updateSetting("mode", m as any)}
+            onChange={(m) => updateSetting("mode", m === "multi" ? "multi" : "single")}
             options={[
               { value: "single", label: "单盘" },
               { value: "multi", label: "多盘" },
@@ -63,7 +63,7 @@ export const AstroDateTimeLocationSection: React.FC<
       </div>
 
       {/* ── 即时排盘开关 (Apple HIG UISwitch) ── */}
-      <XQSwitch
+      <SwitchField
         checked={settings.realtime}
         onChange={(val) => updateSetting("realtime", val)}
         label="即时排盘"

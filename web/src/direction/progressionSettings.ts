@@ -1,6 +1,5 @@
-import { DIRECTED_FIGURES_SETTINGS_EVENT } from './directedFigureSettings';
+import { tryReadDirectionSettings, writeDirectionSettings } from './directionSettingsStore';
 type MinorVariant = 'synodic' | 'sidereal' | 'engine';
-const storageKey = 'horosa.direction.settings.v1';
 let memory: MinorVariant = 'synodic';
 
 export function progressionToday(zone: unknown, now = new Date()): string {
@@ -17,25 +16,13 @@ function valid(value: unknown): value is MinorVariant {
 }
 
 export function loadMinorVariant(): MinorVariant {
-  try {
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) return 'synodic';
-    const value = JSON.parse(raw)?.values?.minorVariant;
-    return valid(value) ? value : 'synodic';
-  } catch { return memory; }
+  const { ok, values } = tryReadDirectionSettings();
+  if (!ok) return memory;
+  return valid(values.minorVariant) ? values.minorVariant : 'synodic';
 }
 
 export function saveMinorVariant(value: string): void {
   if (!valid(value)) return;
   memory = value;
-  try {
-    const raw = localStorage.getItem(storageKey);
-    let values: Record<string, unknown> = {};
-    try {
-      const existing = raw ? JSON.parse(raw)?.values : null;
-      if (existing && typeof existing === 'object' && !Array.isArray(existing)) values = existing;
-    } catch { /* Invalid settings are replaced on the next explicit choice. */ }
-    localStorage.setItem(storageKey, JSON.stringify({ v: 1, values: { ...values, minorVariant: value } }));
-    window.dispatchEvent(new Event(DIRECTED_FIGURES_SETTINGS_EVENT));
-  } catch { /* Keep the current choice in memory when storage is unavailable. */ }
+  writeDirectionSettings({ minorVariant: value });
 }

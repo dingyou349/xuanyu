@@ -4,16 +4,13 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-
+from _loader import load_script_module
 
 SCRIPT = Path(__file__).resolve().parents[2] / "deploy/cloud-account/enter-email-sending.py"
-SPEC = importlib.util.spec_from_file_location("email_sending_secrets", SCRIPT)
-helper = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(helper)
+helper = load_script_module("email_sending_secrets", SCRIPT)
 
 ACCOUNT_ID = "0123456789abcdef0123456789abcdef"
 FAKE_HMAC = "a" * 64
-
 
 class EmailSendingSecretsTest(unittest.TestCase):
     def test_resend_token_can_rotate_with_the_same_hmac_as_cloudflare(self):
@@ -63,6 +60,22 @@ class EmailSendingSecretsTest(unittest.TestCase):
                 helper.save_secrets(directory, ACCOUNT_ID, "synthetic-new-token")
             self.assertEqual(token.read_text("ascii"), "synthetic-existing-token")
 
+    def test_brevo_and_smtp_secrets_validate_and_reuse_hmac(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.object(os, "fchmod", create=True), patch.object(os, "fchown", create=True), \
+             patch.object(helper, "key_permissions_safe", return_value=True), \
+             patch.object(helper.secrets, "token_hex", return_value=FAKE_HMAC) as generate:
+            directory = Path(tmp)
+            helper.save_brevo_secret(directory, "xkeysib-0123456789abcdef0123456789abcdef")
+            with self.assertRaises(SystemExit):
+                helper.save_brevo_secret(directory, "not-a-brevo-key")
+            helper.save_smtp_secrets(directory, "no-reply@example.com", "smtp-pass-123")
+            with self.assertRaises(SystemExit):
+                helper.save_smtp_secrets(directory, "bad\nuser", "smtp-pass-123")
+            generate.assert_called_once_with(32)
+            self.assertEqual((directory / "email-brevo-key").read_text("utf-8"), "xkeysib-0123456789abcdef0123456789abcdef")
+            self.assertEqual((directory / "email-smtp-user").read_text("utf-8"), "no-reply@example.com")
+            self.assertEqual((directory / "email-smtp-pass").read_text("utf-8"), "smtp-pass-123")
 
 if __name__ == "__main__":
     unittest.main()

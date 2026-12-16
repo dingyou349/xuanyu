@@ -1,31 +1,31 @@
 """Behavioral tests for the limited, algorithm-free Horosa Skill adapter."""
+import base64
 import copy
+import hashlib
+import importlib
 import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import sys
 import concurrent.futures
 import threading
 import time
 import urllib.request
 import unittest
-
+from _loader import load_script_module
 
 ROOT = Path(__file__).resolve().parents[2]
 BRIDGE_PATH = ROOT / "backend/skill-bridge/bridge.py"
 if BRIDGE_PATH.is_file():
-    _spec = importlib.util.spec_from_file_location("horosa_skill_bridge", BRIDGE_PATH)
-    bridge = importlib.util.module_from_spec(_spec)
-    _spec.loader.exec_module(bridge)
+    bridge = load_script_module("horosa_skill_bridge", BRIDGE_PATH)
 else:
     bridge = None
-
 
 def request(technique="astrochart", **input_values):
     return {"schema": "horosa.technique.v1", "requestId": "trial-request-1", "technique": technique,
             "input": {"date": "1990-01-01", "time": "12:00:00", "zone": "+08:00",
                       "lat": "30n00", "lon": "120e00", "gender": 1, **input_values}}
-
 
 def envelope(data=None):
     return {"ok": True, "version": "0.8.0", "tool": "horosa_astro_chart", "input_normalized": {"zone": "+08:00"},
@@ -34,7 +34,6 @@ def envelope(data=None):
                                          "sections": [{"index": 1, "title": "行星", "body": "太阳 280.1", "included": True}]},
                      "technique_card": {"compute": {"matches_declaration": True}}, **(data or {})},
             "warnings": []}
-
 
 class SkillBridgeContractTests(unittest.TestCase):
     def setUp(self):
@@ -95,7 +94,6 @@ class SkillBridgeContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "module.py").write_text("original", encoding="utf-8")
-            import hashlib
             lock = {"files": {"module.py": hashlib.sha256(b"original").hexdigest()}}
             self.assertTrue(bridge.verify_source(root, lock))
             (root / "module.py").write_text("changed", encoding="utf-8")
@@ -108,6 +106,41 @@ class SkillBridgeContractTests(unittest.TestCase):
                                      "selectedYmd": "2026-05-12", "day": None})):
             with self.subTest(kind=kind), self.assertRaises(bridge.BridgeError):
                 bridge.normalize_result(request(kind), envelope(data), {"provider": "horosa-skill"})
+
+    def test_bazi_result_exposes_the_same_core_only_flag_as_the_original_panel(self):
+        columns = {name: {"ganzi": "甲子"} for name in ("year", "month", "day", "time")}
+        for directions, expected in (([], True), ([{"age": 4}], False)):
+            original = envelope({"bazi": {"fourColumns": columns, "direction": directions}})
+            result = bridge.normalize_result(request("bazi"), original, {})
+            self.assertIs(result["data"]["coreOnly"], expected)
+            self.assertNotIn("coreOnly", original["data"])
+
+    def test_audit_rejects_missing_null_extra_keys_reordered_arrays_and_small_numeric_differences(self):
+        sys.path.insert(0, str(ROOT / "scripts/audit"))
+        try:
+            audit = importlib.import_module("verify-skill-pilot")
+        finally:
+            sys.path.pop(0)
+        self.assertFalse(audit.differences({"lon": 30.0}, {"lon": 30}))
+        for left, right in (({"value": None}, {}), ({"year": 1}, {"year": True}),
+                            ({"a": []}, {"a": [], "extra": None}), ([1, 2], [2, 1]), ([1.1], [1.1000000001])):
+            with self.subTest(left=left, right=right):
+                self.assertTrue(audit.differences(left, right))
+        payload = {"date": "1990-01-01"}
+        result = {"chart": {"objects": [{"id": "Sun"}]}}
+        declared = json.dumps({"ResultCode": 0, "Result": result})
+        encoded = base64.b64encode(declared.encode()).decode()
+        digest = hashlib.sha256(declared.encode()).hexdigest()
+        sent = json.dumps(payload).encode()
+        call = {"server": "java", "endpoint": "/chart", "method": "POST", "status": 200,
+                "requestText": sent.decode(), "wireRequestBase64": base64.b64encode(sent).decode(), "wireRequestSha256": hashlib.sha256(sent).hexdigest(),
+                "responseBodyBase64": encoded, "responseSha256": digest, "decodedText": declared}
+        ref = {"input": payload, "result": result, "trace": [call]}
+        self.assertTrue(audit.original_trace_matches(ref, "astrochart"))
+        for changed in ({"server": "python"}, {"endpoint": "/"}, {"responseSha256": "0" * 64},
+                        {"requestText": "{}"}, {"decodedText": '{"ResultCode":0,"Result":{}}'}):
+            with self.subTest(changed=changed):
+                self.assertFalse(audit.original_trace_matches({**ref, "trace": [{**call, **changed}]}, "astrochart"))
 
     def test_rizi_rejects_invalid_birth_facts_and_duplicate_person_ids(self):
         person = {"id": "self", "role": "self", "date": "1990-01-01", "time": "23:30:00", "zone": "+05:30", "gender": 0}
@@ -146,7 +179,6 @@ class SkillBridgeContractTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join(timeout=5)
-
 
 if __name__ == "__main__":
     unittest.main()

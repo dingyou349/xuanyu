@@ -38,9 +38,9 @@ beforeEach(() => { __resetAiSnapshots(); runElectionSpy.mockClear(); });
 afterEach(() => { cleanup(); __resetAiSnapshots(); });
 
 describe("择日盘面板 · 取数", () => {
-  it("无星盘：显式未取数状态，不显示任何分数/判定", () => {
+  it("无星盘：显式暂无数据状态，不显示任何分数/判定", () => {
     render(<ElectionPanel />);
-    expect(screen.getByLabelText("择日盘取数状态").textContent).toContain("未取数");
+    expect(screen.getByLabelText("择日盘取数状态").textContent).toContain("暂无数据");
     expect(document.body.textContent).not.toContain("/100");
     expect(document.body.textContent).not.toContain("极佳");
   });
@@ -230,7 +230,7 @@ describe("择日盘面板 · 判定页签", () => {
     expect(text).toContain("四 · 时势合参");
     // 夹具没有经纬度：合参各段应显式未取数，不以空段冒充已合参。
     expect(text).toContain("○ 本命与择日同刻");
-    expect(text).toContain("○ 未取数");
+    expect(text).toContain("○ 暂无数据");
     expect(text).toContain("请补齐本命出生日期、时刻、时区和经纬度");
     expect(text).not.toContain("○ 未接线");
   });

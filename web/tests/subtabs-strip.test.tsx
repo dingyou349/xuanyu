@@ -148,9 +148,9 @@ describe("子页签条键盘可达性", () => {
 });
 
 describe("共享子技法切换栏", () => {
-  it("手机上宿盘的长竖排技法栏也收进选择器，给盘面保留完整宽度", () => {
+  it("手机上宿盘的长技法栏收进轻扫胶囊，给盘面保留完整宽度", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({
-      media: query, matches: query === "(max-width: 599px)",
+      media: query, matches: query === "(max-width: 599px)" || query === "(max-width: 767px)",
       addEventListener: vi.fn(), removeEventListener: vi.fn(),
     }));
     try {
@@ -159,15 +159,15 @@ describe("共享子技法切换栏", () => {
         activeSubtab: "suzhan", onSelectSubtab: vi.fn() })} />);
       const strip = screen.getByTestId("technique-subtabs");
       expect(strip).toHaveAttribute("data-workbench-rail", "top");
-      expect(within(strip).getByRole("combobox", { name: "选择宿盘子技法" })).toHaveTextContent("宿盘");
+      expect(within(strip).getByRole("button", { name: "选择宿盘子技法" })).toHaveTextContent("宿盘");
     } finally {
       vi.unstubAllGlobals();
     }
   });
 
-  it("手机从一个选择器浏览整组辅盘并跳转到当前子技法", async () => {
+  it("手机从轻扫胶囊展开全览面板浏览整组辅盘并跳转到当前子技法", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({
-      media: query, matches: query === "(max-width: 599px)",
+      media: query, matches: query === "(max-width: 599px)" || query === "(max-width: 767px)",
       addEventListener: vi.fn(), removeEventListener: vi.fn(),
     }));
     try {
@@ -177,19 +177,18 @@ describe("共享子技法切换栏", () => {
       const strip = screen.getByTestId("technique-subtabs");
       expect(strip).toHaveAttribute("data-workbench-rail", "top");
       expect(within(strip).queryByRole("tablist")).not.toBeInTheDocument();
-      const picker = within(strip).getByRole("combobox", { name: "选择辅盘子技法" });
+      const picker = within(strip).getByRole("button", { name: "选择辅盘子技法" });
       expect(picker).toHaveTextContent("量化盘");
       fireEvent.click(picker);
-      const option = await screen.findByRole("option", { name: "黄道制" });
-      fireEvent.pointerDown(option, { pointerType: "mouse" });
-      fireEvent.click(option);
+      const sheet = await screen.findByRole("dialog", { name: "辅盘子技法" });
+      fireEvent.click(within(sheet).getByRole("button", { name: /黄道制/ }));
       expect(onSelectSubtab).toHaveBeenCalledExactlyOnceWith("zodiacsystems");
     } finally {
       vi.unstubAllGlobals();
     }
   });
 
-  it("把子技法放在结果右侧，保留选中态及上下键切换", async () => {
+  it("把子技法放在结果上方，保留选中态及左右键切换", async () => {
     const onSelectSubtab = vi.fn();
     const tabs = workbenchTabs(menuById("auxchart")).map((tab) => ({ id: tab.id, label: tab.label }));
     function ControlledPage() {
@@ -202,18 +201,18 @@ describe("共享子技法切换栏", () => {
     const rail = screen.getByTestId("technique-subtabs");
     const list = within(rail).getByRole("tablist");
     const result = screen.getByText("结果");
-    expect(list).toHaveAttribute("aria-orientation", "vertical");
-    expect(rail).toHaveAttribute("data-workbench-rail", "right");
-    expect(result.compareDocumentPosition(rail) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(list).toHaveAttribute("data-orientation", "horizontal");
+    expect(rail).toHaveAttribute("data-workbench-rail", "top");
+    expect(rail.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const buttons = within(rail).getAllByRole("tab");
     act(() => buttons[0].focus());
-    fireEvent.keyDown(buttons[0], { key: "ArrowDown" });
+    fireEvent.keyDown(buttons[0], { key: "ArrowRight" });
     await waitFor(() => expect(onSelectSubtab).toHaveBeenLastCalledWith("hellenastro"));
     expect(document.activeElement).toBe(buttons[1]);
-    fireEvent.keyDown(buttons[1], { key: "ArrowUp" });
+    fireEvent.keyDown(buttons[1], { key: "ArrowLeft" });
     await waitFor(() => expect(buttons[0]).toHaveFocus());
     expect(onSelectSubtab).toHaveBeenLastCalledWith('germanytech');
-    fireEvent.keyDown(buttons[0], { key: "ArrowUp" });
+    fireEvent.keyDown(buttons[0], { key: "ArrowLeft" });
     await waitFor(() => expect(onSelectSubtab).toHaveBeenLastCalledWith("zodiacsystems"));
   });
 });

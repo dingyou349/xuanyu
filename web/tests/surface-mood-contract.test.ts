@@ -24,6 +24,7 @@ function repoFile(rel: string): string {
 const COMPONENTS = repoFile("src/styles/v2/components.css");
 const WORKBENCH = repoFile("src/components/workbench/responsive-workbench.css");
 const PAGES = repoFile("src/styles/v2/pages.css");
+const PLANETARIUM = repoFile("src/planetarium/planetarium.css");
 
 describe("双场域：studio / quiet 必须压过 seasonal", () => {
   it("components.css 里 seasonal 规则排在 studio 与 quiet 之前（同特异度靠顺序取胜）", () => {
@@ -68,7 +69,7 @@ describe("推栈页释放根底栏占位", () => {
     expect(actionbar, "缺少推栈操作条规则").not.toBe("");
     expect(actionbar.slice(0, actionbar.indexOf("}"))).toContain("bottom: var(--xy-safe-bottom)");
 
-    const mainPadding = PAGES.slice(PAGES.indexOf(".xy-shell.is-push-stack .xy-main"));
+    const mainPadding = PLANETARIUM.slice(PLANETARIUM.indexOf(".xy-shell.is-push-stack .xy-main"));
     expect(mainPadding, "缺少推栈正文留白规则").not.toBe("");
     const paddingBlock = mainPadding.slice(0, mainPadding.indexOf("}"));
     expect(paddingBlock).toContain("var(--xy-safe-bottom)");

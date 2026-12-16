@@ -13,10 +13,10 @@ const startsName = (a, q)=>matchesUserQuery(nameKey(a), q, { prefix: true });
 // 执行住 components/aianalysis/chat/useChatAssist(runCommand),本文件只回答「有哪些命令、这条输入是不是命令、它需要什么前提、菜单怎么分组」。
 // 菜单按 group 分组渲染;requires 只表达「挂载前提」,gate 表达「开关前提」(菜单态由调用方传 gates 才判,缺席=不判);
 // two-charts 在菜单态(ctx.menu)只要求已挂命盘(此前菜单把 argsText 写死为空 → /合盘 恒置灰);/择日 的参数=择日子技法(见 ZERI_SUBTAB_ALIASES)。
-export const COMMAND_REQUIRES = ['chart', 'timepoint', 'two-charts', 'any', 'none'];
-export const COMMAND_GATES = ['agent', 'agent+goal', 'orchestrate'];
+const COMMAND_REQUIRES = ['chart', 'timepoint', 'two-charts', 'any', 'none'];
+const COMMAND_GATES = ['agent', 'agent+goal', 'orchestrate'];
 // 菜单分组顺序(内置三组 + 用户技能一组)
-export const COMMAND_GROUPS = ['盘面与分析', '会话', '模型与协作', '技能'];
+const COMMAND_GROUPS = ['盘面与分析', '会话', '模型与协作', '技能'];
 
 // kind: builtin(内置,可执行)| skill(技能包,来自组合)——所有内置命令都已实装,不再有「标灰待实装」一类
 // mentions: true = 参数里的 @ 标记先按 @ 引用解析(切案例 / 挂对方 / 技法 / 资料),再把去标记后的文字交给命令;技能包一律按 true
@@ -25,7 +25,7 @@ export const COMMAND_GROUPS = ['盘面与分析', '会话', '模型与协作', '
 export const BUILTIN_COMMANDS = [
 	// —— 盘面与分析 ——
 	{ name: '流年', aliases: ['liunian'], label: '流年', help: '用八字 + 紫微看指定年份(默认今年;可写 2027、2027年、明年、后年)', argsHint: '[年份]', requires: 'chart', kind: 'builtin', skill: 'builtin:liunian', group: '盘面与分析', mentions: true, argType: 'year' },
-	{ name: '合盘', aliases: ['hepan', 'synastry'], label: '合盘', help: '两张命盘合看:对方盘按所选技法一并挂载、分开标注(写对方名字,或 @ 引用对方命盘)', argsHint: '<对方名字>', requires: 'two-charts', kind: 'builtin', skill: 'builtin:hepan', group: '盘面与分析', mentions: true, argType: 'chart' },
+	{ name: '合盘', aliases: ['hepan', 'synastry'], label: '合盘', help: '两张命盘合看：对方盘会按所选技法一并关联、分开标注（写对方名字，或 @ 引用对方命盘）', argsHint: '<对方名字>', requires: 'two-charts', kind: 'builtin', skill: 'builtin:hepan', group: '盘面与分析', mentions: true, argType: 'chart' },
 	{ name: '简报', aliases: ['brief'], label: '简报', help: '当前命盘一页简报', argsHint: '', requires: 'chart', kind: 'builtin', skill: 'builtin:brief', group: '盘面与分析', mentions: true },
 	{ name: '择日', aliases: ['zeri'], label: '择日', help: '转到择日页(可带技法:天星 / 奇门 / 黄历 / 八字 / 太乙 / 紫微 / 六壬 / 三式 / 七政 / 印度)', argsHint: '[技法]', requires: 'none', kind: 'builtin', group: '盘面与分析', allowWhileSending: true, argType: 'zeri' },
 	// —— 会话 ——
@@ -33,20 +33,20 @@ export const BUILTIN_COMMANDS = [
 	{ name: 'fork', aliases: ['分叉'], label: '分叉', help: '从这里分叉一条新会话', argsHint: '', requires: 'none', kind: 'builtin', group: '会话' },
 	{ name: 'side', aliases: ['旁问'], label: '旁问', help: '临时问一句,不进主线', argsHint: '<问题>', requires: 'none', kind: 'builtin', group: '会话', mentions: true },
 	{ name: 'resume', aliases: ['继续'], label: '继续上次对话', help: '列出最近 5 个对话点一下继续;可开「启动时自动继续上次」', argsHint: '', requires: 'none', kind: 'builtin', group: '会话' },
-	{ name: 'status', aliases: ['状态'], label: '状态', help: '展开本会话状态(模型/费用/缓存/上下文/压缩摘要)', argsHint: '', requires: 'none', kind: 'builtin', group: '会话', allowWhileSending: true },
+	{ name: 'status', aliases: ['状态'], label: '状态', help: '查看当前对话的模型、消息条数与历史压缩摘要', argsHint: '', requires: 'none', kind: 'builtin', group: '会话', allowWhileSending: true },
 	{ name: 'init', aliases: ['口径'], label: '生成个人口径', help: '按最近对话生成个人口径草稿', argsHint: '', requires: 'none', kind: 'builtin', group: '会话' },
-	{ name: '命主', aliases: ['subject', '工作区'], label: '命主工作区', help: '打开当前命主 / 案例的工作区(对话、记忆、动作、资料)', argsHint: '', requires: 'any', kind: 'builtin', group: '会话', allowWhileSending: true },
-	{ name: 'help', aliases: ['帮助', '?', '？'], label: '帮助', help: '列出全部命令、参数与能不能用(/help 命令名 只看一条);点一条即填进输入框', argsHint: '[命令]', requires: 'none', kind: 'builtin', group: '会话', allowWhileSending: true, argType: 'command' },
-	{ name: '任务', aliases: ['tasks', '任务中心'], label: '任务中心', help: '查看分工进度、分工历史与服务端分析任务', argsHint: '', requires: 'none', kind: 'builtin', group: '会话', allowWhileSending: true },
+	{ name: '命主', aliases: ['subject', '工作区'], label: '命主工作区', help: '打开当前命主 / 案例的工作区（对话、记忆、动作、资料）', argsHint: '', requires: 'any', kind: 'builtin', group: '会话', allowWhileSending: true },
+	{ name: 'help', aliases: ['帮助', '?', '？'], label: '帮助', help: '列出全部命令与用法（/help 命令名 可单看一条），点击即可填入输入框', argsHint: '[命令]', requires: 'none', kind: 'builtin', group: '会话', allowWhileSending: true, argType: 'command' },
+	{ name: '任务', aliases: ['tasks', '任务中心'], label: '任务中心', help: '查看分工进度、分析记录与定时任务', argsHint: '', requires: 'none', kind: 'builtin', group: '会话', allowWhileSending: true },
 	// —— 模型与协作 ——
-	{ name: '多模型', aliases: ['bestof'], label: '多模型对比', help: '这一问同时发给多个模型', argsHint: '<问题>', requires: 'none', kind: 'builtin', group: '模型与协作', mentions: true },
-	{ name: '审阅', aliases: ['review'], label: '审阅上一条', help: '用辅助模型审阅上一条回答，批注可用于重写', argsHint: '', requires: 'none', kind: 'builtin', group: '模型与协作' },
-	{ name: '编排', aliases: ['orchestrate'], label: '多技法分工', help: '拆给多个技法并行分析,再综合并标注分歧', argsHint: '<问题>', requires: 'chart', gate: 'orchestrate', kind: 'builtin', group: '模型与协作', mentions: true },
-	{ name: 'profile', aliases: ['方案'], label: '模型方案', help: '切换「按任务用模型」的具名方案(/profile 名字;不带名字=列出;/profile 现状=回到现状)', argsHint: '[名字]', requires: 'none', kind: 'builtin', group: '模型与协作', argType: 'profile' },
-	{ name: 'plan', aliases: ['计划'], label: '先计划再执行', help: '先按只读工具目录生成计划；检查待发送数据并批准后执行，不支持写入', argsHint: '<目标>', requires: 'none', kind: 'builtin', group: '模型与协作', mentions: true },
-	{ name: 'tools', aliases: ['只读工具'], label: '逐轮只读工具', help: '按需读取当前数据，每轮先预览并批准；不支持写入或联网', argsHint: '<目标>', requires: 'none', kind: 'builtin', group: '模型与协作', mentions: true },
-	{ name: 'goal', aliases: ['目标'], label: '多轮分析目标', help: '打开目标任务表单；只进行多轮分析，不能操作档案或执行外部动作', argsHint: '[目标]', requires: 'none', kind: 'builtin', group: '模型与协作' },
-	{ name: 'doctor', aliases: ['诊断'], label: '诊断', help: '一屏看清后端/桌面桥/开关/能力位/MCP/心跳/后台失败(可复制,已脱敏)', argsHint: '', requires: 'none', kind: 'builtin', group: '模型与协作', allowWhileSending: true },
+	{ name: '多模型', aliases: ['bestof'], label: '多模型对比', help: '同一问题同时发给多个模型对比回答', argsHint: '<问题>', requires: 'none', kind: 'builtin', group: '模型与协作', mentions: true },
+	{ name: '审阅', aliases: ['review'], label: '审阅上一条', help: '请另一个模型对照盘面核查上一条回答，批注可用于重写', argsHint: '', requires: 'none', kind: 'builtin', group: '模型与协作' },
+	{ name: '编排', aliases: ['orchestrate'], label: '多技法分工', help: '拆给多个技法分别分析，再汇总结论并标注分歧', argsHint: '<问题>', requires: 'chart', gate: 'orchestrate', kind: 'builtin', group: '模型与协作', mentions: true },
+	{ name: 'profile', aliases: ['方案'], label: '模型方案', help: '切换「按任务用模型」预设方案（/profile 名字，不写名字查看列表，/profile 现状 恢复默认）', argsHint: '[名字]', requires: 'none', kind: 'builtin', group: '模型与协作', argType: 'profile' },
+	{ name: 'plan', aliases: ['计划'], label: '先计划再执行', help: '先列出查阅计划，经你确认待发资料后再执行分析（只读，不修改档案）', argsHint: '<目标>', requires: 'none', kind: 'builtin', group: '模型与协作', mentions: true },
+	{ name: 'tools', aliases: ['只读工具'], label: '逐轮查阅资料', help: '按需查阅当前盘面与资料，每轮先经你预览批准（只读，不修改档案或联网）', argsHint: '<目标>', requires: 'none', kind: 'builtin', group: '模型与协作', mentions: true },
+	{ name: 'goal', aliases: ['目标'], label: '多轮分析目标', help: '打开目标任务表单，适合多步骤连续推演（不修改档案或执行外部操作）', argsHint: '[目标]', requires: 'none', kind: 'builtin', group: '模型与协作' },
+	{ name: 'doctor', aliases: ['诊断'], label: '诊断', help: '一键检查网络、模型连接与本机运行状态（可复制发给客服排查，已自动隐去密钥）', argsHint: '', requires: 'none', kind: 'builtin', group: '模型与协作', allowWhileSending: true },
 ];
 
 /** Reference-compatible prompt used by the built-in /简报 command. */
@@ -59,11 +59,11 @@ export function buildBuiltinAnnualPrompt(source: string, year: string | number):
 }
 
 export function buildBuiltinPairPrompt(source: string, other: string): string {
-	return `请对照本轮同时挂载的两张命盘（本人「${source || '本人'}」、对方「${other || '对方'}」，各技法分开标注），分析两人的相处模式、互补与摩擦点、长期走向，各列 2–3 条并写明依据来自哪一方的哪项盘面；最后给出一条相处建议。未提供的结果不要推测。`;
+	return `请对照本轮同时关联的两张命盘（本人「${source || '本人'}」、对方「${other || '对方'}」，各技法分开标注），分析两人的相处模式、互补与摩擦点、长期走向，各列 2–3 条并写明依据来自哪一方的哪项盘面；最后给出一条相处建议。未提供的结果不要推测。`;
 }
 
 // /择日 参数 → 择日子页签键(与 constants/SubTabRegistry.ZERI_SUBTABS 同键集,合同测试锁全等;本模块保持零 import 故手抄)
-export const ZERI_SUBTAB_ALIASES = {
+const ZERI_SUBTAB_ALIASES = {
 	tianxing: ['天星', '天星择日', '西洋', 'tianxing', 'election'],
 	qimenzeri: ['奇门', '奇门择日', 'qimen', 'qimenzeri'],
 	huanglizeri: ['黄历', '黄历择日', '通书', 'huangli', 'huanglizeri'],
@@ -96,25 +96,25 @@ export function parseSlashInput(text){
 	return { name, argsText: `${m[2] || ''}`.trim(), raw: s };
 }
 
-export function commandMatches(cmd, name){
+function commandMatches(cmd, name){
 	const n = nameKey(name);
 	if(!n){ return false; }
 	return sameName(cmd.name, n) || (cmd.aliases || []).some((a)=>sameName(a, n));
 }
 
 // 前提判定(纯):chart=需一张命盘/事盘;two-charts=当前盘 + 参数里的对方或已挂的合盘对方(菜单态 ctx.menu 只要求已挂命盘);timepoint=需时间点(暂按 any);any=有源即可;none=不需要
-export function requirementState(requires, ctx){
+function requirementState(requires, ctx){
 	const c = ctx || {};
 	const hasSource = !!c.activeSource;
 	const isChart = !!(c.activeSource && c.activeSource.sourceType === 'chart');
 	switch(requires){
-	case 'chart': return isChart ? { ok: true } : { ok: false, why: hasSource ? `这条命令需要挂载一张命盘(当前是${c.activeSource.sourceType === 'timepoint' ? '起课时间' : '事盘'})` : '先在顶栏「选择案例」挂载一张命盘' };
+	case 'chart': return isChart ? { ok: true } : { ok: false, why: hasSource ? `这条命令需要关联一张命盘（当前是${c.activeSource.sourceType === 'timepoint' ? '起课时间' : '事盘'}）` : '先在「选择案例」关联一张命盘' };
 	case 'two-charts':
-		if(!isChart){ return { ok: false, why: '先挂载第一张命盘,再写对方名字' }; }
+		if(!isChart){ return { ok: false, why: '先关联第一张命盘，再写对方名字' }; }
 		if(c.menu){ return { ok: true }; }
-		// [双盘挂载] 已挂了合盘对方时不写名字也行(就合看已挂的两张)
-		return (c.argsText || c.partnerSource) ? { ok: true } : { ok: false, why: '写上对方的名字,例:/合盘 李四(或先在挂载抽屉选好合盘对方)' };
-	case 'any': return hasSource ? { ok: true } : { ok: false, why: '先挂载一个案例' };
+		// [双盘关联] 已关联对方时不写名字也行(就合看已选的两张)
+		return (c.argsText || c.partnerSource) ? { ok: true } : { ok: false, why: '写上对方的名字，例：/合盘 李四（或先选好合盘对方）' };
+	case 'any': return hasSource ? { ok: true } : { ok: false, why: '先关联一个案例' };
 	case 'timepoint': return { ok: true };
 	default: return { ok: true };
 	}
@@ -127,7 +127,7 @@ const GATE_WHY = {
 	'agent+goal': '需先在进阶页打开「AI 助手行动能力」总开关与「目标任务」子开关',
 	orchestrate: '需先在进阶页「行动能力」卡打开「多技法并行分析」子开关(子开关在总开关打开后显示;开好后总开关可关)',
 };
-export function gateState(gate, gates){
+function gateState(gate, gates){
 	if(!gate || !gates){ return { ok: true }; }
 	const g = gates || {};
 	const need = `${gate}`.split('+');
@@ -181,7 +181,7 @@ export function groupCommandItems(items){
 }
 
 // 生成中可执行的命令名(由声明 allowWhileSending 推出;此前是执行侧手抄的第三份名单,里面写着不存在的 help)
-export const COMMANDS_ALLOWED_WHILE_SENDING = BUILTIN_COMMANDS.filter((c)=>c.allowWhileSending).map((c)=>c.name);
+const COMMANDS_ALLOWED_WHILE_SENDING = BUILTIN_COMMANDS.filter((c)=>c.allowWhileSending).map((c)=>c.name);
 
 // 参数补全候选(纯):命令名后打了空格、光标在参数里时由命令面板调用。
 //   必填参数(argsHint 带 <>)空着就列;可选参数要先打一个字才列(否则 `/流年 ` 回车会先选中候选而不是按缺省执行)。
@@ -219,8 +219,8 @@ export function listCommandArgItems({ cmd, argsText, ctx } = {}){
 				const birth = s.record && s.record.birth ? datePartOf(`${s.record.birth}`) : '';
 				return { value: dup ? `@[命盘:${t}#${`${s.id}`.slice(-4)}]` : t, label: t, hint: [birth, dup ? `#${`${s.id}`.slice(-4)}` : ''].filter(Boolean).join(' '), partner: !!(c.partnerSource && c.partnerSource.id === s.id) };
 			});
-		// 已挂的合盘对方排第一
-		items = items.filter((it)=>it.partner).concat(items.filter((it)=>!it.partner)).map((it)=>(it.partner ? { ...it, hint: `已挂的合盘对方${it.hint ? ` · ${it.hint}` : ''}` } : it));
+		// 已选的合盘对方排第一
+		items = items.filter((it)=>it.partner).concat(items.filter((it)=>!it.partner)).map((it)=>(it.partner ? { ...it, hint: `已选合盘对方${it.hint ? ` · ${it.hint}` : ''}` } : it));
 	}else if(cmd.argType === 'zeri'){
 		items = Object.keys(ZERI_SUBTAB_ALIASES).map((k)=>ZERI_SUBTAB_ALIASES[k])
 			.filter((al)=>!q || al.some((a)=>startsName(a, lower)))
@@ -237,7 +237,26 @@ export function listCommandArgItems({ cmd, argsText, ctx } = {}){
 	return { items: items.slice(0, ARG_ITEMS_MAX) };
 }
 
-export function findCommand(name: string, skills: SkillPack[] = []): any {
+export interface SlashCommandDescriptor {
+	name: string;
+	aliases?: string[];
+	label?: string;
+	help?: string;
+	argsHint?: string;
+	requires?: string;
+	gate?: string;
+	kind?: string;
+	skill?: string;
+	group?: string;
+	mentions?: boolean;
+	allowWhileSending?: boolean;
+	argType?: string;
+	bundleId?: string;
+	available?: boolean;
+	why?: string;
+}
+
+export function findCommand(name: string, skills: SkillPack[] = []): SlashCommandDescriptor | null {
 	const b = BUILTIN_COMMANDS.find((c)=>commandMatches(c, name));
 	if(b){ return { ...b }; }
 	const n = `${name || ''}`.trim().toLowerCase();
@@ -247,9 +266,4 @@ export function findCommand(name: string, skills: SkillPack[] = []): any {
 		}
 	}
 	return null;
-}
-
-// 技能触发词与内置命令冲突检测(编辑器保存前用)
-export function triggerConflicts(triggers){
-	return (triggers || []).map((t)=>`${t || ''}`.replace(/^\//, '').trim()).filter(Boolean).filter((n)=>BUILTIN_COMMANDS.some((c)=>commandMatches(c, n)));
 }

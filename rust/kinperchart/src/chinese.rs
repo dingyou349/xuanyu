@@ -74,22 +74,8 @@ const LUNAR_MANSIONS: [(&str, &str, &str, &str); 28] = [
 
 const LUNAR_MANSION_WIDTH: f64 = 360.0 / 28.0;
 
-/// Python `round(x, 4)` 的半偶舍入（与 Rust `f64::round` 的远离零舍入不同）。
-fn round4(v: f64) -> f64 {
-    let scaled = v * 10000.0;
-    let floor = scaled.floor();
-    let diff = scaled - floor;
-    let rounded = if (diff - 0.5).abs() < 1e-9 {
-        if (floor as i64) % 2 == 0 {
-            floor
-        } else {
-            floor + 1.0
-        }
-    } else {
-        scaled.round()
-    };
-    rounded / 10000.0
-}
+use crate::dignities::SIGN_LIST as SIGNS;
+use crate::enriched::round4;
 
 /// `ctab.mansion_of(lon)`：`{idx,name,cn,nature,use,startDeg}`。
 pub fn mansion_of(lon: f64) -> Value {
@@ -108,10 +94,6 @@ pub fn mansion_of(lon: f64) -> Value {
 
 /// `guotables.TERM_SU27[sign]` 按 `signlon` 命中宿名（`perchart.py:1884-1892`）。
 pub fn su_of(sign: &str, signlon: f64) -> Option<&'static str> {
-    const SIGNS: [&str; 12] = [
-        "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio",
-        "Sagittarius", "Capricorn", "Aquarius", "Pisces",
-    ];
     let idx = SIGNS.iter().position(|s| *s == sign)?;
     for (su, start, end) in TERM_SU27[idx] {
         if *start <= signlon && signlon < *end {

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { JSDOM } from "../../web/node_modules/jsdom/lib/api.js";
+import { JSDOM } from "jsdom";
 
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { render } = await import(pathToFileURL(path.join(site, ".ssr/entry-server.js")));
@@ -20,7 +20,7 @@ for (const removedId of ["astroreader", "liveplayer", "admintools"]) {
   assert.ok(!features.items.some((item) => item.id === removedId), `${removedId} is not a current client menu`);
 }
 const template = await readFile(path.join(site, "dist/index.html"), "utf8");
-assert.ok(template.includes(`${features.counts.menus} 个主菜单`), "prerendered metadata follows generated menu count");
+assert.ok(template.includes(`${features.counts.menus} 门技法`), "prerendered metadata follows generated menu count");
 const clientPath = /src="(\/assets\/[^\"]+\.js)"/.exec(template)?.[1];
 assert.ok(clientPath, "client bundle must be present");
 const bundle = await readFile(path.join(site, "dist", clientPath.slice(1)), "utf8");

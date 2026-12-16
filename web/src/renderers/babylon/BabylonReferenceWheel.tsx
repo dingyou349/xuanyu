@@ -1,13 +1,13 @@
-import { useId } from "react";
+import { useId, type CSSProperties } from "react";
 import { BABYLON_NORMAL_STARS, BABYLON_PLANETS, BABYLON_SIGNS, exaltationOf } from "../../platform/babylon";
-
-const GLYPHS: Record<string, string> = {
-  moon: "☽", sun: "☉", jupiter: "♃", venus: "♀", mercury: "☿", saturn: "♄", mars: "♂",
-};
+import { useAstroWheelAppearance } from "../astro/useAstroWheelAppearance";
+import { PlanetSvgIcon } from "../../components/shared/PlanetIcon";
+import type { BabylonHoroscopeRow, BabylonNormalStar, BabylonPlanetItem, BabylonSignItem } from "./babylonTypes";
 
 /** 参考端的黄道坐标轮；不绘制宫位、相位或上升点。 */
-export function BabylonReferenceWheel({ rows, solstice }: { rows: any[]; solstice: string }) {
+export function BabylonReferenceWheel({ rows, solstice }: { rows: BabylonHoroscopeRow[]; solstice: string }) {
   const glowId = `babylon-core-${useId().replace(/:/g, "")}`;
+  const { visualStyle, palette, isAstrolabe, isCelestialDark } = useAstroWheelAppearance();
   const C = 300, R_OUTER = 288, R_NS = 276, R_SIGN_OUT = 262, R_SIGN_IN = 210;
   const R_TICK_IN = 200, R_PLANET = 158, R_CORE = 96;
   const point = (lon: number, radius: number) => {
@@ -24,7 +24,7 @@ export function BabylonReferenceWheel({ rows, solstice }: { rows: any[]; solstic
     const [x3, y3] = point(to, inner), [x4, y4] = point(from, inner);
     return `M${x1},${y1} A${outer},${outer} 0 0 1 ${x2},${y2} L${x3},${y3} A${inner},${inner} 0 0 0 ${x4},${y4} Z`;
   };
-  const placed = rows.slice().sort((a, b) => a.lon - b.lon).map((row) => ({ ...row, dispLon: row.lon }));
+  const placed = rows.toSorted((a, b) => a.lon - b.lon).map((row) => ({ ...row, dispLon: row.lon }));
   for (let pass = 0; pass < 3; pass += 1) {
     for (let i = 1; i < placed.length; i += 1) {
       if (placed[i].dispLon - placed[i - 1].dispLon < 8) placed[i].dispLon = placed[i - 1].dispLon + 8;
@@ -34,24 +34,62 @@ export function BabylonReferenceWheel({ rows, solstice }: { rows: any[]; solstic
       if (wrap < 8) placed[0].dispLon += 8 - wrap;
     }
   }
-  const exalt: Record<string, any> = {};
-  BABYLON_PLANETS.forEach((planet: any) => {
-    const item = exaltationOf(planet.key);
+  const exalt: Record<number, BabylonPlanetItem> = {};
+  (BABYLON_PLANETS as BabylonPlanetItem[]).forEach((planet) => {
+    const item = exaltationOf(planet.key) as { sign: number } | null;
     if (item) exalt[item.sign] = planet;
   });
   const solsticeDeg = solstice === "B8" ? 8 : 10;
+  const wheelStyle: CSSProperties = {
+    width: "min(100%, 700px, calc(100vh - 220px))",
+    height: "auto",
+    ...(isAstrolabe
+      ? ({
+          "--babylon-ink": palette.textPrimary,
+          "--babylon-soft": palette.ringStroke,
+          "--babylon-faint": palette.ringSubtle,
+          "--babylon-soft-ink": palette.textMuted,
+          "--babylon-gold": palette.horizonAxis,
+          "--babylon-glow": `color-mix(in srgb, ${palette.horizonAxis} ${isCelestialDark ? "14%" : "8%"}, transparent)`,
+          "--babylon-band": `color-mix(in srgb, ${palette.horizonAxis} ${isCelestialDark ? "10%" : "6%"}, transparent)`,
+          "--babylon-band-alt": `color-mix(in srgb, ${palette.horizonAxis} ${isCelestialDark ? "4%" : "2.5%"}, transparent)`,
+          "--babylon-band-exalt": `color-mix(in srgb, ${palette.horizonAxis} ${isCelestialDark ? "22%" : "14%"}, transparent)`,
+          ...(isCelestialDark
+            ? {
+                background: palette.discEdge,
+                borderRadius: "50%",
+                "--babylon-planet-moon": palette.elements.water,
+                "--babylon-planet-sun": palette.horizonAxis,
+                "--babylon-planet-jupiter": palette.elements.earth,
+                "--babylon-planet-venus": palette.elements.air,
+                "--babylon-planet-mercury": palette.meridianAxis,
+                "--babylon-planet-saturn": palette.textMuted,
+                "--babylon-planet-mars": palette.elements.fire,
+              }
+            : {}),
+        } as CSSProperties)
+      : {}),
+  };
 
-  return <svg viewBox="0 0 600 600" style={{ width: "min(100%, 700px, calc(100vh - 220px))", height: "auto" }} role="img" aria-label="恒星黄道星盘（12 宫楔文名环 + 七曜 + 距星）">
+  return <svg
+    viewBox="0 0 600 600"
+    style={wheelStyle}
+    data-wheel-visual={visualStyle}
+    data-astrolabe-palette={palette.id}
+    role="img"
+    aria-label="恒星黄道星盘（12 宫楔文名环 + 七曜 + 距星）"
+  >
     <defs><radialGradient id={glowId} cx="50%" cy="50%" r="50%">
       <stop offset="0%" stopColor="var(--babylon-glow)" /><stop offset="78%" stopColor="transparent" />
     </radialGradient></defs>
+    {isAstrolabe && <circle cx={C} cy={C} r={R_OUTER} fill={palette.discCenter} stroke="none" />}
     <circle cx={C} cy={C} r={R_OUTER} fill={`url(#${glowId})`} stroke="var(--babylon-soft)" strokeWidth="1.2" />
     <circle cx={C} cy={C} r={R_NS} fill="none" stroke="var(--babylon-faint)" strokeWidth="0.7" />
     <circle cx={C} cy={C} r={R_SIGN_OUT} fill="none" stroke="var(--babylon-soft)" strokeWidth="1" />
     <circle cx={C} cy={C} r={R_SIGN_IN} fill="none" stroke="var(--babylon-soft)" strokeWidth="1" />
     <circle cx={C} cy={C} r={R_TICK_IN} fill="none" stroke="var(--babylon-faint)" strokeWidth="0.6" />
 
-    {BABYLON_SIGNS.map((sign: any, i: number) => {
+    {(BABYLON_SIGNS as BabylonSignItem[]).map((sign, i) => {
       const from = i * 30, to = from + 30, mid = from + 15, rot = rotation(mid);
       const [nx, ny] = point(mid, (R_SIGN_OUT + R_SIGN_IN) / 2 + 8);
       const [cx, cy] = point(mid, (R_SIGN_OUT + R_SIGN_IN) / 2 - 10);
@@ -68,7 +106,7 @@ export function BabylonReferenceWheel({ rows, solstice }: { rows: any[]; solstic
       const major = degree % 10 === 0, [x1, y1] = point(degree, R_SIGN_IN), [x2, y2] = point(degree, R_SIGN_IN - (major ? 7 : 4));
       return <line key={degree} x1={x1} y1={y1} x2={x2} y2={y2} stroke={major ? "var(--babylon-soft)" : "var(--babylon-faint)"} strokeWidth={major ? 0.9 : 0.55} />;
     })}
-    {BABYLON_NORMAL_STARS.map((star: any) => {
+    {(BABYLON_NORMAL_STARS as BabylonNormalStar[]).map((star) => {
       const [x, y] = point(star.manualLon, R_NS + 6);
       return <g key={star.i}>
         {star.anchor ? <g>
@@ -96,7 +134,7 @@ export function BabylonReferenceWheel({ rows, solstice }: { rows: any[]; solstic
       return <g key={row.key} data-planet={row.key} opacity={row.combust ? 0.72 : 1}>
         <line x1={tickX1} y1={tickY1} x2={tickX2} y2={tickY2} stroke={color} strokeWidth="1.6" />
         <line x1={lx1} y1={ly1} x2={lx2} y2={ly2} stroke={color} strokeWidth="0.55" opacity="0.4" />
-        <text x={x} y={y + 7.5} fontSize="22" fill={color} textAnchor="middle">{GLYPHS[row.key]}</text>
+        <PlanetSvgIcon planet={row.key} x={x} y={y} size={22} color={color} pointerEvents="none" />
         <g transform={`translate(${dx},${dy}) rotate(${rotation(row.dispLon)})`}><text fontSize="8.6" fill="var(--babylon-ink)" textAnchor="middle" opacity="0.9" style={{ fontVariantNumeric: "tabular-nums" }}>{Math.floor(row.deg)}°{row.combust ? " ŠÚ" : ""}</text></g>
         <title>{`${row.cn} · ${row.signInfo ? row.signInfo.cn : ""} ${row.deg.toFixed(2)}°${row.combust ? " · 已没（与日同）" : ""}`}</title>
       </g>;

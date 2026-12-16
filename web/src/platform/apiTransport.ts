@@ -4,15 +4,15 @@ import { browserCalculationAssets, browserCalculationUnavailable, calculateInBro
 export type ApiScope = "local" | "cloud";
 
 function isMobileRelease(): boolean {
-  return typeof window !== "undefined" && "HOROSA_NATIVE_DEBUG" in window && window.HOROSA_NATIVE_DEBUG === false;
+  return typeof window !== "undefined" && "XUANYU_NATIVE_DEBUG" in window && window.XUANYU_NATIVE_DEBUG === false;
 }
 
 export function apiOrigin(scope: ApiScope = "local"): string {
-  const local = typeof window !== "undefined" && typeof window.HOROSA_API_BASE_URL === "string"
-    ? window.HOROSA_API_BASE_URL
+  const local = typeof window !== "undefined" && typeof window.XUANYU_API_BASE_URL === "string"
+    ? window.XUANYU_API_BASE_URL
     : import.meta.env.VITE_API_BASE_URL || "";
-  const cloud = typeof window !== "undefined" && typeof window.HOROSA_CLOUD_API_BASE_URL === "string"
-    ? window.HOROSA_CLOUD_API_BASE_URL
+  const cloud = typeof window !== "undefined" && typeof window.XUANYU_CLOUD_API_BASE_URL === "string"
+    ? window.XUANYU_CLOUD_API_BASE_URL
     : import.meta.env.VITE_CLOUD_API_BASE_URL || local;
   // Older Android and Harmony launchers injected the account URL as the
   // local URL. Keep it available for account requests and isolate the core.
@@ -30,7 +30,7 @@ function isBrowserCalculationRequest(path: string, method: string): boolean {
 
 export function usesBrowserCalculation(): boolean {
   return Boolean(browserCalculationAssets && typeof window !== "undefined" && !apiOrigin("local") &&
-    !["__TAURI_INTERNALS__", "__TAURI__", "HorosaNative", "HorosaBridge", "HOROSA_NATIVE_DEBUG"].some(flag => flag in window));
+    !["__TAURI_INTERNALS__", "__TAURI__", "XuanyuNative", "XuanyuBridge", "XUANYU_NATIVE_DEBUG"].some(flag => flag in window));
 }
 
 export function usesDeviceBrowserCalculation(): boolean {

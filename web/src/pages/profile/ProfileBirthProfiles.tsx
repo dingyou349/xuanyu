@@ -1,11 +1,22 @@
+import { ConfirmDialog } from "@/components/ui/adaptive-dialog";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { HolographicLayers } from "@/components/ui/holographic-surface";
-import { useId, useMemo, useState } from "react";
-import { RESPONSIVE_QUERIES } from "@/design/breakpoints";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { SearchField } from "@/components/ui/search-field";
+import { Download, LayoutGrid, List, PanelLeftOpen, Plus, Sparkles } from "lucide-react";
+import type { ProfileSortKey } from "../../archive/archiveWorkspacePrefs";
+import { ALL_PROFILES } from "../../profile/ProfileBrowseControls";
 import type { UserProfile } from "../../profile/profileManager";
-import { getZodiacSign } from "../../profile/profileManager";
-import { ALL_PROFILES, filterProfiles, profileCategories, ProfileBrowseControls } from "../../profile/ProfileBrowseControls";
+import { ProfileBirthCardGrid } from "./ProfileBirthCardGrid";
+import { ProfileBirthTableView } from "./ProfileBirthTableView";
+import { ProfileFacetRail, ProfileMobileCategoryControls } from "./ProfileCategoryControls";
+import { useProfileBirthState } from "./useProfileBirthState";
+
+const SORT_LABELS: Record<ProfileSortKey, string> = {
+  pinned: "置顶优先",
+  recent: "最近使用",
+  updated: "最近更新",
+  name: "姓名排序",
+};
 
 export function ProfileBirthProfiles({
   profiles,
@@ -13,92 +24,254 @@ export function ProfileBirthProfiles({
   onSelect,
   onEdit,
   onDelete,
+  onTogglePin,
+  onDuplicate,
   onUseForChart,
+  onCompareProfiles,
+  onAskProfile,
   onAdd,
   onOpenSages,
+  notice,
 }: {
   profiles: UserProfile[];
   activeId: string;
   onSelect: (profile: UserProfile) => void;
   onEdit: (profile: UserProfile) => void;
   onDelete: (profile: UserProfile) => void;
+  onTogglePin?: (profile: UserProfile) => void;
+  onDuplicate?: (profile: UserProfile) => void;
   onUseForChart: (profile: UserProfile) => void;
+  onCompareProfiles?: (primary: UserProfile, secondary: UserProfile) => void;
+  onAskProfile?: (profile: UserProfile) => void;
   onAdd: () => void;
   onOpenSages?: () => void;
+  notice?: (message: string) => void;
 }) {
-  const phone = useMediaQuery(RESPONSIVE_QUERIES.workbenchPhone);
-  const actionId = useId();
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [confirmId, setConfirmId] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState(ALL_PROFILES);
-  const categories = useMemo(() => profileCategories(profiles), [profiles]);
-  const visible = useMemo(() => filterProfiles(profiles, search, category, activeId), [profiles, search, category, activeId]);
+  const st = useProfileBirthState({ profiles, activeId, onDelete, notice });
+  const tableDeleteTarget =
+    st.viewMode === "table" && st.confirmId ? (profiles.find((p) => p.id === st.confirmId) ?? null) : null;
 
   return (
-    <section aria-label="生辰档案">
-      <div className="xy-profile-section-title">
-        <h2>常用生辰档案</h2>
-        <ShadcnButton unstyled type="button" className="xy-btn xy-btn-secondary xy-btn-sm" onClick={onAdd}>新建档案</ShadcnButton>
-      </div>
-      {profiles.length > 0 && <ProfileBrowseControls search={search} category={category} categories={categories}
-        onSearchChange={setSearch} onCategoryChange={setCategory} />}
-      {!profiles.length ? (
-        <div className="xy-empty" role="status">
-          <strong>还没有生辰档案</strong>
-          <p>新建一份出生数据后，就可以用它起盘、保存到本地档案库，或继续追问。</p>
-          <ShadcnButton unstyled type="button" className="xy-btn xy-btn-primary xy-btn-md xy-empty-action" onClick={onAdd}>
-            新建第一个档案
-          </ShadcnButton>
-        </div>
-      ) : null}
-      {profiles.length > 0 && !visible.length && <p className="profile-empty-results" role="status">未找到匹配的档案</p>}
-      <div className="xy-profile-list">
-        {visible.map((profile) => (
-          <article key={profile.id} className={`xy-birth-card ${profile.id === activeId ? "is-active" : ""}`}>
-            <span className="xy-profile-avatar" aria-hidden="true">{profile.name.slice(0, 1)}</span>
-            <div className="xy-birth-copy">
-              <strong><span>{profile.name}</span>{profile.id === activeId ? " · 当前" : ""}</strong>
-              <small>
-                {getZodiacSign(profile.date)} · {profile.date} {profile.time} · {profile.cityName || "未命名地点"}
-              </small>
+    <section aria-label="生辰档案" className={`xy-aw-split ${st.railCollapsed ? "is-rail-collapsed" : ""}`}>
+      <ProfileFacetRail
+        {...st.categoryControlProps}
+        railCollapsed={st.railCollapsed}
+        importing={st.importing}
+        importInputRef={st.importInputRef}
+        onToggleRail={st.handleToggleRail}
+        onExportAll={st.handleExportAll}
+        onImportFile={(e) => void st.handleImportFile(e)}
+      />
+
+      <div className="xy-aw-canvas">
+        <div className="xy-aw-toolbar">
+          {st.railCollapsed && (
+            <button
+              type="button"
+              className="xy-aw-icon-btn hidden lg:inline-flex"
+              aria-label="展开左侧目录"
+              title="展开左侧目录"
+              onClick={st.handleToggleRail}
+            >
+              <PanelLeftOpen size={15} aria-hidden="true" />
+            </button>
+          )}
+
+          <SearchField
+            size="sm"
+            wrapperClassName="flex-1 min-w-[220px]"
+            aria-label="搜索生辰档案"
+            clearLabel="清除搜索"
+            placeholder="搜索姓名、八字、城市或备注…"
+            value={st.search}
+            onValueChange={st.setSearch}
+          />
+
+          <div className="xy-aw-toolbar-controls">
+            <div className="xy-aw-view-toggle xy-aw-sort-pills" role="group" aria-label="生辰档案排序">
+              {(Object.keys(SORT_LABELS) as ProfileSortKey[]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`xy-aw-sort-pill ${st.sortBy === key ? "is-active" : ""}`}
+                  aria-pressed={st.sortBy === key}
+                  onClick={() => st.handleSortChange(key)}
+                >
+                  {SORT_LABELS[key]}
+                </button>
+              ))}
             </div>
-            <div className="xy-birth-actions">
-              <ShadcnButton unstyled type="button" className="xy-btn xy-btn-secondary xy-btn-sm xy-birth-chart" onClick={() => onUseForChart(profile)}>用它排盘</ShadcnButton>
-              {phone && <ShadcnButton unstyled type="button" className="xy-btn xy-btn-ghost xy-btn-sm" aria-expanded={expandedId === profile.id}
-                aria-controls={`${actionId}-${profile.id}`} onClick={() => {
-                  setConfirmId(null);
-                  setExpandedId(expandedId === profile.id ? null : profile.id);
-                }}>更多操作</ShadcnButton>}
-              <div className="xy-birth-secondary" id={`${actionId}-${profile.id}`} hidden={phone && expandedId !== profile.id}>
-                <ShadcnButton unstyled type="button" className="xy-btn xy-btn-ghost xy-btn-sm" onClick={() => { onSelect(profile); setExpandedId(null); }}>设为当前</ShadcnButton>
-                <ShadcnButton unstyled type="button" className="xy-btn xy-btn-ghost xy-btn-sm" onClick={() => onEdit(profile)}>管理档案</ShadcnButton>
-                <ShadcnButton unstyled type="button" className="xy-btn xy-btn-ghost xy-btn-sm" onClick={() => setConfirmId(profile.id)}>删除</ShadcnButton>
-              </div>
+
+            <div className="xy-aw-view-toggle" role="group" aria-label="视图切换">
+              <button
+                type="button"
+                className={`xy-aw-view-btn ${st.viewMode === "card" ? "is-active" : ""}`}
+                aria-label="卡片视图"
+                aria-pressed={st.viewMode === "card"}
+                title="卡片视图"
+                onClick={() => st.handleViewChange("card")}
+              >
+                <LayoutGrid size={14} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className={`xy-aw-view-btn ${st.viewMode === "table" ? "is-active" : ""}`}
+                aria-label="紧凑表格视图"
+                aria-pressed={st.viewMode === "table"}
+                title="紧凑表格视图"
+                onClick={() => st.handleViewChange("table")}
+              >
+                <List size={14} aria-hidden="true" />
+              </button>
             </div>
-            {confirmId === profile.id && <div className="xy-birth-confirm" role="group" aria-label={`删除${profile.name}的确认`}>
-              <p>确认删除“{profile.name}”的生辰档案？</p>
-              <ShadcnButton variant="destructive" size="sm" type="button" onClick={() => { onDelete(profile); setConfirmId(null); setExpandedId(null); }}>确认删除</ShadcnButton>
-              <ShadcnButton variant="ghost" size="sm" type="button" onClick={() => setConfirmId(null)}>取消</ShadcnButton>
-            </div>}
-          </article>
-        ))}
-      </div>
-      {onOpenSages ? (
-        <div className="xy-holographic-slot mt-(--xy-space-4)">
-          <div className="xy-profile-card xy-profile-nudge xy-holographic-card"
-            role="complementary" aria-label="先贤案例探索推荐">
-            <HolographicLayers />
-            <div className="xy-profile-copy">
-              <strong>想看看古人的盘？</strong>
-              <p>先贤案例库收录帝王、宗师与科学家的出生数据，可一键导入排盘。</p>
-            </div>
-            <ShadcnButton variant="outline" size="sm" type="button" className="xy-profile-nudge-action" onClick={onOpenSages}>
-              浏览先贤案例库
-            </ShadcnButton>
           </div>
         </div>
-      ) : null}
+
+        <ProfileMobileCategoryControls
+          {...st.categoryControlProps}
+          mobileCatManagerOpen={st.mobileCatManagerOpen}
+          onToggleMobileCatManager={() => st.setMobileCatManagerOpen((open) => !open)}
+          onCloseMobileCatManager={() => st.setMobileCatManagerOpen(false)}
+        />
+
+        <div className="xy-aw-meta-strip">
+          <span>
+            共 <strong className="xy-telemetry-num">{st.visible.length}</strong> / {profiles.length} 份档案
+            {st.category !== ALL_PROFILES ? ` · 分类：${st.category}` : ""}
+            {st.quickFacet === "pinned" ? " · 仅已置顶" : st.quickFacet === "recent" ? " · 最近使用" : ""}
+          </span>
+          {(st.search || st.category !== ALL_PROFILES || st.quickFacet !== "all") && (
+            <button type="button" className="xy-aw-clear-filters" onClick={st.resetFilters}>
+              重置筛选
+            </button>
+          )}
+        </div>
+
+        {!profiles.length ? (
+          <div className="xy-empty" role="status">
+            <strong>还没有生辰档案</strong>
+            <p>新建一份出生数据后，就可以用它起盘、对比合盘、保存到本地档案库，或继续追问。</p>
+            <ShadcnButton variant="default" size="sm" type="button" onClick={onAdd}>
+              <Plus size={14} aria-hidden="true" />
+              <span>新建第一个档案</span>
+            </ShadcnButton>
+          </div>
+        ) : !st.visible.length ? (
+          <div className="xy-empty" role="status">
+            <strong>未找到匹配的档案</strong>
+            <p>尝试更换关键词，或清除左侧分类与快捷视图筛选。</p>
+            <ShadcnButton variant="outline" size="sm" type="button" onClick={st.resetFilters}>
+              重置筛选条件
+            </ShadcnButton>
+          </div>
+        ) : st.viewMode === "card" ? (
+          <ProfileBirthCardGrid
+            profiles={st.visible}
+            totalCount={profiles.length}
+            activeId={activeId}
+            selectedIds={st.selectedIds}
+            confirmId={st.confirmId}
+            previewMap={st.previewMap}
+            onToggleSelect={st.toggleSelect}
+            onSelect={onSelect}
+            onEdit={onEdit}
+            onDuplicate={onDuplicate}
+            onTogglePin={onTogglePin}
+            onUseForChart={onUseForChart}
+            onAskProfile={onAskProfile}
+            onRequestDelete={(p) => st.setConfirmId(st.confirmId === p.id ? null : p.id)}
+            onConfirmDelete={st.deleteConfirmedProfile}
+            onCancelDelete={() => st.setConfirmId(null)}
+          />
+        ) : (
+          <ProfileBirthTableView
+            profiles={st.visible}
+            totalCount={profiles.length}
+            activeId={activeId}
+            selectedIds={st.selectedIds}
+            previewMap={st.previewMap}
+            onToggleSelect={st.toggleSelect}
+            onEdit={onEdit}
+            onDuplicate={onDuplicate}
+            onTogglePin={onTogglePin}
+            onUseForChart={onUseForChart}
+            onAskProfile={onAskProfile}
+            onRequestDelete={(p) => st.setConfirmId(p.id)}
+          />
+        )}
+
+        {st.selectedProfiles.length > 0 && (
+          <div className="xy-aw-batch-bar" role="region" aria-label="已选档案快捷操作">
+            <span className="xy-aw-batch-count">
+              已选 <strong className="xy-telemetry-num">{st.selectedProfiles.length}</strong> 份档案
+            </span>
+            <div className="xy-aw-batch-actions">
+              {st.selectedProfiles.length === 2 && onCompareProfiles ? (
+                <ShadcnButton
+                  variant="default"
+                  size="sm"
+                  type="button"
+                  onClick={() => {
+                    onCompareProfiles(st.selectedProfiles[0], st.selectedProfiles[1]);
+                    st.setSelectedIds([]);
+                  }}
+                >
+                  <Sparkles size={13} aria-hidden="true" />
+                  <span>
+                    一键双人合盘（{st.selectedProfiles[0].name} × {st.selectedProfiles[1].name}）
+                  </span>
+                </ShadcnButton>
+              ) : (
+                <span className="text-xs text-xy-text-muted">勾选恰好 2 份档案即可一键双人合盘</span>
+              )}
+              <ShadcnButton variant="outline" size="sm" type="button" onClick={st.handleExportAll}>
+                <Download size={13} aria-hidden="true" />
+                <span>导出选中</span>
+              </ShadcnButton>
+              <ShadcnButton variant="ghost" size="sm" type="button" onClick={() => st.setSelectedIds([])}>
+                取消选择
+              </ShadcnButton>
+            </div>
+          </div>
+        )}
+
+        {onOpenSages ? (
+          <div className="xy-holographic-slot mt-4">
+            <div
+              className="xy-profile-card xy-profile-nudge xy-holographic-card"
+              role="complementary"
+              aria-label="先贤案例探索推荐"
+            >
+              <HolographicLayers />
+              <div className="xy-profile-copy">
+                <strong>想看看古人的盘？</strong>
+                <p>先贤案例库收录帝王、宗师与科学家的出生数据，可一键导入排盘。</p>
+              </div>
+              <ShadcnButton
+                variant="outline"
+                size="sm"
+                type="button"
+                className="xy-profile-nudge-action shrink-0 max-md:w-full max-md:min-h-(--xy-touch)"
+                onClick={onOpenSages}
+              >
+                浏览先贤案例库
+              </ShadcnButton>
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      <ConfirmDialog
+        open={Boolean(tableDeleteTarget)}
+        title="删除生辰档案"
+        description={tableDeleteTarget ? `确认删除“${tableDeleteTarget.name}”？删除后该生辰档案无法恢复。` : ""}
+        confirmLabel="确认删除"
+        onCancel={() => st.setConfirmId(null)}
+        onConfirm={() => {
+          if (!tableDeleteTarget) return;
+          st.deleteConfirmedProfile(tableDeleteTarget);
+        }}
+      />
     </section>
   );
 }

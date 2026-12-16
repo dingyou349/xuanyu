@@ -1,11 +1,9 @@
 import React, { useState } from "react";
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { DivinationTimeField, type DivinationMoment } from "../src/renderers/horary/DivinationTimeField";
 import { TimePlaceControls } from "../src/components/time/TimePlaceControls";
 import { chooseSelectOption } from "./helpers/select";
-
-afterEach(cleanup);
 
 function Harness({ changed, initial = { date: "2026-11-03", time: "21:23:43", zone: "+08:00" } }: { changed: (value: DivinationMoment) => void; initial?: DivinationMoment }) {
   const [moment, setMoment] = useState<DivinationMoment>(initial);

@@ -29,7 +29,7 @@ export function QimenCoreSectionsPanel({ sections, title = "核心分段（起�
               {section.rows.map((row, i) => (
                 <div key={`${row.label}-${i}`} style={{ display: "contents" }}>
                   <dt style={{ opacity: 0.75 }}>{row.label || "—"}</dt>
-                  <dd style={{ margin: 0, wordBreak: "break-word" }}>{row.value || "未取数"}</dd>
+                  <dd style={{ margin: 0, wordBreak: "break-word" }}>{row.value || "暂无数据"}</dd>
                 </div>
               ))}
             </dl>

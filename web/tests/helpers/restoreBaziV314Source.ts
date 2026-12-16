@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { expect } from "vitest";
 import source from "../fixtures/eastasia-zhufang-v314-source.json";
 import owned from "../fixtures/zeri-owned-source-adaptations.json";
+import v316 from "../fixtures/zeri-v316-bazi-source-adaptations.json";
 
 type OwnedAdaptation = {
   sourceCommit?: string;
@@ -11,18 +12,20 @@ type OwnedAdaptation = {
 };
 
 const adaptations = owned.files as Record<string, OwnedAdaptation>;
+const current = owned.v315.files as Record<string, OwnedAdaptation>;
+const baziV316 = v316.files as Record<string, OwnedAdaptation>;
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 /** Reverse the exact Git-recorded app-owned edits before earlier source layers. */
 export function restoreOwnedZeriSource(bytes: Buffer, name: string): Buffer {
-  const adaptation = adaptations[name];
-  if (!adaptation) return bytes;
-  expect(sha(bytes), `${name} reviewed app-owned adaptation`).toBe(adaptation.afterSha256);
-  for (const edit of [...adaptation.changes].reverse()) {
-    expect(bytes.subarray(edit.start, edit.end).equals(Buffer.from(edit.after, "base64")), `${name} exact adapter edit`).toBe(true);
-    bytes = Buffer.concat([bytes.subarray(0, edit.start), Buffer.from(edit.before, "base64"), bytes.subarray(edit.end)]);
+  for (const adaptation of [baziV316[name], current[name], adaptations[name]].filter(Boolean)) {
+    expect(sha(bytes), `${name} reviewed app-owned adaptation`).toBe(adaptation.afterSha256);
+    for (const edit of [...adaptation.changes].reverse()) {
+      expect(bytes.subarray(edit.start, edit.end).equals(Buffer.from(edit.after, "base64")), `${name} exact adapter edit`).toBe(true);
+      bytes = Buffer.concat([bytes.subarray(0, edit.start), Buffer.from(edit.before, "base64"), bytes.subarray(edit.end)]);
+    }
+    expect(sha(bytes), `${name} restores the historical source`).toBe(adaptation.beforeSha256);
   }
-  expect(sha(bytes), `${name} restores the historical source`).toBe(adaptation.beforeSha256);
   return bytes;
 }
 

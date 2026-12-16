@@ -4,12 +4,8 @@
  * 引擎与数据件为本仓**逐字随包**的原版 JS（生成器见 scripts/generate-babylon-election-oracle.cjs，
  * 还原校验见 tests/babylon-original-source-parity.test.ts）——纯算术历 + 图式天文 + 数理引擎，
  * 零后端依赖；唯有 AI 快照里的实算历象（朔望/邻近食/NA·KUR，原版 /astroextra/ephemeris）
- * 经 universal_backend_rpc 取数（桌面 Tauri invoke / 网页 POST /api/v1/predict/native 同一通道，
- * 白名单 web/src/platform/tauriBridge.ts:291）→ shims/requestUnavailable.js 失败 fail-closed，绝不估算历象。
- *
- * 口径（与原版一致，不可省略）：星盘位置须为**恒星黄道 · 毕宿锚（Aldebaran=金牛15°）**，
- * 即排盘请求 zodiacal=1 + siderealAyanamsa='aldebaran_15tau'；本模块绝不把回归黄道
- * 位置当作巴比伦星盘呈现。
+ * 经 universal_backend_rpc 取数（桌面 Tauri invoke / 网页 POST /api/v1/predict/native 同一通道）
+ * → shims/requestUnavailable.js 失败 fail-closed，绝不估算历象。
  */
 import * as Units from "./units.js";
 import * as Calendar from "./calendar.js";
@@ -26,37 +22,37 @@ export { babylonMountParams, babylonSettingsFingerprint, buildBabylonMountSnapsh
 export const MODULES = { Units, Calendar, Micro, MathAstro, Horoscope, Data, Schools, Snapshot, JulianDay };
 
 // —— 常量/表 ——
-export const BABYLON_SCHEMES: Record<string, any> = Schools.BABYLON_SCHEMES;
+export const BABYLON_SCHEMES = Schools.BABYLON_SCHEMES;
 export const SCHEME_ORDER: string[] = Schools.SCHEME_ORDER;
-export const BABYLON_PARAM_SPEC: any[] = Schools.BABYLON_PARAM_SPEC;
-export const PRODUCTS: any[] = Schools.PRODUCTS;
-export const MULAPIN: any = Data.MULAPIN;
-export const BABYLON_SIGNS: any[] = Data.BABYLON_SIGNS;
-export const BABYLON_PLANETS: any[] = Data.BABYLON_PLANETS;
-export const BABYLON_ZIQPU: any[] = Data.BABYLON_ZIQPU;
+export const BABYLON_PARAM_SPEC = Schools.BABYLON_PARAM_SPEC;
+export const PRODUCTS = Schools.PRODUCTS;
+export const MULAPIN = Data.MULAPIN;
+export const BABYLON_SIGNS = Data.BABYLON_SIGNS;
+export const BABYLON_PLANETS = Data.BABYLON_PLANETS;
+export const BABYLON_ZIQPU = Data.BABYLON_ZIQPU;
 export const BABYLON_ZIQPU_MULAPIN: string[] = Data.BABYLON_ZIQPU_MULAPIN;
-export const BABYLON_NORMAL_STARS: any[] = Data.BABYLON_NORMAL_STARS;
+export const BABYLON_NORMAL_STARS = Data.BABYLON_NORMAL_STARS;
 export const NOTES: Record<string, string> = Data.NOTES;
-export const EAE: any = Data.EAE;
-export const FOUR_LANDS: any[] = Data.FOUR_LANDS;
-export const BABYLON_COLORS: any[] = Data.BABYLON_COLORS;
-export const GOAL_YEAR: any[] = Data.GOAL_YEAR;
-export const LUNAR_SIX: any[] = Data.LUNAR_SIX;
-export const SAROS: any = Data.SAROS;
-export const HEMEROLOGY: any = Data.HEMEROLOGY;
-export const MICROZODIAC_EXTRA: any = Data.MICROZODIAC_EXTRA;
-export const GOD_NUMBERS: any = Data.GOD_NUMBERS;
-export const BABYLON_EXALTATIONS: any[] = Data.BABYLON_EXALTATIONS;
-export const BABYLON_TRIPLICITIES: any[] = Data.BABYLON_TRIPLICITIES;
-export const BABYLON_TERMS_ARIES: any[] = Data.BABYLON_TERMS_ARIES;
-export const BABYLON_CONSTANTS: any = Data.BABYLON_CONSTANTS;
-export const MONTHS: any[] = Calendar.MONTHS;
-export const SYSTEM_A: any = Data.SYSTEM_A;
-export const SYSTEM_B: any = Data.SYSTEM_B;
-export const DATE_CONSTANTS: any[] = Data.DATE_CONSTANTS;
-export const PERIOD_RELATIONS: any[] = Data.PERIOD_RELATIONS;
-export const LUNAR_PHI: any = MathAstro.LUNAR_PHI;
-export const TRAPEZOID: any = MathAstro.TRAPEZOID;
+export const EAE = Data.EAE;
+export const FOUR_LANDS = Data.FOUR_LANDS;
+export const BABYLON_COLORS = Data.BABYLON_COLORS;
+export const GOAL_YEAR = Data.GOAL_YEAR;
+export const LUNAR_SIX = Data.LUNAR_SIX;
+export const SAROS = Data.SAROS;
+export const HEMEROLOGY = Data.HEMEROLOGY;
+export const MICROZODIAC_EXTRA = Data.MICROZODIAC_EXTRA;
+export const GOD_NUMBERS = Data.GOD_NUMBERS;
+export const BABYLON_EXALTATIONS = Data.BABYLON_EXALTATIONS;
+export const BABYLON_TRIPLICITIES = Data.BABYLON_TRIPLICITIES;
+export const BABYLON_TERMS_ARIES = Data.BABYLON_TERMS_ARIES;
+export const BABYLON_CONSTANTS = Data.BABYLON_CONSTANTS;
+export const MONTHS = Calendar.MONTHS;
+export const SYSTEM_A = Data.SYSTEM_A;
+export const SYSTEM_B = Data.SYSTEM_B;
+export const DATE_CONSTANTS = Data.DATE_CONSTANTS;
+export const PERIOD_RELATIONS = Data.PERIOD_RELATIONS;
+export const LUNAR_PHI = MathAstro.LUNAR_PHI;
+export const TRAPEZOID = MathAstro.TRAPEZOID;
 export const PLANET_ORDER: string[] = Horoscope.PLANET_ORDER;
 export const SE1_NISANNU1_JDN: number = Calendar.SE1_NISANNU1_JDN;
 

@@ -48,10 +48,10 @@ async function actualResize() {
     const read=async (expression:string)=>(await send("Runtime.evaluate",{expression,returnByValue:true})).result.value;
     const until=async (expression:string)=>{for(let i=0;i<150;i++){const value=await read(expression);if(value)return value;await new Promise(r=>setTimeout(r,100));}throw new Error("Timed out waiting for: "+expression);};
     await send("Runtime.enable");
-    await until('!!globalThis["document"].querySelector(".horosa-guolao-moira-tooltip") && globalThis["document"].querySelector("#result").textContent.includes("ready")');
+    await until('!!globalThis["document"].querySelector(".xuanyu-guolao-moira-tooltip") && globalThis["document"].querySelector("#result").textContent.includes("ready")');
     await send("Emulation.setDeviceMetricsOverride",{width:390,height:600,deviceScaleFactor:1,mobile:false});
-    await until('globalThis["document"].querySelector(".horosa-guolao-moira-tooltip").getBoundingClientRect().right <= innerWidth');
-    const result=await read(`(()=>{const r=globalThis["document"].querySelector(".horosa-guolao-moira-tooltip").getBoundingClientRect();return {width:innerWidth,height:innerHeight,left:r.left,right:r.right,top:r.top,bottom:r.bottom}})()`);
+    await until('globalThis["document"].querySelector(".xuanyu-guolao-moira-tooltip").getBoundingClientRect().right <= innerWidth');
+    const result=await read(`(()=>{const r=globalThis["document"].querySelector(".xuanyu-guolao-moira-tooltip").getBoundingClientRect();return {width:innerWidth,height:innerHeight,left:r.left,right:r.right,top:r.top,bottom:r.bottom}})()`);
     return result;
   } finally {
     socket?.close();
@@ -79,8 +79,8 @@ describe.skipIf(!browser)("QiZheng tooltip in Chromium", () => {
     await server.listen(); await server.environments.client.transformRequest("/tests/fixtures/glassyui-qizheng-tooltip-browser.jsx"); await server.environments.client.waitForRequestsIdle();
     const addr = server.httpServer!.address(); if (!addr || typeof addr === "string") throw new Error("Vite did not open a TCP port"); origin = `http://127.0.0.1:${addr.port}`;
     desktop = await capture(["--window-size=1000,800"]); mobile = await capture(["--window-size=390,844"]); forced = await capture(["--window-size=390,844", "--force-high-contrast"]);
-    if (process.env.HOROSA_QIZHENG_TOOLTIP_QA_DIR) {
-      const dir=realpathSync(process.env.HOROSA_QIZHENG_TOOLTIP_QA_DIR);
+    if (process.env.XUANYU_QIZHENG_TOOLTIP_QA_DIR) {
+      const dir=realpathSync(process.env.XUANYU_QIZHENG_TOOLTIP_QA_DIR);
       await screenshot(dir,"qizheng-tooltip-paper-20261105.png","paper","1000,800");
       await screenshot(dir,"qizheng-tooltip-ink-20261105.png","ink","390,844");
     }

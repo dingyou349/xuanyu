@@ -2,7 +2,16 @@ import { astroSymbol, SmallTable } from "./AstroExtraCommon";
 import { SIGNS } from "./signs.js";
 import { computeDispositors, chartIdOfKey } from "./dispositorChain.js";
 import { buildWholeSignRulerRows, buildHouseSystemRulerRows, resolveHouseSystem } from "./wholeSignRulers.js";
-import { ClassicalBlock, Missing, hint, subNote, subTitle } from "./classicalCommon";
+import { ClassicalBlock, type ClassicalChartObject, Missing, hint, subNote, subTitle } from "./classicalCommon";
+
+interface RulerRow {
+  house: number;
+  sign?: string;
+  ruler?: string;
+  rulerHouseNum?: number | null;
+  rulerSign?: string;
+  rulerFound?: boolean;
+}
 
 /**
  * 主宰星链 + 宫主两表（components/astro/AstroDispositor.js 的面板移植）。
@@ -16,27 +25,31 @@ const symKey = (k: string) => astroSymbol(chartIdOfKey(k) || k);
 const TRAD = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn"];
 
 const rulerCols = (signTitle: string, houseTitle: string) => ([
-  { key: "house", title: "宫", render: (v: any) => `${v}宫` },
-  { key: "sign", title: signTitle, render: (v: any) => sn(v) },
-  { key: "ruler", title: "宫主", render: (v: any) => (v ? symKey(v) : "-") },
-  { key: "rulerHouseNum", title: houseTitle, render: (v: any, r: any) => (r.rulerFound && v ? `${v}宫` : "-") },
-  { key: "rulerSign", title: "宫主落座", render: (_v: any, r: any) => (r.rulerFound && r.rulerSign ? sn(r.rulerSign) : "-") },
+  { key: "house", title: "宫", render: (v: unknown) => `${String(v)}宫` },
+  { key: "sign", title: signTitle, render: (v: unknown) => sn(typeof v === "string" ? v : "") },
+  { key: "ruler", title: "宫主", render: (v: unknown) => (typeof v === "string" && v ? symKey(v) : "-") },
+  { key: "rulerHouseNum", title: houseTitle, render: (v: unknown, r: RulerRow) => (r.rulerFound && v ? `${String(v)}宫` : "-") },
+  { key: "rulerSign", title: "宫主落座", render: (_v: unknown, r: RulerRow) => (r.rulerFound && r.rulerSign ? sn(r.rulerSign) : "-") },
 ]);
 
-export function AstroDispositorPanel({ value }: { value: any }) {
+export function AstroDispositorPanel({ value }: { value: ClassicalChartObject | null | undefined }) {
   if (!value || !value.chart) {
     return (
       <ClassicalBlock title="主宰星链 与 宫主两表">
-        <Missing what="本命盘（chart）" />
+        <Missing what="本命星盘数据" />
       </ClassicalBlock>
     );
   }
   const chartObj = value;
-  const objects = Array.isArray(chartObj.chart.objects) ? chartObj.chart.objects : [];
+  const objects = Array.isArray(value.chart.objects) ? value.chart.objects : [];
   const hasObjects = objects.length > 0;
-  const { chains, finals, loops: uniqLoops } = computeDispositors(objects);
-  const wsRows = buildWholeSignRulerRows(chartObj);
-  const hsRows = buildHouseSystemRulerRows(chartObj);
+  const { chains, finals, loops: uniqLoops } = computeDispositors(objects) as {
+    chains: Record<string, string[]>;
+    finals: Set<string>;
+    loops: string[][];
+  };
+  const wsRows = buildWholeSignRulerRows(chartObj) as RulerRow[];
+  const hsRows = buildHouseSystemRulerRows(chartObj) as RulerRow[];
   const hs = resolveHouseSystem(chartObj, null);
   const label = hs.label || "";
   const collapsed = !!hs.isAscWholeSign && wsRows.length > 0;
@@ -89,7 +102,7 @@ export function AstroDispositorPanel({ value }: { value: any }) {
         <div style={subTitle}>整宫制宫主表(wholeSignRulers)</div>
         <div style={subNote}>宫主 / 主宰口径：自上升星座起算，与行星标签「nR」宫主标记同源。</div>
         {wsRows.length ? (
-          <SmallTable scrollX rowKey={(r: any) => r.house} rows={wsRows} columns={rulerCols("整宫星座", "宫主落宫(整宫)")} />
+          <SmallTable<RulerRow> scrollX rowKey={(r) => r.house} rows={wsRows} columns={rulerCols("整宫星座", "宫主落宫(整宫)")} />
         ) : (
           <Missing what="上升星座（整宫制宫主表无从起算）" />
         )}
@@ -101,7 +114,7 @@ export function AstroDispositorPanel({ value }: { value: any }) {
         {collapsed ? (
           <div style={hint}>当前分宫制即整宫制：与上表逐行相同，不再重复列出。</div>
         ) : hsRows.length ? (
-          <SmallTable scrollX rowKey={(r: any) => r.house} rows={hsRows} columns={rulerCols("宫头座", "宫主落宫")} />
+          <SmallTable<RulerRow> scrollX rowKey={(r) => r.house} rows={hsRows} columns={rulerCols("宫头座", "宫主落宫")} />
         ) : (
           <Missing what="本命盘 houses（宫头数据）" />
         )}

@@ -43,6 +43,7 @@ describe('AstroDeclinationLadder & AstroDeclinationOriginalPanel 像素级对齐
     expect(screen.getByText('出界 +23°26′')).toBeInTheDocument();
     expect(screen.getByText('出界 −23°26′')).toBeInTheDocument();
     expect(screen.getByText('赤道 0°')).toBeInTheDocument();
+    expect(screen.getByText('朱砂＝出界 ±23°26′')).toBeInTheDocument();
 
     // 检查平行/反平行线是否绘制
     const svgLines = container.querySelectorAll('svg line');
@@ -65,10 +66,10 @@ describe('AstroDeclinationLadder & AstroDeclinationOriginalPanel 像素级对齐
 
     render(<AstroDeclinationOriginalPanel chart={mockChart} />);
 
-    // 标题与控制项
+    // 标题与控制项（仅选择小推运时显示月长算法）
     expect(screen.getByRole('region', {name: '赤纬推运控制'})).toBeInTheDocument();
     expect(screen.getByRole('button', {name: '赤纬推运目标时间'})).toBeInTheDocument();
-    expect(screen.getByRole('combobox', {name: '月长算法'})).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', {name: '月长算法'})).toBeNull();
     expect(screen.getByRole('button', {name: '确定'})).toBeInTheDocument();
 
     // 三个方法子页签
@@ -76,8 +77,39 @@ describe('AstroDeclinationLadder & AstroDeclinationOriginalPanel 像素级对齐
     expect(screen.getByRole('radio', { name: '三次推运' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: '小推运' })).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('radio', { name: '小推运' }));
+    expect(screen.getByRole('combobox', {name: '月长算法'})).toBeInTheDocument();
+
     // 点击切换子页签
     fireEvent.click(screen.getByRole('radio', { name: '三次推运' }));
     expect(screen.getByRole('radio', { name: '三次推运' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.queryByRole('combobox', {name: '月长算法'})).toBeNull();
+  });
+
+  it('AstroDeclinationLadder 支持高亮联动与交互回调', () => {
+    const natalDecls = [{ id: 'Sun', decl: 12.0 }, { id: 'Moon', decl: -15.0 }];
+    const progDecls = [{ id: 'Sun', decl: 12.1 }, { id: 'Mars', decl: 5.0 }];
+    const parallels = [{ a: 'Sun', b: 'Sun', type: 'parallel' as const, orb: 0.1 }];
+    const selected: Array<{ side: 'natal' | 'prog'; id: string }> = [];
+
+    render(
+      <AstroDeclinationLadder
+        natalDeclinations={natalDecls}
+        progressedDeclinations={progDecls}
+        parallels={parallels}
+        highlight={{ point: { side: 'prog', id: 'Sun' } }}
+        onPointSelect={(pt) => selected.push(pt)}
+      />
+    );
+
+    const buttons = screen.getAllByRole('button');
+    const progSun = buttons.find((b) => b.getAttribute('title')?.includes('推运赤纬') && b.getAttribute('title')?.includes('太阳'));
+    const natalMoon = buttons.find((b) => b.getAttribute('title')?.includes('本命赤纬') && b.getAttribute('title')?.includes('月亮'));
+    expect(progSun).toHaveClass('is-highlighted');
+    expect(progSun).toHaveAttribute('aria-pressed', 'true');
+    expect(natalMoon).toHaveClass('is-dimmed');
+
+    fireEvent.click(progSun!);
+    expect(selected).toEqual([{ side: 'prog', id: 'Sun' }]);
   });
 });

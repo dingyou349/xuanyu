@@ -1,4 +1,4 @@
-use horosa_bazi::{bazi_lunar, bazi_ui};
+use xuanyu_bazi::{bazi_lunar, bazi_ui};
 use serde_json::Value;
 
 fn oracle()->Value {
@@ -6,7 +6,7 @@ fn oracle()->Value {
     let old=include_bytes!("../test-data/bazi-ui-oracle.json");
     let bytes=include_bytes!("../test-data/bazi-ui-current-source-oracle.json");
     assert_eq!(Sha256::digest(old).iter().map(|b|format!("{b:02x}")).collect::<String>(),"8f29141b6021ed5ae39d60253262c0a7a526e83b5f86345298877a72279768fe");
-    assert_eq!(Sha256::digest(bytes).iter().map(|b|format!("{b:02x}")).collect::<String>(),"366498d0930360babdee4019839995735d13b6a795189bdf26c188559ff3b867");
+    assert_eq!(Sha256::digest(bytes).iter().map(|b|format!("{b:02x}")).collect::<String>(),"385894723e6da4ec8408fc1f176f808b15808f66647b18646cac82d132513240");
     let old:Value=serde_json::from_slice(old).unwrap();let current:Value=serde_json::from_slice(bytes).unwrap();
     for (group,count) in [("cases",393),("metadataCases",396),("helperCases",48)] {
         let a=old[group].as_array().unwrap();let b=current[group].as_array().unwrap();assert_eq!(a.len(),count);assert_eq!(b.len(),count);

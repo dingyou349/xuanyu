@@ -1,41 +1,9 @@
-web/src-tauri/test-data/india-extended-dasha-oracle.json filter=lfs diff=lfs merge=lfs -text
-web/src-tauri/test-data/india-rasi-dasha-oracle.json filter=lfs diff=lfs merge=lfs -text
-web/src-tauri/test-data/india-strengths-oracle.json filter=lfs diff=lfs merge=lfs -text
-rust/horosa-india/test-data/india-extended-dasha-oracle.json filter=lfs diff=lfs merge=lfs -text
-rust/horosa-india/test-data/india-rasi-dasha-oracle.json filter=lfs diff=lfs merge=lfs -text
-rust/horosa-india/test-data/india-strengths-oracle.json filter=lfs diff=lfs merge=lfs -text
-web/src-tauri/test-data/tarot-continental-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-web/src-tauri/test-data/tarot-historical-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-web/src-tauri/test-data/tarot-complete-overview-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-web/src-tauri/test-data/tarot-report-detail-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-web/src-tauri/test-data/tarot-report-verdict-pair-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-web/src-tauri/test-data/tarot-report-tail-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-web/src-tauri/test-data/tarot-oracle36-full-report-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-web/src-tauri/test-data/tarot-oracle52-full-report-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-web/src-tauri/test-data/tarot-etteilla-full-report-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-web/src-tauri/test-data/tarot-etteilla-report-settings-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-rust/horosa-shusuan/test-data/shusuan-shaozi-natal-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-rust/horosa-shusuan/test-data/shusuan-heluo-natal-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-rust/horosa-shusuan/test-data/shusuan-heluo-judgement-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-rust/horosa-shusuan/test-data/shusuan-heluo-solar-term-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-rust/horosa-shusuan/test-data/shusuan-heluo-selectable-period-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-rust/horosa-shusuan/test-data/shusuan-heluo-birth-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-rust/horosa-shusuan/test-data/shusuan-heluo-snapshot-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-rust/horosa-shusuan/test-data/shusuan-zhengchuan-dading-source-oracle.json filter=lfs diff=lfs merge=lfs -text
-rust/horosa-shusuan/test-data/shusuan-zhengchuan-liuqin-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-rust/horosa-shusuan/test-data/shusuan-zhengchuan-liuqin-xingshi-original-oracle.json filter=lfs diff=lfs merge=lfs -text
-rust/horosa-core/resources/xuanshi/*.sqlite filter=lfs diff=lfs merge=lfs -text
 # Byte-exact reference ZiWei rule resources retain upstream trailing spacing.
 rust/astrostudycn/data/zwrules.json whitespace=-trailing-space
 rust/astrostudycn/data/zwrulesihua.json whitespace=-trailing-space
-rust/horosa-core/resources/xuanshi/source-manifest.json -text
-rust/horosa-core/resources/xuanshi/china.geo.json -text
-rust/horosa-contract/src/data/reference-catalogues/** -text whitespace=-trailing-space,-blank-at-eof
-rust/horosa-core/src/xuanshi/opencc/** -text
-rust/horosa-core/src/xuanshi/opencc/LICENSE.txt whitespace=-trailing-space,-blank-at-eof
-rust/horosa-contract/src/data/liureng.json -text whitespace=-trailing-space,-blank-at-eof
-rust/horosa-contract/test-data/backend-full-repair-java-final.json.gz filter=lfs diff=lfs merge=lfs -text
-rust/horosa-contract/test-data/technique-http-java-sky-relative.json.gz filter=lfs diff=lfs merge=lfs -text
-rust/horosa-contract/test-data/technique-http-java-mancy-final.json.gz filter=lfs diff=lfs merge=lfs -text
-rust/horosa-contract/test-data/technique-http-java-india-final.json.gz filter=lfs diff=lfs merge=lfs -text
-rust/horosa-western/test-data/western-lots-current-source-oracle.json filter=lfs diff=lfs merge=lfs -text
+rust/xuanyu-core/resources/xuanshi/source-manifest.json -text
+rust/xuanyu-core/resources/xuanshi/china.geo.json -text
+rust/xuanyu-contract/src/data/reference-catalogues/** -text whitespace=-trailing-space,-blank-at-eof
+rust/xuanyu-core/src/xuanshi/opencc/** -text
+rust/xuanyu-core/src/xuanshi/opencc/LICENSE.txt whitespace=-trailing-space,-blank-at-eof
+rust/xuanyu-contract/src/data/liureng.json -text whitespace=-trailing-space,-blank-at-eof

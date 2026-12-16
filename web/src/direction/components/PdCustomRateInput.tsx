@@ -1,7 +1,6 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import React,{useEffect,useRef,useState} from 'react';
-import './PdCustomRateInput.css';
 
 const minRate=0.001,maxRate=30;
 function formatRate(value:number|null){
@@ -59,7 +58,8 @@ export function PdCustomRateInput({value,onChange,onDirty,label,compact=false}:P
   latestValue.current=next;
   setDraft(formatRate(next));onChange(next);
  };
- const stepper=(direction:1|-1)=><ShadcnButton unstyled type="button" className="pd-rate-stepper-button"
+ const stepper=(direction:1|-1)=><ShadcnButton unstyled type="button"
+  className={`pd-rate-stepper-button box-border m-0 min-h-0 min-w-0 flex-1 w-full cursor-pointer rounded-none border-0 border-l border-xy-border-strong bg-xy-surface-raised p-0 text-[6px] leading-none text-xy-text-secondary shadow-none disabled:cursor-default disabled:opacity-35${direction===-1?' border-t border-t-xy-border-strong':''}${compact?'':' max-[767px]:min-h-[44px] max-[767px]:min-w-[44px] max-[767px]:text-[11px] max-[767px]:border-t-0'}`}
   aria-label={`${direction===1?'增加':'减少'}${label}`}
   disabled={direction===1?(value??1)>=maxRate:(value??1)<=minRate}
   onPointerDown={event=>startRepeat(event,direction)} onPointerUp={stopRepeat}
@@ -70,8 +70,8 @@ export function PdCustomRateInput({value,onChange,onDirty,label,compact=false}:P
   }} onClick={event=>{if(event.detail===0)step(direction,event.shiftKey);}}>
   <span aria-hidden="true">{direction===1?'▲':'▼'}</span>
  </ShadcnButton>;
- return <span className={`pd-rate-control${compact?' pd-rate-control--compact':''}`}>
-  <ShadcnInput unstyled className="pd-rate-field" aria-label={label} role="spinbutton" aria-valuemin={minRate} aria-valuemax={maxRate}
+ return <span className={`pd-rate-control relative inline-flex w-full min-w-0${compact?' pd-rate-control--compact flex-none w-[86px] md:max-[1200px]:w-[76px]':''}`}>
+  <ShadcnInput unstyled className={`pd-rate-field m-0 box-border h-[34px] min-h-[34px] w-full min-w-0 rounded-[4px] border border-xy-border-strong bg-xy-surface-sunken pr-[25px] pl-2 text-sm text-xy-text outline-none focus:border-xy-accent${compact?'':' max-[767px]:h-[44px] max-[767px]:min-h-[44px] max-[767px]:pr-[94px]'}`} aria-label={label} role="spinbutton" aria-valuemin={minRate} aria-valuemax={maxRate}
   aria-valuenow={value??1} type="text" inputMode="decimal" value={draft}
   onFocus={()=>{focused.current=true;}}
   onChange={event=>{
@@ -96,6 +96,6 @@ export function PdCustomRateInput({value,onChange,onDirty,label,compact=false}:P
    // out-of-range or incomplete draft is visible.
    step(event.key==='ArrowUp'?1:-1,event.shiftKey);
   }}/>
-  <span className="pd-rate-stepper">{stepper(1)}{stepper(-1)}</span>
+  <span className={`pd-rate-stepper absolute top-px right-px bottom-px flex w-[21px] flex-col overflow-hidden rounded-r-[4px] focus-within:opacity-100${compact?'':' max-[767px]:top-0 max-[767px]:right-0 max-[767px]:bottom-0 max-[767px]:w-[88px] max-[767px]:flex-row-reverse max-[767px]:opacity-100'}`}>{stepper(1)}{stepper(-1)}</span>
  </span>;
 }

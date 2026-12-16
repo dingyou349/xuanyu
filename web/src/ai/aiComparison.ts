@@ -1,6 +1,6 @@
 import type { AiMode } from '../aiModelService';
 
-export const COMPARISON_SETTINGS_KEY = 'horosa.ai.comparison.v1';
+const COMPARISON_SETTINGS_KEY = 'xuanyu.ai.comparison.v1';
 export const COMPARISON_ANGLES = [
   { key:'classic', label:'经典派', directive:'以经典方法为准绳，先定格局再论细节，明确引用实际数据作为依据。' },
   { key:'modern', label:'现代派', directive:'使用现代生活化视角，解释依据并给出可操作建议，少用术语。' },
@@ -38,7 +38,7 @@ export function saveComparisonSettings(settings:ComparisonSettings):ComparisonSe
 }
 export function planComparison(settings:ComparisonSettings, mode:AiMode, model:string):ComparisonPlan[] {
   const normalized=normalizeSettings(settings);
-  if (mode === 'platform') throw Error('请先登录并配置服务端模型，或填写自定义 API。');
+  if (mode === 'platform') throw Error('请先登录使用云端模型，或配置自定义 API。');
   if (!model.trim()) throw Error('请先配置当前模型。');
   if (normalized.mode === 'models') {
     if (mode !== 'custom') throw Error('服务端当前只配置一个模型；可选择同一模型多视角。');

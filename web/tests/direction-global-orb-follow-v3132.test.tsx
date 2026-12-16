@@ -14,7 +14,7 @@ import {chooseSelectValue} from './helpers/select';
 
 const rpc=vi.hoisted(()=>vi.fn());
 vi.mock('../src/direction/astroPredictiveNativeRpc',()=>({invokeAstroPredictiveNative:rpc}));
-vi.mock('../src/renderers/AstroWheel',()=>({AstroWheel:()=> <div>single wheel</div>}));
+vi.mock('../src/renderers/astro/AstroWheel',()=>({AstroWheel:()=> <div>single wheel</div>}));
 vi.mock('../src/direction/AstroReturnComparisonWheel',()=>({AstroReturnComparisonWheel:()=> <div>comparison wheel</div>}));
 vi.mock('../src/direction/ReturnMobilePositions',()=>({ReturnMobilePositions:()=>null}));
 vi.mock('../src/components/CityPickerModal',()=>({CityPickerModal:({isOpen,onConfirm}:any)=>isOpen?

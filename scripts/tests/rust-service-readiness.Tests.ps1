@@ -16,21 +16,21 @@ Describe 'Rust service startup readiness' {
             if ($script:attempts -eq 2) { return @{ readiness = $false; ephemeris = 'error' } }
             return @{ readiness = $true; ephemeris = 'ready' }
         }
-        Wait-HorosaRustReady -Process $script:process -Url 'http://127.0.0.1:9999/health/ready' -TimeoutSeconds 2
+        Wait-XuanyuRustReady -Process $script:process -Url 'http://127.0.0.1:9999/health/ready' -TimeoutSeconds 2
         $script:attempts | Should Be 3
         Assert-MockCalled Invoke-RestMethod -Times 3 -Exactly -Scope It
     }
 
     It 'does not report success if the service never becomes ready' {
         Mock Invoke-RestMethod { return @{ readiness = $false; ephemeris = 'error' } }
-        { Wait-HorosaRustReady -Process $script:process -Url 'http://127.0.0.1:9999/health/ready' -TimeoutSeconds 0 } | Should Throw 'did not become ready'
+        { Wait-XuanyuRustReady -Process $script:process -Url 'http://127.0.0.1:9999/health/ready' -TimeoutSeconds 0 } | Should Throw 'did not become ready'
         Assert-MockCalled Invoke-RestMethod -Times 1 -Exactly -Scope It
     }
 
     It 'reports an exited child instead of waiting until timeout' {
         $script:process.HasExited = $true
         Mock Invoke-RestMethod { throw 'must not probe an exited child' }
-        { Wait-HorosaRustReady -Process $script:process -Url 'http://127.0.0.1:9999/health/ready' -TimeoutSeconds 2 } | Should Throw 'exited'
+        { Wait-XuanyuRustReady -Process $script:process -Url 'http://127.0.0.1:9999/health/ready' -TimeoutSeconds 2 } | Should Throw 'exited'
         Assert-MockCalled Invoke-RestMethod -Times 0 -Exactly -Scope It
     }
 
@@ -39,17 +39,17 @@ Describe 'Rust service startup readiness' {
             $script:process.HasExited = $true
             return @{ readiness = $true; ephemeris = 'ready' }
         }
-        { Wait-HorosaRustReady -Process $script:process -Url 'http://127.0.0.1:9999/health/ready' -TimeoutSeconds 2 } | Should Throw 'exited'
+        { Wait-XuanyuRustReady -Process $script:process -Url 'http://127.0.0.1:9999/health/ready' -TimeoutSeconds 2 } | Should Throw 'exited'
     }
 }
 
 Describe 'Rust service development logs' {
     It 'reuses the same pair on restart and separates ports' {
         $script:logPaths = @()
-        Mock Invoke-HorosaRustLocked { & $Action }
-        Mock Read-HorosaRustRecord { $null }
-        Mock Wait-HorosaPortsReleased {}
-        Mock New-HorosaHandoff {
+        Mock Invoke-XuanyuRustLocked { & $Action }
+        Mock Read-XuanyuRustRecord { $null }
+        Mock Wait-XuanyuPortsReleased {}
+        Mock New-XuanyuHandoff {
             [pscustomobject]@{
                 parentId = $PID
                 parentStarted = 'fixture'
@@ -61,7 +61,7 @@ Describe 'Rust service development logs' {
                 stop = [Threading.ManualResetEvent]::new($false)
             }
         }
-        Mock Save-HorosaRustRecord {}
+        Mock Save-XuanyuRustRecord {}
         Mock Start-Process {
             $script:logPaths += [pscustomobject]@{ output = $RedirectStandardOutput; error = $RedirectStandardError }
             $process = [pscustomobject]@{ Id = 12345; Handle = 1; StartTime = [datetime]::UtcNow }
@@ -77,9 +77,9 @@ Describe 'Rust service development logs' {
             Executable = (Get-Process -Id $PID).Path
             WaitReady = {}
         }
-        $first = Start-HorosaRustManaged @options -Port 39081
-        $next = Start-HorosaRustManaged @options -Port 39081
-        $other = Start-HorosaRustManaged @options -Port 39082
+        $first = Start-XuanyuRustManaged @options -Port 39081
+        $next = Start-XuanyuRustManaged @options -Port 39081
+        $other = Start-XuanyuRustManaged @options -Port 39082
 
         $first.errorLog | Should Be (Join-Path $workspace '.data\logs\rust-service-39081.err.log')
         $next.errorLog | Should Be $first.errorLog

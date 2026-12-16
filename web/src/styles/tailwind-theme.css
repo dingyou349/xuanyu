@@ -1,9 +1,11 @@
 @import "../../../shared/design/tailwind-colors.css";
+@import "../../../shared/design/tailwind-design-tokens.css";
 
 /* Follow the app appearance setting instead of the operating system. */
 @custom-variant dark (&:where([data-horosa-appearance="dark"], [data-horosa-appearance="dark"] *));
 
 /* shadcn semantic tokens share the active Horosa paper/ink theme. */
+@layer tokens {
 :root {
   --background: var(--xy-bg);
   --foreground: var(--xy-text);
@@ -24,6 +26,7 @@
   --input: var(--xy-control-border, var(--xy-border-strong));
   --ring: var(--xy-control-focus, var(--xy-focus));
   --radius: var(--xy-radius-md);
+}
 }
 
 @theme inline {
@@ -47,9 +50,14 @@
   --color-ring: var(--ring);
   --color-xy-control-surface: var(--xy-control-surface, var(--xy-surface));
   --color-xy-control-border: var(--xy-control-border, var(--xy-border-strong));
+  --color-xy-control-hover: var(--xy-control-hover, var(--xy-surface-sunken));
+  --color-xy-control-track: var(--xy-control-track, var(--xy-surface-sunken));
   --color-xy-control-primary: var(--xy-control-primary, var(--xy-accent));
-  --radius-sm: var(--xy-radius-sm);
-  --radius-md: var(--xy-radius-md);
-  --radius-lg: var(--xy-radius-lg);
-  --radius-xl: var(--xy-radius-xl);
+  --color-xy-control-primary-hover: var(--xy-control-primary-hover, var(--xy-accent-fill));
+  --color-xy-control-on-primary: var(--xy-control-on-primary, var(--xy-accent-contrast));
+  --color-xy-hairline: var(--xy-hairline);
+  --color-xy-hairline-strong: var(--xy-hairline-strong);
+  --radius-codex: var(--xy-radius-codex, 4px);
+  --font-serif: var(--xy-font-serif);
+  --shadow-modal: var(--xy-shadow-sheet);
 }

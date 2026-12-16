@@ -475,7 +475,7 @@ const BAZI_JINYU = { 甲: '辰', 乙: '巳', 丙: '未', 戊: '未', 丁: '申',
 // 灾煞（§5.2 年/日支三合局 → 胎/旺前位）：申子辰→午、寅午戌→子、巳酉丑→卯、亥卯未→酉
 const BAZI_ZAISHA = { 申: '午', 子: '午', 辰: '午', 寅: '子', 午: '子', 戌: '子', 巳: '卯', 酉: '卯', 丑: '卯', 亥: '酉', 卯: '酉', 未: '酉' };
 // 三奇贵人（§5.6，年月日 或 日月时 三天干成一组，集合判定）
-const BAZI_SANQI = [['甲', '戊', '庚'], ['乙', '丙', '丁'], ['壬', '癸', '辛']];
+const BAZI_SANQI = [['甲', '戊', '庚'], ['乙', '丙', '丁'], ['辛', '壬', '癸']];   // 人中三奇按天干连珠「辛壬癸」(《三命通会》〈论三奇〉)
 // 阴差阳错日（§5.8，特定日柱）
 const BAZI_YINCHA = new Set(['丙子', '丁丑', '戊寅', '辛卯', '壬辰', '癸巳', '丙午', '丁未', '戊申', '辛酉', '壬戌', '癸亥']);
 // 十恶大败日（§5.9，禄入空亡，特定日柱）
@@ -500,8 +500,8 @@ const BAZI_YUEDEHE = { 寅: '辛', 午: '辛', 戌: '辛', 申: '丁', 子: '丁
 const BAZI_TIANDEHE = { 寅: '壬', 卯: '巳', 辰: '丁', 巳: '丙', 午: '寅', 未: '己', 申: '戊', 酉: '亥', 戌: '辛', 亥: '庚', 子: '申', 丑: '乙' };
 // 八专日（§5.10，干支同气特定日柱）
 const BAZI_BAZHUAN = new Set(['甲寅', '乙卯', '己未', '丁未', '庚申', '辛酉', '戊戌', '癸丑']);
-// 九丑日（§5.10，特定日柱）
-const BAZI_JIUCHOU = new Set(['戊子', '戊午', '己卯', '己酉', '壬子', '壬午', '癸卯', '癸酉']);
+// 九丑日（§5.10，特定日柱）:十日 ——《五行精纪》卷廿七 /《钦定协纪辨方书》奏议。无癸卯 / 癸酉
+const BAZI_JIUCHOU = new Set(['戊子', '戊午', '壬子', '壬午', '乙卯', '乙酉', '辛卯', '辛酉', '己卯', '己酉']);
 // 四废日（§5.10，按季节衰绝之干支日）：春庚申辛酉、夏壬子癸亥、秋甲寅乙卯、冬丙午丁巳
 const BAZI_SIFEI = { 春: new Set(['庚申', '辛酉']), 夏: new Set(['壬子', '癸亥']), 秋: new Set(['甲寅', '乙卯']), 冬: new Set(['丙午', '丁巳']) };
 const SEASON_OF_MONTH = { 寅: '春', 卯: '春', 辰: '春', 巳: '夏', 午: '夏', 未: '夏', 申: '秋', 酉: '秋', 戌: '秋', 亥: '冬', 子: '冬', 丑: '冬' };
@@ -555,6 +555,25 @@ export function calcPillarShenSha(base, target, godKeyPos, opts){
     ...(allow.D ? dayBase : []),
     ...monthBase,
   ]);
+}
+
+const SANQI_ORDER_NOTE = {
+  乙丙丁: '《广录》：乙丙丁似不论顺逆（乙时丙日丁年反为贵）',
+  甲戊庚: '甲戊庚以顺为贵，逆者福慢，乱者不寿',
+  辛壬癸: '人间三奇，原书谓其说无据；辛壬癸连珠谓之三台',
+};
+export function sanqiArrangement(four){
+  const g = (k)=>(four && four[k] && four[k].stem ? four[k].stem.cell || '' : '');
+  const out = [];
+  [[['year', 'month', 'day'], '年月日'], [['month', 'day', 'time'], '月日时']].forEach(([keys, label])=>{
+    const stems = keys.map(g);
+    if(stems.some((s)=>!s) || new Set(stems).size !== 3){ return; }
+    const set = BAZI_SANQI.find((t)=>t.every((x)=>stems.indexOf(x) >= 0));
+    if(!set){ return; }
+    const order = stems.join('') === set.join('') ? '顺布' : (stems.join('') === set.slice().reverse().join('') ? '逆布' : '乱布');
+    out.push({ pillars: label, stems: stems.join(''), set: set.join(''), order, note: SANQI_ORDER_NOTE[set.join('')] || '' });
+  });
+  return out;
 }
 
 export function calcFourPillarShenSha(four, godKeyPos, opts){

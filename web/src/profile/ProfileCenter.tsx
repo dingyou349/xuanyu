@@ -1,3 +1,4 @@
+import "@/styles/modules/profile/profile-styles";
 import { version as appVersion } from "../../package.json";
 import type { Session, SavedCalculation, ResultProvenance } from "../types";
 import type { UserProfile } from "./profileManager";
@@ -11,6 +12,7 @@ export interface ProfileCenterProps {
   onLogin: () => void;
   onLogout: () => Promise<void>;
   onOpen: (chart: SavedCalculation, provenance: ResultProvenance) => void;
+  onAskCase?: (chart: SavedCalculation, provenance: ResultProvenance) => void;
   onSave: (chart: SavedCalculation, provenance: ResultProvenance) => void;
   activeProfile: UserProfile;
   onSwitchProfile?: (profile: UserProfile) => void;
@@ -21,7 +23,10 @@ export interface ProfileCenterProps {
   onThemeChange?: (theme: ThemeId) => void;
   defaultTab?: "charts" | "profiles" | "sages";
   onSelectForChart?: (profile: UserProfile, preferredKind?: string) => void;
+  onCompareProfiles?: (primary: UserProfile, secondary: UserProfile) => void;
+  onAskProfile?: (profile: UserProfile) => void;
   onOpenMore?: () => void;
+  onOpenMember?: () => void;
 }
 
 export function ProfileCenter({
@@ -32,6 +37,7 @@ export function ProfileCenter({
   onLogin,
   onLogout,
   onOpen,
+  onAskCase,
   onSave,
   activeProfile,
   onSwitchProfile,
@@ -40,10 +46,13 @@ export function ProfileCenter({
   busy = false,
   defaultTab = "charts",
   onSelectForChart,
+  onCompareProfiles,
+  onAskProfile,
   onOpenMore,
+  onOpenMember,
 }: ProfileCenterProps) {
   const openAbout = (tab: "about" | "legal") => {
-    window.dispatchEvent(new CustomEvent("horosa:open-about", { detail: tab }));
+    window.dispatchEvent(new CustomEvent("xuanyu:open-about", { detail: tab }));
   };
 
   return (
@@ -58,10 +67,14 @@ export function ProfileCenter({
       onLogin={onLogin}
       onLogout={onLogout}
       onOpen={onOpen}
+      onAskCase={onAskCase}
       onSave={onSave}
       onSwitchProfile={onSwitchProfile}
       onSelectForChart={onSelectForChart}
+      onCompareProfiles={onCompareProfiles}
+      onAskProfile={onAskProfile}
       onOpenMore={onOpenMore}
+      onOpenMember={onOpenMember}
       onOpenProfileModal={onOpenProfileModal ?? (() => {})}
       onThemeChange={(next) => onThemeChange?.(next)}
       onOpenAbout={() => openAbout("about")}
@@ -71,4 +84,4 @@ export function ProfileCenter({
   );
 }
 
-export default ProfileCenter;
+

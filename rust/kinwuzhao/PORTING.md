@@ -41,7 +41,7 @@
 ## 待办
 
 1. config.py 读毕（gangzhi 5柱含分柱、lunar_date_d、liujiashun_dict、jiazi、wuxing_relation_2、Ganzhiwuxing）→ kinwuzhao crate
-2. jieqi.jq：ecliptic_lon+iteration 数值节气 → 对照 horosa_lib 现成节气（taiyi 已用）
+2. jieqi.jq：ecliptic_lon+iteration 数值节气 → 对照 xuanyu_lib 现成节气（taiyi 已用）
 3. kinliuren.Liuren(jq,cm,gz1,gz2).result_m(0)["地轉天盤"] —— 2010 行，只须天盘映射（kinliuren 同 kintaiyi 包内版；读 result_m 取地轉天盤构造的最小路径）
 4. wuzhao_classics.enrich + leizhan.leizhan + classic_rows/sections/snapshot —— 最大头
 5. 表导出：config 内嵌表 + classics/leizhan 文本表 → data/tables.json 机械生成
@@ -57,7 +57,7 @@
 1. 本 crate：`cargo test --offline --manifest-path rust/kinwuzhao/Cargo.toml`
    （`tests/stage_ab.rs` 分柱/节气/农历 + positions.raw；`tests/stage_c.rs` 装配层；
    `tests/stage_all.rs` 整盘全量 `got == expected`）。
-2. 契约层：`rust/horosa-engine/src/contract/wuzhao.rs` 的 `wuzhao_goldens`
+2. 契约层：`rust/xuanyu-engine/src/contract/wuzhao.rs` 的 `wuzhao_goldens`
    （`goldens::assert_kind("wuzhao", legacy)`，走真实 `Validated`/`validate` 路径）。
 
 ## 源码→文件对照
@@ -67,7 +67,7 @@
 | `astropy/websrv/webwuzhaosrv.py` 803 | `src/srv.rs`（`pan`/normalize/sections/classic_rows/snapshot/capabilities/八模式） |
 | `vendor/kinwuzhao/kinwuzhao.py` 785 | `src/engine.rs`（POSITIONS/六兽/六亲/孤虚/關籥/將軍/旺相/`gangzhi_paipan`/`five_zhao_paipan`） |
 | `vendor/kinwuzhao/config.py` 283 | `src/config.rs`（五柱含分柱/`lunar_date_d`/`jiazi`/五虎遁·五鼠遁·五狗遁/liujiashun） |
-| `vendor/kinwuzhao/jieqi.py` 375 | `src/jieqi.rs`（`jq`；交节表用 `horosa_lib::traditional_solar_terms`） |
+| `vendor/kinwuzhao/jieqi.py` 375 | `src/jieqi.rs`（`jq`；交节表用 `xuanyu_lib::traditional_solar_terms`） |
 | `vendor/kintaiyi/src/kintaiyi/kinliuren.py` 2010（仅 172-213） | `src/engine.rs` 的 `sky2earth` 位移实现 |
 | `astropy/websrv/wuzhao_classics.py` 1172 | `src/classics.rs`（`enrich` 全层） |
 | `astropy/websrv/wuzhao_duanci.py` 819 | `src/classics.rs` + `data/tables.json`（duanci 模块表） |
@@ -107,11 +107,11 @@ tuple 键按 `\u0001` 连接；`sort_keys=False` 保留 Python dict 迭代顺序
 ## 接线（由 Lead 统一做）
 
 ```toml
-# rust/horosa-engine/Cargo.toml [dependencies]
+# rust/xuanyu-engine/Cargo.toml [dependencies]
 kinwuzhao = { path = "../kinwuzhao" }
 ```
 ```rust
-// rust/horosa-engine/src/contract/mod.rs
+// rust/xuanyu-engine/src/contract/mod.rs
 pub mod wuzhao;                    // 与 shusuan_kinastro 同级
 ```
 ```rust

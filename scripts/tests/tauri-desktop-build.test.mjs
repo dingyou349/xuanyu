@@ -23,7 +23,7 @@ test('a successful standard Windows build labels only the built executable', () 
   assert.equal(result, 0);
   assert.deepEqual(calls[0].argv.slice(1), ['build', '--no-bundle', '--ci']);
   assert.equal(calls[2].program, 'icacls.exe');
-  assert.deepEqual(calls[2].argv, [path.join(workspace, 'target', 'release', 'horosa.exe'), '/setintegritylevel', 'M']);
+  assert.deepEqual(calls[2].argv, [path.join(workspace, 'target', 'release', 'xuanyu.exe'), '/setintegritylevel', 'M']);
 });
 
 test('desktop build and artifact lookup use the workspace target', () => {
@@ -51,7 +51,7 @@ test('other operating systems do not invoke Windows ACL tools', () => {
 test('target triple and custom cargo profile select the corresponding executable', () => {
   const { result, calls } = fixture({ args: ['--target', 'aarch64-pc-windows-msvc', '--', '--profile', 'profiling'] });
   assert.equal(result, 0);
-  assert.equal(calls[2].argv[0], path.join(workspace, 'target', 'aarch64-pc-windows-msvc', 'profiling', 'horosa.exe'));
+  assert.equal(calls[2].argv[0], path.join(workspace, 'target', 'aarch64-pc-windows-msvc', 'profiling', 'xuanyu.exe'));
 });
 
 test('ACL failure is reported as a failed build rather than a usable artifact', () => {
@@ -82,5 +82,15 @@ test('an unidentifiable output is reported without touching any file', () => {
 test('debug builds select the debug artifact', () => {
   const { result, calls } = fixture({ args: ['--debug'] });
   assert.equal(result, 0);
-  assert.equal(calls[2].argv[0], path.join(workspace, 'target', 'debug', 'horosa.exe'));
+  assert.equal(calls[2].argv[0], path.join(workspace, 'target', 'debug', 'xuanyu.exe'));
+});
+
+test('debug builds use the Cargo profile unless the caller overrides incremental compilation', () => {
+  const byProfile = fixture({ args: ['--debug'] });
+  assert.equal(Object.hasOwn(byProfile.calls[0].options.env, 'CARGO_INCREMENTAL'), false);
+
+  for (const override of ['0', '1']) {
+    const { calls } = fixture({ args: ['--debug'], env: { CARGO_INCREMENTAL: override } });
+    assert.equal(calls[0].options.env.CARGO_INCREMENTAL, override);
+  }
 });

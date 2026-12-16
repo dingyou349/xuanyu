@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { verifyReferenceCaptureMode } from './lib/technique-http.mjs';
 import { createMountReferenceRuntime, mountedCaptureFiles, mountSha256, referenceBackendClockHeaders, validateMountCapture } from './lib/ai-mount-reference-runtime.mjs';
 import { defaultMountRuntime, mountVersionCommit, verifyMountReference } from './lib/ai-mount-reference-provenance.mjs';
 import { captureDerivedReferenceMounts, captureRelativeReferenceScenario, REFERENCE_WESTERN_RECHECKS } from './lib/ai-mount-reference-derived.mjs';
@@ -10,7 +11,7 @@ import { buildReferenceSavedCase, REFERENCE_SAVED_CASE_KEYS, REFERENCE_SAVED_CAS
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const catalogue = JSON.parse(readFileSync(path.join(root, 'web/tests/fixtures/ai-technique-catalog-v314.json'), 'utf8'));
-const referenceVersion = process.env.HOROSA_AI_REFERENCE_VERSION || 'v3.14.0';
+const referenceVersion = process.env.XUANYU_AI_REFERENCE_VERSION || 'v3.14.0';
 const commit = mountVersionCommit(referenceVersion, catalogue.source.commit);
 const current = referenceVersion === 'v3.15.0';
 const boundariesOnly = process.argv.length === 3 && process.argv[2] === '--boundaries';
@@ -18,9 +19,9 @@ if (process.argv.length !== 2 && !(current && boundariesOnly)) {
   throw Error('Reference recorder accepts --boundaries only for v3.15.0');
 }
 const prefix = catalogue.source.path.split('/astrostudyui/')[0];
-const reference = realpathSync(process.env.HOROSA_REFERENCE_REPO || path.join(root, '../Horosa-Web-App-comprehensively-improved-Windows'));
+const reference = realpathSync(process.env.XUANYU_REFERENCE_REPO || path.join(root, '../Horosa-Web-App-comprehensively-improved-Windows'));
 const ui = path.join(reference, prefix, 'astrostudyui');
-const runtimeRoot = realpathSync(process.env.HOROSA_REFERENCE_RUNTIME ||
+const runtimeRoot = realpathSync(process.env.XUANYU_REFERENCE_RUNTIME ||
   defaultMountRuntime(referenceVersion, root, process.env.LOCALAPPDATA));
 function loopbackOrigin(variable, port) {
   const url = new URL(process.env[variable] || `http://127.0.0.1:${port}`);
@@ -28,15 +29,15 @@ function loopbackOrigin(variable, port) {
       url.pathname !== '/' || url.search || url.hash) throw Error(`${variable} must be a local HTTP origin with an explicit port`);
   return url.origin;
 }
-const javaOrigin = loopbackOrigin('HOROSA_AI_REFERENCE_JAVA', 19999);
-const pythonOrigin = loopbackOrigin('HOROSA_AI_REFERENCE_PYTHON', 18899);
-const assetsOrigin = loopbackOrigin('HOROSA_AI_REFERENCE_ASSETS', 18004);
+const javaOrigin = loopbackOrigin('XUANYU_AI_REFERENCE_JAVA', 19999);
+const pythonOrigin = loopbackOrigin('XUANYU_AI_REFERENCE_PYTHON', 18899);
+const assetsOrigin = loopbackOrigin('XUANYU_AI_REFERENCE_ASSETS', 18004);
 const servicePorts = (current ? [pythonOrigin, javaOrigin, assetsOrigin] : [pythonOrigin, javaOrigin])
   .map(origin => Number(new URL(origin).port));
 const clock = '2026-11-15T00:00:10Z';
 const out = path.join(root, 'target/reference-ai-mount');
 const git = (...args) => execFileSync('git', ['-C', reference, ...args], { maxBuffer: 32 * 1024 * 1024 });
-const payloadManifestPath = current ? process.env.HOROSA_REFERENCE_PAYLOAD_MANIFEST ||
+const payloadManifestPath = current ? process.env.XUANYU_REFERENCE_PAYLOAD_MANIFEST ||
   path.join(process.env.LOCALAPPDATA, 'Programs/Horosa/resources/rt/payload-manifest.json') : undefined;
 const { sourceTrees, installedRuntime, javaClasses, javaClassesSha256 } = verifyMountReference({
   version: referenceVersion, commit, prefix, git, root, runtimeRoot, payloadManifestPath,
@@ -60,6 +61,8 @@ function serviceIdentity() {
   for (const [index, item] of identities.slice(0, 2).entries()) {
     if (path.relative(expected[index], item.executable) !== '') throw Error(`Port ${item.port} belongs to another process`);
   }
+  const pythonProfile = /(?<=\s)"?--horosa-reference-profile=([^"\s]*)"?\s*$/.exec(identities[0].invocation);
+  verifyReferenceCaptureMode({ process: pythonProfile ? { referencePythonProfile: pythonProfile[1] } : {} });
   const java = identities[1].invocation.replaceAll('\\', '/');
   if (!java.includes(javaClasses.replaceAll('\\', '/')) || !java.includes(`--astrosrv=${pythonOrigin} `) ||
       !['paramhash.cache.enable', 'paramhash.cache.local.enable', 'paramhash.cache.redis.enable', 'cachehelper.needcache']

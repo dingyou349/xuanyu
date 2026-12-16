@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { XQModal } from "../../components/xq-ui";
+import { AppModal } from "../../components/shared";
 import { Icon } from "../../design/icons";
 import { archiveRepository } from "../../archive/repository";
-import { pairSourceChart } from "../../ai/pairContext";
+import { pairSourceChart } from "../../ai/pairSourceChart";
 import { getStoredProfiles } from "../../profile/profileManager";
 import { relativePersonFrom, type RelativePeople } from "../../platform/relative/pairPeople";
 
@@ -20,12 +21,61 @@ function preview(person: { name: string; date: string; time: string; cityName?: 
   return { name: person.name, detail: [`${person.date} ${person.time}`, person.cityName].filter(Boolean).join(" · ") };
 }
 
-function PairSlots({ people, active, onSelect }: {
+function PairSlots({ people, active, compact = false, onSwap, swapDisabled = false, onSelect }: {
   people: [Preview | null, Preview | null];
   active?: Slot;
+  compact?: boolean;
+  onSwap?: () => void;
+  swapDisabled?: boolean;
   onSelect: (slot: Slot, trigger: HTMLElement) => void;
 }) {
   const id = useId();
+  if (compact && active === undefined) {
+    return (
+      <div className="relative-pair-capsule" role="group" aria-label="合盘双方资料">
+        {slots.map((slot) => {
+          const person = people[slot];
+          const label = slotNames[slot];
+          return (
+            <span key={slot} className="contents">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-label={`选择${label}`}
+                aria-describedby={`${id}-${slot}`}
+                aria-haspopup="dialog"
+                title={person ? `${label}：${person.name}（${person.detail}）` : `选择${label}`}
+                className={`relative-pair-chip${slot === 0 ? " is-a" : " is-b"}`}
+                onClick={(event) => onSelect(slot, event.currentTarget)}
+              >
+                <span className={`relative-pair-badge${slot === 0 ? " is-a" : " is-b"}`} aria-hidden="true">
+                  {slot === 0 ? "A" : "B"}
+                </span>
+                <span id={`${id}-${slot}`} className="relative-pair-chip-name">
+                  {person?.name ?? `选${label}`}
+                </span>
+              </Button>
+              {slot === 0 && onSwap ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  className="relative-pair-swap-btn"
+                  aria-label="互换星盘A与星盘B"
+                  title="互换星盘A与星盘B"
+                  disabled={swapDisabled}
+                  onClick={onSwap}
+                >
+                  <ArrowLeftRight size={13} aria-hidden="true" />
+                </Button>
+              ) : null}
+            </span>
+          );
+        })}
+      </div>
+    );
+  }
   return <div className="@container grid min-w-0 grid-cols-2 gap-(--xy-space-2)" role="group" aria-label="合盘双方资料">
     {slots.map(slot => {
       const person = people[slot];
@@ -37,7 +87,7 @@ function PairSlots({ people, active, onSelect }: {
         aria-pressed={active === undefined ? undefined : active === slot}
         className="h-auto min-w-0 justify-start gap-2.5 px-2.5 py-2 text-left aria-pressed:border-xy-accent aria-pressed:bg-xy-accent-soft md:px-3"
         onClick={event => onSelect(slot, event.currentTarget)}>
-        <span className="hidden size-7 shrink-0 place-items-center rounded-md bg-xy-accent-soft text-xs font-semibold text-xy-accent @xs:grid" aria-hidden="true">{slot === 0 ? "A" : "B"}</span>
+        <span className={`relative-pair-badge hidden size-7 shrink-0 place-items-center rounded-md text-xs font-semibold @xs:grid${slot === 0 ? " is-a" : " is-b"}`} aria-hidden="true">{slot === 0 ? "A" : "B"}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-xs text-xy-text-secondary">{label}</span>
           <span id={`${id}-${slot}`} className="block truncate font-semibold">{person?.name ?? "选择档案"}</span>
@@ -114,7 +164,7 @@ function RelativeArchivePicker({ people, firstSlot, trigger, onClose, onChoose }
       if (sequence.current === token) setBusy(false);
     }
   };
-  return <XQModal open title="星盘查找" onClose={close} finalFocus={() => trigger} footer={
+  return <AppModal open title="星盘查找" onClose={close} finalFocus={() => trigger} footer={
     <div className="flex w-full justify-end gap-2 max-sm:[&>button]:flex-1">
       <Button variant="outline" type="button" onClick={close}>取消</Button>
       <Button type="button" loading={busy} disabled={!selected.some(Boolean)} onClick={() => void confirm()}>确定</Button>
@@ -147,23 +197,56 @@ function RelativeArchivePicker({ people, firstSlot, trigger, onClose, onChoose }
         </Label>)}
       </RadioGroup> : !loading && <p className="py-4 text-center text-sm text-xy-text-secondary">{query ? "没有匹配的档案" : "暂无可选档案"}</p>}
     </div>
-  </XQModal>;
+  </AppModal>;
 }
 
 /** Both slots use the same local library and confirm their selections together. */
-export function RelativePairFields({ people, onChoose, action }: {
+export function RelativePairFields({ people, onChoose, action, compact = false, onSwap, swapDisabled = false }: {
   people: RelativePeople;
   onChoose: (changes: RelativePeople) => void;
   action?: ReactNode;
+  compact?: boolean;
+  onSwap?: () => void;
+  swapDisabled?: boolean;
 }) {
   const [picker, setPicker] = useState<{ slot: Slot; trigger: HTMLElement } | null>(null);
   return <>
-    <div className="@container">
-      <div className={action ? "grid min-w-0 items-center gap-2 @md:grid-cols-[minmax(0,1fr)_auto]" : undefined}>
-        <PairSlots people={[people[0] && preview(people[0]), people[1] && preview(people[1])]} onSelect={(slot, trigger) => setPicker({ slot, trigger })} />
+    {compact ? (
+      <div className="relative-pair-compact-row">
+        <PairSlots
+          people={[people[0] && preview(people[0]), people[1] && preview(people[1])]}
+          compact
+          onSwap={onSwap}
+          swapDisabled={swapDisabled}
+          onSelect={(slot, trigger) => setPicker({ slot, trigger })}
+        />
         {action}
       </div>
-    </div>
+    ) : (
+      <div className="@container">
+        <div className={action ? "grid min-w-0 items-center gap-2 @md:grid-cols-[minmax(0,1fr)_auto]" : undefined}>
+          <PairSlots people={[people[0] && preview(people[0]), people[1] && preview(people[1])]} onSelect={(slot, trigger) => setPicker({ slot, trigger })} />
+          {(onSwap || action) && (
+            <div className="relative-pair-full-actions">
+              {onSwap && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-label="互换星盘A与星盘B"
+                  disabled={swapDisabled}
+                  onClick={onSwap}
+                >
+                  <ArrowLeftRight size={13} aria-hidden="true" />
+                  <span>互换</span>
+                </Button>
+              )}
+              {action}
+            </div>
+          )}
+        </div>
+      </div>
+    )}
     {picker && <RelativeArchivePicker people={people} firstSlot={picker.slot} trigger={picker.trigger}
       onClose={() => setPicker(null)} onChoose={onChoose} />}
   </>;

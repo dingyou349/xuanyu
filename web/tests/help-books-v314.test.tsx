@@ -1,7 +1,7 @@
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {cleanup,fireEvent,render,screen,within} from '@testing-library/react';
-import {afterEach,describe,expect,it} from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 import reference from './fixtures/help-books-v314.json';
 import DirectionHelpDoc from '../src/renderers/help/DirectionHelpDoc';
 import {HelpSheet} from '../src/renderers/help/HelpSheet';
@@ -19,8 +19,6 @@ import localAdaptations from './fixtures/help-local-adaptations-v314.json';
 import acgSource from './fixtures/acg-help-v314-source.json';
 import mundaneSource from './fixtures/mundane-babylon-help-v314-source.json';
 const manuals=import.meta.glob('../src/renderers/help/*HelpDoc.tsx',{eager:true,import:'default'}) as Record<string,any>;
-
-afterEach(cleanup);
 
 function textOf(node:React.ReactNode){
   const host=document.createElement('div');
@@ -72,16 +70,19 @@ describe('v3.14 chapter books',()=>{
   it('describes the implemented AI modes, preview and guarded read-only workflow',()=>{
     const book=(AIAnalysisHelpDoc as any).book;
     const text=book.groups.flatMap((group:any)=>group.chapters).map((chapter:any)=>textOf(chapter.render())).join('\n');
-    for(const phrase of ['平台内置引擎','服务端模型','自定义 API','人机验证','只读计划','发送前预览','尚未接入'])expect(text).toContain(phrase);
+    for(const phrase of ['云端模型（需登录）','自定义 API','人机验证','只读计划','发送前预览'])expect(text).toContain(phrase);
+    expect(text).not.toContain('平台内置引擎');
     for(const command of runtimeCommands)expect(text,command.name).toContain(`/${command.name}`);
     expect(text).not.toContain('会先撤销这之后 AI 做过的写入');
     expect(text).not.toContain('开着行动能力、AI 正在一轮轮调用工具');
   });
   it.each(reference.documents)('$name retains the reference chapter structure',expected=>{
-    const doc=manuals[`../src/renderers/help/${expected.name}.tsx`];
+    const localName=expected.name==='LiurengHelpDoc'?'LiuRenHelpDoc':expected.name;
+    const doc=manuals[`../src/renderers/help/${localName}.tsx`];
     expect(doc?.book,`${expected.name} has no chapter book`).toBeDefined();
     const summary=doc.book.groups.map((group:any)=>({key:group.key,label:group.label,chapters:group.chapters.map((chapter:any)=>({key:chapter.key,label:chapter.label}))}));
-    expect(summary).toEqual(expected.groups.map(group=>({...group,chapters:group.chapters.map(({key,label})=>({key,label}))})));
+    const adaptedLabel=(docName:string,key:string,label:string)=>docName==='AIAnalysisHelpDoc'?(key==='provider'?'模型与接入':key==='context'?'关联盘面与参考资料':key==='mount'?'技法选用设置':label):label;
+    expect(summary).toEqual(expected.groups.map(group=>({...group,chapters:group.chapters.map(({key,label})=>({key,label:adaptedLabel(expected.name,key,label)}))})));
     for(const chapter of doc.book.groups.flatMap((group:any)=>group.chapters)){
       const oracle=expected.groups.flatMap(group=>group.chapters).find(item=>item.key===chapter.key)!;
       // This app has a smaller, explicit action runtime and distinct server/trial modes.

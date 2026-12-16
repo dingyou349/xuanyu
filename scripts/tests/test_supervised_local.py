@@ -24,7 +24,7 @@ def quote(value):
 class SupervisedLocalTests(unittest.TestCase):
     def test_launcher_crash_before_readiness_handoff_cleans_recorded_tree(self):
         base = Path(tempfile.gettempdir()).resolve()
-        root = Path(tempfile.mkdtemp(prefix='horosa-local-ready-', dir=base)).resolve()
+        root = Path(tempfile.mkdtemp(prefix='xuanyu-local-ready-', dir=base)).resolve()
         self.assertTrue(root.is_relative_to(base) and root != base and not root.is_symlink())
         (root / 'scripts').mkdir()
         shutil.copyfile(SCRIPTS / 'run-owned.py', root / 'scripts/run-owned.py')
@@ -36,7 +36,7 @@ const child=require('child_process').spawn(process.execPath, ['-e','setInterval(
 fs.writeFileSync(process.argv[2],JSON.stringify([process.pid,child.pid])); setInterval(()=>{},1000);
 """, encoding='utf-8')
         code = f"""$ErrorActionPreference='Stop'; . {quote(SCRIPTS / 'local-processes.ps1')}
-$record=Start-HorosaOwnedProcess -Workspace {quote(root)} -Name 'web' -Executable {quote(NODE)} `
+$record=Start-XuanyuOwnedProcess -Workspace {quote(root)} -Name 'web' -Executable {quote(NODE)} `
   -Arguments @({quote(child)},{quote(child_marker)}) -WorkingDirectory {quote(root)} -Supervisor {quote(sys.executable)}
 [IO.File]::WriteAllText({quote(record_marker)}, ($record | ConvertTo-Json -Compress)); Start-Sleep -Seconds 30
 """
@@ -82,7 +82,7 @@ $record=Start-HorosaOwnedProcess -Workspace {quote(root)} -Name 'web' -Executabl
 
     def test_launcher_crash_before_state_save_cleans_the_pending_service_tree(self):
         base = Path(tempfile.gettempdir()).resolve()
-        root = Path(tempfile.mkdtemp(prefix="horosa-local-handoff-", dir=base)).resolve()
+        root = Path(tempfile.mkdtemp(prefix="xuanyu-local-handoff-", dir=base)).resolve()
         self.assertTrue(root.is_relative_to(base) and root != base and not root.is_symlink())
         (root / "scripts").mkdir()
         shutil.copyfile(SCRIPTS / "run-owned.py", root / "scripts/run-owned.py")
@@ -95,11 +95,11 @@ fs.writeFileSync(process.argv[2], JSON.stringify([process.pid, child.pid]));
 setInterval(()=>{},1000);
 """, encoding="utf-8")
         code = f"""$ErrorActionPreference='Stop'; . {quote(SCRIPTS / 'local-processes.ps1')}
-function Save-HorosaProcessState {{ param($Workspace, $Records)
+function Save-XuanyuProcessState {{ param($Workspace, $Records)
     [IO.File]::WriteAllText({quote(record_file)}, ($Records[-1] | ConvertTo-Json -Compress))
     Start-Sleep -Seconds 30
 }}
-Start-HorosaOwnedProcess -Workspace {quote(root)} -Name 'web' -Executable {quote(NODE)} `
+Start-XuanyuOwnedProcess -Workspace {quote(root)} -Name 'web' -Executable {quote(NODE)} `
   -Arguments @({quote(child)},{quote(marker)}) -WorkingDirectory {quote(root)} -Supervisor {quote(sys.executable)}
 """
         launcher = subprocess.Popen([POWERSHELL, '-NoProfile', '-NonInteractive', '-Command', code],
@@ -173,10 +173,10 @@ setInterval(()=>{},1000);
                 return result.returncode, output.read().decode(errors="replace")
 
         try:
-            rc, diagnostic = shell(f"Start-HorosaOwnedProcess -Workspace {quote(root)} -Name 'web' "
+            rc, diagnostic = shell(f"Start-XuanyuOwnedProcess -Workspace {quote(root)} -Name 'web' "
                                    f"-Executable {quote(NODE)} -Arguments @({quote(vite)},{quote(marker)}) "
                                    f"-WorkingDirectory {quote(root)} -Supervisor {quote(sys.executable)} | Out-Null; "
-                                   "Complete-HorosaLocalHandoffs; Close-HorosaLocalHandoffs")
+                                   "Complete-XuanyuLocalHandoffs; Close-XuanyuLocalHandoffs")
             self.assertEqual(rc, 0, diagnostic)
             deadline = time.monotonic() + 10
             while not marker.exists() and time.monotonic() < deadline:
@@ -190,7 +190,7 @@ setInterval(()=>{},1000);
                 handle = kernel.OpenProcess(0x00100001, False, pid)
                 self.assertTrue(handle)
                 handles.append(handle)
-            rc, diagnostic = shell(f"Stop-HorosaOwnedProcesses -Workspace {quote(root)}")
+            rc, diagnostic = shell(f"Stop-XuanyuOwnedProcesses -Workspace {quote(root)}")
             self.assertEqual(rc, 0, diagnostic)
             for handle in handles:
                 self.assertEqual(kernel.WaitForSingleObject(handle, 5000), 0, "a descendant survived")

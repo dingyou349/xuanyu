@@ -1,7 +1,12 @@
 import React from "react";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { TechniqueQuickFunctionsProvider } from "../src/components/result/TechniqueQuickFunctions";
+import { TechniqueQuickFunctionsProvider } from "../src/components/workbench/TechniqueQuickFunctions";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { buildLiuyaoNongli } from "../src/platform/liuyao/nongli";
 import { computeLiuyaoCase } from "../src/platform/liuyao/compute";

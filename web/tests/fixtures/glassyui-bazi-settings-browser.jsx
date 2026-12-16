@@ -4,9 +4,9 @@ import { flushSync } from "react-dom";
 import "/src/styles/entry.ts";
 import { applyThemeCssVariables } from "/src/theme/themeConfig.ts";
 import { applyPaperTone } from "/src/shell/appearance.ts";
-import { XQDrawer } from "/src/components/xq-ui/XQDrawer.tsx";
+import { SlideDrawer } from "/src/components/ui/adaptive-dialog.tsx";
 import { NativeSelect } from "/src/components/ui/native-select.tsx";
-import { BaZiSettingsSidebar, DEFAULT_BAZI_OPT } from "/src/renderers/BaZiSettingsSidebar.tsx";
+import { BaZiSettingsSidebar, DEFAULT_BAZI_OPT } from "/src/renderers/bazi/BaZiSettingsSidebar.tsx";
 
 const doc = globalThis.document;
 const root = createRoot(doc.getElementById("fixture"));
@@ -19,9 +19,9 @@ function Fixture() {
     <NativeSelect unstyled id="native-branch" aria-label="地支" defaultValue="zi">
       <option value="zi">子</option><option value="chou">丑</option>
     </NativeSelect>
-    <XQDrawer open={open} onClose={() => setOpen(false)} title="八字参数设置" aria-label="八字参数设置抽屉">
+    <SlideDrawer open={open} onClose={() => setOpen(false)} title="八字参数设置" aria-label="八字参数设置抽屉">
       <BaZiSettingsSidebar chartData={chart} baziOpt={settings} onUpdateBaziOpt={setSettings} onRecalculate={() => {}} isDrawerMode />
-    </XQDrawer>
+    </SlideDrawer>
   </div>;
 }
 const rect = element => {

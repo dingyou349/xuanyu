@@ -1,0 +1,462 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ==========================================================================
+ * 七政四余 · 工作台根骨架、指挥栏、流年缩放条、浮层与提示卡
+ * 拆分模块：qizheng-tokens / qizheng-studio / qizheng-wheel /
+ * qizheng-plain-deck / qizheng-pro-panel / qizheng-settings / qizheng-mobile
+ * ========================================================================== */
+
+.qizheng-studio {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  padding: 0;
+  box-sizing: border-box;
+  background: transparent;
+  color: var(--xy-text);
+}
+
+.qizheng-command-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--xy-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+.qizheng-studio .qizheng-style-quick-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  color: var(--xy-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  width: auto;
+}
+
+.qizheng-studio .qizheng-style-quick-trigger [data-slot="select-chevron"] {
+  color: var(--xy-text-muted);
+}
+
+/* 主工作区双栏 / 钉选三栏网格（仅在宽容器 >= 920px 启用） */
+@container xy-studio (min-width: 920px) {
+  .qizheng-studio-body.is-two-col {
+    grid-template-columns: minmax(0, 1fr) minmax(376px, 430px);
+  }
+
+  .qizheng-studio-body.is-three-col {
+    grid-template-columns: 276px minmax(0, 1fr) minmax(350px, 396px);
+  }
+}
+
+@container xy-studio (min-width: 1320px) {
+  .qizheng-studio-body.is-two-col {
+    grid-template-columns: minmax(0, 1.28fr) minmax(460px, 1fr);
+    gap: 14px;
+  }
+
+  .qizheng-studio-body.is-three-col {
+    grid-template-columns: 272px minmax(0, 1fr) minmax(400px, 440px);
+    gap: 12px;
+  }
+}
+
+@container xy-studio (min-width: 1600px) {
+  .qizheng-studio-body.is-two-col {
+    grid-template-columns: minmax(0, 1.15fr) minmax(600px, 1fr);
+    gap: 16px;
+  }
+
+  .qizheng-studio-body.is-three-col {
+    grid-template-columns: 292px minmax(0, 1fr) minmax(440px, 480px);
+    gap: 14px;
+  }
+}
+
+.qizheng-workspace-shell .xy-studio-pinned-col {
+  padding: 0;
+}
+
+.qizheng-workspace-shell .xy-studio-pinned-col .xuanyu-guolao-input-stack {
+  flex: none;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.qizheng-workspace-shell .qizheng-reading-deck {
+  position: static;
+  max-height: none;
+  height: 100%;
+  overflow: hidden;
+}
+
+.qizheng-board-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.qizheng-studio .xy-studio-term-strip {
+  border: 0;
+  border-top: 1px solid var(--xy-hairline, var(--xy-border));
+  border-radius: 0;
+  background: transparent;
+  padding: 4px 10px;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.qizheng-stage-notice {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  color: var(--xy-text-secondary);
+  background: var(--xy-surface-sunken);
+  border-bottom: 1px solid var(--xy-border);
+}
+
+.qizheng-stage-notice[role="alert"] {
+  color: var(--xy-danger);
+}
+
+.qizheng-board-frame {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 6px;
+  border-radius: 0;
+  background-image: none;
+}
+
+/* 盘底流年、详情与缩放条 */
+.qizheng-transit-strip {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 5px 4px;
+  background: transparent;
+  border-top: 1px solid var(--xy-hairline, var(--xy-border));
+  border-radius: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.qizheng-transit-strip-left,
+.qizheng-transit-strip-right,
+.qizheng-zoom-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.qizheng-transit-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--xy-border-strong);
+  flex: 0 0 auto;
+  transition: background-color 140ms ease;
+}
+
+.qizheng-strip-pill[aria-pressed="true"] .qizheng-transit-dot {
+  background: var(--qizheng-role-en);
+}
+
+.qizheng-year-stepper.is-invalid {
+  border-color: var(--xy-danger);
+}
+
+.qizheng-transit-mode-group,
+.qizheng-year-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border);
+}
+
+.qizheng-strip-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 24px;
+  min-height: 0;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--xy-text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.qizheng-strip-pill:focus-visible,
+.qizheng-step-icon-btn:focus-visible,
+.qizheng-step-reset-btn:focus-visible,
+.qizheng-strip-today-btn:focus-visible,
+.qizheng-year-input:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.qizheng-strip-pill.is-active {
+  background: var(--xy-surface-raised);
+  color: var(--xy-accent);
+  border-color: color-mix(in srgb, var(--xy-accent) 42%, var(--xy-border));
+  font-weight: 600;
+}
+
+.qizheng-year-input {
+  width: 54px;
+  min-width: 54px;
+  max-width: 54px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  box-sizing: border-box;
+}
+
+.qizheng-year-input::-webkit-inner-spin-button,
+.qizheng-year-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.qizheng-step-icon-btn,
+.qizheng-step-apply-btn,
+.qizheng-step-reset-btn,
+.qizheng-strip-today-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 24px;
+  min-height: 0;
+  padding: 0 7px;
+  border-radius: 5px;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.qizheng-step-icon-btn {
+  width: 24px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--xy-text-secondary);
+}
+
+.qizheng-step-apply-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.qizheng-zoom-pct {
+  min-width: 40px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--xy-text-secondary);
+}
+
+.qizheng-strip-static-hint {
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+.qizheng-kin-transit-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border);
+}
+
+.qizheng-kin-transit-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--xy-text-secondary);
+  margin-right: 4px;
+}
+
+.card.result.qizheng-fullscreen-card {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .xy-main:has(.qizheng-fullscreen-card) {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .xy-technique:has(.qizheng-fullscreen-card),
+  .xy-technique-body:has(.qizheng-fullscreen-card),
+  .xy-panel-frame:has(.qizheng-fullscreen-card) {
+    max-width: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .qizheng-step-icon-btn:hover,
+  .qizheng-step-reset-btn:hover,
+  .qizheng-strip-today-btn:hover {
+    background: var(--xy-accent-soft);
+    border-color: color-mix(in srgb, var(--xy-accent) 42%, var(--xy-border));
+    color: var(--xy-accent);
+  }
+}
+
+@container xy-studio (max-width: 1079px) {
+  .xy-observatory-chart-preview .qizheng-command-bar {
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding: 4px 6px;
+  }
+
+  .xy-observatory-chart-preview .qizheng-command-bar .xy-studio-bar-left,
+  .xy-observatory-chart-preview .qizheng-command-bar .xy-studio-bar-center {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .xy-observatory-chart-preview .qizheng-command-bar .xy-studio-seg-group {
+    --xy-tab-padding: 0 7px;
+    --xy-tab-font-size: 11.5px;
+  }
+
+  .xy-observatory-chart-preview .qizheng-command-pill {
+    max-width: 146px;
+    padding: 0 7px;
+    font-size: 11.5px;
+  }
+
+  .xy-observatory-chart-preview .qizheng-studio-body,
+  .xy-observatory-chart-preview .qizheng-studio-body:is(.is-two-col, .is-three-col) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    overflow-y: auto;
+    overflow-x: hidden;
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+
+  .xy-observatory-chart-preview .qizheng-board-stage,
+  .xy-observatory-chart-preview .qizheng-workspace-shell .qizheng-reading-deck,
+  .xy-observatory-chart-preview .qizheng-plain-deck,
+  .xy-observatory-chart-preview .qizheng-pro-panel,
+  .xy-observatory-chart-preview .qizheng-kin-panel,
+  .xy-observatory-chart-preview .qizheng-deck-tabs,
+  .xy-observatory-chart-preview .qizheng-deck-body-stack,
+  .xy-observatory-chart-preview .qizheng-deck-body-base,
+  .xy-observatory-chart-preview .qizheng-deck-scroll,
+  .xy-observatory-chart-preview .qizheng-pro-panel .qizheng-tab-content {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .xy-observatory-chart-preview .qizheng-board-frame {
+    flex: 0 0 auto;
+    width: min(100%, 480px);
+    aspect-ratio: 1 / 1;
+    min-height: 320px;
+    padding: 8px 6px;
+    margin-inline: auto;
+  }
+}
+
+@container xy-studio (max-width: 530px) {
+  .xy-observatory-chart-preview .qizheng-command-bar {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qizheng-strip-pill,
+  .qizheng-transit-dot,
+  .qizheng-step-icon-btn,
+  .qizheng-step-reset-btn,
+  .qizheng-strip-today-btn {
+    transition: none;
+  }
+}
+}

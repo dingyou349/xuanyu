@@ -1,11 +1,12 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { closeAiSettings, openAiSettingsDialog, openAiSettingsTab } from "./helpers/aiWorkspaceNavigation";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { AIPanel } from "../src/AIPanel";
 import { loadMaterials } from "../src/ai/aiWorkspaceStore";
-import { streamChatCompletion } from "../src/aiModelService";
+import { saveStoredCustomConfig, setStoredAiMode, streamChatCompletion } from "../src/aiModelService";
 
 vi.mock("../src/aiModelService", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../src/aiModelService")>()),
@@ -41,17 +42,19 @@ vi.mock("mammoth", () => ({
 }));
 
 async function openMaterials() {
-  fireEvent.click(screen.getByRole("button", { name: "打开 AI 设置" }));
-  fireEvent.click(await screen.findByRole("tab", { name: "资料" }));
+  await openAiSettingsDialog();
+  await openAiSettingsTab("资料与记忆");
 }
 
-function returnToChat() {
-  fireEvent.click(within(screen.getByRole("dialog", { name: "AI 设置" })).getByRole("button", { name: "关闭" }));
+async function returnToChat() {
+  await closeAiSettings();
 }
 
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
+  setStoredAiMode("custom");
+  saveStoredCustomConfig({ providerPreset: "custom", endpoint: "https://example.test/v1", apiKey: "sk-test", model: "test", temperature: 0.7, maxTokens: 2048 });
   vi.mocked(streamChatCompletion).mockClear();
 });
 
@@ -64,9 +67,9 @@ it("imports a text file locally, then sends its content only after enabling it",
   await screen.findByText("笔记.txt");
   expect(loadMaterials()).toMatchObject([{ name: "笔记.txt", content: "测试资料内容：木火通明", enabled: false }]);
   fireEvent.click(screen.getByLabelText("启用资料 笔记.txt"));
-  returnToChat();
+  await returnToChat();
   fireEvent.change(screen.getByRole("textbox", { name: "输入研判问题" }), { target: { value: "结合资料回答" } });
-  await act(async () => fireEvent.click(screen.getByTitle("发送消息")));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "发送消息" })));
   await waitFor(() => expect(streamChatCompletion).toHaveBeenCalledTimes(1));
   expect(vi.mocked(streamChatCompletion).mock.calls[0][0].messages[0].content).toContain("测试资料内容：木火通明");
 });
@@ -108,7 +111,7 @@ it("keeps importing when switching tabs and reports rejected files without trunc
     new File(["legacy"], "旧版.doc", { type: "application/msword" }),
   ];
   fireEvent.change(screen.getByLabelText("选择资料文件"), { target: { files } });
-  returnToChat();
+  await returnToChat();
   await waitFor(() => expect(loadMaterials()).toMatchObject([{ name: "可用.md", content: "可用内容", enabled: false }]));
   await openMaterials();
   expect(await screen.findByRole("alert")).toHaveTextContent("太长.txt");

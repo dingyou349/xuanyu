@@ -1,5 +1,30 @@
 import source from "./starqueRegistry.generated.json";
 import { invokeUniversalBackendRpc } from "../../platform/tauriBridge";
+import { buildReading } from "./engine/reading.js";
+import { drawnFits } from "./engine/manualDraw.js";
+import { getDeckCards } from "./engine/deckRegistry.js";
+import { displayNameCn, displayNameEn, cardMeaning, correspondenceCell } from "./engine/cardSchema.js";
+import { yesNo, quintessence } from "./engine/verdict.js";
+import { computeTimingLines } from "./engine/timingMethods.js";
+import { asRecord } from "./tarotRecordHelpers";
+import {
+  restoreSpreadMatrix,
+  type SourceSpread,
+  type SourceSpreadMatrix,
+  type SourceSpreadPosition,
+} from "./starqueMatrixLayouts";
+import type {
+  TarotBirthCardsData,
+  TarotComboHint,
+  TarotDisplayRow,
+  TarotDraw,
+  TarotQuintResult,
+  TarotReadingRecord,
+  TarotReadingSummary,
+  TarotTimingData,
+  TarotVerdictData,
+} from "./tarotTypes";
+export type { SourceSpread, SourceSpreadMatrix, SourceSpreadPosition };
 
 export interface SourceDeck {
   id: string;
@@ -26,108 +51,17 @@ export interface SourceDeck {
   meaningDefault: string;
   summary: string;
 }
-export interface SourceSpreadPosition {
-  i: number; key: string; label: string; meaning: string;
-  x?: number; y?: number; row?: number; col?: number;
-  crossFixed: boolean; alwaysUpright: boolean;
-}
-export interface SourceSpreadMatrix {
-  cols: number;
-  rowLabels: string[];
-  colLabels?: string[];
-}
-export interface SourceSpread {
-  label: string;
-  count: number;
-  fixedCenter?: string;
-  positions: SourceSpreadPosition[];
-  layout?: "matrix";
-  matrix?: SourceSpreadMatrix;
-}
-
 export const STARQUE_SOURCE = source;
 export const STARQUE_DECK_GROUPS = source.groups as unknown as {
   group: string;
   items: SourceDeck[];
 }[];
 export const STARQUE_DECKS = STARQUE_DECK_GROUPS.flatMap(group => group.items);
-export const STARQUE_SPREAD_GROUPS = source.spreadGroups;
+const STARQUE_SPREAD_GROUPS = source.spreadGroups;
 
-/* The generated registry intentionally keeps only source card/position facts and
- * strips the presentation-only `layout`/`matrix` fields. Restore the original
- * matrix tables here so the frontend never invents a layout at render time. */
-const MATRIX_LAYOUTS: Record<string, {
-  matrix: SourceSpreadMatrix;
-  at: (index: number) => { row: number; col: number };
-}> = {
-  annual: {
-    matrix: { cols: 4, rowLabels: ["年度主题", "一–四月", "五–八月", "九–十二月"] },
-    at: (i) => i === 0 ? { row: 0, col: 0 }
-      : { row: 1 + Math.floor((i - 1) / 4), col: (i - 1) % 4 },
-  },
-  problem_solving9: {
-    matrix: { cols: 3, rowLabels: ["界定", "描述", "出路", "愿望"] },
-    at: (i) => {
-      const cells = [[0, 0], [0, 1], [1, 0], [1, 1], [1, 2],
-        [2, 0], [2, 1], [2, 2], [3, 1]];
-      const [row, col] = cells[i] || [0, 0];
-      return { row, col };
-    },
-  },
-  world15: {
-    matrix: {
-      cols: 3,
-      rowLabels: ["本质·高我", "智力(鹰)", "情感(天使)", "性/创造(狮)", "物质(牛)"],
-    },
-    at: (i) => ({ row: Math.floor(i / 3), col: i % 3 }),
-  },
-  hero22: {
-    matrix: {
-      cols: 5,
-      rowLabels: ["本质(首尾)", "智力(头)", "情感(心)", "性/创造(盆)", "物质(足)"],
-      colLabels: ["现状", "内在障碍", "外在障碍", "钥匙/盟友", "目标"],
-    },
-    at: (i) => i < 2 ? { row: 0, col: i === 0 ? 0 : 4 }
-      : { row: 1 + Math.floor((i - 2) / 5), col: (i - 2) % 5 },
-  },
-  choice22: {
-    matrix: {
-      cols: 5,
-      rowLabels: ["本质(首尾)", "智力", "情感", "性/创造", "物质"],
-      colLabels: ["承受·一", "承受·二", "现状", "主动·一", "主动·二"],
-    },
-    at: (i) => i < 2 ? { row: 0, col: i === 0 ? 0 : 4 }
-      : { row: 1 + Math.floor((i - 2) / 5), col: (i - 2) % 5 },
-  },
-  latent26: {
-    matrix: {
-      cols: 5,
-      rowLabels: ["意念/灵感(火)", "感受/幻想(水)", "头脑/态度(风)",
-        "物质/结果(土)", "潜在动机", "更深之因"],
-      colLabels: ["遥远过去", "最近过去", "现在", "将临未来", "更远未来"],
-    },
-    at: (i) => i < 25 ? { row: Math.floor(i / 5), col: i % 5 } : { row: 5, col: 2 },
-  },
-  calendar31: {
-    matrix: { cols: 7, rowLabels: ["一", "二", "三", "四", "五"] },
-    at: (i) => ({ row: Math.floor(i / 7), col: i % 7 }),
-  },
-};
 const RAW_SPREADS = source.spreads as unknown as Record<string, SourceSpread>;
-function restoreMatrix(id: string, spread: SourceSpread): SourceSpread {
-  const spec = MATRIX_LAYOUTS[id];
-  if (!spec) return spread;
-  return {
-    ...spread,
-    layout: "matrix",
-    matrix: spec.matrix,
-    positions: spread.positions.map((position, index) => ({
-      ...position, ...spec.at(index),
-    })),
-  };
-}
 export const STARQUE_SPREADS: Record<string, SourceSpread> = Object.fromEntries(
-  Object.entries(RAW_SPREADS).map(([id, spread]) => [id, restoreMatrix(id, spread)]),
+  Object.entries(RAW_SPREADS).map(([id, spread]) => [id, restoreSpreadMatrix(id, spread)]),
 );
 
 export function sourceDeck(id: string): SourceDeck {
@@ -169,7 +103,7 @@ export const SOURCE_TABS: { key: NativeStarqueTab; label: string }[] = [
  */
 export function sourceTabsFor(
   deck: SourceDeck,
-  reading?: Record<string, any> | null,
+  reading?: TarotReadingRecord | null,
   spreadId?: string,
 ): { key: NativeStarqueTab; label: string }[] {
   const method = deck.caps.readingMethod;
@@ -200,7 +134,7 @@ const READING_ONLY_DECK_SET = new Set<string>(READING_ONLY_DECK_IDS);
 export function isReadingOnlyDeck(deckId: string): boolean {
   return READING_ONLY_DECK_SET.has(deckId);
 }
-export const READING_ONLY_TEXT = "未取数：该牌组无完整文本报告，结构化字段以原生 Rust 为准";
+export const READING_ONLY_TEXT = "该牌组暂不提供全文报告，下方为你展示逐牌解析与要点";
 
 /** Actual number of source spreads enabled for this deck (used by 「更多 N 阵」). */
 export function sourceSpreadCount(deck: SourceDeck): number {
@@ -247,31 +181,32 @@ export function enforceSourceCaps(deck: SourceDeck, settings: StarqueSettings, s
     showCorrespondences: deck.caps.variant === true && settings.showCorrespondences,
   };
 }
+export type TarotDrawnEntry = { id: number; reversed: boolean };
 export type NativeStarqueRequest = {
   deckId: string;
   spreadType: string;
   seed: string;
   settings: StarqueSettings;
   reportOptions: { clarifier: boolean };
+  drawn?: TarotDrawnEntry[];
 };
 /** Native structured report block; nulls mean the original has no value. */
 export interface NativeStarqueStructured {
-  summary: Record<string, any> | null;
-  verdict: Record<string, any> | null;
-  quint: Record<string, any> | null;
-  timing: Record<string, any> | null;
-  comboHints: any[] | null;
-  birthCards: Record<string, any> | null;
+  summary: TarotReadingSummary | null;
+  verdict: TarotVerdictData | null;
+  quint: TarotQuintResult | null;
+  timing: TarotTimingData | null;
+  comboHints: TarotComboHint[] | null;
+  birthCards: TarotBirthCardsData | null;
   clarifier?: { cardId: number; name: string; meaning: string } | null;
 }
 export interface NativeStarqueResult {
-  reading: Record<string, any>;
+  reading: TarotReadingRecord;
   reportPreview: string | null;
   endpoint: string;
   reportLevel: "complete-native-report" | "native-reading-only";
   structured: NativeStarqueStructured;
-  displayRows?: { cardId: number; nameCn: string; nameEn: string; meaning: string;
-    correspondence: string; overlayMeaning: string | null }[];
+  displayRows?: TarotDisplayRow[];
 }
 const FULL_CORE = ["rws", "tdm", "thoth", "golden_dawn"];
 const ORACLE_36 = ["lenormand", "kipper"];
@@ -286,56 +221,57 @@ export function nativeEndpoint(deckId: string) {
   if (ORACLE_36.includes(deckId)) return "tarot/oracle36-full-report";
   if (ORACLE_52.includes(deckId)) return "tarot/oracle52-full-report";
   if (HISTORICAL.includes(deckId) || CONTINENTAL.includes(deckId)) return "tarot/historical-full-report";
-  throw new Error("该牌系没有可用的原生 Rust 路由");
+  throw new Error("当前牌组暂不支持完整报告推算");
 }
-export function structuredFrom(wrapper: Record<string, any>, reading: Record<string, any>):
+function structuredFrom(wrapper: Record<string, unknown>, reading: TarotReadingRecord):
   NativeStarqueStructured {
-  const pick = (key: string) => wrapper?.[key] ?? reading?.[key] ?? null;
-  const clarifier = pick("clarifier");
+  const pick = (key: string): unknown => wrapper?.[key] ?? reading?.[key] ?? null;
+  const clarifier = asRecord(pick("clarifier"));
+  const verdict = asRecord(pick("verdict")) as TarotVerdictData | null;
   return {
-    summary: pick("summary"),
-    verdict: pick("verdict"),
-    quint: pick("quint") ?? pick("verdict")?.quint ?? null,
-    timing: pick("timing"),
-    comboHints: pick("comboHints"),
-    birthCards: pick("birthCards"),
-    clarifier: Number.isInteger(clarifier?.cardId) && typeof clarifier?.name === "string" &&
-      typeof clarifier?.meaning === "string"
+    summary: asRecord(pick("summary")) as TarotReadingSummary | null,
+    verdict,
+    quint: (asRecord(pick("quint")) ?? asRecord(verdict?.quint)) as TarotQuintResult | null,
+    timing: asRecord(pick("timing")) as TarotTimingData | null,
+    comboHints: Array.isArray(pick("comboHints")) ? (pick("comboHints") as TarotComboHint[]) : null,
+    birthCards: asRecord(pick("birthCards")) as TarotBirthCardsData | null,
+    clarifier: typeof clarifier?.cardId === "number" && Number.isInteger(clarifier.cardId) &&
+      typeof clarifier.name === "string" && typeof clarifier.meaning === "string"
       ? { cardId: clarifier.cardId, name: clarifier.name, meaning: clarifier.meaning }
       : null,
   };
 }
 
 export function validateNativeStarqueResult(payload: unknown, request: NativeStarqueRequest): NativeStarqueResult {
-  const response = payload as { ResultCode?: number; Result?: Record<string, any> } | null;
+  const response = payload as { ResultCode?: number; Result?: Record<string, unknown> } | null;
   if (response?.ResultCode !== 0 || !response.Result) {
-    throw new Error("塔罗 Rust 后端请求失败");
+    throw new Error("当前牌组暂无法完成抽牌计算，请稍后重试");
   }
   const endpoint = nativeEndpoint(request.deckId);
   const wrapper = response.Result;
   const full = endpoint.endsWith("full-report") || endpoint === "tarot/complete-core-reading";
-  const reading = full ? wrapper.reading : wrapper;
+  const reading = (full ? asRecord(wrapper.reading) : wrapper) as TarotReadingRecord | null;
   if (!reading || reading.deckId !== request.deckId || reading.seed !== request.seed ||
     reading.spreadType !== request.spreadType || !Array.isArray(reading.draws)) {
-    throw new Error("原生塔罗返回的牌组、种子或牌阵不匹配");
+    throw new Error("抽牌结果与本次牌阵设置不一致，请重新抽牌");
   }
   const spread = STARQUE_SPREADS[request.spreadType];
   if (!spread) throw new Error("缺失牌阵定义");
   // First reversal is variable count/optional no-reversal, opening-of-key uses its own operation pipeline.
   if (!["first_reversal", "opening_of_key"].includes(request.spreadType) &&
     reading.draws.length !== spread.count) {
-    throw new Error("原生塔罗牌阵数量与牌阵定义不符");
+    throw new Error("抽牌张数与当前牌阵不符，请重新抽牌");
   }
   const deck = sourceDeck(request.deckId);
   const poolSize = deck.count + (deck.caps.blank === true && request.settings.includeBlank ? 1 : 0);
-  if (reading.draws.some((d: any) =>
-    !Number.isInteger(d?.cardId) || d.cardId < 0 || d.cardId >= poolSize ||
+  if (reading.draws.some((d: TarotDraw) =>
+    typeof d?.cardId !== "number" || !Number.isInteger(d.cardId) || d.cardId < 0 || d.cardId >= poolSize ||
     !d.card || d.card.id !== d.cardId || typeof d.isReversed !== "boolean" ||
     typeof d.position?.label !== "string")) {
-    throw new Error("原生塔罗牌义或位置结构不合法");
+    throw new Error("牌面或牌位数据异常，请重新抽牌");
   }
-  if (new Set(reading.draws.map((d: any) => d.cardId)).size !== reading.draws.length) {
-    throw new Error("原生塔罗出现重复牌");
+  if (new Set(reading.draws.map((d: TarotDraw) => d.cardId)).size !== reading.draws.length) {
+    throw new Error("抽牌结果出现重复牌，请重新抽牌");
   }
   const report = full && typeof wrapper.reportPreview === "string" && wrapper.reportPreview.length > 0
     ? wrapper.reportPreview : null;
@@ -346,17 +282,76 @@ export function validateNativeStarqueResult(payload: unknown, request: NativeSta
     : endpoint === "tarot/oracle36-full-report" ? "completeOracle36ReportAvailable"
     : endpoint === "tarot/oracle52-full-report" ? "completeOracle52ReportAvailable" : "";
   if (full && (!report || wrapper[flag] !== true)) {
-    throw new Error("原生牌系完整报告尚不可用");
+    throw new Error("当前牌组完整报告暂不可用");
   }
   return { reading, reportPreview: report, endpoint,
     reportLevel: full ? "complete-native-report" : "native-reading-only",
     structured: structuredFrom(wrapper, reading),
-    ...(Array.isArray(wrapper.displayRows) ? { displayRows: wrapper.displayRows } : {}) };
+    ...(Array.isArray(wrapper.displayRows) ? { displayRows: wrapper.displayRows as TarotDisplayRow[] } : {}) };
 }
+function buildPhysicalTarotResult(request: NativeStarqueRequest): NativeStarqueResult {
+  const deck = sourceDeck(request.deckId);
+  const eff = enforceSourceCaps(deck, request.settings, request.spreadType);
+  const fit = drawnFits(request.deckId, request.spreadType, request.drawn, eff);
+  if (!fit.ok) {
+    throw new Error(fit.message || "实体牌录入不符合当前牌阵要求");
+  }
+  const reading = buildReading(request.deckId, request.spreadType, "", {
+    ...eff,
+    drawn: request.drawn,
+  }) as TarotReadingRecord;
+  const deckCards = getDeckCards(deck.id);
+  const draws: TarotDraw[] = Array.isArray(reading.draws) ? reading.draws : [];
+  const displayRows: TarotDisplayRow[] = draws.map((draw) => ({
+    cardId: Number(draw.cardId),
+    nameCn: displayNameCn(draw.card, deck) || draw.card?.name_cn || "",
+    nameEn: displayNameEn(draw.card, deck) || draw.card?.name_en || "",
+    meaning: cardMeaning(draw.card, Boolean(draw.isReversed), eff.meaningSystem, eff.reversalMode),
+    correspondence: correspondenceCell(draw.card, deck, eff, deck.caps) || "",
+    overlayMeaning: null,
+  }));
+  const verdict = deck.caps.readingMethod !== "lenormand" ? (yesNo(draws, eff.verdictMode) as TarotVerdictData | null) : null;
+  const quint = deck.caps.readingMethod === "tarot" ? (quintessence(draws, deckCards, true, eff.quintMode) as TarotQuintResult | null) : null;
+  const timingLines = computeTimingLines(reading, deckCards, eff.timingMethod, { unit: eff.timingUnit }) as string[];
+  const previewLines = [
+    "[牌阵综览]",
+    `【${reading.deckTitle || deck.title}】${reading.spreadTitle || ""}（实体牌：按报出的牌面成阵）`,
+    ...(request.settings.question ? [`占问主题：${request.settings.question}`] : []),
+    "",
+    "[逐牌详解]",
+    ...draws.map((draw, idx) => {
+      const row = displayRows[idx];
+      const orient = draw.crossed ? "横置" : draw.isReversed ? "逆位" : "正位";
+      return `${idx + 1}. ${draw.position?.label || `位 ${idx + 1}`}：${row?.nameCn || draw.card?.name_cn || ""}（${orient}）— ${row?.meaning || ""}`;
+    }),
+    ...(verdict ? ["", "[定局]", `结论：${verdict.verdict}${verdict.note ? `（${verdict.note}）` : ""}`] : []),
+    ...(timingLines.length ? ["", "[应期参考]", ...timingLines] : []),
+  ];
+  return {
+    reading,
+    reportPreview: previewLines.join("\n"),
+    endpoint: "tarot/physical-local",
+    reportLevel: "complete-native-report",
+    structured: {
+      summary: reading.summary || null,
+      verdict,
+      quint,
+      timing: timingLines.length ? { method: eff.timingMethod, lines: timingLines } : null,
+      comboHints: null,
+      birthCards: null,
+      clarifier: null,
+    },
+    displayRows,
+  };
+}
+
 export async function readNativeStarque(request: NativeStarqueRequest): Promise<NativeStarqueResult> {
   const deck = sourceDeck(request.deckId);
   if (!deck.caps.spreads.includes(request.spreadType) || !STARQUE_SPREADS[request.spreadType]) {
     throw new Error("该牌组不支持此牌阵");
+  }
+  if (Array.isArray(request.drawn) && request.drawn.length > 0) {
+    return buildPhysicalTarotResult(request);
   }
   // Desktop and web share the same contract: the bridge calls the in-process
   // Tauri command under Tauri, or POSTs /api/v1/predict/native in a browser.
@@ -369,5 +364,5 @@ export async function readNativeStarque(request: NativeStarqueRequest): Promise<
 /** Exact original StarQue birth-seed field ordering for contract tests. */
 export function sourceBirthSeed(fields:Record<string,string>) {
   const values=["name","date","time","lat","lon"].map(k=>fields[k]||"").filter(Boolean);
-  return values.length?values.join("|"):"horosa-tarot-default";
+  return values.length?values.join("|"):"xuanyu-tarot-default";
 }

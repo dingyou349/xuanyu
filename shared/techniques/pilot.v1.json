@@ -1,5 +1,6 @@
 {
   "schema": "horosa.technique.v1",
+  "adapterVersion": 2,
   "techniques": [
     { "id": "astrochart", "label": "本命星盘", "tool": "chart", "dataKind": "chart" },
     { "id": "bazi", "label": "八字", "tool": "bazi_birth", "dataKind": "bazi" },

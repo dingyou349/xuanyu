@@ -14,7 +14,7 @@ use std::sync::OnceLock;
 /// `gods.json`（本仓与旧 Java 同一份数据文件）。
 const GODS_JSON: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../rust/horosa-bazi/resources/bazi/gods.json"
+    "/../../rust/xuanyu-bazi/resources/bazi/gods.json"
 ));
 
 /// 特殊 pass 加入的神煞（插入序）。
@@ -95,7 +95,7 @@ mod tests {
 /// 对某支的加入顺序恒为 `gods1[idx] → gods2[idx] → gods3[idx]`。
 const TAISUI_JSON: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../rust/horosa-bazi/resources/bazi/taisui.json"
+    "/../../rust/xuanyu-bazi/resources/bazi/taisui.json"
 ));
 
 pub fn taisui_rank(name: &str) -> usize {

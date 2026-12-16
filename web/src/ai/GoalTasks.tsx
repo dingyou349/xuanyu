@@ -1,19 +1,17 @@
 import { Textarea as ShadcnTextarea } from "@/components/ui/textarea";
-import { useCallback, useEffect, useRef, useState, type FormEvent, type RefObject } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type RefObject } from 'react';
 import { Button } from '../components/ui/button';
-import { Checkbox } from '../components/ui/checkbox';
 import { Input } from '../components/ui/input';
-import { XQSelect } from '../components/xq-ui/XQSelect';
-import { XQToastNotice } from '../components/xq-ui/XQToast';
-import { SUPPORTED_TECHNIQUES } from '../aiTechniqueContext';
-import { mountTechniqueDisplayName } from './mountTechniqueNames';
+import { FieldSelect } from '../components/shared/FieldSelect';
+import { ToastNotice } from '../components/shared/ToastHost';
 import type { Chart } from '../types';
 import { createAiWorkspaceId } from './aiWorkspaceStore';
 import { hashGoalSource } from './goalTaskExecution';
-import { GOAL_TASK_CHANNEL, GOAL_TASK_EVENT, type GoalTask, type GoalTaskStore } from './goalTaskStore';
-import { loadScheduledSource, type ScheduledSourceList, type ScheduledSourceOption } from './scheduledSource';
+import { GOAL_TASK_CHANNEL_SPEC, type GoalTask, type GoalTaskStore } from './goalTaskStore';
+import { loadScheduledSource, type ScheduledSourceList } from './scheduledSource';
 import { LegacyTaskModelConfirmation } from './LegacyTaskModelConfirmation';
 import { isLegacyCustomModelIdentity } from './taskModelIdentity';
+import { mountedSourceLabel, TaskSourceTechniquePicker, useTaskPanelControl, useTaskSourceOptions } from './taskPanelShared';
 
 interface Props {
   owner: string;
@@ -40,64 +38,25 @@ export function GoalTasks(props: Props) {
 }
 
 function GoalTasksForOwner({ owner, store, loadRuntime, locksAvailable, isCurrent, loadSources, readSource = loadScheduledSource, onSaveResult, portalContainer, initialGoal, onCreated }: Props) {
-  const [tasks, setTasks] = useState<GoalTask[]>([]), [loading, setLoading] = useState(true), [busy, setBusy] = useState(false);
-  const [parallel, setParallel] = useState(1);
-  const [resolvedOwner, setResolvedOwner] = useState<string | null>(null);
-  const [error, setError] = useState(''), [notice, setNotice] = useState(''), [formOpen, setFormOpen] = useState(initialGoal !== undefined);
+  const [tasks, setTasks] = useState<GoalTask[]>([]), [parallel, setParallel] = useState(1);
+  const [formOpen, setFormOpen] = useState(initialGoal !== undefined);
   const [goal, setGoal] = useState(initialGoal ?? ''), [criteria, setCriteria] = useState('');
   const [maxTurns, setMaxTurns] = useState('3'), [maxCalls, setMaxCalls] = useState('6'), [maxMinutes, setMaxMinutes] = useState('10');
-  const [sourceKey, setSourceKey] = useState(''), [techniqueKeys, setTechniqueKeys] = useState<string[]>([]), [query, setQuery] = useState('');
-  const [sources, setSources] = useState<ScheduledSourceOption[]>([]), [sourceLoading, setSourceLoading] = useState(false);
+  const [sourceKey, setSourceKey] = useState(''), [techniqueKeys, setTechniqueKeys] = useState<string[]>([]);
   const [steering, setSteering] = useState<Record<string, string>>({});
   const [budgetDrafts, setBudgetDrafts] = useState<Record<string, { turns: string; calls: string; minutes: string }>>({});
-  const alive = useRef(true), revision = useRef(0), inFlight = useRef<object | null>(null), sourceLoader = useRef(loadSources);
-  const currentOwner = useRef(owner); currentOwner.current = owner;
   const goalInputRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (initialGoal === undefined) return;
-    goalInputRef.current?.focus({ preventScroll: true });
-    goalInputRef.current?.scrollIntoView?.({ block: 'center' });
+    goalInputRef.current?.focus({ preventScroll: true }); goalInputRef.current?.scrollIntoView?.({ block: 'center' });
   }, []);
-  sourceLoader.current = loadSources;
-  const current = useCallback(() => alive.current && currentOwner.current === owner && (!isCurrent || isCurrent()), [owner, isCurrent]);
-  const refresh = useCallback(async () => {
-    if (currentOwner.current !== owner) return;
-    const version = ++revision.current;
-    try {
-      const [rows, limit] = await Promise.all([store.list(owner), store.getParallelLimit(owner)]);
-      if (!alive.current || currentOwner.current !== owner || (isCurrent && !isCurrent()) || version !== revision.current) return;
-      setTasks(rows); setParallel(limit); setResolvedOwner(owner); setLoading(false);
-    } catch {
-      if (!alive.current || currentOwner.current !== owner || (isCurrent && !isCurrent()) || version !== revision.current) return;
-      setTasks([]); setParallel(1); setResolvedOwner(owner); setError('无法读取目标任务，请检查浏览器存储。'); setLoading(false);
-    }
-  }, [owner, store, isCurrent]);
-  useEffect(() => {
-    alive.current = true; inFlight.current = null; setBusy(false); setParallel(1); setLoading(true); void refresh();
-    const changed = () => { void refresh(); };
-    window.addEventListener(GOAL_TASK_EVENT, changed);
-    const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(GOAL_TASK_CHANNEL);
-    if (channel) channel.onmessage = changed;
-    return () => { alive.current = false; revision.current++; window.removeEventListener(GOAL_TASK_EVENT, changed); channel?.close(); };
-  }, [refresh]);
-  useEffect(() => {
-    if (!sourceLoader.current) return;
-    let active = true; setSourceLoading(true); setSources([]);
-    void sourceLoader.current().then(result => {
-      if (!active || !current()) return;
-      setSources(result.options); if (result.warning) setError(result.warning);
-    }).catch(() => { if (active && current()) { setSources([]); setError('无法读取命盘和事盘列表。'); } })
-      .finally(() => { if (active && current()) setSourceLoading(false); });
-    return () => { active = false; };
-  }, [formOpen, owner, isCurrent]);
-
-  async function act(work: () => Promise<void>) {
-    if (inFlight.current || !current()) return;
-    const flight = {}; inFlight.current = flight; setBusy(true); setError('');
-    try { await work(); if (current()) await refresh(); }
-    catch (cause) { if (current()) setError(cause instanceof Error ? cause.message : '操作失败，请重试。'); }
-    finally { if (inFlight.current === flight) { inFlight.current = null; if (current()) setBusy(false); } }
-  }
+  const { resolvedOwner, setResolvedOwner, loading, busy, error, setError, notice, setNotice, current, act } = useTaskPanelControl({
+    owner, channelSpec: GOAL_TASK_CHANNEL_SPEC, store, isCurrent,
+    load: () => Promise.all([store.list(owner), store.getParallelLimit(owner)]),
+    onLoaded: ([rows, limit]) => { setTasks(rows); setParallel(limit); setResolvedOwner(owner); },
+    onLoadError: () => { setTasks([]); setParallel(1); setResolvedOwner(owner); return '无法读取目标任务，请检查浏览器存储。'; },
+  });
+  const { sourceOptions: sources, sourceLoading } = useTaskSourceOptions({ loadSources, formOpen, owner, isCurrent, current, setError });
   function submit(event: FormEvent) {
     event.preventDefault();
     void act(async () => {
@@ -118,47 +77,34 @@ function GoalTasksForOwner({ owner, store, loadRuntime, locksAvailable, isCurren
         ...(sourceKey ? { sourceKey, techniqueKeys, sourceHash } : {}),
         maxTurns: Number(maxTurns), maxCalls: Number(maxCalls), maxMinutes: Number(maxMinutes) });
       if (!current()) { await store.pause(owner, id); return; }
-      setGoal(''); setCriteria(''); setSourceKey(''); setTechniqueKeys([]); setQuery(''); setFormOpen(false);
+      setGoal(''); setCriteria(''); setSourceKey(''); setTechniqueKeys([]); setFormOpen(false);
       onCreated?.();
     });
   }
 
   return <section aria-label="目标与待办" className="ai-scheduled-tasks ai-goal-tasks">
-    <XQToastNotice message={notice} onConsumed={() => setNotice('')} />
-    <XQToastNotice message={error} tone="danger" onConsumed={() => setError('')} />
+    <ToastNotice message={notice} onConsumed={() => setNotice('')} />
+    <ToastNotice message={error} tone="danger" onConsumed={() => setError('')} />
     <div className="ai-task-heading"><h3>目标与待办</h3>
       <Button unstyled type="button" onClick={() => setFormOpen(value => !value)}>{formOpen ? '收起' : '新建目标任务'}</Button>
     </div>
     <p className="ai-side-hint">目标任务目前只做多轮分析，不能修改档案或执行外部操作；模型自检仅供参考。任务和结果保存在本机，仅在应用打开时运行；运行中的任务被关闭后需手动继续，等待中的任务会在打开应用后排队。</p>
     {!locksAvailable && <p className="ai-side-hint">当前浏览器不支持跨标签锁，无法启动或继续目标任务。</p>}
-    <XQSelect label="目标任务并行数" value={resolvedOwner === owner ? parallel : 1} disabled={busy || loading || resolvedOwner !== owner} portalContainer={portalContainer}
+    <FieldSelect label="目标任务并行数" value={resolvedOwner === owner ? parallel : 1} disabled={busy || loading || resolvedOwner !== owner} portalContainer={portalContainer}
       options={[{ value: 1, label: '同时运行 1 条' }, { value: 2, label: '同时运行 2 条' }, { value: 3, label: '同时运行 3 条' },
-        { value: 0, label: '不限 · 接口可能限流' }]}
+        { value: 0, label: '不限 · 服务可能限流' }]}
       onChange={value => void act(async () => { await store.setParallelLimit(owner, value); })} />
-    <p className="ai-side-hint">超过上限的任务会排队，运行结束后自动接续；调低上限不会中断已运行的任务。选择不限会同时启动所有等待任务，接口可能限流，并行请求可能增加模型费用。</p>
+    <p className="ai-side-hint">超过上限的任务会排队，运行结束后自动接续；调低上限不会中断已运行的任务。选择不限会同时启动所有等待任务，服务可能限流，并行请求可能增加模型费用。</p>
     {formOpen && <form className="ai-task-form" onSubmit={submit}>
       <label>目标<ShadcnTextarea  ref={goalInputRef} required maxLength={2000} value={goal} onChange={event => setGoal(event.target.value)} placeholder="写下可判断是否完成的分析目标" /></label>
       <label>完成判据<Input  maxLength={1000} value={criteria} onChange={event => setCriteria(event.target.value)} placeholder="可选" /></label>
       <label>最多轮数<Input  type="number" required min={1} max={20} value={maxTurns} onChange={event => setMaxTurns(event.target.value)} /></label>
       <label>最多模型调用次数<Input  type="number" required min={1} max={200} value={maxCalls} onChange={event => setMaxCalls(event.target.value)} /></label>
       <label>最长运行分钟数<Input  type="number" required min={1} max={120} value={maxMinutes} onChange={event => setMaxMinutes(event.target.value)} /></label>
-      <XQSelect label="目标任务的命盘或事盘" searchable searchPlaceholder="搜索目标任务档案" value={sourceKey}
-        disabled={sourceLoading} portalContainer={portalContainer}
-        options={[{ value: '', label: '不挂载盘面' }, ...sources.map(item => ({ value: item.key, label: item.label }))]}
-        onChange={value => { setSourceKey(value); setTechniqueKeys([]); }} />
-      {sourceKey && <>
-        <p className="ai-side-hint">启动时校验选定档案；每次调用发送该档案的原始结果或所选技法结果，最多 8000 字符。档案变化后需新建任务。</p>
-        <details className="ai-task-techniques"><summary>选择技法（可选，最多 6 项） · {techniqueKeys.length}/6</summary>
-          <Input  aria-label="搜索目标任务技法" value={query} onChange={event => setQuery(event.target.value)} placeholder="搜索技法" />
-          <div className="ai-task-technique-list">{SUPPORTED_TECHNIQUES.filter(item => !query.trim() || mountTechniqueDisplayName(item).toLowerCase().includes(query.trim().toLowerCase()))
-            .map(item => {
-              const name = mountTechniqueDisplayName(item);
-              return <label className="ai-task-toggle" key={item.key}><Checkbox className="ai-task-checkbox" aria-label={name}
-                checked={techniqueKeys.includes(item.key)} disabled={!techniqueKeys.includes(item.key) && techniqueKeys.length >= 6}
-                onCheckedChange={checked => setTechniqueKeys(current => checked ? [...current, item.key] : current.filter(key => key !== item.key))} />{name}</label>;
-            })}</div>
-        </details>
-      </>}
+      <TaskSourceTechniquePicker sourceLabel="目标任务的命盘或事盘" searchPlaceholder="搜索目标任务档案" techniqueSearchLabel="搜索目标任务技法"
+        sourceKey={sourceKey} onSourceKeyChange={setSourceKey} sourceOptions={sources} sourceLoading={sourceLoading}
+        techniqueKeys={techniqueKeys} onTechniqueKeysChange={setTechniqueKeys} portalContainer={portalContainer}
+        hint="启动时校验选定档案；每次调用发送该档案的原始结果或所选技法结果，最多 8000 字符。档案变化后需新建任务。" />
       <p className="ai-side-hint">每轮回答与自检各调用一次模型；请求可能产生费用，当前无法按费用自动停止。服务端任务只能核对模型名称和采样值，同名上游变更无法自动识别。长回答和较早轮次在后续请求中可能被截断。</p>
       <Button unstyled type="submit" disabled={busy || !locksAvailable || Boolean(sourceKey && sourceLoading)}>开始目标任务</Button>
     </form>}
@@ -173,7 +119,7 @@ function GoalTasksForOwner({ owner, store, loadRuntime, locksAvailable, isCurren
         }));
         return <article className="ai-scheduled-card" aria-label={title} key={`${owner}:${task.id}`}>
           <strong>{title}</strong><small>{labels[task.status]} · {task.rounds.length}/{task.maxTurns} 轮 · {task.calls}/{task.maxCalls} 次调用</small>
-          {task.sourceKey && <small>已挂载：{sources.find(item => item.key === task.sourceKey)?.label || (sourceLoading ? '正在读取档案名称' : '无法显示档案名称')}</small>}
+          {task.sourceKey && <small>已挂载：{mountedSourceLabel(task.sourceKey, sources, sourceLoading)}</small>}
           {task.reason && <small>{task.reason}</small>}
           {task.pendingSteer && <small>待处理补充：{task.pendingSteer}</small>}
           {legacyModel && !['done', 'cancelled'].includes(task.status) &&

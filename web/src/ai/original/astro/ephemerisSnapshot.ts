@@ -11,7 +11,7 @@
  *     :111-114 fmtDateOf
  *     :117-128 ephemerisLimitsText
  *   原文件 sha256: 2EB46142497E0A81528648A8D8698241E54AF5177E0ADF0FDF7E78CAF37BDB46
- *   落库处: 同文件 :149-155（`horosa:refresh-module-snapshot` → buildEphemerisSnapshotText）
+ *   落库处: 同文件 :149-155（`xuanyu:refresh-module-snapshot` → buildEphemerisSnapshotText）
  *
  * 归一化声明：取数层使用入参；3.13.2 的事件座度由页面和快照共用 ephemerisPosition。
  *   原版 `buildEphemerisSnapshotText(chartObj, opts)` 内部
@@ -27,22 +27,67 @@
  */
 import * as AstroText from "../../../renderers/astroClassical/astroText.js";
 import { fmtNum } from "./astroExtraFmt";
-import { ephemerisPosition } from "./ephemerisPosition";
+import { ephemerisPosition, type EphemerisPositionRow } from "./ephemerisPosition";
 import {
 	buildPredictiveBirthHeaderLines,
 	buildCurrentMomentLines,
 	buildMethodNoteLines,
 } from "./astroAiSnapshot";
 
-const ephBirthHeaderLines = (c: any) => (typeof buildPredictiveBirthHeaderLines === 'function' ? buildPredictiveBirthHeaderLines(c) : []);
-const ephCurrentMomentLines = (c: any, x: any[]) => (typeof buildCurrentMomentLines === 'function' ? buildCurrentMomentLines(c, x) : []);
-const ephMethodNoteLines = (k: any) => (typeof buildMethodNoteLines === 'function' ? buildMethodNoteLines(k) : []);
-function ephName(id: any): string {
-	if (id === undefined || id === null || id === '') { return '-'; }
-	return (AstroText as any).AstroTxtMsg[id] || `${id}`;
+type UnknownRecord = Record<string, unknown>;
+const astroTxtMsg = (AstroText as { AstroTxtMsg?: Record<string, string> }).AstroTxtMsg || {};
+
+interface EphemerisEventRow extends EphemerisPositionRow {
+	datetime?: string;
+	body?: unknown;
+	direction?: string;
+	phase?: string;
+	type?: string;
+	eclipseType?: string;
+	digit?: number | null;
+	band?: string;
+	transitBody?: unknown;
+	aspect?: unknown;
+	natalPoint?: unknown;
+	orb?: unknown;
 }
-function ephDeg(row: any): string {
-	try { return ephemerisPosition(row); } catch (e) { return '-'; }
+
+interface EphemerisLimits {
+	rangeTruncated?: boolean;
+	rangeDays?: number;
+	requestedEndDate?: unknown;
+	dailyTruncated?: boolean;
+	dailyDays?: number;
+	transitTruncated?: boolean;
+	transitTotal?: number;
+	transitLimit?: number;
+}
+
+interface EphemerisParams {
+	limits?: EphemerisLimits;
+	startDate?: unknown;
+	endDate?: unknown;
+}
+
+interface EphemerisResult {
+	ingresses?: EphemerisEventRow[];
+	stations?: EphemerisEventRow[];
+	lunarPhases?: EphemerisEventRow[];
+	eclipses?: EphemerisEventRow[];
+	transitAspects?: EphemerisEventRow[];
+	params?: EphemerisParams;
+}
+
+const ephBirthHeaderLines = (c: unknown): string[] => (typeof buildPredictiveBirthHeaderLines === 'function' ? buildPredictiveBirthHeaderLines(c) : []);
+const ephCurrentMomentLines = (c: unknown, x: unknown[]): string[] => (typeof buildCurrentMomentLines === 'function' ? buildCurrentMomentLines(c, x) : []);
+const ephMethodNoteLines = (k: unknown): string[] => (typeof buildMethodNoteLines === 'function' ? buildMethodNoteLines(k) : []);
+function ephName(id: unknown): string {
+	if (id === undefined || id === null || id === '') { return '-'; }
+	const key = String(id);
+	return astroTxtMsg[key] || key;
+}
+function ephDeg(row: EphemerisPositionRow): string {
+	try { return ephemerisPosition(row); } catch { return '-'; }
 }
 
 export function defaultEphemerisWindow(): { startDate: string; endDate: string; includeTransits: boolean } {
@@ -64,12 +109,13 @@ function fmtDate(date: Date): string {
 }
 
 // 后端 date_time_from_jd 形态 {date,time,datetime,jd} → 'YYYY-MM-DD'(缺则 '-')
-function fmtDateOf(item: any): string {
-	return (item && (item.date || (item.datetime ? `${item.datetime}`.split(' ')[0] : ''))) || '-';
+function fmtDateOf(item: unknown): string {
+	const rec = item && typeof item === 'object' ? (item as { date?: string; datetime?: unknown }) : null;
+	return (rec && (rec.date || (rec.datetime ? `${rec.datetime}`.split(' ')[0] : ''))) || '-';
 }
 
 // [Q-186/T-108 ①] params.limits → 快照/页面共用的截断说明句(无截断返 '')
-export function ephemerisLimitsText(params: any): string {
+export function ephemerisLimitsText(params: EphemerisParams | null | undefined): string {
 	const p = params || null;
 	const lim = p && p.limits;
 	if (!lim) { return ''; }
@@ -84,10 +130,10 @@ export function ephemerisLimitsText(params: any): string {
 
 // 星历 AI 快照：`ephemerisResult` = 原生 /astroextra/ephemeris 同形回包（r）。
 // opts:{ startDate, endDate, includeTransits }(缺=页面缺省:今日起 90 天、含行运触发)。无数据返回 ''。
-export function buildEphemerisSnapshotText(chartObj: any, opts: any, ephemerisResult: any): string {
+export function buildEphemerisSnapshotText(chartObj: unknown, opts: UnknownRecord | null | undefined, ephemerisResult: unknown): string {
 	if (!chartObj) { return ''; }
-	const o: any = { ...defaultEphemerisWindow(), ...(opts || {}) };
-	const r = ephemerisResult || null;
+	const o = { ...defaultEphemerisWindow(), ...(opts || {}) };
+	const r = ephemerisResult && typeof ephemerisResult === 'object' ? (ephemerisResult as EphemerisResult) : null;
 	if (!r) { return ''; }
 	const ing = r.ingresses || []; const sta = r.stations || []; const ph = r.lunarPhases || []; const ecl = r.eclipses || []; const ta = r.transitAspects || [];
 	if (!ing.length && !sta.length && !ph.length && !ecl.length && !ta.length) { return ''; }
@@ -104,25 +150,25 @@ export function buildEphemerisSnapshotText(chartObj: any, opts: any, ephemerisRe
 	lines.push('| 时间 | 星体 | 进入 | 位置 |');
 	lines.push('| --- | --- | --- | --- |');
 	if (!ing.length) { lines.push('| — | — | — | — |'); }
-	ing.slice(0, CAP).forEach((e: any) => lines.push(`| ${e.datetime || '-'} | ${ephName(e.body)} | ${ephName(e.toSign)} | ${ephDeg(e)} |`));
+	ing.slice(0, CAP).forEach((e) => lines.push(`| ${e.datetime || '-'} | ${ephName(e.body)} | ${ephName(e.toSign)} | ${ephDeg(e)} |`));
 	lines.push('');
 	lines.push('留与顺逆转向：');
 	lines.push('| 时间 | 星体 | 方向 | 位置 |');
 	lines.push('| --- | --- | --- | --- |');
 	if (!sta.length) { lines.push('| — | — | — | — |'); }
-	sta.slice(0, CAP).forEach((e: any) => lines.push(`| ${e.datetime || '-'} | ${ephName(e.body)} | ${e.direction || '-'} | ${ephDeg(e)} |`));
+	sta.slice(0, CAP).forEach((e) => lines.push(`| ${e.datetime || '-'} | ${ephName(e.body)} | ${e.direction || '-'} | ${ephDeg(e)} |`));
 	lines.push('');
 	lines.push('朔望弦：');
 	lines.push('| 时间 | 月相 | 月亮位置 |');
 	lines.push('| --- | --- | --- |');
 	if (!ph.length) { lines.push('| — | — | — |'); }
-	ph.slice(0, CAP).forEach((e: any) => lines.push(`| ${e.datetime || '-'} | ${e.phase || '-'} | ${ephDeg(e)} |`));
+	ph.slice(0, CAP).forEach((e) => lines.push(`| ${e.datetime || '-'} | ${e.phase || '-'} | ${ephDeg(e)} |`));
 	lines.push('');
 	lines.push('食相：');
 	lines.push('| 时间 | 类型 | 细分 | 位置 | 食分 |');
 	lines.push('| --- | --- | --- | --- | --- |');
 	if (!ecl.length) { lines.push('| — | — | — | — | — |'); }
-	ecl.slice(0, CAP).forEach((e: any) => lines.push(`| ${e.datetime || '-'} | ${e.type || '-'} | ${e.eclipseType || '-'} | ${ephDeg(e)} | ${e.digit == null ? '—' : `${fmtNum(e.digit)}${e.band ? ' ' + e.band : ''}`} |`));
+	ecl.slice(0, CAP).forEach((e) => lines.push(`| ${e.datetime || '-'} | ${e.type || '-'} | ${e.eclipseType || '-'} | ${ephDeg(e)} | ${e.digit == null ? '—' : `${fmtNum(e.digit)}${e.band ? ' ' + e.band : ''}`} |`));
 	lines.push('');
 	lines.push('[行运触发本命]');
 	if (o.includeTransits === false) {
@@ -131,7 +177,7 @@ export function buildEphemerisSnapshotText(chartObj: any, opts: any, ephemerisRe
 		lines.push('| 时间 | 行运 | 相位 | 本命 | 误差 |');
 		lines.push('| --- | --- | --- | --- | --- |');
 		if (!ta.length) { lines.push('| — | — | — | — | — |'); }
-		ta.slice(0, CAP).forEach((e: any) => lines.push(`| ${e.datetime || '-'} | ${ephName(e.transitBody)} | ${fmtNum(e.aspect, 0)}° | ${ephName(e.natalPoint)} | ${fmtNum(e.orb, 3)} |`));
+		ta.slice(0, CAP).forEach((e) => lines.push(`| ${e.datetime || '-'} | ${ephName(e.transitBody)} | ${fmtNum(e.aspect, 0)}° | ${ephName(e.natalPoint)} | ${fmtNum(e.orb, 3)} |`));
 	}
 	const tail = [...ephCurrentMomentLines(chartObj, []), ...ephMethodNoteLines('ephemeris')];
 	if (tail.length) { lines.push(''); lines.push(...tail); }

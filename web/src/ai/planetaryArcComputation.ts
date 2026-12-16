@@ -1,18 +1,12 @@
 import { invokeAstroPredictiveNative } from '../direction/astroPredictiveNativeRpc';
 import { transitOrbDefault } from '../direction/transitOrbFollow';
-import { civilJdnOfYmd, parseCivilInputDate } from '../platform/calendar/civilCalendar';
-import { buildVerifiedAstroRadix, chartZoneCurrentCivil } from '../renderers/astroOriginalRadixParams';
+import { buildVerifiedAstroRadix, chartZoneCurrentCivil } from '../renderers/astro/astroOriginalRadixParams';
 import { buildMinorSnapshotText, minorChartObjectOf, planetaryArcResultOf } from './original/astro/minorSnapshotPersist';
-import { scanDates } from './progressionComputation';
+import { predictiveMomentParts, scanPredictiveMoments } from './timedPredictiveComputation';
 
-type Data = Record<string, any>;
+type Data = Record<string, unknown>;
 const ARC_SOURCES = ['Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Sun'];
 const text = (value: unknown) => String(value ?? '').trim();
-const momentPattern = /^(-?\d{4,5}-\d{2}-\d{2})[ T]((?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?)$/;
-function parts(value: string) {
-  const match = momentPattern.exec(value);
-  return match && parseCivilInputDate(match[1]) ? { date: match[1], time: match[2] } : null;
-}
 
 /** Rebuild the reference headless planetary-arc snapshot for this natal source. */
 export async function computePlanetaryArcSnapshot(natal: Data, settings: Data, signal?: AbortSignal): Promise<string> {
@@ -20,22 +14,11 @@ export async function computePlanetaryArcSnapshot(natal: Data, settings: Data, s
   if (!verified.hasBirth || !minorChartObjectOf(natal)) throw Error(verified.reason || '缺少真实本命盘');
   const tomorrow = chartZoneCurrentCivil(new Date(Date.now() + 86400000), text(verified.params.zone));
   const target = text(settings.targetDatetime) || `${tomorrow.date} ${tomorrow.time}`;
-  const start = parts(target);
-  if (!start) throw Error('行星弧目标日期或时间无效');
-  const end = parts(text(settings.datetimeEnd));
-  const step = text(settings.scanStep);
-  const startDate = parseCivilInputDate(start.date)!;
-  const endDate = end ? parseCivilInputDate(end.date)! : null;
-  const startDay = civilJdnOfYmd(startDate.year, startDate.month, startDate.day);
-  const endDay = endDate ? civilJdnOfYmd(endDate.year, endDate.month, endDate.day) : NaN;
-  const scanning = !!end && ['d', 'm', 'y'].includes(step)
-    && (endDay > startDay || (endDay === startDay && end.time.slice(0, 5) >= start.time.slice(0, 5)));
-  const scan = scanning ? scanDates(start.date, end!.date, step, end!.time.slice(0, 5) < start.time.slice(0, 5))
-    : { points: [start.date], truncated: false };
+  const scan = scanPredictiveMoments(target, text(settings.datetimeEnd), text(settings.scanStep), '行星弧目标日期或时间无效');
   // The reference quantizes multi-point scan entries to minutes. A single
   // point keeps seconds from the selected or default target.
-  const moments = scan.points.length > 1
-    ? scan.points.map(date => `${date} ${start.time.slice(0, 5)}`)
+  const moments = scan.rawPoints.length > 1
+    ? scan.rawPoints.map(date => `${date} ${scan.startClock}`)
     : [target.replace('T', ' ')];
   const arcSource = ARC_SOURCES.includes(text(settings.arcSource)) ? text(settings.arcSource) : 'Moon';
   const inputOrb = settings.asporb;
@@ -45,7 +28,7 @@ export async function computePlanetaryArcSnapshot(natal: Data, settings: Data, s
   const sections: string[] = [];
   for (const [index, datetime] of moments.entries()) {
     if (signal?.aborted) throw Error('计算已取消');
-    const moment = parts(datetime)!;
+    const moment = predictiveMomentParts(datetime)!;
     const native: Data = await invokeAstroPredictiveNative('astro_predictive_native', { method: 'planetary_arc', params: {
       ...verified.params, datetime, targetDate: moment.date, targetTime: moment.time,
       dirZone: verified.params.zone, arcSource, asporb, nodeRetrograde,

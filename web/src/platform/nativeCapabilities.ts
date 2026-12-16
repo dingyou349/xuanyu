@@ -118,21 +118,21 @@ export const KIND_CAPABILITIES: readonly KindCapability[] = [
     nativeEntry: "panel",
     endpoint: "cnyibu/guice-full-pan-native",
     offline: false,
-    reason: "皇极轨策十二起例/策轨演数/大定/卦变/三要十应均已完整支持；失败显式未取数。",
+    reason: "皇极轨策十二起例/策轨演数/大定/卦变/三要十应均已完整支持；缺失数据时明确提示。",
   },
   {
     kind: "xiaoliuren",
     nativeEntry: "panel",
     endpoint: "cnyibu/interpretation-history",
     offline: false,
-    reason: "小六壬三传/六宫九宫判读与皇极轨策值年卦均已完整支持；失败显式未取数。",
+    reason: "小六壬三传/六宫九宫判读与皇极轨策值年卦均已完整支持；缺失数据时明确提示。",
   },
   {
     kind: "feigong",
     nativeEntry: "panel",
     endpoint: "cnyibu/feigong-original-native",
     offline: false,
-    reason: "飞宫小奇门起局/十二神星/十天干八门/流年流月/应期均已完整支持；失败显式未取数。",
+    reason: "飞宫小奇门起局/十二神星/十天干八门/流年流月/应期均已完整支持；缺失数据时明确提示。",
   },
   { kind: "solararc", nativeEntry: "panel", endpoint: "astro_predictive_native(solar_arc)", offline: false },
   {
@@ -142,7 +142,7 @@ export const KIND_CAPABILITIES: readonly KindCapability[] = [
     endpoint: "calculate_chart",
     offline: false,
     reason:
-      "星曜、宫位、立命、神煞、四柱、大运、流时、择日与张果断语均按真实排盘结果呈现；缺失项显示「未取数」。",
+      "星曜、宫位、立命、神煞、四柱、大运、流时、择日与张果断语均按真实排盘结果呈现；缺失项明确标注。",
   },
   { kind: "planetaryarc", nativeEntry: "panel", endpoint: "astro_predictive_native(planetary_arc)", offline: false },
   { kind: "solarreturn", nativeEntry: "panel", endpoint: "astro_predictive_native(solar_lunar_return)", offline: false },
@@ -199,7 +199,7 @@ export const KIND_CAPABILITIES: readonly KindCapability[] = [
   { kind: "xianqin", nativeEntry: "client", endpoint: "mingother/xianqin/main", offline: false, reason: "演法与事盘存档由前端实算；星禽和运限由本机排盘服务计算，当前支持自动农历。" },
   { kind: "yizhangjing", nativeEntry: "client", endpoint: "", offline: false, reason: "十二宫星/小限/六道品级/诗文断语由本地实算；支持时地、流派口径与事盘存档。" },
   { kind: "xiaochengtu", nativeEntry: "client", endpoint: "", offline: false, reason: "起卦五法/九宫布局/正推旁推/应期链由本地实算，AI 快照已接入；设置持久化本版未提供。" },
-  { kind: "cetian-yiyu", nativeEntry: "client", endpoint: "mingother/cetian/full-chart", offline: false, reason: "策天十八飞星完整命盘：安星/四化/飞化/亮度/大限/格局/十二宫由本地规则组装；缺真实农历/节气输入时逐段未取数。" },
+  { kind: "cetian-yiyu", nativeEntry: "client", endpoint: "mingother/cetian/full-chart", offline: false, reason: "策天十八飞星完整命盘：安星/四化/飞化/亮度/大限/格局/十二宫由本地规则组装；缺真实农历/节气输入时逐段明确标注。" },
   // 十二串宫有真实原生端点（lib.rs: common/gong12 → auxiliary_gong12::gong12_query）。
   { kind: "auxiliary-gong12", nativeEntry: "client", endpoint: "common/gong12", offline: false, reason: "Java Gong12Helper 的 真实 实现（校验由 JDK 执行原算法导出）。" },
   // 八字规则/八卦类象是**随包数据表**，没有原生端点（原版 /common/pithy、/common/guasym 即回吐数据文件）。
@@ -312,7 +312,7 @@ export const NATIVE_SIDE_KIND_ROWS: readonly KindCapability[] = KIND_CAPABILITIE
 export const NATIVE_PANEL_KINDS: ReadonlySet<string> = kindsWithEntry("panel");
 
 /** 两端都由客户端引擎接管的 kind（含需原生 RPC 的面板）。 */
-export const CLIENT_ENTRY_KINDS: ReadonlySet<string> = kindsWithEntry("client");
+const CLIENT_ENTRY_KINDS: ReadonlySet<string> = kindsWithEntry("client");
 
 /** 纯本地历法引擎（页端与原生端都不依赖后端）。 */
 export const CLIENT_ENGINE_KINDS: ReadonlySet<string> = kindsWithEntry("client-engine");
@@ -323,7 +323,7 @@ export const OFFLINE_PORTED_KINDS: readonly string[] = KIND_CAPABILITIES.filter(
 );
 
 /** 原生端是否真的能产出该 kind（建盘 / 面板自算 / 客户端模块 / 本地引擎）。 */
-export function isNativeReachableKind(kind: string): boolean {
+function isNativeReachableKind(kind: string): boolean {
   const row = byKind.get(kind);
   if (!row) return false;
   return row.nativeBuild === true || row.nativeEntry !== "none";

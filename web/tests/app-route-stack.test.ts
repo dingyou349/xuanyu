@@ -24,7 +24,7 @@ describe("appRoute 一二级推栈与历典路由", () => {
     expect(bottomTabForPage("member")).toBe("profile");
   });
 
-  it("仅二级沉浸页（排盘工作台与 3D 天文馆）隐藏一级根底栏", () => {
+  it("二级沉浸页（排盘工作台、天文馆、玄学史、名人星盘）隐藏一级根底栏", () => {
     expect(isPushStackRoute({ page: "home", step: "input" })).toBe(false);
     expect(isPushStackRoute({ page: "techniques", step: "input" })).toBe(false);
     expect(isPushStackRoute({ page: "lidian", step: "input" })).toBe(false);
@@ -33,5 +33,7 @@ describe("appRoute 一二级推栈与历典路由", () => {
     expect(isPushStackRoute({ page: "chart", step: "input" })).toBe(true);
     expect(isPushStackRoute({ page: "chart", step: "result" })).toBe(true);
     expect(isPushStackRoute({ page: "planetarium", step: "result" })).toBe(true);
+    expect(isPushStackRoute({ page: "xuanshi", step: "input" })).toBe(true);
+    expect(isPushStackRoute({ page: "astrodata", step: "input" })).toBe(true);
   });
 });

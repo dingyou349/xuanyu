@@ -6,7 +6,9 @@ import {
   getThemeTokens,
   applyThemeCssVariables,
 } from "../src/theme";
-import { BaZiSettingsSidebar } from "../src/renderers/BaZiSettingsSidebar";
+import { APP_THEMES } from "../src/design/tokens";
+import { resolveThemeCssToken } from "./helpers/cssThemeTokens";
+import { BaZiSettingsSidebar } from "../src/renderers/bazi/BaZiSettingsSidebar";
 import { ProfileCenter } from "../src/profile/ProfileCenter";
 import { getActiveProfile } from "../src/profile/profileManager";
 
@@ -18,17 +20,19 @@ describe("iOS 26 Theme System & Components Suite", () => {
     expect(list.find((t) => t.id === "paper")?.name).toBe("宣纸");
 
     const tokens = getThemeTokens("ink");
-    expect(tokens.brand.primary).toBe("#E7BD75");
-    expect(tokens.surface.bgSpace).toBe("#050607");
+    expect(tokens.brand.primary).toBe(APP_THEMES.ink.colors.accent);
+    expect(tokens.surface.bgSpace).toBe(APP_THEMES.ink.colors.bg);
     expect(tokens.chart.wheelBg).toContain("radial-gradient");
   });
 
-  it("2. applies CSS variables for ink correctly on root element", () => {
+  it("2. binds Pure-CSS theme tokens for ink correctly on root element", () => {
     const mockElement = document.createElement("div");
     applyThemeCssVariables("ink", mockElement);
 
-    expect(mockElement.style.getPropertyValue("--gold-primary")).toBe("#E7BD75");
-    expect(mockElement.style.getPropertyValue("--bg-space")).toBe("#050607");
+    expect(mockElement.getAttribute("data-theme")).toBe("ink");
+    expect(mockElement.getAttribute("data-horosa-appearance")).toBe("dark");
+    expect(resolveThemeCssToken(mockElement, "--gold-primary")).toBe(APP_THEMES.ink.colors.accent);
+    expect(resolveThemeCssToken(mockElement, "--bg-space")).toBe(APP_THEMES.ink.colors.bg);
     expect(mockElement.style.getPropertyValue("color-scheme")).toBe("dark");
   });
 
@@ -53,7 +57,7 @@ describe("iOS 26 Theme System & Components Suite", () => {
     const switchBtn = screen.getByRole("switch", { name: /只显示地支藏干十神/ });
     expect(switchBtn).toBeInTheDocument();
     expect(switchBtn).toHaveAttribute("aria-checked", "false");
-    expect(switchBtn).not.toHaveClass("checked");
+    expect(switchBtn).not.toHaveAttribute("data-checked");
 
     // Click to toggle switch
     fireEvent.click(switchBtn);
@@ -72,7 +76,7 @@ describe("iOS 26 Theme System & Components Suite", () => {
 
     const updatedSwitch = screen.getByRole("switch", { name: /只显示地支藏干十神/ });
     expect(updatedSwitch).toHaveAttribute("aria-checked", "true");
-    expect(updatedSwitch).toHaveClass("checked");
+    expect(updatedSwitch).toHaveAttribute("data-checked", "");
   });
 
   it("4. BaZiSettingsSidebar: renders iOS 26 Capsule Filter Pills for 神煞分组 and toggles correctly", () => {

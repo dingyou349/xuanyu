@@ -1,6 +1,11 @@
 import { chooseSelectValue } from "./helpers/select";
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { readLiuyaoCaseSettings } from "../src/platform/liuyao/caseSettings";
@@ -23,7 +28,7 @@ const table = (name: string) => screen.getByRole("table", { name: `${name}装卦
 const row = (name: string, pos: number) => within(table(name)).getByRole("row", { name: `第${pos}爻` });
 const snapshot = () => collectMountedAiSnapshots().find(item => item.id === "liuyao.hexagram")?.text || "";
 const positions = (name: string) => within(table(name)).getAllByRole("row").slice(1).map(item => item.getAttribute("aria-label"));
-beforeEach(() => { localStorage.clear(); __resetTechniqueSnapshots(); });
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); });
 afterEach(() => { vi.restoreAllMocks(); __resetTechniqueSnapshots(); });
 
 it("动卦显示五张真实关联卦表，逐爻数据与参考端一致", async () => {
@@ -36,18 +41,18 @@ it("动卦显示五张真实关联卦表，逐爻数据与参考端一致", asyn
   expect(within(primary).getByRole("row", { name: "第5爻" })).toHaveTextContent("酉金兄弟");
   expect(within(primary).getByRole("row", { name: "第5爻" })).toHaveTextContent("进神");
   for (const name of names) expect(positions(name)).toEqual([6, 5, 4, 3, 2, 1].map(n => `第${n}爻`));
-  const keys = ["bian", "hu", "fu", "zong", "cuo"];
+  const keys = ["bian", "hu", "fu", "zong", "cuo"] as const;
   for (let i = 0; i < names.length; i++) {
-    const data = computed.analysis.related[keys[i]];
-    expect(table(names[i]).closest("section")).toHaveTextContent(data.name);
-    for (const yao of data.yaos) {
+    const data = computed.analysis!.related![keys[i]]!;
+    expect(table(names[i]).closest("section")).toHaveTextContent(data.name!);
+    for (const yao of data.yaos!) {
       const actual = row(names[i], yao.pos);
-      expect(actual).toHaveTextContent(yao.zhi);
-      expect(actual).toHaveTextContent(yao.wuxing);
-      expect(actual).toHaveTextContent(yao.liuqin);
-      expect(actual).toHaveTextContent(data.gans[yao.pos - 1]);
-      const marks = data.riYue.perYao.find((entry: any) => entry.pos === yao.pos);
-      for (const tag of [...marks.day.tags, ...marks.month.tags]) expect(actual).toHaveTextContent(tag.t);
+      expect(actual).toHaveTextContent(yao.zhi!);
+      expect(actual).toHaveTextContent(yao.wuxing!);
+      expect(actual).toHaveTextContent(yao.liuqin!);
+      expect(actual).toHaveTextContent(data.gans![yao.pos - 1]);
+      const marks = data.riYue!.perYao.find((entry: any) => entry.pos === yao.pos)!;
+      for (const tag of [...marks.day!.tags, ...marks.month!.tags]) expect(actual).toHaveTextContent(tag.t);
     }
   }
   // 参考端同一小过卦：之卦第五爻为丁酉金兄弟，神煞桃花。
@@ -101,7 +106,7 @@ it("之卦简显只保留非动爻的爻象与地支，仅装变爻和静卦禁�
   expect(screen.getByLabelText("六爻之卦简显")).toHaveAttribute("aria-checked", disabledState);
   expect(table("互卦")).toBeInTheDocument();
   view.unmount();
-  localStorage.clear();
+  localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true);
   render(<LiuYaoNativeBoard chart={{ ...chart, params: { ...params, moving: "" } }} />);
   await screen.findByRole("list", { name: "本卦六爻 雷山小过" });
   fireEvent.click(screen.getByRole("tab", { name: "装卦" }));
@@ -165,14 +170,14 @@ it("六神和神煞列随开关同时作用于本卦与关联卦，空选择不�
 
 it("缺失或重复逐爻数据时拒绝显示完整关联卦表", async () => {
   const computed = computeLiuyaoCase(params);
-  const hu = computed.analysis.related.hu;
-  expect(hasCompleteRelatedData(hu, computed.analysis.settings)).toBe(true);
-  expect(hasCompleteRelatedData({ ...hu, yaos: [...hu.yaos.slice(0, 5), hu.yaos[0]] }, computed.analysis.settings)).toBe(false);
-  const sparse = [...hu.gans]; delete sparse[2];
-  expect(hasCompleteRelatedData({ ...hu, gans: sparse }, computed.analysis.settings)).toBe(false);
-  expect(hasCompleteRelatedData({ ...hu, riYue: { perYao: [] } }, computed.analysis.settings)).toBe(false);
+  const hu = computed.analysis!.related!.hu!;
+  expect(hasCompleteRelatedData(hu, computed.analysis!.settings)).toBe(true);
+  expect(hasCompleteRelatedData({ ...hu, yaos: [...hu.yaos!.slice(0, 5), hu.yaos![0]] }, computed.analysis!.settings)).toBe(false);
+  const sparse = [...hu.gans!]; delete sparse[2];
+  expect(hasCompleteRelatedData({ ...hu, gans: sparse }, computed.analysis!.settings)).toBe(false);
+  expect(hasCompleteRelatedData({ ...hu, riYue: { perYao: [] } }, computed.analysis!.settings)).toBe(false);
   vi.spyOn(computeModule, "computeLiuyaoCase").mockReturnValue({
-    ...computed, analysis: { ...computed.analysis, related: { ...computed.analysis.related, hu: { ...hu, yaos: [] } } },
+    ...computed, analysis: { ...computed.analysis, related: { ...computed.analysis!.related, hu: { ...hu, yaos: [] } } },
   });
   render(<LiuYaoNativeBoard chart={chart} />);
   await screen.findByRole("list", { name: "本卦六爻 雷山小过" });
@@ -184,7 +189,7 @@ it("缺失或重复逐爻数据时拒绝显示完整关联卦表", async () => {
 
 it("显式全选覆盖旧计算结果的子集，未提供设置时仍读取结果中的选择", () => {
   const computed = computeLiuyaoCase(params);
-  const stale = { ...computed.analysis, settings: { ...computed.analysis.settings, relatedCards: ["bian"] } };
+  const stale = { ...computed.analysis, settings: { ...computed.analysis!.settings, relatedCards: ["bian"] } };
   const input = { result: stale, cast: computed.cast, nongli: computed.nongli, params };
   expect(buildLiuYaoSnapshotText({ ...input, settings: { ...stale.settings, relatedCards: null } })).toContain("互卦逐爻（初→上）");
   expect(buildLiuYaoSnapshotText({ ...input, settings: {} })).not.toContain("互卦逐爻（初→上）");
@@ -195,8 +200,8 @@ it("缺少宫位元数据时不向用户显示 undefined", async () => {
   const computed = computeLiuyaoCase(params);
   vi.spyOn(computeModule, "computeLiuyaoCase").mockReturnValue({
     ...computed,
-    analysis: { ...computed.analysis, related: { ...computed.analysis.related,
-      hu: { ...computed.analysis.related.hu, palaceType: { palace: "坎" } },
+    analysis: { ...computed.analysis, related: { ...computed.analysis!.related,
+      hu: { ...computed.analysis!.related!.hu, palaceType: { palace: "坎" } },
     } },
   });
   render(<LiuYaoNativeBoard chart={chart} />);
@@ -213,9 +218,9 @@ it("六十四卦的静卦和动卦关联结果均通过完整性校验", () => {
     for (const moving of ["", "5"]) {
       const computed = computeLiuyaoCase({ ...params, lines, moving });
       expect(computed.ok, `卦 ${bits}，动爻 ${moving || "无"}`).toBe(true);
-      const keys = moving ? ["bian", "hu", "fu", "zong", "cuo"] : ["hu", "fu", "zong", "cuo"];
+      const keys = moving ? (["bian", "hu", "fu", "zong", "cuo"] as const) : (["hu", "fu", "zong", "cuo"] as const);
       for (const key of keys) {
-        expect(hasCompleteRelatedData(computed.analysis.related[key], computed.analysis.settings),
+        expect(hasCompleteRelatedData(computed.analysis!.related![key], computed.analysis!.settings),
           `卦 ${bits}，动爻 ${moving || "无"}，${key}`).toBe(true);
       }
     }

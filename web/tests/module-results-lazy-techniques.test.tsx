@@ -8,7 +8,7 @@ vi.mock("../src/renderers/taiyi/TaiYiNativeBoard", () => {
   loads.taiyi++;
   return { TaiYiNativeBoard: () => <div data-testid="taiyi-result" /> };
 });
-vi.mock("../src/renderers/LuoPanDial", () => {
+vi.mock("../src/renderers/luopan/LuoPanDial", () => {
   loads.fengshui++;
   return { LuoPanDial: () => <div data-testid="fengshui-result" /> };
 });

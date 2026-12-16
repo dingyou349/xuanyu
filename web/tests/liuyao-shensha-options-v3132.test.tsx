@@ -1,6 +1,11 @@
 import { chooseSelectElementValue } from "./helpers/select";
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { collectMountedAiSnapshots } from "../src/ai/snapshotRegistry";
@@ -19,15 +24,15 @@ const chart = { kind: "guazhan", params };
 const settingKey = "horosa.liuyao.settings.v1";
 const snapshot = () => collectMountedAiSnapshots().find(item => item.id === "liuyao.hexagram")?.text || "";
 
-beforeEach(() => { localStorage.clear(); __resetTechniqueSnapshots(); });
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); });
 afterEach(() => __resetTechniqueSnapshots());
 
 it("庚日贵人歌诀切换真实落爻，并保存设置与更新文本快照", async () => {
   const initial = computeLiuyaoCase(params);
   expect(initial.ok).toBe(true);
-  expect(initial.analysis.shenSha.shaMap["天乙贵人"]).toEqual(["丑", "未"]);
+  expect(initial.analysis!.shenSha!.shaMap!["天乙贵人"]).toEqual(["丑", "未"]);
   const alternative = computeLiuyaoCase({ ...params, liuyaoSettings: { guirenFa: "geng_ma_hu" } });
-  expect(alternative.analysis.shenSha.shaMap["天乙贵人"]).toEqual(["寅", "午"]);
+  expect(alternative.analysis!.shenSha!.shaMap!["天乙贵人"]).toEqual(["寅", "午"]);
   const save = vi.fn();
   render(<LiuYaoNativeBoard chart={chart} onSaveParams={save} />);
   await screen.findByRole("list", { name: "本卦六爻 地天泰" });
@@ -139,7 +144,7 @@ it("日／年起例及基础选择影响真实逐爻，清空和恢复默认正�
     const headers = within(table).getAllByRole("columnheader");
     const index = headers.findIndex(header => header.textContent?.trim() === "神煞");
     expect(index).toBeGreaterThanOrEqual(0);
-    for (const item of expected.analysis.shenSha.perYao) {
+    for (const item of expected.analysis!.shenSha!.perYao!) {
       const row = within(table).getByRole("row", { name: `第${item.pos}爻` });
       const cell = within(row).getAllByRole("cell")[index];
       for (const name of item.shensha.slice(0, 4)) expect(cell).toHaveTextContent(name);
@@ -155,7 +160,7 @@ it("扩展设置缺逐爻真值时拒绝写侧车，未来事盘值保留为无�
   expect(result.ok).toBe(true);
   const built = buildGuazhanGt({ analysis: result.analysis, cast: result.cast });
   expect(built.ok).toBe(true);
-  if (built.ok) expect(built.structuredGT.elements?.shenShaEx).toEqual({ perYao: result.analysis.shenShaEx.perYao });
+  if (built.ok) expect(built.structuredGT.elements?.shenShaEx).toEqual({ perYao: result.analysis!.shenShaEx!.perYao });
   const incomplete = { ...result.analysis, shenShaEx: null };
   expect(buildGuazhanGt({ analysis: incomplete, cast: result.cast })).toEqual({ ok: false, reason: "扩展神煞已启用但引擎未产出逐爻神煞" });
   for (const settings of [

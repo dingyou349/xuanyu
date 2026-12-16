@@ -1,7 +1,7 @@
 import { chooseSelectOption } from "./helpers/select";
 import { sourceDeck, STARQUE_SPREADS } from "../src/renderers/tarot/starqueNativeContract";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 /**
  * 塔罗 internal 端点消费验收（真实生产信封）：
@@ -26,7 +26,7 @@ vi.mock("../src/platform/tauriBridge", () => ({
   invokeUniversalBackendRpc: bridge.invoke,
 }));
 
-import { TarotSpreadBoard } from "../src/renderers/TarotSpread";
+import { TarotSpreadBoard } from "../src/renderers/tarot/TarotSpread";
 import { StarqueOpening, StarqueSynthesis } from "../src/renderers/tarot/StarqueNativeInsights";
 import {
   fetchTarotCardMeaning,
@@ -37,6 +37,7 @@ import {
 } from "../src/platform/tarot/nativeFineGrained";
 import { STARQUE_PREFS_KEY } from "../src/renderers/tarot/starqueUiPrefs";
 import { STARQUE_ARCHIVE_KEY } from "../src/renderers/tarot/starqueNativeArchive";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
 
 const VERDICT_MODES = [
   "majority", "orientation", "single", "numeric",
@@ -52,7 +53,7 @@ function coreCard(id: number, name = `原生牌${id}`) {
   };
 }
 
-/** tarot/card-meaning 生产信封（horosa_tarot::tarot_meaning_engine）。 */
+/** tarot/card-meaning 生产信封（xuanyu_tarot::tarot_meaning_engine）。 */
 function cardMeaningEnvelope(params: any) {
   const cardId = params.cardId;
   return {
@@ -186,6 +187,8 @@ function fullReportEnvelope(request: any) {
 }
 
 function installBridge() {
+  writeStudioViewMode("tarot", "pro");
+  writeStudioPinnedSidebar("tarot", true);
   bridge.isTauri.mockReturnValue(true);
   bridge.invoke.mockReset().mockImplementation(async (endpoint: string, payload: any) => {
     switch (endpoint) {
@@ -206,10 +209,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  localStorage.clear();
 });
 
 describe("塔罗 internal 端点适配器（双通道）", () => {
@@ -226,9 +227,9 @@ describe("塔罗 internal 端点适配器（双通道）", () => {
 
   it("非 0 ResultCode 与缺 Result 都显式抛错", async () => {
     bridge.invoke.mockResolvedValueOnce({ ResultCode: 7, code: "ENGINE_ERROR", message: "boom" });
-    await expect(fetchTarotCardMeaning({ cardId: 1 })).rejects.toThrow(/ResultCode=7.*boom/);
+    await expect(fetchTarotCardMeaning({ cardId: 1 })).rejects.toThrow(/塔罗排盘暂未完成：boom/);
     bridge.invoke.mockResolvedValueOnce({ ResultCode: 0 });
-    await expect(fetchTarotCardMeaning({ cardId: 1 })).rejects.toThrow(/缺少 Result/);
+    await expect(fetchTarotCardMeaning({ cardId: 1 })).rejects.toThrow(/塔罗排盘返回结果不完整/);
   });
 
   it("四个已接入端点的非 0/缺 Result 均 fail-closed", async () => {
@@ -245,9 +246,9 @@ describe("塔罗 internal 端点适配器（双通道）", () => {
     ];
     for (const [name, call] of calls) {
       bridge.invoke.mockResolvedValueOnce({ ResultCode: 5, message: `${name} failed` });
-      await expect(call(), name).rejects.toThrow(new RegExp(`ResultCode=5.*${name} failed`));
+      await expect(call(), name).rejects.toThrow(new RegExp(`塔罗排盘暂未完成：${name} failed`));
       bridge.invoke.mockResolvedValueOnce({ ResultCode: 0 });
-      await expect(call(), name).rejects.toThrow(/缺少 Result/);
+      await expect(call(), name).rejects.toThrow(/塔罗排盘返回结果不完整/);
     }
   });
 
@@ -287,7 +288,7 @@ describe("塔罗 internal 端点适配器（双通道）", () => {
     })));
     await expect(fetchTarotTiming({
       seed: "x", deckId: "rws", spreadType: "three", settings: {},
-    })).rejects.toThrow(/HTTP 400.*Tarot timing requires seed/);
+    })).rejects.toThrow(/塔罗排盘暂未完成：Tarot timing requires seed/);
   });
 
   it("verdict 自身即信封：八法/四口径精华牌完整返回，结构不符即报错", async () => {
@@ -299,7 +300,7 @@ describe("塔罗 internal 端点适配器（双通道）", () => {
     });
     bridge.invoke.mockResolvedValueOnce({ ResultCode: 0, Result: { yesNo: [] } });
     await expect(fetchTarotVerdict([{ cardId: 0, isReversed: false }]))
-      .rejects.toThrow(/verdict.*结构不可用/);
+      .rejects.toThrow(/塔罗定局结果暂未生成/);
   });
 
   it("opening-of-key 的源错误对象是真实结果，不当成传输成功数据", async () => {
@@ -335,13 +336,13 @@ describe("塔罗页签消费 internal 端点", () => {
     render(<TarotSpreadBoard />);
     await waitFor(() => expect(screen.getAllByText("原生牌0").length).toBeGreaterThan(0));
     fireEvent.click(screen.getByRole("tab", { name: "牌义" }));
-    const run = await screen.findByRole("button", { name: "Rust 逐牌释义（当前读法）" });
+    const run = await screen.findByRole("button", { name: "查看逐牌释义（当前读法）" });
     fireEvent.click(run);
     await waitFor(() => expect(bridge.invoke).toHaveBeenCalledWith(
       "tarot/card-meaning",
       expect.objectContaining({ cardId: 0, reversalMode: "stored", reversed: false }),
     ));
-    await waitFor(() => expect(screen.getByLabelText("Rust 原生逐牌释义").textContent)
+    await waitFor(() => expect(screen.getByLabelText("逐牌释义").textContent)
       .toContain("原生释义[stored·正]：原生牌0"));
     expect(bridge.invoke).toHaveBeenCalledWith(
       "tarot/card-meaning",
@@ -363,7 +364,7 @@ describe("塔罗页签消费 internal 端点", () => {
         ]),
       }),
     ));
-    const panel = await screen.findByLabelText("原生八法全判定");
+    const panel = await screen.findByLabelText("八法全判定");
     await waitFor(() => expect(panel.textContent).toContain("数字阈值"));
     expect(panel.textContent).toContain("NO 否");
     expect(panel.textContent).toContain("愚人廿二·不含宫廷");
@@ -383,7 +384,7 @@ describe("塔罗页签消费 internal 端点", () => {
     expect([...methods].sort()).toEqual(
       ["ace_hunt", "decan_full", "major_number", "major_zodiac", "suit_unit"],
     );
-    const panel = await screen.findByLabelText("原生五法计时");
+    const panel = await screen.findByLabelText("五法计时");
     await waitFor(() => expect(panel.textContent).toContain("ace_hunt 原生计时行"));
     expect(panel.textContent).toContain("major_zodiac 原生计时行");
   });
@@ -438,7 +439,6 @@ describe("塔罗页签消费 internal 端点", () => {
     await waitFor(() => expect(panel.textContent).toContain("生命树质点"));
   });
 });
-
 
 it("keeps the native reading section heading level in shared cards", () => {
   const {container} = render(<StarqueSynthesis summary={{total: 3, majors: 1}} />);

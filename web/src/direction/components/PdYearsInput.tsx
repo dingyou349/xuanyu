@@ -2,7 +2,6 @@ import { Button as ShadcnButton } from "@/components/ui/button";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import React,{useEffect,useRef} from 'react';
 import {normalizePdYears} from '../pdYears';
-import './PdYearsInput.css';
 
 type Props={value:number;onChange:(value:number)=>void;onDirty:()=>void;className?:string;label?:string};
 
@@ -47,7 +46,9 @@ export function PdYearsInput({value,onChange,onDirty,className,label}:Props){
     element.value=String(next);
     if(next!==latestValue.current)apply(next);
   };
-  const stepper=(direction:1|-1)=><ShadcnButton unstyled type="button" className="pd-years-stepper-button"
+  const compact=Boolean(className);
+  const stepper=(direction:1|-1)=><ShadcnButton unstyled type="button"
+    className={`pd-years-stepper-button box-border m-0 min-h-0 min-w-0 flex-1 w-full cursor-pointer rounded-none border-0 border-l border-xy-border-strong bg-xy-surface-raised p-0 text-[6px] leading-none text-xy-text-secondary shadow-none disabled:cursor-default disabled:opacity-35${direction===-1?' border-t border-t-xy-border-strong':''}${compact?'':' max-[767px]:min-h-[44px] max-[767px]:min-w-[44px] max-[767px]:text-[11px] max-[767px]:border-t-0'}`}
     aria-label={`${direction===1?'增加':'减少'}${label||'年数'}`}
     disabled={direction===1?value>=3000:value<=1}
     onPointerDown={event=>startRepeat(event,direction)} onPointerUp={stopRepeat}
@@ -60,9 +61,9 @@ export function PdYearsInput({value,onChange,onDirty,className,label}:Props){
     <span aria-hidden="true">{direction===1?'▲':'▼'}</span>
   </ShadcnButton>;
 
-  return <span className={`pd-years-control${className?' pd-years-control--compact':''}`}>
+  return <span className={`pd-years-control relative mt-[7px] inline-flex w-full min-w-0${compact?' pd-years-control--compact w-[68px]':''}`}>
     <ShadcnInput unstyled ref={input} type="number" min={1} max={3000} step={1}
-      className={`${className||''} pd-years-field`} aria-label={label}
+      className={`${className||''} pd-years-field mt-0 box-border w-full min-w-0 pr-[25px]${compact?'':' max-[767px]:pr-[94px]'}`} aria-label={label}
       defaultValue={initial.current} onFocus={()=>{focused.current=true;}}
       onChange={event=>{
         const element=event.currentTarget;
@@ -82,6 +83,6 @@ export function PdYearsInput({value,onChange,onDirty,className,label}:Props){
         event.preventDefault();step((event.key==='ArrowUp'?1:-1)*(event.shiftKey?10:1));
       }}
       onBlur={event=>{focused.current=false;commit(event.currentTarget);}}/>
-    <span className="pd-years-stepper">{stepper(1)}{stepper(-1)}</span>
+    <span className={`pd-years-stepper absolute top-px right-px bottom-px flex w-[21px] flex-col overflow-hidden rounded-r-[5px] focus-within:opacity-100${compact?'':' max-[767px]:top-0 max-[767px]:right-0 max-[767px]:bottom-0 max-[767px]:w-[88px] max-[767px]:flex-row-reverse max-[767px]:opacity-100'}`}>{stepper(1)}{stepper(-1)}</span>
   </span>;
 }

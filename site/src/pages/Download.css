@@ -1,0 +1,448 @@
+/* 玄语官网下载与多平台状态页样式（Apple Downloads 风格） */
+@reference "../styles/tailwind.css";
+@layer components {
+  .release-meta {
+    @apply flex items-center flex-wrap;
+    gap: 10px 12px;
+    color: var(--xy-text-muted);
+    font-size: 13px;
+  }
+
+  .release-meta strong {
+    color: var(--xy-text);
+    font-family: var(--site-font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* =========================================================
+     Spotlight Web App Launch Card
+     ========================================================= */
+
+  .download-spotlight {
+    margin-top: clamp(32px, 4vw, 48px);
+  }
+
+  .online-download-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    padding: clamp(28px, 4vw, 48px);
+    border: 1px solid color-mix(in oklab, var(--xy-accent) 32%, var(--xy-border));
+    border-radius: 24px;
+    background:
+      radial-gradient(
+        68% 92% at 96% 6%,
+        color-mix(in oklab, var(--xy-accent) 14%, transparent) 0%,
+        transparent 72%
+      ),
+      var(--xy-surface-raised);
+    box-shadow: var(--xy-shadow-sheet);
+  }
+
+  .online-download-card__body {
+    max-width: 62ch;
+  }
+
+  .online-download-card h2 {
+    margin-top: 16px;
+    color: var(--xy-text);
+    font-family: var(--site-font-ui);
+    font-size: clamp(1.625rem, 2.8vw, 2.35rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.14;
+    text-wrap: balance;
+  }
+
+  .online-download-card__lead {
+    margin-top: 14px;
+    color: var(--xy-text-secondary);
+    font-size: 15.5px;
+    line-height: 1.68;
+  }
+
+  .online-download-card__list {
+    display: grid;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .online-download-card__list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--xy-text-secondary);
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+
+  .online-download-card__list svg {
+    flex: 0 0 auto;
+    margin-top: 0.25em;
+    color: var(--xy-accent);
+  }
+
+  .online-download-card__action {
+    flex: 0 0 auto;
+  }
+
+  .download-pill-btn {
+    border-radius: var(--xy-radius-full);
+    padding-inline: 28px;
+  }
+
+  /* =========================================================
+     Release Status Banner
+     ========================================================= */
+
+  .download-notice {
+    margin-top: 20px;
+  }
+
+  .release-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: clamp(18px, 2.4vw, 24px);
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-lg, 16px);
+    background: var(--xy-surface-sunken);
+  }
+
+  .release-banner__mark {
+    @apply inline-flex items-center justify-center flex-none;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-surface-raised);
+    color: var(--xy-accent);
+  }
+
+  .release-banner__copy h2 {
+    color: var(--xy-text);
+    font-family: var(--site-font-ui);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .release-banner__copy p {
+    max-width: 65ch;
+    margin-top: 6px;
+    color: var(--xy-text-secondary);
+    font-size: 14px;
+    line-height: 1.66;
+  }
+
+  /* =========================================================
+     3-Card Platform Grid (24px Radii)
+     ========================================================= */
+
+  .platform-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+    padding-top: 28px;
+    padding-bottom: 12px;
+  }
+
+  .platform-card {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+    padding: clamp(24px, 2.8vw, 32px);
+    border: 1px solid var(--xy-border);
+    border-radius: 24px;
+    background: var(--xy-surface);
+    transition:
+      border-color var(--xy-fast, 160ms) var(--xy-ease, ease),
+      box-shadow var(--xy-fast, 160ms) var(--xy-ease, ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .platform-card:hover {
+      border-color: var(--xy-border-strong);
+      box-shadow: 0 12px 32px color-mix(in oklab, var(--xy-bg-deep) 18%, transparent);
+    }
+  }
+
+  .platform-card__head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .platform-card__head h2 {
+    color: var(--xy-text);
+    font-family: var(--site-font-ui);
+    font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.22;
+  }
+
+  .platform-card__specs {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .platform-card__specs > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 14px;
+    border-top: 1px solid var(--xy-border);
+  }
+
+  .platform-card dt {
+    color: var(--xy-text-muted);
+    font-family: var(--site-font-ui);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .platform-card dd {
+    color: var(--xy-text-secondary);
+    font-size: 13.5px;
+    line-height: 1.65;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .platform-card__artifact {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-lg, 14px);
+    background: var(--xy-surface-sunken);
+  }
+
+  .platform-card__artifact > div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .platform-card__artifact code,
+  .platform-card__sha code {
+    color: var(--xy-text);
+    font-family: var(--site-font-mono);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .platform-card__actions {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--xy-border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .platform-card__actions .button {
+    border-radius: var(--xy-radius-full);
+  }
+
+  .platform-card__pending-note {
+    color: var(--xy-text-muted);
+    font-size: 12.5px;
+    line-height: 1.55;
+    text-align: center;
+  }
+
+  /* =========================================================
+     Minimalist Verification, History & Notes
+     ========================================================= */
+
+  .download-verification {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 40px 6vw;
+    padding-block: clamp(56px, 6.5vw, 88px);
+    border-top: 1px solid var(--xy-border);
+    margin-top: clamp(40px, 5vw, 64px);
+  }
+
+  .download-verification__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-lg, 14px);
+    background: var(--xy-surface);
+    color: var(--xy-accent);
+  }
+
+  .download-verification__intro h2 {
+    margin-top: 18px;
+    color: var(--xy-text);
+    font-family: var(--site-font-ui);
+    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+    font-weight: 600;
+    letter-spacing: -0.028em;
+    line-height: 1.14;
+  }
+
+  .download-verification__intro > p {
+    max-width: 52ch;
+    margin-top: 14px;
+    color: var(--xy-text-secondary);
+    font-size: 15px;
+    line-height: 1.68;
+  }
+
+  .download-verification__rules {
+    padding: 8px clamp(20px, 2.8vw, 28px);
+    border: 1px solid var(--xy-border);
+    border-radius: 20px;
+    background: var(--xy-surface);
+    align-self: start;
+  }
+
+  .verification-rule {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 14px;
+    padding-block: 18px;
+  }
+
+  .verification-rule + .verification-rule {
+    border-top: 1px solid var(--xy-border);
+  }
+
+  .verification-rule span {
+    color: var(--xy-accent);
+    font-family: var(--site-font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    padding-top: 2px;
+  }
+
+  .verification-rule p {
+    color: var(--xy-text-secondary);
+    font-size: 14.5px;
+    line-height: 1.66;
+  }
+
+  .download-history {
+    padding-block: clamp(44px, 5vw, 64px);
+    border-top: 1px solid var(--xy-border);
+  }
+
+  .download-history__head {
+    @apply flex items-end justify-between;
+    gap: 24px;
+  }
+
+  .download-history__head h2 {
+    color: var(--xy-text);
+    font-family: var(--site-font-ui);
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.024em;
+  }
+
+  .download-history__head > p {
+    max-width: 44ch;
+    color: var(--xy-text-muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  .download-history__empty {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 22px;
+    padding: 20px 24px;
+    border: 1px dashed var(--xy-border-strong);
+    border-radius: var(--xy-radius-lg, 16px);
+    background: var(--xy-surface-sunken);
+    color: var(--xy-text-muted);
+  }
+
+  .download-history__empty > span {
+    color: var(--xy-text-muted);
+    font-family: var(--site-font-mono);
+    font-size: 16px;
+  }
+
+  .download-history__empty p {
+    font-size: 14px;
+  }
+
+  .download-notes {
+    padding-block: clamp(40px, 5vw, 64px) clamp(64px, 8vw, 96px);
+    border-top: 1px solid var(--xy-border);
+  }
+
+  .download-notes h2 {
+    color: var(--xy-text);
+    font-family: var(--site-font-ui);
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+  }
+
+  .download-notes > p {
+    max-width: 65ch;
+    margin-top: 14px;
+    color: var(--xy-text-secondary);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .download-notes .download-notes__secondary {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--xy-border);
+    color: var(--xy-text-muted);
+    font-size: 13.5px;
+  }
+
+  @media (max-width: 1024px) {
+    .platform-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 960px) {
+    .download-verification {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 780px) {
+    .online-download-card,
+    .download-history__head {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .online-download-card__action,
+    .online-download-card__action .button {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .download-card,
+    .online-download-card {
+      transition: none;
+    }
+  }
+}

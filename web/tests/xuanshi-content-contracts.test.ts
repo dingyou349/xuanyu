@@ -159,7 +159,7 @@ describe("玄学史地图 · 朝代口径", () => {
 
   it("离线地图的字段、完整名单和排序与 Rust 复用同一份星阙回包", async () => {
     const fixture = JSON.parse(await fs.readFile(path.resolve(process.cwd(),
-      "../rust/horosa-core/tests/fixtures/xuanshi-events-original.json"), "utf8"));
+      "../rust/xuanyu-core/tests/fixtures/xuanshi-events-original.json"), "utf8"));
     const mapCases = fixture.cases.filter((item: { action: string }) => item.action === "map");
     expect(mapCases).toHaveLength(5);
     for (const { name, payload, expected } of mapCases) {

@@ -42,7 +42,7 @@ const COPY_CALLS = new Set([
 const ROOTS = [
   "src/renderers",
   "src/components/result",
-  "src/components/moduleForm",
+  "src/components/module-form",
   "src/ResultPanel.tsx",
 ];
 

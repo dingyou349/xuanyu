@@ -6,7 +6,7 @@ import { civilInputDateToSlash } from "../platform/calendar/civilCalendar";
 /** Original Windows astroextra.py cycle methods. Only native Swiss output. */
 import {useEffect,useMemo,useState} from "react";
 import {invokeAstroPredictiveNative} from "./astroPredictiveNativeRpc";
-import {XQCheckbox} from '../components/xq-ui/XQCheckbox';
+import {CheckboxField} from '../components/shared/CheckboxField';
 type Mode="great_conjunctions"|"planet_cycles"|"barbault"|"eclipse_detail";
 type Event={jd:number;year:number;month:number;day:number;hour:number;lon:number;sign:number};
 type Point={year:number;month:number;index:number;kind?:string};
@@ -57,7 +57,7 @@ export function AstroOriginalCyclesAuditPanel({zone="+00:00"}:{zone?:string}){
  },[open,valid,method,params]);
  const events=data?.conjunctions||data?.events||[];
  return <section aria-label="慢星周期与食时长定则">
-  <XQCheckbox className="direction-month-extension-toggle" ariaLabel="展开慢星周期" checked={open} onChange={setOpen}
+  <CheckboxField className="direction-month-extension-toggle" ariaLabel="展开慢星周期" checked={open} onChange={setOpen}
    label="木土大合相／任意双星周期／Barbault 聚散指数／食时长定则"/>
   {open&&<>
    <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>

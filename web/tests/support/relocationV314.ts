@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { chartZoneCurrentCivil } from '../../src/renderers/astroOriginalRadixParams';
+import { chartZoneCurrentCivil } from '../../src/renderers/astro/astroOriginalRadixParams';
 
 const cases: any[] = JSON.parse(gunzipSync(readFileSync('tests/fixtures/ai-relocation-mount-v314-oracle.json.gz')).toString('utf8')).cases;
 export const relocationLondon = cases.find(item => item.id === 'london');

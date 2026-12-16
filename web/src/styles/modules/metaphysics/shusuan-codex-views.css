@@ -1,0 +1,326 @@
+@layer components {
+/* ── 5. 河洛双卦优先舞台 & 鬼谷百格印章 & 参评时间轴 & 古法演算链 ── */
+.heluo-codex-hero {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.heluo-details-disclosure {
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface);
+  padding: 8px 12px;
+}
+.heluo-details-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--xy-text);
+  cursor: pointer;
+}
+.heluo-details-summary::-webkit-details-marker { display: none; }
+.fendjing-medallion-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--xy-accent) 36%, var(--xy-border));
+  border-radius: var(--xy-radius-md);
+  background: color-mix(in srgb, var(--xy-surface) 90%, var(--xy-accent-soft));
+  box-shadow: inset 0 1px 0 var(--xy-specular-top);
+}
+.fendjing-medallion-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 78px;
+  height: 78px;
+  border: 1.5px solid var(--xy-accent);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface-raised);
+  color: var(--xy-accent);
+  font-family: var(--xy-font-display, var(--font-serif));
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--xy-accent) 12%, transparent);
+}
+.fendjing-medallion-seal strong { font-size: 24px; line-height: 1.1; letter-spacing: 0.08em; }
+.fendjing-medallion-seal span { font-size: 10.5px; color: var(--xy-text-muted); margin-top: 2px; }
+.fendjing-quick-stems {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface);
+}
+.canping-timeline-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  scrollbar-width: none;
+}
+@supports not (scrollbar-width: none) {
+  .canping-timeline-strip::-webkit-scrollbar { display: none; }
+}
+.canping-decade-btn {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 68px;
+  padding: 6px 9px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-sm);
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.canping-decade-btn strong { font-size: 13px; color: var(--xy-text); }
+.canping-decade-btn[aria-pressed="true"] {
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+.canping-decade-btn[aria-pressed="true"] strong { color: var(--xy-accent); }
+.shusuan-chain-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.shusuan-chain-step {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 9px 11px;
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface);
+  min-width: 0;
+}
+.shusuan-chain-index {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.shusuan-chain-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.shusuan-chain-label { font-size: 12px; font-weight: 700; color: var(--xy-text); }
+.shusuan-chain-formula { font-size: 11.5px; color: var(--xy-text-muted); overflow-wrap: anywhere; }
+.shusuan-chain-result { font-size: 13px; font-weight: 700; color: var(--xy-accent); font-variant-numeric: tabular-nums; }
+
+/* ── 6. 两段式参数分组（现代原生 details 折叠过渡） ── */
+.shusuan-opt-group {
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface);
+  overflow: hidden;
+}
+.shusuan-opt-group-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--xy-text);
+  cursor: pointer;
+  user-select: none;
+}
+.shusuan-opt-group-summary::-webkit-details-marker { display: none; }
+.shusuan-opt-group-chevron {
+  transition: transform 180ms var(--xy-ease-spring, ease);
+  color: var(--xy-text-muted);
+  flex-shrink: 0;
+}
+.shusuan-opt-group[open] > .shusuan-opt-group-summary .shusuan-opt-group-chevron {
+  transform: rotate(90deg);
+}
+.shusuan-opt-group-badge {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.shusuan-opt-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 10px 10px;
+}
+
+/* ── 7. 九派图谱导览弹窗 ── */
+.shusuan-guide-modal-popup {
+  width: min(760px, 92vw);
+  max-width: min(760px, 92vw);
+}
+.shusuan-guide-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 2px;
+}
+.shusuan-guide-section-title {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--xy-text-secondary);
+  letter-spacing: 0.04em;
+  text-align: left;
+}
+.shusuan-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 8px;
+}
+.shusuan-guide-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  gap: 6px;
+  padding: 11px 12px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 140ms ease;
+}
+.shusuan-guide-card[data-active="true"] {
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+}
+.shusuan-guide-card-head {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.shusuan-guide-card-name { font-size: 14px; font-weight: 700; color: var(--xy-text); }
+.shusuan-guide-card-tag {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  color: var(--xy-text-secondary);
+  white-space: nowrap;
+}
+.shusuan-guide-card-desc { margin: 0; font-size: 12px; color: var(--xy-text-secondary); line-height: 1.5; }
+.shusuan-guide-card-foot { font-size: 11px; color: var(--xy-text-muted); }
+
+/* ── 8. 容器自适应响应式表格（窄屏自动卡片化） ── */
+.shusuan-responsive-table {
+  container-type: inline-size;
+  container-name: shusuan-table;
+  max-width: 100%;
+  overflow-x: auto;
+}
+@container shusuan-table (max-width: 520px) {
+  .shusuan-responsive-table table[data-mobile-cards="true"],
+  .shusuan-responsive-table table[data-mobile-cards="true"] tbody,
+  .shusuan-responsive-table table[data-mobile-cards="true"] tr,
+  .shusuan-responsive-table table[data-mobile-cards="true"] td {
+    display: block;
+    width: 100%;
+  }
+  .shusuan-responsive-table table[data-mobile-cards="true"] thead {
+    display: none;
+  }
+  .shusuan-responsive-table table[data-mobile-cards="true"] tr {
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface);
+  }
+  .shusuan-responsive-table table[data-mobile-cards="true"] td {
+    border-bottom: 0;
+    padding: 3px 0;
+  }
+  .shusuan-responsive-table table[data-mobile-cards="true"] td[data-label]::before {
+    content: attr(data-label) "：";
+    display: inline-block;
+    margin-right: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--xy-text-muted);
+  }
+}
+
+/* ── 9. 精细悬停（仅支持 hover 指针设备）与窄屏回落 ── */
+@media (hover: hover) and (pointer: fine) {
+  .shusuan-ke-pill:hover,
+  .shusuan-filter-chip:hover,
+  .shusuan-verse-action-btn:hover,
+  .canping-decade-btn:hover,
+  .shusuan-guide-card:hover {
+    border-color: var(--xy-accent);
+    color: var(--xy-text);
+  }
+  .shusuan-ke-step-btn:not(:disabled):hover {
+    border-color: var(--xy-accent);
+    color: var(--xy-accent);
+  }
+  .shusuan-opt-group-summary:hover {
+    background: color-mix(in srgb, var(--xy-surface-raised) 86%, var(--xy-accent-soft));
+  }
+}
+
+@media (max-width: 767px) {
+  .heluo-codex-hero { grid-template-columns: minmax(0, 1fr); }
+  .fendjing-medallion-hero { grid-template-columns: minmax(0, 1fr); }
+  .fendjing-medallion-seal { width: 64px; height: 64px; }
+  .shusuan-ke-pill,
+  .shusuan-filter-chip,
+  .shusuan-verse-action-btn {
+    min-height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shusuan-ke-pill,
+  .shusuan-verse-card,
+  .shusuan-verse-action-btn,
+  .shusuan-filter-chip,
+  .shusuan-guide-card,
+  .shusuan-opt-group-chevron {
+    transition: none;
+  }
+}
+}

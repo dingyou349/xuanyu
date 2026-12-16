@@ -133,9 +133,7 @@ pub fn faction(id: &str) -> &'static str {
     }
 }
 
-fn sign_index(sign: &str) -> Option<usize> {
-    crate::dignities::SIGN_LIST.iter().position(|s| *s == sign)
-}
+use crate::dignities::sign_index;
 
 /// `classical_tables.degree_gender`：阳性度 → `masculine`，否则 `feminine`。
 pub fn degree_gender(sign: &str, signlon: f64) -> Option<&'static str> {
@@ -269,7 +267,7 @@ pub fn is_above_horizon(ra: f64, decl: f64, mc_ra: f64, lat: f64) -> bool {
 
 /// `PerChart.hayyiz`（`perchart.py:3089-3118`）。
 pub fn hayyiz(id: &str, sign: &str, above_horizon: bool, is_diurnal: bool) -> &'static str {
-    const SEVEN: [&str; 7] = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"];
+    use crate::dignities::SEVEN_PLANETS as SEVEN;
     if !SEVEN.contains(&id) || !above_horizon {
         return "None";
     }

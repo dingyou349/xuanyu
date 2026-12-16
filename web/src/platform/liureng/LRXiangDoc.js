@@ -16,7 +16,7 @@
 // 注：渲染层一律不标技法出处（不写人名/书名）。
 
 import * as LRConst from './LRConst.js';
-import { ZhangSheng, ZSList } from './LRZhangSheng.js';
+import { zhangShengPhaseOf } from './LRZhangSheng.js';
 import { getShenPublic } from './LRShenJiangDoc.js';
 import { buildQimenXiangTipObj } from './QimenXiangDoc.js';
 
@@ -55,19 +55,8 @@ const REL_NOTE = {
 
 // 选定五行于某支的十二长生状态（沿用既有「十二长生」口径：ZhangSheng.wxphase['<五行>_<长生名>'] = 支，此处反查支→长生名）。
 function getZhangShengState(elem, branch){
-	try{
-		if(!elem || !branch || !ZhangSheng || !ZhangSheng.wxphase || !Array.isArray(ZSList)){
-			return '';
-		}
-		for(let i=0; i<ZSList.length; i++){
-			if(ZhangSheng.wxphase[`${elem}_${ZSList[i]}`] === branch){
-				return ZSList[i];
-			}
-		}
-		return '';
-	}catch(e){
-		return '';
-	}
+	if(!elem || !branch){ return ''; }
+	return zhangShengPhaseOf(elem, branch);
 }
 
 // 天干象意（复用遁甲「十天干」）。返回去标题的文本行数组；遁甲数据缺失时返回空数组。

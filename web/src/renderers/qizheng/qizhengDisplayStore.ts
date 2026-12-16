@@ -1,11 +1,11 @@
 import { GUOLAO_ALL_ASPECTS, MOIRA_PLANET_DEFS } from './qizhengConstants';
 import { normalizeAscRaMode } from '../../platform/suzhan/ascRaMode';
 
-export const QIZHENG_DISPLAY_KEY = 'horosa.qizheng.display.v1';
-export const QIZHENG_DISPLAY_EVENT = 'horosa:qizheng-display-changed';
+export const QIZHENG_DISPLAY_KEY = 'xuanyu.qizheng.display.v1';
+export const QIZHENG_DISPLAY_EVENT = 'xuanyu:qizheng-display-changed';
 
 /** 七政显示偏好仅含界面设置，不含命盘数据。 */
-export function defaultQizhengDisplay() {
+function defaultQizhengDisplay() {
   return {
     dignity: true, showAspects: false,
     aspects: ['會', '衝', '刑', '合', '半合'], aspectOrbs: {} as Record<string, number>,

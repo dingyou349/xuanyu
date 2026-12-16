@@ -24,8 +24,8 @@ export function indiaContractParams(source: Record<string, unknown>): Record<str
   if (Array.isArray(options.vargaSet)) options.vargaSet = options.vargaSet.join(",");
   // Reference RPC accepts slash dates and 0/1 flags; the calculate contract
   // requires ISO option dates and JSON booleans as well as typed top-level input.
-  if(typeof options.transitDate==='string')options.transitDate=options.transitDate.trim().replace(/[/.]/g,'-');
-  if([1,'1','true'].includes(options.tripataki as any))options.tripataki=true;
-  else if([0,'0','false'].includes(options.tripataki as any))options.tripataki=false;
+  if (typeof options.transitDate === "string") options.transitDate = options.transitDate.trim().replace(/[/.]/g, "-");
+  if (([1, "1", "true"] as readonly unknown[]).includes(options.tripataki)) options.tripataki = true;
+  else if (([0, "0", "false"] as readonly unknown[]).includes(options.tripataki)) options.tripataki = false;
   return { ...source, options };
 }

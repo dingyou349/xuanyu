@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { PrecisionTopRail } from "../src/shell/PrecisionTopRail";
 import { TopBarActions, type TopBarActionsProps } from "../src/shell/TopBarActions";
 
 function makeProps(overrides: Partial<TopBarActionsProps> = {}): TopBarActionsProps {
@@ -22,7 +23,7 @@ function makeProps(overrides: Partial<TopBarActionsProps> = {}): TopBarActionsPr
     onExportFormat: vi.fn(),
     canSave: true,
     canRecalculate: true,
-    shareUrl: "https://horosa.local/#chart",
+    shareUrl: "https://xuanyu.local/#chart",
     signedIn: true,
     displayName: "玄友",
     onOpenProfile: vi.fn(),
@@ -38,10 +39,10 @@ describe("顶栏动作条（P0-1：{header} 插槽的真实内容）", () => {
       media: query, matches: query === "(max-width: 1023px)",
       addEventListener: vi.fn(), removeEventListener: vi.fn(),
     }));
-    const onPicker = vi.fn(), onSwitchProfile = vi.fn(), onQuickSwitchProfile = vi.fn(), onSave = vi.fn();
+    const onPicker = vi.fn(), onSwitchProfile = vi.fn(), onQuickSwitchProfile = vi.fn(), onSave = vi.fn(), onEditInput = vi.fn(), onQuickAskAi = vi.fn();
     const props = makeProps({ isDesktop: false, onOpenPicker: onPicker, workbench: {
       label: "西洋占星", profileName: "测试档案", canAskAi: false, canSave: true,
-      onSwitchProfile, onQuickSwitchProfile, onAskAi: vi.fn(), onSave,
+      onSwitchProfile, onQuickSwitchProfile, onAskAi: vi.fn(), onQuickAskAi, onEditInput, onSave,
     } });
     const view = render(<TopBarActions {...props} />);
     try {
@@ -60,8 +61,16 @@ describe("顶栏动作条（P0-1：{header} 插槽的真实内容）", () => {
       const sheet = screen.getByRole("dialog", { name: "页面操作" });
       expect(within(sheet).getByText("测试档案")).toBeVisible();
       expect(within(sheet).getByRole("button", { name: "问 AI" })).toBeDisabled();
-      expect(within(sheet).queryByRole("button", { name: "切换档案" })).toBeNull();
-      fireEvent.click(within(sheet).getByRole("button", { name: "保存" }));
+      fireEvent.click(within(sheet).getByRole("button", { name: "切换档案" }));
+      expect(onQuickSwitchProfile).toHaveBeenCalledTimes(2);
+      fireEvent.click(within(bar).getByRole("button", { name: "页面操作" }));
+      fireEvent.click(within(screen.getByRole("dialog", { name: "页面操作" })).getByRole("button", { name: "改生辰 / 重排" }));
+      expect(onEditInput).toHaveBeenCalledOnce();
+      fireEvent.click(within(bar).getByRole("button", { name: "页面操作" }));
+      fireEvent.click(within(screen.getByRole("dialog", { name: "页面操作" })).getByRole("button", { name: "随身问策" }));
+      expect(onQuickAskAi).toHaveBeenCalledOnce();
+      fireEvent.click(within(bar).getByRole("button", { name: "页面操作" }));
+      fireEvent.click(within(screen.getByRole("dialog", { name: "页面操作" })).getByRole("button", { name: "保存" }));
       expect(onSave).toHaveBeenCalledOnce();
       fireEvent.click(within(bar).getByRole("button", { name: "页面操作" }));
       fireEvent.click(within(screen.getByRole("dialog", { name: "页面操作" })).getByRole("button", { name: "导出 PDF" }));
@@ -224,38 +233,63 @@ describe("顶栏动作条（P0-1：{header} 插槽的真实内容）", () => {
     expect(props.onExportFormat).toHaveBeenNthCalledWith(3, "pdf");
   });
 
-  it("昼夜切换：aria-pressed 反映当前外观，点击交回宿主", () => {
-    const dark = makeProps({ isDark: true });
-    const view = render(<TopBarActions {...dark} />);
-    expect(screen.getByRole("button", { name: "切换昼夜外观" })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: "切换昼夜外观" }));
-    expect(dark.onToggleTheme).toHaveBeenCalledTimes(1);
+  it("昼夜切换：桌面顶轨主题色卡胶囊展开后 aria-pressed 反映当前三态外观，点击交回宿主", () => {
+    const onSelectAppearance = vi.fn();
+    const view = render(
+      <PrecisionTopRail
+        page="chart"
+        onNavigate={vi.fn()}
+        theme="ink"
+        paperTone="xuan"
+        onSelectAppearance={onSelectAppearance}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "外观主题：松墨" }));
+    expect(screen.getByRole("button", { name: "切换松墨主题" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "切换宣纸主题" })).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(screen.getByRole("button", { name: "切换宣纸主题" }));
+    expect(onSelectAppearance).toHaveBeenCalledWith("xuan");
     view.unmount();
 
-    const light = makeProps({ isDark: false });
-    render(<TopBarActions {...light} />);
-    expect(screen.getByRole("button", { name: "切换昼夜外观" })).toHaveAttribute("aria-pressed", "false");
+    render(
+      <PrecisionTopRail
+        page="chart"
+        onNavigate={vi.fn()}
+        theme="paper"
+        paperTone="snow"
+        onSelectAppearance={onSelectAppearance}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "外观主题：素白" }));
+    expect(screen.getByRole("button", { name: "切换素白主题" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("亮色配色：宣纸 / 素白是 menuitemradio，选中态与回调都是真的", () => {
-    const props = makeProps();
+  it("移动端外观质感：松墨 / 宣纸 / 素白为单选组，选中态与回调真实生效", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      media: query, matches: query.includes("max-width"),
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }));
+    const onSelectAppearance = vi.fn();
+    const props = makeProps({ isDesktop: false, isDark: false, paperTone: "xuan", onSelectAppearance });
     render(<TopBarActions {...props} />);
-    fireEvent.click(screen.getByRole("button", { name: "外观配色" }));
-    expect(screen.getByRole("menuitemradio", { name: "外观配色：宣纸" })).toHaveAttribute("aria-checked", "true");
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "外观配色：素白" }));
-    expect(props.onPaperToneChange).toHaveBeenCalledWith("snow");
+    fireEvent.click(screen.getByRole("button", { name: "页面操作" }));
+    expect(screen.getByRole("radio", { name: /宣纸/ })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("radio", { name: /素白/ }));
+    expect(onSelectAppearance).toHaveBeenCalledWith("snow");
   });
 
-  it("暗色下纸色选项置灰（不假装可选）", () => {
-    const props = makeProps({ isDark: true });
+  it("暗色模式下外观质感也可直接切换至宣纸或素白", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      media: query, matches: query.includes("max-width"),
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }));
+    const onSelectAppearance = vi.fn();
+    const props = makeProps({ isDesktop: false, isDark: true, onSelectAppearance });
     render(<TopBarActions {...props} />);
-    fireEvent.click(screen.getByRole("button", { name: "外观配色" }));
-    const xuan = screen.getByRole("menuitemradio", { name: "外观配色：宣纸" });
-    const snow = screen.getByRole("menuitemradio", { name: "外观配色：素白" });
-    expect(xuan).toHaveAttribute("aria-disabled", "true");
-    expect(snow).toHaveAttribute("aria-disabled", "true");
-    fireEvent.click(snow);
-    expect(props.onPaperToneChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "页面操作" }));
+    expect(screen.getByRole("radio", { name: /松墨/ })).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("radio", { name: /素白/ }));
+    expect(onSelectAppearance).toHaveBeenCalledWith("snow");
   });
 
   it("设置下拉：操作手册 / 我的设置 / 会员与订单 / 关于星阙", () => {
@@ -276,33 +310,34 @@ describe("顶栏动作条（P0-1：{header} 插槽的真实内容）", () => {
     expect(screen.queryByRole("menuitem", { name: /管理工具/ })).toBeNull();
   });
 
-  it("账户菜单：桌面才出现；已登录给 我的档案 / 退出登录，未登录给 登录 / 注册", () => {
-    const mobile = makeProps({ isDesktop: false });
-    const view = render(<TopBarActions {...mobile} />);
-    expect(screen.queryByRole("button", { name: "账户菜单" })).toBeNull();
-    view.unmount();
-
-    const signedIn = makeProps();
+  it("移动端账户与订阅抽屉：已登录给 我的档案 / 退出登录，未登录给 登录 / 注册", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      media: query, matches: query.includes("max-width"),
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }));
+    const signedIn = makeProps({ isDesktop: false });
     const panel = render(<TopBarActions {...signedIn} />);
-    fireEvent.click(screen.getByRole("button", { name: "账户菜单" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: /我的档案/ }));
-    fireEvent.click(screen.getByRole("button", { name: "账户菜单" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: /退出登录/ }));
+    fireEvent.click(screen.getByRole("button", { name: "页面操作" }));
+    fireEvent.click(screen.getByRole("button", { name: "我的档案" }));
     expect(signedIn.onOpenProfile).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "页面操作" }));
+    fireEvent.click(screen.getByRole("button", { name: "更多系统与账户" }));
+    fireEvent.click(screen.getByRole("button", { name: "退出登录" }));
     expect(signedIn.onSignOut).toHaveBeenCalledTimes(1);
     panel.unmount();
 
-    const anonymous = makeProps({ signedIn: false, displayName: undefined });
+    const anonymous = makeProps({ isDesktop: false, signedIn: false, displayName: undefined });
     render(<TopBarActions {...anonymous} />);
-    fireEvent.click(screen.getByRole("button", { name: "账户菜单" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: /登录/ }));
+    fireEvent.click(screen.getByRole("button", { name: "页面操作" }));
+    fireEvent.click(screen.getByRole("button", { name: /登录 \/ 注册/ }));
     expect(anonymous.onSignIn).toHaveBeenCalledTimes(1);
   });
 
-  it("品牌二维码：弹窗里有可复制/可扫的当前页地址", () => {
+  it("页面二维码：设置菜单入口弹窗里有可复制/可扫的当前页地址", () => {
     const props = makeProps();
     render(<TopBarActions {...props} />);
-    fireEvent.click(screen.getByRole("button", { name: "品牌二维码" }));
-    expect(screen.getByTestId("topbar-share-url").textContent).toBe("https://horosa.local/#chart");
+    fireEvent.click(screen.getByRole("button", { name: "设置" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /页面二维码/ }));
+    expect(screen.getByTestId("brand-share-url").textContent).toBe("https://xuanyu.local/#chart");
   });
 });

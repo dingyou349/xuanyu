@@ -156,8 +156,8 @@ describe("Mobile & PC Profile Roller Pickers & Input Optimization Suite", () => 
     });
   });
 
-  describe("3. CityPickerModal (3-Column Roller Wheel & Search)", () => {
-    it("renders province, city, and district columns and confirms location coordinates", () => {
+  describe("3. CityPickerModal (Unified Global ReturnLocationPicker)", () => {
+    it("renders global city search, hot cities, timezone selector and confirms location coordinates", () => {
       const onConfirm = vi.fn();
 
       render(
@@ -171,20 +171,21 @@ describe("Mobile & PC Profile Roller Pickers & Input Optimization Suite", () => 
         />
       );
 
-      expect(screen.getByText("出生地点选择")).toBeDefined();
-      expect(screen.getByLabelText("省份选择")).toBeDefined();
-      expect(screen.getByLabelText("城市选择")).toBeDefined();
-      expect(screen.getByLabelText("区县选择")).toBeDefined();
+      expect(screen.getByRole("dialog", { name: "出生地点选择" })).toBeDefined();
+      expect(screen.getByRole("combobox", { name: "搜索城市地区" })).toBeDefined();
+      expect(screen.getByRole("group", { name: "常用城市快选" })).toBeDefined();
+      expect(screen.getByRole("combobox", { name: "地点时区" })).toBeDefined();
 
       fireEvent.click(screen.getByRole("button", { name: "确定" }));
       expect(onConfirm).toHaveBeenCalled();
       const loc = onConfirm.mock.calls[0][0];
-      expect(loc.city).toBe("北京");
+      expect(loc.city).toContain("北京");
       expect(loc.longitude).toBeGreaterThan(100);
       expect(loc.latitude).toBeGreaterThan(20);
+      expect(loc.zone).toBe("+08:00");
     });
 
-    it("supports instant search and selection of overseas and domestic cities", () => {
+    it("supports instant search and selection of overseas and domestic cities", async () => {
       const onConfirm = vi.fn();
 
       render(
@@ -195,19 +196,21 @@ describe("Mobile & PC Profile Roller Pickers & Input Optimization Suite", () => 
         />
       );
 
-      const searchInput = screen.getByPlaceholderText(/搜索海外城市/);
+      const searchInput = screen.getByRole("combobox", { name: "搜索城市地区" });
       fireEvent.change(searchInput, { target: { value: "东京" } });
 
-      const tokyoOption = screen.getByText(/东京/);
+      const tokyoOption = await screen.findByRole("option", { name: /东京/ });
       expect(tokyoOption).toBeDefined();
 
-      fireEvent.click(tokyoOption.closest(".city-search-item")!);
+      fireEvent.click(tokyoOption);
+      fireEvent.click(screen.getByRole("button", { name: "确定" }));
       expect(onConfirm).toHaveBeenCalled();
       const loc = onConfirm.mock.calls[0][0];
-      expect(loc.title || loc.fullName).toContain("东京");
+      expect(loc.fullName).toContain("东京");
+      expect(loc.zone).toBe("+09:00");
     });
 
-    it("supports toggling '⊕ 自定义地址' and entering custom coordinates", () => {
+    it("supports entering custom location name and GPS coordinates", () => {
       const onConfirm = vi.fn();
 
       render(
@@ -218,17 +221,18 @@ describe("Mobile & PC Profile Roller Pickers & Input Optimization Suite", () => 
         />
       );
 
-      const customToggle = screen.getByText(/自定义地址/);
-      fireEvent.click(customToggle);
-
-      expect(screen.getByText("自定义输入经纬度坐标")).toBeDefined();
-      const nameInput = screen.getByPlaceholderText(/自定义观测站/);
+      const nameInput = screen.getByRole("textbox", { name: "地点名称" });
       fireEvent.change(nameInput, { target: { value: "紫金山天文台" } });
+      fireEvent.change(screen.getByLabelText("手输经度"), { target: { value: "118.83" } });
+      fireEvent.change(screen.getByLabelText("手输纬度"), { target: { value: "32.07" } });
+      fireEvent.click(screen.getByRole("button", { name: "应用" }));
 
       fireEvent.click(screen.getByRole("button", { name: "确定" }));
       expect(onConfirm).toHaveBeenCalled();
       const loc = onConfirm.mock.calls[0][0];
       expect(loc.fullName).toBe("紫金山天文台");
+      expect(loc.longitude).toBeCloseTo(118.83, 4);
+      expect(loc.latitude).toBeCloseTo(32.07, 4);
     });
   });
 
@@ -253,16 +257,16 @@ describe("Mobile & PC Profile Roller Pickers & Input Optimization Suite", () => 
       expect(screen.getByRole("radio", { name: "家人" })).toBeDefined();
 
       // Verify date row clickable and city row clickable
-      expect(screen.getByText("出生日期 (公历)")).toBeDefined();
-      expect(screen.getByText("出生地点 / 坐标")).toBeDefined();
+      expect(screen.getAllByText("出生日期（公历）").length).toBeGreaterThan(0);
+      expect(screen.getByText("出生地点 / 经纬坐标")).toBeDefined();
 
       // Verify DST row
       expect(screen.getByText("夏令时")).toBeDefined();
-      expect(screen.getByText(/我国1986-1991的夏天用过/)).toBeDefined();
+      expect(screen.getByText(/我国 1986–1991 年夏令时执行期/)).toBeDefined();
 
-      // Verify PC assist buttons
-      expect(screen.getByRole("button", { name: /当前时刻/ })).toBeDefined();
-      expect(screen.getByRole("button", { name: /滚轮调节/ })).toBeDefined();
+      // Verify quick assist buttons
+      expect(screen.getAllByRole("button", { name: /此刻/ }).length).toBeGreaterThan(0);
+      expect(screen.getByRole("button", { name: /公农历滚轮/ })).toBeDefined();
     });
 
     it("opens DateTimePickerModal when tapping date row, and auto-detects DST for 1988 birth", async () => {
@@ -274,8 +278,7 @@ describe("Mobile & PC Profile Roller Pickers & Input Optimization Suite", () => 
       expect(screen.getByText("新建档案")).toBeDefined();
 
       // Click date row to open DateTimePickerModal
-      const dateRow = screen.getByText("出生日期 (公历)").closest(".roller-form-row")!;
-      fireEvent.click(dateRow);
+      fireEvent.click(screen.getByRole("button", { name: "修改出生日期" }));
 
       const dateDialog = screen.getByRole("dialog", { name: "出生日期与时刻滚动选择器" });
       expect(dateDialog).toBeDefined();
@@ -295,16 +298,15 @@ describe("Mobile & PC Profile Roller Pickers & Input Optimization Suite", () => 
       fireEvent.click(createBtn);
 
       // Click city row
-      const cityRow = screen.getByText("出生地点 / 坐标").closest(".roller-form-row")!;
-      fireEvent.click(cityRow);
+      fireEvent.click(screen.getByRole("button", { name: "修改出生地点" }));
 
-      // Verify CityPickerModal is open
-      expect(screen.getByRole("dialog", { name: "出生地点与城市滚动选择器" })).toBeDefined();
+      // Verify CityPickerModal (unified ReturnLocationPicker) is open
+      expect(screen.getByRole("dialog", { name: "出生地点选择" })).toBeDefined();
 
       // Confirm selection
       fireEvent.click(screen.getByRole("button", { name: "确定" }));
       await waitFor(() => {
-        expect(screen.queryByRole("dialog", { name: "出生地点与城市滚动选择器" })).toBeNull();
+        expect(screen.queryByRole("dialog", { name: "出生地点选择" })).toBeNull();
       });
     });
   });

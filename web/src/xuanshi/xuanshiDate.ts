@@ -17,7 +17,7 @@ const TABLE: [string, number][] = [
 ];
 
 // 返回 { year, era } 或 null(无法判断朝代,如「不详」「上古/不详」)。year<0 为公元前。
-export function periodToDate(period?: string | null, dynasty?: string | null): { year: number; era: string } | null {
+function periodToDate(period?: string | null, dynasty?: string | null): { year: number; era: string } | null {
   const probe = (s?: string | null) => {
     if (!s) return null;
     const str = String(s);
@@ -65,7 +65,7 @@ const LU_REIGN_START: [string, number][] = [
 ];
 
 // 从文本提取帝王/诸侯纪年 → 公历年(取该年;干支日不解析,按年份最早起盘)。无则 null。
-export function textToYear(text?: string | null): number | null {
+function textToYear(text?: string | null): number | null {
   if (!text) return null;
   const str = String(text);
   for (let i = 0; i < LU_REIGN_START.length; i++) {
@@ -81,14 +81,14 @@ export function textToYear(text?: string | null): number | null {
 }
 
 // 1582-10-15(格里历启用)之前为儒略历
-export function beforeGregorianReform(md?: string | null): boolean {
+function beforeGregorianReform(md?: string | null): boolean {
   const m = /^(-?\d{1,5})-(\d{1,2})-(\d{1,2})/.exec(`${md || ''}`);
   if (!m) return false;
   const y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
   return y < 1582 || (y === 1582 && (mo < 10 || (mo === 10 && d < 15)));
 }
 
-export function celestialCalendarKind(ev?: { modern_date?: string | null; modern_date_disp?: string | null; julian_date?: string | null } | null): 'julian' | 'gregorian' | '' {
+function celestialCalendarKind(ev?: { modern_date?: string | null; modern_date_disp?: string | null; julian_date?: string | null } | null): 'julian' | 'gregorian' | '' {
   const md = ev && (ev.modern_date || ev.modern_date_disp);
   if (!md) return '';
   if (ev.julian_date) return 'gregorian';
@@ -122,7 +122,15 @@ export interface ChartDateResult {
   dispCalendar?: string;
 }
 
-export function resolveChartDate(ev?: any): ChartDateResult | null {
+export interface ChartDateInput {
+  modern_date?: string | null;
+  modern_date_disp?: string | null;
+  modern_precision?: string | null;
+  julian_date?: string | null;
+  year?: number | string | null;
+}
+
+export function resolveChartDate(ev?: ChartDateInput | null): ChartDateResult | null {
   if (!ev) return null;
   if (ev.modern_date && /^-?\d{1,4}-\d{1,2}-\d{1,2}/.test(ev.modern_date)) {
     const disp = ev.modern_date_disp || ev.modern_date;

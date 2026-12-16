@@ -1,6 +1,11 @@
 import { chooseSelectValue } from "./helpers/select";
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { computeLiuyaoCase } from "../src/platform/liuyao/compute";
@@ -21,7 +26,7 @@ const params = {
 };
 const chart = { kind: "guazhan", params };
 const snapshot = () => collectMountedAiSnapshots().find(item => item.id === "liuyao.hexagram")?.text || "";
-beforeEach(() => { localStorage.clear(); __resetTechniqueSnapshots(); });
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); });
 afterEach(() => { vi.restoreAllMocks(); __resetTechniqueSnapshots(); });
 
 it("三层环境、日辰纳音和逐爻日月引动在概览与断诀同源", async () => {
@@ -81,7 +86,7 @@ it("土长生口径改变引动而不重起卦，断诀关闭不隐藏三层环�
 
 it("缺少或错盘的日月引动不写入快照，并给出明确状态", async () => {
   const computed = computeLiuyaoCase(params);
-  const ry = computed.analysis.riYue;
+  const ry = computed.analysis!.riYue!;
   const broken = [
     null,
     { ...ry, dayZhi: "寅" },
@@ -94,12 +99,12 @@ it("缺少或错盘的日月引动不写入快照，并给出明确状态", asyn
     const input = { result: analysis, cast: computed.cast, nongli: computed.nongli, context: computed.context, params };
     expect(buildLiuYaoSnapshotText(input)).toBe("");
     expect(buildGuazhanGt({ analysis, cast: computed.cast, context: computed.context }).ok).toBe(false);
-    expect(buildLiuYaoExportText(input)).toContain("日辰月建未取数或与本盘不一致");
+    expect(buildLiuYaoExportText(input)).toContain("日辰月建暂无数据或与本盘不一致");
   }
   vi.spyOn(computeModule, "computeLiuyaoCase").mockReturnValue({ ...computed, analysis: { ...computed.analysis, riYue: null } });
   render(<LiuYaoNativeBoard chart={chart} />);
   await screen.findByRole("list", { name: "本卦六爻 雷山小过" });
-  expect(screen.getByRole("status", { name: "日辰月建结果" })).toHaveTextContent("未取数或与本盘不一致");
+  expect(screen.getByRole("status", { name: "日辰月建结果" })).toHaveTextContent("暂无数据，或与当前卦盘不一致");
   await waitFor(() => expect(snapshot()).toBe(""));
 });
 
@@ -115,7 +120,7 @@ it("六十四卦与三种土长生口径复核同盘，并允许引擎本身缺�
   expect(partial.ok).toBe(true);
   expect(readRiYue(partial.analysis, partial.context).status).toBe("valid");
   const computed = computeLiuyaoCase(params);
-  expect(readRiYue({ ...computed.analysis, env: { ...computed.analysis.env, yuePo: "子" } }, computed.context).status).toBe("invalid");
+  expect(readRiYue({ ...computed.analysis, env: { ...computed.analysis!.env, yuePo: "子" } }, computed.context).status).toBe("invalid");
   expect(readRiYue({ ...computed.analysis, nayinDay: { name: "海中金", wuxing: "金" } }, computed.context).status).toBe("invalid");
   expect(readRiYue(computed.analysis, { ...computed.context, dayGan: "乙" }).status).toBe("invalid");
 });
@@ -125,14 +130,14 @@ it("逐爻与引动同时来自另一卦时仍拒绝写入本盘快照", () => {
   const other = computeLiuyaoCase({ ...params, lines: [1, 1, 1, 0, 0, 0] });
   const analysis = {
     ...computed.analysis,
-    yaos: other.analysis.yaos,
-    riYue: riYueYinDong(other.analysis.yaos, computed.analysis.gans, {
-      ...computed.context, tuMode: computed.analysis.settings.tuChangsheng,
+    yaos: other.analysis!.yaos,
+    riYue: riYueYinDong(other.analysis!.yaos!, computed.analysis!.gans!, {
+      ...computed.context, tuMode: computed.analysis!.settings!.tuChangsheng,
     }),
   };
   const input = { result: analysis, cast: computed.cast, nongli: computed.nongli, context: computed.context, params };
   expect(readRiYue(analysis, computed.context).status).toBe("invalid");
   expect(buildLiuYaoSnapshotText(input)).toBe("");
   expect(buildGuazhanGt({ analysis, cast: computed.cast, context: computed.context }).ok).toBe(false);
-  expect(buildLiuYaoExportText(input)).toContain("日辰月建未取数或与本盘不一致");
+  expect(buildLiuYaoExportText(input)).toContain("日辰月建暂无数据或与本盘不一致");
 });

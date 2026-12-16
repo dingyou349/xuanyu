@@ -168,7 +168,7 @@ function main() {
       if (options.workers) args.push(`--maxWorkers=${options.workers}`);
       args.push(...options.filters);
       const result = spawnSync(process.execPath, args, {
-        cwd: web, env: { ...process.env, HOROSA_RUN_LISTENING_TESTS: '0', HOROSA_TEST_PROGRESS_FILE: artifacts.progress }, stdio: 'inherit', windowsHide: true,
+        cwd: web, env: { ...process.env, XUANYU_RUN_LISTENING_TESTS: '0', XUANYU_TEST_PROGRESS_FILE: artifacts.progress }, stdio: 'inherit', windowsHide: true,
       });
       processStatus = result.status ?? (result.signal ? `signal ${result.signal}` : '启动失败');
       if (result.error) console.error(`启动 Vitest 失败：${result.error.message}`);

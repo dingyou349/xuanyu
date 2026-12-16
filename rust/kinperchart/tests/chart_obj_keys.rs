@@ -1,19 +1,12 @@
 //! `chart_obj` 已实现键对 `astrology` 金标 19 例的逐字段验收（antiscias / orientOccident）。
 #[path = "support/current_source_goldens.rs"]
 mod current_source_goldens;
+use current_source_goldens::{request_args_of as args_of, same};
 use kinperchart::PerChart;
 use serde_json::Value;
 
 fn golden_cases() -> Vec<Value> {
-    current_source_goldens::load("astrology")["cases"].as_array().expect("cases").clone()
-}
-
-fn args_of(case: &Value) -> Value {
-    let p = &case["request"]["params"];
-    serde_json::json!({
-        "date": p["date"], "time": p["time"], "zone": p["zone"],
-        "lat": p["latitude"], "lon": p["longitude"], "hsys": p["hsys"], "zodiacal": p["zodiacal"],
-    })
+    current_source_goldens::golden_cases("astrology")
 }
 
 // 3.13.2 changed the sunrise solver precision; other chart fields continue to
@@ -32,20 +25,6 @@ fn assert_clock_close(actual: &str, expected: &str, id: &str, field: &str) {
     let delta = (seconds(actual) - seconds(expected)).abs();
     assert!(delta.min((86400 - delta).abs()) <= 2,
         "{id}: {field} native={actual} v3.13.2={expected}");
-}
-
-fn same(a: &Value, b: &Value) -> bool {
-    match (a, b) {
-        (Value::Number(x), Value::Number(y)) => {
-            let (fx, fy) = (x.as_f64().unwrap_or(f64::NAN), y.as_f64().unwrap_or(f64::NAN));
-            fx == fy || (fx == 0.0 && fy == 0.0)
-        }
-        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y.iter()).all(|(i, j)| same(i, j)),
-        (Value::Object(x), Value::Object(y)) => {
-            x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).map(|w| same(v, w)).unwrap_or(false))
-        }
-        _ => a == b,
-    }
 }
 
 // The current independently recorded base charts resolve the historical ULP
@@ -144,7 +123,7 @@ fn beidou_beiji_match_golden() {
 #[test]
 fn southchart_fixed_stars_keep_original_horizontal_coordinates() {
     let fixture: Value = serde_json::from_str(include_str!(
-        "../../horosa-western/test-data/direction-derived-polar-stars-v313.json"
+        "../../xuanyu-western/test-data/direction-derived-polar-stars-v313.json"
     )).unwrap();
     let case = fixture["cases"].as_array().unwrap().iter()
         .find(|case| case["id"] == "harmonic-southchart").unwrap();
@@ -170,7 +149,7 @@ fn southchart_fixed_stars_keep_original_horizontal_coordinates() {
 #[test]
 fn southchart_su28_stars_keep_original_horizontal_coordinates() {
     let fixture: Value = serde_json::from_str(include_str!(
-        "../../horosa-western/test-data/direction-derived-su28-fields-v313.json"
+        "../../xuanyu-western/test-data/direction-derived-su28-fields-v313.json"
     )).unwrap();
     let case = fixture["cases"].as_array().unwrap().iter()
         .find(|case| case["id"] == "0-southern").unwrap();
@@ -287,7 +266,7 @@ fn timer_star_with_su28_marker_matches_current_source() {
 #[test]
 fn bc_era_flag_timer_star_matches_installed_reference() {
     let fixture: Value = serde_json::from_str(include_str!(
-        "../../horosa-western/test-data/direction-derived-time-v313.json"
+        "../../xuanyu-western/test-data/direction-derived-time-v313.json"
     )).unwrap();
     let cases: Vec<_> = fixture["cases"].as_array().unwrap().iter()
         .filter(|case| case["id"].as_str().is_some_and(|id| id.starts_with("harmonic-bc-")))

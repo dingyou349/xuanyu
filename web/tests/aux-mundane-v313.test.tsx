@@ -15,7 +15,7 @@ vi.mock("../src/platform/tauriBridge", async (importOriginal) => ({
 vi.mock("../src/platform/mundane/index", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../src/platform/mundane/index")>()), fetchPreciseJieqiSeed, fetchMundaneEvents, solveSiderealIngress, solveVedicSolarIngress, nativeRequest,
 }));
-vi.mock("../src/renderers/AstroWheel", () => ({
+vi.mock("../src/renderers/astro/AstroWheel", () => ({
   AstroWheel: ({ chartData, settings }: any) => <div aria-label="世俗星盘" data-ring-style={settings?.ringStyle}>{chartData?.result?.marker}</div>,
 }));
 vi.mock("../src/components/CityPickerModal", async original => {
@@ -88,7 +88,7 @@ describe("辅盘世俗 · 参考端起盘", () => {
     expect(workbench).toHaveAttribute("data-workbench-columns", "standard");
     expect(workbench?.children).toHaveLength(3);
     expect(workbench?.children[0]).toHaveAttribute("aria-label", "世俗设置");
-    expect(workbench?.children[1]).toHaveAttribute("aria-label", "世俗盘面");
+    expect(workbench?.children[1]?.querySelector('[aria-label="世俗盘面"]') ?? workbench?.children[1]).toHaveAttribute("aria-label", "世俗盘面");
     expect(workbench?.children[2]).toHaveAttribute("aria-label", "世俗判读");
     expect(wheel.closest('[data-workbench-canvas="square"]')).toBeInTheDocument();
     act(() => { phone = true; window.dispatchEvent(new Event("resize")); });
@@ -186,7 +186,7 @@ describe("辅盘世俗 · 参考端起盘", () => {
       expect(panel).toHaveAttribute("aria-labelledby", tab.id);
     }
     fireEvent.change(screen.getByLabelText("周期起始年"), { target: { value: "2000" } });
-    fireEvent.click(screen.getByRole("tab", { name: "Barbault" }));
+    fireEvent.click(screen.getByRole("tab", { name: "巴博指数（Barbault）" }));
     fireEvent.click(screen.getByRole("tab", { name: "木土纪元" }));
     expect(screen.getByLabelText("周期起始年")).toHaveValue(2000);
   });

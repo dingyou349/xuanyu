@@ -24,10 +24,7 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 #[allow(dead_code)]
-const BRANCHES: [&str; 12] = [
-    "子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥",
-];
-const STEMS: [&str; 10] = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+use xuanyu_core::shared_primitives::STEMS;
 
 macro_rules! table {
     ($fn_name:ident, $file:literal) => {
@@ -363,6 +360,10 @@ pub fn place_stars(
     // setupStarsByYear（年支组）
     if let Some(stars) = year_zi_table() {
         for (name, spec) in ordered_entries(stars) {
+            // v3.16.0: 「年马」与按生年支起的天马逐支同位，只出天马（见 setupStarsByMonth 之后）。
+            if name == "年马" {
+                continue;
+            }
             let category = Category::from_code(spec.get("type").and_then(Value::as_i64).unwrap_or(5));
             if let Some(zi) = spec.get("pos").and_then(|p| p.get(year_zi)).and_then(Value::as_str) {
                 if let Some(idx) = branch_index(zi) {
@@ -380,18 +381,27 @@ pub fn place_stars(
         out.add(shou, "天寿", year_gan, &house_zi(shou), Category::OtherGood, Some("天寿"));
     }
 
-    // setupStarsByMonth（键=农历月名）
-    let month_name = nongli
-        .get("month")
-        .and_then(Value::as_str)
-        .unwrap_or_default();
+    // setupStarsByMonth（v3.16.0: 闰月十六起归下月，键 = starMonthName()；天马按生年支起，跳过生月天马）
+    let month_name = crate::ziwei_chart::resolved_month_name(nongli);
     if let Some(stars) = month_stars().as_object() {
         for (name, spec) in ordered_entries(stars) {
+            if name == "天马" {
+                continue;
+            }
             let category = Category::from_code(spec.get("type").and_then(Value::as_i64).unwrap_or(5));
             if let Some(zi) = spec.get("pos").and_then(|p| p.get(month_name)).and_then(Value::as_str) {
                 if let Some(idx) = branch_index(zi) {
                     out.add(idx, &name, year_gan, zi, category, Some(&name));
                 }
+            }
+        }
+    }
+    // v3.16.0: 天马按生年支起（《紫微斗数全书》卷二「安天马星诀 论本生年支」），位置表取年支系「年马」。
+    if let Some(horse) = year_zi_table().and_then(|t| t.get("年马")) {
+        let category = Category::from_code(horse.get("type").and_then(Value::as_i64).unwrap_or(5));
+        if let Some(hzi) = horse.get("pos").and_then(|p| p.get(year_zi)).and_then(Value::as_str) {
+            if let Some(hidx) = branch_index(hzi) {
+                out.add(hidx, "天马", year_gan, hzi, category, Some("天马"));
             }
         }
     }

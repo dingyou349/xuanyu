@@ -2,12 +2,19 @@
 // 用法: node scripts/conclusion-assertions/build.mjs   （只读金标，不改任何源码/金标/测试）
 import fs from 'node:fs';
 import path from 'node:path';
-import zlib from 'node:zlib';
-import { fileURLToPath } from 'node:url';
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..', '..');
-const GOLD = path.join(ROOT, 'rust/server-rs/tests/goldens');
-const SPEC = JSON.parse(fs.readFileSync(path.join(__dirname, 'spec.json'), 'utf8'));
+import {
+  LINGQI_PATHS,
+  ORACLE_REL,
+  ROOT,
+  countDistinct,
+  displayValue,
+  loadGolden,
+  loadOracle,
+  loadSpec,
+  resolveDotPath,
+} from './lib.mjs';
+
+const SPEC = loadSpec();
 const LEVEL = {
   synastry: ['partial', '结果只有 inner/outer 两张本命盘（result 键仅 inner, outer），无跨盘相位 / 合盘评分字段；结论只能落在两张盘各自的对象上。'],
   'liureng-gods': ['partial', 'keCuang=null：响应里没有三传 / 四课（六壬断法主体），只有四柱、旬空、神煞、十二宫神。'],
@@ -15,38 +22,8 @@ const LEVEL = {
   profection: ['partial', '无年主星 / profection 落宫显式字段：result 键仅 date/chart/lots，年主与年宫须前端自行推算。'],
   zodiacalrelease: ['partial', '仅三级 period 时间线（zr[].sign/level/date/days + sublevel），无星曜、无断语。'],
 };
-const LINGQI = [
-  'oracle.seededCases[0].expected.counts',
-  'oracle.structuralCases[0].counts',
-  'oracle.structuralCases[0].expectedGuaName',
-  'oracle.structuralCases[0].expectedGuaYao',
-  'oracle.structuralCases[0].expected.layers[0].xing',
-  'oracle.timeCases[0].expectedSeed',
-];
-const resolve = (root, p) => {
-  let cur = root;
-  for (const seg of p.split('.').slice(1)) {
-    if (cur == null) return { ok: false };
-    const m = seg.match(/^(.*?)\[(\d+)\]$/);
-    if (m) {
-      const base = m[1] ? cur[m[1]] : cur;
-      if (!Array.isArray(base) || base.length <= Number(m[2])) return { ok: false };
-      cur = base[Number(m[2])];
-    } else {
-      if (typeof cur !== 'object' || !(seg in cur)) return { ok: false };
-      cur = cur[seg];
-    }
-  }
-  return { ok: true, v: cur };
-};
-const disp = (v) => {
-  let s;
-  if (typeof v === "number") s = Number.isInteger(v) ? String(v) : String(Math.round(v * 1e6) / 1e6);
-  else if (typeof v === "string") s = v.replace(/\s+/g, " ").trim();
-  else s = JSON.stringify(v);
-  if (s.length > 46) s = s.slice(0, 46) + "…";
-  return s.split("|").join("\\|");
-};
+const resolve = resolveDotPath;
+const disp = displayValue;
 const method = (v) => {
   if (typeof v === "number") return Number.isInteger(v) ? "整数严格相等" : "浮点容差 1e-6";
   if (typeof v === "string") return "字符串严格相等";
@@ -56,7 +33,7 @@ const method = (v) => {
 };
 const kinds = [];
 for (const kind of Object.keys(SPEC)) {
-  const file = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(GOLD, kind + '.json.gz'))).toString('utf8'));
+  const file = loadGolden(kind);
   const first = file.cases[0];
   const rows = [];
   // spec 条目可为数组，或多 schema kind 的 {selector, default, groups}；本脚本只取 default 组。
@@ -65,9 +42,7 @@ for (const kind of Object.keys(SPEC)) {
   for (const p of specPaths) {
     const r0 = resolve(first.response.result, p);
     if (!r0.ok) throw new Error('path missing: ' + kind + ' :: ' + p);
-    const seen = new Set();
-    for (const c of file.cases) { const r = resolve(c.response.result, p); if (r.ok) seen.add(JSON.stringify(r.v)); }
-    const distinct = seen.size;
+    const distinct = countDistinct(file.cases, p.split('.').slice(1).join('.'));
     const constant = file.cases.length >= 8 && distinct === 1;
     rows.push({
       path: p,
@@ -82,8 +57,8 @@ for (const kind of Object.keys(SPEC)) {
   const lv = LEVEL[kind] || ['full', ''];
   kinds.push({ kind, goldenFile: 'rust/server-rs/tests/goldens/' + kind + '.json.gz', cases: file.cases.length, firstCaseId: first.id, conclusionLevel: lv[0], note: lv[1], assertions: rows });
 }
-const oraclePath = 'web/src-tauri/test-data/lingqi-original-oracle.json';
-const oracle = JSON.parse(fs.readFileSync(path.join(ROOT, oraclePath), "utf8"));
+const oraclePath = ORACLE_REL;
+const oracle = loadOracle();
 const lingqi = {
   kind: 'lingqijing',
   goldenFile: null,
@@ -91,10 +66,10 @@ const lingqi = {
   golden: false,
   oracleGroupSizes: { seededCases: oracle.seededCases.length, structuralCases: oracle.structuralCases.length, timeCases: oracle.timeCases.length, wuCases: oracle.wuCases.length, verseCases: oracle.verseCases.length },
   conclusionLevel: 'partial',
-  note: '无金标：契约分支存在（rust/horosa-contract/src/lib.rs calculate_legacy_at → horosa_qimen::lingqi_engine::compute_lingqi），断言只能对 oracle 单列，未纳入 bff_goldens 779 例。',
+  note: '无金标：契约分支存在（rust/xuanyu-contract/src/lib.rs calculate_legacy_at → xuanyu_qimen::lingqi_engine::compute_lingqi），断言只能对 oracle 单列，未纳入 bff_goldens 779 例。',
   assertions: [],
 };
-for (const p of LINGQI) {
+for (const p of LINGQI_PATHS) {
   const r = resolve(oracle, p);
   if (!r.ok) throw new Error('oracle path missing: ' + p);
   lingqi.assertions.push({ path: p, value: r.v, type: Array.isArray(r.v) ? 'array' : typeof r.v, assertion: method(r.v) + '；oracle 单例', display: disp(r.v) });
@@ -104,7 +79,7 @@ const allRows = kinds.reduce((a, k) => a + k.assertions.length, 0);
 const constRows = kinds.reduce((a, k) => a + k.assertions.filter((r) => r.constantAcrossCases).length, 0);
 const partialKinds = kinds.filter((k) => k.conclusionLevel !== "full").map((k) => k.kind).concat(["lingqijing"]);
 const out = {
-  schema: 'horosa.conclusion-assertions/1',
+  schema: 'xuanyu.conclusion-assertions/1',
   generatedAt: new Date().toISOString(),
   generator: 'scripts/conclusion-assertions/build.mjs',
   checker: 'scripts/conclusion-assertions/verify.mjs',
@@ -148,7 +123,7 @@ B.push('');
 B.push('| kind | 证据（响应键与实测） | 影响 |');
 B.push('| --- | --- | --- |');
 for (const k of kinds.filter((x) => x.conclusionLevel !== 'full')) B.push('| ' + k.kind + ' | ' + k.note + ' | 本表只能断言存在字段；业务结论需另建 oracle/金标 |');
-B.push('| lingqijing | 无 rust/server-rs/tests/goldens/lingqijing.json.gz；契约分支 rust/horosa-contract/src/lib.rs:802 → horosa_qimen::lingqi_engine::compute_lingqi（has_legacy 白名单 :775-786） | 不在 779 例金标内，回归无门禁 |');
+B.push('| lingqijing | 无 rust/server-rs/tests/goldens/lingqijing.json.gz；契约分支 rust/xuanyu-contract/src/lib.rs:802 → xuanyu_qimen::lingqi_engine::compute_lingqi（has_legacy 白名单 :775-786） | 不在 779 例金标内，回归无门禁 |');
 B.push('');
 B.push('## 4. lingqijing（无金标，oracle 单列）');
 B.push('');

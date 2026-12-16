@@ -19,11 +19,13 @@ describe("个人设置主题选择", () => {
     render(<Settings />);
 
     const group = screen.getByRole("radiogroup", { name: "主题选择" });
-    const ink = within(group).getByRole("radio", { name: /墨夜/ });
     const paper = within(group).getByRole("radio", { name: /宣纸/ });
+    const snow = within(group).getByRole("radio", { name: /素白/ });
+    const ink = within(group).getByRole("radio", { name: /松墨/ });
     expect(ink).toHaveAttribute("aria-checked", "true");
     expect(paper).toHaveAttribute("aria-checked", "false");
-    expect([ink, paper].filter((radio) => radio.tabIndex === 0)).toEqual([ink]);
+    expect(snow).toHaveAttribute("aria-checked", "false");
+    expect([paper, snow, ink].filter((radio) => radio.tabIndex === 0)).toEqual([ink]);
     expect(ink).toHaveClass("is-active");
     ink.focus();
     fireEvent.keyDown(ink, { key: "ArrowRight" });
@@ -32,8 +34,13 @@ describe("个人设置主题选择", () => {
     expect(ink).toHaveAttribute("aria-checked", "false");
     expect(paper).toHaveClass("is-active");
     expect(onChange).toHaveBeenLastCalledWith("paper");
-    expect([ink, paper].filter((radio) => radio.tabIndex === 0)).toEqual([paper]);
+    expect([paper, snow, ink].filter((radio) => radio.tabIndex === 0)).toEqual([paper]);
     fireEvent.keyDown(paper, { key: "ArrowDown" });
+    await waitFor(() => expect(snow).toHaveFocus());
+    expect(snow).toHaveAttribute("aria-checked", "true");
+    expect(onChange).toHaveBeenLastCalledWith("paper");
+    expect(document.documentElement).toHaveAttribute("data-xuanyu-tone", "snow");
+    fireEvent.keyDown(snow, { key: "ArrowDown" });
     await waitFor(() => expect(ink).toHaveFocus());
     expect(onChange).toHaveBeenLastCalledWith("ink");
     onChange.mockClear();

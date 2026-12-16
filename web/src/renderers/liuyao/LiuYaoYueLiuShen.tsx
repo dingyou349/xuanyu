@@ -5,7 +5,7 @@ const POSITIONS = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
 export function LiuYaoYueLiuShen({ analysis, settings }: { analysis: unknown; settings: unknown }) {
   const result = readYueLiuShen(analysis, settings);
   if (result.status === "off") return null;
-  if (result.status === "invalid") return <p role="status">月建六神未取数或与本盘不一致。</p>;
+  if (result.status === "invalid") return <p role="status">月建六神暂无数据，或与当前卦盘不一致。</p>;
   return (
     <section className="xy-liuyao-yueliushen" aria-label="月建六神（月令定局）">
       <strong>月建六神（月令定局）</strong>

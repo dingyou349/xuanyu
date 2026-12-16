@@ -35,7 +35,7 @@ const CHECKED: [&str; 15] = [
 
 #[test]
 fn hidden_sun_preserves_the_real_mercury_phase() {
-    use horosa_ephe::{with_reference_ephemeris_request, ReferenceEphemerisPolicy};
+    use xuanyu_ephe::{with_reference_ephemeris_request, ReferenceEphemerisPolicy};
     use serde_json::json;
     let params = json!({"date":"2000/01/01","time":"12:34:57","zone":"+08:00",
         "lat":"26n04","lon":"119e19","hsys":3,"needpars":false});

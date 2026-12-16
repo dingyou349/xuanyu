@@ -8,13 +8,10 @@ import subprocess
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-
+from _loader import load_script_module
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location("gateway_health", ROOT / "deploy/cloud-account/gateway-health.py")
-health = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(health)
-
+health = load_script_module("gateway_health", ROOT / "deploy/cloud-account/gateway-health.py")
 
 class GatewayHealthTest(unittest.TestCase):
     def test_counts_only_approved_route_groups_and_status_codes(self):
@@ -55,8 +52,7 @@ class GatewayHealthTest(unittest.TestCase):
                 self.assertEqual(health.main(["--server-errors", "1"]), expected)
                 self.assertNotIn("bad fixture input", output.getvalue())
 
-
-@unittest.skipUnless(os.environ.get("HOROSA_TEST_PUBLIC_GATEWAY") == "1", "optional private Nginx container rehearsal")
+@unittest.skipUnless(os.environ.get("XUANYU_TEST_PUBLIC_GATEWAY") == "1", "optional private Nginx container rehearsal")
 class GatewayContainerTest(unittest.TestCase):
     def test_log_counts_and_privacy_headers_for_gateway_and_upstream_failures(self):
         compose = subprocess.run([
@@ -69,13 +65,13 @@ class GatewayContainerTest(unittest.TestCase):
         container = [
             "docker", "run", "--pull", "never", "--rm", "--network", "none", "--user", "1000:1000",
             "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--read-only",
-            "--tmpfs", "/tmp:size=16m,mode=1777", "--mount", f"type=bind,source={gateway},target=/etc/horosa/nginx.conf,readonly",
+            "--tmpfs", "/tmp:size=16m,mode=1777", "--mount", f"type=bind,source={gateway},target=/etc/xuanyu/nginx.conf,readonly",
         ]
         environment = spec.get("environment", {})
         self.assertTrue(set(environment) <= {"NGINX_ENTRYPOINT_QUIET_LOGS"})
         startup = subprocess.run([
             *container, *(argument for key, value in environment.items() for argument in ("--env", f"{key}={value}")),
-            spec["image"], "nginx", "-tq", "-c", "/etc/horosa/nginx.conf",
+            spec["image"], "nginx", "-tq", "-c", "/etc/xuanyu/nginx.conf",
         ], check=True, capture_output=True, timeout=15)
         self.assertEqual(startup.stdout, b"", "Gateway entrypoint writes non-request records into stdout")
         private_fixture = r"""
@@ -100,9 +96,9 @@ http {
 }
 CONF
 nginx -c /tmp/fixture-upstream.conf
-nginx -tq -c /etc/horosa/nginx.conf
-nginx -c /etc/horosa/nginx.conf
-trap 'nginx -c /etc/horosa/nginx.conf -s quit 2>/dev/null || :; nginx -c /tmp/fixture-upstream.conf -s quit 2>/dev/null || :' EXIT
+nginx -tq -c /etc/xuanyu/nginx.conf
+nginx -c /etc/xuanyu/nginx.conf
+trap 'nginx -c /etc/xuanyu/nginx.conf -s quit 2>/dev/null || :; nginx -c /tmp/fixture-upstream.conf -s quit 2>/dev/null || :' EXIT
 for entry in '/api/v1/auth/oauth/github/callback?code=synthetic-oauth-fixture' /api/v1/ai/status /api/v1/charts/summaries /healthz; do
   case "$entry" in
     *callback*) status=401 ;;

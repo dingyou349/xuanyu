@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { JinKouBoard } from "../src/renderers/JinKouBoard";
+import { JinKouBoard } from "../src/renderers/jinkou/JinKouBoard";
 import { sanitizeCalculateBody } from "../src/platform/calculateContractParams";
 import { calculateChartNative } from "../src/platform/tauriBridge";
 import { loadTechniqueSnapshot } from "../src/ai/techniqueSnapshots";
 
 const invoke = vi.hoisted(() => vi.fn());
 vi.mock("@tauri-apps/api/core", () => ({ invoke }));
-vi.mock("../src/renderers/liuyao/LiuYaoTimePlace", async importOriginal => {
-  const original = await importOriginal<typeof import("../src/renderers/liuyao/LiuYaoTimePlace")>();
-  return { ...original, LiuYaoTimePlace: ({label,value,onChange,onApply}:any) => <>
+vi.mock("../src/components/time/TimePlaceControls", async importOriginal => {
+  const original = await importOriginal<typeof import("../src/components/time/TimePlaceControls")>();
+  return { ...original, TimePlaceControls: ({label,value,onChange,onApply}:any) => <>
     <button type="button" onClick={() => onChange({
       ...value, date:"1990-01-02", time:"13:00:00", latitude:51.5, longitude:-0.12, zone:"+00:00", cityName:"伦敦"
     }, "edit")}>{label === "金口诀" ? "选择测试课时" : "选择测试出生时间"}</button>

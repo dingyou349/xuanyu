@@ -1,69 +1,55 @@
 import { Button } from "@/components/ui/button";
-import { Input as ShadcnInput } from "@/components/ui/input";
+import { RESPONSIVE_QUERIES } from "@/design/breakpoints";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { ModuleDefinition } from "../../types";
-import type { UserProfile } from "../../profile/profileManager";
-import { OptionInput } from "../../components/moduleForm/ModuleOptions";
-import { XQSelect } from "../../components/xq-ui";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../../components/ui/collapsible";
+import { getStoredProfiles, type UserProfile } from "../../profile/profileManager";
+import { MobileSheetScopeProvider } from "../../components/shared/MobileSheetScope";
 import { Input } from "../../components/ui/input";
 import { Icon } from "../../design/icons";
-import { requiresWorkbenchOptions } from "../../design/workbench";
-import { TAIYI_FORM_SETTINGS } from "../../platform/taiyi/formSettings";
+import { resolveTechniqueCapabilities, techniqueTimeLabels } from "../../design/techniqueCapabilities";
+import { safeZoneCurrentCivil } from "../../design/techniqueCapabilityParams";
+import {
+  clearSharedTemporaryBirthDraft,
+  pickTemporaryBirthFields,
+  readSharedTemporaryBirthDraft,
+  writeSharedTemporaryBirthDraft,
+} from "./techniqueTemporaryDraft";
+export { clearSharedTemporaryBirthDraft };
+import { menuById, requiresWorkbenchOptions, resolveWorkbench } from "../../design/workbench";
+import { useCompactViewport } from "../../hooks/useCompactViewport";
 import { relativePeopleFrom, relativeSecondFields, type RelativePeople } from "../../platform/relative/pairPeople";
-import { RelativePairFields } from "../../renderers/relative/RelativePairFields";
+import {
+  CoordinateTelemetryList,
+  GenderToggleRow,
+  ManualCoordinatesCollapsible,
+  ModuleOptionsCollapsible,
+  SecondPartnerSummary,
+  SourceSegmentedSwitch,
+  TemporaryNameRow,
+  validCoordinate,
+  validZone,
+  type ManualErrors,
+  type ManualField,
+} from "./TechniqueInputFields";
+import {
+  TechniqueInputDesktopSections,
+  TechniqueInputPhoneSections,
+} from "./TechniqueInputLayouts";
 import "./technique-page.css";
-
-type ManualField = "latitude" | "longitude" | "zone";
-type ManualErrors = Partial<Record<ManualField, string>>;
-
-function validCoordinate(value: FormDataEntryValue | null, limit: number): boolean {
-  if (typeof value !== "string") return false;
-  const text = value.trim();
-  return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(text) &&
-    Number.isFinite(Number(text)) && Math.abs(Number(text)) <= limit;
-}
-
-// The calculation contract accepts numeric offsets and signed hour:minute offsets.
-function validZone(value: FormDataEntryValue | null): boolean {
-  if (typeof value !== "string") return false;
-  const text = value.trim();
-  if (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(text)) return Math.abs(Number(text)) < 24;
-  const parts = /^[+-]?(\d{1,2}):(\d{1,2})$/.exec(text);
-  return !!parts && Number(parts[1]) < 24 && Number(parts[2]) < 60;
-}
+import "./technique-page-actions.css";
 
 export function TechniqueInput({
-  activeProfile,
-  module,
-  formError,
-  calculating,
-  onSubmit,
-  onOpenProfile,
-  onOpenDate,
-  onOpenCity,
-  draft,
-  onDraftChange,
-  modules,
-  onKindChange,
-  source = "profile",
-  onSourceChange,
+  activeProfile, menuId, subtabId, module, formError, calculating, onSubmit, onOpenProfile, onOpenDate, onOpenCity,
+  draft, onDraftChange, modules, onKindChange, source = "profile", onSourceChange, onQuickLaunchPartner,
 }: {
-  activeProfile: UserProfile;
-  module: ModuleDefinition;
-  modules: ModuleDefinition[];
-  onKindChange: (kind: string) => void;
-  formError?: string;
-  calculating: boolean;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-  onOpenProfile: () => void;
-  onOpenDate: () => void;
-  onOpenCity: () => void;
-  draft?: Record<string, string>;
-  onDraftChange?: (values: Record<string, string>) => void;
-  source?: "profile" | "temporary";
-  onSourceChange?: (source: "profile" | "temporary") => void;
+  activeProfile: UserProfile; menuId?: string; subtabId?: string; module: ModuleDefinition; modules: ModuleDefinition[];
+  onKindChange: (kind: string) => void; formError?: string; calculating: boolean;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void; onOpenProfile: () => void; onOpenDate: () => void; onOpenCity: () => void;
+  draft?: Record<string, string>; onDraftChange?: (values: Record<string, string>) => void;
+  source?: "profile" | "temporary"; onSourceChange?: (source: "profile" | "temporary") => void;
+  onQuickLaunchPartner?: (partner: UserProfile) => void;
 }) {
+  const phone = useCompactViewport(RESPONSIVE_QUERIES.workbenchPhone);
   const formRef = useRef<HTMLFormElement>(null);
   const pendingParameterFocus = useRef<ManualField | null>(null);
   const errorId = useId();
@@ -71,31 +57,83 @@ export function TechniqueInput({
   // 手动时空参数默认收起；校验失败时自动展开并把焦点送到第一个出错字段。
   const [manualOpen, setManualOpen] = useState(false);
   const [secondOpen, setSecondOpen] = useState<boolean>();
-  const pairInput = module.kind === "synastry" || module.kind === "composite";
+  const [localGender, setLocalGender] = useState<string | undefined>(undefined);
+  const restoredTempScopeRef = useRef<string>("");
+  const caps = resolveTechniqueCapabilities({ menuId, subtabId, kind: module.kind });
+  const timeLabels = techniqueTimeLabels(caps.timeKind);
+  const pairInput = caps.supportsDualPersonInput;
+  const resolvedLabel = (subtabId ? resolveWorkbench(menuId, subtabId, module.kind)?.subtab?.label : undefined) ?? module.label;
+  const hasSubtabRail = Boolean(subtabId && (menuById(menuId)?.subtabs?.length ?? 0) > 1);
+  const hasQuickPartners = pairInput && Boolean(onQuickLaunchPartner) &&
+    getStoredProfiles().some((profile) => profile.id !== activeProfile.id && Boolean(profile.date && profile.time));
   const requiresOptions = requiresWorkbenchOptions(module);
+  const visibleOptionFields = module.optionFields.filter((field) => !field.hidden);
+  const selectableModules = modules.filter(
+    (item) => item.kind === module.kind || (item.kind !== "composite" && resolveTechniqueCapabilities({ kind: item.kind }).supportsInputForm),
+  );
+
+  const sharedTempDraft =
+    source === "temporary" && caps.defaultTimeSource !== "now"
+      ? pickTemporaryBirthFields(readSharedTemporaryBirthDraft(), caps)
+      : {};
+  const effectiveDraft = source === "temporary" ? { ...sharedTempDraft, ...(draft ?? {}) } : draft;
+
   useEffect(() => {
     pendingParameterFocus.current = null;
     setManualErrors({});
     setSecondOpen(undefined);
+    setLocalGender(undefined);
   }, [source, module.kind, activeProfile.id]);
+
+  // 切换技法时保留「临时排盘」生辰草稿，仅补齐当前本命技法能力允许的通用字段（绝不污染事占/历法当下时刻）
+  useEffect(() => {
+    if (source !== "temporary" || caps.defaultTimeSource === "now") {
+      restoredTempScopeRef.current = "";
+      return;
+    }
+    const scopeKey = `${module.kind}:${source}`;
+    const savedTemp = pickTemporaryBirthFields(readSharedTemporaryBirthDraft(), caps);
+    const hasMissingField = Object.entries(savedTemp).some(
+      ([key, value]) => value !== "" && (draft?.[key] === undefined || draft[key] === ""),
+    );
+    if (hasMissingField && onDraftChange && restoredTempScopeRef.current !== scopeKey) {
+      restoredTempScopeRef.current = scopeKey;
+      onDraftChange({ ...savedTemp, ...(draft ?? {}) });
+      return;
+    }
+    restoredTempScopeRef.current = scopeKey;
+  }, [source, module.kind, draft, onDraftChange, caps.defaultTimeSource, caps.requiresGender, caps.usesAstroHouseZodiac]);
+
+  // 同步外部时间/地点选择器写入临时草稿的变更，避免切技法后丢失（仅本命类写回共享生辰临时草稿）
+  useEffect(() => {
+    if (source !== "temporary" || caps.defaultTimeSource === "now" || !draft) return;
+    if (Object.keys(pickTemporaryBirthFields(draft, caps)).length > 0) {
+      writeSharedTemporaryBirthDraft(pickTemporaryBirthFields(draft, caps));
+    }
+  }, [source, draft, caps.defaultTimeSource, caps.requiresGender, caps.usesAstroHouseZodiac]);
+
   useEffect(() => {
     const field = pendingParameterFocus.current;
     if (!manualOpen || !field) return;
     pendingParameterFocus.current = null;
     (formRef.current?.elements.namedItem(field) as HTMLInputElement | null)?.focus();
   }, [manualOpen, manualErrors]);
+
   const clearManualError = (field: ManualField) => setManualErrors((errors) => {
     if (!errors[field]) return errors;
     const next = { ...errors };
     delete next[field];
     return next;
   });
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     const values = new FormData(event.currentTarget);
     const errors: ManualErrors = {};
-    if (!validCoordinate(values.get("latitude"), 90)) errors.latitude = "纬度须在 −90～90° 之间。";
-    if (!validCoordinate(values.get("longitude"), 180)) errors.longitude = "经度须在 −180～180° 之间。";
-    if (!validZone(values.get("zone"))) errors.zone = "请输入有效的时区偏移，例如 +08:00。";
+    if (caps.requiresLocation) {
+      if (!validCoordinate(values.get("latitude"), 90)) errors.latitude = "纬度须在 −90～90° 之间。";
+      if (!validCoordinate(values.get("longitude"), 180)) errors.longitude = "经度须在 −180～180° 之间。";
+      if (!validZone(values.get("zone"))) errors.zone = "请输入有效的时区偏移，例如 +08:00。";
+    }
     setManualErrors(errors);
     const first = (Object.keys(errors) as ManualField[])[0];
     if (first) {
@@ -106,35 +144,54 @@ export function TechniqueInput({
     }
     onSubmit(event);
   };
+
   const saveDraft = (override?: Record<string, string>) => {
+    if (override?.gender) setLocalGender(override.gender);
     const form = formRef.current;
-    if (!form || !onDraftChange) return;
+    if (!form) return;
     const values: Record<string, string> = {};
     for (const [key, value] of new FormData(form).entries()) {
       if (typeof value === "string") values[key] = value;
     }
     for (const field of module.optionFields) {
       if (!field.hidden && field.type === "boolean") {
-        const name = `option.${field.key}`;
-        values[name] = name in values ? "true" : "false";
+        const optionName = `option.${field.key}`;
+        values[optionName] = optionName in values ? "true" : "false";
       }
     }
-    onDraftChange({ ...values, ...override });
+    const merged = { ...values, ...override };
+    if (source === "temporary" && caps.defaultTimeSource !== "now") {
+      writeSharedTemporaryBirthDraft(pickTemporaryBirthFields(merged, caps));
+    }
+    onDraftChange?.(merged);
   };
-  const date = draft?.date ?? activeProfile.date;
-  const time = draft?.time ?? activeProfile.time;
-  const city = draft?.cityName ?? activeProfile.cityName ?? "";
-  const name = source === "temporary" && (!draft?.name || (!pairInput && draft.name === activeProfile.name))
-    ? "临时命盘"
-    : draft?.name ?? activeProfile.name;
-  const showsActiveProfile = !pairInput || name === activeProfile.name;
-  const latitude = draft?.latitude ?? String(activeProfile.latitude);
-  const longitude = draft?.longitude ?? String(activeProfile.longitude);
-  const zone = draft?.zone ?? activeProfile.zone;
-  const gender = draft?.gender ?? activeProfile.gender;
-  const people = pairInput ? relativePeopleFrom({ date, time, zone, latitude, longitude, gender, cityName: city,
-    options: Object.fromEntries(Object.entries(draft ?? {}).filter(([key]) => key.startsWith("option.second"))
-      .map(([key, value]) => [key.slice(7), value])) }, name) : null;
+
+  const zone = effectiveDraft?.zone ?? activeProfile.zone;
+  const fallbackNow = caps.defaultTimeSource === "now" ? safeZoneCurrentCivil(zone) : null;
+  const date = effectiveDraft?.date ?? (fallbackNow ? fallbackNow.date : activeProfile.date);
+  const time = effectiveDraft?.time ?? (fallbackNow ? fallbackNow.time : activeProfile.time);
+  const city = effectiveDraft?.cityName ?? activeProfile.cityName ?? "";
+  const tempDefaultName =
+    caps.timeKind === "date" ? "日期查询" : caps.timeKind === "event" ? resolvedLabel : "临时命盘";
+  const name =
+    caps.defaultTimeSource === "now"
+      ? effectiveDraft?.name || resolvedLabel
+      : source === "temporary"
+        ? effectiveDraft?.name === undefined || (!pairInput && effectiveDraft.name === activeProfile.name)
+          ? tempDefaultName
+          : effectiveDraft.name
+        : (effectiveDraft?.name ?? activeProfile.name);
+  const showsActiveProfile = caps.supportsProfileSwitch && (!pairInput || name === activeProfile.name);
+  const showTemporaryNameInput = caps.supportsProfileSwitch && source === "temporary" && showsActiveProfile;
+  const latitude = effectiveDraft?.latitude ?? String(activeProfile.latitude);
+  const longitude = effectiveDraft?.longitude ?? String(activeProfile.longitude);
+  const gender = effectiveDraft?.gender ?? localGender ?? activeProfile.gender;
+  const people = pairInput ? relativePeopleFrom({
+    date, time, zone, latitude, longitude, gender, cityName: city,
+    options: Object.fromEntries(Object.entries(effectiveDraft ?? {}).filter(([key]) => key.startsWith("option.second"))
+      .map(([key, value]) => [key.slice(7), value])),
+  }, name) : null;
+
   const choosePeople = ([a, b]: RelativePeople) => {
     saveDraft({
       ...(a ? { ...a, place: a.cityName, latitude: String(a.latitude), longitude: String(a.longitude) } : {}),
@@ -142,194 +199,164 @@ export function TechniqueInput({
     });
     if (b) setSecondOpen(false);
   };
+
   const modified = ["date", "time", "cityName", "zone", "latitude", "longitude", "gender"].some((key) => {
     const original = key === "cityName" ? activeProfile.cityName ?? "" : activeProfile[key as keyof UserProfile];
-    return draft?.[key] !== undefined && draft[key] !== String(original ?? "");
+    return effectiveDraft?.[key] !== undefined && effectiveDraft[key] !== String(original ?? "");
   });
+
+  const validLat = validCoordinate(latitude, 90);
+  const validLon = validCoordinate(longitude, 180);
+  const validTz = validZone(zone);
+  const lonNum = validLon ? Number(longitude) : null;
+  const latNum = validLat ? Number(latitude) : null;
+
+  const secondName = draft?.["option.secondName"]?.trim() ?? "";
+  const secondDate = draft?.["option.secondDate"]?.trim() ?? "";
+  const secondTime = draft?.["option.secondTime"]?.trim() ?? "";
+  const secondCity = draft?.["option.secondCityName"]?.trim() ?? "";
+  const secondZone = draft?.["option.secondZone"]?.trim() ?? "";
+  const secondLon = draft?.["option.secondLongitude"]?.trim() ?? "";
+  const secondLat = draft?.["option.secondLatitude"]?.trim() ?? "";
+  const secondLonNum = validCoordinate(secondLon, 180) ? Number(secondLon) : null;
+  const secondLatNum = validCoordinate(secondLat, 90) ? Number(secondLat) : null;
+
+  const sourceSegmented = caps.supportsProfileSwitch && onSourceChange ? (
+    <SourceSegmentedSwitch pairInput={pairInput} source={source} onSourceChange={onSourceChange} />
+  ) : null;
+
+  const coordinateSummary = caps.requiresLocation && !manualOpen ? (
+    <CoordinateTelemetryList zoneValid={validTz} zone={zone} lon={lonNum} lat={latNum} emptyLabel="待校验" />
+  ) : null;
+
+  const genderField = caps.requiresGender ? (
+    <GenderToggleRow phone={phone} gender={gender} onChangeGender={(nextGender) => saveDraft({ gender: nextGender })} />
+  ) : null;
+
+  const temporaryNameRow = (
+    <TemporaryNameRow
+      phone={phone}
+      errorId={errorId}
+      name={name}
+      tempDefaultName={tempDefaultName}
+      onChangeName={(nextName) => saveDraft({ name: nextName })}
+    />
+  );
+
+  const manualCoordinatesCollapsible = caps.requiresLocation ? (
+    <ManualCoordinatesCollapsible
+      open={manualOpen}
+      onOpenChange={setManualOpen}
+      errorId={errorId}
+      latitude={latitude}
+      longitude={longitude}
+      zone={zone}
+      manualErrors={manualErrors}
+      onFieldChange={(field, value) => {
+        clearManualError(field);
+        saveDraft({ [field]: value });
+      }}
+    />
+  ) : null;
+
+  const secondSummary = pairInput && secondName ? (
+    <SecondPartnerSummary
+      secondName={secondName}
+      secondDate={secondDate}
+      secondTime={secondTime}
+      secondCity={secondCity}
+      secondZone={secondZone}
+      secondLonNum={secondLonNum}
+      secondLatNum={secondLatNum}
+    />
+  ) : null;
+
+  const moduleOptionsCollapsible = visibleOptionFields.length > 0 ? (
+    <ModuleOptionsCollapsible
+      moduleKind={module.kind}
+      resolvedLabel={resolvedLabel}
+      phone={phone}
+      pairInput={pairInput}
+      requiresOptions={requiresOptions}
+      visibleOptionFields={visibleOptionFields}
+      secondOpen={secondOpen}
+      onSecondOpenChange={setSecondOpen}
+      draft={draft}
+      onDraftValueChange={onDraftChange ? (optionName, value) => saveDraft({ [optionName]: value }) : undefined}
+    />
+  ) : null;
+
+  const useNativeMobileSheet = menuId === "auxchart" || menuId === "relativechart";
+  const layoutProps = {
+    activeProfile, module, selectableModules, resolvedLabel, hasSubtabRail, caps, timeLabels,
+    pairInput, hasQuickPartners, source, showsActiveProfile, modified, name, gender, date, time,
+    city, draft, hasDraftChangeHandler: Boolean(onDraftChange), people, secondName, calculating,
+    sourceSegmented, genderField, temporaryNameRow, coordinateSummary,
+    manualCoordinatesCollapsible, secondSummary, moduleOptionsCollapsible,
+    onKindChange, onOpenProfile, onOpenDate, onOpenCity, onChoosePeople: choosePeople, onQuickLaunchPartner,
+  };
+
   return (
-    <form
-      ref={formRef}
-      id="xy-technique-form"
-      className="xy-input-card"
-      onSubmit={submit}
-      key={`${module.kind}:${activeProfile.id}:${activeProfile.date}:${activeProfile.time}:${activeProfile.cityName}:${source}`}
-      onChange={() => saveDraft()}
-      onInvalid={pairInput ? event => {
-        if ((event.target as HTMLInputElement).name?.startsWith("option.second")) setSecondOpen(true);
-      } : undefined}
-    >
-      <ShadcnInput unstyled type="hidden" name="name" value={name} readOnly />
-      <label className="xy-sr-only">
-        出生日期
-        <Input unstyled tabIndex={-1} name="date" value={date} onChange={(event) => saveDraft({ date: event.target.value })} />
-      </label>
-      <label className="xy-sr-only">
-        出生时间
-        <Input unstyled tabIndex={-1} name="time" value={time} onChange={(event) => saveDraft({ time: event.target.value })} />
-      </label>
-      <ShadcnInput unstyled type="hidden" name="cityName" value={city} readOnly />
-      <ShadcnInput unstyled type="hidden" name="place" value={draft?.place ?? city} readOnly />
-      <ShadcnInput unstyled type="hidden" name="hsys" value={draft?.hsys ?? "1"} readOnly />
-      <ShadcnInput unstyled type="hidden" name="zodiacal" value={draft?.zodiacal ?? "0"} readOnly />
+    <MobileSheetScopeProvider nativeMobileSelect={useNativeMobileSheet}>
+      <form
+        ref={formRef}
+        id="xy-technique-form"
+        data-technique-kind={module.kind}
+        className={`xy-input-card${phone ? " is-phone-cards" : ""}`}
+        onSubmit={submit}
+        onChange={() => saveDraft()}
+        onInvalid={pairInput ? event => {
+          if ((event.target as HTMLInputElement).name?.startsWith("option.second")) setSecondOpen(true);
+        } : undefined}
+      >
+        {!showTemporaryNameInput ? <input type="hidden" name="name" value={caps.supportsProfileSwitch ? (name || tempDefaultName) : (effectiveDraft?.name || module.label)} readOnly /> : null}
+        {caps.requiresGender ? <input type="hidden" name="gender" value={gender} readOnly /> : null}
+        <label className="xy-sr-only">
+          {caps.timeKind === "natal" ? "出生日期" : caps.timeKind === "date" ? "查询日期" : "起课日期"}
+          <Input tabIndex={-1} name="date" value={date} onChange={(event) => saveDraft({ date: event.target.value })} />
+        </label>
+        <label className="xy-sr-only">
+          {caps.timeKind === "natal" ? "出生时间" : caps.timeKind === "date" ? "查询时间" : "起课时间"}
+          <Input tabIndex={-1} name="time" value={time} onChange={(event) => saveDraft({ time: event.target.value })} />
+        </label>
+        <input type="hidden" name="cityName" value={city} readOnly />
+        <input type="hidden" name="place" value={effectiveDraft?.place ?? city} readOnly />
+        {!caps.requiresLocation ? (<>
+          <input type="hidden" name="latitude" value={latitude} readOnly />
+          <input type="hidden" name="longitude" value={longitude} readOnly />
+          <input type="hidden" name="zone" value={zone} readOnly />
+        </>) : null}
+        {caps.usesAstroHouseZodiac ? (<>
+          <input type="hidden" name="hsys" value={effectiveDraft?.hsys ?? "1"} readOnly />
+          <input type="hidden" name="zodiacal" value={effectiveDraft?.zodiacal ?? "0"} readOnly />
+        </>) : null}
 
-      {people && onDraftChange && <section className="col-span-full grid min-w-0 gap-2" aria-label="合盘选档">
-        <h2 className="xy-input-title">合盘双方</h2>
-        <RelativePairFields people={people} onChoose={choosePeople} />
-        <input type="hidden" name="option.secondName" value={draft?.["option.secondName"] ?? ""} />
-        <input type="hidden" name="option.secondCityName" value={draft?.["option.secondCityName"] ?? ""} />
-      </section>}
+        {phone ? <TechniqueInputPhoneSections {...layoutProps} /> : <TechniqueInputDesktopSections {...layoutProps} />}
 
-      <section className="xy-input-setup" aria-label="排盘方式">
-        <h2 className="xy-input-title">排盘方式</h2>
-        {onSourceChange && <div className="xy-input-source" role="group" aria-label="排盘资料来源">
-          <Button variant="ghost" size="sm" type="button" aria-pressed={source === "profile"} onClick={() => onSourceChange("profile")}>{pairInput ? "档案排盘" : "当前档案"}</Button>
-          <Button variant="ghost" size="sm" type="button" aria-pressed={source === "temporary"} onClick={() => onSourceChange("temporary")}>临时排盘</Button>
-        </div>}
+        {formError ? <div className="xy-technique-error" role="alert">
+          <Icon name="warning" size={18} aria-hidden="true" />
+          <span>{formError}</span>
+        </div> : null}
 
-        <div className="xy-field">
-          <span className="xy-field-label">排盘模块</span>
-          <XQSelect
-            selectClassName="xy-input"
-            ariaLabel="排盘模块"
-            value={module.kind}
-            onChange={onKindChange}
-            groups={Array.from(new Set(modules.map((item) => item.group))).map((group) => ({
-              header: group,
-              options: modules.filter((item) => item.group === group).map((item) => ({ value: item.kind, label: item.label })),
-            }))}
-          />
-        </div>
-      </section>
-
-      <section aria-label="出生资料" className="xy-input-group">
-        <h2 className="xy-input-title">{pairInput ? "星盘A · 出生资料" : "出生资料"}</h2>
-        {showsActiveProfile && <div className="xy-input-row">
-          <span className="xy-menu-item-icon"><Icon name="user" size={18} /></span>
-          <div className="xy-input-row-copy">
-            <small>{source === "temporary" ? "本次排盘" : modified ? "基于档案 · 已修改" : "当前档案"}</small>
-            <strong>{name}</strong>
-          </div>
-          {source === "profile" && <Button variant="ghost" size="sm" className="xy-input-row-action" onClick={onOpenProfile} aria-label="切换当前档案" type="button">
-            切换 <Icon name="chevron" size={14} />
-          </Button>}
-        </div>}
-
-        <div className="xy-input-row">
-          <span className="xy-menu-item-icon"><Icon name="calendar" size={18} /></span>
-          <div className="xy-input-row-copy">
-            <small>出生时间</small>
-            <strong>{date} {time}</strong>
-          </div>
-          <Button variant="ghost" size="sm" className="xy-input-row-action" onClick={onOpenDate} type="button">
-            修改时间 <Icon name="chevron" size={14} />
-          </Button>
-        </div>
-
-        <div className="xy-input-row">
-          <span className="xy-menu-item-icon"><Icon name="location" size={18} /></span>
-          <div className="xy-input-row-copy">
-            <small>出生地点</small>
-            <strong>{city || "未命名地点"}</strong>
-          </div>
-          <Button variant="ghost" size="sm" className="xy-input-row-action" onClick={onOpenCity} type="button">
-            修改地点 <Icon name="chevron" size={14} />
-          </Button>
-        </div>
-        {source === "profile" && activeProfile.isDst && showsActiveProfile && <p className="xy-field-hint">
-          档案标记夏令时，计算直接使用时区 {draft?.zone ?? activeProfile.zone}。请确认这是出生时实际 UTC 偏移，已包含夏令时。
-        </p>}
-      </section>
-
-      <section className="xy-input-parameters" aria-label="计算参数">
-        <h2 className="xy-input-title">计算参数</h2>
-        {!manualOpen && <dl className="xy-input-parameter-summary">
-          <div><dt>时区</dt><dd>{validZone(zone) ? zone : "待校验"}</dd></div>
-          <div><dt>经度</dt><dd>{validCoordinate(longitude, 180) ? `${longitude}°` : "待校验"}</dd></div>
-          <div><dt>纬度</dt><dd>{validCoordinate(latitude, 90) ? `${latitude}°` : "待校验"}</dd></div>
-        </dl>}
-        <Collapsible open={manualOpen} onOpenChange={setManualOpen} className="xy-input-advanced">
-          <CollapsibleTrigger className="xy-input-advanced-trigger">
-            手动时空参数
-            <Icon name="down" size={14} />
-          </CollapsibleTrigger>
-          <CollapsibleContent keepMounted>
-            <div className="xy-form-grid">
-            <div className="xy-field">
-              <label className="xy-field-label" htmlFor={`${errorId}-latitude-input`}>纬度</label>
-              <Input unstyled id={`${errorId}-latitude-input`} className="xy-input" name="latitude" value={latitude}
-                aria-invalid={manualErrors.latitude ? true : undefined} aria-describedby={manualErrors.latitude ? `${errorId}-latitude` : undefined}
-                onChange={(event) => { clearManualError("latitude"); saveDraft({ latitude: event.target.value }); }} />
-              {manualErrors.latitude && <span className="xy-field-error" id={`${errorId}-latitude`}>{manualErrors.latitude}</span>}
-            </div>
-            <div className="xy-field">
-              <label className="xy-field-label" htmlFor={`${errorId}-longitude-input`}>经度</label>
-              <Input unstyled id={`${errorId}-longitude-input`} className="xy-input" name="longitude" value={longitude}
-                aria-invalid={manualErrors.longitude ? true : undefined} aria-describedby={manualErrors.longitude ? `${errorId}-longitude` : undefined}
-                onChange={(event) => { clearManualError("longitude"); saveDraft({ longitude: event.target.value }); }} />
-              {manualErrors.longitude && <span className="xy-field-error" id={`${errorId}-longitude`}>{manualErrors.longitude}</span>}
-            </div>
-            <div className="xy-field">
-              <label className="xy-field-label" htmlFor={`${errorId}-zone-input`}>时区</label>
-              <Input unstyled id={`${errorId}-zone-input`} className="xy-input" name="zone" value={zone}
-                aria-invalid={manualErrors.zone ? true : undefined} aria-describedby={manualErrors.zone ? `${errorId}-zone` : undefined}
-                onChange={(event) => { clearManualError("zone"); saveDraft({ zone: event.target.value }); }} />
-              {manualErrors.zone && <span className="xy-field-error" id={`${errorId}-zone`}>{manualErrors.zone}</span>}
-            </div>
-            <div className="xy-field">
-              <span className="xy-field-label">性别</span>
-              <XQSelect
-                selectClassName="xy-input"
-                ariaLabel="性别"
-                name="gender"
-                defaultValue={draft?.gender ?? activeProfile.gender}
-                value={onDraftChange ? draft?.gender ?? activeProfile.gender : undefined}
-                onChange={(value) => saveDraft({ gender: value })}
-                options={[{ value: "male", label: "男" }, { value: "female", label: "女" }]}
-              />
-            </div>
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
-        {module.optionFields.some((field) => !field.hidden) ? (
-          <Collapsible
-            key={module.kind}
-            className="xy-input-advanced"
-            defaultOpen={pairInput ? undefined : requiresOptions}
-            open={pairInput ? secondOpen ?? !draft?.["option.secondName"] : undefined}
-            onOpenChange={pairInput ? setSecondOpen : undefined}
+        <div className="xy-technique-actionbar" role="toolbar" aria-label="排盘操作">
+          {!phone ? (
+            <span className="xy-technique-actionbar-note" aria-hidden="true">
+              <span className="xy-technique-actionbar-dot" />
+              <span>{caps.formFootNote}</span>
+            </span>
+          ) : null}
+          <Button
+            variant="default"
+            size="lg"
+            type="submit"
+            className={phone ? "xy-technique-pill-cta" : "xy-technique-primary-cta"}
+            loading={calculating}
           >
-            <CollapsibleTrigger className="xy-input-advanced-trigger">
-              {pairInput
-                ? "星盘B · 手动录入"
-                : requiresOptions ? "计算参数（必填）" : `高级设置 · ${module.label}`}
-              <Icon name="down" size={14} />
-            </CollapsibleTrigger>
-            <CollapsibleContent keepMounted>
-            <div className="xy-form-grid">
-              {module.optionFields.filter((field) => !field.hidden).map((field) => (
-                <OptionInput
-                  key={field.key}
-                  field={field}
-                  defaultValue={draft?.[`option.${field.key}`] ?? (module.kind === "taiyi" && (field.key === "style" || field.key === "tn") ? TAIYI_FORM_SETTINGS.load()[field.key] : undefined)}
-                  onDraftValueChange={onDraftChange ? (name, value) => saveDraft({ [name]: value }) : undefined}
-                />
-              ))}
-            </div>
-            </CollapsibleContent>
-          </Collapsible>
-        ) : null}
-      </section>
-
-      {formError ? <div className="xy-technique-error" role="alert">
-        <Icon name="warning" size={18} aria-hidden="true" />
-        <span>{formError}</span>
-      </div> : null}
-
-      <div className="xy-technique-actionbar" role="toolbar" aria-label="排盘操作">
-        <Button variant="default" size="lg" type="submit" loading={calculating}>
-          {calculating ? "研算中…" : module.kind === "nongli" ? "立即查看" : "开始排盘"}
-        </Button>
-      </div>
-    </form>
+            {!calculating ? <Icon name={caps.ctaIcon} size={16} aria-hidden="true" /> : null}
+            <span>{calculating ? "研算中…" : caps.submitLabel}</span>
+          </Button>
+        </div>
+      </form>
+    </MobileSheetScopeProvider>
   );
 }

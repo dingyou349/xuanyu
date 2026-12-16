@@ -4,12 +4,12 @@ version = "0.1.0"
 edition = "2021"
 
 # 契约迁移 crate：旧 Spring BFF 的 `bazi`/`ziwei` 两个 kind 的 Rust 还原。
-# M1 后不再依赖 Tauri 壳：星历走 horosa-ephe（经 horosa-bazi），
-# 「参考 Java」历法/四柱/十神走 horosa-bazi，紫微走 horosa-core。
+# M1 后不再依赖 Tauri 壳：星历走 xuanyu-ephe（经 xuanyu-bazi），
+# 「参考 Java」历法/四柱/十神走 xuanyu-bazi，紫微走 xuanyu-core。
 [dependencies]
 serde_json = { version = "1.0", features = ["preserve_order", "arbitrary_precision"] }
-horosa-bazi = { path = "../horosa-bazi" }
-horosa-core = { path = "../horosa-core" }
+xuanyu-bazi = { path = "../xuanyu-bazi" }
+xuanyu-core = { path = "../xuanyu-core" }
 
 [dev-dependencies]
 flate2 = "1.1.10"

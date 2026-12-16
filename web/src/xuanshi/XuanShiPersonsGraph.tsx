@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as d3 from "d3";
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { ViewportControls } from "@/components/shared/ViewportControls";
 import { Card } from "@/components/ui/card";

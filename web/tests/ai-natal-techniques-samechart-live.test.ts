@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import xianqinV315 from '../../rust/horosa-contract/tests/fixtures/ai-xianqin-reference-v315.json';
+import xianqinV315 from '../../rust/xuanyu-contract/tests/fixtures/ai-xianqin-reference-v315.json';
 import { prepareSingleTechniqueResults } from '../src/ai/pairComputation';
 import { setYanqinSchool } from '../src/platform/yanqin/yanqinStore.js';
 import canping from './fixtures/ai-canping-samechart-reference.json';
@@ -36,10 +36,10 @@ describe('同盘命盘技法自动挂载与参考源码全文', () => {
   });
 });
 
-const api = process.env.HOROSA_MOUNT_TEST_URL;
+const api = process.env.XUANYU_MOUNT_TEST_URL;
 describe.runIf(Boolean(api))('同盘演禽、策天通过本机真实 HTTP 服务', () => {
-  beforeAll(() => { window.HOROSA_API_BASE_URL = api; });
-  afterAll(() => { delete window.HOROSA_API_BASE_URL; });
+  beforeAll(() => { window.XUANYU_API_BASE_URL = api; });
+  afterAll(() => { delete window.XUANYU_API_BASE_URL; });
   it.each(xianqinV315.cases.filter(item => 'mountSha256' in item))('演禽 $id 与 v3.15.0 挂载全文一致', async reference => {
     const source = { id: reference.id, params: { ...reference.params, latitude: 30, longitude: 120 } };
     const actual = (await prepareSingleTechniqueResults(source, ['xianqin'])).self.xianqin!;

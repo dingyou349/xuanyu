@@ -41,4 +41,3 @@ export function AiCard({ title, actions, className, role, ariaLabel, style, chil
   );
 }
 
-export default AiCard;

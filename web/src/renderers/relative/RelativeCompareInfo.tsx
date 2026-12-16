@@ -55,36 +55,36 @@ export function RelativeCompareInfo({ name, innerName, directChart, natalChart, 
   };
   const contacts = (items: CompareContact[] | undefined, contra: boolean) => <section className="relative-compare-antiscia-section" aria-label={contra ? "反映点" : "映点"}>
     <div className="relative-compare-divider">{contra ? "反映点" : "映点"}</div>
-    {!Array.isArray(items) ? <p role="status">未取数：该方向映点段缺失。</p> : items.map((item, index) =>
-      <div key={`${item.idA}-${item.idB}-${index}`}>
-        {name}&nbsp;{point(item.idA, directChart)}&nbsp;与&nbsp;{innerName}&nbsp;{point(item.idB, natalChart)}&nbsp;成{contra ? "反映点" : "映点"}&nbsp;误差{round3(item.delta)}
+    {!Array.isArray(items) ? <p role="status">当前方向暂无映点数据。</p> : items.map((item, index) =>
+      <div className="relative-compare-antiscia-row" key={`${item.idA}-${item.idB}-${index}`}>
+        {name}&nbsp;{point(item.idA, directChart)}&nbsp;与&nbsp;{innerName}&nbsp;{point(item.idB, natalChart)}&nbsp;成{contra ? "反映点" : "映点"}&nbsp;<span className="xy-telemetry-num">误差{round3(item.delta)}</span>
       </div>)}
   </section>;
 
   return <Tabs unstyled value={selected} onValueChange={value => {
     if (value === "aspect" || value === "antiscia" || value === "midpoint") onChange(value);
   }} className="relative-compare-info">
-    <TabsList unstyled fill activateOnFocus aria-label="比较盘信息" className="relative-compare-info-tabs">
+    <TabsList unstyled variant="segmented" shape="rounded" fill activateOnFocus aria-label="比较盘信息" className="relative-compare-info-tabs">
       {([["aspect", "相位"], ...(hasAntiscia ? [["antiscia", "映点"]] : []), ...(hasMidpoints ? [["midpoint", "中点"]] : [])] as Array<[InfoTab, string]>).map(([id, title]) =>
         <TabsTrigger unstyled key={id} value={id} id={`${panelId}-${id}`} aria-controls={panelId}>{title}</TabsTrigger>)}
     </TabsList>
     <div role="tabpanel" id={panelId} aria-labelledby={`${panelId}-${selected}`} tabIndex={0}>
     <div className="relative-compare-info-body" role="region" aria-label="比较盘信息内容">
-      {selected === "aspect" && (!Array.isArray(aspects) ? <p role="status">未取数：该方向相位段缺失。</p> :
+      {selected === "aspect" && (!Array.isArray(aspects) ? <p role="status">当前方向暂无相位数据。</p> :
         <div className="relative-compare-aspect-grid">
           {aspects.filter(row => row.objects.length > 0).map(row => <div className="relative-compare-aspect-group" role="group" aria-label={`${name} ${pointLabel(row.id)}的相位`} key={row.id}>
-            <div>{name}&nbsp;{point(row.id, directChart)}</div>
+            <div className="relative-compare-group-head">{name}&nbsp;{point(row.id, directChart)}</div>
             {row.objects.map((obj, index) => <div className="relative-compare-contact" key={`${obj.id}-${index}`}>
-              {aspect(obj.aspect, row.id, obj.id)}&nbsp;{point(obj.id, natalChart)}&nbsp;误差{round3(obj.delta)}
+              {aspect(obj.aspect, row.id, obj.id)}&nbsp;{point(obj.id, natalChart)}&nbsp;<span className="relative-compare-orb xy-telemetry-num">误差{round3(obj.delta)}</span>
             </div>)}
           </div>)}
         </div>)}
       {selected === "antiscia" && <>{contacts(antiscia, false)}{contacts(contraAntiscia, true)}</>}
       {selected === "midpoint" && midpoints && REFERENCE_MIDPOINT_SUBJECTS.filter(key => visibleSubjects.includes(key) && Array.isArray(midpoints[key])).map(key =>
         <div className="relative-compare-midpoint-group" role="group" aria-label={`${name} ${pointLabel(key)}的中点`} key={key}>
-          <div>{name}&nbsp;{point(key, directChart)}</div>
+          <div className="relative-compare-group-head">{name}&nbsp;{point(key, directChart)}</div>
           {midpoints[key].map((row, index) => <div className="relative-compare-contact" key={`${row.midpoint.idA}-${row.midpoint.idB}-${index}`}>
-            {aspect(row.aspect, key, row.midpoint.idA)}&nbsp;({point(row.midpoint.idA, natalChart)}&nbsp;|&nbsp;{point(row.midpoint.idB, natalChart)})&nbsp;误差{round3(row.delta)}
+            {aspect(row.aspect, key, row.midpoint.idA)}&nbsp;({point(row.midpoint.idA, natalChart)}&nbsp;|&nbsp;{point(row.midpoint.idB, natalChart)})&nbsp;<span className="relative-compare-orb xy-telemetry-num">误差{round3(row.delta)}</span>
           </div>)}
         </div>)}
     </div>

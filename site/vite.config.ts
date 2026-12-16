@@ -12,10 +12,11 @@ export default defineConfig(({ isSsrBuild }) => ({
   },
   publicDir: isSsrBuild ? false : "public",
   build: {
-    target: "es2020",
+    target: ["chrome121", "edge121", "firefox128", "safari17.4"],
     sourcemap: false,
-    cssCodeSplit: false,
-    rollupOptions: {
+    // 开启 CSS 代码拆分：将首屏后异步加载的字体表与首屏关键样式彻底分离。
+    cssCodeSplit: !isSsrBuild,
+    rolldownOptions: {
       output: isSsrBuild
         ? {
             entryFileNames: "entry-server.js",

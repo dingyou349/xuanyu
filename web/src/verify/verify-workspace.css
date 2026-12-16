@@ -1,0 +1,300 @@
+@layer components {
+/* ============================================================================
+ * 验证工作区（命题验证 × 事盘回访统计）
+ * 严格遵循 DESIGN.md / web/DESIGN.md：全量 var(--xy-*) 三态令牌、零硬编码色、
+ * 信息区实底不透明、零自定义悬浮层（满足 check:sharing 0 候选）、390px 零溢出。
+ * ============================================================================ */
+
+.xy-verify-root {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--xy-rail-h, 48px));
+  background: var(--xy-bg);
+  color: var(--xy-text);
+  overflow-x: clip;
+}
+
+.xy-verify-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 16px 24px 12px;
+  border-bottom: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface);
+}
+
+.xy-verify-title {
+  margin: 0;
+  font-family: var(--xy-font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.xy-verify-sub {
+  font-family: var(--xy-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--xy-text-muted);
+  text-transform: uppercase;
+}
+
+.xy-verify-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 8px 24px;
+  border-bottom: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-bg);
+}
+
+.xy-verify-body {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 18px 24px 48px;
+}
+
+.xy-verify-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-lg, 10px);
+  background: var(--xy-surface);
+  font-size: 12px;
+  color: var(--xy-text-secondary);
+}
+
+.xy-verify-split {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.xy-verify-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-lg, 10px);
+  background: var(--xy-surface);
+}
+
+.xy-verify-claim-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 5px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md, 8px);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) { .xy-verify-claim-item:hover { border-color: var(--xy-border-strong); } }
+.xy-verify-claim-item.is-active {
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+}
+
+.xy-verify-preset-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md, 8px);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) { .xy-verify-preset-item:hover { border-color: var(--xy-accent); background: var(--xy-accent-soft); } }
+.xy-verify-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-lg, 10px);
+  background: var(--xy-surface);
+  min-width: 0;
+}
+
+.xy-verify-card {
+  padding: 14px 16px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md, 8px);
+  background: var(--xy-surface-raised);
+}
+
+.xy-verify-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 12px;
+}
+
+.xy-verify-kpi {
+  padding: 14px 16px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-lg, 10px);
+  background: var(--xy-surface);
+}
+
+.xy-verify-kpi-label {
+  font-size: 12px;
+  color: var(--xy-text-muted);
+}
+
+.xy-verify-kpi-val {
+  margin-top: 4px;
+  font-family: var(--xy-font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--xy-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.xy-verify-kpi-sub {
+  margin-top: 2px;
+  font-family: var(--xy-font-mono);
+  font-size: 11px;
+  color: var(--xy-text-secondary);
+}
+
+/* Zero-based proportion bar SVG (zero position:absolute) */
+.xy-verify-bar-svg {
+  display: block;
+  width: 100%;
+  height: 18px;
+  border-radius: var(--xy-radius-codex, 4px);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-sunken);
+}
+
+.xy-verify-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md, 8px);
+  background: var(--xy-surface);
+}
+
+.xy-verify-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.xy-verify-table th,
+.xy-verify-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--xy-hairline, var(--xy-border));
+}
+
+.xy-verify-table th {
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.xy-verify-forest-svg {
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+  display: block;
+}
+
+.xy-verify-code {
+  width: 100%;
+  min-height: 260px;
+  padding: 12px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md, 8px);
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text);
+  font-family: var(--xy-font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+@media (max-width: 1023px) {
+  .xy-verify-header,
+  .xy-verify-nav,
+  .xy-verify-body {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .xy-verify-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .xy-verify-header,
+  .xy-verify-nav,
+  .xy-verify-body {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .xy-verify-panel {
+    padding: 12px 10px;
+    gap: 12px;
+  }
+
+  .xy-verify-card {
+    padding: 10px 8px;
+  }
+
+  .xy-verify-table {
+    font-size: 10.5px;
+    table-layout: auto;
+  }
+
+  .xy-verify-table th,
+  .xy-verify-table td {
+    min-width: 0;
+    padding: 5px 4px;
+    vertical-align: middle;
+  }
+
+  .xy-verify-table td {
+    overflow-wrap: anywhere;
+  }
+
+  .xy-verify-table th {
+    white-space: normal;
+    word-break: keep-all;
+    line-height: 1.28;
+  }
+}
+}

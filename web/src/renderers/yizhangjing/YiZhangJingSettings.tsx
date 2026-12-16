@@ -1,11 +1,11 @@
 import { Button } from "@/components/ui/button";
-import { XQSelect, XQSideSection, XQSwitch } from "../../components/xq-ui";
+import { FieldSelect, SidebarSection, SwitchField } from "../../components/shared";
 import type { YiZhangJingOpts } from "../../platform/yizhangjing";
 
 type Preset = "guben" | "michuan" | "define" | "chuangong" | "tongxing";
 type Settings = Required<YiZhangJingOpts> & { yizhangjingPreset: Preset };
 
-export const YIZHANGJING_PRESET_LABELS: Record<Preset, string> = {
+const YIZHANGJING_PRESET_LABELS: Record<Preset, string> = {
   guben: "古本正统", michuan: "秘传口诀", define: "定义版", chuangong: "串宫压运", tongxing: "通行简法",
 };
 
@@ -23,16 +23,22 @@ const presets: Record<Preset, typeof base> = {
   chuangong: { ...base, shunniRule: "menShunNvNi", mingGongMethod: "shuZhiMao", dayunLength: 10, dayunStartAge: "age1", annualMethod: "liunian", flowShenSet: "B", tongxianShow: false },
   tongxing: { ...base, shunniRule: "menShunNvNi", mingGongMethod: "shuZhiMao", dayunLength: 10, dayunStartAge: "age1", tongxianShow: false },
 };
-const storageKey = "horosa.yizhangjing.settings.v1";
-const stringChoices: Record<string, readonly string[]> = {
+const storageKey = "xuanyu.yizhangjing.settings.v1";
+const boolKeys = ["zaoZiAdjust", "tongxianShow", "shenshaLayer"] as const;
+type StringSettingKey = Exclude<keyof typeof base, "dayunLength" | (typeof boolKeys)[number]>;
+const stringChoices: { [K in StringSettingKey]: readonly Settings[K][] } = {
   shunniRule: ["yangNanYinNv", "menShunNvNi"], mingGongMethod: ["shiShang", "shuZhiMao"],
   dayunStartAge: ["mi", "age1"], xiaoxianStart: ["ri", "yue"], xiaoxianDir: ["chart", "always"],
   annualMethod: ["xiaoxian", "liunian"], flowShenSet: ["A", "B", "C"], gradeSet: ["standard", "variant"],
   starNaming: ["A", "B", "C"], daoTerm: ["gui", "edao"], chongfanKou: ["alpha", "beta"],
   dingYue: ["nongli", "jieqi"], leapRule: ["half", "midnight"],
 };
-const boolKeys = ["zaoZiAdjust", "tongxianShow", "shenshaLayer"] as const;
 const presetKeys = Object.keys(base) as (keyof typeof base)[];
+
+function assignStringChoice<K extends StringSettingKey>(target: Settings, key: K, raw: unknown) {
+  const allowed = stringChoices[key] as readonly string[];
+  if (typeof raw === "string" && allowed.includes(raw)) target[key] = raw as Settings[K];
+}
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -48,15 +54,15 @@ export function readYiZhangJingSettings(options: unknown): Settings {
   const rawPreset = String(values.yizhangjingPreset || "michuan") as Preset;
   const preset = Object.hasOwn(presets, rawPreset) ? rawPreset : "michuan";
   const result: Settings = { ...presets[preset], shenshaLayer: false, yizhangjingPreset: preset };
-  for (const [key, allowed] of Object.entries(stringChoices)) {
-    if (typeof values[key] === "string" && allowed.includes(values[key] as string)) (result as any)[key] = values[key];
+  for (const key of Object.keys(stringChoices) as StringSettingKey[]) {
+    assignStringChoice(result, key, values[key]);
   }
   if (Number(values.dayunLength) === 7 || Number(values.dayunLength) === 10) result.dayunLength = Number(values.dayunLength);
   for (const key of boolKeys) if (typeof values[key] === "boolean") result[key] = values[key] as boolean;
   return result;
 }
 
-export function yiZhangJingDeviationCount(settings: Settings): number {
+function yiZhangJingDeviationCount(settings: Settings): number {
   return presetKeys.filter(key => settings[key] !== presets[settings.yizhangjingPreset][key]).length;
 }
 
@@ -80,14 +86,14 @@ export function YiZhangJingSettings({ settings, onChange, gender, onGenderChange
   const applyPreset = (preset: Preset) => onChange({ ...presets[preset], yizhangjingPreset: preset, shenshaLayer: settings.shenshaLayer });
   const deviation = yiZhangJingDeviationCount(settings);
   const select = (label: string, key: keyof Settings, choices: [string | number, string][], extraDisabled = false) =>
-    <XQSelect label={label} value={settings[key] as string | number} disabled={disabled || extraDisabled}
+    <FieldSelect label={label} value={settings[key] as string | number} disabled={disabled || extraDisabled}
       onChange={value => change(key, value as never)} options={choices.map(([value, title]) => ({ value, label: title }))} />;
 
-  return <XQSideSection title="一掌经选项" storageKey="yizhangjing.options">
+  return <SidebarSection title="一掌经选项" storageKey="yizhangjing.options">
     <div className="yizhangjing-settings-grid">
-      <XQSelect label="性别" value={gender} disabled={disabled} onChange={onGenderChange}
+      <FieldSelect label="性别" value={gender} disabled={disabled} onChange={onGenderChange}
         options={[{ value: "male", label: "男" }, { value: "female", label: "女" }]} />
-      <XQSelect label="流派预设" value={deviation ? "custom" : settings.yizhangjingPreset} disabled={disabled}
+      <FieldSelect label="流派预设" value={deviation ? "custom" : settings.yizhangjingPreset} disabled={disabled}
         onChange={value => { if (value !== "custom") applyPreset(value as Preset); }}
         options={[
           ...(["guben", "michuan", "define", "chuangong", "tongxing"] as Preset[]).map(value => ({ value, label: `${YIZHANGJING_PRESET_LABELS[value]}${value === "michuan" ? " ★" : ""}` })),
@@ -110,9 +116,9 @@ export function YiZhangJingSettings({ settings, onChange, gender, onGenderChange
         {select("小限顺逆", "xiaoxianDir", [["chart", "随盘向"], ["always", "一律顺行"]])}
       </> : select("流年十二神", "flowShenSet", [["A", "甲组·太阳系"], ["B", "乙组·六合系"], ["C", "丙组·岁破系"]])}
       {select("重犯口诀", "chongfanKou", [["alpha", "常见组"], ["beta", "异传组"]])}
-      <XQSwitch label="早子调宫" checked={settings.zaoZiAdjust} disabled={disabled} onChange={value => change("zaoZiAdjust", value)} />
-      <XQSwitch label="童限" checked={settings.tongxianShow} disabled={disabled} onChange={value => change("tongxianShow", value)} />
-      <XQSwitch label="神煞合参" checked={settings.shenshaLayer} disabled={disabled} onChange={value => change("shenshaLayer", value)} />
+      <SwitchField label="早子调宫" checked={settings.zaoZiAdjust} disabled={disabled} onChange={value => change("zaoZiAdjust", value)} />
+      <SwitchField label="童限" checked={settings.tongxianShow} disabled={disabled} onChange={value => change("tongxianShow", value)} />
+      <SwitchField label="神煞合参" checked={settings.shenshaLayer} disabled={disabled} onChange={value => change("shenshaLayer", value)} />
     </div>
-  </XQSideSection>;
+  </SidebarSection>;
 }

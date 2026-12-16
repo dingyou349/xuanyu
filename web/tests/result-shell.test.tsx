@@ -31,7 +31,7 @@ describe("ResultStates：三态唯一出口", () => {
   it("empty 用 role=status，默认写明「未取数」；三态都为空时不渲染任何节点", () => {
     const { container, rerender } = render(<ResultStates empty />);
     expect(screen.getByRole("status").textContent).toBe(RESULT_STATE_TEXT.empty);
-    expect(RESULT_STATE_TEXT.empty).toContain("未取数");
+    expect(RESULT_STATE_TEXT.empty).toContain("暂无数据");
     rerender(<ResultStates />);
     expect(container.innerHTML).toBe("");
   });
@@ -40,7 +40,7 @@ describe("ResultStates：三态唯一出口", () => {
 describe("ResultShell board：面板自绘外壳", () => {
   it("默认根为 section.technique-sub-panel；面包屑与标题条已移除、口径说明保留，顺序为 说明 → 工具条 → 正文", () => {
     const { container } = render(
-      <ResultShell kind="taiyi" title="太乙神数 · 本地引擎" description="本地 core 实算" toolbar={<div className="horosa-pd-toolbar">tools</div>}>
+      <ResultShell kind="taiyi" title="太乙神数 · 本地引擎" description="本地 core 实算" toolbar={<div className="xuanyu-pd-toolbar">tools</div>}>
         <p>body</p>
       </ResultShell>
     );
@@ -55,7 +55,7 @@ describe("ResultShell board：面板自绘外壳", () => {
     // 必须保留 —— 连它一起关掉会让 14 个面板的说明全部消失。
     expect(root.querySelector('[data-role="panel-description"]')?.textContent).toBe("本地 core 实算");
     expect((root.children[0] as HTMLElement).getAttribute("data-role")).toBe("panel-description");
-    expect((root.children[1] as HTMLElement).className).toBe("horosa-pd-toolbar");
+    expect((root.children[1] as HTMLElement).className).toBe("xuanyu-pd-toolbar");
     expect((root.children[2] as HTMLElement).textContent).toBe("body");
   });
 
@@ -64,7 +64,7 @@ describe("ResultShell board：面板自绘外壳", () => {
       <ResultShell
         kind="analysis"
         as="main"
-        rootClassName="horosa-kinastro-board"
+        rootClassName="xuanyu-kinastro-board"
         ariaLabel="分析盘结果"
         testId="analysis-board"
         style={{ marginTop: 12 }}
@@ -75,7 +75,7 @@ describe("ResultShell board：面板自绘外壳", () => {
     );
     const root = screen.getByTestId("analysis-board");
     expect(root.tagName).toBe("MAIN");
-    expect(root.className).toBe("horosa-kinastro-board");
+    expect(root.className).toBe("xuanyu-kinastro-board");
     expect(root.getAttribute("aria-label")).toBe("分析盘结果");
     expect(root.getAttribute("data-layout")).toBe("wide");
     expect((root as HTMLElement).style.marginTop).toBe("12px");
@@ -107,7 +107,7 @@ describe("ResultShell board：面板自绘外壳", () => {
     expect(root.querySelector("[data-testid='result-tools']")).toBeNull();
   });
 
-  it("tools 传对象即渲染统一工具条（复制结论 / 导出 TXT / 重算未接说明）", () => {
+  it("tools 传对象即渲染统一工具条（复制结论 / 导出 TXT / 空盘提示，不显示无回调重算占位）", () => {
     const { container } = render(
       <ResultShell kind="taiyi" tools={{ kind: "taiyi", chart: null }}>
         <p>body</p>
@@ -118,7 +118,8 @@ describe("ResultShell board：面板自绘外壳", () => {
     expect(tools.getAttribute("data-kind")).toBe("taiyi");
     expect(screen.getByRole("button", { name: "复制结论" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "导出 TXT" })).toBeDisabled();
-    expect(container.querySelector("[data-testid='result-tool-recalc-note']")?.textContent).toContain("该功能本版未提供");
+    expect(container.querySelector("[data-testid='result-tool-recalc']")).toBeNull();
+    expect(container.querySelector("[data-testid='result-tool-export-note']")?.textContent).toContain("完成排盘后即可复制或导出");
   });
 });
 

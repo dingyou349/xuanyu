@@ -1,87 +1,34 @@
-/*
- * Shared glass material. Values refer to the live ink/paper semantic colors:
- * applyAppTheme and applyPaperTone write those colors as inline root variables.
- * Opaque values are the default so unsupported browsers retain usable surfaces.
- */
-:root {
-  --xy-glass-surface: var(--xy-surface);
-  --xy-glass-raised: var(--xy-surface-raised);
-  --xy-glass-control: var(--xy-surface-sunken);
-  --xy-glass-edge: var(--xy-border);
-  --xy-glass-highlight: none;
-  --xy-glass-filter: none;
-  --xy-glass-scene: none;
-  --xy-glass-sheen: transparent;
-}
-
-/* The ink palette uses a warm-gold rim for shared framed controls. */
+@layer components {
 @media (forced-colors: none) {
   :root[data-theme="ink"] {
-    --xy-ink-control-edge: color-mix(in srgb, var(--xy-accent) 48%, var(--xy-surface-raised));
-    --xy-ink-control-edge-hover: color-mix(in srgb, var(--xy-accent) 65%, var(--xy-surface-raised));
+    --xy-ink-control-edge: var(--xy-control-border, rgba(255, 255, 255, 0.15));
+    --xy-ink-control-edge-hover: var(--xy-control-border-hover, rgba(227, 193, 122, 0.46));
   }
-
-  :root[data-theme="ink"] :is(
-    button[data-solid-glass="button"]:is([data-variant="outline"], [data-variant="secondary"], [data-variant="solid-glass"]),
-    button.xy-btn-secondary:where(:not([data-solid-glass])),
-    .xy-select-trigger,
-    [data-native-dropdown],
-    textarea[data-solid-glass="field"],
-    input[data-solid-glass="field"]:where(:not([type="hidden" i], [type="checkbox" i], [type="radio" i], [type="range" i], [type="color" i], [type="file" i])),
-    div[data-solid-glass="field"]:has(> input:where(:not([type="hidden" i], [hidden], [aria-hidden="true"])))
-  ):where(:not([hidden], [aria-hidden="true"], :disabled, [data-disabled], [aria-disabled="true"], [aria-busy="true"],
-    [aria-invalid="true"], [data-invalid], :has(> input:is(:disabled, [aria-disabled="true"], [aria-invalid="true"], [data-invalid])))) {
+  :root[data-theme="ink"] :is( button[data-solid-glass="button"]:is([data-variant="outline"], [data-variant="solid-glass"]), button.xy-btn-secondary:where(:not([data-solid-glass])), .xy-select-trigger, [data-native-dropdown], textarea[data-solid-glass="field"], input[data-solid-glass="field"]:where(:not([type="hidden" i], [type="checkbox" i], [type="radio" i], [type="range" i], [type="color" i], [type="file" i])), div[data-solid-glass="field"]:has(> input:where(:not([type="hidden" i], [hidden], [aria-hidden="true"]))) ):where(:not([hidden], [aria-hidden="true"], :disabled, [data-disabled], [aria-disabled="true"], [aria-busy="true"], [aria-invalid="true"], [data-invalid], :has(> input:is(:disabled, [aria-disabled="true"], [aria-invalid="true"], [data-invalid])))) {
     border-color: var(--xy-ink-control-edge);
-
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       &:hover { border-color: var(--xy-ink-control-edge-hover); }
     }
-
-    &:is(:focus-visible, [data-popup-open], [aria-expanded="true"], [aria-pressed="true"], [aria-checked="true"], :open),
-    &[data-solid-glass="field"]:focus-within {
+    &:is(:focus-visible, [data-popup-open], [aria-expanded="true"], [aria-pressed="true"], [aria-checked="true"], :open), &[data-solid-glass="field"]:focus-within {
       border-color: var(--xy-focus);
     }
   }
 }
-
-/* Keep the header opaque when glass is unavailable or disabled. */
 .xy-topbar-actions:where(div) { background-color: var(--xy-bg, transparent); }
-
-/* The legacy form stylesheet gives every focused field a dark background.
-   Restore the semantic field color while leaving focus rings and error borders
-   to the component rules. Exclude non-text and hidden controls. */
-input:focus:where(:not([type="hidden" i], [type="checkbox" i], [type="radio" i], [type="range" i], [type="color" i], [type="file" i], [hidden], [aria-hidden="true"])),
-select:focus:where(:not([hidden], [aria-hidden="true"])),
-textarea:focus:where(:not([hidden], [aria-hidden="true"])) {
-  background-color: var(--xy-surface-sunken);
+input:focus:where(:not([type="hidden" i], [type="checkbox" i], [type="radio" i], [type="range" i], [type="color" i], [type="file" i], [hidden], [aria-hidden="true"])), select:focus:where(:not([hidden], [aria-hidden="true"])), textarea:focus:where(:not([hidden], [aria-hidden="true"])) {
+  background-color: var(--xy-surface-raised);
 }
-
-/* Range inputs are native controls, not text fields. Keep their hit area and
-   keyboard behavior while removing the legacy input surface and using the
-   theme accent for the track and thumb. */
-input[type="range" i],
-input[type="range" i]:focus {
+input[type="range" i], input[type="range" i]:focus {
   box-sizing: border-box;
   min-height: 32px;
   padding: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
   backdrop-filter: none;
   accent-color: var(--xy-accent);
 }
-input[type="range" i]:focus-visible {
-  outline: 2px solid var(--xy-focus, var(--xy-accent));
-  outline-offset: 2px;
-}
-@media (max-width: 767px) {
-  input[type="range" i] { min-height: var(--xy-touch, 44px); }
-}
-
-/* XQInput and XQInputNumber put the editable input inside the bordered
-   control. Keep that input clear so the focus ring and material belong to the
-   wrapper instead of stacking a second, opaque legacy input surface. */
+input[type="range" i]:focus-visible { outline: 2px solid var(--xy-focus, var(--xy-accent)); outline-offset: 2px; }
 div:where(.flex, .inline-flex).items-center.border > input[data-slot="input"].bg-transparent:not(.border) {
   box-sizing: border-box;
   min-width: 0;
@@ -93,15 +40,11 @@ div:where(.flex, .inline-flex).items-center.border > input[data-slot="input"].bg
   border-radius: 0;
   background-color: transparent;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 div:where(.flex, .inline-flex).items-center.border:has(> input[data-slot="input"].bg-transparent:not(.border)[aria-invalid="true"]) {
   border-color: var(--xy-danger);
 }
-
-/* The same legacy stylesheet also styles every button and label. Scope the
-   reset to the number-stepper and labelled Base UI controls that XQ renders. */
 div.inline-flex.items-center.border:has(> input[data-slot="input"].bg-transparent:not(.border)[type="number"]) > div.flex.flex-col.shrink-0 > button {
   min-width: 0;
   min-height: 0;
@@ -112,161 +55,297 @@ div.inline-flex.items-center.border:has(> input[data-slot="input"].bg-transparen
   box-shadow: none;
   transform: none;
 }
-div.inline-flex.items-center.border:has(> input[data-slot="input"].bg-transparent:not(.border)[type="number"]) > div.flex.flex-col.shrink-0 > button:hover:not(:disabled) {
-  background: var(--xy-surface-raised);
-  color: var(--xy-text);
-  box-shadow: none;
-  transform: none;
-}
-label.flex.items-center:has(> [data-slot="checkbox"]),
-label.flex.items-center:has(> [data-slot="switch"]) {
-  display: flex;
-  margin-bottom: 0;
-}
-button[data-slot="select-trigger"],
-button[data-slot="combobox-trigger"] {
-  justify-content: space-between;
-}
-
-/* Unlayered legacy button/input rules override Tailwind's component layer.
-   Keep the shared selector error state visible in the actual workbench. */
+label.flex.items-center:has(> [data-slot="checkbox"]), label.flex.items-center:has(> [data-slot="switch"]) { display: flex; margin-bottom: 0; }
+button[data-slot="select-trigger"], button[data-slot="combobox-trigger"] { justify-content: space-between; }
 :is([data-slot="select-trigger"], [data-slot="combobox-trigger"], input[data-slot="combobox-input"]):is([aria-invalid="true"], [data-invalid]) {
   border-color: var(--xy-danger);
 }
-
 :is([data-slot="select-trigger"], [data-slot="combobox-trigger"], input[data-slot="combobox-input"]):is([aria-invalid="true"], [data-invalid]):focus-visible {
   outline-color: var(--xy-danger);
 }
-
 @media (max-width: 767px) {
-  /* Shared Base UI controls must remain tappable even where a legacy panel
-     provides compact desktop dimensions. The dense desktop layout is intact. */
-  button[data-slot="select-trigger"],
-  button[data-slot="combobox-trigger"],
-  [data-slot="select-item"],
-  [data-slot="combobox-item"] {
+  input[type="range" i] { min-height: var(--xy-touch, 44px); }
+  button[data-slot="select-trigger"], button[data-slot="combobox-trigger"], [data-slot="select-item"], [data-slot="combobox-item"] {
     min-height: var(--xy-touch);
   }
-  input[data-slot="combobox-input"] {
-    min-height: var(--xy-touch);
-    font-size: 16px;
-  }
+  input[data-slot="combobox-input"] { min-height: var(--xy-touch); font-size: 16px; }
   div:where(.flex, .inline-flex).items-center.border:has(> input[data-slot="input"].bg-transparent:not(.border):where(:not([type="hidden" i], [hidden], [aria-hidden="true"]))) {
     min-height: var(--xy-touch, 44px);
   }
-  div:where(.flex, .inline-flex).items-center.border > input[data-slot="input"].bg-transparent:not(.border),
-  textarea.w-full.bg-xy-surface.resize-y {
+  div:where(.flex, .inline-flex).items-center.border > input[data-slot="input"].bg-transparent:not(.border), textarea.w-full.bg-xy-surface.resize-y {
     font-size: 16px;
   }
 }
-
-/* A legacy broad input rule adds blur even to invisible form controls. */
-input:where([type="hidden" i], [hidden], [aria-hidden="true"]),
-select:where([hidden], [aria-hidden="true"]),
-textarea:where([hidden], [aria-hidden="true"]) {
-  -webkit-backdrop-filter: none;
+input:where([type="hidden" i], [hidden], [aria-hidden="true"]), select:where([hidden], [aria-hidden="true"]), textarea:where([hidden], [aria-hidden="true"]) {
   backdrop-filter: none;
 }
-
-/* Color aliases come from theme-aliases.css. Suppress legacy page-wide blur.
-   Navigation and explicitly marked canvas overlays may use bounded blur. */
+/* Unified Apple Spatial Liquid Glass chrome + crisp solid 1px hairline content surfaces */
 :root {
-  --bg-glass-card: var(--xy-surface) !important;
-  --xy-liquid-glass-tint: 78%;
-  --xy-liquid-glass-tone: saturate(132%) brightness(1.04);
+  --sg-rim: var(--xy-specular-top, rgb(255 255 255 / 0.88));
+  --sg-inner: rgb(255 255 255 / 0.36);
+  --sg-edge: var(--xy-hairline-strong, rgb(20 26 24 / 0.16));
+  --sg-shade: rgb(20 26 24 / 0.12);
+  --sg-contact: rgb(20 26 24 / 0.05);
+  --sg-shadow-inset: inset 0 1px 0 var(--sg-rim);
+  --sg-shadow-control: var(--xy-control-shadow-raised, inset 0 1px 0 var(--sg-rim), 0 1px 3px var(--sg-contact));
+  --sg-shadow-card: var(--xy-shadow-instrument, inset 0 1px 0 var(--sg-rim), 0 2px 10px var(--sg-contact));
+  --sg-shadow-pane: var(--xy-shadow-floating, inset 0 1px 0 var(--sg-rim), 0 0 0 1px var(--sg-edge), 0 20px 48px -12px var(--sg-shade));
+  --sg-shadow-selected: inset 0 1px 0 var(--sg-rim), inset 0 0 0 1px var(--sg-edge), 0 2px 6px var(--sg-contact);
+  --xy-glass-surface: var(--xy-surface);
+  --xy-glass-control: var(--xy-surface-sunken);
+  --xy-glass-edge: var(--xy-border);
+  --bg-glass-card: var(--xy-surface);
+  --xy-liquid-glass-tint: 74%;
+  --xy-liquid-glass-rail-tint: 76%;
+  --xy-liquid-glass-pill-tint: 72%;
+  --xy-liquid-glass-tone: saturate(180%);
+  --xy-liquid-glass-filter: blur(20px) var(--xy-liquid-glass-tone);
+  --xy-liquid-glass-rail-filter: blur(22px) var(--xy-liquid-glass-tone);
+  --xy-liquid-glass-floating-filter: blur(24px) saturate(185%);
+  --xy-liquid-glass-pill-filter: blur(18px) var(--xy-liquid-glass-tone);
+  --xy-canvas-glass-tint: 78%;
   --xy-canvas-glass-dense-tint: 88%;
+  --xy-canvas-glass-filter: blur(20px) var(--xy-liquid-glass-tone);
 }
-:root[data-horosa-appearance="dark"] {
-  --xy-liquid-glass-tint: 72%;
-  --xy-liquid-glass-tone: saturate(124%) brightness(0.86);
-  --xy-canvas-glass-dense-tint: 84%;
+:root[data-theme="ink"] {
+  --sg-rim: var(--xy-specular-top, rgb(255 255 255 / 0.10));
+  --sg-inner: rgb(255 255 255 / 0.04);
+  --sg-edge: var(--xy-hairline-strong, rgb(255 255 255 / 0.18));
+  --sg-shade: rgb(0 0 0 / 0.56);
+  --sg-contact: rgb(0 0 0 / 0.30);
+  --sg-shadow-card: var(--xy-shadow-instrument, inset 0 1px 0 var(--sg-rim), 0 2px 10px var(--sg-contact));
+  --sg-shadow-pane: var(--xy-shadow-floating, inset 0 1px 0 var(--sg-rim), 0 0 0 1px var(--sg-edge), 0 24px 60px -12px var(--sg-shade));
+  --xy-liquid-glass-tint: 74%;
+  --xy-liquid-glass-rail-tint: 78%;
+  --xy-liquid-glass-pill-tint: 74%;
+  --xy-liquid-glass-tone: saturate(180%);
+  --xy-canvas-glass-tint: 84%;
+  --xy-canvas-glass-dense-tint: 90%;
 }
-*:where(:not([data-canvas-glass])), *::before, *::after {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+/* Opt-in semantic Liquid Glass & Canvas Glass tiers (zero universal wildcard resets). */
+[data-liquid-glass] {
+  background-color: var(--xy-surface-raised);
+  border-color: var(--xy-border);
+  color: var(--xy-text);
+  box-shadow: inset 0 1px 0 var(--xy-specular-top), var(--xy-shadow-floating);
 }
-
-/* Keep a readable floor even at the extremes of a live canvas. */
+[data-liquid-glass="rail"] {
+  background-color: var(--xy-bg);
+  border-color: var(--xy-border);
+  box-shadow: inset 0 1px 0 var(--xy-specular-top);
+}
+[data-liquid-glass="floating"] {
+  background-color: var(--xy-surface-raised);
+  border-color: var(--xy-border-strong);
+  box-shadow: inset 0 1px 0 var(--xy-specular-top), var(--xy-shadow-floating);
+}
+[data-liquid-glass="pill"] {
+  background-color: var(--xy-surface-raised);
+  border-color: var(--xy-border);
+  box-shadow: inset 0 1px 0 var(--xy-specular-top), var(--xy-shadow-instrument);
+}
 [data-canvas-glass] {
   --xy-text-muted: var(--xy-text-secondary);
   background-color: var(--xy-surface-raised);
   border-color: var(--xy-border-strong);
   color: var(--xy-text);
-  box-shadow: var(--sg-shadow-card);
+  box-shadow: inset 0 1px 0 var(--xy-specular-top), var(--sg-shadow-card);
 }
-[data-canvas-glass="dense"] {
-  --xy-liquid-glass-tint: var(--xy-canvas-glass-dense-tint);
-}
-
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and
-  (background-color: color-mix(in srgb, black, transparent)) {
+[data-canvas-glass="dense"] { --xy-canvas-glass-tint: var(--xy-canvas-glass-dense-tint); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (background-color: color-mix(in oklab, black, transparent)) {
+  [data-liquid-glass]:where(:not([data-liquid-glass="solid"])) {
+    background-color: color-mix(in oklab, var(--xy-surface-raised) var(--xy-liquid-glass-tint), transparent);
+    -webkit-backdrop-filter: var(--xy-liquid-glass-filter);
+    backdrop-filter: var(--xy-liquid-glass-filter);
+    box-shadow: inset 0 1px 0 var(--xy-specular-top), var(--xy-shadow-floating);
+  }
+  [data-liquid-glass="rail"] {
+    background-color: color-mix(in oklab, var(--xy-bg) var(--xy-liquid-glass-rail-tint), transparent);
+    -webkit-backdrop-filter: var(--xy-liquid-glass-rail-filter);
+    backdrop-filter: var(--xy-liquid-glass-rail-filter);
+    box-shadow: inset 0 -1px 0 var(--xy-border), inset 0 1px 0 var(--xy-specular-top);
+  }
+  [data-liquid-glass="floating"] {
+    background-color: color-mix(in oklab, var(--xy-surface-raised) var(--xy-liquid-glass-tint), transparent);
+    -webkit-backdrop-filter: var(--xy-liquid-glass-floating-filter);
+    backdrop-filter: var(--xy-liquid-glass-floating-filter);
+    box-shadow: inset 0 1px 0 var(--xy-specular-top), var(--xy-shadow-floating);
+  }
+  [data-liquid-glass="pill"] {
+    background-color: color-mix(in oklab, var(--xy-surface-raised) var(--xy-liquid-glass-pill-tint), transparent);
+    -webkit-backdrop-filter: var(--xy-liquid-glass-pill-filter);
+    backdrop-filter: var(--xy-liquid-glass-pill-filter);
+    box-shadow: inset 0 1px 0 var(--xy-specular-top), var(--xy-shadow-instrument);
+  }
   [data-canvas-glass]:where(:not([data-canvas-glass="solid"])) {
-    background-color: color-mix(in srgb, var(--xy-surface-raised) var(--xy-liquid-glass-tint), transparent);
-    -webkit-backdrop-filter: blur(3px) var(--xy-liquid-glass-tone);
-    backdrop-filter: blur(3px) var(--xy-liquid-glass-tone);
+    background-color: color-mix(in oklab, var(--xy-surface-raised) var(--xy-canvas-glass-tint), transparent);
+    -webkit-backdrop-filter: var(--xy-canvas-glass-filter);
+    backdrop-filter: var(--xy-canvas-glass-filter);
   }
 }
-
-[data-canvas-glass] :where(button[data-variant="ghost"]) {
-  color: var(--xy-text);
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-liquid-glass],
+  [data-canvas-glass] {
+    background-color: var(--xy-surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  [data-liquid-glass="rail"] {
+    background-color: var(--xy-bg);
+  }
 }
-
-@media (hover: hover) {
+[data-canvas-glass] :where(button[data-variant="ghost"]) { color: var(--xy-text); }
+@media (hover: hover) and (pointer: fine) {
+  div.inline-flex.items-center.border:has(> input[data-slot="input"].bg-transparent:not(.border)[type="number"]) > div.flex.flex-col.shrink-0 > button:hover:not(:disabled) {
+    background: var(--xy-surface-raised);
+    color: var(--xy-text);
+    box-shadow: none;
+    transform: none;
+  }
   [data-canvas-glass] :where(button[data-variant="ghost"]:hover:not(:disabled, [aria-disabled="true"])) {
     background-color: var(--xy-surface-raised);
     border-color: var(--xy-border-strong);
   }
 }
-
-[data-canvas-glass] :where(button[data-variant="ghost"][aria-pressed="true"]) {
-  background-color: var(--xy-accent-soft);
-  border-color: var(--xy-accent);
-}
-
-/* Respect system contrast/transparency choices, including the old global form
-   blur. Native forced-colors mapping remains enabled for system colors. */
+[data-canvas-glass] :where(button[data-variant="ghost"][aria-pressed="true"]) { background-color: var(--xy-accent-soft); border-color: var(--xy-accent); }
 @media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
   :root,
-  :root[data-horosa-appearance="light"] {
+  :root[data-theme="ink"],
+  :root[data-theme="paper"],
+  :root[data-theme="paper"][data-xuanyu-tone="snow"] {
+    --sg-shadow-inset: none;
+    --sg-shadow-control: none;
+    --sg-shadow-card: none;
+    --sg-shadow-pane: none;
+    --sg-shadow-selected: none;
+    --xy-shadow-instrument: none;
+    --xy-shadow-floating: none;
+    --xy-shadow-sheet: none;
+    --xy-control-shadow-raised: none;
+    --xy-control-shadow-primary: none;
+    --xy-control-shadow-well: none;
+    --xy-control-shadow-thumb: none;
     --xy-glass-surface: var(--xy-surface);
-    --xy-glass-raised: var(--xy-surface-raised);
     --xy-glass-control: var(--xy-surface-sunken);
-    --xy-glass-highlight: none;
-    --xy-glass-filter: none;
-    --xy-glass-scene: none;
-    --xy-glass-sheen: transparent;
-    /* Keep the remaining legacy material opaque under accessibility preferences. */
-    --bg-glass-card: var(--xy-surface) !important;
+    --bg-glass-card: var(--xy-surface);
+    --xy-liquid-glass-tint: 100%;
+    --xy-liquid-glass-rail-tint: 100%;
+    --xy-liquid-glass-pill-tint: 100%;
+    --xy-canvas-glass-tint: 100%;
+    --xy-canvas-glass-dense-tint: 100%;
+    --xy-liquid-glass-filter: none;
+    --xy-liquid-glass-rail-filter: none;
+    --xy-liquid-glass-floating-filter: none;
+    --xy-liquid-glass-pill-filter: none;
+    --xy-canvas-glass-filter: none;
   }
-
-  div:where(.flex, .inline-flex).items-center.border.bg-xy-surface:has(> input[data-slot="input"].bg-transparent:not(.border)),
-  [data-slot="radio-group"].xy-segmented,
-  [data-slot="tabs-list"].bg-xy-surface-sunken,
-  .xq-panel,
-  .xq-side-section {
+  [data-slot="slider-track"] { box-shadow: none; }
+  div:where(.flex, .inline-flex).items-center.border.bg-xy-surface:has(> input[data-slot="input"].bg-transparent:not(.border)), [data-slot="radio-group"].xy-segmented, [data-slot="tabs-list"].bg-xy-surface-sunken, .xy-panel, .xy-side-section {
     background-image: none;
   }
-
-  [data-canvas-glass] {
+  [data-liquid-glass],
+  [data-canvas-glass],
+  :is(.xy-mobile-bar, .xy-mobile-topbar, .xy-topbar-actions),
+  .xy-tabbar::before {
     background-color: var(--xy-surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     box-shadow: none;
   }
-
-  /* Older page and modal styles contain their own blur values, including
-     higher-specificity rules. A system preference must turn those off too. */
-  *, *::before, *::after {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
+  .xy-tabbar { background: transparent; backdrop-filter: none; box-shadow: none; }
+  :is(button[data-solid-glass="button"], button.xy-btn) { box-shadow: none; }
+  [data-liquid-glass="rail"] {
+    background-color: var(--xy-bg);
   }
 }
-
 @media (forced-colors: active) {
-  [data-canvas-glass] {
-    border-color: CanvasText;
-  }
+  [data-liquid-glass],
+  [data-canvas-glass] { border-color: CanvasText; }
+  .xy-tabbar { border-top-color: CanvasText; }
+  .xy-tabbar .xy-tabbar-item.is-active { forced-color-adjust: none; background: Highlight; color: HighlightText; box-shadow: none; }
   [data-canvas-glass] :where(button[data-variant="ghost"][aria-pressed="true"]) {
     background-color: Highlight;
     color: HighlightText;
     border-color: Highlight;
   }
+}
+
+/* Spatial chrome (floating dock & mobile rail = Liquid Glass) vs solid hairline content cards */
+:is([data-solid-glass="card"], .xy-card, .xy-panel, .card, .xy-panel-frame, .xy-side-section, .xuanyu-side-section, .sidebar-section-block) :is([data-solid-glass="card"]:not([data-frame="song"]), .xy-card, .xy-panel, .card, .xuanyu-info-card, .native-table-card, .xy-liuyao-card, .xy-liuren-rail-card, .xy-liuren-chuan-card, .xy-liuren-ke-card, .cetian-card, .taiyi-native-card, .taiyi-native-stage-card, .nanji-info-card, .xy-geomancy-info-card, .xuanyu-bazi-option-card, .xuanyu-bazi-info-card, .direction-return-card, .ai-send-context-preview, .zeri-section) {
+  box-shadow: var(--sg-shadow-inset);
+}
+button.xy-btn-solid-glass {
+  background-color: var(--xy-control-surface, var(--xy-surface-raised));
+  background-clip: padding-box;
+  border-color: var(--xy-control-border, var(--xy-border-strong));
+  color: var(--xy-text);
+  box-shadow: var(--xy-control-shadow-raised);
+}
+button.xy-btn-solid-glass:where([aria-expanded="true"], [aria-pressed="true"], [data-popup-open]):not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+  background-color: var(--xy-control-hover, color-mix(in srgb, var(--xy-surface-raised) 94%, var(--xy-accent)));
+  border-color: var(--xy-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  button.xy-btn-solid-glass:where(:hover):not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+    background-color: var(--xy-control-hover, color-mix(in srgb, var(--xy-surface-raised) 94%, var(--xy-accent)));
+    border-color: var(--xy-control-border-hover, var(--xy-accent));
+  }
+}
+.xy-legacy-panel button.xy-chip, .xy-legacy-panel .xuanyu-mobile-seg-btn { border-radius: var(--xy-radius-full); }
+.xy-legacy-panel button.xy-chip, :is(.xy-legacy-panel, .qimen-nine-palace-suite) .xuanyu-mobile-seg-btn.is-active { box-shadow: var(--xy-control-shadow-raised); }
+:is(button[data-solid-glass="button"], button.xy-btn):is(:disabled, [aria-disabled="true"]) { box-shadow: none; transform: none; }
+:is(.xy-dialog, .xy-sheet, .divination-time-popover, .wheel-picker-modal-sheet, .glass-form-dialog, .technique-glass-dialog, .profile-modal-container, .pd-modal-dialog, .mobile-drawer-sheet, .ai-resume-dialog, .planetarium-modal-dialog) :is(input[data-slot="input"], input[data-slot="combobox-input"], textarea[data-slot="textarea"]):where(:not([type="hidden" i], [type="checkbox" i], [type="radio" i], [type="range" i], [hidden], [aria-hidden="true"], [data-solid-glass="field"], [data-solid-glass="field"] > *)), :is(.return-location-side, .return-location-map) > input, .return-location-manual input, .return-city-search input { box-shadow: var(--xy-control-shadow-well); }
+:is(.xy-overlay-foot, .return-location-footer, .return-location-manual, .return-map-consent, .return-location-zone) button:where(:not(:disabled, [aria-disabled="true"], [data-variant="ghost"], [data-variant="link"], [data-solid-glass="button"])) { box-shadow: var(--xy-control-shadow-raised); }
+:is(.return-location-manual, .return-city-search, .return-map-wrapper) input:focus-visible { outline: 2px solid var(--xy-control-focus, var(--xy-focus)); outline-offset: 2px; }
+.xy-shared-tab-list { box-shadow: none; }
+.xy-tabbar { --xy-text-muted: var(--xy-text-secondary); background: transparent; box-shadow: none; }
+.xy-tabbar .xy-tabbar-item { min-height: 44px; margin: 4px 2px; border-radius: var(--xy-radius-full); }
+.xy-tabbar .xy-tabbar-item.is-active { background: var(--xy-accent-soft); color: var(--xy-text); box-shadow: var(--sg-shadow-selected); }
+.xy-tabbar .xy-tabbar-item.xy-tabbar-item-center { overflow: visible; margin-bottom: 6px; }
+.xy-tabbar .xy-tabbar-item.xy-tabbar-item-center.is-active { background: transparent; box-shadow: none; }
+.xy-tabbar .xy-tabbar-item:focus-visible { outline: 2px solid var(--xy-control-focus, var(--xy-focus)); outline-offset: -2px; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (background-color: color-mix(in oklab, black, transparent)) {
+  .xy-tabbar::before {
+    background-color: color-mix(in oklab, var(--xy-surface-raised) var(--xy-canvas-glass-tint, 78%), transparent);
+    border-color: color-mix(in oklab, var(--xy-border-strong) 72%, transparent);
+    box-shadow: inset 0 1px 0 var(--xy-specular-top, var(--sg-rim)), 0 12px 32px -10px var(--sg-shade);
+    -webkit-backdrop-filter: var(--xy-canvas-glass-filter, blur(20px) saturate(180%));
+    backdrop-filter: var(--xy-canvas-glass-filter, blur(20px) saturate(180%));
+  }
+  :is(.xy-mobile-bar, .xy-mobile-topbar) {
+    background-color: color-mix(in oklab, var(--xy-bg) var(--xy-liquid-glass-rail-tint, 78%), transparent);
+    -webkit-backdrop-filter: var(--xy-liquid-glass-rail-filter);
+    backdrop-filter: var(--xy-liquid-glass-rail-filter);
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .xy-tabbar::before, :is(.xy-mobile-bar, .xy-mobile-topbar) { background-color: var(--xy-surface-raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+:is([data-solid-glass="pane"], [data-slot="dialog-content"], [data-slot="drawer-popup"], [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="dropdown-menu-content"], .xy-dialog, .xy-sheet, .xy-toast, .divination-time-popover, .wheel-picker-glass-overlay .wheel-picker-modal-sheet, .return-location-sheet, .glass-form-dialog, .technique-glass-dialog, .profile-modal-container, .pd-modal-dialog, .mobile-drawer-sheet, .pd-column-filter-popup, .astro-meaning-tooltip, .ziwei-star-hover-popover, .astro-wheel-zoom-dialog, .xuanyu-guolao-moira-tooltip, .wheel-planet-popover, .pd-lens-popover, .ai-side-panel, .ai-history-drawer, .ai-resume-dialog, .ai-reasoning-popover, .ai-mobile-sheet-card, .uranian-people-popover, .relative-settings-popover, .help-sheet, .planetarium-modal-dialog, .time-editor-popover, [data-slot="popover-content"][data-solid-glass="pane"]) {
+  box-shadow: var(--sg-shadow-pane);
+}
+:is(.xy-segmented button[data-solid-glass="segment"][data-checked], [data-solid-glass="segment"][data-checked], .xy-wheel-highlight) { box-shadow: var(--sg-shadow-selected); }
+[data-slot="number-field-group"]:has([aria-invalid="true"], [data-invalid]) { border-color: var(--xy-danger); outline-color: var(--xy-danger); }
+[data-slot="number-field-group"][data-disabled] { box-shadow: none; }
+:is([data-solid-glass="field"], [data-slot="select-trigger"], [data-slot="combobox-trigger"], [data-native-dropdown]):is([aria-invalid="true"], [data-invalid]), [data-solid-glass="field"]:has(> input:is([aria-invalid="true"], [data-invalid])) { border-color: var(--xy-danger); outline-color: var(--xy-danger); }
+[data-slot="table"] thead [data-slot="table-head"] { background-color: color-mix(in srgb, var(--xy-surface-sunken) 62%, var(--xy-surface)); color: var(--xy-text-muted); }
+[data-slot="table"] tbody [data-slot="table-head"] { background-color: inherit; color: var(--xy-text); font-weight: 500; }
+:is(button[data-solid-glass="button"], .xy-btn, .xy-icon-btn, input[data-solid-glass="field"], textarea[data-solid-glass="field"], select[data-solid-glass="field"], [data-solid-glass="choice"], [data-solid-glass="segment"], [data-slot="select-trigger"], [data-slot="combobox-trigger"]):focus-visible, :is(.xy-legacy-panel, .qimen-nine-palace-suite) .xuanyu-mobile-seg-btn:focus-visible { outline: 2px solid var(--xy-control-focus, var(--xy-focus)); outline-offset: 2px; }
+@media (max-width: 767px) {
+  :is(button.xy-btn, .xy-icon-btn, .wheel-tool-btn) { min-width: var(--xy-touch, 44px); min-height: var(--xy-touch, 44px); touch-action: manipulation; }
+  .xy-legacy-panel button.xy-chip, .xy-list-row, :where(label):has(> [data-solid-glass="choice"]) { min-height: var(--xy-touch, 44px); }
+  :is(input[data-solid-glass="field"]:not([type="hidden" i], [hidden], [aria-hidden="true"]), textarea[data-solid-glass="field"]:not([hidden], [aria-hidden="true"]), select[data-solid-glass="field"]:not([hidden], [aria-hidden="true"]), div[data-solid-glass="field"]:has(> input:not([type="hidden" i], [hidden], [aria-hidden="true"])), .xy-field .xy-input) { min-height: var(--xy-touch, 44px); font-size: 16px; }
+  div[data-solid-glass="field"] > input[data-slot="input"] { font-size: 16px; }
+  .xy-control-caption > span:first-child > span, .xy-field-label { font-size: 14px; line-height: 1.4; }
+  .xy-control-caption > span:last-child:not(:first-child) { font-size: 12px; line-height: 1.4; }
+  :is([data-slot="checkbox"], [data-slot="radio-group-item"])[data-solid-glass="choice"]::before { content: ""; position: absolute; inset: -14px; }
+  .xy-list-copy :is(strong, small) { white-space: normal; overflow-wrap: anywhere; }
+  .xy-page-header { flex-wrap: wrap; }
+  .xy-page-header-actions { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(button[data-solid-glass="button"], button.xy-btn, .xy-icon-btn, .xy-chip, [data-solid-glass="choice"], [data-solid-glass="segment"]) { transform: none; scale: none; }
+  [data-solid-glass="skeleton"] { animation: none; }
+}
+.xy-status-badge { border: 1px solid var(--xy-border-strong); border-radius: var(--xy-radius-full); padding: 2px 8px; font-size: var(--xy-text-xs); color: var(--xy-text-secondary); white-space: nowrap; }
 }

@@ -7,7 +7,7 @@ import { Slider as ShadcnSlider } from "@/components/ui/slider";
 import React from 'react';
 
 export function Row({ children, align, style, ...rest }) { return <div className="acg-row" style={{ display: 'flex', flexWrap: 'wrap', alignItems: align === 'middle' ? 'center' : undefined, ...style }} {...rest}>{children}</div>; }
-export function Col({ children, span, style, ...rest }) { return <div className="acg-col" style={{ width: span ? `${span / 24 * 100}%` : undefined, minWidth: 0, ...style }} {...rest}>{children}</div>; }
+export function Col({ children, span, style, ...rest }) { return <div className="acg-col" style={{ ...(span ? { '--acg-col-w': `${span / 24 * 100}%` } : null), minWidth: 0, ...style }} {...rest}>{children}</div>; }
 export function Input({ value, onChange, onBlur, placeholder, size, style, title }) {
 	return <ShadcnInput unstyled value={value === undefined || value === null ? '' : value} onChange={onChange} onBlur={onBlur}
 		placeholder={placeholder} style={style} title={title} />;

@@ -38,12 +38,15 @@ export const TECHNIQUE_CONTENT_SECTIONS: Record<string, readonly string[]> = {
 
 export function techniqueContentModule(module: string): string {
   if (module === 'zeri.huangli' || module === 'huanglizeri') return 'huangli';
+  if (module === 'zeri.qimen' || module === 'qimenzeri') return 'qimenzeri';
   module = module.split('.', 1)[0];
   if (module === 'astro' || module === 'astrology' || module === 'natal') return 'astrochart';
   if (module === 'liuyao' || module === 'guazhan') return 'sixyao';
   if (module === 'dunjia') return 'qimen';
+  if (module === 'liureng-gods') return 'liureng';
+  if (module === 'wangji') return 'huangji';
   if (CALENDAR_CONTENT_ALIASES.has(module)) return 'calendar';
-  return ['india', 'indiachart_current', 'vedic', 'nakshatra', 'dasha', 'indiazeri'].includes(module) ? 'indiachart' : module;
+  return ['india', 'indiachart_current', 'vedic', 'nakshatra', 'dasha'].includes(module) ? 'indiachart' : module;
 }
 
 /** 旧星阙导出设置用段名白名单，移动端已保存的勾选优先。 */
@@ -73,14 +76,203 @@ export const techniqueContentStore = createSharedPageSettingsStore<Record<string
   migrateBaziSelection,
 );
 
+const DYNAMIC_SECTION_STORAGE_KEY = 'xuanyu.ai.technique-dynamic-sections.v1';
+const dynamicSectionListeners = new Set<() => void>();
+let cachedDynamicSerialized: string | null = null;
+let cachedDynamicMap: Record<string, string[]> = {};
+
+function readDynamicExclusionsRaw(): Record<string, string[]> {
+  try {
+    const raw = (typeof localStorage !== 'undefined' ? localStorage.getItem(DYNAMIC_SECTION_STORAGE_KEY) : null) || '{}';
+    if (raw === cachedDynamicSerialized) return cachedDynamicMap;
+    const parsed = JSON.parse(raw);
+    const clean: Record<string, string[]> = {};
+    if (parsed && typeof parsed === 'object') {
+      for (const [key, value] of Object.entries(parsed)) {
+        if (Array.isArray(value)) {
+          const items = [...new Set(value.map(v => String(v || '').trim()).filter(Boolean))];
+          if (items.length) clean[key] = items;
+        }
+      }
+    }
+    cachedDynamicSerialized = raw;
+    cachedDynamicMap = clean;
+    return clean;
+  } catch {
+    return {};
+  }
+}
+
+function writeDynamicExclusions(next: Record<string, string[]>): void {
+  const clean: Record<string, string[]> = {};
+  for (const [key, value] of Object.entries(next)) {
+    const items = [...new Set((value || []).map(v => String(v || '').trim()).filter(Boolean))];
+    if (items.length) clean[key] = items;
+  }
+  const serialized = JSON.stringify(clean);
+  cachedDynamicSerialized = serialized;
+  cachedDynamicMap = clean;
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(DYNAMIC_SECTION_STORAGE_KEY, serialized);
+  } catch {
+    // ignore storage quota failure
+  }
+  dynamicSectionListeners.forEach(listener => listener());
+}
+
+export const dynamicTechniqueSectionsStore = {
+  read: readDynamicExclusionsRaw,
+  serialized: () => {
+    readDynamicExclusionsRaw();
+    return cachedDynamicSerialized || '{}';
+  },
+  subscribe: (listener: () => void) => {
+    dynamicSectionListeners.add(listener);
+    return () => { dynamicSectionListeners.delete(listener); };
+  },
+};
+
+export function extractSnapshotSections(text: string | undefined): string[] {
+  if (!text) return [];
+  const seen = new Set<string>();
+  const titles: string[] = [];
+  for (const line of text.split('\n')) {
+    const trimmed = line.trim();
+    const match = /^(?:\[([^\[\]]+)\]|【([^【】]+)】)$/.exec(trimmed);
+    if (!match) continue;
+    const title = (match[1] ?? match[2] ?? '').trim();
+    if (!title || title.length > 48 || seen.has(title)) continue;
+    seen.add(title);
+    titles.push(title);
+  }
+  return titles;
+}
+
+export function listTechniqueSectionChoices(module: string, snapshotText?: string): {
+  moduleKey: string;
+  titles: string[];
+  staticTitles: readonly string[];
+  selected: string[];
+  customized: boolean;
+} {
+  const moduleKey = techniqueContentModule(module);
+  const staticTitles = TECHNIQUE_CONTENT_SECTIONS[moduleKey] || [];
+  const dynamicTitles = extractSnapshotSections(snapshotText);
+  const titles = [...staticTitles];
+  for (const title of dynamicTitles) {
+    if (!titles.includes(title)) titles.push(title);
+  }
+  const staticSettings = techniqueContentStore.read();
+  const dynamicExcluded = new Set(readDynamicExclusionsRaw()[moduleKey] || []);
+  const selected = titles.filter(title => {
+    if (staticTitles.includes(title)) {
+      return Boolean(staticSettings[`${moduleKey}:${title}`]);
+    }
+    return !dynamicExcluded.has(title);
+  });
+  const staticCustomized = staticTitles.some(title => {
+    const def = !DEFAULT_OFF_SECTIONS[moduleKey]?.includes(title);
+    return Boolean(staticSettings[`${moduleKey}:${title}`]) !== def;
+  });
+  const customized = staticCustomized || dynamicExcluded.size > 0;
+  return { moduleKey, titles, staticTitles, selected, customized };
+}
+
+export function hasCustomTechniqueContent(module: string): boolean {
+  const moduleKey = techniqueContentModule(module);
+  const staticTitles = TECHNIQUE_CONTENT_SECTIONS[moduleKey] || [];
+  const staticSettings = techniqueContentStore.read();
+  const staticCustomized = staticTitles.some(title => {
+    const def = !DEFAULT_OFF_SECTIONS[moduleKey]?.includes(title);
+    return Boolean(staticSettings[`${moduleKey}:${title}`]) !== def;
+  });
+  if (staticCustomized) return true;
+  return (readDynamicExclusionsRaw()[moduleKey] || []).length > 0;
+}
+
+export function toggleTechniqueSection(module: string, title: string, enabled: boolean): void {
+  const moduleKey = techniqueContentModule(module);
+  const staticTitles = TECHNIQUE_CONTENT_SECTIONS[moduleKey] || [];
+  if (staticTitles.includes(title)) {
+    techniqueContentStore.save({ [`${moduleKey}:${title}`]: enabled });
+    return;
+  }
+  const current = { ...readDynamicExclusionsRaw() };
+  const set = new Set(current[moduleKey] || []);
+  if (enabled) set.delete(title);
+  else set.add(title);
+  current[moduleKey] = [...set];
+  writeDynamicExclusions(current);
+}
+
+export function setAllTechniqueSections(module: string, titles: readonly string[], enabled: boolean): void {
+  const moduleKey = techniqueContentModule(module);
+  const staticTitles = TECHNIQUE_CONTENT_SECTIONS[moduleKey] || [];
+  const staticPatch: Record<string, boolean> = {};
+  const dynamicNext: string[] = [];
+  for (const title of titles) {
+    if (staticTitles.includes(title)) {
+      staticPatch[`${moduleKey}:${title}`] = enabled;
+    } else if (!enabled) {
+      dynamicNext.push(title);
+    }
+  }
+  if (Object.keys(staticPatch).length) techniqueContentStore.save(staticPatch);
+  const current = { ...readDynamicExclusionsRaw() };
+  current[moduleKey] = dynamicNext;
+  writeDynamicExclusions(current);
+}
+
+export function resetTechniqueSections(module: string): void {
+  const moduleKey = techniqueContentModule(module);
+  const staticTitles = TECHNIQUE_CONTENT_SECTIONS[moduleKey] || [];
+  if (staticTitles.length) {
+    const patch: Record<string, boolean> = {};
+    for (const title of staticTitles) {
+      patch[`${moduleKey}:${title}`] = !DEFAULT_OFF_SECTIONS[moduleKey]?.includes(title);
+    }
+    techniqueContentStore.save(patch);
+  }
+  const current = { ...readDynamicExclusionsRaw() };
+  if (current[moduleKey]?.length) {
+    delete current[moduleKey];
+    writeDynamicExclusions(current);
+  }
+}
+
+export function extractNamedSection(text: string, sectionTitle: string): string | null {
+  if (!text || !sectionTitle.trim()) return null;
+  const target = sectionTitle.trim();
+  const lines = text.split('\n');
+  let capturing = false;
+  const collected: string[] = [];
+  for (const line of lines) {
+    const match = /^(?:\[([^\[\]]+)\]|【([^【】]+)】)$/.exec(line.trim());
+    if (match) {
+      const heading = (match[1] ?? match[2] ?? '').trim();
+      if (capturing) break;
+      if (heading === target) {
+        capturing = true;
+        collected.push(line);
+        continue;
+      }
+    } else if (capturing) {
+      collected.push(line);
+    }
+  }
+  const joined = collected.join('\n').trim();
+  return joined || null;
+}
+
 /** Project output at the point of use; keep the original calculation and cache intact. */
 export function filterTechniqueContent(module: string, text: string): string {
   module = techniqueContentModule(module);
-  const sections = TECHNIQUE_CONTENT_SECTIONS[module];
-  if (!sections) return text;
-
+  const sections = TECHNIQUE_CONTENT_SECTIONS[module] || [];
   const settings = techniqueContentStore.read();
   const excluded = new Set(sections.filter(title => !settings[`${module}:${title}`]));
+  for (const title of readDynamicExclusionsRaw()[module] || []) {
+    excluded.add(title);
+  }
   if (!excluded.size) return text;
 
   let include = true, removed = false;

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ProfileSolarTermPanel } from "../src/pages/profile/ProfileSolarTermPanel";
 import {
@@ -13,10 +13,6 @@ describe("时令外观面板", () => {
     localStorage.clear();
     document.documentElement.removeAttribute("data-term");
     document.documentElement.removeAttribute("data-term-mode");
-  });
-
-  afterEach(() => {
-    localStorage.clear();
   });
 
   it("默认随节气流转，并显示当前节气与传统色", () => {

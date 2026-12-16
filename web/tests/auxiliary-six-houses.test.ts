@@ -211,9 +211,9 @@ describe("六宫框 · fail-closed（缺真实输入绝不出示意框）", () =
     });
     expect(result.available).toBe(true); // 太阳/月亮/地球局仍可实算
     expect(result.frames.meridian).toBeUndefined();
-    expect(result.unavailable.meridian).toContain("缺少 MC 或东点");
+    expect(result.unavailable.meridian).toContain("缺少中天或东点");
     expect(result.frames.ascendant).toBeUndefined();
-    expect(result.unavailable.ascendant).toContain("缺少 Asc");
+    expect(result.unavailable.ascendant).toContain("缺少上升点");
     expect(result.frames.sun!.placements.Sun).toBe(4);
     expect(result.frames.moon!.placements.Moon).toBe(10);
     // 地球局是原版定义值（1 宫头恒 180°），不是示意盘。
@@ -255,7 +255,7 @@ describe("六宫框 · fail-closed（缺真实输入绝不出示意框）", () =
     });
     expect(result.meta.eastPoint).toBeNull();
     expect(result.frames.meridian).toBeUndefined();
-    expect(result.unavailable.meridian).toContain("缺少 MC 或东点");
+    expect(result.unavailable.meridian).toContain("缺少中天或东点");
     // 其他框仍按真实黄经实算。
     expect(result.frames.sun).toBeTruthy();
     expect(result.frames.earth).toBeTruthy();

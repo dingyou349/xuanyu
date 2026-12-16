@@ -1,4 +1,4 @@
-use horosa_bazi::bazi_calendar;
+use xuanyu_bazi::bazi_calendar;
 
 use serde_json::{json, Value};
 

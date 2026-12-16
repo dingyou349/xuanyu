@@ -2,7 +2,7 @@ import React from "react";
 import { chooseSelectValue } from "./helpers/select";
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { FengshuiRemainderSchoolsPanel } from "../src/renderers/FengshuiRemainderSchoolsPanel";
+import { FengshuiRemainderSchoolsPanel } from "../src/renderers/luopan/FengshuiRemainderSchoolsPanel";
 import * as qiankun from "../src/platform/fengshui/qiankun.js";
 import * as mingli from "../src/platform/fengshui/mingli.js";
 import * as luopanTools from "../src/platform/fengshui/luopanTools.js";
@@ -50,7 +50,7 @@ describe("风水诸派工作台", () => {
     chooseSelectValue("风水其余流派", "qiankun");
     const waterField = screen.getByLabelText("风水参数 九水位来去水") as HTMLTextAreaElement;
     fireEvent.change(waterField, { target: { value: "not-json" } });
-    expect(await screen.findByRole("alert")).toHaveTextContent("JSON 尚未解析");
+    expect(await screen.findByRole("alert")).toHaveTextContent("输入格式有误：九水位来去水");
   });
 
   it("金锁二十四山录入使用细式原版计算", async () => {

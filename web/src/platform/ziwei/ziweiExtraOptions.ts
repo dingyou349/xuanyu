@@ -41,7 +41,7 @@ function valuesOf(table: OptionItem[]): unknown[] {
 }
 
 /** 枚举型扩展键 → 允许值。键名与原版 `ZWEngineOptions` 一致。 */
-export const ZIWEI_EXTRA_ENUM_VALUES: Record<string, unknown[]> = {
+const ZIWEI_EXTRA_ENUM_VALUES: Record<string, unknown[]> = {
   daxianSpan: valuesOf(DAXIAN_SPAN_OPTIONS as OptionItem[]),
   tianmaBasis: valuesOf(TIANMA_BASIS_OPTIONS as OptionItem[]),
   starSet: valuesOf(STAR_SET_OPTIONS as OptionItem[]),
@@ -65,7 +65,7 @@ export const ZIWEI_EXTRA_ENUM_VALUES: Record<string, unknown[]> = {
 };
 
 /** 布尔型扩展键（原版「显示层 overlay 开关」+ 部分计算开关）。 */
-export const ZIWEI_EXTRA_BOOL_KEYS: readonly string[] = [
+const ZIWEI_EXTRA_BOOL_KEYS: readonly string[] = [
   "flowLuanXi",
   "flowHuoLing",
   "flowShenshaOnChart",
@@ -82,7 +82,7 @@ export const ZIWEI_EXTRA_BOOL_KEYS: readonly string[] = [
  * 其余（借宫/太岁入卦/中限/活盘/气数位/流曜/童限）是**显示层后处理**，不进此列 ——
  * 与原版 `ziweiOptions.ts` 的分组注释一致。
  */
-export const ZIWEI_EXTRA_CALC_KEYS: readonly string[] = [
+const ZIWEI_EXTRA_CALC_KEYS: readonly string[] = [
   "daxianSpan",
   "tianmaBasis",
   "starSet",
@@ -93,7 +93,6 @@ export const ZIWEI_EXTRA_CALC_KEYS: readonly string[] = [
   "yearBoundary",
   "huoling",
   "kongNaming",
-  "lifeMasterBy",
   "liuYueBasis",
   "liunianSihuaGan",
   "changshengStart",
@@ -103,7 +102,7 @@ export const ZIWEI_EXTRA_CALC_KEYS: readonly string[] = [
   "xiaoxianMode",
 ];
 
-export const ZIWEI_EXTRA_KEYS: readonly string[] = [
+const ZIWEI_EXTRA_KEYS: readonly string[] = [
   ...Object.keys(ZIWEI_EXTRA_ENUM_VALUES),
   ...ZIWEI_EXTRA_BOOL_KEYS,
 ];
@@ -176,7 +175,7 @@ export function ziweiExtraNeedsLocalEngine(extras: Record<string, unknown> | und
 }
 
 /** 返回偏离默认的扩展键（供 UI 标注与排查）。 */
-export function ziweiActiveExtraKeys(extras: Record<string, unknown> | undefined): string[] {
+function ziweiActiveExtraKeys(extras: Record<string, unknown> | undefined): string[] {
   const o = { ...DEFAULT_ZIWEI_EXTRAS, ...(extras || {}) };
   return ZIWEI_EXTRA_KEYS.filter((key) => o[key] !== DEFAULT_ZIWEI_EXTRAS[key]);
 }

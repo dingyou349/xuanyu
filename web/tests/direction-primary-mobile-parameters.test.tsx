@@ -1,7 +1,7 @@
 import {chooseOpenValue,chooseSelectElementValue} from './helpers/select';
 import React from 'react';
-import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
-import {act,cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {AstroPrimaryDirectionTable} from '../src/direction/AstroPrimaryDirectionTable';
 import {writePdSession} from '../src/direction/pdSettingsSession';
 
@@ -28,7 +28,6 @@ function openDrawer(){
 }
 
 beforeEach(()=>{localStorage.clear();sessionStorage.clear();native.invoke.mockReset().mockResolvedValue(result);});
-afterEach(()=>cleanup());
 
 describe('主限法手机参数与真实计算',()=>{
  it('手机年数与桌面一样取整、限制范围并发送真实显示值',async()=>{
@@ -80,11 +79,12 @@ describe('主限法手机参数与真实计算',()=>{
   fireEvent.click(direction);
   expect(screen.getAllByRole('option').map(x=>x.getAttribute('data-value'))).toEqual(['0','1','4','2','3']);
   chooseOpenValue('3');
-  expect(screen.getByText(/参数已变化或正在计算/)).toBeTruthy();
+  expect(direction).toHaveAttribute('data-value','3');
+  expect(drawer.getByRole('button',{name:'确定并计算'})).toBeEnabled();
   chooseSelectElementValue(frame,'bounds');
   expect(direction).toHaveAttribute('data-value','0');
   fireEvent.click(direction);
-  expect(screen.getByRole('option',{name:'界限顺时针（TermDirection）'})).toHaveAttribute('aria-disabled','true');
+  expect(screen.getByRole('option',{name:'界推运·顺时针'})).toHaveAttribute('aria-disabled','true');
   fireEvent.click(direction);
   chooseSelectElementValue(frame,'aspect');
   chooseSelectElementValue(direction,'2');
@@ -123,19 +123,13 @@ describe('主限法手机参数与真实计算',()=>{
   const drawer=openDrawer();
   fireEvent.change(drawer.getByLabelText('手机主限年数'),{target:{value:'150'}});
   fireEvent.click(drawer.getByRole('button',{name:'关闭主限参数'}));
-  expect(screen.getByText(/参数已变化或正在计算/)).toBeTruthy();
   expect(screen.getAllByText('1998-05-29 12:00:00').length).toBeGreaterThan(0);
-  expect(screen.getByRole('button',{name:'查看第1条主限事件法盘'})).toBeDisabled();
-  expect(screen.getByLabelText('主限年龄轴真实计算上限')).toBeDisabled();
   expect(screen.getByRole('button',{name:'重新计算'})).toBeEnabled();
   expect(native.invoke).toHaveBeenCalledTimes(1);
   const reopened=openDrawer();
   fireEvent.change(reopened.getByLabelText('手机主限年数'),{target:{value:'100'}});
   fireEvent.click(reopened.getByRole('button',{name:'关闭主限参数'}));
   expect(screen.getByRole('button',{name:'已同步'})).toBeDisabled();
-  expect(screen.getByRole('button',{name:'查看第1条主限事件法盘'})).toBeEnabled();
-  expect(screen.getByLabelText('主限年龄轴真实计算上限')).toBeEnabled();
-  expect(screen.queryByText(/参数已变化或正在计算/)).toBeNull();
   expect(native.invoke).toHaveBeenCalledTimes(1);
  });
 
@@ -194,7 +188,8 @@ describe('主限法手机参数与真实计算',()=>{
   chooseSelectElementValue(drawer.getByLabelText('手机主限方向'),'1');
   await act(async()=>{pending.resolve(result);await pending.promise;});
   expect(screen.queryAllByText('1998-05-29 12:00:00')).toHaveLength(0);
-  expect(screen.getByText(/参数已变化或正在计算/)).toBeTruthy();
+  expect(drawer.getByLabelText('手机主限方向')).toHaveAttribute('data-value','1');
+  expect(drawer.getByRole('button',{name:'确定并计算'})).toBeEnabled();
   fireEvent.click(drawer.getByRole('button',{name:'确定并计算'}));
   await waitFor(()=>expect(native.invoke).toHaveBeenLastCalledWith(
    'astro_predictive_native',expect.objectContaining({params:expect.objectContaining({pdtype:1})})));

@@ -83,24 +83,24 @@ export function refreshActiveSiHua(){
 }
 
 export const ZWColor = {
-	Stroke: 'var(--horosa-text-soft, #3b3b3b)',
-	SelectedBG: 'var(--horosa-ziwei-selected-bg, #cdeaf3)',
-	SangHeBG: 'var(--horosa-ziwei-sanhe-bg, #fcebc4)',
-	DuiGongBG: 'var(--horosa-ziwei-duigong-bg, #dbe8fb)',
-	StarMainStroke: 'var(--horosa-ziwei-star-main, #9b6a2d)',
-	StarAssistStroke: 'var(--horosa-ziwei-star-assist, #327f8d)',
-	StarEvilStroke: 'var(--horosa-ziwei-star-evil, #a9473f)',
+	Stroke: 'var(--xy-text-secondary, #3b3b3b)',
+	SelectedBG: 'var(--xy-accent-soft, #cdeaf3)',
+	SangHeBG: 'var(--xy-wuxing-earth-soft, #fcebc4)',
+	DuiGongBG: 'var(--xy-wuxing-water-soft, #dbe8fb)',
+	StarMainStroke: 'var(--xy-gold, #9b6a2d)',
+	StarAssistStroke: 'var(--xy-info, #327f8d)',
+	StarEvilStroke: 'var(--xy-danger, #a9473f)',
 	// [D0] 杂曜吉/凶独立 token(三主题区已定义,当前值=assist/evil 同值→零视觉变化;语义拆分后可独立调)。
-	StarOthersGoodStroke: 'var(--horosa-ziwei-star-others-good, #327f8d)',
-	StarOthersBadStroke: 'var(--horosa-ziwei-star-others-bad, #a9473f)',
+	StarOthersGoodStroke: 'var(--xy-info, #327f8d)',
+	StarOthersBadStroke: 'var(--xy-danger, #a9473f)',
 	// [D1] 六煞黑字档色(三主题区各有定义;传统「六煞书黑」高对比中性色)
-	StarSixEvilStroke: 'var(--horosa-ziwei-star-sixevil, #2b2b2b)',
-	StarSmallStroke: 'var(--horosa-ziwei-house-muted, #8a8f95)',
-	HouseLineStroke: 'var(--horosa-ziwei-house-line, rgba(184, 137, 63, 0.22))',
-	HouseMetaStroke: 'var(--horosa-ziwei-house-meta, #7a8790)',
-	HouseBranchStroke: 'var(--horosa-ziwei-house-branch, #b8893f)',
-	HouseNameStroke: 'var(--horosa-ziwei-house-name, #d8ad63)',
-	HouseAgeStroke: 'var(--horosa-ziwei-house-age, #8794a8)',
+	StarSixEvilStroke: 'var(--xy-text, #2b2b2b)',
+	StarSmallStroke: 'var(--xy-text-muted, #8a8f95)',
+	HouseLineStroke: 'var(--xy-border, rgba(184, 137, 63, 0.22))',
+	HouseMetaStroke: 'var(--xy-text-muted, #7a8790)',
+	HouseBranchStroke: 'var(--xy-gold, #b8893f)',
+	HouseNameStroke: 'var(--xy-accent, #d8ad63)',
+	HouseAgeStroke: 'var(--xy-text-secondary, #8794a8)',
 
 	'禄': {
 		bg: '#c9912e',
@@ -124,11 +124,11 @@ export const ZWColor = {
 // 大限/本命/自化保持原四化色（不入此表）。明暗双值走 CSS 变量令牌（见 app.less 的 --horosa-ziwei-period-*）。
 // key 与 luckSel 层 key 对齐（liunian=流年小限合并层、liuyue/liuri/liushi）。
 export const ZWPeriodColor = {
-	liunian: 'var(--horosa-ziwei-period-year, #7048e8)',   // 流年小限 紫
-	xiaoxian: 'var(--horosa-ziwei-period-xiaoxian, #9775fa)',   // [D3] 小限叠宫层 浅紫(独立 token,三主题区定义)
-	liuyue: 'var(--horosa-ziwei-period-month, #2f9e44)',   // 流月 绿
-	liuri: 'var(--horosa-ziwei-period-day, #e64980)',      // 流日 玫红
-	liushi: 'var(--horosa-ziwei-period-hour, #e8590c)',    // 流时 橙
+	liunian: 'var(--xy-accent, #7048e8)',   // 流年小限 紫
+	xiaoxian: 'var(--xy-info, #9775fa)',   // [D3] 小限叠宫层 浅紫(独立 token,三主题区定义)
+	liuyue: 'var(--xy-success, #2f9e44)',   // 流月 绿
+	liuri: 'var(--xy-seal, #e64980)',      // 流日 玫红
+	liushi: 'var(--xy-warning, #e8590c)',    // 流时 橙
 };
 // 运限层前缀字（长生左侧标签 = 前缀 + 该宫在该层下的角色字，如「年命」「时兄」）。
 export const ZWPeriodPrefix = {

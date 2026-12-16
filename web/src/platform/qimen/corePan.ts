@@ -61,8 +61,8 @@ export interface QimenCorePan {
   juText: string;
   jieqiText: string;
   xunShou: string;
-  xunKong: Record<string, any>;
-  maXing: Record<string, any>;
+  xunKong: Record<string, unknown>;
+  maXing: Record<string, unknown>;
   cells: QimenCoreCell[];
   options: {
     paiPanType: number;
@@ -78,9 +78,9 @@ export interface QimenCorePan {
   jinhan?: {
     ju: string;
     heShen: string[];
-    stars: Record<string, any>;
-    doors: Record<string, any>;
-    gods: Record<string, any>;
+    stars: Record<string, unknown>;
+    doors: Record<string, unknown>;
+    gods: Record<string, unknown>;
     yearFamily: string;
     dayGz: string;
     pantype: string;
@@ -88,7 +88,7 @@ export interface QimenCorePan {
 }
 
 /** 九宫基本信息（洛书数序）。 */
-export const CORE_PALACES: ReadonlyArray<{ num: number; name: string; full: string; isCenter?: boolean }> = [
+const CORE_PALACES: ReadonlyArray<{ num: number; name: string; full: string; isCenter?: boolean }> = [
   { num: 1, name: "坎", full: "坎一宫" },
   { num: 2, name: "坤", full: "坤二宫" },
   { num: 3, name: "震", full: "震三宫" },
@@ -105,12 +105,12 @@ export const ZHI_TO_PALACE: Readonly<Record<string, number>> = {
   子: 1, 丑: 8, 寅: 8, 卯: 3, 辰: 4, 巳: 4, 午: 9, 未: 2, 申: 2, 酉: 7, 戌: 6, 亥: 6,
 };
 
-const isRec = (v: unknown): v is Record<string, any> => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+const isRec = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 const str = (v: unknown): string => (v === null || v === undefined ? "" : String(v).trim());
-const obj = (v: unknown): Record<string, any> => (isRec(v) ? v : {});
+const obj = (v: unknown): Record<string, unknown> => (isRec(v) ? v : {});
 
 /** 中文键别名（核心/本地可能用繁简不同写法）。 */
-function pick(map: unknown, names: readonly string[]): any {
+function pick(map: unknown, names: readonly string[]): unknown {
   const m = obj(map);
   for (const n of names) {
     if (m[n] !== undefined && m[n] !== null && m[n] !== "") return m[n];
@@ -136,7 +136,7 @@ function familyLabel(label: string): string {
 
 export interface CoreNormalizeInput {
   /** 起课参数（date/time/zone/qijuMethod/school/paiPanType…），仅用于 options 展示，不参与推算 */
-  params?: Record<string, any> | null;
+  params?: Record<string, unknown> | null;
 }
 
 /**
@@ -166,13 +166,13 @@ export function normalizeQimenCoreResult(result: unknown, input?: CoreNormalizeI
     null;
 
   const sections: QimenCoreSection[] = Array.isArray(r.sections)
-    ? (r.sections as any[])
-        .filter((s) => isRec(s) && typeof s.title === "string")
+    ? r.sections
+        .filter((s): s is Record<string, unknown> => isRec(s) && typeof s.title === "string")
         .map((s) => ({
           title: String(s.title),
           rows: (Array.isArray(s.rows) ? s.rows : [])
-            .filter((row: unknown) => isRec(row))
-            .map((row: any) => ({ label: str(row.label), value: str(row.value) })),
+            .filter(isRec)
+            .map((row) => ({ label: str(row.label), value: str(row.value) })),
         }))
     : [];
 
@@ -185,8 +185,10 @@ export function normalizeQimenCoreResult(result: unknown, input?: CoreNormalizeI
   const changMap = obj(pick(selected, ["長生運", "长生运"]));
   const tianChang = obj(pick(changMap, ["天盤", "天盘"]));
   const zhiFu = obj(pick(selected, ["值符值使", "值符值使"]));
-  const zhiFuPalace = str(Array.isArray(zhiFu["值符星宮"] ?? zhiFu["值符星宫"]) ? (zhiFu["值符星宮"] ?? zhiFu["值符星宫"])[1] : "");
-  const zhiShiPalace = str(Array.isArray(zhiFu["值使門宮"] ?? zhiFu["值使门宫"]) ? (zhiFu["值使門宮"] ?? zhiFu["值使门宫"])[1] : "");
+  const zfPair = zhiFu["值符星宮"] ?? zhiFu["值符星宫"];
+  const zsPair = zhiFu["值使門宮"] ?? zhiFu["值使门宫"];
+  const zhiFuPalace = str(Array.isArray(zfPair) ? zfPair[1] : "");
+  const zhiShiPalace = str(Array.isArray(zsPair) ? zsPair[1] : "");
   const maXing = obj(pick(selected, ["馬星", "马星"]));
   // 马星 → 宫位（只是位置换算）
   const horseByPalace: Record<number, string> = {};
@@ -245,6 +247,7 @@ export function normalizeQimenCoreResult(result: unknown, input?: CoreNormalizeI
       }
     : undefined;
 
+  const paramsOpts = obj(params.options);
   const pan: QimenCorePan = {
     core: true,
     provenance: `${engine || "kinqimen"}-core-${mode || "unknown"}`,
@@ -266,8 +269,8 @@ export function normalizeQimenCoreResult(result: unknown, input?: CoreNormalizeI
       paiPanType: Number(params?.paiPanType ?? (isJinhan ? 6 : 3)),
       qimenMode: mode,
       paiPanLabel: modeLabel,
-      qijuMethod: str(r.qijuMethod) || str(params?.options?.qijuMethod),
-      school: str(r.school) || str(params?.options?.school),
+      qijuMethod: str(r.qijuMethod) || str(paramsOpts.qijuMethod),
+      school: str(r.school) || str(paramsOpts.school),
     },
     sections,
     families,
@@ -279,7 +282,7 @@ export function normalizeQimenCoreResult(result: unknown, input?: CoreNormalizeI
 }
 
 /** 从「己巳年丙子月丙寅日甲午時」式干支串里取「丙寅日」。 */
-export function extractDayGz(ganzhi: string): string {
+function extractDayGz(ganzhi: string): string {
   const m = /([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])\s*日/.exec(ganzhi);
   return m ? m[1] : "";
 }

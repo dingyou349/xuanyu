@@ -1,51 +1,76 @@
 import React from "react";
 import { Card } from "@/components/ui/card";
-import {
-  ZH_NAMES,
-  ZH_SYMBOLS,
-  ZODIAC_NAMES,
-} from "./astroDeckConstants";
+import { PlanetIcon } from "@/components/shared/PlanetIcon";
+import { AspectIcon } from "@/components/shared/AspectIcon";
+import { ZodiacIcon } from "@/components/shared/ZodiacIcon";
+import { ZH_NAMES, ZH_SYMBOLS, ZODIAC_NAMES } from "./astroDeckConstants";
 import {
   buildPatternOverview,
   toOverviewRows,
 } from "../../ai/original/astro/astroPatternOverview";
-import { AstroMsgCN } from "../astroClassical/astroText.js";
+import { AstroMsgCN } from "../astro/astroClassicalBridge";
+import {
+  asNullableRecord,
+  asRecord,
+  type AstroHouseLike,
+  type AstroRawObjectLike,
+  type AstroRecord,
+} from "../astro/astroTypes";
 
-// 原版 AstroInfo.js「格局速览」三围配色（KIND_COL，逐字一致）。
 const KIND_COL: Record<string, string> = {
-  围攻: "var(--horosa-danger)",
-  围荣: "var(--horosa-gold)",
-  围耀: "var(--horosa-accent)",
+  围攻: "var(--xy-danger)",
+  围荣: "var(--xy-gold)",
+  围耀: "var(--xy-accent)",
 };
 
-/**
- * 读「仅按本垣擢升计算互容接纳」设置（原版 getOnlyRulerExaltReceptionEnabled 同口径：
- * 直读 localStorage.globalSetup.showOnlyRulExaltReception；缺省 false）。
- */
 function onlyRulExaltEnabled(): boolean {
   try {
     if (typeof window === "undefined" || !window.localStorage) return false;
     const raw = window.localStorage.getItem("globalSetup");
     if (!raw) return false;
-    const setup = JSON.parse(raw);
+    const setup = asNullableRecord(JSON.parse(raw));
     return !!(setup && (setup.showOnlyRulExaltReception === 1 || setup.showOnlyRulExaltReception === true));
   } catch {
     return false;
   }
 }
 
+interface OverviewPart {
+  g?: string;
+  t?: string;
+}
+
+interface OverviewItem {
+  parts?: OverviewPart[];
+  note?: string;
+  tone?: string;
+}
+
+interface OverviewRow {
+  key: string;
+  label: string;
+  items?: OverviewItem[];
+  empty?: string;
+}
+
+interface BesiegementItem {
+  kind: string;
+  target: string;
+  severe?: boolean;
+}
+
 export interface DeckInfoTabProps {
-  chartData: any;
+  chartData: unknown;
   referenceLayout?: boolean;
   natalLayout?: boolean;
-  params: any;
+  params: AstroRecord;
   zodiacal: string;
   hsys: string;
   dayerStar: string;
   timerStar: string;
   ascLord: string;
-  houses: any[];
-  planets: any[];
+  houses: AstroHouseLike[];
+  planets: AstroRawObjectLike[];
   mutualList: Array<{
     kind: "正互容" | "邪互容";
     badgeClass: string;
@@ -67,7 +92,7 @@ export interface DeckInfoTabProps {
     suppRules: string;
     isRefused: boolean;
   }>;
-  surroundItems: Array<{tag:string;desc:string}>;
+  surroundItems: Array<{ tag: string; desc: string }>;
 }
 
 function InfoSection({ title, asCard, className, children }: {
@@ -95,28 +120,24 @@ export function DeckInfoTab({
   ascLord,
   houses,
   planets,
-  mutualList,
-  receptionList,
-  surroundItems,
 }: DeckInfoTabProps) {
   const ascPlanet = planets.find((p) => (p.id || p.name) === ascLord);
   const house = ascPlanet?.house;
-  const houseKey = typeof house === "number" ? `House${house}` : house;
-  const ascHouseName = house == null || house === "" ? "?" :
-    (AstroMsgCN as Record<string, string>)[houseKey] || String(house);
+  const houseKey = typeof house === "number" ? `House${house}` : String(house ?? "");
+  const ascHouseName = house == null || house === "" ? "?" : AstroMsgCN[houseKey] || String(house);
   const ascSignName = ascPlanet?.sign ? ZODIAC_NAMES[ascPlanet.sign] || ascPlanet.sign : "--";
 
-  // 嵌入的派生盘按参考端使用结果自身的资料，避免继承另一张盘的名称与地点；
-  // 本命盘保留输入资料的回退，以兼容不返回这些字段的旧结果。
-  const resultParams: any = (chartData?.result && chartData.result.params) || {};
-  const chartName = resultParams.name || (referenceLayout ? "本命盘" : chartData?.name || "本命盘");
+  const chartEnvelope = asRecord(chartData);
+  const result = asRecord(chartEnvelope.result);
+  const resultParams = asRecord(result.params);
+  const hasResultParams = Boolean(asNullableRecord(result.params));
+  const chartName = resultParams.name || (referenceLayout ? "本命盘" : chartEnvelope.name || "本命盘");
   const birthText = resultParams.birth || (referenceLayout ? "" :
     (params.date && params.time ? `${params.date} ${params.time}` : ""));
-  const placeText = resultParams.pos || (referenceLayout ? "未命名地点" : params.cityName || params.place || "");
-  const zoneText = referenceLayout && chartData?.result?.params ? resultParams.zone : params.zone || resultParams.zone || "";
-  // 极区宫制回退徽记（原版 [0j]）：后端在象限制无解时兜底 Porphyry，houses[0] 带 hsysFallback。
+  const placeText = resultParams.pos || params.cityName || params.place || (referenceLayout ? "未命名地点" : "");
+  const zoneText = referenceLayout && hasResultParams ? resultParams.zone : params.zone || resultParams.zone || "";
   const hsysFallback = (houses && houses[0] && houses[0].hsysFallback) || null;
-  const dash = (v: any) => (v === undefined || v === null || v === "" ? "--" : String(v));
+  const dash = (v: unknown) => (v === undefined || v === null || v === "" ? "--" : String(v));
   const basicInfo = [
     { label: "名称", value: chartName, wide: true },
     { label: "出生时间", value: birthText, wide: true },
@@ -126,25 +147,20 @@ export function DeckInfoTab({
     { label: "宫位制", value: hsys },
   ];
 
-  // 格局速览 —— 复用本仓逐字移植的 buildPatternOverview + toOverviewRows（单一真值）。
-  // 与原版 AstroInfo.js summary 分支同参：perchart = chart.chart，chart = chart 本体（含
-  // mutuals / receptions / aspects / surround）。（失败的盘如实留空，不抛错打断其余区块。）
-  const result: any = chartData?.result || {};
-  const perchart: any = result.chart || {};
-  let ovRows: any[] = [];
+  const perchart = asRecord(result.chart);
+  let ovRows: OverviewRow[] = [];
   try {
     ovRows = toOverviewRows(
       buildPatternOverview(perchart, result, { onlyRulExalt: onlyRulExaltEnabled() }),
-    );
+    ) as OverviewRow[];
   } catch {
     ovRows = [];
   }
-  // 三围（围攻 / 围荣 / 围耀）取自 chart.surround.besiegement（同原版）。
-  const besg: any[] = Array.isArray(result?.surround?.besiegement) ? result.surround.besiegement : [];
+  const surround = asRecord(result.surround);
+  const besg: BesiegementItem[] = Array.isArray(surround.besiegement) ? (surround.besiegement as BesiegementItem[]) : [];
 
   return (
     <div className="deck-tab-content deck-info-pane">
-      {/* 基本信息 */}
       <InfoSection title="基本信息" asCard={natalLayout} className="astro-deck-identity">
         <dl className="pc-info-kv-grid m-0">
           {basicInfo.map(({ label, value, wide }) => (
@@ -164,62 +180,74 @@ export function DeckInfoTab({
         </dl>
       </InfoSection>
 
-      {/* 主星（原版 AstroInfo.js:1129-1139：只出中文名，缺值 '--'，不带符号） */}
       <InfoSection title="主星" asCard={natalLayout} className="mt-3">
         <div className="pc-lords-kv-row">
           <div className="lord-kv-pill">
             <span className="k">日主星</span>
-            <strong className="v">{dayerStar ? (ZH_NAMES[dayerStar]||dayerStar) : '--'}</strong>
+            <strong className="v">{dayerStar ? (ZH_NAMES[dayerStar] || dayerStar) : "--"}</strong>
           </div>
           <div className="lord-kv-pill">
             <span className="k">时主星</span>
-            <strong className="v">{timerStar ? (ZH_NAMES[timerStar]||timerStar) : '--'}</strong>
+            <strong className="v">{timerStar ? (ZH_NAMES[timerStar] || timerStar) : "--"}</strong>
           </div>
         </div>
       </InfoSection>
 
-      {/* 格局速览 */}
       <InfoSection title="格局速览" asCard={natalLayout} className="mt-3">
         <div className="pc-pattern-deck-box">
-          {/* 命主星 1R：使用原版宫位名称，缺失字段保留占位。 */}
           <div className="pattern-deck-row astro-deck-asc-lord">
             <span className="p-label">命主星 1R</span>
             <div className="p-val">
-              <strong>{ascPlanet
-                ? `${ZH_SYMBOLS[ascLord]||''} · 落${ascHouseName} · ${String(ascSignName).replace(/座$/,'')}座`:
-                (ascLord ? `${ZH_SYMBOLS[ascLord]||''}` : '--')}</strong>
+              <strong className="inline-flex items-center gap-1">
+                {ascPlanet ? (
+                  <>
+                    <PlanetIcon planet={ascLord} size="1.05em" fallback={ZH_SYMBOLS[ascLord] || ""} />
+                    <span> · 落{ascHouseName} · </span>
+                    <ZodiacIcon sign={ascSignName} size="1em" />
+                    <span>{String(ascSignName).replace(/座$/, "")}座</span>
+                  </>
+                ) : ascLord ? (
+                  <PlanetIcon planet={ascLord} size="1.05em" fallback={ZH_SYMBOLS[ascLord] || ""} />
+                ) : (
+                  "--"
+                )}
+              </strong>
             </div>
           </div>
 
-          {/* 三围（围攻 / 围荣 / 围耀）：原版 KIND_COL 配色 + ·凶剧 后缀规则 */}
           <div className="pattern-deck-row">
             <span className="p-label">三围</span>
             <div className="p-val wrap">
               {besg.length ? besg.map((b, i) => (
                 <span
                   key={`sg-${i}`}
-                  className="badge-pill neutral"
+                  className="badge-pill neutral inline-flex items-center gap-1"
                   style={{ whiteSpace: "nowrap", color: KIND_COL[b.kind] || "inherit", fontWeight: 600 }}
                 >
-                  {b.kind}{ZH_SYMBOLS[b.target] || b.target}{b.kind === "围攻" && b.severe ? "·凶剧" : ""}
+                  <span>{b.kind}</span>
+                  <PlanetIcon planet={b.target} size="1em" fallback={ZH_SYMBOLS[b.target] || b.target} />
+                  {b.kind === "围攻" && b.severe ? <span>·凶剧</span> : null}
                 </span>
               )) : <span className="text-chip">无围攻 / 围荣 / 围耀</span>}
             </div>
           </div>
 
-          {/* 互容 / 接纳 / 先验权力 / 龙脉 / 孤月独明 / 心性·智识 / 职业·主业 /
-              强吉木星 / 主宰循环 / 后天凶星 —— 全部来自 buildPatternOverview + toOverviewRows，
-              逐行按原版标签与顺序渲染（glyph 用本仓 ZH_SYMBOLS，note 按 good/bad 染色）。 */}
           {ovRows.map((row) => (
             <div className="pattern-deck-row" key={`ov-${row.key}`}>
               <span className="p-label">{row.label}</span>
               <div className="p-val wrap">
-                {row.items && row.items.length ? row.items.map((it: any, i: number) => (
+                {row.items && row.items.length ? row.items.map((it, i) => (
                   <span key={`ovi-${i}`} className="ov-item">
                     <span className="ov-glyphs">
-                      {(it.parts || []).map((p: any, j: number) => (
+                      {(it.parts || []).map((p, j) => (
                         p && p.g
-                          ? <span key={j} className="ov-glyph">{ZH_SYMBOLS[p.g] || p.g}</span>
+                          ? <span key={j} className="ov-glyph">
+                              <PlanetIcon
+                                planet={p.g}
+                                size="1.05em"
+                                fallback={<AspectIcon aspect={p.g} size="1em" fallback={ZH_SYMBOLS[p.g] || p.g} />}
+                              />
+                            </span>
                           : <span key={j} className="ov-text">{p && p.t}</span>
                       ))}
                     </span>

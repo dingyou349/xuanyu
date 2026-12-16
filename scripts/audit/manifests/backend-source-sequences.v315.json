@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "referenceRevision": "b4c252f0d8aa7844c2983baf4bc727f72e2670fc",
+  "orderEvidenceSha256": "b4a06f644f7df9b9f9843aa2f9b4537e2eadfb84fa45d1a953d56b755d985b19",
+  "sequences": {
+    "eight-previous-full-differences": [
+      {
+        "sourceId": "python:astropy/websrv/webqizhengelectionsrv.py:QiZhengElectionSrv.pan",
+        "caseId": "qizheng-pan/pan_bce",
+        "requestSha256": "14cdd798316bffba92ba87569ec4c87cae72e3b08daacaea6c78d8c66cda751d"
+      },
+      {
+        "sourceId": "python:astropy/websrv/webchartsrv.py:WebChartSrv.index",
+        "caseId": "chart/original/historical-astrology-old-input-to-java/actual-factory-nondefault-custom-signed",
+        "requestSha256": "3fc7344f874b0cd79978d50460605eefb7d3703ff077dfaf6fa524491e007a7e"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis",
+        "caseId": "historical/endpoint-pc-operations//actual-factory-nondefault-custom-signed/egypt-calendar/absent",
+        "requestSha256": "2a0a213427eaf2432563a962554a2d9f7560e1672b0be0f65484d5ca4da2dbc6"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis",
+        "caseId": "historical/endpoint-pc-operations//actual-factory-nondefault-custom-signed/analysis-lab/False",
+        "requestSha256": "1ddeb1a38e7c45faedbb98935152bb6fcd9ac25dedd7d9558680f8966e2ae124"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis",
+        "caseId": "historical/endpoint-pc-operations//actual-factory-nondefault-custom-signed/analysis-lab/True",
+        "requestSha256": "0d439517bd9d64b6885e2140bc465c1ff39175f8032e35541f248f300fe17f6c"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart",
+        "caseId": "chart/original/historical-astrology-old-input-to-java/bce-1-julian-leap",
+        "requestSha256": "785c0580ccdc73b1d0d23dc6c4a28a196969c121a9b2bd7210f7354738528ad9"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart",
+        "caseId": "chart/original/historical-astrology-old-input-to-java/actual-factory-nondefault-custom-signed",
+        "requestSha256": "3fc7344f874b0cd79978d50460605eefb7d3703ff077dfaf6fa524491e007a7e"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.babylontables",
+        "caseId": "babylontables/nondefault",
+        "requestSha256": "c421a2b07369bd273d89734a525bdaa77515cf99fb6df05e85c57bc12e8dafa7"
+      }
+    ],
+    "eleven-historical-java-requests": [
+      {
+        "sourceId": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis",
+        "caseId": "historical/endpoint-pc-operations//actual-factory-nondefault-custom-signed/egypt-calendar/absent",
+        "requestSha256": "2a0a213427eaf2432563a962554a2d9f7560e1672b0be0f65484d5ca4da2dbc6"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis",
+        "caseId": "historical/endpoint-pc-operations//actual-factory-nondefault-custom-signed/analysis-lab/False",
+        "requestSha256": "1ddeb1a38e7c45faedbb98935152bb6fcd9ac25dedd7d9558680f8966e2ae124"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis",
+        "caseId": "historical/endpoint-pc-operations//actual-factory-nondefault-custom-signed/analysis-lab/True",
+        "requestSha256": "0d439517bd9d64b6885e2140bc465c1ff39175f8032e35541f248f300fe17f6c"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart",
+        "caseId": "chart/original/historical-astrology-old-input-to-java/bce-300-new-york",
+        "requestSha256": "20c07bc577666343db47bc635a0ea3af0720889e8ad76e53135950f8434e076e"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart",
+        "caseId": "chart/original/historical-astrology-old-input-to-java/bce-300-padded-http",
+        "requestSha256": "17aed7dd23493c046c2d0871db3ce6f0fc1776a1e6314c9c11537c915becd81c"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart",
+        "caseId": "chart/original/historical-astrology-old-input-to-java/bce-1-padded-pc",
+        "requestSha256": "1ba313bfdec76444fbd4f84e3f80fce791d47da8403d6eed2414b1449bb788ed"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart",
+        "caseId": "chart/original/historical-astrology-old-input-to-java/bce-1-solar-crosses-ce",
+        "requestSha256": "87483493f4bee935f9c209a02998d625f7e22a9526d3eb5b54f32b02e7315b14"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart",
+        "caseId": "chart/original/historical-astrology-old-input-to-java/ce-1-solar-crosses-bce",
+        "requestSha256": "86372dd942a21d20a99ab83648ac0355b8777456faeb8728e57b79c3897fd42e"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart",
+        "caseId": "chart/original/historical-astrology-old-input-to-java/actual-factory-nondefault-custom-signed",
+        "requestSha256": "3fc7344f874b0cd79978d50460605eefb7d3703ff077dfaf6fa524491e007a7e"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart",
+        "caseId": "chart/original/historical-astrology-old-input-to-java/actual-marked-record-default-reset",
+        "requestSha256": "d6cd80a36384bc15c57de7a8db5e319cc14415c80bc1ba7364967f17d92a2e07"
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart",
+        "caseId": "chart/year-zero",
+        "requestSha256": "7272182b584e74414e0b6ca74206252dcba719b66570ef435d1310531bd93a05"
+      }
+    ]
+  }
+}

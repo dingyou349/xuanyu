@@ -1,0 +1,279 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ==========================================================================
+ * 七政四余 · 设置抽屉与钉选左栏（QiZhengSettingsSidebar）
+ * ========================================================================== */
+
+.xuanyu-guolao-input-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+@supports not (scrollbar-color: auto) {
+  .xuanyu-guolao-input-stack {
+    scrollbar-width: auto;
+  }
+}
+
+.xuanyu-side-panel-heading {
+  border-bottom: 1px solid var(--xy-border);
+  padding-bottom: 6px;
+  margin-bottom: 2px;
+}
+
+.xuanyu-side-panel-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--xy-gold);
+  letter-spacing: 0.5px;
+}
+
+.xuanyu-side-panel-subtitle {
+  font-size: 11px;
+  color: var(--xy-text-muted);
+  margin-top: 2px;
+}
+
+.xuanyu-side-section {
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  overflow: visible;
+  position: relative;
+}
+
+.xuanyu-guolao-select-field span {
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
+.qizheng-method-fields {
+  @apply grid min-w-0 gap-1;
+  --xy-settings-inset: var(--xy-space-1);
+}
+
+.qizheng-method-fields > [data-slot="select-field"] {
+  @apply grid grid-cols-[3.75rem_minmax(0,1fr)] items-center;
+}
+
+.qizheng-method-fields .xy-select-trigger > span:first-child {
+  @apply whitespace-normal wrap-anywhere text-start leading-tight;
+}
+
+@container qizheng-methods (min-width: 18rem) {
+  .qizheng-method-fields {
+    @apply grid-cols-2 gap-2;
+    --xy-settings-inset: var(--xy-space-2);
+  }
+
+  .qizheng-method-fields > [data-slot="select-field"] {
+    @apply grid-cols-1 grid-rows-[auto_1fr] items-stretch;
+  }
+}
+
+.qizheng-display-choice[aria-pressed="true"]::after {
+  @apply pointer-events-none absolute bottom-0.5 left-1/2 w-2.5 -translate-x-1/2 rounded-full border-t-2 border-current;
+  content: "";
+}
+
+.qizheng-display-switch {
+  @apply min-h-(--xy-field-height) min-w-0 gap-1.5 overflow-clip rounded-md px-1.5;
+  background: var(--xy-surface-sunken);
+}
+
+.qizheng-time-place {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 10px 2px;
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  background: transparent;
+}
+
+.qizheng-time-place h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--xy-text);
+}
+
+.qizheng-study-actions {
+  @apply flex flex-wrap gap-1 p-2;
+  border-top: 1px solid var(--xy-border);
+}
+
+.qizheng-study-actions button {
+  @apply flex-1 px-1.5 whitespace-nowrap;
+  min-height: 30px;
+}
+
+.qizheng-settings-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+}
+
+.qizheng-settings-v2.is-in-drawer {
+  flex: none;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  padding-top: 6px;
+}
+
+.qizheng-set-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--xy-border);
+}
+
+.qizheng-set-drawer-backbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--xy-border);
+}
+
+.qizheng-set-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.qizheng-set-subtitle {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+.qizheng-set-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 2px;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  background: transparent;
+}
+
+.qizheng-set-title-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--xy-text);
+}
+
+.qizheng-set-preset-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 8px;
+  border-radius: var(--xy-radius-sm, 6px);
+  border: 0;
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 140ms ease;
+}
+
+.qizheng-set-preset-pill strong { font-size: 12px; font-weight: 500; }
+.qizheng-set-preset-pill span { font-size: 11px; color: var(--xy-text-muted); }
+.qizheng-set-preset-pill.is-active { outline: 1px solid var(--xy-accent); background: var(--xy-accent-soft); }
+.qizheng-set-preset-pill.is-active strong { color: var(--xy-accent); font-weight: 600; }
+
+.qizheng-set-plain-switch-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.qizheng-set-pro-gateway {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 2px 4px;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  background: transparent;
+}
+
+.qizheng-set-pro-gateway-copy strong { font-size: 12.5px; font-weight: 500; color: var(--xy-text); }
+.qizheng-set-pro-gateway-copy span { font-size: 11.5px; line-height: 1.45; color: var(--xy-text-secondary); }
+
+.qizheng-set-gateway-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--xy-accent-fill);
+  background: var(--xy-accent-fill);
+  color: var(--xy-accent-contrast);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qizheng-set-back-plain-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qizheng-method-fields.qizheng-set-single-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.qizheng-method-fields.qizheng-set-single-col > [data-slot="select-field"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 3px;
+  align-items: stretch;
+}
+
+.qizheng-method-fields.qizheng-set-single-col .xy-select-trigger {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qizheng-set-preset-pill {
+    transition: none;
+  }
+}
+}

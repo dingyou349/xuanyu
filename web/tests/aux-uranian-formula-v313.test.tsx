@@ -1,12 +1,14 @@
 import React from "react";
-import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { beforeEach, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { chooseSelectValue } from "./helpers/select";
 
 vi.mock("../src/platform/tauriBridge", () => ({
   calculateChartNative: vi.fn(), invokeUniversalBackendRpc: vi.fn(), isTauri: () => false,
 }));
 import { UranianDialPanel } from "../src/renderers/germany/UranianDialPanel";
+import { resetStudioPreferencesForTest } from "../src/hooks/useStudioPreferences";
+beforeEach(() => { resetStudioPreferencesForTest({ auxiliary: { mode: "pro", pinned: true } }); });
 
 const params = { date: "1990-01-01", time: "12:00:00", zone: "+08:00", latitude: 30, longitude: 120 };
 const natal = { params, result: { chart: { objects: [
@@ -15,7 +17,6 @@ const natal = { params, result: { chart: { objects: [
 ] } } };
 const quant = { tnp: [], declination: { decls: {}, parallel: [], contraParallel: [] } };
 const mount = () => render(<UranianDialPanel natal={natal} quant={quant} params={params} loading={false} error="" />);
-afterEach(() => { cleanup(); localStorage.clear(); });
 
 it("中点页按参考端求公式敏感点、筛选命中并恢复输入", () => {
   const first = mount();

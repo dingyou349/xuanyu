@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 import {computeBaziBrowserSourceFlow,baziBrowserSourceFlowPillar} from "../src/platform/baziOfflineFlowOnDemandOriginal";
-import {fetchBaziNativeFlow,formatNativeFlowMonths,formatNativeFlowDays} from "../src/renderers/baziNativeFlowBridge";
+import {fetchBaziNativeFlow,formatNativeFlowMonths,formatNativeFlowDays} from "../src/renderers/bazi/baziNativeFlowBridge";
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 
@@ -34,7 +34,7 @@ describe("星阙原版四级流月/流日/流时在 Web 离线可用",()=>{
   expect(rows.map(r=>r.ganzi)).toEqual(
    ["辛巳","壬午","癸未","甲申","乙酉","丙戌","丁亥","戊子","己丑"]);
   expect(rows[0].term).toBe("立夏");
-  expect(rows.at(-1).date).toBe("1991-01-06");
+  expect(rows.at(-1)?.date).toBe("1991-01-06");
  });
  it("2024 闰年、2026 平年流日逐日真实历法干支，自动归零末日",async()=>{
   const leap=await fetchBaziNativeFlow("days",{year:2024,month:2,dayGan:"甲"});
@@ -67,7 +67,7 @@ describe("星阙原版四级流月/流日/流时在 Web 离线可用",()=>{
   expect(pillar.branch.relative).toBe("印");
  });
  it("Windows 35 组流运原始 helper 金标完整对象核销",()=>{
-  const data=JSON.parse(readFileSync(resolve(process.cwd(),"src-tauri/test-data/bazi-ui-oracle.json"),"utf8"));
+  const data=JSON.parse(readFileSync(resolve(process.cwd(),"src-tauri/test-data/bazi-ui-current-source-oracle.json"),"utf8"));
   const cache=new Map<number,any>();
   const decode=(index:number):any=>{
    if(cache.has(index))return cache.get(index);

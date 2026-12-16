@@ -163,6 +163,9 @@ function AvatarEditor({ userId, generation, fallback, state, disabled, onClose, 
 
   return (
     <GlassFormDialog titleId={titleId} className="auth-modal" onClose={close}>
+      <Button type="button" variant="ghost" size="icon-sm" className="absolute top-3.5 right-3.5 z-10 rounded-full text-xy-text-muted hover:text-xy-text" disabled={saving} onClick={close} aria-label="关闭更改头像">
+        <Icon name="close" size={16} />
+      </Button>
       <h2 id={titleId}>更改头像</h2>
       <div className="my-4 flex items-center gap-3">
         <Avatar src={previewUrl} fallback={fallback} className="size-16 border border-xy-border text-xl" />

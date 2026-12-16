@@ -1,46 +1,50 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   ApiError, PublicTransportError, finishOAuth, getOAuthStatus, getSessionGeneration,
-  isSessionCurrent, startOAuth, subscribeSession, type DesktopOAuthReturn, type OAuthEmailProof, type OAuthIntent,
+  isSessionCurrent, startOAuth, subscribeSession, unlinkOAuthProvider, type DesktopOAuthReturn, type OAuthEmailProof, type OAuthIntent,
 } from "../api";
 import { isMobileDevice } from "../platform/tauriBridge";
 import type { Session } from "../types";
 import {
-  cancelDesktopOAuthReturn, closeOAuthAuthorizationTab, isOAuthAuthorizationUrl, openOAuthAuthorization,
-  reserveDesktopOAuthReturn, reserveOAuthAuthorizationTab, takeDesktopOAuthReturn,
+  cancelDesktopOAuthReturn, closeOAuthAuthorizationTab, isOAuthAuthorizationUrl, navigateSameTabOAuthAuthorization,
+  openOAuthAuthorization, reserveDesktopOAuthReturn, reserveOAuthAuthorizationTab, takeDesktopOAuthReturn,
 } from "./openOAuthAuthorization";
-import { oauthProviders, requiresOAuthRegistrationEmail, type OAuthProviderName } from "./oauthProviders";
+import { oauthProviders, type OAuthProviderName } from "./oauthProviders";
+import {
+  clearPendingSameTabOAuth, currentWebReturnUrl, isProofToken, savePendingSameTabOAuth, subscribeOAuthReturn,
+} from "./oauthReturnChannel";
 import { reloadAccountAvatar } from "./accountAvatarStore";
 import { emailAuthFailure, validEmailCode } from "./useEmailAuth";
 
 type Status = {
-  stage: "idle" | "starting" | "ready" | "opening" | "waiting" | "confirmation" | "submitting" | "email-verification" | "verifying-email";
+  stage: "idle" | "starting" | "ready" | "opening" | "waiting" | "email-verification" | "verifying-email";
   error?: string;
   offline?: true;
   emailCodeInvalid?: true;
 };
+
 type Attempt = {
   provider: OAuthProviderName;
   controller: AbortController;
   generation: number;
-  browserSignIn: boolean;
+  webReturnUrl?: string;
   desktopReturn?: DesktopOAuthReturn;
-  completionCode?: string;
+  returnTicket?: string;
   tab?: Window | null;
   authorization?: { id: string; url: string; verifier: string; deadline: number };
+  unsubscribeReturn?: () => void;
   expiryTimer?: ReturnType<typeof setTimeout>;
   pollTimer?: ReturnType<typeof setTimeout>;
   opening?: boolean;
   polling?: boolean;
-  confirming?: boolean;
+  pollInFlight?: boolean;
+  immediatePoll?: boolean;
   needsEmail?: boolean;
-  emailOptional?: true;
   submitting?: boolean;
 };
 
 const expiredMessage = (provider: OAuthProviderName) => `${oauthProviders[provider].name} 授权已过期，请重新开始。`;
 const browserError = "无法打开浏览器，请允许打开授权页面后重试。";
-const confirmationCodePattern = /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{12}$/;
 const pollInterval = 2500;
 const idle: Status = { stage: "idle" };
 
@@ -48,28 +52,35 @@ function base64Url(bytes: Uint8Array): string {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function failureMessage(failure: unknown, intent: OAuthIntent, provider: OAuthProviderName): string {
+export function oauthFailureMessage(failure: unknown, intent: OAuthIntent, provider: OAuthProviderName): string {
   const label = oauthProviders[provider].name;
   if (failure instanceof ApiError) {
     switch (failure.code) {
       case "OAUTH_ATTEMPT_EXPIRED": return expiredMessage(provider);
+      case "OAUTH_RETURN_INVALID": return "该验证链接已失效，请返回玄语重试。";
       case "OAUTH_CANCELLED": return `已取消 ${label} 授权。`;
       case "OAUTH_PROVIDER_FAILED": return `${label} 暂时无法完成授权，请稍后重试。`;
+      case "OAUTH_NOT_CONFIGURED": return `${label} 登录暂未启用。`;
+      case "AUTH_THROTTLE_UNAVAILABLE": return "账号服务暂不可用，请稍后重试。";
+      case "ACCOUNT_DISABLED": return "该账号已被停用或状态异常，无法登录。";
       case "EMAIL_ADDRESS_INVALID": return `请先用有效的常用邮箱注册玄语，再在「我的」中绑定 ${label}。`;
       case "EMAIL_DISPOSABLE": return `暂不支持用临时邮箱注册。请先用常用邮箱注册玄语，再在「我的」中绑定 ${label}。`;
-      case "OAUTH_VERIFIED_EMAIL_REQUIRED": return provider === "google" || requiresOAuthRegistrationEmail(provider)
-        ? `请先用邮箱注册玄语，再在「我的」中绑定 ${label}。`
-        : `请先在 ${label} 验证邮箱，再重新授权。`;
+      case "EMAIL_AUTH_DISABLED": return `邮箱验证服务暂未启用，无法为未提供邮箱的 ${label} 账号注册绑定，请先使用邮箱注册。`;
+      case "OAUTH_VERIFIED_EMAIL_REQUIRED": return `未从 ${label} 获取到已验证邮箱，请先用邮箱注册玄语，再在「我的」中绑定 ${label}。`;
       case "OAUTH_ACCOUNT_CONFLICT": return intent === "login"
         ? `${label} 账号或邮箱已有对应账号。请先登录原账号，再在「我的」中绑定。`
         : `此 ${label} 账号无法绑定到当前账号，请检查选择的账号。`;
-      case "OAUTH_LINK_PASSWORD_INVALID": return "当前账号密码不正确，请重试。";
+      case "OAUTH_LINK_PASSWORD_INVALID":
+      case "CURRENT_PASSWORD_INVALID": return "当前账号密码不正确，请重试。";
+      case "OAUTH_LAST_CREDENTIAL": return "不能解绑唯一的登录方式，请先设置密码或绑定其他登录方式。";
+      case "OAUTH_REAUTH_REQUIRED": return "当前登录时间较长，请重新登录后再操作第三方账号绑定或解绑。";
     }
     if (failure.status === 401) return "账号验证已失效，请重新登录后操作。";
     if (failure.status === 429) return "授权请求过于频繁，请稍后重试。";
   }
-  if (failure instanceof PublicTransportError && (failure.failure === "unreachable" || failure.failure === "timeout"))
+  if (failure instanceof PublicTransportError && (failure.failure === "unreachable" || failure.failure === "timeout")) {
     return "无法连接账号服务，请检查网络后重试。";
+  }
   return `${label} 授权失败，请重试。`;
 }
 
@@ -77,6 +88,7 @@ export function useOAuth(intent: OAuthIntent, enabled: boolean, onSignedIn?: (se
   const generation = useSyncExternalStore(subscribeSession, getSessionGeneration, getSessionGeneration);
   const [capability, setCapability] = useState<Awaited<ReturnType<typeof getOAuthStatus>> | null>(null);
   const [status, setStatus] = useState<Status>(idle);
+  const [unlinking, setUnlinking] = useState<OAuthProviderName | null>(null);
   const live = useRef<Attempt | null>(null);
 
   function release(attempt: Attempt) {
@@ -84,6 +96,8 @@ export function useOAuth(intent: OAuthIntent, enabled: boolean, onSignedIn?: (se
     live.current = null;
     clearTimeout(attempt.expiryTimer);
     clearTimeout(attempt.pollTimer);
+    attempt.unsubscribeReturn?.();
+    attempt.unsubscribeReturn = undefined;
     closeOAuthAuthorizationTab(attempt.tab);
     attempt.controller.abort();
     if (attempt.desktopReturn) void cancelDesktopOAuthReturn(attempt.desktopReturn.token);
@@ -96,18 +110,18 @@ export function useOAuth(intent: OAuthIntent, enabled: boolean, onSignedIn?: (se
   useLayoutEffect(() => {
     setCapability(null);
     setStatus(idle);
+    setUnlinking(null);
     return () => { if (live.current) release(live.current); };
   }, [enabled, generation, intent]);
 
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
-    // StrictMode's mounted-effect probe gets cleaned up before making a request.
     queueMicrotask(() => {
       if (controller.signal.aborted || !isSessionCurrent(generation)) return;
       void getOAuthStatus(intent, controller.signal).then((result) => {
         if (!controller.signal.aborted && isSessionCurrent(generation)) setCapability(result);
-      }).catch(() => { /* Password login remains available when discovery fails. */ });
+      }).catch(() => { /* Password/email login remains available when discovery fails. */ });
     });
     return () => controller.abort();
   }, [enabled, generation, intent]);
@@ -128,29 +142,36 @@ export function useOAuth(intent: OAuthIntent, enabled: boolean, onSignedIn?: (se
     setStatus(idle);
     if (session) onSignedIn?.(session);
     else {
-      setCapability(value => value ? { ...value, linked: { ...value.linked, [attempt.provider]: true } } : value);
+      setCapability((value) => (value ? { ...value, linked: { ...value.linked, [attempt.provider]: true } } : value));
       reloadAccountAvatar();
     }
   }
 
-  function requireEmail(attempt: Attempt, emailOptional?: true, completionCode?: string) {
-    if (completionCode) attempt.completionCode = completionCode;
-    attempt.confirming = false;
+  function requireEmail(attempt: Attempt) {
+    clearTimeout(attempt.pollTimer);
     attempt.needsEmail = true;
-    attempt.emailOptional = emailOptional;
     setStatus({ stage: "email-verification" });
+  }
+
+  function scheduleNextPoll(attempt: Attempt, authorization: NonNullable<Attempt["authorization"]>, delayMs: number) {
+    clearTimeout(attempt.pollTimer);
+    attempt.pollTimer = setTimeout(() => void poll(attempt, authorization), delayMs);
   }
 
   async function begin(provider: OAuthProviderName, password?: string) {
     if (!enabled || !capability?.providers.includes(provider) || capability.linked[provider] || live.current || !isSessionCurrent(generation)) return;
-    if (intent === "link" && !password) return;
     if (!globalThis.crypto?.subtle) {
-      setStatus({ stage: "idle", error: "此环境无法生成安全授权凭据，请使用受支持的应用或浏览器。" });
+      setStatus({ stage: "idle", error: "此环境无法完成安全授权验证，请使用受支持的应用或浏览器。" });
       return;
     }
-    const browserOrigin = capability.oauthBrowserOrigin ?? (provider === "google" ? capability.googleBrowserOrigin : undefined);
-    const browserSignIn = intent === "login" && browserOrigin === window.location.origin;
-    const attempt: Attempt = { provider, controller: new AbortController(), generation, browserSignIn, tab: reserveOAuthAuthorizationTab(provider) };
+    const webReturnUrl = currentWebReturnUrl();
+    const attempt: Attempt = {
+      provider,
+      controller: new AbortController(),
+      generation,
+      webReturnUrl,
+      tab: reserveOAuthAuthorizationTab(provider),
+    };
     live.current = attempt;
     setStatus({ stage: "starting" });
     try {
@@ -158,7 +179,7 @@ export function useOAuth(intent: OAuthIntent, enabled: boolean, onSignedIn?: (se
       const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
       if (!owns(attempt)) return;
       const challenge = base64Url(new Uint8Array(bytes));
-      if (intent === "login" && capability.desktopOAuthReturn && !browserSignIn) {
+      if (capability.desktopOAuthReturn) {
         const desktopReturn = await reserveDesktopOAuthReturn(base64Url(crypto.getRandomValues(new Uint8Array(32))));
         if (!owns(attempt)) {
           if (desktopReturn) void cancelDesktopOAuthReturn(desktopReturn.token);
@@ -166,110 +187,129 @@ export function useOAuth(intent: OAuthIntent, enabled: boolean, onSignedIn?: (se
         }
         attempt.desktopReturn = desktopReturn;
       }
-      const options = { challenge, ...(provider === "qq" && isMobileDevice() ? { display: "mobile" as const } : {}) };
-      const started = await startOAuth(provider, intent === "link"
-        ? { ...options, intent, password: password! }
-        : { ...options, intent, desktopReturn: attempt.desktopReturn }, attempt.controller.signal, attempt.browserSignIn);
+      const shared = {
+        challenge,
+        ...(provider === "qq" && isMobileDevice() ? { display: "mobile" as const } : {}),
+        ...(attempt.desktopReturn
+          ? { desktopReturn: attempt.desktopReturn }
+          : webReturnUrl
+            ? { webReturnUrl }
+            : {}),
+      };
+      const started = await startOAuth(
+        provider,
+        intent === "link"
+          ? { ...shared, intent, ...(password ? { password } : {}) }
+          : { ...shared, intent },
+        attempt.controller.signal,
+      );
       if (!owns(attempt)) return;
       if (!isOAuthAuthorizationUrl(provider, started.authorizationUrl)) {
         fail(attempt, `账号服务返回了无效的 ${oauthProviders[provider].name} 授权链接。`);
         return;
       }
       const expiry = started.expiresIn * 1000;
-      attempt.authorization = { id: started.attemptId, url: started.authorizationUrl, verifier, deadline: Date.now() + expiry };
+      const authorization = { id: started.attemptId, url: started.authorizationUrl, verifier, deadline: Date.now() + expiry };
+      attempt.authorization = authorization;
       attempt.expiryTimer = setTimeout(() => fail(attempt, expiredMessage(attempt.provider)), expiry);
+
+      if (webReturnUrl && !attempt.desktopReturn) {
+        attempt.unsubscribeReturn = subscribeOAuthReturn(authorization.id, (payload) => {
+          if (!owns(attempt)) return;
+          if ("cancelled" in payload) {
+            fail(attempt, `已取消 ${oauthProviders[attempt.provider].name} 授权。`);
+            return;
+          }
+          attempt.returnTicket = payload.returnTicket;
+          if (attempt.needsEmail) return;
+          if (attempt.pollInFlight) {
+            attempt.immediatePoll = true;
+          } else {
+            attempt.polling = true;
+            scheduleNextPoll(attempt, authorization, 0);
+          }
+        });
+      }
+
+      // Seamless same-tab redirect when popup opening was blocked on Web.
+      if (webReturnUrl && !attempt.desktopReturn && !attempt.tab) {
+        const returnHash = window.location.hash || (intent === "link" ? "#profile" : "");
+        savePendingSameTabOAuth({
+          provider,
+          intent,
+          attemptId: authorization.id,
+          verifier,
+          deadline: authorization.deadline,
+          returnHash,
+        });
+        if (navigateSameTabOAuthAuthorization(provider, authorization.url)) {
+          setStatus({ stage: "waiting" });
+          return;
+        }
+        clearPendingSameTabOAuth();
+      }
+
       await openAuthorization();
     } catch (failure) {
-      fail(attempt, failureMessage(failure, intent, attempt.provider));
+      fail(attempt, oauthFailureMessage(failure, intent, attempt.provider));
     }
   }
 
   async function poll(attempt: Attempt, authorization: NonNullable<Attempt["authorization"]>) {
-    if (!owns(attempt)) return;
+    if (!owns(attempt) || attempt.needsEmail) return;
     if (Date.now() >= authorization.deadline) { fail(attempt, expiredMessage(attempt.provider)); return; }
+    attempt.pollInFlight = true;
+    attempt.immediatePoll = false;
     try {
-      if (attempt.desktopReturn && !attempt.completionCode) {
-        const receipt = await takeDesktopOAuthReturn(attempt.desktopReturn.token);
-        if (!owns(attempt)) return;
-        if (receipt && receipt[0] === authorization.id && confirmationCodePattern.test(receipt[1])) attempt.completionCode = receipt[1];
+      if (attempt.desktopReturn && !attempt.returnTicket) {
+        try {
+          const receipt = await takeDesktopOAuthReturn(attempt.desktopReturn.token);
+          if (!owns(attempt)) return;
+          if (receipt && receipt[0] === authorization.id && isProofToken(receipt[1])) {
+            attempt.returnTicket = receipt[1];
+          }
+        } catch { /* Native loopback poll error is non-fatal; cross-browser approve remains available. */ }
       }
       const result = await finishOAuth(attempt.provider, intent, {
-        attemptId: authorization.id, verifier: authorization.verifier, completionCode: attempt.completionCode,
-      }, attempt.controller.signal, attempt.browserSignIn);
+        attemptId: authorization.id,
+        verifier: authorization.verifier,
+        ...(attempt.returnTicket ? { returnTicket: attempt.returnTicket } : {}),
+      }, attempt.controller.signal);
       if (!owns(attempt)) return;
       if (Date.now() >= authorization.deadline) { fail(attempt, expiredMessage(attempt.provider)); return; }
       if (result.status === "signed-in") {
         complete(attempt, result.session);
         return;
       }
+      if (result.status === "linked") {
+        complete(attempt);
+        return;
+      }
       if (result.status === "email-verification-required") {
-        requireEmail(attempt, result.emailOptional);
+        requireEmail(attempt);
         return;
       }
-      if (result.status === "confirmation-required" && !attempt.desktopReturn) {
-        attempt.confirming = true;
-        setStatus({ stage: "confirmation" });
-        return;
-      }
-      setStatus((current) => current.offline ? { stage: "waiting" } : current);
+      setStatus((current) => (current.offline ? { stage: "waiting" } : current));
     } catch (failure) {
       if (!owns(attempt)) return;
       if (!(failure instanceof PublicTransportError) || (failure.failure !== "unreachable" && failure.failure !== "timeout")) {
-        fail(attempt, failureMessage(failure, intent, attempt.provider));
+        fail(attempt, oauthFailureMessage(failure, intent, attempt.provider));
         return;
       }
       setStatus({ stage: "waiting", offline: true });
-    }
-    attempt.pollTimer = setTimeout(() => void poll(attempt, authorization), pollInterval);
-  }
-
-  async function confirm(value: string) {
-    const attempt = live.current;
-    const authorization = attempt?.authorization;
-    if (!attempt || !authorization || !attempt.confirming || attempt.submitting || !owns(attempt)) return;
-    if (Date.now() >= authorization.deadline) { fail(attempt, expiredMessage(attempt.provider)); return; }
-    const completionCode = value.replace(/[-\s]/g, "").replace(/[a-z]/g, (letter) => letter.toUpperCase());
-    if (!confirmationCodePattern.test(completionCode)) {
-      setStatus({ stage: "confirmation", error: "请输入 12 位确认码，字母和数字以授权页显示为准。" });
-      return;
-    }
-    attempt.submitting = true;
-    setStatus({ stage: "submitting" });
-    try {
-      const result = await finishOAuth(attempt.provider, intent, { attemptId: authorization.id, verifier: authorization.verifier, completionCode },
-        attempt.controller.signal, attempt.browserSignIn);
-      if (!owns(attempt)) return;
-      if (Date.now() >= authorization.deadline) { fail(attempt, expiredMessage(attempt.provider)); return; }
-      if (result.status === "pending" || result.status === "confirmation-required") {
-        setStatus({ stage: "confirmation", error: "尚未确认授权，请核对确认码后重试。" });
-        return;
-      }
-      if (result.status === "email-verification-required") {
-        requireEmail(attempt, result.emailOptional, completionCode);
-        return;
-      }
-      complete(attempt, result.status === "signed-in" ? result.session : undefined);
-    } catch (failure) {
-      if (!owns(attempt)) return;
-      if (failure instanceof ApiError && failure.code === "OAUTH_CONFIRMATION_INVALID") {
-        setStatus({ stage: "confirmation", error: `确认码不正确，请核对 ${oauthProviders[attempt.provider].name} 授权页后重试。` });
-      } else if (failure instanceof PublicTransportError && (failure.failure === "unreachable" || failure.failure === "timeout")) {
-        setStatus({ stage: "confirmation", error: failureMessage(failure, intent, attempt.provider) });
-      } else {
-        fail(attempt, failureMessage(failure, intent, attempt.provider));
-      }
     } finally {
-      attempt.submitting = false;
+      attempt.pollInFlight = false;
     }
+    if (!owns(attempt) || attempt.needsEmail) return;
+    scheduleNextPoll(attempt, authorization, attempt.immediatePoll ? 0 : pollInterval);
   }
 
-  async function finishRegistration(proof: { emailRegistration: OAuthEmailProof } | { continueWithoutEmail: true }) {
+  async function finishRegistration(proof: { emailRegistration: OAuthEmailProof }) {
     const attempt = live.current;
     const authorization = attempt?.authorization;
     if (!attempt || !authorization || !attempt.needsEmail || attempt.submitting || !owns(attempt)) return;
     if (Date.now() >= authorization.deadline) { fail(attempt, expiredMessage(attempt.provider)); return; }
-    if ("continueWithoutEmail" in proof && !attempt.emailOptional) return;
-    if ("emailRegistration" in proof && !validEmailCode(proof.emailRegistration.code)) {
+    if (!validEmailCode(proof.emailRegistration.code)) {
       setStatus({ stage: "email-verification", emailCodeInvalid: true, error: "请输入 6 位邮箱验证码。" });
       return;
     }
@@ -277,48 +317,91 @@ export function useOAuth(intent: OAuthIntent, enabled: boolean, onSignedIn?: (se
     setStatus({ stage: "verifying-email" });
     try {
       const result = await finishOAuth(attempt.provider, intent, {
-        attemptId: authorization.id, verifier: authorization.verifier, completionCode: attempt.completionCode, ...proof,
-      }, attempt.controller.signal, attempt.browserSignIn);
+        attemptId: authorization.id,
+        verifier: authorization.verifier,
+        ...(attempt.returnTicket ? { returnTicket: attempt.returnTicket } : {}),
+        ...proof,
+      }, attempt.controller.signal);
       if (!owns(attempt)) return;
       if (result.status === "signed-in") complete(attempt, result.session);
       else fail(attempt, `${oauthProviders[attempt.provider].name} 授权已失效，请重新开始。`);
     } catch (failure) {
       if (!owns(attempt)) return;
       if (failure instanceof ApiError && (failure.status === 401 || failure.status === 410 || failure.code?.startsWith("OAUTH_"))) {
-        fail(attempt, failureMessage(failure, intent, attempt.provider));
+        fail(attempt, oauthFailureMessage(failure, intent, attempt.provider));
         return;
       }
       const emailCodeInvalid = failure instanceof ApiError && failure.code === "EMAIL_CODE_INVALID";
       const error = failure instanceof ApiError && failure.code === "EMAIL_EXISTS"
         ? `此邮箱已有玄语账号。请登录原账号后，在「我的」中绑定 ${oauthProviders[attempt.provider].name}。`
-        : failure instanceof PublicTransportError ? failureMessage(failure, intent, attempt.provider) : emailAuthFailure(failure);
+        : failure instanceof PublicTransportError ? oauthFailureMessage(failure, intent, attempt.provider) : emailAuthFailure(failure);
       setStatus({ stage: "email-verification", error, ...(emailCodeInvalid ? { emailCodeInvalid: true } : {}) });
     } finally {
       attempt.submitting = false;
     }
   }
 
+  async function unlink(provider: OAuthProviderName, currentPassword?: string): Promise<{ ok: true } | { ok: false; error: string }> {
+    if (!enabled || !capability?.linked[provider] || unlinking || !isSessionCurrent(generation)) {
+      return { ok: false, error: "当前无法解绑此账号。" };
+    }
+    setUnlinking(provider);
+    try {
+      await unlinkOAuthProvider(provider, currentPassword);
+      if (isSessionCurrent(generation)) {
+        setCapability((value) => (value ? { ...value, linked: { ...value.linked, [provider]: false } } : value));
+        reloadAccountAvatar();
+      }
+      return { ok: true };
+    } catch (failure) {
+      return { ok: false, error: oauthFailureMessage(failure, "link", provider) };
+    } finally {
+      setUnlinking(null);
+    }
+  }
+
   function clearEmailError() {
-    setStatus(current => current.stage === "email-verification" && current.error ? { stage: "email-verification" } : current);
+    setStatus((current) => (current.stage === "email-verification" && current.error ? { stage: "email-verification" } : current));
   }
 
   async function openAuthorization() {
     const attempt = live.current;
     const authorization = attempt?.authorization;
-    if (!attempt || !authorization || attempt.opening || attempt.confirming || attempt.needsEmail || !owns(attempt)) return;
+    if (!attempt || !authorization || attempt.opening || attempt.needsEmail || !owns(attempt)) return;
     if (Date.now() >= authorization.deadline) { fail(attempt, expiredMessage(attempt.provider)); return; }
     attempt.opening = true;
     if (!attempt.polling) setStatus({ stage: "opening" });
     const tab = attempt.tab;
     let opened: boolean;
-    try { opened = await (tab ? openOAuthAuthorization(attempt.provider, authorization.url, tab) : openOAuthAuthorization(attempt.provider, authorization.url)); }
-    catch { opened = false; }
+    try {
+      opened = await (tab
+        ? openOAuthAuthorization(attempt.provider, authorization.url, tab)
+        : openOAuthAuthorization(attempt.provider, authorization.url));
+    } catch {
+      opened = false;
+    }
     if (!owns(attempt)) return;
     if (!opened) closeOAuthAuthorizationTab(tab);
     attempt.tab = null;
     attempt.opening = false;
-    if (attempt.confirming || attempt.needsEmail) return;
+    if (attempt.needsEmail) return;
     if (!opened) {
+      if (attempt.webReturnUrl && !attempt.desktopReturn) {
+        const returnHash = window.location.hash || (intent === "link" ? "#profile" : "");
+        savePendingSameTabOAuth({
+          provider: attempt.provider,
+          intent,
+          attemptId: authorization.id,
+          verifier: authorization.verifier,
+          deadline: authorization.deadline,
+          returnHash,
+        });
+        if (navigateSameTabOAuthAuthorization(attempt.provider, authorization.url)) {
+          setStatus({ stage: "waiting" });
+          return;
+        }
+        clearPendingSameTabOAuth();
+      }
       setStatus({ stage: attempt.polling ? "waiting" : "ready", error: browserError });
       return;
     }
@@ -329,12 +412,22 @@ export function useOAuth(intent: OAuthIntent, enabled: boolean, onSignedIn?: (se
     }
   }
 
+  const linkedCount = capability ? Object.values(capability.linked).filter(Boolean).length : 0;
+
   return {
-    ...status, generation, available: enabled ? capability?.providers ?? [] : [], linked: capability?.linked,
+    available: enabled ? capability?.providers ?? [] : [],
+    linked: capability?.linked,
+    linkedCount,
+    generation,
     provider: live.current?.provider,
-    canContinueWithoutEmail: live.current?.emailOptional === true,
-    browserSignIn: live.current?.browserSignIn,
-    automaticSignIn: Boolean(live.current?.browserSignIn || live.current?.desktopReturn),
-    active: status.stage !== "idle", begin, openAuthorization, confirm, finishRegistration, clearEmailError, cancel,
+    active: status.stage !== "idle",
+    unlinking,
+    ...status,
+    begin,
+    openAuthorization,
+    finishRegistration,
+    unlink,
+    clearEmailError,
+    cancel,
   };
 }

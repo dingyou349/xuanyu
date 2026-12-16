@@ -12,7 +12,7 @@ const taskWebDirectory = fileURLToPath(new URL('..', import.meta.url));
 export function astrodataDevelopment(): Plugin {
   const controlsFile = normalizePath(path.join(taskWebDirectory, 'src/database/AstrodataControls.tsx'));
   return {
-    name: 'horosa-astrodata-development',
+    name: 'xuanyu-astrodata-development',
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {

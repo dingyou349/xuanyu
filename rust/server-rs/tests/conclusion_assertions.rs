@@ -19,7 +19,7 @@
 //! 端点级样本覆盖 18 个「只有 kind 级金标、无端点级对照」的技法 kind 中的 8 个
 //! （见 docs/parity/2026-10-23-conclusion-assertions-rust.md §4）。
 
-#[path = "../../horosa-contract/src/goldens_current_source.rs"]
+#[path = "../../xuanyu-contract/src/goldens_current_source.rs"]
 mod current_source;
 
 use serde_json::Value;
@@ -305,7 +305,7 @@ fn current_all_conclusions()->Value {
 
 #[test]
 fn frozen_expectations_cover_catalog_without_golden_whitelist() {
-    let catalog = horosa_contract::catalog();
+    let catalog = xuanyu_contract::catalog();
     assert_eq!(catalog.len(), 40, "CATALOG 应为 40 条（40 kinds）");
     let catalog_kinds: BTreeMap<&str, &str> =
         catalog.iter().map(|m| (m.kind, m.path)).collect();
@@ -539,7 +539,7 @@ fn endpoint_samples_pin_kind_level_only_goldens() {
         let golden_file = e["goldenFile"].as_str().unwrap();
         kinds.insert(kind);
 
-        let module = horosa_contract::find_module(kind)
+        let module = xuanyu_contract::find_module(kind)
             .unwrap_or_else(|| panic!("CATALOG 找不到 kind {kind}（端点 {endpoint}）"));
         assert_eq!(module.path, endpoint, "{kind}: 契约 path 与端点样本不一致");
 
@@ -708,7 +708,7 @@ fn all_golden_cases_match_frozen_conclusions() {
                 "{kind}/{id}: values 个数与分组路径数不一致"
             );
             let label = format!("kind={kind} case={id}");
-            let (status, body) = horosa_server::calculate_at(&gc["request"], ALL_REPLAY_TODAY);
+            let (status, body) = xuanyu_server::calculate_at(&gc["request"], ALL_REPLAY_TODAY);
             if status != exp_status {
                 record_failure(
                     &mut failures,

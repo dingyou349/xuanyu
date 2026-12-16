@@ -23,17 +23,17 @@ it("保存并恢复思考档", () => {
   localStorage.clear();
   const settings = { ...DEFAULT_ADVANCED_SETTINGS };
   render(<AiAdvancedPanel settings={settings} onChangeSettings={saveAdvancedSettings} />);
-  fireEvent.change(screen.getByLabelText("思考档"), { target: { value: "high" } });
+  fireEvent.change(screen.getByLabelText("思考档"), { target: { value: "3" } });
   expect(loadAdvancedSettings().thinkingLevel).toBe("high");
 });
 
 it("思考档与预览跟随选中的模型并进入实际发送参数", async () => {
   localStorage.clear();
-  localStorage.setItem("horosa.ai.mode", "custom");
-  localStorage.setItem("horosa.ai.custom_config", JSON.stringify({ ...getDefaultCustomConfig(), providerPreset: "openai", model: "o3" }));
+  localStorage.setItem("xuanyu.ai.mode", "custom");
+  localStorage.setItem("xuanyu.ai.custom_config", JSON.stringify({ ...getDefaultCustomConfig(), providerPreset: "openai", model: "o3" }));
   const view = render(<AIPanel currentChart={{ kind: "astrology", name: "测试盘", params: { date: "2000-01-01", time: "12:00:00" }, result: {} } as any} />);
   await openAiSettingsTab(/进阶/);
-  fireEvent.change(screen.getByLabelText("思考档"), { target: { value: "high" } });
+  fireEvent.change(screen.getByLabelText("思考档"), { target: { value: "3" } });
   await closeAiSettings();
   fireEvent.change(screen.getByRole("textbox", { name: "输入研判问题" }), { target: { value: "测试模型设置" } });
   const preview = screen.getByTestId("ai-send-context-preview");
@@ -53,11 +53,11 @@ it.each([
   ["o3", "思考档 最大（按高发送）"],
 ])("预览显示 %s 本轮实际思考档", async (model, expected) => {
   localStorage.clear();
-  localStorage.setItem("horosa.ai.mode", "custom");
-  localStorage.setItem("horosa.ai.custom_config", JSON.stringify({ ...getDefaultCustomConfig(), providerPreset: "openai", model }));
+  localStorage.setItem("xuanyu.ai.mode", "custom");
+  localStorage.setItem("xuanyu.ai.custom_config", JSON.stringify({ ...getDefaultCustomConfig(), providerPreset: "openai", model }));
   const view = render(<AIPanel currentChart={{ kind: "astrology", name: "测试盘", params: { date: "2000-01-01", time: "12:00:00" }, result: {} } as any} />);
   await openAiSettingsTab(/进阶/);
-  fireEvent.change(screen.getByLabelText("思考档"), { target: { value: "max" } });
+  fireEvent.change(screen.getByLabelText("思考档"), { target: { value: "5" } });
   await closeAiSettings();
   fireEvent.change(screen.getByRole("textbox", { name: "输入研判问题" }), { target: { value: "测试模型设置" } });
   const preview = screen.getByTestId("ai-send-context-preview");
@@ -68,8 +68,8 @@ it.each([
 
 it("终稿路由的思考档覆盖全局值，预览与实际使用的路由一致", async () => {
   localStorage.clear();
-  localStorage.setItem("horosa.ai.mode", "custom");
-  localStorage.setItem("horosa.ai.custom_config", JSON.stringify({ ...getDefaultCustomConfig(), providerPreset: "openai", model: "gpt-6.1-sol" }));
+  localStorage.setItem("xuanyu.ai.mode", "custom");
+  localStorage.setItem("xuanyu.ai.custom_config", JSON.stringify({ ...getDefaultCustomConfig(), providerPreset: "openai", model: "gpt-6.1-sol" }));
   updateModelRoute("final", { thinkingLevel: "xhigh" });
   const view = render(<AIPanel currentChart={{ kind: "astrology", name: "测试盘", params: { date: "2000-01-01", time: "12:00:00" }, result: {} } as any} />);
   fireEvent.change(screen.getByRole("textbox", { name: "输入研判问题" }), { target: { value: "测试路由" } });
@@ -84,8 +84,8 @@ it("终稿路由的思考档覆盖全局值，预览与实际使用的路由一�
 
 it("损坏的模型方案阻止发送并保留输入，不进入假等待状态", async () => {
   localStorage.clear();
-  localStorage.setItem("horosa.ai.mode", "custom");
-  localStorage.setItem("horosa.ai.custom_config", JSON.stringify({ ...getDefaultCustomConfig(), providerPreset: "openai", model: "gpt-6.1-sol" }));
+  localStorage.setItem("xuanyu.ai.mode", "custom");
+  localStorage.setItem("xuanyu.ai.custom_config", JSON.stringify({ ...getDefaultCustomConfig(), providerPreset: "openai", model: "gpt-6.1-sol" }));
   localStorage.setItem(MODEL_ROUTING_KEY, "{broken");
   vi.mocked(streamChatCompletion).mockClear();
   const view = render(<AIPanel currentChart={null} />);
@@ -101,8 +101,8 @@ it("损坏的模型方案阻止发送并保留输入，不进入假等待状态"
 
 it("其他标签改变模型方案后先更新预览，保留输入，重试才发送", async () => {
   localStorage.clear();
-  localStorage.setItem("horosa.ai.mode", "custom");
-  localStorage.setItem("horosa.ai.custom_config", JSON.stringify({ ...getDefaultCustomConfig(), providerPreset: "openai", model: "gpt-6.1-sol" }));
+  localStorage.setItem("xuanyu.ai.mode", "custom");
+  localStorage.setItem("xuanyu.ai.custom_config", JSON.stringify({ ...getDefaultCustomConfig(), providerPreset: "openai", model: "gpt-6.1-sol" }));
   vi.mocked(streamChatCompletion).mockClear();
   const view = render(<AIPanel currentChart={null} />);
   const question = screen.getByRole("textbox", { name: "输入研判问题" });

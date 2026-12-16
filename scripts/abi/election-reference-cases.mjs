@@ -16,9 +16,15 @@ export const electionReferenceRecordings = Object.freeze([
   },
 ]);
 
+export const electionReferenceV316Delta = Object.freeze({
+  file: "technique-http-python-scans-v316-delta.json",
+  sha256: "651aec72ec591a6fc0a54684d4f5f584f696559bd4170f7fa52838d5887a93a2",
+  count: 10,
+});
+
 export async function loadElectionReferenceCases() {
   const groups = await Promise.all(electionReferenceRecordings.map(async recording => {
-    const file = new URL("../../rust/horosa-contract/test-data/" + recording.file, import.meta.url);
+    const file = new URL("../../rust/xuanyu-contract/test-data/" + recording.file, import.meta.url);
     const bytes = await readFile(file);
     assert.equal(createHash("sha256").update(bytes).digest("hex"), recording.sha256, recording.file);
     const { cases } = JSON.parse(gunzipSync(bytes));
@@ -26,6 +32,23 @@ export async function loadElectionReferenceCases() {
     return cases;
   }));
   const cases = groups.flat();
+  const deltaUrl = new URL("../../rust/xuanyu-contract/test-data/" + electionReferenceV316Delta.file, import.meta.url);
+  const deltaBytes = await readFile(deltaUrl);
+  assert.equal(
+    createHash("sha256").update(deltaBytes).digest("hex"),
+    electionReferenceV316Delta.sha256,
+    electionReferenceV316Delta.file,
+  );
+  const { cases: deltaCases } = JSON.parse(deltaBytes.toString("utf8"));
+  assert.equal(deltaCases.length, electionReferenceV316Delta.count, electionReferenceV316Delta.file);
+  const byId = new Map(cases.map((row, index) => [row.id, index]));
+  for (const patch of deltaCases) {
+    const index = byId.get(patch.id);
+    assert.notEqual(index, undefined, `missing base case for delta ${patch.id}`);
+    assert.equal(cases[index].endpoint, patch.endpoint, patch.id);
+    assert.equal(cases[index].requestText, patch.requestText, patch.id);
+    cases[index] = patch;
+  }
   assert.equal(new Set(cases.map(row => row.id)).size, cases.length, "duplicate election fixture IDs");
   return cases;
 }

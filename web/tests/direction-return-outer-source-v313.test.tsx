@@ -25,8 +25,8 @@ const secondSide={...side,chart:{objects:at(12.25),aspects:[]},dirChart:{...side
 
 beforeEach(()=>{
  localStorage.clear();backend.predict.mockReset();
- localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Sun','Asc']));
- localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256]));
+ localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Sun','Asc']));
+ localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256]));
  backend.predict.mockResolvedValue({...main,secLuneReturn:secondSide});
 });
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
@@ -65,9 +65,9 @@ describe('返照和流年双盘各圈的数据来源',()=>{
   const outer=selected()?.getAttribute('data-longitude'),outerText=listText('外圈');
   expect({inner,innerText,outer,outerText}).toEqual({
    inner:second?'11.250000':'7.250000',
-   innerText:expect.stringContaining(second?'上升白羊 11º 15′':'上升白羊 7º 15′'),
+   innerText:expect.stringContaining(second?'上升 白羊 11º 15′':'上升 白羊 7º 15′'),
    outer:second?'12.250000':'8.250000',
-   outerText:expect.stringContaining(second?'上升白羊 12º 15′':'上升白羊 8º 15′'),
+   outerText:expect.stringContaining(second?'上升 白羊 12º 15′':'上升 白羊 8º 15′'),
   });
  });
 
@@ -79,6 +79,6 @@ describe('返照和流年双盘各圈的数据来源',()=>{
   await waitFor(()=>expect(document.querySelector('.direction-return-comparison [data-chart="返照"][data-body="Asc"]'))
    .toHaveAttribute('data-longitude','7.250000'));
   const list=screen.getByLabelText('手机星体位置');fireEvent.click(within(list).getByText('查看星体位置'));
-  expect(within(list).getByRole('region',{name:'返照盘（外圈）'}).textContent).toContain('上升白羊 7º 15′');
+  expect(within(list).getByRole('region',{name:'返照盘（外圈）'}).textContent).toContain('上升 白羊 7º 15′');
  });
 });

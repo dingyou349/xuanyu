@@ -1,6 +1,11 @@
 import { chooseSelectValue } from "./helpers/select";
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { computeLiuyaoCase } from "../src/platform/liuyao/compute";
@@ -20,7 +25,7 @@ const params = {
 };
 const chart = { kind: "guazhan", params };
 const snapshot = () => collectMountedAiSnapshots().find(item => item.id === "liuyao.hexagram")?.text || "";
-beforeEach(() => { localStorage.clear(); __resetTechniqueSnapshots(); });
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); });
 afterEach(() => { vi.restoreAllMocks(); __resetTechniqueSnapshots(); });
 
 it("古法进阶按本盘结果显示并同步快照，关闭不改变卦象", async () => {
@@ -46,7 +51,7 @@ it("古法进阶按本盘结果显示并同步快照，关闭不改变卦象", a
   expect(group).toHaveTextContent("第2爻");
   expect(group).toHaveTextContent("第4爻");
   const computed = computeLiuyaoCase({ ...params, liuyaoSettings: { gufa: true } });
-  const gufa = computed.analysis.gufa;
+  const gufa = computed.analysis!.gufa;
   const exported = buildLiuYaoExportText({ result: computed.analysis, cast: computed.cast, nongli: computed.nongli, context: computed.context, params });
   expect(exported).toContain("【古法进阶】");
   expect(exported).toContain("十六变：第6变·游魂");
@@ -86,20 +91,20 @@ it("六十四卦的动静及卦身开关均按同盘复核；缺少上下文或�
         const computed = computeLiuyaoCase({ ...params, lines, moving, liuyaoSettings: { gufa: true, guashen } });
         expect(computed.ok).toBe(true);
         expect(readGuFa(computed.analysis, computed.context).status, `${bits}/${moving}/${guashen}`).toBe("valid");
-        if (!guashen) expect(computed.analysis.gufa).toMatchObject({ guaSheng: null, pastFuture: null });
+        if (!guashen) expect(computed.analysis!.gufa).toMatchObject({ guaSheng: null, pastFuture: null });
       }
     }
   }
   const computed = computeLiuyaoCase({ ...params, liuyaoSettings: { gufa: true } });
   expect(readGuFa(computed.analysis, null).status).toBe("invalid");
   expect(readGuFa(computed.analysis, computed.context, { gufa: false }).status).toBe("invalid");
-  const sparse = [...computed.analysis.gufa.sanXian.seg]; delete sparse[2];
-  expect(readGuFa({ ...computed.analysis, gufa: { ...computed.analysis.gufa,
-    sanXian: { ...computed.analysis.gufa.sanXian, seg: sparse } } }, computed.context).status).toBe("invalid");
-  expect(readGuFa({ ...computed.analysis, settings: { ...computed.analysis.settings, gufa: false } }, computed.context).status).toBe("off");
+  const sparse = [...computed.analysis!.gufa!.sanXian!.seg]; delete sparse[2];
+  expect(readGuFa({ ...computed.analysis, gufa: { ...computed.analysis!.gufa,
+    sanXian: { ...computed.analysis!.gufa!.sanXian, seg: sparse } } }, computed.context).status).toBe("invalid");
+  expect(readGuFa({ ...computed.analysis, settings: { ...computed.analysis!.settings, gufa: false } }, computed.context).status).toBe("off");
   const partial = computeLiuyaoCase({ ...params, nongli: { ...params.nongli, monthGanZi: "" }, liuyaoSettings: { gufa: true } });
   expect(partial.ok).toBe(true);
-  expect(partial.analysis.gufa).toMatchObject({ shengJiang: null, baJie: null });
+  expect(partial.analysis!.gufa).toMatchObject({ shengJiang: null, baJie: null });
   expect(readGuFa(partial.analysis, partial.context).status).toBe("valid");
 });
 
@@ -118,7 +123,7 @@ it("月卦身上卦时展示真实过去未来爻位", async () => {
   fireEvent.click(screen.getByRole("tab", { name: "断诀" }));
   const group = screen.getByRole("region", { name: "古法进阶" });
   expect(within(group).getByText("过去未来（以卦身为界）")).toBeInTheDocument();
-  for (const item of found!.analysis.gufa.pastFuture.perYao) expect(group).toHaveTextContent(`${item.pos}爻${item.phase}`);
+  for (const item of found!.analysis!.gufa!.pastFuture!.perYao) expect(group).toHaveTextContent(`${item.pos}爻${item.phase}`);
   await waitFor(() => expect(snapshot()).toContain("过去未来(以卦身为界)："));
 });
 
@@ -134,7 +139,7 @@ it("事盘恢复与流派预设启用同一个开关；卦身关闭时不显示�
   expect(within(group).queryByText("过去未来（以卦身为界）")).toBeNull();
   await waitFor(() => expect(snapshot()).not.toContain("卦生："));
   view.unmount();
-  localStorage.clear();
+  localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true);
   render(<LiuYaoNativeBoard chart={chart} />);
   await screen.findByRole("list", { name: "本卦六爻 雷山小过" });
   chooseSelectValue("六爻流派预设", "tianji");
@@ -145,13 +150,13 @@ it("事盘恢复与流派预设启用同一个开关；卦身关闭时不显示�
 
 it("启用时缺项或与同盘不一致不写入 AI / GT，界面和导出给出未取数", async () => {
   const computed = computeLiuyaoCase({ ...params, liuyaoSettings: { gufa: true } });
-  for (const gufa of [null, { ...computed.analysis.gufa, zhiFu: null },
-    { ...computed.analysis.gufa, sixteenPos: { ...computed.analysis.gufa.sixteenPos, step: 1 } }]) {
+  for (const gufa of [null, { ...computed.analysis!.gufa, zhiFu: null },
+    { ...computed.analysis!.gufa, sixteenPos: { ...computed.analysis!.gufa!.sixteenPos, step: 1 } }]) {
     const analysis = { ...computed.analysis, gufa };
     const input = { result: analysis, cast: computed.cast, nongli: computed.nongli, context: computed.context, params };
     expect(buildLiuYaoSnapshotText(input)).toBe("");
     expect(buildGuazhanGt({ analysis, cast: computed.cast, context: computed.context }).ok).toBe(false);
-    expect(buildLiuYaoExportText(input)).toContain("古法进阶未取数或与本盘不一致");
+    expect(buildLiuYaoExportText(input)).toContain("古法进阶暂无数据或与本盘不一致");
   }
   const staleContext = { ...computed.context, monthZhi: "卯" };
   expect(buildGuazhanGt({ analysis: computed.analysis, cast: computed.cast, context: staleContext }).ok).toBe(false);
@@ -160,6 +165,6 @@ it("启用时缺项或与同盘不一致不写入 AI / GT，界面和导出给�
   render(<LiuYaoNativeBoard chart={{ ...chart, params: { ...params, options: { liuyaoSettings: saved } } }} />);
   await screen.findByRole("list", { name: "本卦六爻 雷山小过" });
   fireEvent.click(screen.getByRole("tab", { name: "断诀" }));
-  expect(screen.getByRole("status", { name: "古法进阶结果" })).toHaveTextContent("未取数或与本盘不一致");
+  expect(screen.getByRole("status", { name: "古法进阶结果" })).toHaveTextContent("暂无数据，或与当前卦盘不一致");
   await waitFor(() => expect(snapshot()).toBe(""));
 });

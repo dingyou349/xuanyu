@@ -36,21 +36,21 @@ export const ZiWeiStarPopover: React.FC<ZiWeiStarPopoverProps> = ({
   const { left, top } = useBoundedFloating(popup, pos, { margin:14, gapX:16, gapY:16, flipX:true, flipY:true }, info);
   if (typeof document === "undefined" || !document.body) return null;
 
-  // 类别对应的配色徽章
-  let catBadgeColor = "var(--ziwei-star-main, var(--gold-primary))";
-  let catBg = "rgba(218, 177, 111, 0.15)";
+  // 类别对应的语义配色徽章（三主题自适应）
+  let catBadgeColor = "var(--ziwei-star-main, var(--xy-accent))";
+  let catBg = "color-mix(in srgb, var(--xy-accent) 14%, transparent)";
   if (info.category === "evil") {
-    catBadgeColor = "var(--ziwei-star-evil, #f87171)";
-    catBg = "rgba(248, 113, 113, 0.15)";
+    catBadgeColor = "var(--ziwei-star-evil, var(--xy-danger))";
+    catBg = "color-mix(in srgb, var(--xy-danger) 14%, transparent)";
   } else if (info.category === "assist") {
-    catBadgeColor = "var(--ziwei-star-assist, var(--starlight-cyan))";
-    catBg = "rgba(56, 189, 248, 0.15)";
+    catBadgeColor = "var(--ziwei-star-assist, var(--xy-info))";
+    catBg = "color-mix(in srgb, var(--xy-info) 14%, transparent)";
   } else if (info.category === "minor_good") {
-    catBadgeColor = "var(--ziwei-star-assist, var(--aurora-teal))";
-    catBg = "rgba(52, 211, 153, 0.15)";
+    catBadgeColor = "var(--ziwei-star-assist, var(--xy-success))";
+    catBg = "color-mix(in srgb, var(--xy-success) 14%, transparent)";
   } else if (info.category === "minor_bad") {
-    catBadgeColor = "var(--ziwei-star-evil, #fb923c)";
-    catBg = "rgba(251, 146, 60, 0.15)";
+    catBadgeColor = "var(--ziwei-star-evil, var(--xy-warning))";
+    catBg = "color-mix(in srgb, var(--xy-warning) 14%, transparent)";
   }
   const categoryBackground = `var(--ziwei-star-category-fill, ${catBg})`;
 

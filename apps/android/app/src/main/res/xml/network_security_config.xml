@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<network-security-config>
-    <!-- 生产环境基础网络安全规则：彻底禁止非加密明文流量 (HTTP)，严格限制仅信任系统内置 CA 根证书，杜绝使用用户证书导入进行中间人 (MITM) 抓包 -->
-    <base-config cleartextTrafficPermitted="false">
-        <trust-anchors>
-            <certificates src="system" />
-        </trust-anchors>
-    </base-config>
-</network-security-config>

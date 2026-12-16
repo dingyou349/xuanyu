@@ -12,9 +12,10 @@ import { invokeUniversalBackendRpc } from '../../platform/tauriBridge';
 import { registerAiSnapshot } from '../../ai/snapshotRegistry';
 import { sourceSignature } from '../../ai/sourceIdentity';
 import { buildAstroSnapshotTextForChart } from '../../ai/original/astro/astroSnapshotPersist';
-import { useCompactViewport } from '../../pages/home/useCompactViewport';
+import { useCompactViewport } from '../../hooks/useCompactViewport';
+import { RESPONSIVE_QUERIES } from '../../design/breakpoints';
 import { TechniqueVisibility } from '../../pages/technique/TechniqueVisibility';
-import { XQModal } from '../../components/xq-ui';
+import { AppModal } from '../../components/shared';
 import { WorkbenchCanvas } from '../../components/workbench/WorkbenchCanvas';
 import { ViewportControls } from '../../components/shared/ViewportControls';
 import '../../components/workbench/responsive-workbench.css';
@@ -193,7 +194,7 @@ class AcgReferencePage extends AstroAcg {
     const mapColumn = React.Children.only(mapRow.props.children);
     const mapChildren = React.Children.toArray(mapColumn.props.children).map(child =>
       child.type === AcgD3Map && this.props.phone ? React.cloneElement(child, { ref: this.mobileMap }) : child);
-    const mapZoom = this.props.phone && <div className="acg-mobile-map-zoom">
+    const mapZoom = this.props.phone && <div className="acg-mobile-map-zoom" data-canvas-glass="dense">
       <ViewportControls subject="地图" fitLabel="显示地图全图"
         onZoom={factor => this.zoomMap(factor > 1 ? 1.5 : 1 / 1.5)} onFit={() => this.resetMapZoom()} />
     </div>;
@@ -213,19 +214,19 @@ class AcgReferencePage extends AstroAcg {
         <ShadcnButton unstyled ref={this.mobileMore} type="button" aria-label="更多地图操作" aria-haspopup="dialog" aria-expanded={mobileQuickOpen}
           onClick={() => this.setState({ mobileQuickOpen: true })}>更多</ShadcnButton>
       </div>, document.body);
-      const quick = <XQModal key="quick" title="地图快捷操作" open={this.props.active && mobileQuickOpen}
+      const quick = <AppModal key="quick" title="地图快捷操作" phoneSheet snapPoints={[0.5, 0.88]} open={this.props.active && mobileQuickOpen}
         onClose={() => this.setState({ mobileQuickOpen: false })} finalFocus={() => this.props.active ? this.mobileMore.current : null}
         className="xy-mobile-workbench-overlay acg-mobile-quick">
         <div className="acg-mobile-quick-actions">{quickActions}</div>
-      </XQModal>;
+      </AppModal>;
       pageToolbar = React.cloneElement(toolbar, { key: 'toolbar' }, date, dock, quick);
     }
     const page = React.cloneElement(original, {}, pageToolbar, workbenchMapRow, ...content);
     return <div className="acg-reference-workbench">
       {(mapPending || eventPending) && <div className="acg-reference-status" role="status">{eventPending ? '正在查询事件时刻…' : '正在计算地图…'}</div>}
-      {mapError && <div className="acg-reference-status" role="alert">地图计算失败：{mapError} <ShadcnButton unstyled type="button" onClick={() => this.requestAcg(this.genParams())}>重试</ShadcnButton></div>}
-      {pointError && <div className="acg-reference-status" role="alert">落点计算失败：{pointError} <ShadcnButton unstyled type="button" onClick={() => { const m = this.state.clickMarker; if (m) this.onMapClick(m.lat, m.lon); }}>重试落点</ShadcnButton></div>}
-      {eventError && <div className="acg-reference-status" role="alert">事件查询失败：{eventError}</div>}
+      {mapError && <div className="acg-reference-status" role="alert"><span>地图计算失败：{mapError}</span><ShadcnButton size="xs" variant="outline" type="button" onClick={() => this.requestAcg(this.genParams())}>重试</ShadcnButton></div>}
+      {pointError && <div className="acg-reference-status" role="alert"><span>落点计算失败：{pointError}</span><ShadcnButton size="xs" variant="outline" type="button" onClick={() => { const m = this.state.clickMarker; if (m) this.onMapClick(m.lat, m.lon); }}>重试落点</ShadcnButton></div>}
+      {eventError && <div className="acg-reference-status" role="alert"><span>事件查询失败：{eventError}</span></div>}
       {page}
     </div>;
   }
@@ -233,7 +234,7 @@ class AcgReferencePage extends AstroAcg {
 
 export function AcgReferenceWorkbench(props) {
   const { chart, dateStr, timeStr, zone, lon, lat, active = true } = props;
-  const phone = useCompactViewport('(max-width: 767px)');
+  const phone = useCompactViewport(RESPONSIVE_QUERIES.workbenchPhone);
   const visible = useContext(TechniqueVisibility);
   const key = JSON.stringify([dateStr, timeStr, zone, lon, lat, chart?.params?.ad, chart?.params?.gpsLat, chart?.params?.gpsLon, chart?.params?.name, chart?.params?.pos]);
   const input = { chart, dateStr, timeStr, zone, lon, lat };

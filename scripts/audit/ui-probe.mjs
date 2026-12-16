@@ -31,7 +31,7 @@ const args = parseArgs(process.argv);
 const width = Number(args.width);
 const height = Number(args.height);
 const waitMs = Number(args.wait);
-const chromePath = args.chrome || process.env.HOROSA_CHROME ||
+const chromePath = args.chrome || process.env.XUANYU_CHROME ||
   "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const port = 9400 + Math.floor(Math.random() * 400);
 const userDataDir = path.join(os.tmpdir(), `hrs-probe-${process.pid}-${Date.now()}`);

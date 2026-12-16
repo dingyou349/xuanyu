@@ -1,41 +1,45 @@
 #!/usr/bin/env node
 /**
- * 云边缘端到端冒烟（B8：只起 cloud-node 一个进程，不依赖 Spring/旧核心）。
+ * 云边缘端到端冒烟（只起 backend/cloud-go 的 xuanyu-cloud --standalone 一个进程，不依赖 PostgreSQL/Spring/旧核心）。
  *
- * 为什么不是影子对拍：shadow-parity 要同时起 Spring 8088 + 旧核心（重、脏、不可日常跑）；
- * 本脚本只验证 cloud-node 对 docs/contract/openapi.v1.json 的**契约级**行为：
- *   ① 公开且无需外部依赖 → 精确状态码 + 关键键；
+ * 为什么不是影子对拍：shadow-parity 要同时起 Spring + 旧核心（重、脏、不可日常跑）；
+ * 本脚本只验证 xuanyu-cloud 对 docs/contract/openapi.v1.json 的**契约级**行为：
+ *   ① 公开且无需外部依赖 → 200 + 关键键；
  *   ② 需要鉴权 → 401 UNAUTHORIZED（不是 500/404）；
- *   ③ 需要外部（核心 / 支付 / PC 发布）但未配置 → 503 + 指定 code（不是超时）；
- *   ④ 输入校验先于外部调用 → 400 INVALID_INPUT。
+ *   ③ 需要外部依赖（存储 / 支付）但未配置 → 503 + 指定 code（不是超时）；
+ *   ④ 仅在接库或 legacy proxy 下提供的操作 → 501 NOT_IMPLEMENTED（standalone 边界明确拒绝，不是 500）。
  * 另加两条负向探针：未知路径 → 404 NOT_FOUND；已知路径用错方法 → 405 METHOD_NOT_ALLOWED。
  *
  * 用法：
- *   node scripts/e2e/cloud-smoke.mjs                 # dist 过期则先 build，跑完 kill 并断言端口释放
+ *   node scripts/e2e/cloud-smoke.mjs                 # 二进制过期则先 go build，跑完 kill 并断言端口释放
  *   node scripts/e2e/cloud-smoke.mjs --timeout 30000 --port 18091 --no-build
  * 退出码：0 = 41 条 + 2 条负向探针全绿；1 = 任一 FAIL / 启动失败 / 端口未释放。
  */
 import { spawn, spawnSync } from "node:child_process";
 import { connect, createServer } from "node:net";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const CONTRACT_RELATIVE_PATH = "docs/contract/openapi.v1.json";
-export const CONTRACT_OPERATIONS = 41;
-export const RESERVED_PORTS = [8088, 8090, 8091, 8092];
+export const CONTRACT_OPERATIONS = 66;
+export const RESERVED_PORTS = [8088, 8090, 8091, 8092, 18090];
 export const DEFAULT_TIMEOUT_MS = 20000;
 export const FIXED_JWT_SECRET = "e2e-cloud-smoke-secret-0123456789abcdef";
 export const REPORT_RELATIVE_PATH = ".artifacts/e2e/cloud-smoke.json";
+export const BINARY_RELATIVE_PATH = process.platform === "win32" ? ".artifacts/e2e/xuanyu-cloud.exe" : ".artifacts/e2e/xuanyu-cloud";
 export const HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 
 /**
- * 外部依赖未配置时的允许 code。任务书只点名 CORE_NOT_CONFIGURED / PAYMENT_NOT_CONFIGURED；
- * PC 发布面是第 3 个独立配置项（PcSourceRelease.java:28-31 → PC_SOURCE_NOT_CONFIGURED），
- * 同属「需外部配置」这一类，故一并接受，并在报告里单列实际 code。
+ * 外部依赖/存储未配置时的允许 503 code。
  */
 export const ALLOWED_EXTERNAL_CODES = [
+  "ACCOUNT_MERGE_UNAVAILABLE",
+  "AUTH_THROTTLE_UNAVAILABLE",
   "CORE_NOT_CONFIGURED",
+  "EMAIL_AUTH_DISABLED",
+  "OAUTH_NOT_CONFIGURED",
+  "ORDER_STORAGE_UNAVAILABLE",
   "PAYMENT_NOT_CONFIGURED",
   "PC_SOURCE_NOT_CONFIGURED",
 ];
@@ -48,30 +52,44 @@ const MINIMAL_CALCULATE = {
 };
 
 /**
- * 41 条逐条期望。key = "METHOD /api/v1/..."（OpenAPI 模板形态，{id} 保留）。
- * cls: public(200) / auth(401) / external(503) / validation(400)。
- * payload 只在需要「穿过输入校验到达外部调用」时给，其余发 {} 或空体。
+ * 66 条逐条期望。key = "METHOD /api/v1/..."（OpenAPI 模板形态，{id} 保留）。
+ * cls: public(200) / auth(401) / external(503) / standalone(501) / validation(400)。
  */
 export const EXPECTATIONS = [
   { op: "GET /api/v1/health", cls: "public", status: 200, keys: ["status", "apiVersion", "coreVersion", "coreConfigured"] },
-  { op: "GET /api/v1/modules", cls: "public", status: 200, array: true },
-  { op: "GET /api/v1/products", cls: "public", status: 200, array: true },
+  { op: "GET /api/v1/auth/email/status", cls: "public", status: 200, keys: ["enabled"] },
+  { op: "GET /api/v1/auth/oauth/providers", cls: "public", status: 200, keys: ["githubLinked", "providers"] },
+  { op: "GET /api/v1/modules", cls: "standalone", status: 501, code: "NOT_IMPLEMENTED" },
+  { op: "GET /api/v1/products", cls: "external", status: 503, code: "ORDER_STORAGE_UNAVAILABLE" },
 
   { op: "GET /api/v1/me", cls: "auth", status: 401, code: "UNAUTHORIZED" },
+  { op: "GET /api/v1/me/avatar", cls: "auth", status: 401, code: "UNAUTHORIZED" },
+  { op: "PATCH /api/v1/me/avatar", cls: "auth", status: 401, code: "UNAUTHORIZED" },
   { op: "GET /api/v1/me/entitlements", cls: "auth", status: 401, code: "UNAUTHORIZED" },
   { op: "GET /api/v1/orders", cls: "auth", status: 401, code: "UNAUTHORIZED" },
   { op: "POST /api/v1/orders", cls: "auth", status: 401, code: "UNAUTHORIZED" },
   { op: "GET /api/v1/orders/{id}", cls: "auth", status: 401, code: "UNAUTHORIZED" },
   { op: "POST /api/v1/orders/{id}/pay", cls: "auth", status: 401, code: "UNAUTHORIZED" },
   { op: "POST /api/v1/orders/{id}/sync", cls: "auth", status: 401, code: "UNAUTHORIZED" },
+  { op: "POST /api/v1/auth/password", cls: "auth", status: 401, code: "UNAUTHORIZED" },
+  { op: "POST /api/v1/auth/username", cls: "auth", status: 401, code: "UNAUTHORIZED" },
+  { op: "POST /api/v1/auth/account/merge/preview", cls: "external", status: 503, code: "ACCOUNT_MERGE_UNAVAILABLE" },
+  { op: "POST /api/v1/auth/account/merge/confirm", cls: "external", status: 503, code: "ACCOUNT_MERGE_UNAVAILABLE" },
+  { op: "POST /api/v1/auth/email/code", cls: "external", status: 503, code: "EMAIL_AUTH_DISABLED" },
+  { op: "POST /api/v1/auth/email/complete", cls: "external", status: 503, code: "EMAIL_AUTH_DISABLED" },
   { op: "POST /api/v1/auth/logout", cls: "auth", status: 401, code: "UNAUTHORIZED" },
   {
     op: "POST /api/v1/auth/login",
-    cls: "auth",
-    status: 401,
-    code: "UNAUTHORIZED",
+    cls: "external",
+    status: 503,
+    code: "AUTH_THROTTLE_UNAVAILABLE",
     payload: { email: "e2e-smoke@example.invalid", password: "not-the-password" },
   },
+  ...["discord", "github", "google", "linuxdo", "qq"].flatMap((provider) => [
+    { op: `GET /api/v1/auth/oauth/${provider}/callback`, cls: "external", status: 503, code: "OAUTH_NOT_CONFIGURED" },
+    { op: `POST /api/v1/auth/oauth/${provider}/start`, cls: "external", status: 503, code: "OAUTH_NOT_CONFIGURED" },
+    { op: `POST /api/v1/auth/oauth/${provider}/finish`, cls: "external", status: 503, code: "OAUTH_NOT_CONFIGURED" },
+  ]),
   { op: "GET /api/v1/charts", cls: "auth", status: 401, code: "UNAUTHORIZED" },
   { op: "POST /api/v1/charts", cls: "auth", status: 401, code: "UNAUTHORIZED" },
   { op: "GET /api/v1/charts/summaries", cls: "auth", status: 401, code: "UNAUTHORIZED" },
@@ -87,25 +105,25 @@ export const EXPECTATIONS = [
   { op: "GET /api/v1/ai/analyses/{id}", cls: "auth", status: 401, code: "UNAUTHORIZED" },
   { op: "DELETE /api/v1/ai/analyses/{id}", cls: "auth", status: 401, code: "UNAUTHORIZED" },
   { op: "POST /api/v1/ai/preview", cls: "auth", status: 401, code: "UNAUTHORIZED" },
-  { op: "GET /api/v1/admin/users", cls: "auth", status: 401, code: "UNAUTHORIZED" },
-  { op: "PATCH /api/v1/admin/users/{id}", cls: "auth", status: 401, code: "UNAUTHORIZED" },
-  { op: "GET /api/v1/admin/orders", cls: "auth", status: 401, code: "UNAUTHORIZED" },
-  { op: "POST /api/v1/admin/orders/{id}/refund", cls: "auth", status: 401, code: "UNAUTHORIZED" },
-  { op: "POST /api/v1/admin/products", cls: "auth", status: 401, code: "UNAUTHORIZED" },
+  { op: "GET /api/v1/admin/users", cls: "admin-blocked", status: 404, code: "NOT_FOUND" },
+  { op: "PATCH /api/v1/admin/users/{id}", cls: "admin-blocked", status: 404, code: "NOT_FOUND" },
+  { op: "GET /api/v1/admin/orders", cls: "admin-blocked", status: 404, code: "NOT_FOUND" },
+  { op: "POST /api/v1/admin/orders/{id}/refund", cls: "admin-blocked", status: 404, code: "NOT_FOUND" },
+  { op: "POST /api/v1/admin/products", cls: "admin-blocked", status: 404, code: "NOT_FOUND" },
 
-  { op: "POST /api/v1/charts/calculate", cls: "external", status: 503, code: "CORE_NOT_CONFIGURED", payload: MINIMAL_CALCULATE },
+  { op: "POST /api/v1/charts/calculate", cls: "standalone", status: 501, code: "NOT_IMPLEMENTED", payload: MINIMAL_CALCULATE },
   {
     op: "POST /api/v1/predict/pd",
-    cls: "external",
-    status: 503,
-    code: "CORE_NOT_CONFIGURED",
+    cls: "standalone",
+    status: 501,
+    code: "NOT_IMPLEMENTED",
     payload: { date: "2024-01-01", time: "12:00:00", zone: "+08:00", latitude: 30, longitude: 120 },
   },
   {
     op: "POST /api/v1/predict/native",
-    cls: "external",
-    status: 503,
-    code: "CORE_NOT_CONFIGURED",
+    cls: "standalone",
+    status: 501,
+    code: "NOT_IMPLEMENTED",
     payload: {
       endpoint: "astro_predictive_native",
       method: "primary_direction",
@@ -114,15 +132,14 @@ export const EXPECTATIONS = [
   },
   {
     op: "POST /api/v1/pc/operations",
-    cls: "external",
-    status: 503,
-    code: "CORE_NOT_CONFIGURED",
-    // pc-contract/operations.v1.json 的合法方差：version 键 + jdn 型参数（同 pc-api.test.ts:20）
+    cls: "standalone",
+    status: 501,
+    code: "NOT_IMPLEMENTED",
     payload: { version: 1, operation: "calendar.jdn-date", params: { jdn: 2451545, zone: "+08:00" } },
   },
   { op: "POST /api/v1/payments/alipay/notify", cls: "external", status: 503, code: "PAYMENT_NOT_CONFIGURED" },
   { op: "POST /api/v1/payments/wechat/notify", cls: "external", status: 503, code: "PAYMENT_NOT_CONFIGURED" },
-  { op: "GET /api/v1/pc-source/release", cls: "external", status: 503, code: "PC_SOURCE_NOT_CONFIGURED" },
+  { op: "GET /api/v1/pc-source/release", cls: "standalone", status: 501, code: "NOT_IMPLEMENTED" },
 
   { op: "POST /api/v1/auth/register", cls: "validation", status: 400, code: "INVALID_INPUT" },
   { op: "POST /api/v1/auth/refresh", cls: "validation", status: 400, code: "INVALID_INPUT" },
@@ -174,12 +191,14 @@ export function validateExpectations(expectations) {
   for (const e of expectations) {
     if (e.cls === "public" && e.status !== 200) problems.push(e.op + ": public 必须期望 200");
     if (e.cls === "auth" && (e.status !== 401 || e.code !== "UNAUTHORIZED")) problems.push(e.op + ": auth 必须期望 401 UNAUTHORIZED");
+    if (e.cls === "standalone" && (e.status !== 501 || e.code !== "NOT_IMPLEMENTED")) problems.push(e.op + ": standalone 必须期望 501 NOT_IMPLEMENTED");
+    if (e.cls === "admin-blocked" && (e.status !== 404 || e.code !== "NOT_FOUND")) problems.push(e.op + ": admin-blocked 必须期望 404 NOT_FOUND");
     if (e.cls === "validation" && (e.status !== 400 || e.code !== "INVALID_INPUT")) problems.push(e.op + ": validation 必须期望 400 INVALID_INPUT");
     if (e.cls === "external") {
       if (e.status !== 503) problems.push(e.op + ": external 必须期望 503");
       if (!ALLOWED_EXTERNAL_CODES.includes(e.code)) problems.push(e.op + ": external code 不在允许集合内: " + String(e.code));
     }
-    if (!["public", "auth", "external", "validation"].includes(e.cls)) problems.push(e.op + ": 未知分类 " + String(e.cls));
+    if (!["public", "auth", "external", "standalone", "admin-blocked", "validation"].includes(e.cls)) problems.push(e.op + ": 未知分类 " + String(e.cls));
   }
   return problems;
 }
@@ -219,7 +238,7 @@ export function sleep(ms) {
   return new Promise((done) => setTimeout(done, ms));
 }
 
-/** 向内核要一个空闲端口，并避开 8088/8090/8091（Spring / Rust / cloud-node 默认口）。 */
+/** 向内核要一个空闲端口，并避开 8088/8090/8091/8092/18090。 */
 export async function pickFreePort(reserved = RESERVED_PORTS) {
   for (let attempt = 0; attempt < 20; attempt += 1) {
     const port = await new Promise((done, fail) => {
@@ -254,41 +273,58 @@ export async function portIsFree(port, timeoutMs = 1500) {
   });
 }
 
-export function walkTypeScript(dir) {
+export function walkGoFiles(dir) {
   const out = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === "node_modules" || entry.name === ".git") continue;
     const full = join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walkTypeScript(full));
-    else if (entry.isFile() && entry.name.endsWith(".ts")) out.push(full);
+    if (entry.isDirectory()) out.push(...walkGoFiles(full));
+    else if (entry.isFile() && (entry.name.endsWith(".go") || entry.name === "go.mod" || entry.name === "go.sum")) out.push(full);
   }
   return out;
 }
 
 export function distNeedsBuild(root) {
-  const dist = join(root, "backend/cloud-node/dist/main.js");
-  if (!existsSync(dist)) return true;
-  const distTime = statSync(dist).mtimeMs;
-  const srcDir = join(root, "backend/cloud-node/src");
+  const bin = join(root, BINARY_RELATIVE_PATH);
+  if (!existsSync(bin)) return true;
+  const binTime = statSync(bin).mtimeMs;
+  const srcDir = join(root, "backend/cloud-go");
   if (!existsSync(srcDir)) return true;
-  return walkTypeScript(srcDir).some((file) => statSync(file).mtimeMs > distTime);
+  return walkGoFiles(srcDir).some((file) => statSync(file).mtimeMs > binTime);
 }
 
-export function buildCloudNode(root) {
-  // Matches cloud-node's build script while avoiding Windows .cmd wrappers.
-  const compiler = join(root, "backend/cloud-node/node_modules/typescript/bin/tsc");
-  const result = spawnSync(process.execPath, [compiler, "-p", join(root, "backend/cloud-node/tsconfig.json")], { cwd: root, encoding: "utf8", shell: false });
+export function buildCloudGo(root) {
+  const goExe = process.platform === "win32" ? "go.exe" : "go";
+  const outBin = join(root, BINARY_RELATIVE_PATH);
+  mkdirSync(join(root, ".artifacts/e2e"), { recursive: true });
+  const result = spawnSync(goExe, ["-C", join(root, "backend/cloud-go"), "build", "-o", outBin, "./cmd/xuanyu-cloud"], {
+    cwd: root,
+    encoding: "utf8",
+    shell: false,
+  });
   if (result.error || result.status !== 0) {
     const detail = [result.error ? String(result.error.message) : "", result.stderr || "", result.stdout || ""].join("\n").trim();
-    throw new Error("cloud-node TypeScript build 失败：\n" + detail.slice(-2000));
+    throw new Error("cloud-go build 失败：\n" + detail.slice(-2000));
   }
   return true;
 }
 
-export function childEnv(port) {
-  const env = { ...process.env, PORT: String(port), HOST: "127.0.0.1", NODE_ENV: "test", HOROSA_JWT_SECRET: FIXED_JWT_SECRET };
-  // 只清「外部依赖」相关键：核心/支付/AI 未配置才是本冒烟的前提（否则期望值失效）。
+export function childEnv(root, port) {
+  const env = {
+    ...process.env,
+    PORT: String(port),
+    HOST: "127.0.0.1",
+    XUANYU_BIND_ADDRESS: "127.0.0.1",
+    XUANYU_PORT: String(port),
+    XUANYU_PORT_FALLBACK: "off",
+    NODE_ENV: "test",
+    XUANYU_JWT_SECRET: FIXED_JWT_SECRET,
+    XUANYU_CONTRACT_SPEC: join(root, CONTRACT_RELATIVE_PATH),
+  };
+  const keep = new Set(["XUANYU_BIND_ADDRESS", "XUANYU_PORT", "XUANYU_PORT_FALLBACK", "XUANYU_JWT_SECRET", "XUANYU_CONTRACT_SPEC"]);
+  // 只清「外部依赖 / 本地数据库」相关键：standalone/external 契约断言不依赖本地环境变量。
   for (const key of Object.keys(env)) {
-    if (key.startsWith("HOROSA_") && key !== "HOROSA_JWT_SECRET") delete env[key];
+    if ((key.startsWith("XUANYU_") && !keep.has(key)) || key.startsWith("PG") || key === "DATABASE_URL") delete env[key];
   }
   return env;
 }
@@ -296,9 +332,9 @@ export function childEnv(port) {
 async function waitForHealth(base, timeoutMs, child, stderrBuffer, spawnError) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    if (spawnError()) throw new Error("cloud-node 启动失败：" + spawnError().message);
+    if (spawnError()) throw new Error("xuanyu-cloud 启动失败：" + spawnError().message);
     if (child.exitCode !== null || child.signalCode !== null) {
-      throw new Error("cloud-node 启动即退出（code=" + String(child.exitCode) + "）；stderr 尾部：\n" + tail(stderrBuffer()));
+      throw new Error("xuanyu-cloud 启动即退出（code=" + String(child.exitCode) + "）；stderr 尾部：\n" + tail(stderrBuffer()));
     }
     try {
       const response = await fetch(base + "/api/v1/health", { signal: AbortSignal.timeout(1000) });
@@ -354,7 +390,7 @@ export function assertResult(expectation, probe) {
 }
 
 async function probeOperation(base, method, path, payload, timeoutMs) {
-  const url = base + path.replace(/\{[^}]+\}/g, "1");
+  const url = base + path.replace(/\{[^}]+\}/g, "00000000-0000-0000-0000-000000000001");
   const init = { method, headers: {}, signal: AbortSignal.timeout(timeoutMs) };
   if (method !== "GET") {
     init.headers["content-type"] = "application/json";
@@ -411,9 +447,9 @@ export function exitCodeFor(report) {
 
 function printHelp() {
   console.log("用法：node scripts/e2e/cloud-smoke.mjs [--port N] [--timeout MS] [--build|--no-build] [--write-report]");
-  console.log("  --port N     固定端口（默认由内核随机分配，且避开 8088/8090/8091/8092）");
+  console.log("  --port N     固定端口（默认由内核随机分配，且避开 8088/8090/8091/8092/18090）");
   console.log("  --timeout MS 启动与单请求超时（默认 " + String(DEFAULT_TIMEOUT_MS) + "ms）");
-  console.log("  --build      强制 pnpm 构建 dist；--no-build 跳过构建（默认：dist 过期才构建）");
+  console.log("  --build      强制 go build xuanyu-cloud；--no-build 跳过构建（默认：二进制过期才构建）");
   console.log("  --write-report  写入 .artifacts/e2e/cloud-smoke.json（默认不写）");
 }
 
@@ -425,7 +461,7 @@ async function run(argv) {
     return 0;
   }
   const started = Date.now();
-  const { operations, spec } = readContract(root);
+  const { operations } = readContract(root);
   const coverage = checkCoverage(operations, EXPECTATIONS);
   const problems = validateExpectations(EXPECTATIONS);
   if (coverage.contractCount !== CONTRACT_OPERATIONS) {
@@ -447,22 +483,22 @@ async function run(argv) {
   try {
     if (flags.build === "force" || (flags.build === "auto" && distNeedsBuild(root))) {
       buildState = "built";
-      console.log("== build cloud-node dist（TypeScript）");
-      buildCloudNode(root);
+      console.log("== build xuanyu-cloud binary（Go）");
+      buildCloudGo(root);
     }
   } catch (error) {
     console.error("FAIL 构建失败：" + String(error && error.message ? error.message : error));
     return 1;
   }
-  const entry = join(root, "backend/cloud-node/dist/main.js");
+  const entry = join(root, BINARY_RELATIVE_PATH);
   if (!existsSync(entry)) {
-    console.error("FAIL 缺产物：" + entry + "（先 pnpm --filter @horosa/cloud-node build）");
+    console.error("FAIL 缺产物：" + entry + "（可先运行 pnpm cloud:build 或不带 --no-build）");
     return 1;
   }
 
   const port = flags.port || (await pickFreePort());
   if (RESERVED_PORTS.includes(port)) {
-    console.error("FAIL 拒绝使用保留端口 " + String(port) + "（8088/8090/8091/8092）");
+    console.error("FAIL 拒绝使用保留端口 " + String(port) + "（8088/8090/8091/8092/18090）");
     return 1;
   }
   if (!(await portIsFree(port))) {
@@ -470,15 +506,15 @@ async function run(argv) {
     return 1;
   }
   const base = "http://127.0.0.1:" + String(port);
-  console.log("== cloud-node e2e smoke：port=" + String(port) + "，契约 " + String(CONTRACT_OPERATIONS) + " 条，build=" + buildState);
+  console.log("== xuanyu-cloud e2e smoke：port=" + String(port) + "，契约 " + String(CONTRACT_OPERATIONS) + " 条，build=" + buildState);
 
   let stderrBuffer = "";
   // On Windows the foreground supervisor owns the whole test process tree.
-  const command = process.platform === "win32" ? "python.exe" : process.execPath;
+  const command = process.platform === "win32" ? "python.exe" : entry;
   const args = process.platform === "win32"
-    ? [join(root, "scripts/run-owned.py"), "--replace", `port-${port}`, "--", process.execPath, entry]
-    : [entry];
-  const child = spawn(command, args, { cwd: root, env: childEnv(port), stdio: ["ignore", "pipe", "pipe"] });
+    ? [join(root, "scripts/run-owned.py"), "--replace", `port-${port}`, "--", entry, "--standalone"]
+    : ["--standalone"];
+  const child = spawn(command, args, { cwd: root, env: childEnv(root, port), stdio: ["ignore", "pipe", "pipe"] });
   let launchError = null;
   child.on("error", (error) => { launchError = error; });
   child.stdout.on("data", () => {});
@@ -522,7 +558,7 @@ async function run(argv) {
     }
   } catch (error) {
     console.error("FAIL " + String(error && error.message ? error.message : error));
-    if (stderrBuffer.trim()) console.error("---- cloud-node stderr 尾部 ----\n" + tail(stderrBuffer));
+    if (stderrBuffer.trim()) console.error("---- xuanyu-cloud stderr 尾部 ----\n" + tail(stderrBuffer));
     exitCode = 1;
   } finally {
     if (!launchError && child.exitCode === null && child.signalCode === null) {
@@ -531,6 +567,9 @@ async function run(argv) {
         child.once("exit", () => { clearTimeout(timer); done(); });
         child.kill("SIGTERM");
       });
+    }
+    if (buildState === "built") {
+      try { rmSync(entry, { force: true }); } catch { /* ignore */ }
     }
     // 端口释放：SIGTERM 后内核回收需要一点时间，最多等 3s
     const deadline = Date.now() + 3000;

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import {
   AstroSettingsSidebar,
@@ -8,9 +8,15 @@ import {
   isStarSelected,
   DEFAULT_ASTRO_SETTINGS,
   getInitialVisibleStars,
-} from "../src/renderers/AstroSettingsSidebar";
-import { AstroWheel } from "../src/renderers/AstroWheel";
-import { AstroWheelArtChart } from "../src/renderers/AstroWheelArtChart";
+} from "../src/renderers/astro/AstroSettingsSidebar";
+import { AstroWheel } from "../src/renderers/astro/AstroWheel";
+import { AstroWheelArtChart } from "../src/renderers/astro/AstroWheelArtChart";
+import { writeAstroWheelVisualStyle } from "../src/renderers/astro/astroWheelVisualStore";
+
+beforeEach(() => {
+  localStorage.clear();
+  writeAstroWheelVisualStyle("classical");
+});
 
 const mockChartData = {
   name: "测试星盘",
@@ -43,9 +49,9 @@ const mockChartData = {
 
 describe("星盘用户自定义勾选星曜展示与隐藏功能套件", () => {
   it("已保存的空星曜选择在重新加载时保持为空", () => {
-    localStorage.setItem("horosa.astro.visibleStars", "[]");
+    localStorage.setItem("xuanyu.astro.visibleStars", "[]");
     expect(getInitialVisibleStars()).toEqual([]);
-    localStorage.removeItem("horosa.astro.visibleStars");
+    localStorage.removeItem("xuanyu.astro.visibleStars");
   });
   it("1. 基础配置与星曜目录完整性", () => {
     expect(ASTRO_STAR_CATALOG.length).toBeGreaterThanOrEqual(16);
@@ -147,14 +153,10 @@ describe("星盘用户自定义勾选星曜展示与隐藏功能套件", () => {
       />
     );
 
-    // 页面应包含太阳 (Sun / ☉ / A)，不应包含冥王星 (Pluto / ♇ / J)
-    const texts = Array.from(container.querySelectorAll("text")).map(
-      (t) => t.textContent
-    );
     // 太阳存在于星盘内
-    expect(texts.some((t) => t === "A" || t === "☉" || t === "Sun")).toBe(true);
+    expect(container.querySelector('[data-natal-glyph="Sun"]')).toBeTruthy();
     // 冥王星被过滤
-    expect(texts.some((t) => t === "J" || t === "♇" || t === "Pluto")).toBe(false);
+    expect(container.querySelector('[data-natal-glyph="Pluto"]')).toBeNull();
 
     // 2) 动态切为仅展示 Pluto
     rerender(
@@ -167,13 +169,10 @@ describe("星盘用户自定义勾选星曜展示与隐藏功能套件", () => {
       />
     );
 
-    const textsAfter = Array.from(container.querySelectorAll("text")).map(
-      (t) => t.textContent
-    );
     // 太阳被过滤
-    expect(textsAfter.some((t) => t === "A" || t === "☉" || t === "Sun")).toBe(false);
+    expect(container.querySelector('[data-natal-glyph="Sun"]')).toBeNull();
     // 冥王星出现
-    expect(textsAfter.some((t) => t === "J" || t === "♇" || t === "Pluto")).toBe(true);
+    expect(container.querySelector('[data-natal-glyph="Pluto"]')).toBeTruthy();
   });
 
   it("5. 方形与多风格盘 (AstroWheelArtChart) 同样遵循自定义勾选星曜过滤", () => {

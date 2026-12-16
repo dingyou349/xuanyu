@@ -9,7 +9,7 @@ describe("统一 API 地址", () => {
   beforeEach(() => {
     delete window.__TAURI_INTERNALS__;
     delete window.__TAURI__;
-    window.HOROSA_API_BASE_URL = "https://api.example.test/";
+    window.XUANYU_API_BASE_URL = "https://api.example.test/";
     vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) => {
       const body = init?.body ? JSON.parse(String(init.body)) : {};
       if (body.endpoint === "tarot/card-meaning") {
@@ -20,7 +20,7 @@ describe("统一 API 地址", () => {
   });
 
   afterEach(() => {
-    delete window.HOROSA_API_BASE_URL;
+    delete window.XUANYU_API_BASE_URL;
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   });
@@ -37,7 +37,7 @@ describe("统一 API 地址", () => {
   });
 
   it("没有壳注入地址时，计算入口使用 Vite 配置地址", async () => {
-    delete window.HOROSA_API_BASE_URL;
+    delete window.XUANYU_API_BASE_URL;
     vi.stubEnv("VITE_API_BASE_URL", "https://gateway.example.test/");
     await invokeChartRpc("qimen", {});
     expect(fetch).toHaveBeenCalledWith("https://gateway.example.test/api/v1/chart-rpc", expect.any(Object));

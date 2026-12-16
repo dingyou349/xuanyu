@@ -10,6 +10,12 @@ export interface PdFilterStripProps {
   handleJumpAge: (age: number) => void;
   searchKeyword: string;
   setSearchKeyword: (keyword: string) => void;
+  currentAge?: number | null;
+  activeFilterCount?: number;
+  onResetFilters?: () => void;
+  filteredCount?: number;
+  totalCount?: number;
+  mobileCollapsed?: boolean;
 }
 
 export function PdFilterStrip({
@@ -19,9 +25,20 @@ export function PdFilterStrip({
   handleJumpAge,
   searchKeyword,
   setSearchKeyword,
+  currentAge = null,
+  activeFilterCount = 0,
+  onResetFilters,
+  filteredCount,
+  totalCount,
+  mobileCollapsed = false,
 }: PdFilterStripProps) {
+  const hasCurrentAge = currentAge !== null && Number.isFinite(currentAge) && currentAge >= 0;
   return (
-    <div className="horosa-pd-filter-strip">
+    <div
+      id="pd-quick-filter-strip"
+      className="xuanyu-pd-filter-strip"
+      data-mobile-collapsed={mobileCollapsed ? "true" : undefined}
+    >
       <RadioGroup<string> className="filter-pills-row flex" aria-label="主限相位筛选" value={aspectFilter}
         onValueChange={value => { setAspectFilter(value); setPage(1); }}>
         <span className="filter-title" aria-hidden="true">相位：</span>
@@ -47,22 +64,34 @@ export function PdFilterStrip({
         ))}
       </RadioGroup>
 
-      {/* 年龄段快捷滑轨 */}
+      {/* 年龄段快捷滑轨 + 即时搜索 */}
       <div className="age-jumper-row">
         <span className="filter-title">年龄跳跃：</span>
+        {hasCurrentAge && (
+          <ShadcnButton
+            unstyled
+            type="button"
+            className="age-jump-btn is-current-age xy-telemetry-num"
+            title={`跳到当前实岁（约 ${currentAge!.toFixed(1)} 岁）附近事件`}
+            onClick={() => handleJumpAge(Math.floor(currentAge!))}
+          >
+            今 {Math.floor(currentAge!)}岁
+          </ShadcnButton>
+        )}
         {[0, 10, 20, 30, 40, 50, 60, 70].map((a) => (
           <ShadcnButton unstyled
             key={a}
             type="button"
-            className="age-jump-btn"
+            className="age-jump-btn xy-telemetry-num"
             onClick={() => handleJumpAge(a)}
           >
             {a}岁
           </ShadcnButton>
         ))}
         <div className="pd-quick-search-box">
-          <ShadcnInput unstyled
+          <ShadcnInput
             type="text"
+            aria-label="搜索迫星应星日期"
             placeholder="搜索迫星/应星/日期…"
             value={searchKeyword}
             onChange={(e) => {
@@ -72,6 +101,18 @@ export function PdFilterStrip({
             className="pd-search-input"
           />
         </div>
+        {activeFilterCount > 0 && onResetFilters && (
+          <div className="pd-filter-status-actions">
+            {typeof filteredCount === 'number' && typeof totalCount === 'number' && (
+              <span className="pd-filter-meta xy-telemetry-num">
+                命中 {filteredCount} / {totalCount}
+              </span>
+            )}
+            <ShadcnButton variant="outline" size="compact" type="button" className="pd-filter-reset-btn" onClick={onResetFilters}>
+              清空筛选
+            </ShadcnButton>
+          </div>
+        )}
       </div>
     </div>
   );

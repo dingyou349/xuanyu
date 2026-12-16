@@ -2,7 +2,7 @@
 // 星历数据交付契约（task-84）。
 //
 // wasm32-unknown-unknown 下 swisseph 走 fmemopen 内存文件：宿主（对拍脚本 / 未来 web 胶水）
-// 用 horosa_alloc 把字节写进 wasm 线性内存，再调 C 导出 horosa_ephemeris_add 注册，
+// 用 xuanyu_alloc 把字节写进 wasm 线性内存，再调 C 导出 xuanyu_ephemeris_add 注册，
 // swisseph 的 fopen 兼容层按 basename 命中后返回 fmemopen 句柄。
 //
 // 只交付真正被用到的 6 个文件（2.16 MiB raw）：
@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** 允许用环境变量指定星历目录（CI / 打包机可能不在源码树原位）。 */
-export const EPHEMERIS_DIR_ENV = "HOROSA_EPHE_DIR";
+export const EPHEMERIS_DIR_ENV = "XUANYU_EPHE_DIR";
 
 /** 交付清单：名字顺序即注册顺序，也是文档里的大小表格顺序。 */
 export const EPHEMERIS_FILES = Object.freeze([
@@ -32,7 +32,7 @@ export const EPHEMERIS_FILES = Object.freeze([
   "sefstars.txt",
   "fixstars.cat",
   // Uranian 行星（body 40..47）走 swisseph 的虚星分支 swi_osc_el_plan →
-  // read_elements_file（rust/horosa-ephe/vendor/swisseph/swemplan.c:694）先 fopen(SE_FICTFILE="seorbel.txt")，
+  // read_elements_file（rust/xuanyu-ephe/vendor/swisseph/swemplan.c:694）先 fopen(SE_FICTFILE="seorbel.txt")，
   // 打不开才退回内置 plan_oscu_elem（同文件 :522-531，SE_NEELY 段）。两侧元素表不是同一份：
   //   Kronos 半长轴  seorbel.txt:31 64.81690  vs  swemplan.c:527 内置 64.81960
   // 因此不注册 seorbel.txt 时 wasm 的 Kronos 黄经与 native 差 5.5e-3 度（≈19.8″），midpoints 再继承其一半。

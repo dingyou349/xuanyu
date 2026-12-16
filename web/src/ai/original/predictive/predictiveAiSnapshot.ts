@@ -28,40 +28,58 @@ import {
 import { appendPlanetHouseInfoById } from "../astro/planetHouseInfo";
 import { buildProfectionSummaryLines } from "../astro/profectionSummary";
 
+type UnknownRecord = Record<string, unknown>;
+
+const astroConstMod = AstroConst as unknown as {
+	ZODIACAL: Record<string, string>;
+	HouseSys: Record<string, string>;
+	zodiacalDisplayText: (zod: unknown, ayan: unknown) => string;
+};
+const astroTextMod = AstroText as unknown as {
+	AstroTxtMsg?: Record<string, string>;
+	AstroMsg?: Record<string, string>;
+};
+
+function asRecord(value: unknown): UnknownRecord {
+	return value && typeof value === 'object' && !Array.isArray(value) ? (value as UnknownRecord) : {};
+}
+
 const DEFAULT_PLANET_INFO_EXPORT = {
 	showHouse: 1,
 	showRuler: 1,
 };
 const PLANET_HOUSE_INFO_NOTE = '说明：行星名后括号中的 nR 为宫主宫位标记；逆行会明确写为“逆行”。';
 
-function msg(id: any): string {
+function msg(id: unknown): string {
 	if (id === undefined || id === null) {
 		return '';
 	}
-	if ((AstroText as any).AstroTxtMsg[id]) {
-		return (AstroText as any).AstroTxtMsg[id];
+	const key = String(id);
+	if (astroTextMod.AstroTxtMsg?.[key]) {
+		return astroTextMod.AstroTxtMsg[key];
 	}
-	if ((AstroText as any).AstroMsg[id]) {
-		return `${(AstroText as any).AstroMsg[id]}`;
+	if (astroTextMod.AstroMsg?.[key]) {
+		return `${astroTextMod.AstroMsg[key]}`;
 	}
-	return `${id}`;
+	return key;
 }
 
-function normalizeAiPlanetLabel(text: any): string {
+function normalizeAiPlanetLabel(text: unknown): string {
 	return `${text || ''}`.replace(/(\d+)R\s*\(宫主\)/g, '$1R');
 }
 
-function normalizeDateTime(value: any): string {
+function normalizeDateTime(value: unknown): string {
 	if (!value) {
 		return '';
 	}
-	if (value.format) {
-		return value.format('YYYY-MM-DD HH:mm:ss');
+	const obj = typeof value === 'object' ? (value as { format?: (fmt: string) => string }) : null;
+	if (obj && typeof obj.format === 'function') {
+		return obj.format('YYYY-MM-DD HH:mm:ss');
 	}
 	return `${value}`;
 }
 
-function round3(val: any): string {
+function round3(val: unknown): string {
 	const num = Number(val);
 	if (Number.isNaN(num)) {
 		return `${val || ''}`.trim();
@@ -69,27 +87,27 @@ function round3(val: any): string {
 	return `${Math.round(num * 1000) / 1000}`;
 }
 
-function buildStarInfoLines(natalChartObj: any): string[] {
+function buildStarInfoLines(natalChartObj: unknown): string[] {
 	const lines: string[] = [];
-	const obj = natalChartObj || {};
-	const params = obj.params || {};
-	const chart = obj.chart || {};
+	const obj = asRecord(natalChartObj);
+	const params = asRecord(obj.params);
+	const chart = asRecord(obj.chart);
 
 	if (params.lon || params.lat) {
-		lines.push(`经纬度：${params.lon || ''} ${params.lat || ''}`.trim());
+		lines.push(`经纬度：${String(params.lon || '')} ${String(params.lat || '')}`.trim());
 	}
 	if (params.zone !== undefined && params.zone !== null) {
-		lines.push(`时区：${params.zone}`);
+		lines.push(`时区：${String(params.zone)}`);
 	}
 
-	const zodiacalRaw = chart.zodiacal || (AstroConst as any).ZODIACAL[`${params.zodiacal}`];
+	const zodiacalRaw = chart.zodiacal || astroConstMod.ZODIACAL[`${params.zodiacal}`];
 	if (zodiacalRaw) {
-		const ayanKey = params.siderealAyanamsa || (chart && chart.siderealAyanamsa) || '';
-		lines.push(`黄道：${(AstroConst as any).zodiacalDisplayText(zodiacalRaw, ayanKey)}`);
+		const ayanKey = params.siderealAyanamsa || chart.siderealAyanamsa || '';
+		lines.push(`黄道：${astroConstMod.zodiacalDisplayText(zodiacalRaw, ayanKey)}`);
 	}
-	const hsys = (AstroConst as any).HouseSys[`${params.hsys}`] || chart.hsys;
+	const hsys = astroConstMod.HouseSys[`${params.hsys}`] || chart.hsys;
 	if (hsys) {
-		lines.push(`宫制：${hsys}`);
+		lines.push(`宫制：${String(hsys)}`);
 	}
 	if (chart.isDiurnal !== undefined && chart.isDiurnal !== null) {
 		lines.push(`盘型：${chart.isDiurnal ? '日生盘' : '夜生盘'}`);
@@ -126,14 +144,14 @@ function buildStarInfoLines(natalChartObj: any): string[] {
 	return lines;
 }
 
-function pickInfoBlocks(lines: any, titles: any): string[] {
+function pickInfoBlocks(lines: unknown, titles: ReadonlyArray<string>): string[] {
 	const src = Array.isArray(lines) ? lines : [];
 	const titleSet = new Set(titles || []);
 	const out: string[] = [];
 	let inBlock = false;
-	const normLine = (text: any) => `${text}`.replace(/互容/g, '互融');
+	const normLine = (text: unknown) => `${text}`.replace(/互容/g, '互融');
 
-	src.forEach((line: any) => {
+	src.forEach((line) => {
 		const t = `${line || ''}`.trim();
 		if (!t) {
 			return;
@@ -155,43 +173,43 @@ function pickInfoBlocks(lines: any, titles: any): string[] {
 	return out;
 }
 
-function buildSetupLines(params: any): string[] {
+function buildSetupLines(params: unknown): string[] {
 	const lines: string[] = [];
-	const p = params || {};
+	const p = asRecord(params);
 	const timeTxt = normalizeDateTime(p.datetime);
 	if (timeTxt) {
 		lines.push(`推运时间：${timeTxt}`);
 	}
 	if (p.dirZone !== undefined && p.dirZone !== null) {
-		lines.push(`推运时区：${p.dirZone}`);
+		lines.push(`推运时区：${String(p.dirZone)}`);
 	}
 	const lon = p.dirLon || p.lon;
 	const lat = p.dirLat || p.lat;
 	if (lon || lat) {
-		lines.push(`推运经纬度：${lon || ''} ${lat || ''}`.trim());
+		lines.push(`推运经纬度：${String(lon || '')} ${String(lat || '')}`.trim());
 	}
 	if (p.tmType) {
-		lines.push(`时间步进：${p.tmType}`);
+		lines.push(`时间步进：${String(p.tmType)}`);
 	}
 	if (p.asporb !== undefined && p.asporb !== null) {
-		lines.push(`相位容许度：${p.asporb}`);
+		lines.push(`相位容许度：${String(p.asporb)}`);
 	}
 	if (p.nodeRetrograde !== undefined && p.nodeRetrograde !== null) {
 		lines.push(`月交点逆行：${p.nodeRetrograde ? '是' : '否'}`);
 	}
-	// 恒星黄道时标注具体 ayanāṃśa（与主命盘快照口径一致，让 AI 明确知道是 Raman/Fagan 等而非默认 Lahiri）。
-	// 仅恒星盘追加此行 → 回归盘输出逐字不变（向后兼容）。
 	if (`${p.zodiacal}` === '1') {
-		lines.push(`黄道：${(AstroConst as any).zodiacalDisplayText(p.zodiacal, p.siderealAyanamsa)}`);
+		lines.push(`黄道：${astroConstMod.zodiacalDisplayText(p.zodiacal, p.siderealAyanamsa)}`);
 	}
 	return lines;
 }
 
-function buildAspectLines(result: any, natalChartObj: any): string[] {
+function buildAspectLines(result: unknown, natalChartObj: unknown): string[] {
 	const lines: string[] = [];
-	const chart = result && result.chart ? result.chart : {};
+	const res = asRecord(result);
+	const chart = asRecord(res.chart);
 	const aspects = Array.isArray(chart.aspects) ? chart.aspects : [];
-	aspects.forEach((item: any) => {
+	aspects.forEach((rawItem) => {
+		const item = asRecord(rawItem);
 		const directId = item.directId || item.id;
 		const direct = appendPlanetHouseInfoById(
 			msg(directId),
@@ -201,7 +219,8 @@ function buildAspectLines(result: any, natalChartObj: any): string[] {
 		);
 		const directTxt = normalizeAiPlanetLabel(direct);
 		const objs = Array.isArray(item.objects) ? item.objects : [];
-		objs.forEach((o: any) => {
+		objs.forEach((rawO) => {
+			const o = asRecord(rawO);
 			const natalId = o.natalId || o.id;
 			const natal = appendPlanetHouseInfoById(
 				msg(natalId),
@@ -210,18 +229,17 @@ function buildAspectLines(result: any, natalChartObj: any): string[] {
 				DEFAULT_PLANET_INFO_EXPORT
 			);
 			const natalTxt = normalizeAiPlanetLabel(natal);
-			const asp = (AstroText as any).AstroTxtMsg[`Asp${o.aspect}`] || `${o.aspect}º`;
+			const asp = astroTextMod.AstroTxtMsg?.[`Asp${String(o.aspect)}`] || `${String(o.aspect)}º`;
 			lines.push(`行运${directTxt} 与 本命${natalTxt} 成 ${asp} 相位，误差${round3(o.delta)}`);
 		});
 	});
 	return lines;
 }
 
-// 时段盘(推运/返照/向运)本身的星盘配置:行星落座 + 宫位宫头。
-// 取 result.dirChart(完整时段盘 chartObj)优先,退回 result(其 chart.objects 即时段盘行星)。
-function buildDirectedChartLines(result: any): string[] {
+function buildDirectedChartLines(result: unknown): string[] {
 	const lines: string[] = [];
-	const directed = (result && result.dirChart) ? result.dirChart : result;
+	const res = asRecord(result);
+	const directed = res.dirChart ? res.dirChart : result;
 	if (!directed) {
 		return lines;
 	}
@@ -238,10 +256,8 @@ function buildDirectedChartLines(result: any): string[] {
 	return lines;
 }
 
-// [YB] 第 4 参 methodKey(profection/solararc/solarreturn/lunarreturn/givenyear):出 [方法说明] 段;
-// 缺省不出段(向前兼容)。生辰行并入 [本命盘配置] 段头部(此前只有星位无生辰,AI 不知在分析谁;
-// 不新开 [起盘信息] 段——本函数既有 [起盘信息] 承载的是推运时间语义,撞名会被段过滤误并)。
-export function buildPredictiveSnapshotText(natalChartObj: any, params: any, result: any, methodKey?: string): string {
+export function buildPredictiveSnapshotText(natalChartObj: unknown, params: unknown, result: unknown, methodKey?: string): string {
+	const p = asRecord(params);
 	const lines: string[] = [];
 
 	lines.push('[本命盘配置]');
@@ -265,12 +281,10 @@ export function buildPredictiveSnapshotText(natalChartObj: any, params: any, res
 		lines.push('无');
 	}
 
-	// [Q-105 裁决 2026-09-18]「按能算即能挂」:小限页 G9 年/月/日小限摘要(粒度 params.profGrain、
-	// 起点 params.profStart,页面态由 snapshotParams 带入、无头态由齿轮带入;缺省 年/上升 = 页面控件缺省)进快照独立段,导出段目录同步登记。
 	if (methodKey === 'profection') {
 		lines.push('');
 		lines.push('[小限摘要]');
-		const profLines = buildProfectionSummaryLines(natalChartObj, params, params && params.profGrain, params && params.profStart);
+		const profLines = buildProfectionSummaryLines(natalChartObj, params, p.profGrain, p.profStart);
 		if (profLines.length) {
 			lines.push(...profLines);
 		} else {

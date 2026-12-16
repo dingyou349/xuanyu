@@ -29,7 +29,7 @@ export function modelForYizhangjingReference(model: any): any {
 
 export function textForYizhangjingReference(text: string): string {
   return text.split("\n").map((line) => {
-    const match = /^(畜生道|修羅道|阿修羅道)×(\d+)：(.*)$/.exec(line);
+    const match = /^(畜生道|修罗道|阿修罗道)×(\d+)：(.*)$/.exec(line);
     if (!match) return line;
     const corrected = corrections[match[1] === "畜生道" ? "畜生道" : "修羅道"];
     expect(match[3], `${match[1]} 快照`).toBe(`${corrected.traits}　前世：${corrected.prevLife.join("；")}`);

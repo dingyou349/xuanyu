@@ -1,6 +1,11 @@
 import { chooseSelectValue } from "./helpers/select";
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { computeLiuyaoCase } from "../src/platform/liuyao/compute";
@@ -20,7 +25,7 @@ const params = {
 const chart = { kind: "guazhan", params };
 const settingKey = "horosa.liuyao.settings.v1";
 const snapshot = () => collectMountedAiSnapshots().find(item => item.id === "liuyao.hexagram")?.text || "";
-beforeEach(() => { localStorage.clear(); __resetTechniqueSnapshots(); });
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); });
 afterEach(() => __resetTechniqueSnapshots());
 
 it("月建六神显示完整定局与六爻，概览和断诀同源，独立于日干六神", async () => {
@@ -76,11 +81,12 @@ it("断易天机预设启用月建六神，保存盘中的设置可恢复且不�
 it("月建六神缺失、错月或逐爻不一致时拒绝文本与结构化快照", () => {
   const computed = computeLiuyaoCase({ ...params, liuyaoSettings: { yueLiushen: true } });
   expect(computed.ok).toBe(true);
-  const source = computed.analysis;
+  const source = computed.analysis!;
+  const yueAnn = source.yueLiuShenAnn as { map: Record<string, string>; perYao: Array<{ pos: number; hits: string[] }> };
   const broken = [
     { ...source, yueLiuShenAnn: null },
-    { ...source, yueLiuShenAnn: { ...source.yueLiuShenAnn, map: { ...source.yueLiuShenAnn.map, 青龙: "寅" } } },
-    { ...source, yueLiuShenAnn: { ...source.yueLiuShenAnn, perYao: source.yueLiuShenAnn.perYao.map((row: any) => row.pos === 6 ? { ...row, hits: [] } : row) } },
+    { ...source, yueLiuShenAnn: { ...yueAnn, map: { ...yueAnn.map, 青龙: "寅" } } },
+    { ...source, yueLiuShenAnn: { ...yueAnn, perYao: yueAnn.perYao.map((row: any) => row.pos === 6 ? { ...row, hits: [] } : row) } },
   ];
   for (const analysis of broken) {
     expect(buildLiuYaoSnapshotText({ result: analysis, cast: computed.cast, nongli: computed.nongli, settings: analysis.settings })).toBe("");
@@ -114,7 +120,7 @@ it("失配或缺失的月建六神在页面明确提示，关闭时不展示旧�
   const computed = computeLiuyaoCase({ ...params, liuyaoSettings: { yueLiushen: true } });
   const broken = { ...computed.analysis, yueLiuShenAnn: null };
   const { rerender } = render(<LiuYaoYueLiuShen analysis={broken} settings={{ yueLiushen: true }} />);
-  expect(screen.getByRole("status")).toHaveTextContent("月建六神未取数或与本盘不一致");
+  expect(screen.getByRole("status")).toHaveTextContent("月建六神暂无数据，或与当前卦盘不一致");
   rerender(<LiuYaoYueLiuShen analysis={{ ...computed.analysis, settings: { yueLiushen: false } }} settings={{ yueLiushen: true }} />);
   expect(screen.queryByRole("region", { name: "月建六神（月令定局）" })).not.toBeInTheDocument();
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
@@ -122,10 +128,11 @@ it("失配或缺失的月建六神在页面明确提示，关闭时不展示旧�
 
 it("六爻均未临时说明这是正常情况", () => {
   const computed = computeLiuyaoCase({ ...params, liuyaoSettings: { yueLiushen: true } });
+  const yueAnn = computed.analysis!.yueLiuShenAnn as { perYao: Array<{ pos: number; hits: string[] }> };
   const analysis = { ...computed.analysis,
-    yaos: computed.analysis.yaos.map((row: any) => ({ ...row, zhi: "子" })),
-    yueLiuShenAnn: { ...computed.analysis.yueLiuShenAnn,
-      perYao: computed.analysis.yueLiuShenAnn.perYao.map((row: any) => ({ ...row, hits: [] })) },
+    yaos: computed.analysis!.yaos!.map((row: any) => ({ ...row, zhi: "子" })),
+    yueLiuShenAnn: { ...yueAnn,
+      perYao: yueAnn.perYao.map((row: any) => ({ ...row, hits: [] })) },
   };
   render(<LiuYaoYueLiuShen analysis={analysis} settings={{ yueLiushen: true }} />);
   expect(screen.getByRole("region", { name: "月建六神（月令定局）" })).toHaveTextContent("未临属常态");

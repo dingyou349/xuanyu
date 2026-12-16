@@ -1,4 +1,4 @@
-import { STAR_PROPER_NAMES } from './planetariumStarNames';
+import { STAR_PROPER_NAMES, type StarProperNameRecord } from './planetariumStarNames';
 import {
   BODY_LABELS,
   BODY_ENGLISH_LABELS,
@@ -8,19 +8,27 @@ import {
   formatNumber,
   normalizeDegrees,
 } from './planetariumMath';
+import type {
+  CelestialItem,
+  HouseOverlayItem,
+  ModeBoundVisibilityItem,
+  MoonPhaseInfo,
+  NumericInput,
+  SkyCoordPoint,
+} from './planetariumTypes';
 
 export const ZODIAC_LABELS_CN = ['白羊','金牛','双子','巨蟹','狮子','处女','天秤','天蝎','射手','摩羯','水瓶','双鱼'];
 export const ZODIAC_LABELS_EN = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
 
-export function formatMag(val: any): string {
+export function formatMag(val: NumericInput): string {
   if (val === undefined || val === null || val === '' || Number.isNaN(Number(val))) {
     return '--';
   }
   return `${Math.round(Number(val) * 100) / 100}`;
 }
 
-export function formatRa(val: any): string {
-  if (val === undefined || val === null || Number.isNaN(Number(val))) {
+export function formatRa(val: NumericInput): string {
+  if (val === undefined || val === null || val === '' || Number.isNaN(Number(val))) {
     return '--';
   }
   const total = Math.round(((((Number(val) / 15) % 24) + 24) % 24) * 3600) % (24 * 3600);
@@ -30,8 +38,8 @@ export function formatRa(val: any): string {
   return `${h}h ${`${m}`.padStart(2, '0')}m ${`${s}`.padStart(2, '0')}s`;
 }
 
-export function formatHourAngle(deg: any): string {
-  if (deg === undefined || deg === null || Number.isNaN(Number(deg))) {
+export function formatHourAngle(deg: NumericInput): string {
+  if (deg === undefined || deg === null || deg === '' || Number.isNaN(Number(deg))) {
     return '--';
   }
   let d = ((Number(deg) % 360) + 360) % 360;
@@ -46,7 +54,7 @@ export function formatHourAngle(deg: any): string {
   return `${sign}${hh}h${`${mm}`.padStart(2, '0')}m`;
 }
 
-export function starProperName(star: any): string | null {
+export function starProperName(star: Pick<CelestialItem, 'id' | 'hr'> | null | undefined): string | null {
   if (!star) return null;
   const id = star.id;
   let hr = star.hr;
@@ -54,54 +62,59 @@ export function starProperName(star: any): string | null {
     const m = id.match(/(\d+)\s*$/);
     if (m) hr = m[1];
   }
-  const names = STAR_PROPER_NAMES as Record<string, any>;
-  const e = (id && names[id])
-    || ((hr !== undefined && hr !== null) && names[`HR${hr}`])
-    || ((hr !== undefined && hr !== null) && names[`${hr}`]);
+  const names: Record<string, StarProperNameRecord> = STAR_PROPER_NAMES;
+  const e = (id ? names[id] : undefined)
+    || (hr !== undefined && hr !== null ? names[`HR${hr}`] : undefined)
+    || (hr !== undefined && hr !== null ? names[`${hr}`] : undefined);
   return e ? (e.zh || e.proper) : null;
 }
 
-export function valuePresent(value: any): boolean {
+export function valuePresent(value: unknown): boolean {
   return !(value === undefined || value === null || value === '' || value === '--');
 }
 
-export function joinParts(parts: any[], sep = ' · '): string {
+export function joinParts(parts: ReadonlyArray<unknown>, sep = ' · '): string {
   return (parts || []).filter(valuePresent).join(sep);
 }
 
-export function angularDistance(start: any, end: any): number {
+export function angularDistance(start: NumericInput, end: NumericInput): number {
   return normalizeDegrees(Number(end) - Number(start));
 }
 
-export function circularMidpoint(start: any, end: any): number {
+export function circularMidpoint(start: NumericInput, end: NumericInput): number {
   return normalizeDegrees(Number(start) + angularDistance(start, end) / 2);
 }
 
-export function su28DisplayName(item: any): string {
+export function su28DisplayName(item: Pick<CelestialItem, 'name' | 'id'> | null | undefined): string {
   const name = item && (item.name || item.id);
   if (!name) return '宿';
   return `${name}`.indexOf('宿') >= 0 ? `${name}` : `${name}宿`;
 }
 
-export function houseDisplayName(item: any, idx: number): string {
+export function houseDisplayName(item: Pick<HouseOverlayItem, 'id' | 'name' | 'label'> | null | undefined, idx: number): string {
   const raw = item && (item.id || item.name || item.label);
   const match = raw !== undefined && raw !== null ? `${raw}`.match(/\d+/) : null;
   const num = match ? Number(match[0]) : idx + 1;
   return `${Number.isFinite(num) && num > 0 ? num : idx + 1}宫`;
 }
 
-export function preferredVisiblePoint(points: any[]): any {
-  const visible = (points || []).filter((point: any) => Number(point && point.altitudeAppa) > 0);
-  const pool = visible.length ? visible : (points || []);
+export function preferredVisiblePoint<T extends SkyCoordPoint>(points: T[] | null | undefined): T | null {
+  const list = points || [];
+  const visible = list.filter((point) => Number(point && point.altitudeAppa) > 0);
+  const pool = visible.length ? visible : list;
   if (!pool.length) return null;
   return pool[Math.floor(pool.length / 2)];
 }
 
-export function allAboveHorizon(items: any[]): boolean {
-  return (items || []).every((item: any) => Number(item && item.altitudeAppa) > 0);
+export function allAboveHorizon(items: ReadonlyArray<SkyCoordPoint | null | undefined> | null | undefined): boolean {
+  return (items || []).every((item) => Number(item && item.altitudeAppa) > 0);
 }
 
-export function shouldShowModeBoundItem(item: any, viewMode: string, showBelowHorizon: boolean): boolean {
+export function shouldShowModeBoundItem(
+  item: ModeBoundVisibilityItem | null | undefined,
+  viewMode: string,
+  showBelowHorizon: boolean,
+): boolean {
   if (!item || !item.visibilityMode) return true;
   if (showBelowHorizon) return true;
   if (item.visibilityMode === 'allAbove') {
@@ -114,47 +127,49 @@ export function shouldShowModeBoundItem(item: any, viewMode: string, showBelowHo
   return true;
 }
 
-export function bodyName(item: any): string {
+export function bodyName(item: CelestialItem | null | undefined): string {
   if (!item) return '天体';
-  const labels = BODY_LABELS as Record<string, string>;
-  return labels[item.id] || item.displayName || item.name || item.properName || item.bayer || item.id || '天体';
+  const labels: Record<string, string> = BODY_LABELS;
+  return (item.id ? labels[item.id] : '') || item.displayName || item.name || item.properName || item.bayer || item.id || '天体';
 }
 
-export function bodyEnglishName(item: any): string {
+export function bodyEnglishName(item: CelestialItem | null | undefined): string {
   if (!item) return '--';
-  const engLabels = BODY_ENGLISH_LABELS as Record<string, string>;
-  if (engLabels[item.id]) return engLabels[item.id];
+  const engLabels: Record<string, string> = BODY_ENGLISH_LABELS;
+  if (item.id && engLabels[item.id]) return engLabels[item.id];
   return joinParts([item.name && item.name !== item.displayName ? item.name : null, item.id], ' / ') || '--';
 }
 
-export function objectType(item: any): string {
+export function objectType(item: CelestialItem | null | undefined): string {
   if (!item) return '--';
   if (item.kind === 'catalogStar') return '裸眼恒星';
   if (item.layer === 'su28') return '二十八宿星点';
   if (item.layer === 'beidou') return '北斗星点';
   if (item.layer === 'body') {
-    if (item.id === 'Earth') return '地球/观测点';
-    if (item.id === 'Sun') return '太阳';
-    if (item.id === 'Moon') return '月亮';
-    if (['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'].indexOf(item.id) >= 0) return '七政行星';
-    if (['Uranus', 'Neptune', 'Pluto'].indexOf(item.id) >= 0) return '现代外行星';
-    if (item.id === 'North Node' || item.id === 'South Node') return '月交点';
+    const id = item.id || '';
+    if (id === 'Earth') return '地球/观测点';
+    if (id === 'Sun') return '太阳';
+    if (id === 'Moon') return '月亮';
+    if (['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'].indexOf(id) >= 0) return '七政行星';
+    if (['Uranus', 'Neptune', 'Pluto'].indexOf(id) >= 0) return '现代外行星';
+    if (id === 'North Node' || id === 'South Node') return '月交点';
     return item.type || '天体';
   }
   return item.type || item.kind || item.layer || '--';
 }
 
-export function layerLabel(item: any): string {
-  const layer = item && item.layer;
-  return ({
+export function layerLabel(item: Pick<CelestialItem, 'layer'> | null | undefined): string {
+  const layer = item?.layer || '';
+  const map: Record<string, string> = {
     body: '太阳系天体',
     stars: '裸眼恒星',
     su28: '二十八宿',
     beidou: '北斗',
-  } as Record<string, string>)[layer] || layer || '--';
+  };
+  return map[layer] || layer || '--';
 }
 
-export function catalogIdText(item: any): string {
+export function catalogIdText(item: CelestialItem | null | undefined): string {
   if (!item) return '--';
   const parts: string[] = [];
   if (item.id) parts.push(item.id);
@@ -164,7 +179,7 @@ export function catalogIdText(item: any): string {
   return parts.join(' / ') || '--';
 }
 
-export function zodiacInfoForLon(lon: any): {
+export function zodiacInfoForLon(lon: NumericInput): {
   zodiacSign: string;
   zodiacSignId: string;
   zodiacDegree: number;
@@ -182,7 +197,7 @@ export function zodiacInfoForLon(lon: any): {
   };
 }
 
-export function houseForLon(lon: any, houses: any[]): number | null {
+export function houseForLon(lon: NumericInput, houses: ReadonlyArray<HouseOverlayItem> | null | undefined): number | null {
   if (!houses || houses.length < 12) return null;
   const norm = ((Number(lon) % 360) + 360) % 360;
   for (let i = 0; i < 12; i++) {
@@ -197,7 +212,7 @@ export function houseForLon(lon: any, houses: any[]): number | null {
   return null;
 }
 
-export function zodiacPositionText(item: any): string {
+export function zodiacPositionText(item: CelestialItem | null | undefined): string {
   if (!item) return '--';
   if (valuePresent(item.zodiacSign) || valuePresent(item.zodiacDegree)) {
     return `${item.zodiacSign || ''} ${formatDeg(item.zodiacDegree)}`.trim();
@@ -209,33 +224,33 @@ export function zodiacPositionText(item: any): string {
 }
 
 /** Translate the ephemeris' south-based azimuth for presentation. */
-export function northBasedAzimuth(azimuth: number | string | null | undefined): number | null {
-  if (azimuth == null || azimuth === "" || !Number.isFinite(Number(azimuth))) return null;
+export function northBasedAzimuth(azimuth: NumericInput): number | null {
+  if (azimuth == null || azimuth === '' || !Number.isFinite(Number(azimuth))) return null;
   return normalizeDegrees(Number(azimuth) + 180);
 }
 
-export function skyPositionText(item: any): string {
+export function skyPositionText(item: SkyCoordPoint | null | undefined): string {
   return joinParts([
     `高度 ${formatDeg(item && item.altitudeAppa)}`,
     `方位 ${formatDeg(northBasedAzimuth(item?.azimuth))}`,
   ]);
 }
 
-export function equatorialText(item: any): string {
+export function equatorialText(item: SkyCoordPoint | null | undefined): string {
   return joinParts([
     `赤经 ${formatRa(item && item.ra)}`,
     `赤纬 ${formatDeg(item && item.decl)}`,
   ]);
 }
 
-export function eclipticText(item: any): string {
+export function eclipticText(item: SkyCoordPoint | null | undefined): string {
   return joinParts([
     `黄经 ${formatDeg(item && item.lon)}`,
     `黄纬 ${formatDeg(item && item.lat)}`,
   ]);
 }
 
-export function spectralText(item: any): string {
+export function spectralText(item: CelestialItem | null | undefined): string {
   return joinParts([
     item && item.spectralClass ? `光谱 ${item.spectralClass}` : null,
     item && valuePresent(item.colorTemperature) ? `色温 ${Math.round(Number(item.colorTemperature))}K` : null,
@@ -243,7 +258,7 @@ export function spectralText(item: any): string {
   ]);
 }
 
-export function moonPhaseText(phase: any): string {
+export function moonPhaseText(phase: MoonPhaseInfo | null | undefined): string {
   if (!phase) return '--';
   return joinParts([
     phase.phaseName || phase.name,
@@ -253,7 +268,7 @@ export function moonPhaseText(phase: any): string {
   ]);
 }
 
-export function objectDescription(item: any): string {
+export function objectDescription(item: CelestialItem | null | undefined): string {
   if (!item) return '';
   if (item.kind === 'catalogStar') {
     return '裸眼恒星星表中的恒星，位置按当前时间与观测地投影到地平坐标。';
@@ -265,22 +280,23 @@ export function objectDescription(item: any): string {
     return '北斗图层星点，连线与星点共同随天球旋转更新。';
   }
   if (item.layer === 'body') {
-    if (item.id === 'Sun' || item.id === 'Moon' || ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].indexOf(item.id) >= 0) {
+    const id = item.id || '';
+    if (id === 'Sun' || id === 'Moon' || ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].indexOf(id) >= 0) {
       const src = String(item.ephemerisSource || '');
       if (/chart3d|swiss/i.test(src)) {
         return `${bodyName(item)}的位置来自原生瑞士星历（chart3d），并按当前经纬度与时刻换算为地平坐标。`;
       }
-      // 没有真实星历来源的点不应出现；出现时如实说明未取数，绝不冒充精确结果
-      return `${bodyName(item)}的真实星历未取数（需原生端 chart3d）；本页不显示近似行星位置。`;
+      // 没有真实星历来源时如实提示，不显示近似行星位置
+      return `${bodyName(item)}的真实星历暂未加载；本页不显示近似行星位置。`;
     }
-    if (item.id === 'North Node' || item.id === 'South Node') {
+    if (id === 'North Node' || id === 'South Node') {
       return `${bodyName(item)}为月球轨道与黄道的交点，按当前星盘时间显示其黄道位置。`;
     }
   }
   return '';
 }
 
-export function detailRowsForItem(item: any, moonPhase: any): [string, string][] {
+export function detailRowsForItem(item: CelestialItem | null | undefined, moonPhase: MoonPhaseInfo | null | undefined): [string, string][] {
   if (!item) return [];
   const isBody = item.layer === 'body';
   const isStar = item.kind === 'catalogStar' || item.layer === 'stars';
@@ -310,7 +326,7 @@ export function detailRowsForItem(item: any, moonPhase: any): [string, string][]
   if (item.id === 'Moon') {
     rows.push(['月相', moonPhaseText(moonPhase)]);
   }
-  if (isTraditional && valuePresent(item.su28)) {
+  if (isTraditional && valuePresent(item.su28) && item.su28) {
     rows.push(['所属宿', item.su28]);
     if (item.distanceStar) rows.push(['距星', item.distanceStar]);
   }
@@ -324,13 +340,13 @@ export function detailRowsForItem(item: any, moonPhase: any): [string, string][]
   });
 }
 
-export function visibilityText(item: any): string {
+export function visibilityText(item: CelestialItem | null | undefined): string {
   if (!item) return '--';
   const state = item.horizonState || (Number(item.altitudeAppa || 0) > 0 ? '可见' : '不可见');
   return item.visible === false ? `${state} · 条件不佳` : state;
 }
 
-export function moonPhaseGlyph(phase: any): string {
+export function moonPhaseGlyph(phase: MoonPhaseInfo | null | undefined): string {
   if (!phase) return '○';
   const angle = Number(phase.phaseAngle || 0);
   if (angle < 22.5 || angle >= 337.5) return '●';

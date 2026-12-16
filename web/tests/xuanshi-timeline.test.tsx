@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import React from "react";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { chooseSelectElementValue } from "./helpers/select";
 import XuanShiTimeline from "../src/xuanshi/XuanShiTimeline";
 import * as dataService from "../src/xuanshi/dataService";
 import type { TimelineData, XuanxueEventItem } from "../src/xuanshi/dataService";
@@ -113,11 +114,11 @@ describe("XuanShiTimeline (朝代时间轴 1:1 星阙端还原测试集)", () =>
     const onPersist = vi.fn();
     render(<XuanShiTimeline onPersist={onPersist} />);
     const chooser = await screen.findByRole("combobox", { name: "查看朝代样本" });
-    fireEvent.change(chooser, { target: { value: "唐" } });
+    chooseSelectElementValue(chooser, "唐");
     expect(await screen.findByText("贞观二年六壬断旱")).toBeInTheDocument();
-    expect(chooser).toHaveValue("唐");
+    expect(chooser).toHaveAttribute("data-value", "唐");
     expect(onPersist).toHaveBeenLastCalledWith("timeline", { macro: "唐" });
-    fireEvent.change(chooser, { target: { value: "" } });
+    chooseSelectElementValue(chooser, "");
     expect(screen.queryByText("贞观二年六壬断旱")).not.toBeInTheDocument();
     expect(onPersist).toHaveBeenLastCalledWith("timeline", { macro: null });
   });
@@ -201,8 +202,8 @@ describe("XuanShiTimeline (朝代时间轴 1:1 星阙端还原测试集)", () =>
     expect(screen.getByText("贞观二年六壬断旱")).toBeInTheDocument();
 
     const chooser = screen.getByRole("combobox", { name: "查看朝代样本" });
-    expect(chooser).toHaveValue("唐");
-    fireEvent.change(chooser, { target: { value: "西汉" } });
+    expect(chooser).toHaveAttribute("data-value", "唐");
+    chooseSelectElementValue(chooser, "西汉");
 
     // 切换到西汉钻取
     await waitFor(() => {
@@ -259,7 +260,7 @@ describe("XuanShiTimeline (朝代时间轴 1:1 星阙端还原测试集)", () =>
     fireEvent.click(tangRow);
     expect(tangRow).toHaveAttribute("aria-pressed", "true");
     expect(within(chart).getByRole("button", { name: "唐 1180 条" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("combobox", { name: "查看朝代样本" })).toHaveValue("唐");
+    expect(screen.getByRole("combobox", { name: "查看朝代样本" })).toHaveAttribute("data-value", "唐");
     expect(await screen.findByText("贞观二年六壬断旱")).toBeInTheDocument();
     expect(within(tangRow).getByText("315")).toBeInTheDocument();
   });

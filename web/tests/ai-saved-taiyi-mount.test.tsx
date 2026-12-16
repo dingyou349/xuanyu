@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AIPanel } from '../src/AIPanel';
 import fixture from './fixtures/taiyi-historical-v312.json';
+import { closeAiTechniqueDetails, openAiContextPreview, openAiTechniqueDetails } from './helpers/aiWorkspaceNavigation';
 import { __resetAiSnapshots } from '../src/ai/snapshotRegistry';
 import { __resetTechniqueSnapshots } from '../src/ai/techniqueSnapshots';
 import { buildSingleTechniqueContext, pairComputationSignature } from '../src/ai/pairContext';
@@ -22,14 +23,16 @@ describe('AI 挂载已保存太乙事盘', () => {
       settings: { schema: 'taiyi-case-v1', source: 'backend' } };
     listLocal.mockResolvedValue([record]); getLocal.mockResolvedValue(record);
     render(<AIPanel />);
-    await within(screen.getByLabelText('本人命盘')).findByRole('option', { name: /合成太乙事盘/ });
-    fireEvent.change(screen.getByLabelText('本人命盘'), { target: { value: 'local:taiyi-id' } });
-    await waitFor(() => expect(screen.getByLabelText('本人命盘')).toHaveValue('local:taiyi-id'));
+    const d1 = await openAiTechniqueDetails(false);
+    await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /合成太乙事盘/ });
+    fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:taiyi-id' } });
+    await waitFor(() => expect(within(d1).getByLabelText('本人命盘')).toHaveValue('local:taiyi-id'));
+    await closeAiTechniqueDetails();
     fireEvent.change(screen.getByRole('textbox', { name: '输入研判问题' }), { target: { value: '分析事盘' } });
-    fireEvent.click(within(screen.getByTestId('ai-send-context-preview')).getByRole('button', { name: '详情' }));
-    await waitFor(() => expect(screen.getByTestId('ai-send-system-preview')).toHaveTextContent('积数：8494376659'));
-    expect(screen.getByTestId('ai-send-system-preview')).toHaveTextContent('博弈分析：关闭');
-    expect(screen.getByTestId('ai-send-system-preview')).toHaveTextContent('十六宫标记');
+    const preview = openAiContextPreview();
+    await waitFor(() => expect(preview).toHaveTextContent('积数：8494376659'));
+    expect(preview).toHaveTextContent('博弈分析：关闭');
+    expect(preview).toHaveTextContent('十六宫标记');
   });
 
   it('参数和冻结盘面不一致时拒绝快照，不退回矛盾的原始结果', () => {

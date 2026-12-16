@@ -61,7 +61,7 @@ const driver = `<!doctype html><meta charset="utf-8"><output id="result"></outpu
   }
   (async () => {
     const report = {};
-    await caches.open('horosa-shell-%2Fother%2F-keep');
+    await caches.open('xuanyu-shell-%2Fother%2F-keep');
     const first = await openPage();
     const reg = await navigator.serviceWorker.getRegistration('/app/');
     if (!reg?.active) throw Error('First installation was not active');
@@ -136,7 +136,7 @@ it.skipIf(!browser)("keeps old lazy chunks until all old pages leave, then serve
   await new Promise<void>((resolveListen) => server.listen(0, "127.0.0.1", resolveListen));
   const address = server.address();
   if (!address || typeof address === "string") throw Error("No test port");
-  const profile = mkdtempSync(join(tmpdir(), "horosa-offline-update-"));
+  const profile = mkdtempSync(join(tmpdir(), "xuanyu-offline-update-"));
   try {
     const { stdout } = await execFileAsync(browser!, ["--headless", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", `--user-data-dir=${profile}`, "--dump-dom", `http://127.0.0.1:${address.port}/driver`], { timeout: 60000, maxBuffer: 2_000_000 });
     const encoded = stdout.match(/<output id="result">([^<]+)<\/output>/)?.[1];
@@ -156,12 +156,12 @@ it.skipIf(!browser)("keeps old lazy chunks until all old pages leave, then serve
     expect(report.third).toBe("new");
     expect(report.newOffline.value).toBe("new");
     expect(report.explicitOffline).toBe("new");
-    expect(report.cacheNames).toContain("horosa-shell-%2Fapp%2F-new");
-    expect(report.cacheNames).not.toContain("horosa-shell-%2Fapp%2F-old");
-    expect(report.cacheNames).toContain("horosa-shell-%2Fother%2F-keep");
+    expect(report.cacheNames).toContain("xuanyu-shell-%2Fapp%2F-new");
+    expect(report.cacheNames).not.toContain("xuanyu-shell-%2Fapp%2F-old");
+    expect(report.cacheNames).toContain("xuanyu-shell-%2Fother%2F-keep");
   } finally {
     await new Promise<void>((resolveClose, reject) => server.close(error => error ? reject(error) : resolveClose()));
     const base = resolve(realpathSync(tmpdir())), actual = resolve(realpathSync(profile));
-    if (actual.startsWith(base + sep) && actual.slice(base.length + 1).startsWith("horosa-offline-update-")) rmSync(actual, {recursive: true, force: true});
+    if (actual.startsWith(base + sep) && actual.slice(base.length + 1).startsWith("xuanyu-offline-update-")) rmSync(actual, {recursive: true, force: true});
   }
 }, 90000);

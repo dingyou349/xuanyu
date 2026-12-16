@@ -19,7 +19,7 @@ it('AI 只挂载来源匹配且有效的星历快照，并随失效与换盘更�
  const {rerender}=render(<AIPanel currentChart={chart} requiredSourceSignature={sourceSignature(chart)}/>);
   await openAiTechniqueDetails();
  const checkbox=screen.getByRole('checkbox',{name:'星运-星历'}); const option=checkbox.closest<HTMLElement>('.dropdown-option-row')!;fireEvent.click(checkbox);
- const preview=()=>document.querySelector('pre.ai-context-preview-pre')?.textContent||'';
+ const preview=()=>screen.getByRole('region',{name:'本轮参考资料预览'}).textContent||'';
  await waitFor(()=>expect(within(option).getByText('未成盘')).toBeTruthy());
  expect(preview()).not.toContain('旧版来源不明的星历');
  act(()=>{saveTechniqueSnapshot('ephemeris','当前命盘真实食相',{sourceSignature:sourceSignature(chart),settingsFingerprint:directedFigureSettingsFingerprint(['ephemeris'])});});

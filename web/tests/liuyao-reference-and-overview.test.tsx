@@ -1,7 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import React from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { chooseSelectOption } from "./helpers/select";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
@@ -22,6 +27,7 @@ import {
   guaScriptureKey,
   resetGuaScriptureCache,
 } from "../src/renderers/liuyao/LiuYaoGuaCiPanel";
+import type { LiuYaoAnalysis } from "../src/renderers/liuyao/liuyaoTypes";
 
 /**
  * 六爻「概览 / 参考 / 卦辞」三段（原版右栏 6 个 TabPane 里原先缺失的三页）。
@@ -113,7 +119,7 @@ describe("六爻右栏六页签（概览 / 装卦 / 断诀 / 占类 / 参考 / �
     openPanel("参考");
     expect(screen.getByTestId("liuyao-reference")).toBeTruthy();
     openPanel("卦辞");
-    expect(await screen.findByText(/经文未取数：当前无有效卦象/)).toBeTruthy();
+    expect(await screen.findByText(/经文暂无数据：当前无有效卦象/)).toBeTruthy();
   });
 });
 
@@ -121,7 +127,7 @@ describe("概览页：聚合原版引擎真实字段", () => {
   it("世应 / 六亲落爻 / 动爻 / 卦身 与同一输入下引擎结果一致", async () => {
     const computed = sameCase();
     expect(computed.ok).toBe(true);
-    const result = computed.analysis;
+    const result = computed.analysis!;
     render(<LiuYaoNativeBoard chart={CHART} />);
     const overview = within(await screen.findByRole("tabpanel", { name: "概览" }));
     expect(overview.getByRole("heading", { name: "地天泰" })).toBeVisible();
@@ -130,8 +136,8 @@ describe("概览页：聚合原版引擎真实字段", () => {
     expect(summary.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const text = summary.textContent || "";
 
-    const shi = result.yaos.find((y: any) => y.shiYing === "世");
-    const ying = result.yaos.find((y: any) => y.shiYing === "应");
+    const shi = result.yaos!.find((y: any) => y.shiYing === "世")!;
+    const ying = result.yaos!.find((y: any) => y.shiYing === "应")!;
     expect(text).toContain(`世在 ${shi.pos} 爻`);
     expect(text).toContain(`应在 ${ying.pos} 爻`);
     const positions = within(summary).getByRole("group", { name: "世应" });
@@ -140,7 +146,7 @@ describe("概览页：聚合原版引擎真实字段", () => {
 
     // 六亲落爻：逐六亲列出真实爻位（地天泰：坤宫，六亲俱全）
     const groups = new Map<string, number[]>();
-    result.yaos.forEach((y: any) => {
+    result.yaos!.forEach((y: any) => {
       if (!y.liuqin) return;
       groups.set(y.liuqin, [...(groups.get(y.liuqin) || []), y.pos]);
     });
@@ -151,7 +157,7 @@ describe("概览页：聚合原版引擎真实字段", () => {
 
     // 动爻：二爻动 → 2 爻发动 + 之卦名（引擎 dongBian 真值）
     expect(text).toContain(`${computed.cast?.moving?.length} 爻发动`);
-    expect(text).toContain(String(result.dongBian.bianGua.name));
+    expect(text).toContain(String(result.dongBian!.bianGua!.name));
 
     // 卦名与卦身（引擎字段）
     expect(screen.getAllByText(/地天泰/).length).toBeGreaterThan(0);
@@ -227,7 +233,7 @@ describe("参考页：消费随包原版参考常量（liuyaoReference.js）", (
 
     // 持世六亲：取引擎的世爻六亲，该行必须标「◀持世」，且全页只点亮一行
     const computed = sameCase();
-    const shiLiuqin = computed.analysis.yaos.find((y: any) => y.shiYing === "世").liuqin;
+    const shiLiuqin = computed.analysis!.yaos!.find((y: any) => y.shiYing === "世")!.liuqin;
     expect(text).toContain(`${shiLiuqin}持世 ◀持世`);
     expect(text.split("◀持世").length - 1).toBe(1);
   });
@@ -258,7 +264,7 @@ describe("参考页：消费随包原版参考常量（liuyaoReference.js）", (
 
 describe("卦辞页：随包原版卦库（本 / 互 / 之）", () => {
   it("按六爻串取随包卦库原文件，逐字呈现卦辞与爻辞", async () => {
-    const entries = guaCiEntries({ castLines: [1, 1, 1, 0, 0, 0], result: sameCase().analysis });
+    const entries = guaCiEntries({ castLines: [1, 1, 1, 0, 0, 0], result: sameCase().analysis as unknown as LiuYaoAnalysis });
     expect(entries.map((e) => e.label)).toEqual(["本", "互", "之"]);
     expect(entries[0].key).toBe("111000");
     const ben = bundledGua("111000");
@@ -286,7 +292,7 @@ describe("卦辞页：随包原版卦库（本 / 互 / 之）", () => {
     openPanel("卦辞");
     await screen.findByTestId("liuyao-guaci");
 
-    const entries = guaCiEntries({ castLines: [1, 1, 1, 0, 0, 0], result: sameCase().analysis });
+    const entries = guaCiEntries({ castLines: [1, 1, 1, 0, 0, 0], result: sameCase().analysis as unknown as LiuYaoAnalysis });
     const huKey = entries[1].key;
     const bianKey = entries[2].key;
     expect(huKey).toMatch(/^[01]{6}$/);
@@ -307,7 +313,7 @@ describe("卦辞页：随包原版卦库（本 / 互 / 之）", () => {
     render(<LiuYaoNativeBoard chart={CHART} />);
     openPanel("卦辞");
     const panel = await screen.findByTestId("liuyao-guaci");
-    await waitFor(() => expect(panel.textContent).toMatch(/经文取数失败：.*HTTP 404/));
+    await waitFor(() => expect(panel.textContent).toMatch(/经文计算暂未完成：.*HTTP 404/));
     // 泰卦原文一个字都不许出现在错误态
     expect(panel.textContent).not.toContain(bundledGua("111000")["卦辞"]);
   });

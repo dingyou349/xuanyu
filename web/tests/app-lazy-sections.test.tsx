@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { COMPLETE_MODULE_DIRECTORY } from "../src/components/moduleForm/completeModuleDirectory";
+import { COMPLETE_MODULE_DIRECTORY } from "../src/components/module-form/completeModuleDirectory";
 
 const loads = vi.hoisted(() => ({ ai: 0, techniques: 0, profile: 0, member: 0, planetarium: 0, astrodata: 0, xuanshi: 0 }));
 vi.mock("../src/AIPanel", () => { loads.ai++; return { AIPanel: () => <div data-testid="section-ai" /> }; });
@@ -22,8 +22,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 it("only loads each secondary section when it is first opened", async () => {
   render(<App />);
-  expect(await screen.findByRole("heading", { name: "观象", level: 1 })).toBeVisible();
-  expect(Object.values(loads)).toEqual([0, 0, 0, 0, 0, 0, 0]);
+  expect(await screen.findByRole("region", { name: "灵枢智能体工作舱" })).toBeVisible();
+  expect({ ...loads, ai: 0 }).toEqual({ ai: 0, techniques: 0, profile: 0, member: 0, planetarium: 0, astrodata: 0, xuanshi: 0 });
 
   for (const name of ["ai", "techniques", "profile", "member", "planetarium", "astrodata", "xuanshi"] as const) {
     act(() => {

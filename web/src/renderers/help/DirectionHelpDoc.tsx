@@ -1,7 +1,7 @@
 // 星运 · 操作手册:右侧 33 个页签每个一章(左栏父级菜单按类分组),打开帮助停在当前页签那一章。
 // 章节正文分两个文件:direction/chaptersDirectional(方向 / 推运 / 推运图 / 工具)与 direction/chaptersTimelord(时主 / 返照 / 流年 / 历表)。
-import { Component } from 'react';
-import HelpBook, {type HelpContext,type HelpDocProps} from './HelpBook';
+
+import { createHelpDoc, type HelpContext } from './HelpBook';
 import { DIRECTION_CHAPTERS_A } from './direction/chaptersDirectional';
 import { DIRECTION_CHAPTERS_B } from './direction/chaptersTimelord';
 
@@ -24,12 +24,6 @@ export const HELP_BOOK = {
 	groups: GROUPS.map((g)=>({ key: g.key, label: g.label, chapters: pick(g.keys) })),
 };
 
-class DirectionHelpDoc extends Component<HelpDocProps>{
-	static book = HELP_BOOK;
-
-	render(){
-		return <HelpBook book={HELP_BOOK} ctx={this.props.ctx} compact={this.props.compact} />;
-	}
-}
+const DirectionHelpDoc = createHelpDoc(HELP_BOOK);
 
 export default DirectionHelpDoc;

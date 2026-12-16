@@ -1,105 +1,47 @@
-import type { CalculationSummary, Chart, SavedCalculation } from "../types";
+import type { Chart, SavedCalculation } from "../types";
 import { validatePcChart } from "../pc/contract";
 import { newLocalId } from "../platform/localId";
+import {
+  cloneJson,
+  isObject,
+  type ArchiveFields,
+  type ArchiveLifecycle,
+  type ArchiveMetadata,
+  type ArchiveRecord,
+  type ArchiveSummary,
+  type JsonObject,
+  type JsonValue,
+  type RecordType,
+} from "../types/archiveTypes";
 
-export { newLocalId };
-
-export type JsonValue = null | boolean | number | string | JsonValue[] | JsonObject;
-export interface JsonObject { [key: string]: JsonValue }
-export type RecordType = "chart" | "case";
-export interface LegacyArchive { format: string; raw: unknown; unmappedFields: string[] }
-export interface CloudSource { userId: string; id: string; revision: number }
-interface ArchiveFields {
-  formatVersion: 1;
-  id: string;
-  createdAt: string;
-  updatedAt: string;
-  recordType: RecordType;
-  name: string;
-  kind: string;
-  notes: string;
-  settings: JsonObject;
-  cloudSource?: CloudSource;
-  /** 原编号冲突时恢复出的副本；保留来源且不按 PC 原始编号去重。 */
-  recoveredFromId?: string;
-  /** 软删除时间；缺省或 null 表示活动档案，字符串表示在回收站中。 */
-  deletedAt?: string | null;
-  /** 标签，最多 MAX_TAGS 个，每个最多 MAX_TAG_LENGTH 个码点。 */
-  tags?: string[];
-  /** 置顶排序：列表排序时置顶档案优先。 */
-  pinned?: boolean;
-  /** 分组名；空字符串表示未分组。 */
-  group?: string;
-  /** ChartMemo 八路技法备注，键为技法 kind。 */
-  memos?: Record<string, string>;
-}
-export type ArchiveRecord = ArchiveFields & (
-  { chart: SavedCalculation; legacy?: LegacyArchive } | { chart?: SavedCalculation; legacy: LegacyArchive }
-);
-export interface ArchiveSummary extends ArchiveFields {
-  chart?: CalculationSummary;
-  legacy?: Omit<LegacyArchive, "raw">;
-  notesPreview: string;
-  restoreLabel?: "待适配 PC 档案";
-  /** Stable PC row identity, used only for duplicate detection. */
-  legacyIdentity?: string;
-}
-/** 读取时补齐的默认值：旧存档（无新字段）照此解释。 */
-export interface ArchiveLifecycle {
-  deletedAt: string | null;
-  tags: string[];
-  pinned: boolean;
-  group: string;
-  memos: Record<string, string>;
-}
-/** 回收站条目：完整记录 + 摘要 + 删除时间（保留原始计算结果，恢复不重算）。 */
-export interface TrashEntry {
-  id: string;
-  deletedAt: string;
-  record: ArchiveRecord;
-  summary: ArchiveSummary;
-  /** 恢复副本前预留的编号，使跨库操作失败后可以重试。 */
-  restoreAsId?: string;
-}
-/** 版本史快照：每次 update/rollback 保存的上一版完整记录。 */
-export interface ArchiveVersion {
-  versionId: string;
-  recordId: string;
-  /** 每盘单调递增的序号，决定新旧与淘汰顺序。 */
-  seq: number;
-  savedAt: string;
-  record: ArchiveRecord;
-}
-export interface ArchiveMetadata {
-  name?: string;
-  recordType?: RecordType;
-  notes?: string;
-  settings?: Record<string, unknown>;
-}
-export type ArchiveQuery = string | {
-  search?: string;
-  recordType?: RecordType;
-  kind?: string;
-  /** true 时列出回收站中的档案；缺省只列活动档案。 */
-  trash?: boolean;
-  /** 必须全部命中的标签（AND）。 */
-  tags?: string[];
-  /** 精确匹配的分组名。 */
-  group?: string;
-};
-export interface ImportConflict { id: string; existingId: string; reason: "id" | "legacy-identity" }
-export interface ImportResult { imported: number; skipped: number; conflicts: ImportConflict[]; total: number }
+export { newLocalId, isObject, cloneJson };
+export type {
+  JsonValue,
+  JsonObject,
+  RecordType,
+  LegacyArchive,
+  CloudSource,
+  ArchiveRecord,
+  ArchiveSummary,
+  ArchiveLifecycle,
+  TrashEntry,
+  ArchiveVersion,
+  ArchiveMetadata,
+  ArchiveQuery,
+  ImportConflict,
+  ImportResult,
+} from "../types/archiveTypes";
 
 export const MAX_IMPORT_RECORDS = 1000;
 export const MAX_IMPORT_BYTES = 50 * 1024 * 1024;
-export const MAX_RESULT_BYTES = 8 * 1024 * 1024;
-export const MAX_SETTINGS_BYTES = 256 * 1024;
-export const MAX_TAGS = 20;
-export const MAX_TAG_LENGTH = 40;
-export const MAX_GROUP_LENGTH = 60;
-export const MAX_MEMOS = 40;
-export const MAX_MEMO_KEY_LENGTH = 80;
-export const MAX_MEMO_LENGTH = 20000;
+const MAX_RESULT_BYTES = 8 * 1024 * 1024;
+const MAX_SETTINGS_BYTES = 256 * 1024;
+const MAX_TAGS = 20;
+const MAX_TAG_LENGTH = 40;
+const MAX_GROUP_LENGTH = 60;
+const MAX_MEMOS = 40;
+const MAX_MEMO_KEY_LENGTH = 80;
+const MAX_MEMO_LENGTH = 20000;
 /** 每盘保留的版本数上限（超出淘汰最旧）。 */
 export const MAX_VERSIONS = 20;
 /**
@@ -118,17 +60,13 @@ export const ARCHIVE_MEMO_KINDS: readonly { kind: string; label: string }[] = [
   { kind: "suzhan", label: "宿盘" },
 ];
 /** Replaced by the registered source host in the following renderer task. */
-export const PC_RENDERER_UNAVAILABLE = "PC 命盘的源渲染器尚未可用；档案已保留，可继续复制或导出备份。";
+export const PC_RENDERER_UNAVAILABLE = "该旧版桌面档案暂不支持在此还原盘面，原始记录已完整保留。";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function isObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value)
-    && Object.prototype.toString.call(value) === "[object Object]";
-}
 export function assertUuid(value: unknown, field = "id"): asserts value is string {
   if (typeof value !== "string" || !UUID.test(value)) throw new Error(`${field} must be a UUID`);
 }
-export function assertText(value: unknown, field: string, max: number, min = 0): asserts value is string {
+function assertText(value: unknown, field: string, max: number, min = 0): asserts value is string {
   if (typeof value !== "string" || [...value].length < min || [...value].length > max)
     throw new Error(`${field} must contain ${min}–${max} Unicode codepoints`);
 }
@@ -153,7 +91,6 @@ export function assertJson(value: unknown, field: string, ancestors = new Set<ob
   ancestors.delete(value);
 }
 export function utf8Bytes(text: string): number { return new TextEncoder().encode(text).byteLength; }
-export function cloneJson<T>(value: T): T { return JSON.parse(JSON.stringify(value)) as T; }
 export function validateMetadata(value: { name: unknown; recordType: unknown; notes: unknown; settings: unknown }): void {
   assertText(value.name, "name", 80);
   if (value.recordType !== "chart" && value.recordType !== "case") throw new Error("recordType must be chart or case");
@@ -208,8 +145,11 @@ export function validateChart(value: unknown): asserts value is Chart {
   } else if (typeof value.params.gender === "boolean") {
     value.params.gender = value.params.gender ? "male" : "female";
   }
-  for (const key of ["date", "time", "zone", "gender"])
+  for (const key of ["date", "time", "zone"])
     if (typeof value.params[key] !== "string") throw new Error(`chart.params.${key} must be a string`);
+  if (value.params.gender !== undefined && typeof value.params.gender !== "string") {
+    throw new Error("chart.params.gender must be a string");
+  }
   for (const key of ["latitude", "longitude"])
     if (typeof value.params[key] !== "number" || !Number.isFinite(value.params[key]))
       throw new Error(`chart.params.${key} must be a finite number`);
@@ -318,7 +258,9 @@ export function validateImport(value: unknown): asserts value is ArchiveRecord[]
     const deleted = Boolean(record.deletedAt);
     // Same-state repeats are classified as skips/conflicts by the importer.
     // A mixed active/trash ID or casing-only variant is ambiguous across stores.
-    if (existing && (existing.deleted !== deleted || existing.original !== record.id))
+    if (existing && existing.original !== record.id)
+      throw new Error("有多条档案使用同编号，只有字母大小写不同，请将这些档案分别导出");
+    if (existing && existing.deleted !== deleted)
       throw new Error("备份中有同编号的活动档案和回收站记录；请先在回收站恢复为独立档案，再重新备份");
     ids.set(id, { original: record.id, deleted });
   }
@@ -338,7 +280,7 @@ export function summarize(record: ArchiveRecord): ArchiveSummary {
     notesPreview: [...record.notes].slice(0, 200).join("") };
   if (chart) { const { result: _result, ...rest } = chart; summary.chart = rest; }
   if (legacy) summary.legacy = { format: legacy.format, unmappedFields: legacy.unmappedFields };
-  if (legacy && !chart) summary.restoreLabel = "待适配 PC 档案";
+  if (legacy && !chart) summary.restoreLabel = "旧版桌面档案";
   const identity = legacyIdentity(record);
   if (identity) summary.legacyIdentity = identity;
   return summary;

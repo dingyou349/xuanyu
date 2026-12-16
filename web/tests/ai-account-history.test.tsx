@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AIPanel } from "../src/AIPanel";
 import { setSession } from "../src/api";
-import { saveChatSessions, type ChatSession } from "../src/aiModelService";
+import { getDefaultCustomConfig, saveChatSessions, saveStoredCustomConfig, type ChatSession } from "../src/aiModelService";
 import type { Session } from "../src/types";
 
 const account = (id: string): Session => ({ accessToken: id, refreshToken: `refresh-${id}`, expiresIn: 900,
@@ -47,23 +47,28 @@ it("switches account history without showing the previous account or anonymous c
 });
 
 it("does not report the offline rule engine as a configured server model while logged out", async () => {
-  localStorage.setItem("horosa.ai.mode", "server");
+  localStorage.setItem("xuanyu.ai.mode", "server");
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ message: "unauthorized" }, { status: 401 })));
   await act(async () => { render(<AIPanel session={null} currentChart={null} />); });
-  await openAiSettingsTab("模型与接口");
-  expect(screen.getAllByText("登录并配置服务端模型后可用").length).toBeGreaterThan(0);
+  await openAiSettingsTab("模型与服务");
+  expect(screen.getAllByText(/登录后可用/).length).toBeGreaterThan(0);
   expect(screen.queryAllByText(/服务端模型: 本机规则生成/)).toHaveLength(0);
 });
 
 it("keeps signed-in chat history isolated on this device when cloud archives are off", async () => {
   vi.stubEnv("VITE_CLOUD_ARCHIVES_ENABLED", "false");
   saveChatSessions([conversation("anonymous", "访客历史")]);
-  const ownerKey = "horosa.ai.sessions.account.v1.A";
+  const ownerKey = "xuanyu.ai.sessions.account.v1.A";
   localStorage.setItem(ownerKey, JSON.stringify([
     { revision: 1, pending: false, session: conversation("existing", "原有账号历史") },
   ]));
-  localStorage.setItem("horosa.ai.mode", "platform");
-  const fetch = vi.fn(async (_url: string) => Response.json([]));
+  saveStoredCustomConfig({ ...getDefaultCustomConfig(), endpoint: "https://mock.example.test/v1", apiKey: "mock-key", model: "mock-model" });
+  localStorage.setItem("xuanyu.ai.mode", "custom");
+  const fetch = vi.fn(async (url: string) =>
+    url.endsWith("/chat/completions")
+      ? new Response('data: {"choices":[{"delta":{"content":"本地隔离回复"}}]}\n\ndata: [DONE]\n', { status: 200 })
+      : Response.json([]),
+  );
   vi.stubGlobal("fetch", fetch);
   setSession(account("A"));
   const view = render(<AIPanel session={account("A")} currentChart={null} />);

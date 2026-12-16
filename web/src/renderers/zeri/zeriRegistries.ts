@@ -21,6 +21,7 @@ import * as LRCT from "../../platform/zeri/liurengZeriConditionTypes.js";
 import * as SSCT from "../../platform/zeri/sanshiZeriConditionTypes.js";
 import * as QZCT from "../../platform/zeri/qizhengZeriConditionTypes.js";
 import * as INCT from "../../platform/zeri/indiaZeriConditionTypes.js";
+import { zeriErrorMessage, type ZeriConditionFieldSpec } from "./zeriTypes";
 
 export type ZeriJoiner = "all" | "any" | "xor";
 
@@ -48,7 +49,7 @@ export interface ZeriConditionTypeSpec {
   category?: string;
   label?: string;
   defaults?: Record<string, unknown>;
-  fields?: Array<Record<string, any>>;
+  fields?: ZeriConditionFieldSpec[];
   validate?: (params: Record<string, unknown>) => string;
   compile?: (params: Record<string, unknown>) => unknown;
   summary?: (params: Record<string, unknown>) => string;
@@ -209,7 +210,7 @@ export interface ZeriCompileOutcome {
   disabledLeaves: number;
 }
 
-export function countLeaves(node: ZeriUiNode, acc = { enabled: 0, disabled: 0 }) {
+function countLeaves(node: ZeriUiNode, acc = { enabled: 0, disabled: 0 }) {
   if ((node as ZeriUiNode).enabled === false) {
     if (!isUiGroup(node)) acc.disabled += 1;
     return acc;
@@ -232,8 +233,8 @@ export function compileUiTree(registry: ZeriConditionRegistry, tree: ZeriUiNode)
   try {
     const compiled = registry.compile(filtered);
     return { ok: true, compiled, enabledLeaves: counts.enabled, disabledLeaves: counts.disabled };
-  } catch (error: any) {
-    return { ok: false, error: String(error?.message ?? error), enabledLeaves: counts.enabled, disabledLeaves: counts.disabled };
+  } catch (error: unknown) {
+    return { ok: false, error: zeriErrorMessage(error, String(error)), enabledLeaves: counts.enabled, disabledLeaves: counts.disabled };
   }
 }
 

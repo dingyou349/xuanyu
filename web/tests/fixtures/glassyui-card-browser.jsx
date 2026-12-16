@@ -5,7 +5,7 @@ import { flushSync } from "react-dom";
 import "/src/styles/entry.ts";
 import { applyThemeCssVariables } from "/src/theme/themeConfig.ts";
 import { applyPaperTone } from "/src/shell/appearance.ts";
-import { XQCard } from "/src/components/xq-ui/XQCard.tsx";
+import { SurfaceCard } from "/src/components/ui/card.tsx";
 
 import { DivinationTimeField } from "/src/renderers/horary/DivinationTimeField.tsx";
 
@@ -31,7 +31,7 @@ const cardState = id => {
 applyThemeCssVariables("ink");
 flushSync(() => root.render(<>
   <style>{`.fixture-sticky-card { position: sticky; top: 2px; }`}</style>
-  <XQCard id="first" title="命盘"><span id="fixed" style={{position:"fixed",left:23,top:17}}>固定内容</span>首张卡片</XQCard>
+  <SurfaceCard id="first" title="命盘"><span id="fixed" style={{position:"fixed",left:23,top:17}}>固定内容</span>首张卡片</SurfaceCard>
   <div className="xy-card fixture-sticky-card" id="sticky">固定栏</div>
   <div className="xy-card" id="dynamic">动态面板</div>
   <div className="mobile-realm-tiles-grid">

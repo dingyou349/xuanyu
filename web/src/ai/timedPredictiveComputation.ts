@@ -1,17 +1,18 @@
 import { invokeAstroPredictiveNative } from '../direction/astroPredictiveNativeRpc';
 import { transitOrbDefault } from '../direction/transitOrbFollow';
 import { civilJdnOfYmd, civilLastDayOfMonth, parseCivilInputDate } from '../platform/calendar/civilCalendar';
-import { buildVerifiedAstroRadix, chartZoneCurrentCivil } from '../renderers/astroOriginalRadixParams';
+import { buildVerifiedAstroRadix, chartZoneCurrentCivil } from '../renderers/astro/astroOriginalRadixParams';
 import { buildPredictiveSnapshotText } from './original/predictive/predictiveAiSnapshot';
 import { natalChatObjFrom } from './original/predictive/panelAdapters';
 import { scanDates } from './progressionComputation';
 import { projectTechniqueText } from '../techniques/client';
+import { asRecord, type DataRecord } from './pairComputationSources';
 
-type Data = Record<string, any>;
+type Data = DataRecord;
 type TimedKey = 'profection' | 'solararc' | 'solarreturn' | 'lunarreturn' | 'givenyear';
 const text = (value: unknown) => String(value ?? '').trim();
 const pattern = /^(-?\d{4,5}-\d{2}-\d{2})[ T]((?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?)$/;
-function momentParts(value: string) {
+export function predictiveMomentParts(value: string) {
   const match = pattern.exec(value);
   return match && parseCivilInputDate(match[1]) ? { date: match[1], time: match[2] } : null;
 }
@@ -28,10 +29,10 @@ function birthdayMoment(birth: unknown, now: { date: string; time: string }): st
 }
 
 /** Reference's day/month/year scan uses the same clock time for each point. */
-export function scanPredictiveMoments(target: string, endValue: string, step: string) {
-  const start = momentParts(target);
-  if (!start) throw Error('推运目标日期或时间无效');
-  const end = momentParts(endValue);
+export function scanPredictiveMoments(target: string, endValue: string, step: string, invalidMessage = '推运目标日期或时间无效') {
+  const start = predictiveMomentParts(target);
+  if (!start) throw Error(invalidMessage);
+  const end = predictiveMomentParts(endValue);
   const a = parseCivilInputDate(start.date)!;
   const b = end ? parseCivilInputDate(end.date)! : null;
   const startDay = civilJdnOfYmd(a.year, a.month, a.day);
@@ -41,12 +42,12 @@ export function scanPredictiveMoments(target: string, endValue: string, step: st
   const scan = scanning ? scanDates(start.date, end!.date, step, end!.time.slice(0, 5) < start.time.slice(0, 5))
     : { points: [start.date], truncated: false };
   return { points: scan.points.map(date => scanning ? `${date} ${start.time.slice(0, 5)}` : target.replace('T', ' ')),
-    truncated: scan.truncated };
+    rawPoints: scan.points, startClock: start.time.slice(0, 5), truncated: scan.truncated };
 }
 
 /** Calculate each target from this natal source and format it like the reference mount. */
-export async function computeTimedPredictiveSnapshot(key: TimedKey, natal: Data, settings: Data, signal?: AbortSignal): Promise<string> {
-  const verified = buildVerifiedAstroRadix(natal);
+export async function computeTimedPredictiveSnapshot(key: TimedKey, natal: unknown, settings: Data, signal?: AbortSignal): Promise<string> {
+  const verified = buildVerifiedAstroRadix(natal as Parameters<typeof buildVerifiedAstroRadix>[0]);
   const chart = natalChatObjFrom(natal);
   if (!verified.hasBirth || !chart?.chart) throw Error(verified.reason || '缺少真实本命盘');
   const now = chartZoneCurrentCivil(new Date(), text(verified.params.zone));
@@ -73,7 +74,7 @@ export async function computeTimedPredictiveSnapshot(key: TimedKey, natal: Data,
   const sections: string[] = [];
   for (const [index, datetime] of scan.points.entries()) {
     if (signal?.aborted) throw Error('计算已取消');
-    const moment = momentParts(datetime)!;
+    const moment = predictiveMomentParts(datetime)!;
     const method = isSolarOrLunar ? 'solar_lunar_return' : key === 'givenyear' ? 'transits' : key === 'solararc' ? 'solar_arc' : 'profection';
     const result: Data = await invokeAstroPredictiveNative('astro_predictive_native', { method, params: {
       ...nativeParams, datetime, dirZone, asporb, nodeRetrograde,
@@ -86,12 +87,15 @@ export async function computeTimedPredictiveSnapshot(key: TimedKey, natal: Data,
         returnLon: text(hasDirLon ? dirLon : verified.params.lon) } : key === 'givenyear' ? { dirLat, dirLon } : {}),
     } });
     if (signal?.aborted) throw Error('计算已取消');
-    if (!Array.isArray(result?.chart?.objects) || !result.chart.objects.length || !Array.isArray(result.chart.aspects))
+    const resultChart = asRecord(result.chart);
+    const resultDirInner = asRecord(asRecord(result.dirChart).chart);
+    if (!Array.isArray(resultChart.objects) || !resultChart.objects.length || !Array.isArray(resultChart.aspects))
       throw Error('推运未返回真实星体位置或相位结构');
-    if (isSolarOrLunar && (!text(result.date) || !Array.isArray(result.dirChart?.chart?.objects) || !result.dirChart.chart.objects.length))
+    if (isSolarOrLunar && (!text(result.date) || !Array.isArray(resultDirInner.objects) || !resultDirInner.objects.length))
       throw Error('返照未返回真实时刻和独立星盘');
     const params = { ...base, datetime, ...(key === 'profection' ? { profGrain: settings.profGrain, profStart: settings.profStart } : {}) };
-    const snapshot = result.techniqueResult ? projectTechniqueText(result.techniqueResult)
+    const snapshot = result.techniqueResult
+      ? projectTechniqueText(result.techniqueResult as Parameters<typeof projectTechniqueText>[0])
       : buildPredictiveSnapshotText(chart, params, result, key);
     if (!snapshot.trim()) throw Error('推运快照缺少实际数据');
     sections.push(scan.points.length > 1 ? `—— 时段 ${index + 1}/${scan.points.length} · ${datetime} ——\n${snapshot}` : snapshot);

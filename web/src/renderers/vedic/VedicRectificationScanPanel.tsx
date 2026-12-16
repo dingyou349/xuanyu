@@ -1,4 +1,4 @@
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import { NativeSelect as ShadcnNativeSelect } from "@/components/ui/native-select";
 import { Button as ShadcnButton } from "@/components/ui/button";
@@ -94,78 +94,75 @@ export function VedicRectificationScanPanel({fields,chartParams}:{
         !Number.isInteger(data.resolution.suggestedStepSeconds)||
         data.top.some(c=>!Number.isFinite(c.score?.total)||
           !Number.isFinite(c.ascLon)||!Number.isFinite(c.moonLon))){
-        throw new Error("原生校时扫描响应缺少完整候选证据，拒绝展示虚构结果。");
+        throw new Error("校时扫描未返回完整候选数据，请稍后重试。");
       }
       setResult(data);
     }catch(e){setError(e instanceof Error?e.message:String(e));}
     finally{setLoading(false);}
   }
-  return <section aria-label="印度出生时间原生校正扫描"
-    className="horosa-india-data-list" style={{
-      padding:12,borderTop:"1px solid var(--border-gold)",display:"grid",gap:9
-    }}>
-    <h3 style={{fontSize:13,margin:0}}>半自动出生时间校正 · Swiss 全候选扫描</h3>
-    <p style={{fontSize:11,margin:0}}>
+  return <section aria-label="印度出生时间校正扫描" className="xuanyu-india-data-list vedic-horary-panel">
+    <h3 className="vedic-horary-title">半自动出生时间校正 · 全候选扫描</h3>
+    <p className="vedic-horary-lead">
       使用当前出生日期、时分、经纬度、时区与印度岁差制。
       仅提供证据与排序，不自动修改出生时间；请人工核验事件。
     </p>
-    <label>出生时刻左右扫描窗口（分钟 1–240）
-      <ShadcnInput unstyled aria-label="校时扫描窗口" type="number" min="1" max="240"
+    <label className="vedic-horary-field">出生时刻左右扫描窗口（分钟 1–240）
+      <ShadcnInput aria-label="校时扫描窗口" type="number" min="1" max="240"
         value={windowMin} onChange={e=>{setWindowMin(e.target.value);setResult(null);}}/>
     </label>
-    <label>候选采样步长（秒 1–600）
-      <ShadcnInput unstyled aria-label="校时扫描步长" type="number" min="1" max="600"
+    <label className="vedic-horary-field">候选采样步长（秒 1–600）
+      <ShadcnInput aria-label="校时扫描步长" type="number" min="1" max="600"
         value={stepSec} onChange={e=>{setStepSec(e.target.value);setResult(null);}}/>
     </label>
-    <label>排名候选数 Top-K（1–10）
-      <ShadcnInput unstyled aria-label="校时 Top-K" type="number" min="1" max="10"
+    <label className="vedic-horary-field">排名候选数 Top-K（1–10）
+      <ShadcnInput aria-label="校时 Top-K" type="number" min="1" max="10"
         value={topK} onChange={e=>{setTopK(e.target.value);setResult(null);}}/>
     </label>
-    <label>Ruling Planets 参照来源
-      <ShadcnNativeSelect unstyled aria-label="校时 RP 来源" value={rpSource}
+    <label className="vedic-horary-field">主宰星（RP）参照来源
+      <ShadcnNativeSelect aria-label="校时 RP 来源" value={rpSource}
         onChange={e=>{setRpSource(e.target.value);setResult(null);}}>
-        <option value="anchor">出生原时刻 anchor</option>
-        <option value="candidate">候选时刻 candidate（剔除自指）</option>
+        <option value="anchor">出生原时刻</option>
+        <option value="candidate">候选时刻（剔除自指）</option>
         <option value="custom">自定义主星集合</option>
       </ShadcnNativeSelect>
     </label>
-    {rpSource==="custom"&&<label>自定义 RP（英文行星名逗号分隔）
-      <ShadcnInput unstyled aria-label="校时自定义 RP" value={customRp}
+    {rpSource==="custom"&&<label className="vedic-horary-field">自定义主宰星（英文行星名逗号分隔）
+      <ShadcnInput aria-label="校时自定义 RP" value={customRp}
         onChange={e=>{setCustomRp(e.target.value);setResult(null);}}/>
       <small>可选：{planets.join("、")}</small>
     </label>}
-    <fieldset aria-label="校时历史事件" style={{display:"grid",gap:8}}>
+    <fieldset aria-label="校时历史事件" className="vedic-horary-fieldset">
       <legend>已知历史事件（最多 12 项）</legend>
-      {events.map((ev,i)=><div key={i} style={{display:"grid",gap:5}}>
-        <label>事件类型 {i+1}
-          <ShadcnNativeSelect unstyled aria-label={`校时事件${i+1}类型`} value={ev.kind}
+      {events.map((ev,i)=><div key={i} className="vedic-horary-event-card">
+        <label className="vedic-horary-field">事件类型 {i+1}
+          <ShadcnNativeSelect aria-label={`校时事件${i+1}类型`} value={ev.kind}
             onChange={e=>updateEvent(i,"kind",e.target.value)}>
             {(Object.keys(kinds) as EventKind[]).map(k=>
               <option key={k} value={k}>{kinds[k]}</option>)}
           </ShadcnNativeSelect>
         </label>
-        <label>事件日期 {i+1}
-          <ShadcnInput unstyled aria-label={`校时事件${i+1}日期`} type="date" value={ev.date}
+        <label className="vedic-horary-field">事件日期 {i+1}
+          <ShadcnInput aria-label={`校时事件${i+1}日期`} type="date" value={ev.date}
             onChange={e=>updateEvent(i,"date",e.target.value)}/>
         </label>
-        {ev.kind==="custom"&&<label>事件宫位（1–12，逗号分隔）
-          <ShadcnInput unstyled aria-label={`校时事件${i+1}宫位`} value={ev.houses}
+        {ev.kind==="custom"&&<label className="vedic-horary-field">事件宫位（1–12，逗号分隔）
+          <ShadcnInput aria-label={`校时事件${i+1}宫位`} value={ev.houses}
             onChange={e=>updateEvent(i,"houses",e.target.value)}/>
         </label>}
-        <ShadcnButton unstyled type="button" onClick={()=>{
+        <ShadcnButton variant="outline" size="xs" type="button" onClick={()=>{
           setEvents(v=>v.filter((_,j)=>j!==i));setResult(null);
         }}>移除事件 {i+1}</ShadcnButton>
       </div>)}
-      <ShadcnButton unstyled type="button" disabled={events.length>=12} onClick={()=>{
+      <ShadcnButton variant="outline" size="sm" type="button" disabled={events.length>=12} onClick={()=>{
         setEvents(v=>[...v,{kind:"career",date:"",houses:""}]);setResult(null);
       }}>添加历史事件</ShadcnButton>
     </fieldset>
-    <ShadcnButton unstyled type="button" disabled={!valid||loading} onClick={()=>{void scan();}}>
-      {loading?"真实 Swiss 扫描中…":"执行原生出生时间校正扫描"}
+    <ShadcnButton variant="default" size="sm" type="button" disabled={!valid||loading} onClick={()=>{void scan();}}>
+      {loading?"正在扫描候选时刻…":"执行出生时间校正扫描"}
     </ShadcnButton>
-    {error&&<ResultFeedback  error={<>{error}</>} />}
-    {result&&<article aria-label="出生时间校正原生扫描结果">
-      <h4 style={{fontSize:12}}>校时候选与采样可信度</h4>
+    {error&&<ResultFeedback error={<>{error}</>} />}
+    {result&&<article className="vedic-horary-result" aria-label="出生时间校正扫描结果">
+      <h4 className="vedic-horary-subtitle">校时候选与采样可信度</h4>
       <p>原始时刻：{result.anchorTime}；共扫描 {result.candidates} 个候选；
         步长：{result.stepSeconds} 秒；窗口 ±{result.windowMinutes} 分钟</p>
       <p>最大上升跨度：{result.resolution.maxLagnaDeltaDeg.toFixed(4)}°；
@@ -174,7 +171,7 @@ export function VedicRectificationScanPanel({fields,chartParams}:{
       <p>RP：{result.rpSource}；判据：
         {result.criteriaActive.join(" / ")}；
         曜日：民用 {result.vara?.civil}／日出 {result.vara?.sunrise}</p>
-      <h4 style={{fontSize:12}}>Top-K 候选评分</h4>
+      <h4 className="vedic-horary-subtitle">Top-K 候选评分</h4>
       <ol>{result.top.map((c,i)=><li key={i}>
         <strong>{c.time}</strong>（{c.offsetSeconds>=0?"+":""}{c.offsetSeconds}s）
         · 总分 {c.score?.total} · 上升 {c.ascLon?.toFixed(5)}°
@@ -183,11 +180,11 @@ export function VedicRectificationScanPanel({fields,chartParams}:{
         <small>（PP {c.score?.parts.pranapada} / RP {c.score?.parts.rp} /
           事件 {c.score?.parts.events}）</small>
       </li>)}</ol>
-      <h4 style={{fontSize:12}}>连续 KP 子主区间</h4>
+      <h4 className="vedic-horary-subtitle">连续 KP 子主区间</h4>
       <ul>{result.runs.lagnaSubLord.map((run,i)=><li key={i}>
         {run.fromTime}–{run.toTime} · {run.value||"未知"}（{run.count} 点）
       </li>)}</ul>
-      <p style={{fontSize:11}}>{result.disclaimer}</p>
+      <p className="vedic-horary-note">{result.disclaimer}</p>
     </article>}
   </section>;
 }

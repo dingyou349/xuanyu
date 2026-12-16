@@ -15,9 +15,8 @@ import { pointerToLocal } from './zoomDomain.js';
 import { createDeferredResizeObserver } from './deferredResizeObserver.js';
 import { climesLines, ECLIPSE_TYPE_CN } from './acgLayers.js';
 
-// Two appearance themes (follow the app's data-horosa-appearance). Planet colours stay
-// recognisable but are deepened in light mode; the casing/label-chip flip so lines and
-// labels read on either basemap.
+// Three appearance themes (ink -> dark, paper -> light, snow -> snow via data-theme + data-xuanyu-tone).
+// Planet colours stay recognisable and deepened in light/snow modes; snow uses cool alabaster/slate-emerald.
 const THEMES = {
 	dark: {
 		ocean: '#0e1521', land: '#1d2735', border: '#33445a', grid: '#2a384d', gridOpacity: 0.55,
@@ -27,11 +26,11 @@ const THEMES = {
 		markerFill: '#ffffff', markerStroke: 'rgba(7,11,18,0.7)',
 		tipBg: 'rgba(16,20,28,0.95)', tipFg: '#f0f3f8', tipBorder: 'rgba(255,255,255,0.12)',
 		colors: {
-			Sun: '#F2A93B', Moon: '#9FB2C9', Mercury: '#39B5A6', Venus: '#E07AB0', Mars: '#E2493B',
-			Jupiter: '#8C82F0', Saturn: '#C79A5E', Uranus: '#34C5D6', Neptune: '#6E90F2', Pluto: '#AEB4BD',
-			'North Node': '#D98C4A', 'South Node': '#C9B07A', Chiron: '#5DAE54',
-			'Dark Moon': '#B188DA', 'Purple Clouds': '#CB8BD9',
-			Ceres: '#7FB069', Pallas: '#C99BD6', Juno: '#E0A458', Vesta: '#D4726A', Eris: '#8A94A6',
+			Sun: '#F2A93B', Moon: '#A7BAE9', Mercury: '#3FB8A4', Venus: '#E676AB', Mars: '#E63931',
+			Jupiter: '#8B84F3', Saturn: '#B28643', Uranus: '#2EC3D5', Neptune: '#5897E9', Pluto: '#BCC1C7',
+			'North Node': '#E1884F', 'South Node': '#C9B181', Chiron: '#289630',
+			'Dark Moon': '#9472B1', 'Purple Clouds': '#CC69F1',
+			Ceres: '#82B16B', Pallas: '#CA99D6', Juno: '#FEBE97', Vesta: '#D57671', Eris: '#8C95A8',
 		},
 	},
 	light: {
@@ -42,37 +41,58 @@ const THEMES = {
 		markerFill: '#222831', markerStroke: 'rgba(255,255,255,0.92)',
 		tipBg: 'rgba(28,33,42,0.96)', tipFg: '#f4f6fa', tipBorder: 'rgba(0,0,0,0.18)',
 		colors: {
-			Sun: '#DD8E12', Moon: '#4F6F9C', Mercury: '#1C9A8C', Venus: '#CF4F92', Mars: '#CC382B',
-			Jupiter: '#5A4BC0', Saturn: '#866428', Uranus: '#108EA0', Neptune: '#3357C4', Pluto: '#565C66',
-			'North Node': '#BC6A28', 'South Node': '#937B3F', Chiron: '#358230',
-			'Dark Moon': '#7E52B6', 'Purple Clouds': '#9A55AE',
-			Ceres: '#5E9147', Pallas: '#A768B8', Juno: '#C48328', Vesta: '#B4534B', Eris: '#6A7486',
+			Sun: '#A87406', Moon: '#396CB0', Mercury: '#049886', Venus: '#CB4F8E', Mars: '#E22B07',
+			Jupiter: '#594BBB', Saturn: '#7A5A27', Uranus: '#108CA0', Neptune: '#034388', Pluto: '#4D5055',
+			'North Node': '#AF5504', 'South Node': '#8A7D4C', Chiron: '#1E7424',
+			'Dark Moon': '#715185', 'Purple Clouds': '#A72AA7',
+			Ceres: '#619347', Pallas: '#A169B7', Juno: '#AF7C59', Vesta: '#AD5349', Eris: '#697284',
+		},
+	},
+	snow: {
+		ocean: '#eef3f7', land: '#f7f9fb', border: '#c5ced8', grid: '#d6dee7', gridOpacity: 0.8,
+		casing: 'rgba(255,255,255,0.96)',
+		chipBg: '#ffffff', chipBorder: 'rgba(11,82,69,0.72)',
+		geo: { equator: '#5f6f7d', ecliptic: '#7B591B', tropic: '#7c8b99', paran: '#17528A', eclipse: 'var(--xy-accent)', climes: 'var(--xy-gold)' },
+		markerFill: '#0B5245', markerStroke: 'rgba(255,255,255,0.96)',
+		tipBg: 'rgba(29,29,31,0.94)', tipFg: '#f5f5f7', tipBorder: 'rgba(255,255,255,0.14)',
+		colors: {
+			Sun: '#9A6B06', Moon: '#1D5799', Mercury: '#0B6E63', Venus: '#B03D78', Mars: '#C0392B',
+			Jupiter: '#5441A8', Saturn: '#75531C', Uranus: '#0D788A', Neptune: '#144B8C', Pluto: '#42464D',
+			'North Node': '#A04D0A', 'South Node': '#7B6D38', Chiron: '#165E43',
+			'Dark Moon': '#684588', 'Purple Clouds': '#942894',
+			Ceres: '#4D7C38', Pallas: '#8D52A6', Juno: '#996441', Vesta: '#A0423B', Eris: '#586274',
 		},
 	},
 };
 const AstroColor = THEMES.dark.colors;
 
-// 供罗盘盘面等外部组件取同款行星色(按外观主题)。
-export function acgColors(dark) { return (dark ? THEMES.dark : THEMES.light).colors; }
+// 供罗盘盘面等外部组件取同款行星色(按外观主题;保留 boolean 兼容,另支持 'snow')。
+export function acgColors(dark) {
+	if (dark === 'snow') return THEMES.snow.colors;
+	return (dark ? THEMES.dark : THEMES.light).colors;
+}
 
-// Basemap style presets (original designs; orthogonal to light/dark). Each only
+// Basemap style presets (original designs; orthogonal to ink/paper/snow). Each only
 // overrides terrain tones — geo/planet colours come from the theme.
 const STYLES = {
-	classic: { name: '标准', light: {}, dark: {} },
+	classic: { name: '标准', light: {}, dark: {}, snow: {} },
 	minimal: {
 		name: '简约',
 		light: { land: '#eef0ed', border: '#dde0e1', grid: '#e7eaed', gridOpacity: 0.3 },
 		dark: { land: '#161c26', border: '#212a38', grid: '#1b2430', gridOpacity: 0.28 },
+		snow: { land: '#f4f6f9', border: '#dbe1e8', grid: '#e6ebf0', gridOpacity: 0.3 },
 	},
 	atlas: {
 		name: '政区',
 		light: { ocean: '#cfe1ef', land: '#ece4d2', border: '#b6a888', grid: '#bcc8d4', gridOpacity: 0.55 },
 		dark: { ocean: '#0a121f', land: '#27313f', border: '#48586f', grid: '#30404f', gridOpacity: 0.6 },
+		snow: { ocean: '#dde9f3', land: '#f1f4f7', border: '#b3c0cd', grid: '#c5d1dc', gridOpacity: 0.52 },
 	},
 	noir: {
 		name: '单色',
 		light: { ocean: '#ebebec', land: '#d8d8da', border: '#bcbcbf', grid: '#dedee0', gridOpacity: 0.45 },
 		dark: { ocean: '#0c0c0e', land: '#1c1c20', border: '#35353b', grid: '#212125', gridOpacity: 0.45 },
+		snow: { ocean: '#eef0f3', land: '#e1e4e8', border: '#bec3cc', grid: '#e3e6eb', gridOpacity: 0.42 },
 	},
 };
 
@@ -98,8 +118,14 @@ const GEO_META = {
 
 function readAppearance() {
 	if (typeof document !== 'undefined') {
-		const a = document.documentElement.getAttribute('data-horosa-appearance');
-		if (a === 'dark' || a === 'light') return a;
+		const root = document.documentElement;
+		const theme = root.getAttribute('data-theme');
+		const tone = root.getAttribute('data-xuanyu-tone');
+		if (theme === 'ink') return 'dark';
+		if (theme === 'paper') return tone === 'snow' ? 'snow' : 'light';
+		const a = root.getAttribute('data-horosa-appearance');
+		if (a === 'dark') return 'dark';
+		if (a === 'light') return tone === 'snow' ? 'snow' : 'light';
 	}
 	if (typeof window !== 'undefined' && window.matchMedia) {
 		return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -162,6 +188,10 @@ class AcgD3Map extends Component {
 		this.ro = createDeferredResizeObserver(this.onResize);
 		if (this.ro && this.hostRef.current) this.ro.observe(this.hostRef.current);
 		this._detachAppearance = watchChartAppearance(this.onAppearance);
+		if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined' && document.documentElement) {
+			this._themeObserver = new MutationObserver(this.onAppearance);
+			this._themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-xuanyu-tone', 'data-horosa-appearance'] });
+		}
 		this.rebuild();
 	}
 
@@ -191,6 +221,7 @@ class AcgD3Map extends Component {
 	componentWillUnmount() {
 		if (this.ro) this.ro.disconnect();
 		if(this._detachAppearance){ this._detachAppearance(); this._detachAppearance = null; }
+		if(this._themeObserver){ this._themeObserver.disconnect(); this._themeObserver = null; }
 	}
 
 	onAppearance() {

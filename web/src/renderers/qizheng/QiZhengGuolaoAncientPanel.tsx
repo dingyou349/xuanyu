@@ -3,6 +3,8 @@ import { Input as ShadcnInput } from "@/components/ui/input";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import React,{useEffect,useMemo,useState} from "react";
 import {invokeQizhengElectionRpc} from "./qizhengElectionRpc";
+import {asBodyList,extractChartFromRoot} from "./qizhengRecordHelpers";
+import type {QizhengRecord,QizhengRootResult} from "./qizhengTypes";
 const labels={
  jiyuanTable:"纪元法 · 二十八宿立成",jintuiTable:"进退法 · 二十八宿立成",
  huiyuanTable:"会圆法 · 二十八宿立成",
@@ -27,7 +29,7 @@ function present(method:Method,v:unknown):string{
  if(typeof v==="string"||typeof v==="number")return String(v);
  return "返回格式不可识别";
 }
-export function QiZhengGuolaoAncientPanel({rootValue}:{rootValue:Record<string,any>|undefined}){
+export function QiZhengGuolaoAncientPanel({rootValue}:{rootValue:QizhengRootResult|QizhengRecord|undefined}){
  const [method,setMethod]=useState<Method>("jiyuanTable");
  const [obliquity,setObliquity]=useState("23.9");
  const [ra,setRa]=useState("");
@@ -42,11 +44,11 @@ export function QiZhengGuolaoAncientPanel({rootValue}:{rootValue:Record<string,a
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
  const points=useMemo(()=>{
-  const chart=rootValue?.qizheng?.chart??rootValue?.chart??rootValue?.qizheng??{};
-  const objects=chart.objects??chart.planets??[];
-  return Array.isArray(objects)?objects.filter((o:any)=>typeof o?.id==="string"&&
-    typeof (o.lon??o.longitude)==="number"&&Number.isFinite(o.lon??o.longitude))
-   .map((o:any)=>({id:o.id as string,lon:(o.lon??o.longitude) as number})):[] as {id:string;lon:number}[];
+  const chart=extractChartFromRoot(rootValue);
+  const objects=asBodyList(chart.objects??chart.planets);
+  return objects
+   .filter((o)=>typeof o.id==="string"&&typeof (o.lon??o.longitude)==="number"&&Number.isFinite(o.lon??o.longitude))
+   .map((o)=>({id:o.id as string,lon:(o.lon??o.longitude) as number}));
  },[rootValue]);
  useEffect(()=>{setResult(undefined);setHasResult(false);setError("");},
  [method,obliquity,ra,zhoutian,stem,lifeBranch,star,branch,point,rootValue]);
@@ -118,9 +120,9 @@ export function QiZhengGuolaoAncientPanel({rootValue}:{rootValue:Record<string,a
     {BRANCHES.map(x=><option key={x}>{x}</option>)}</ShadcnNativeSelect></label>
   </>}
   <ShadcnButton unstyled type="button" disabled={busy||(method==="palaceIndex"&&!points.length)}
-   onClick={()=>{void calculate();}}>{busy?"原生计算中…":"运行算法"}</ShadcnButton>
+   onClick={()=>{void calculate();}}>{busy?"推算中…":"运行算法"}</ShadcnButton>
   {error&&<p role="alert">{error}</p>}
-  {hasResult&&<div aria-label="古法原生计算结果" style={{overflowWrap:"anywhere",lineHeight:1.8}}>
+  {hasResult&&<div aria-label="古法计算结果" style={{overflowWrap:"anywhere",lineHeight:1.8}}>
    {present(method,result)}</div>}
  </section>;
 }

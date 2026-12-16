@@ -9,7 +9,7 @@ import * as progressApi from '../test-maintenance/progress.mjs';
 import { foldEvents, observationFromVitest } from '../test-maintenance/ledger.mjs';
 
 function owned(t) {
-  const root = mkdtempSync(join(tmpdir(), 'horosa-progress-'));
+  const root = mkdtempSync(join(tmpdir(), 'xuanyu-progress-'));
   t.after(() => {
     assert.ok(!relative(realpathSync(tmpdir()), realpathSync(root)).startsWith('..'));
     rmSync(root, { recursive: true });

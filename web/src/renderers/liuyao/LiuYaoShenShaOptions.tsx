@@ -1,19 +1,20 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button as ShadcnButton } from "@/components/ui/button";
-import { XQModal } from "../../components/xq-ui/XQModal";
+import { AppModal } from "../../components/ui/adaptive-dialog";
 import { SHENSHA_META, DEFAULT_SHENSHA_SET } from "../../platform/liuyao/liuyaoShenSha.js";
 import { SHENSHA_EX, yueLingNames } from "../../platform/liuyao/liuyaoShenShaEx.js";
 import { LiuYaoSelect } from "./LiuYaoSelect";
+import type { LiuYaoSettings, LiuYaoShenShaConfig } from "./liuyaoTypes";
 
-export const basicShenShaNames = (): string[] => SHENSHA_META.map((item: { name: string }) => item.name);
-export const extendedShenShaNames = (): string[] => Array.from(new Set<string>(
+const basicShenShaNames = (): string[] => SHENSHA_META.map((item: { name: string }) => item.name);
+const extendedShenShaNames = (): string[] => Array.from(new Set<string>(
   (SHENSHA_EX as Array<{ name: string }>).map(item => item.name).concat(yueLingNames()),
 ));
 
 type GroupKey = "shensha" | "shenshaEx";
 type Props = {
   open: boolean;
-  settings: any;
+  settings: LiuYaoSettings;
   onClose: () => void;
   finalFocus: () => HTMLElement | null;
   setOption: (key: GroupKey, patch: Record<string, unknown>) => void;
@@ -26,7 +27,7 @@ export function LiuYaoShenShaOptions({ open, settings, onClose, finalFocus, setO
   const extraNames = extendedShenShaNames();
   const base = settings.shensha;
   const extra = settings.shenshaEx;
-  const group = (key: GroupKey, title: string, all: string[], value: any) => {
+  const group = (key: GroupKey, title: string, all: string[], value: LiuYaoShenShaConfig | null | undefined) => {
     const on = Boolean(value?.on);
     const selected: string[] = Array.isArray(value?.set) ? value.set : all;
     const defaultSelection = key === "shensha" ? DEFAULT_SHENSHA_SET.slice() : null;
@@ -63,11 +64,11 @@ export function LiuYaoShenShaOptions({ open, settings, onClose, finalFocus, setO
     );
   };
   return (
-    <XQModal open={open} title="神煞选项" width={640} footer={null} onClose={onClose} finalFocus={finalFocus}>
+    <AppModal open={open} title="神煞选项" width={640} footer={null} onClose={onClose} finalFocus={finalFocus}>
       <div className="xy-liuyao-shensha-options">
         {group("shensha", "基础神煞", baseNames, base)}
         {group("shenshaEx", "扩展神煞", extraNames, extra)}
       </div>
-    </XQModal>
+    </AppModal>
   );
 }

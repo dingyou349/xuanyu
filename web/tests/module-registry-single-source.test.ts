@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { COMPLETE_MODULE_DIRECTORY } from "../src/components/moduleForm/completeModuleDirectory";
+import { COMPLETE_MODULE_DIRECTORY } from "../src/components/module-form/completeModuleDirectory";
 import {
   baseModules,
   CLIENT_STANDALONE_MODULES,
   DEFAULT_SHORTCUT_KINDS,
-} from "../src/components/moduleForm/moduleConstants";
+} from "../src/components/module-form/moduleConstants";
 import {
   CAPABILITY_KINDS,
   MODULE_BY_KIND,
@@ -12,7 +12,7 @@ import {
   REGISTERED_MODULE_KINDS,
   REGISTRY_DIAGNOSTICS,
   getModuleDefinition,
-} from "../src/components/moduleForm/moduleRegistry";
+} from "../src/components/module-form/moduleRegistry";
 import { TECHNIQUE_MENU } from "../src/design/techniqueMenu";
 
 /**

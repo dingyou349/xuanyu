@@ -30,7 +30,7 @@ test('前端测试使用直接进程调用、禁用快照修改和监听浏览�
   assert.ok(cmd.args.includes('--no-allowOnly'));
   assert.ok(cmd.args.includes('--maxWorkers=2'));
   assert.ok(cmd.args.includes('tests/a.test.ts'));
-  assert.equal(cmd.env.HOROSA_RUN_LISTENING_TESTS, '0');
+  assert.equal(cmd.env.XUANYU_RUN_LISTENING_TESTS, '0');
   assert.ok(cmd.args.some(x => x.endsWith('progress-reporter.mjs')));
 });
 
@@ -41,13 +41,16 @@ test('明确指定已合并文件时运行目标套件，多个旧路径不会�
   assert.ok(!cmd.args.includes('tests/archive-memo.test.ts'));
 });
 
-test('拒绝透传选项、仓库外路径和默认排除的危险数据库测试', () => {
+test('拒绝透传选项、仓库外路径和非 Web Vitest 范围', () => {
   for (const inputs of [['--update'], ['web/tests/../../other.test.ts'], ['web/tests/a.browser.test.ts']]) {
     assert.throws(() => buildVitestCommand(root, { suite: 'web', mode: 'files', inputs, report: 'tmp' }));
   }
-  assert.throws(() => buildVitestCommand(root, { suite: 'cloud', mode: 'files', inputs: ['backend/cloud-node/test/db.integration.test.ts'], report: 'tmp' }), /数据库/);
-  const cloud = buildVitestCommand(root, { suite: 'cloud', mode: 'full', inputs: [], report: 'tmp' });
-  assert.equal(cloud.env.HOROSA_RUN_PG_TESTS, '0');
+  assert.throws(() => buildVitestCommand(root, { suite: 'cloud', mode: 'full', inputs: [], report: 'tmp' }));
+  const cloud = buildGateCommand(root, 'cloud');
+  assert.ok(cloud.args.includes('test'));
+  assert.ok(cloud.args.some(arg => arg.endsWith('cloud-go')));
+  const cloudVet = buildGateCommand(root, 'cloud-types-all');
+  assert.ok(cloudVet.args.includes('vet'));
 });
 
 test('Rust 门禁复用仓库 target，关闭增量编译并在失败后继续其余目标', () => {
@@ -74,7 +77,7 @@ test('自动复跑有时间上限，超时不会被当成成功', () => {
 });
 
 test('提交提示真实执行测试，记录失败和空结果，通过也不能作为历史问题的复测证据', (t) => {
-  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'horosa-advisory-'));
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'xuanyu-advisory-'));
   t.after(() => {
     assert.equal(realpathSync(dir), dir);
     assert.ok(!relative(realpathSync(tmpdir()), dir).startsWith('..'));
@@ -118,7 +121,7 @@ test('提交提示真实执行测试，记录失败和空结果，通过也不�
 });
 
 test('安装自己的钩子保持幂等，拒绝覆盖其他钩子并保留 LFS', (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'horosa-hook-'));
+  const dir = mkdtempSync(join(tmpdir(), 'xuanyu-hook-'));
   t.after(() => {
     assert.equal(realpathSync(dir), dir);
     assert.ok(!relative(realpathSync(tmpdir()), dir).startsWith('..'));

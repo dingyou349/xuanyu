@@ -4,7 +4,6 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { chooseSelectValue } from "./helpers/select";
 import { CalendarAlmanacBoard } from "../src/renderers/calendar/CalendarAlmanacBoard";
 import { RiziDayPanel } from "../src/renderers/calendar/RiziDayPanel";
-import { LiuYaoBoard } from "../src/renderers/LiuYaoBoard";
 import { LiuYaoGuaCiPanel } from "../src/renderers/liuyao/LiuYaoGuaCiPanel";
 import { QimenCoreFamiliesPanel } from "../src/renderers/qimen/QimenCoreFamiliesPanel";
 import { ZiWeiMobileCards } from "../src/renderers/ziwei/ZiWeiMobileCards";
@@ -53,24 +52,17 @@ describe("东方盘内容与表格操作", () => {
     expect(screen.getByTestId("rizi-detail")).toHaveTextContent(date!);
   });
 
-  it("六爻爻行支持键盘并呈现选择状态", () => {
-    const yaos = Array.from({ length: 6 }, (_, index) => ({ pos: index + 1, name: `${index + 1}爻`, yin: false }));
-    render(<LiuYaoBoard yaos={yaos} />);
-    const line = screen.getByRole("button", { name: /1爻/ });
-    line.focus();
-    fireEvent.keyDown(line, { key: "Enter" });
-    expect(line.getAttribute("aria-pressed")).toBe("true");
-  });
-
   it("紫微移动宫位卡支持空格键并报告当前选择", () => {
     const select = vi.fn();
     const chartData = { houses: [{ name: "命宫", ganzi: "甲子", starsMain: [], starsAssist: [], starsEvil: [] }] } as any;
     render(<ZiWeiMobileCards chartData={chartData} selectedZi={1} onSelectZi={select} mobileView="cards" />);
     const card = screen.getByRole("button", { name: /命宫/ });
+    expect(card.tagName).toBe("BUTTON");
+    expect(card).toHaveAttribute("type", "button");
     expect(card.getAttribute("aria-pressed")).toBe("false");
     card.focus();
-    fireEvent.keyDown(card, { key: " " });
-    fireEvent.keyUp(card, { key: " " });
+    expect(card).toHaveFocus();
+    fireEvent.click(card);
     expect(select).toHaveBeenCalledWith(0);
   });
 

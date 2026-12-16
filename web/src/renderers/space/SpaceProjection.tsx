@@ -1,7 +1,7 @@
 import { memo, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { FieldSelect } from "@/components/shared/FieldSelect";
 import { Slider } from "@/components/ui/slider";
 import { UNICODE_FALLBACK } from "../astro/astroConstants";
 import { normalizeStarId } from "../astroSettings/astroSettingsConstants";
@@ -177,9 +177,14 @@ export const SpaceProjection = memo(function SpaceProjection({ active, panelId, 
       </svg>
     </div>
     {currentBody && <div className="space-projection-readout" role="group" aria-label="投影星体坐标">
-      <NativeSelect aria-label="查看星体坐标" value={String(selected)} className="space-projection-picker" onChange={event => setSelectedId(catalog[Number(event.target.value)]?.id)}>
-        {catalog.map(({ id, index, name }) => <NativeSelectOption key={`${id}-${index}`} value={index}>{name}</NativeSelectOption>)}
-      </NativeSelect>
+      <FieldSelect
+        ariaLabel="查看星体坐标"
+        density="compact"
+        value={String(selected)}
+        className="space-projection-picker"
+        onChange={next => setSelectedId(catalog[Number(next)]?.id)}
+        options={catalog.map(({ index, name }) => ({ value: String(index), label: name }))}
+      />
       <dl aria-live="polite">
         <div><dt>黄经</dt><dd>{currentBody.lon.toFixed(4)}°</dd></div>
         <div><dt>黄纬</dt><dd>{currentBody.lat.toFixed(4)}°</dd></div>

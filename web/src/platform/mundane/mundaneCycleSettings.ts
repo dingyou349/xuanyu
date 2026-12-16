@@ -5,7 +5,7 @@ export type MundaneCyclePreferences={
   cycleTable:string;conjKind:string;meanTable:string;flood:string;cycleYear:string;firdariaLevel:string;firdariaYears:number;
   profRate:string;profBase:string;dawrStart:string;eraKind:string;ingressPoint:number;cycleVariant:string;mpdKey:string;weatherMonths:number;
 };
-export const MUNDANE_CYCLE_SCHEMA=Object.fromEntries(Object.entries(MUNDANE_CYCLE_DEFAULTS).map(([key,def])=>[key,{
+const MUNDANE_CYCLE_SCHEMA=Object.fromEntries(Object.entries(MUNDANE_CYCLE_DEFAULTS).map(([key,def])=>[key,{
   label:`世俗周期表·${key==='cycleTable'?'当前表':mundaneCycleFieldLabel(key)}`,def,
   oneOf:(key==='cycleTable'?MUNDANE_CYCLE_TABLES:MUNDANE_CYCLE_OPTIONS[key as keyof typeof MUNDANE_CYCLE_OPTIONS]).map((item:{value:unknown})=>item.value),
 }])) as Record<keyof MundaneCyclePreferences,{label:string;def:unknown;oneOf:unknown[]}>;

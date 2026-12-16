@@ -1,113 +1,258 @@
-import type { ChatSampling, CustomApiConfig } from '../aiModelService';
-import { readModelEvents } from './modelSse';
+import {
+  isOpenAIReasoningModel,
+  type ChatSampling,
+  type CustomApiConfig,
+} from "../aiModelService";
+import {
+  clampThinkingLevelToSupport,
+  resolveModelReasoningSupport,
+  type UpstreamModelMetadata,
+} from "./providerTelemetry";
+import { nativeConnectionHasText, readNativeStream } from "./nativeProviderStream";
 
-export type NativeProvider = 'anthropic' | 'gemini';
-type Message = { role: 'system' | 'user' | 'assistant'; content: string };
+export { nativeConnectionHasText, readNativeStream };
+
+export type NativeProvider = "anthropic" | "gemini" | "openai-responses";
+export type AnthropicAuthStyle = "x-api-key" | "bearer" | "both";
+export const DEFAULT_ANTHROPIC_VERSION = "2023-06-01";
+
+type Message = { role: "system" | "user" | "assistant"; content: string };
 
 export function nativeProvider(config?: CustomApiConfig): NativeProvider | null {
-  return config?.providerPreset === 'anthropic' || config?.providerPreset === 'gemini' ? config.providerPreset : null;
+  if (
+    config?.providerPreset === "anthropic" ||
+    config?.providerPreset === "gemini" ||
+    config?.providerPreset === "openai-responses"
+  ) {
+    return config.providerPreset;
+  }
+  return null;
+}
+
+export function buildAnthropicAuthHeaders(
+  apiKey: string,
+  authStyle: AnthropicAuthStyle = "x-api-key",
+): Record<string, string> {
+  const key = apiKey.trim();
+  if (!key) return {};
+  if (authStyle === "bearer") {
+    return { Authorization: `Bearer ${key}` };
+  }
+  if (authStyle === "both") {
+    return { "x-api-key": key, Authorization: `Bearer ${key}` };
+  }
+  return { "x-api-key": key };
+}
+
+function hasHeaderCaseInsensitive(headers: Record<string, string>, target: string): boolean {
+  const lower = target.toLowerCase();
+  return Object.keys(headers).some((key) => key.toLowerCase() === lower);
 }
 
 /** Build requests from explicit text messages; no native tool is enabled by this adapter. */
-export function buildNativeRequest(config: CustomApiConfig, messages: Message[], extra: {
-  headers: Record<string, string>; body: Record<string, unknown>;
-}, sampling: ChatSampling | undefined, stream: boolean): { url: string; headers: Record<string, string>; body: Record<string, unknown> } {
+export function buildNativeRequest(
+  config: CustomApiConfig,
+  messages: Message[],
+  extra: { headers: Record<string, string>; body: Record<string, unknown> },
+  sampling: ChatSampling | undefined,
+  stream: boolean,
+  upstreamMeta?: UpstreamModelMetadata,
+): { url: string; headers: Record<string, string>; body: Record<string, unknown> } {
   const provider = nativeProvider(config);
-  if (!provider) throw new Error('原生接口类型无效');
-  const endpoint = config.endpoint.trim().replace(/\/+$/, '');
-  const model = config.model.trim().replace(/^models\//, '');
-  if (!endpoint || !model) throw new Error('请填写接口地址和模型名称');
-  if (Object.keys(extra.body).some(key => ['tools', 'tool_choice', 'toolConfig', 'tool_config'].includes(key)))
-    throw new Error('当前原生接口尚未接入工具调用，请移除额外请求体中的工具配置');
-  const system = messages.filter(message => message.role === 'system').map(message => message.content).join('\n\n');
-  const conversation = messages.filter(message => message.role !== 'system').map(message => ({ role: message.role, content: message.content }));
-  if (!conversation.some(message => message.role === 'user')) throw new Error('模型请求需要用户消息');
+  if (!provider) throw new Error("原生模型服务类型无效");
+  const endpoint = config.endpoint.trim().replace(/\/+$/, "");
+  const model = config.model.trim().replace(/^models\//, "");
+  if (!endpoint || !model) throw new Error("请填写服务地址和模型名称");
+  if (
+    Object.keys(extra.body).some((key) =>
+      ["tools", "tool_choice", "toolConfig", "tool_config"].includes(key),
+    )
+  ) {
+    throw new Error("当前原生模型服务尚未接入工具调用，请移除额外请求体中的工具配置");
+  }
+
+  const system = messages
+    .filter((message) => message.role === "system")
+    .map((message) => message.content)
+    .join("\n\n");
+  const conversation = messages
+    .filter((message) => message.role !== "system")
+    .map((message) => ({ role: message.role, content: message.content }));
+  if (!conversation.some((message) => message.role === "user")) {
+    throw new Error("模型请求需要用户消息");
+  }
+
   const body = { ...extra.body };
   const stop = sampling?.stopSequences;
   const maxTokens = stream ? config.maxTokens : Math.min(config.maxTokens, 64);
-  if (provider === 'anthropic') {
-    // API version 2026-10-21 rejects sampling fields, including their defaults.
-    for (const key of ['model', 'messages', 'system', 'max_tokens', 'stream', 'temperature', 'top_p', 'top_k', 'frequency_penalty', 'presence_penalty', 'response_format', 'stop_sequences']) delete body[key];
+
+  if (provider === "openai-responses") {
+    const reasoning = isOpenAIReasoningModel(model);
+    for (const key of [
+      "model",
+      "input",
+      "messages",
+      "instructions",
+      "stream",
+      "max_output_tokens",
+      "max_tokens",
+      "max_completion_tokens",
+    ]) {
+      delete body[key];
+    }
+    if (reasoning) {
+      delete body.temperature;
+      delete body.top_p;
+    }
+    const effort = sampling?.thinkingLevel;
+    const reasoningSupport = resolveModelReasoningSupport(model, "openai-responses", upstreamMeta, endpoint);
+    const clampedEffort = effort ? clampThinkingLevelToSupport(effort, reasoningSupport) : "default";
+    const responseBody: Record<string, unknown> = {
+      ...body,
+      model,
+      input: conversation,
+      ...(system ? { instructions: system } : {}),
+      max_output_tokens: stream ? config.maxTokens || 4096 : Math.max(16, Math.min(config.maxTokens || 64, 64)),
+      stream,
+      ...(!reasoning
+        ? {
+            temperature: sampling?.temperature ?? config.temperature ?? 0.7,
+            ...(sampling?.topP != null ? { top_p: sampling.topP } : {}),
+          }
+        : {}),
+      ...((reasoning || reasoningSupport.supported) && clampedEffort !== "default"
+        ? { reasoning: { effort: clampedEffort === "off" ? "none" : clampedEffort } }
+        : {}),
+    };
     return {
-      url: `${endpoint.endsWith('/v1') ? endpoint : `${endpoint}/v1`}/messages`,
-      headers: { ...extra.headers, 'Content-Type': 'application/json', ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey.trim()}` } : {}),
-        'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true' },
-      body: { ...body, model, messages: conversation, ...(system ? { system } : {}), max_tokens: maxTokens, stream,
-        ...(stop?.length ? { stop_sequences: stop } : {}) },
+      url: `${endpoint}/responses`,
+      headers: {
+        ...extra.headers,
+        "Content-Type": "application/json",
+        ...(config.apiKey.trim() ? { Authorization: `Bearer ${config.apiKey.trim()}` } : {}),
+      },
+      body: responseBody,
     };
   }
-  if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(model)) throw new Error('Gemini 模型名称格式无效');
+
+  if (provider === "anthropic") {
+    for (const key of [
+      "model",
+      "messages",
+      "system",
+      "max_tokens",
+      "stream",
+      "temperature",
+      "top_p",
+      "top_k",
+      "frequency_penalty",
+      "presence_penalty",
+      "response_format",
+      "stop_sequences",
+    ]) {
+      delete body[key];
+    }
+    const authHeaders = buildAnthropicAuthHeaders(config.apiKey, config.authStyle ?? "x-api-key");
+    const headers: Record<string, string> = {
+      ...extra.headers,
+      "Content-Type": "application/json",
+      ...authHeaders,
+      ...(hasHeaderCaseInsensitive(extra.headers, "anthropic-version")
+        ? {}
+        : { "anthropic-version": DEFAULT_ANTHROPIC_VERSION }),
+      ...(hasHeaderCaseInsensitive(extra.headers, "anthropic-dangerous-direct-browser-access")
+        ? {}
+        : { "anthropic-dangerous-direct-browser-access": "true" }),
+    };
+    const effort = sampling?.thinkingLevel;
+    const anthropicSupport = resolveModelReasoningSupport(model, "anthropic", upstreamMeta, endpoint);
+    const clampedAnthropic = effort ? clampThinkingLevelToSupport(effort, anthropicSupport) : "default";
+    const anthropicThinkingOff = stream && clampedAnthropic === "off" && anthropicSupport.supportsOff;
+    const anthropicReasoning =
+      stream && clampedAnthropic !== "default" && clampedAnthropic !== "off" && anthropicSupport.supported;
+    const anthropicThinkingBudget = anthropicReasoning
+      ? Math.min(
+          clampedAnthropic === "low" ? 2048 : clampedAnthropic === "medium" ? 6144 : clampedAnthropic === "high" ? 12288 : 20480,
+          Math.max(1024, maxTokens - 512),
+        )
+      : null;
+    return {
+      url: `${endpoint.endsWith("/v1") ? endpoint : `${endpoint}/v1`}/messages`,
+      headers,
+      body: {
+        ...body,
+        model,
+        messages: conversation,
+        ...(system ? { system } : {}),
+        max_tokens: maxTokens,
+        stream,
+        ...(stop?.length ? { stop_sequences: stop } : {}),
+        ...(anthropicThinkingOff && !body.thinking
+          ? { thinking: { type: "disabled" } }
+          : anthropicThinkingBudget && maxTokens >= 1536 && !body.thinking
+            ? { thinking: { type: "enabled", budget_tokens: anthropicThinkingBudget } }
+            : {}),
+      },
+    };
+  }
+
+  // Gemini native / compatible
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(model)) {
+    throw new Error("Gemini 模型名称格式无效");
+  }
   const previousGeneration = body.generationConfig;
-  if (previousGeneration !== undefined && (!previousGeneration || typeof previousGeneration !== 'object' || Array.isArray(previousGeneration)))
-    throw new Error('Gemini generationConfig 必须为对象');
-  for (const key of ['model', 'messages', 'contents', 'systemInstruction', 'system_instruction', 'generationConfig', 'generation_config', 'stream']) delete body[key];
-  const generation: Record<string, unknown> = { ...(previousGeneration as Record<string, unknown> | undefined),
-    maxOutputTokens: maxTokens, temperature: sampling?.temperature ?? config.temperature };
+  if (
+    previousGeneration !== undefined &&
+    (!previousGeneration || typeof previousGeneration !== "object" || Array.isArray(previousGeneration))
+  ) {
+    throw new Error("Gemini generationConfig 必须为对象");
+  }
+  for (const key of [
+    "model",
+    "messages",
+    "contents",
+    "systemInstruction",
+    "system_instruction",
+    "generationConfig",
+    "generation_config",
+    "stream",
+  ]) {
+    delete body[key];
+  }
+  const generation: Record<string, unknown> = {
+    ...(previousGeneration as Record<string, unknown> | undefined),
+    maxOutputTokens: maxTokens,
+    temperature: sampling?.temperature ?? config.temperature,
+  };
   if (sampling?.topP != null) generation.topP = sampling.topP;
   if (stop?.length) generation.stopSequences = stop;
-  if (sampling?.jsonOutput) generation.responseMimeType = 'application/json';
+  if (sampling?.jsonOutput) generation.responseMimeType = "application/json";
+  const geminiEffort = sampling?.thinkingLevel;
+  const geminiSupport = resolveModelReasoningSupport(model, "gemini", upstreamMeta, endpoint);
+  const clampedGemini = geminiEffort ? clampThinkingLevelToSupport(geminiEffort, geminiSupport) : "default";
+  if (stream && !generation.thinkingConfig && geminiSupport.supported) {
+    if (clampedGemini === "off" && geminiSupport.supportsOff) {
+      generation.thinkingConfig = { thinkingBudget: 0 };
+    } else if (clampedGemini !== "default" && clampedGemini !== "off") {
+      const budget = clampedGemini === "low" ? 1024 : clampedGemini === "medium" ? 4096 : clampedGemini === "high" ? 10240 : 20480;
+      generation.thinkingConfig = { thinkingBudget: budget };
+    }
+  }
   return {
-    url: `${endpoint}/models/${encodeURIComponent(model)}:${stream ? 'streamGenerateContent?alt=sse' : 'generateContent'}`,
-    headers: { ...extra.headers, 'Content-Type': 'application/json', ...(config.apiKey ? { 'x-goog-api-key': config.apiKey.trim() } : {}) },
-    body: { ...body, ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
-      contents: conversation.map(message => ({ role: message.role === 'assistant' ? 'model' : 'user', parts: [{ text: message.content }] })), generationConfig: generation },
+    url: `${endpoint}/models/${encodeURIComponent(model)}:${stream ? "streamGenerateContent?alt=sse" : "generateContent"}`,
+    headers: {
+      ...extra.headers,
+      "Content-Type": "application/json",
+      ...(config.apiKey.trim() ? { "x-goog-api-key": config.apiKey.trim() } : {}),
+    },
+    body: {
+      ...body,
+      ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
+      contents: conversation.map((message) => ({
+        role: message.role === "assistant" ? "model" : "user",
+        parts: [{ text: message.content }],
+      })),
+      generationConfig: generation,
+    },
   };
-}
-
-export function nativeConnectionHasText(provider: NativeProvider, value: any): boolean {
-  if (provider === 'anthropic') return value?.stop_reason === 'end_turn' && Array.isArray(value.content)
-    && value.content.some((part: any) => part?.type === 'text' && typeof part.text === 'string' && part.text.trim());
-  const candidate = value?.candidates?.[0];
-  return candidate?.finishReason === 'STOP' && Array.isArray(candidate.content?.parts)
-    && candidate.content.parts.some((part: any) => !part?.thought && typeof part?.text === 'string' && part.text.trim());
-}
-
-/** Read standard multiline SSE; a terminal status is required before text is complete. */
-export async function readNativeStream(response: Response, provider: NativeProvider, onChunk: (text: string, reasoning: string) => void,
-  abortIfNeeded: () => void, touch: () => void): Promise<string> {
-  let result = '', terminal = false, stopReason = '';
-  const emit = (text: unknown, reasoning: boolean) => {
-    if (typeof text !== 'string' || !text) return;
-    abortIfNeeded();
-    if (!reasoning) {
-      result += text;
-      if (result.length > 2_000_000) throw new Error('模型输出超过本机处理上限，回答未完成');
-    }
-    onChunk(reasoning ? '' : text, reasoning ? text : '');
-  };
-  await readModelEvents(response, { abortIfNeeded, touch }, (raw, event) => {
-    let item: any;
-    try { item = JSON.parse(raw); } catch { throw new Error('模型返回了无效的流式数据，回答未完成'); }
-    if (event === 'error' || item?.type === 'error' || item?.error) throw new Error('模型服务返回错误，回答未完成');
-    if (provider === 'anthropic') {
-      if (item?.type === 'content_block_start') {
-        if (item.content_block?.type === 'tool_use') throw new Error('模型请求了尚未接入的工具，回答未完成');
-        if (item.content_block?.type === 'text') emit(item.content_block.text, false);
-        if (item.content_block?.type === 'thinking') emit(item.content_block.thinking, true);
-      }
-      if (item?.type === 'content_block_delta') {
-        if (item.delta?.type === 'text_delta') emit(item.delta.text, false);
-        if (item.delta?.type === 'thinking_delta') emit(item.delta.thinking, true);
-      }
-      if (item?.type === 'message_delta' && typeof item.delta?.stop_reason === 'string') stopReason = item.delta.stop_reason;
-      if (item?.type === 'message_stop') terminal = true;
-      return;
-    }
-    if (item?.promptFeedback?.blockReason) throw new Error('模型未接受本次输入，回答未完成');
-    const candidate = item?.candidates?.[0];
-    for (const part of Array.isArray(candidate?.content?.parts) ? candidate.content.parts : []) {
-      if (part?.functionCall || part?.function_call) throw new Error('模型请求了尚未接入的工具，回答未完成');
-      emit(part?.text, part?.thought === true);
-    }
-    if (typeof candidate?.finishReason === 'string' && candidate.finishReason !== 'FINISH_REASON_UNSPECIFIED') {
-      stopReason = candidate.finishReason;
-      terminal = true;
-    }
-  });
-  if (!terminal || !stopReason) throw new Error('模型连接中断，请重试');
-  if (stopReason === 'max_tokens' || stopReason === 'MAX_TOKENS') throw new Error('模型达到输出上限，回答未完成');
-  if (!(provider === 'anthropic' ? ['end_turn', 'stop_sequence'].includes(stopReason) : stopReason === 'STOP'))
-    throw new Error('模型未正常完成回答，请检查接口或重试');
-  if (!result.trim()) throw new Error('模型没有返回正文，请检查接口后重试');
-  return result;
 }

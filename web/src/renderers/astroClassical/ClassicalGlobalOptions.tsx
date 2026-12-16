@@ -3,9 +3,9 @@ import { useSyncExternalStore } from "react";
 import { CLASSICAL_PARAM_SPEC } from "./classicalParamSpec.js";
 import { setClassicalChartGlobal } from "./classicalChartGlobals.js";
 import { DIVINATION_JUDGE_EVENT, getDivinationJudgeGlobals, setDivinationJudgeGlobal } from "../../platform/horary/divinationJudgeGlobals.js";
-import { XQSelect, type XQSelectOption } from "../../components/xq-ui/XQSelect";
-import { XQCheckbox } from "../../components/xq-ui/XQCheckbox";
-import { XQSegmentedControl } from "../../components/xq-ui/XQSegmentedControl";
+import { FieldSelect, type FieldSelectOption } from "../../components/shared/FieldSelect";
+import { CheckboxField } from "../../components/shared/CheckboxField";
+import { RadioSegmentedControl } from "../../components/ui/segmented-control";
 import { VoidClassicalSwitch } from "../astroSettings/ChartDisplayOptions";
 
 type Option = { value: string | number; label: string };
@@ -22,7 +22,7 @@ function subscribeJudge(update: () => void) {
 }
 function JudgeSwitch({name, label}: {name: "antiscia" | "combustMitigateSameSign"; label: string}) {
   const checked = useSyncExternalStore(subscribeJudge, () => Boolean(getDivinationJudgeGlobals()[name]), () => name === "antiscia");
-  return <XQCheckbox className="relative-classical-switch" checked={checked} label={label}
+  return <CheckboxField className="relative-classical-switch" checked={checked} label={label}
     onChange={next => setDivinationJudgeGlobal(name, next)} />;
 }
 
@@ -34,15 +34,15 @@ export function ClassicalGlobalOptions({values, onEditTerms, onChange = setClass
     const value = values[spec.key] ?? spec.default;
     const disabled = spec.enabledWhen ? !spec.enabledWhen(values) : false;
     if (spec.type === "switch") return <div key={spec.key} title={spec.hint}>
-      <XQCheckbox className="relative-classical-switch" label={spec.label} checked={Number(value) === 1} disabled={disabled}
+      <CheckboxField className="relative-classical-switch" label={spec.label} checked={Number(value) === 1} disabled={disabled}
         onChange={next => onChange(spec.key, next ? 1 : 0)} />
     </div>;
     if (spec.type === "select") {
-      const options: XQSelectOption<string>[] = (spec.options || []).map(option => ({ ...option, value: String(option.value) }));
+      const options: FieldSelectOption<string>[] = (spec.options || []).map(option => ({ ...option, value: String(option.value) }));
       const current = String(value);
       if (!options.some(option => option.value === current)) options.unshift({ value: current, label: `未支持的值：${current}`, disabled: true });
       return <div key={spec.key} className="relative-classical-field">
-        <span>{spec.label}</span><XQSelect ariaLabel={spec.label} value={current} options={options} disabled={disabled}
+        <span>{spec.label}</span><FieldSelect ariaLabel={spec.label} value={current} options={options} disabled={disabled}
           selectClassName="relative-classical-select" onChange={next => {
             const option = spec.options?.find(item => String(item.value) === next);
             if (option) onChange(spec.key, option.value);
@@ -50,7 +50,7 @@ export function ClassicalGlobalOptions({values, onEditTerms, onChange = setClass
       </div>;
     }
     return <div key={spec.key} className="relative-classical-field">
-      <span>{spec.label}</span><XQSegmentedControl ariaLabel={spec.label} className="relative-classical-segments" size="sm"
+      <span>{spec.label}</span><RadioSegmentedControl ariaLabel={spec.label} className="relative-classical-segments" size="sm"
         value={String(value)} options={(spec.options || []).map(option => ({ ...option, value: String(option.value), disabled }))}
         onChange={next => {
           const option = spec.options?.find(item => String(item.value) === next);

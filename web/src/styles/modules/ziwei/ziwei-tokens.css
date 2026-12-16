@@ -1,0 +1,111 @@
+@layer components {
+/* 紫微星垣 · 三主题统一语义令牌（宣纸 paper / 素白 snow / 松墨 ink）
+ * 严格遵循东方矿石色板，保证星曜层级、四化印章、运限色带与流派叠层在三主题下皆达高对比度。 */
+
+:root,
+:root[data-theme="paper"]:not([data-xuanyu-tone="snow"]) {
+  --ziwei-board-tray: color-mix(in oklab, var(--xy-bg-deep) 74%, var(--xy-bg));
+  --ziwei-cell-bg: var(--xy-surface-raised);
+  --ziwei-cell-border: var(--xy-hairline);
+  --ziwei-cell-hover: color-mix(in oklab, var(--xy-accent) 4%, var(--xy-surface-raised));
+  --ziwei-selected-ring: var(--xy-accent);
+  --ziwei-selected-bg: color-mix(in oklab, var(--xy-accent) 6.5%, var(--xy-surface-raised));
+  --ziwei-duigong-ring: color-mix(in oklab, var(--xy-seal) 70%, var(--xy-hairline-strong));
+  --ziwei-duigong-bg: color-mix(in oklab, var(--xy-seal) 4.2%, var(--xy-surface-raised));
+  --ziwei-sanhe-ring: color-mix(in oklab, var(--xy-accent) 46%, var(--xy-hairline-strong));
+  --ziwei-sanhe-bg: color-mix(in oklab, var(--xy-accent) 3.2%, var(--xy-surface-raised));
+  --ziwei-palace-selected: color-mix(in srgb, var(--xy-accent) 8%, var(--xy-surface-raised));
+  --ziwei-palace-opposite: color-mix(in srgb, var(--xy-seal) 64%, var(--xy-border));
+  --ziwei-palace-trine: color-mix(in srgb, var(--ziwei-star-assist) 52%, var(--xy-border));
+  --ziwei-palace-hover: color-mix(in srgb, var(--xy-accent) 4%, var(--xy-surface-raised));
+  --ziwei-star-main: #7a241e;
+  --ziwei-star-assist: var(--xy-accent);
+  --ziwei-star-evil: #8f3a2e;
+  --ziwei-star-minor-bad: color-mix(in oklab, var(--xy-danger) 54%, var(--xy-text-secondary));
+  --ziwei-star-small: var(--xy-text-muted);
+  --ziwei-hua-text: var(--xy-accent-contrast);
+  --ziwei-hua-lu: #1d6b50;
+  --ziwei-hua-quan: #634098;
+  --ziwei-hua-ke: #215b91;
+  --ziwei-hua-ji: #b2322b;
+  --ziwei-period-daxian: #7c5818;
+  --ziwei-period-liunian: #6d3b9c;
+  --ziwei-period-xiaoxian: #5e4490;
+  --ziwei-period-liuyue: #1b6b49;
+  --ziwei-period-liuri: #a82e3b;
+  --ziwei-period-liushi: #9e4a14;
+  --ziwei-overlay-qishu: #a62f58;
+  --ziwei-overlay-taisui: #9e4a14;
+  --ziwei-overlay-huopan: #62419e;
+  --ziwei-house-name-ink: var(--xy-text);
+  --ziwei-shield-border: color-mix(in oklab, var(--xy-accent) 22%, var(--xy-hairline-strong));
+}
+
+:root[data-theme="paper"][data-xuanyu-tone="snow"] {
+  --ziwei-board-tray: color-mix(in oklab, var(--xy-bg-deep) 66%, var(--xy-bg));
+  --ziwei-cell-bg: var(--xy-surface-raised);
+  --ziwei-cell-border: var(--xy-hairline);
+  --ziwei-cell-hover: color-mix(in oklab, var(--xy-accent) 3.5%, var(--xy-surface-raised));
+  --ziwei-selected-ring: var(--xy-accent);
+  --ziwei-selected-bg: color-mix(in oklab, var(--xy-accent) 5.5%, var(--xy-surface-raised));
+  --ziwei-duigong-ring: color-mix(in oklab, var(--xy-seal) 66%, var(--xy-hairline-strong));
+  --ziwei-duigong-bg: color-mix(in oklab, var(--xy-seal) 3.8%, var(--xy-surface-raised));
+  --ziwei-sanhe-ring: color-mix(in oklab, var(--xy-accent) 42%, var(--xy-hairline-strong));
+  --ziwei-sanhe-bg: color-mix(in oklab, var(--xy-accent) 2.8%, var(--xy-surface-raised));
+  --ziwei-star-main: #82222c;
+  --ziwei-star-assist: #0e5a49;
+  --ziwei-star-evil: #963732;
+  --ziwei-star-minor-bad: color-mix(in oklab, var(--xy-danger) 48%, var(--xy-text-secondary));
+  --ziwei-star-small: var(--xy-text-muted);
+  --ziwei-hua-text: var(--xy-accent-contrast);
+  --ziwei-hua-lu: #18684c;
+  --ziwei-hua-quan: #5d3d99;
+  --ziwei-hua-ke: #1d5a94;
+  --ziwei-hua-ji: #b52d2a;
+  --ziwei-period-daxian: #7b591b;
+  --ziwei-period-liunian: #653c9e;
+  --ziwei-period-xiaoxian: #584094;
+  --ziwei-period-liuyue: #156345;
+  --ziwei-period-liuri: #b22a3e;
+  --ziwei-period-liushi: #a84812;
+  --ziwei-overlay-qishu: #ad2a5b;
+  --ziwei-overlay-taisui: #a84812;
+  --ziwei-overlay-huopan: #5d3d99;
+  --ziwei-house-name-ink: var(--xy-text);
+  --ziwei-shield-border: var(--xy-hairline-strong);
+}
+
+:root[data-theme="ink"] {
+  --ziwei-board-tray: var(--xy-bg-deep);
+  --ziwei-cell-bg: var(--xy-surface);
+  --ziwei-cell-border: var(--xy-hairline);
+  --ziwei-cell-hover: var(--xy-surface-raised);
+  --ziwei-selected-ring: var(--xy-accent);
+  --ziwei-selected-bg: color-mix(in oklab, var(--xy-accent) 8%, var(--xy-surface-raised));
+  --ziwei-duigong-ring: color-mix(in oklab, var(--xy-seal) 70%, var(--xy-hairline-strong));
+  --ziwei-duigong-bg: color-mix(in oklab, var(--xy-seal) 6.5%, var(--xy-surface));
+  --ziwei-sanhe-ring: color-mix(in oklab, var(--xy-success) 48%, var(--xy-hairline-strong));
+  --ziwei-sanhe-bg: color-mix(in oklab, var(--xy-success) 4.5%, var(--xy-surface));
+  --ziwei-star-main: var(--xy-accent-ink);
+  --ziwei-star-assist: #5cd4ae;
+  --ziwei-star-evil: #e88477;
+  --ziwei-star-minor-bad: color-mix(in oklab, var(--xy-danger) 54%, var(--xy-text-secondary));
+  --ziwei-star-small: var(--xy-text-muted);
+  --ziwei-hua-text: #ffffff;
+  --ziwei-hua-lu: #267d5e;
+  --ziwei-hua-quan: #7a52b8;
+  --ziwei-hua-ke: #2b73b5;
+  --ziwei-hua-ji: #c83e39;
+  --ziwei-period-daxian: #e3c17a;
+  --ziwei-period-liunian: #c49bf2;
+  --ziwei-period-xiaoxian: #b49be8;
+  --ziwei-period-liuyue: #6dc79e;
+  --ziwei-period-liuri: #f27a8c;
+  --ziwei-period-liushi: #f09b5c;
+  --ziwei-overlay-qishu: #f27aa0;
+  --ziwei-overlay-taisui: #f09b5c;
+  --ziwei-overlay-huopan: #b49be8;
+  --ziwei-house-name-ink: var(--xy-text);
+  --ziwei-shield-border: var(--xy-hairline-strong);
+}
+}

@@ -3,21 +3,19 @@
 //!
 //! 逐行对照：`astrostudy/src/main/java/spacex/astrostudy/helper/Gong12Helper.java:25-118`。
 //! 数据表：旧核心以 classpath 加载 `spacex/astrostudy/helper/gong12Su.json`（`ganTongZi` + `stars`），
-//! 本 crate 直接复用本仓引擎同一份资源文件（`rust/horosa-bazi/resources/bazi/gong12Su.json`，
+//! 本 crate 直接复用本仓引擎同一份资源文件（`rust/xuanyu-bazi/resources/bazi/gong12Su.json`，
 //! 由 `bazi_analysis` 的同名资源使用，口径单源）。
 
 use serde_json::{json, Value};
 use std::sync::OnceLock;
 
-// 数据源与全仓引擎同一份文件（`horosa_bazi::bazi_analysis` 也用它）；路径按 CARGO_MANIFEST_DIR
+// 数据源与全仓引擎同一份文件（`xuanyu_bazi::bazi_analysis` 也用它）；路径按 CARGO_MANIFEST_DIR
 // 解析（= `rust/astrostudycn`，`/../..` = 仓库根），避免相对本文件的层级写错。
 const GONG12_SU: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../rust/horosa-bazi/resources/bazi/gong12Su.json"
+    "/../../rust/xuanyu-bazi/resources/bazi/gong12Su.json"
 ));
-const BRANCHES: [&str; 12] = [
-    "子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥",
-];
+use xuanyu_core::shared_primitives::BRANCHES;
 
 fn su() -> &'static Value {
     static G: OnceLock<Value> = OnceLock::new();

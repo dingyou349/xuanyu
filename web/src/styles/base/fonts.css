@@ -1,3 +1,4 @@
+@layer tokens {
 @font-face {
   font-family: 'ywastrochart';
   src: url('/fonts/ywastrochart.woff2') format('woff2'),
@@ -10,9 +11,9 @@
 
 @font-face {
   font-family: 'ywastro';
-  src: url('/fonts/ywastro.woff2') format('woff2'),
-       url('/fonts/ywastro.woff') format('woff'),
-       url('/fonts/ywastro.ttf') format('truetype');
+  src: url('/fonts/ywastrochart.woff2') format('woff2'),
+       url('/fonts/ywastrochart.woff') format('woff'),
+       url('/fonts/ywastrochart.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -28,11 +29,20 @@
   font-display: swap;
 }
 
-.astro-zodiac-glyph {
-  display: inline-block;
-  font-family: ywastrochart;
-  font-weight: 400;
-  font-synthesis: none;
-  line-height: 1;
+@font-face {
+  font-family: 'HorosaRareCJK';
+  src: url('/fonts/horosa-rare-cjk.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20000-3FFFF;
 }
 
+.astro-zodiac-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -0.14em;
+  line-height: 1;
+}
+}

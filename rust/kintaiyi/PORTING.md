@@ -56,7 +56,7 @@ fivegenerals, wc_n_sj, geteightdoors(含 ji==3 冬夏变体)
 - [ ] `pan`(1542) — dict 装配（源序，72 键）；style==5 → `raw = taiyi_life(sex)`
 
 ## config.py 函数（config.py 行号）
-- [ ] `gangzhi`(518) — 5 柱含分柱；jieqi.py 走 sxtwl——用 horosa_lib 日历等价物
+- [ ] `gangzhi`(518) — 5 柱含分柱；jieqi.py 走 sxtwl——用 xuanyu_lib 日历等价物
       （qimen 刻家 minute_pillar 同口径）
 - [ ] `lunar_date_d`(633) — {年,月,日} 农历数字（闰月？）
 - [ ] `gendatetime`(335) — "1990年1月1日12時0分" 格式
@@ -95,11 +95,11 @@ fivegenerals, wc_n_sj, geteightdoors(含 ji==3 冬夏变体)
       methodLabel/methodSource="命法不适用"`；normalized fields 同构
 
 ## 接线
-- [ ] `rust/horosa-engine/Cargo.toml` 加 `kintaiyi` dep（提交 Cargo.lock）
+- [ ] `rust/xuanyu-engine/Cargo.toml` 加 `kintaiyi` dep（提交 Cargo.lock）
 - [ ] `contract/taiyi.rs`：build TaiyiCtx（gz5/农历/节气/日差）→ pan/life → normalize；
       dispatch `"taiyi" => taiyi::legacy(v)`
 - [ ] `raw` 键序 = Python dict 插入序（comparator 顺序敏感）
-- [ ] 删 `rust/horosa-engine/examples/probe_qimen.rs`（done when committed）
+- [ ] 删 `rust/xuanyu-engine/examples/probe_qimen.rs`（done when committed）
 
 ## 参考
 - goldens: `rust/server-rs/tests/goldens/taiyi.json.gz`（60 cases：12 默认 style3tn0

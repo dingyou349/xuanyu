@@ -1,4 +1,5 @@
-import { OverlayShell } from "@/components/shared/OverlayShell";
+import { OverlayShell } from "@/components/ui/overlay-chrome";
+import { Icon } from "@/design/icons";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea as ShadcnTextarea } from "@/components/ui/textarea";
@@ -14,7 +15,9 @@ interface Props extends Pick<ReadOnlyToolPreviewOptions, 'source' | 'contextBloc
   goal: string;
   model: string;
   reviewToolResults?: boolean;
-  request: (messages: AiRequestMessage[], signal: AbortSignal, onChunk: (delta: string) => void) => Promise<string>;
+  denyTool?: (name: string) => boolean;
+  onToolCompleted?: () => void;
+  request: (messages: AiRequestMessage[], signal: AbortSignal, onChunk: (delta: string) => void, beforeDispatch: () => void) => Promise<string>;
   onComplete: (text: string, approvedLabels: string[], partial: boolean) => void;
   onClose: () => void;
 }
@@ -36,7 +39,7 @@ function continueRun(previous: Run, pending: Pending, userAnswer = ''): Run {
     taskIds: pending.kind === 'data' ? [...new Set([...previous.taskIds, ...pending.taskIds])] : previous.taskIds };
 }
 
-export function AiReadOnlyToolsDialog({ goal, source, model, contextBlocked, isCurrent, request, loadTaskData, loadRecordData, loadMaterialData, materialBudgetChars, reviewToolResults = true, onComplete, onClose }: Props) {
+export function AiReadOnlyToolsDialog({ goal, source, model, contextBlocked, isCurrent, request, loadTaskData, loadRecordData, loadMaterialData, materialBudgetChars, reviewToolResults = true, denyTool, onToolCompleted, onComplete, onClose }: Props) {
   const [status, setStatus] = useState<Status>('ready');
   const [pending, setPending] = useState<Pending | null>(null);
   const [answer, setAnswer] = useState('');
@@ -70,6 +73,7 @@ export function AiReadOnlyToolsDialog({ goal, source, model, contextBlocked, isC
   async function send(next: Run) {
     if (closed.current || active.current) return;
     if (!isCurrent()) { failChanged(); return; }
+    let completedTools = next.approved.some((item, index) => index >= run.current.approved.length && item.tool !== 'ask_user');
     const controller = new AbortController();
     active.current = controller; liveText.current = '';
     run.current = next;
@@ -90,12 +94,19 @@ export function AiReadOnlyToolsDialog({ goal, source, model, contextBlocked, isC
           tooLong = true; controller.abort(); active.current = null;
           setPartial(''); setError('模型回复过长，本轮未执行。'); setStatus('error');
         }
+      }, () => {
+        if (!completedTools || controller.signal.aborted || closed.current || !isCurrent()) return;
+        completedTools = false;
+        onToolCompleted?.();
       });
       if (closed.current || active.current !== controller || controller.signal.aborted) return;
       if (!isCurrent()) { failChanged(); return; }
       const parsed = parseReadOnlyToolResponse(output || liveText.current, { rounds: next.rounds, calls: next.calls, ids: next.ids });
       run.current = { ...next, rounds: next.rounds + 1 };
       if (parsed.kind === 'answer') { setAnswer(parsed.text); setStatus('answer'); return; }
+      if ((parsed.kind === 'question' ? [parsed.call] : parsed.calls).some(call => denyTool?.(call.name))) {
+        throw Error('本机规则已拒绝执行此工具。');
+      }
       if (parsed.kind === 'question') {
         setUserAnswer(''); setPending({ kind: 'question', call: parsed.call, raw: parsed.raw, explanation: parsed.text });
         setStatus('waiting'); return;
@@ -158,7 +169,7 @@ export function AiReadOnlyToolsDialog({ goal, source, model, contextBlocked, isC
   return <Dialog open onOpenChange={next => { if (!next) close(); }}>
     <DialogPortal><DialogOverlay unstyled className="ai-history-overlay" />
       <DialogPopup className="ai-side-panel ai-plan-panel" aria-label="只读工具对话">
-        <OverlayShell headClassName="ai-resume-heading" bodyClassName="ai-dialog-body" title={<DialogTitle>只读工具对话</DialogTitle>} close={<ShadcnButton variant="ghost" size="sm" type="button" className="ai-resume-close" onClick={close} aria-label="关闭">关闭</ShadcnButton>}>
+        <OverlayShell headClassName="ai-resume-heading" bodyClassName="ai-dialog-body" title={<DialogTitle>只读工具对话</DialogTitle>} close={<ShadcnButton variant="ghost" size="sm" type="button" className="ai-resume-close" onClick={close} aria-label="关闭"><Icon name="close" size={17} /></ShadcnButton>}>
         <p className="ai-side-hint">目标：{goal}</p>
         {status === 'ready' && (reviewToolResults ? <>
           <p>首次只向 {model || '当前模型'} 发送目标与只读工具目录，不发送命盘、资料或对话历史。之后每轮须审核并批准具体数据。</p>

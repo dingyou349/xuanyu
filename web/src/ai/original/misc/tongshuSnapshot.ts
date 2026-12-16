@@ -17,11 +17,104 @@ import { xuankongForHour, xuankongDay } from "../../../platform/calendar/tongshu
 
 // 通书择日 AI 快照 builder（纯函数）。按流派分派；随各法实现逐步补全。
 
+interface TongshuSettings {
+  school: string;
+  event?: string;
+  liexiuUse?: string;
+  mingYear?: number | string;
+  [key: string]: unknown;
+}
+
+interface TongshuUi {
+  hour?: string;
+  [key: string]: unknown;
+}
+
+interface TongshuSchoolInfo {
+  label?: string;
+  note?: string;
+  needs?: { event?: boolean };
+}
+
+interface DonggongResult {
+  dayGZ: string;
+  monthName: string;
+  jianchu: string;
+  zhi: string;
+  verdict: { text: string };
+  jinshen: { hit?: boolean; full?: string };
+  sanxing?: string;
+  sansha: { dir?: string; zhi?: string[]; ju?: string };
+  text: string;
+  notes?: string[];
+}
+
+interface YongshiResult {
+  level: string;
+  hits: string[];
+}
+
+interface WutuRow {
+  ymd?: string;
+  dayGZ?: string;
+  star: string;
+  jx: string;
+  isSun?: boolean;
+  isMoon?: boolean;
+  dayInMonth?: number;
+}
+
+interface WutuMonthResult {
+  rows?: WutuRow[];
+  shuoGZ?: string;
+  sunDays: Array<{ dayGZ: string }>;
+  moonDays: Array<{ dayGZ: string }>;
+}
+
+interface QimenDieShuResult {
+  dayGZ: string;
+  bestHours: string[];
+  rows: Array<{ hourZhi: string; range: string; sum: number; jx: string; shi?: string; jie?: string }>;
+}
+
+interface SanyuanStar extends Record<string, string | undefined> {
+  name?: string;
+  hitInfo?: string;
+}
+
+interface SanyuanPoint {
+  ymd: string;
+  info: string;
+}
+
+interface SanyuanDayResult {
+  hitStars: SanyuanStar[];
+  stars: SanyuanStar[];
+}
+
+interface XuankongDayResult {
+  year: { gz: string; gua: string; wxNum: number | string; yun: number | string };
+  month: { gz: string; gua: string };
+  day: { gz: string; gua: string; wxNum: number | string; yun: number | string };
+  ming?: { gz: string; gua: string; wxNum: number | string };
+  bestHours: string[];
+  rows?: Array<{ hourZhi: string; level?: { jx?: string } }>;
+}
+
+interface XuankongHourResult {
+  level: { name: string };
+  wuji: { timeVsDay?: string; monthVsDay?: string; yearVsDay?: string };
+  geju?: { name: string; note?: string };
+  dayVsMingRel?: string;
+}
+
+const schoolMap = TONGSHU_SCHOOL_MAP as Record<string, TongshuSchoolInfo>;
+
 // 各法 section builder 注册表（tasks 13/14 各法模块经 registerTongshuSection 接线）。
-const SECTION_BUILDERS: Record<string, ((settings: any, ymd: string, ui: any) => string[]) | null> = {
+const SECTION_BUILDERS: Record<string, ((settings: TongshuSettings, ymd: string, ui: TongshuUi) => string[]) | null> = {
   qimen: null, sanyuanliexiu: null, wutu: null, sanyuan: null,
 };
-export function registerTongshuSection(school: string, fn: (settings: any, ymd: string, ui: any) => string[]) {
+export function registerTongshuSection(school: string, fn: (settings: TongshuSettings, ymd: string, ui: TongshuUi) => string[]) {
   if (school in SECTION_BUILDERS) { SECTION_BUILDERS[school] = fn; }
 }
 
@@ -32,13 +125,13 @@ function parseYmd(ymd: string) {
     : { y: NaN, m: NaN, d: NaN, civilYear: NaN };
 }
 
-function donggongSection(settings: any, ymd: string) {
+function donggongSection(settings: TongshuSettings, ymd: string) {
   const { y, m, d } = parseYmd(ymd);
-  const r: any = donggongDay({ y, m, d });
+  const r = donggongDay({ y, m, d }) as DonggongResult;
   const lines: string[] = [];
   lines.push(`日干支：${r.dayGZ}　${r.monthName}·${r.jianchu}${r.zhi}日`);
   if (settings && settings.event) {
-    const yv: any = yongshiVerdict(buildHuangliDay(y, m, d), settings.event);
+    const yv = yongshiVerdict(buildHuangliDay(y, m, d), settings.event) as YongshiResult;
     lines.push(`用事「${settings.event}」：${yv.level === "yi" ? `通书宜（宜 ${yv.hits.join("、")}）`
       : (yv.level === "ji" ? `通书忌（忌 ${yv.hits.join("、")}）`
         : (yv.level === "conflict" ? `通书宜忌相冲（命中 ${yv.hits.join("、")}）——按凶优先`
@@ -49,15 +142,11 @@ function donggongSection(settings: any, ymd: string) {
   if (r.sanxing) { lines.push(`三吉星：${r.sanxing}值日（最吉，能解凶星）`); }
   lines.push(`三煞方：${r.sansha.dir || "—"}（${(r.sansha.zhi || []).join("")}${r.sansha.ju ? "·" + r.sansha.ju : ""}）忌修造动土`);
   lines.push(`董公断语：${r.text}`);
-  if ((r.notes || []).length) { lines.push(`节气：${r.notes.join("；")}`); }
+  if ((r.notes || []).length) { lines.push(`节气：${r.notes!.join("；")}`); }
   return lines;
 }
 
-// [审计修] 第三参 ui(可选):页面把当前选中时辰传入({hour});挂载/无头缺省 → 玄空档自动优选
-// (与页面无选中时的默认口径一致)。此前玄空段写死午时,与页面所选时辰口径分叉。
-// [Q-459/T-422] 本月逐日表(候选段):只有确有月表的两派产段(董公=建除+金神七煞/三吉星+用事宜忌;
-// 天元乌兔=逐日值星 + 太阳/太阴日),其余派返回空数组 → 不产段。与页面中栏同源同函数。
-function monthTableSection(settings: any, ymd: string) {
+function monthTableSection(settings: TongshuSettings, ymd: string) {
   const { y, m, d, civilYear } = parseYmd(ymd);
   if (!Number.isFinite(y) || !m || !d) { return []; }
   const out: string[] = [];
@@ -65,8 +154,8 @@ function monthTableSection(settings: any, ymd: string) {
     if (settings.school === "donggong") {
       const rows: string[] = [];
       for (const dd of civilMonthDays(civilYear, m)) {
-        const r: any = donggongDay({ y, m, d: dd });
-        const yv: any = settings.event ? yongshiVerdict(buildHuangliDay(y, m, dd), settings.event) : null;
+        const r = donggongDay({ y, m, d: dd }) as DonggongResult;
+        const yv = settings.event ? (yongshiVerdict(buildHuangliDay(y, m, dd), settings.event) as YongshiResult) : null;
         const tag = yv ? (yv.level === "yi" ? "宜" : (yv.level === "ji" ? "忌" : (yv.level === "conflict" ? "冲" : "—"))) : "";
         rows.push(`${String(dd).padStart(2, " ")}日 ${r.dayGZ} ${r.jianchu}${r.zhi}`
           + `${r.jinshen && r.jinshen.hit ? "·金神七煞" : ""}${r.sanxing ? "·" + r.sanxing : ""}`
@@ -78,9 +167,8 @@ function monthTableSection(settings: any, ymd: string) {
         rows.forEach((l) => out.push(l));
       }
     } else if (settings.school === "wutu") {
-      // 🔴 与页面同参:wutuMonth 走的是「含该日的农历月」(自朔日起),传 d=1 会在朔日前的日子取到上一个农历月。
-      const M: any = civilWutuMonth({ year: civilYear, month: m, day: d }) || {};
-      const rows = (M.rows || []).map((r: any) => (
+      const M = (civilWutuMonth({ year: civilYear, month: m, day: d }) || {}) as Partial<WutuMonthResult>;
+      const rows = (M.rows || []).map((r) => (
         `${r.ymd || ""} ${r.dayGZ || ""} ${r.star}（${r.jx === "good" ? "吉" : "凶"}${r.isSun ? "·太阳日" : (r.isMoon ? "·太阴日" : "")}）`
       ));
       if (rows.length) {
@@ -89,17 +177,16 @@ function monthTableSection(settings: any, ymd: string) {
         rows.forEach((l: string) => out.push(l));
       }
     }
-  } catch (e) { return []; }
+  } catch { return []; }
   return out;
 }
 
-export function buildTongshuSnapshotText(settings: any, ymd: string, ui?: any) {
+export function buildTongshuSnapshotText(settings: TongshuSettings | null | undefined, ymd: string, ui?: TongshuUi) {
   if (!settings || !ymd) { return ""; }
-  const school: any = (TONGSHU_SCHOOL_MAP as any)[settings.school] || {};
+  const school = schoolMap[settings.school] || {};
   const lines: string[] = [];
   lines.push("[通书择日]");
   lines.push(`流派：${school.label || settings.school}`);
-  // [Q-271/ZC-28] 只有声明 needs.event 的流派(董公)左栏才有「用事」;其余四派此前仍写出厂缺省「嫁娶」进 AI 真值。
   if (school.needs && school.needs.event) { lines.push(`用事：${settings.event || "—"}`); }
   lines.push(`用事日期：${ymd}`);
 
@@ -111,9 +198,6 @@ export function buildTongshuSnapshotText(settings: any, ymd: string, ui?: any) {
     lines.push(...(fn ? fn(settings, ymd, ui || {}) : ["（该流派待实现）"]));
   }
 
-  // [Q-459/T-422] 各流派「本月逐日表」候选段:董公中栏有「本月逐日值日」(建除 + 金神七煞/三吉星 +
-  // 所选用事宜忌)、天元乌兔有「本月逐日值星」,快照此前只写所选那一日 —— AI 看不到同月其它日的优劣,
-  // 也就无法据快照回答「这个月还有哪天更合适」。按裁决作**默认关候选段**(段名已登记 preset 与 DEFAULT_OFF)。
   const monthLines = monthTableSection(settings, ymd);
   if (monthLines.length) {
     lines.push("");
@@ -128,83 +212,79 @@ export function buildTongshuSnapshotText(settings: any, ymd: string, ui?: any) {
 }
 
 // —— 各法 section 注册（董公在 buildTongshuSnapshotText 内直连；其余在此登记）——
-registerTongshuSection("qimen", (settings: any, ymd: string) => {
+registerTongshuSection("qimen", (_settings, ymd) => {
   const { y, m, d } = parseYmd(ymd);
-  const r: any = qimenDieShuDay({ y, m, d });
+  const r = qimenDieShuDay({ y, m, d }) as QimenDieShuResult;
   const lines = [`日干支：${r.dayGZ}（裴晋公叠数法·出行择时）`];
   lines.push(`出行吉时：${r.bestHours.join("、") || "（本日无吉时，宜静守）"}`);
-  // [审计修] 补「解」句(row.jie,右栏渲染有快照无)。
-  r.rows.forEach((row: any) => { lines.push(`${row.hourZhi}时(${row.range})：叠数${row.sum}·${row.jx}${row.shi ? "　" + row.shi : ""}${row.jie ? "　解：" + row.jie : ""}`); });
+  r.rows.forEach((row) => { lines.push(`${row.hourZhi}时(${row.range})：叠数${row.sum}·${row.jx}${row.shi ? "　" + row.shi : ""}${row.jie ? "　解：" + row.jie : ""}`); });
   return lines;
 });
 
-registerTongshuSection("sanyuanliexiu", (settings: any, ymd: string) => {
+registerTongshuSection("sanyuanliexiu", (settings, ymd) => {
   const { y, m, d, civilYear } = parseYmd(ymd);
-  const r: any = civilSanyuanDay({ year: civilYear, month: m, day: d });
+  const r = civilSanyuanDay({ year: civilYear, month: m, day: d }) as SanyuanDayResult;
   const USE_FIELDS = ["建宅", "安葬", "修造", "造命"];
-  const useField = USE_FIELDS.includes(settings.liexiuUse) ? settings.liexiuUse : "建宅";
+  const useField = settings.liexiuUse && USE_FIELDS.includes(settings.liexiuUse) ? settings.liexiuUse : "建宅";
   const lines: string[] = [];
   if (r.hitStars.length) {
-    r.hitStars.forEach((s: any) => {
+    r.hitStars.forEach((s) => {
       lines.push(`⭐ 天帝加临（${s.hitInfo}）·制煞解厄百事吉`);
       USE_FIELDS.forEach((k) => { if (s[k]) { lines.push(`　${k}：${s[k]}`); } });
     });
   } else {
     lines.push("本日非天帝加临（古法仅天帝有节气定位：芒种+4日 / 大雪+3日；余十五曜精确加临须七政星历，本地不臆造）。");
-    // [审计修] 补最近加临与全年加临清单(中栏渲染有快照无;与页面同引擎 sanyuanYearPoints 重推)。
     try {
-      const points: any[] = civilSanyuanYearPoints(y) as any[];
-      const allPts = [...(civilSanyuanYearPoints(y - 1) as any[]), ...points, ...(civilSanyuanYearPoints(y + 1) as any[])];
+      const points = civilSanyuanYearPoints(y) as SanyuanPoint[];
+      const allPts = [...(civilSanyuanYearPoints(y - 1) as SanyuanPoint[]), ...points, ...(civilSanyuanYearPoints(y + 1) as SanyuanPoint[])];
       const base = civilJdnOfYmd(displayYear(y), m, d);
-      let nearest: any = null;
-      allPts.forEach((pt: any) => {
+      let nearest: (SanyuanPoint & { diff: number }) | null = null;
+      allPts.forEach((pt) => {
         const date = parseCivilInputDate(pt.ymd);
         if (!date) return;
         const diff = civilJdnOfYmd(date.year, date.month, date.day) - base;
         if (!nearest || Math.abs(diff) < Math.abs(nearest.diff)) { nearest = { ...pt, diff }; }
       });
       if (nearest) {
-        lines.push(`最近天帝加临：${nearest.ymd}（${nearest.info}，${nearest.diff === 0 ? "即今日" : (nearest.diff > 0 ? `${nearest.diff} 天后` : `${-nearest.diff} 天前`)}）`);
+        const n = nearest as SanyuanPoint & { diff: number };
+        lines.push(`最近天帝加临：${n.ymd}（${n.info}，${n.diff === 0 ? "即今日" : (n.diff > 0 ? `${n.diff} 天后` : `${-n.diff} 天前`)}）`);
       }
       if (points.length) {
-        lines.push(`${displayYear(y)} 年天帝加临日：${points.map((pt: any) => `${pt.ymd}（${pt.info}）`).join("、")}`);
+        lines.push(`${displayYear(y)} 年天帝加临日：${points.map((pt) => `${pt.ymd}（${pt.info}）`).join("、")}`);
       }
-    } catch (e) { /* 引擎异常不阻断其余行 */ }
+    } catch { /* 引擎异常不阻断其余行 */ }
   }
   lines.push(`用事类：${useField} —— 十六吉曜该用事断语：`);
-  r.stars.forEach((s: any) => { if (s[useField]) { lines.push(`　${s.name}：${s[useField]}`); } });
+  r.stars.forEach((s) => { if (s[useField]) { lines.push(`　${s.name}：${s[useField]}`); } });
   return lines;
 });
 
-registerTongshuSection("wutu", (settings: any, ymd: string) => {
+registerTongshuSection("wutu", (_settings, ymd) => {
   const { m, d, civilYear } = parseYmd(ymd);
-  const r: any = civilWutuDay({ year: civilYear, month: m, day: d });
-  const M: any = civilWutuMonth({ year: civilYear, month: m, day: d });
+  const r = civilWutuDay({ year: civilYear, month: m, day: d }) as WutuRow | null;
+  const M = civilWutuMonth({ year: civilYear, month: m, day: d }) as WutuMonthResult;
   const lines: string[] = [];
   if (r) {
     lines.push(`日干支：${r.dayGZ}（农历${r.dayInMonth}日）`);
     lines.push(`乌兔值星：${r.star}（${r.jx === "good" ? "吉" : "凶"}）${r.isSun ? "·太阳值日上吉" : (r.isMoon ? "·太阴值日次吉" : "")}`);
   }
-  // [审计修] 补月朔干支(中栏抬头渲染有快照无;逐日值星自朔日起排的锚点)。
   if (M.shuoGZ) { lines.push(`月朔：${M.shuoGZ} 日起排`); }
-  lines.push(`本月太阳日：${M.sunDays.map((x: any) => x.dayGZ).join("、") || "—"}`);
-  lines.push(`本月太阴日：${M.moonDays.map((x: any) => x.dayGZ).join("、") || "—"}`);
+  lines.push(`本月太阳日：${M.sunDays.map((x) => x.dayGZ).join("、") || "—"}`);
+  lines.push(`本月太阴日：${M.moonDays.map((x) => x.dayGZ).join("、") || "—"}`);
   return lines;
 });
 
-registerTongshuSection("sanyuan", (settings: any, ymd: string, ui: any) => {
+registerTongshuSection("sanyuan", (settings, ymd, ui) => {
   const { y, m, d } = parseYmd(ymd);
-  const D: any = xuankongDay({ y, m, d }, settings.mingYear);
+  const D = xuankongDay({ y, m, d }, settings.mingYear) as XuankongDayResult;
   const lines: string[] = [];
   lines.push(`日课四柱：年${D.year.gz}(${D.year.gua}·${D.year.wxNum}·${D.year.yun}运) 月${D.month.gz}(${D.month.gua}) 日${D.day.gz}(${D.day.gua}·${D.day.wxNum}·${D.day.yun}运)`);
   if (D.ming) { lines.push(`主事仙命：${D.ming.gz}（${D.ming.gua}·${D.ming.wxNum}）`); }
   lines.push(`宜用时辰（上吉+）：${D.bestHours.join("、") || "（本日无上吉时）"}`);
-  // [审计修] 此前写死午时 → 用户在页面选了别的时辰,AI 读到的却是午时日课(真值口径分叉)。
-  // 现与页面同口径:所选时辰优先,未选自动优选(首个吉时,无则首行);另补格局注与日对仙命五机。
   const rows = Array.isArray(D.rows) ? D.rows : [];
-  const autoRow = rows.find((x: any) => x && x.level && x.level.jx === "good") || rows[0];
+  const autoRow = rows.find((x) => x && x.level && x.level.jx === "good") || rows[0];
   const hz = (ui && ui.hour) || (autoRow ? autoRow.hourZhi : "午");
-  const full: any = xuankongForHour({ y, m, d, hourZhi: hz }, settings.mingYear);
+  const full = xuankongForHour({ y, m, d, hourZhi: hz }, settings.mingYear) as XuankongHourResult;
   lines.push(`所选时辰日课（${hz}时）：${full.level.name}（时对日${full.wuji.timeVsDay || "—"}/月对日${full.wuji.monthVsDay || "—"}/年对日${full.wuji.yearVsDay || "—"}）${full.geju ? "·" + full.geju.name : ""}`);
   if (full.geju && full.geju.note) { lines.push(`格局注：${full.geju.note}`); }
   if (D.ming && full.dayVsMingRel) { lines.push(`日对仙命：${full.dayVsMingRel}`); }

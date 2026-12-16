@@ -13,6 +13,17 @@ type ZiweiBasis = {
   lateZiHourUseNextDay: boolean;
 };
 
+export interface SanshiZiweiHouse {
+  ganzi?: string;
+  direction?: unknown[] | null;
+  [key: string]: unknown;
+}
+
+export interface SanshiZiweiChart {
+  houses?: SanshiZiweiHouse[];
+  [key: string]: unknown;
+}
+
 export function sanshiZiweiGender(value: unknown): Gender | undefined {
   const text = String(value ?? '').trim().toLowerCase();
   if (['female', '女', '坤造', '0'].includes(text)) return 'female';
@@ -20,23 +31,30 @@ export function sanshiZiweiGender(value: unknown): Gender | undefined {
   return undefined;
 }
 
-export async function requestSanshiZiweiChart({ timeAlg, after23NewDay, lateZiHourUseNextDay, gender, ...moment }: ZiweiBasis) {
-  const response = await calculateChartNative({ kind: 'ziwei', name: '三式紫微四化', contractZiwei: true,
+export async function requestSanshiZiweiChart({ timeAlg, after23NewDay, lateZiHourUseNextDay, gender, ...moment }: ZiweiBasis): Promise<SanshiZiweiChart> {
+  const response = await calculateChartNative<{ result?: { chart?: SanshiZiweiChart } }>({
+    kind: 'ziwei',
+    name: '三式紫微四化',
+    contractZiwei: true,
     params: { ...moment, gender: gender ?? 'male', options: { timeAlg, after23NewDay, lateZiHourUseNextDay } },
   });
   const chart = response?.result?.chart;
-  if (!Array.isArray(chart?.houses) || chart.houses.length !== 12 ||
-      chart.houses.some((house: any) => !house?.ganzi || !Array.isArray(house.direction) || house.direction.length !== 2)) {
+  if (
+    !chart
+    || !Array.isArray(chart.houses)
+    || chart.houses.length !== 12
+    || chart.houses.some((house) => !house?.ganzi || !Array.isArray(house.direction) || house.direction.length !== 2)
+  ) {
     throw Error('紫微后端未返回完整十二宫与大运数据。');
   }
   return chart;
 }
 
-export function initialSanshiSihua(chart: any, gender?: Gender) {
+export function initialSanshiSihua(chart: SanshiZiweiChart | null | undefined, gender?: Gender) {
   if (!chart) return null;
   return {
     // With no confirmed gender, only the birth-year transformations are determined.
-    chart: gender ? chart : { ...chart, houses: (chart.houses || []).map((house: any) => ({ ...house, direction: null })) },
+    chart: gender ? chart : { ...chart, houses: (chart.houses || []).map((house) => ({ ...house, direction: null })) },
     daxianIdx: 0,
     liunianIdx: 0,
   };

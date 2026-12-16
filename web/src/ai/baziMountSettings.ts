@@ -1,6 +1,6 @@
 import { defaultAfter23NewDay, defaultLateZiHourUseNextDay } from '../platform/yizhangjing/dayBoundary.js';
 
-type Data = Record<string, any>;
+type Data = Record<string, unknown>;
 // A number of Western techniques share the same freshly calculated natal
 // chart, so a change of its day-boundary inputs must invalidate them too.
 const DAY_BOUNDARY_MOUNT_KEYS = new Set([

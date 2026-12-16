@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { fetchDecadeOmens, formatCount, type DecadeOmensData } from "./dataService";
 import { gregYearShort } from "./xuanshiDate";
 import echarts, { type EChartsType } from "./echartsCore";
@@ -87,8 +87,11 @@ export function CelestialHeatmap({ summary, dynasty, omen, onFilter }: {
   );
 }
 
-// Ordinal chart colors remain distinct from the theme's text and interactive states.
-const SERIES_COLORS = ["#4d7560", "#b48a3c", "#8a7e6b", "#d99a6c", "#6c8a99", "#9a6c8a", "#6c9a73", "#a89060", "#7a8a6c"];
+// 三套主题各自标定的宋画低饱和矿物图表色板（定义于 xuanshi.css 的 --xs-chart-1..10）。
+const CHART_TOKENS = [
+  "--xs-chart-1", "--xs-chart-2", "--xs-chart-3", "--xs-chart-4", "--xs-chart-5",
+  "--xs-chart-6", "--xs-chart-7", "--xs-chart-8", "--xs-chart-9", "--xs-chart-10",
+] as const;
 
 export function CelestialDecadeChart() {
   const [data, setData] = useState<DecadeOmensData | null>(null);
@@ -114,9 +117,11 @@ export function CelestialDecadeChart() {
       const color = (token: string) => style.getPropertyValue(token).trim();
       const text = color("--xy-text-secondary");
       const border = color("--xy-border");
+      const accent = color("--xy-accent");
+      const palette = CHART_TOKENS.map(token => color(token)).filter(Boolean);
       chart.setOption({
         animation: false,
-        color: [color("--xy-danger"), ...SERIES_COLORS],
+        color: palette.length ? palette : [accent || "currentColor"],
         tooltip: {
           trigger: "axis", axisPointer: { type: "shadow" },
           backgroundColor: color("--xy-surface-raised"), borderColor: border,
@@ -124,7 +129,7 @@ export function CelestialDecadeChart() {
         },
         legend: {
           type: "scroll", bottom: 0, textStyle: { color: text, fontSize: 12 },
-          pageTextStyle: { color: text }, pageIconColor: color("--xy-accent"),
+          pageTextStyle: { color: text }, pageIconColor: accent,
         },
         grid: { left: 49, right: 12, top: 14, bottom: 42 },
         xAxis: {
@@ -138,7 +143,7 @@ export function CelestialDecadeChart() {
         },
         series: (data.series ?? []).map(series => ({
           name: series.omen || series.name, type: "line", stack: "all", data: series.data,
-          areaStyle: { opacity: 0.5 }, smooth: 0.2, symbol: "none", emphasis: { focus: "series" },
+          areaStyle: { opacity: 0.42 }, smooth: 0.2, symbol: "none", emphasis: { focus: "series" },
         })),
       });
     };
@@ -154,7 +159,7 @@ export function CelestialDecadeChart() {
     const size = typeof ResizeObserver === "function" ? new ResizeObserver(resize) : null;
     size?.observe(element);
     const theme = new MutationObserver(applyTheme);
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-horosa-appearance", "data-theme", "style"] });
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-horosa-appearance", "data-xuanyu-tone", "data-theme", "style"] });
     return () => {
       size?.disconnect();
       theme.disconnect();

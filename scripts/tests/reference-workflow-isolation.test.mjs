@@ -13,41 +13,41 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 test('PostgreSQL runs only with explicit opt-in, complete per-file addresses and verified ephemeral isolation', async () => {
   const { validatePostgresIsolation } = await import('../reference-test-workflow/adapters/postgres.mjs');
-  const file = 'backend/cloud-node/test/example.integration.test.ts';
+  const file = 'backend/cloud-go/internal/oauth/pg_store_test.go';
   const config = { version: 1, containerId: 'a'.repeat(64), createdAt: '2026-11-17T00:00:00Z',
     imageId: 'sha256:' + 'b'.repeat(64), fixtureToken: 'c'.repeat(32),
-    files: { [file]: { HOROSA_TEST_PG_URL: 'postgresql://horosa_test@127.0.0.1:55435/horosa_test_example' } } };
+    files: { [file]: { XUANYU_TEST_PG_URL: 'postgresql://xuanyu_test@127.0.0.1:55435/xuanyu_test_example' } } };
   const inspected = { id: config.containerId, createdAt: config.createdAt, imageId: config.imageId, running: true,
     fixtureToken: config.fixtureToken, tmpfsData: true, persistentDataMount: false, ports: [{ host: '127.0.0.1', port: 55435 }] };
-  const expectedEnvironment = { [file]: ['HOROSA_TEST_PG_URL'] };
+  const expectedEnvironment = { [file]: ['XUANYU_TEST_PG_URL'] };
   const verify = (input = {}) => validatePostgresIsolation({ optIn: true, config, inspected, files: [file], expectedEnvironment, ...input });
   assert.equal(verify().ok, true);
   for (const input of [
     { optIn: false }, { config: null }, { inspected: { ...inspected, id: 'd'.repeat(64) } },
     { inspected: { ...inspected, tmpfsData: false } }, { inspected: { ...inspected, persistentDataMount: true } },
     { config: { ...config, files: {} } },
-    { config: { ...config, files: { [file]: { HOROSA_TEST_PG_URL: 'postgresql://horosa_test@127.0.0.1:55435/customer_data' } } } },
-    { config: { ...config, files: { [file]: { HOROSA_TEST_PG_URL: 'postgresql://horosa_test:secret@127.0.0.1:55435/horosa_test_example' } } } },
+    { config: { ...config, files: { [file]: { XUANYU_TEST_PG_URL: 'postgresql://xuanyu_test@127.0.0.1:55435/customer_data' } } } },
+    { config: { ...config, files: { [file]: { XUANYU_TEST_PG_URL: 'postgresql://xuanyu_test:secret@127.0.0.1:55435/xuanyu_test_example' } } } },
     { inspected: { ...inspected, ports: [{ host: '0.0.0.0', port: 55435 }] } },
   ]) assert.equal(verify(input).ok, false, JSON.stringify(input));
 });
 
 test('PostgreSQL orchestration never connects without proof and dispatches every verified file separately', async () => {
   const { executePostgresPlan } = await import('../reference-test-workflow/adapters/postgres.mjs');
-  const file = 'backend/cloud-node/test/example.integration.test.ts';
+  const file = 'backend/cloud-go/internal/oauth/pg_store_test.go';
   const config = { version: 1, containerId: 'a'.repeat(64), createdAt: '2026-11-17T00:00:00Z', imageId: 'sha256:' + 'b'.repeat(64),
-    fixtureToken: 'c'.repeat(32), files: { [file]: { HOROSA_TEST_PG_URL: 'postgresql://horosa_test@127.0.0.1:55435/horosa_test_example' } } };
+    fixtureToken: 'c'.repeat(32), files: { [file]: { XUANYU_TEST_PG_URL: 'postgresql://xuanyu_test@127.0.0.1:55435/xuanyu_test_example' } } };
   const inspected = { id: config.containerId, createdAt: config.createdAt, imageId: config.imageId, running: true,
     fixtureToken: config.fixtureToken, tmpfsData: true, persistentDataMount: false, ports: [{ host: '127.0.0.1', port: 55435 }] };
   const calls = [];
   const services = {
     inspect: async () => { calls.push('inspect'); return inspected; },
     probe: async () => { calls.push('probe'); return { ok: true, clusterId: '42' }; },
-    executeFile: async (path, env) => { calls.push(['run', path, env.HOROSA_RUN_PG_TESTS]); return { status: 'passed',
+    executeFile: async (path, env) => { calls.push(['run', path, env.XUANYU_RUN_PG_TESTS]); return { status: 'passed',
       counts: { collected: 1, passed: 1, failed: 0, skipped: 0, todo: 0, cancelled: 0 }, cases: [{ name: 'ok', status: 'passed' }],
       process: { finished: true, exitCode: 0, signal: null, timedOut: false } }; },
   };
-  const args = { files: [file], config, expectedEnvironment: { [file]: ['HOROSA_TEST_PG_URL'] }, services };
+  const args = { files: [file], config, expectedEnvironment: { [file]: ['XUANYU_TEST_PG_URL'] }, services };
   assert.equal((await executePostgresPlan({ ...args, optIn: false })).status, 'blocked');
   assert.deepEqual(calls, []);
   const valid = await executePostgresPlan({ ...args, optIn: true });
@@ -64,10 +64,10 @@ test('PostgreSQL orchestration never connects without proof and dispatches every
 
 test('fixed synthetic PostgreSQL endpoints require their reviewed source bytes and a matching isolated container port', async () => {
   const { validatePostgresIsolation } = await import('../reference-test-workflow/adapters/postgres.mjs');
-  const file = 'backend/cloud-node/test/ai-trial-pg.integration.test.ts';
+  const file = 'backend/cloud-go/internal/oauth/pg_store_test.go';
   const sha256 = createHash('sha256').update(readFileSync(join(root, file))).digest('hex');
   const config = { version: 1, containerId: 'a'.repeat(64), createdAt: '2026-11-17T00:00:00Z', imageId: 'sha256:' + 'b'.repeat(64),
-    fixtureToken: 'c'.repeat(32), files: { [file]: { HOROSA_TEST_TRIAL_DB: '1' } } };
+    fixtureToken: 'c'.repeat(32), files: { [file]: { XUANYU_TEST_TRIAL_DB: '1' } } };
   const inspected = { id: config.containerId, createdAt: config.createdAt, imageId: config.imageId, running: true,
     fixtureToken: config.fixtureToken, tmpfsData: true, persistentDataMount: false, ports: [{ host: '127.0.0.1', port: 15433 }] };
   const args = { optIn: true, config, inspected, files: [file], expectedEnvironment: { [file]: { fixed: true, sourceSha256: sha256 } } };
@@ -75,6 +75,48 @@ test('fixed synthetic PostgreSQL endpoints require their reviewed source bytes a
   assert.equal(validatePostgresIsolation({ ...args, expectedEnvironment: { [file]: { fixed: true, sourceSha256: 'f'.repeat(64) } } }).ok, false);
   assert.equal(validatePostgresIsolation({ ...args, inspected: { ...inspected, ports: [{ host: '127.0.0.1', port: 15432 }] } }).ok, false);
   assert.equal(validatePostgresIsolation({ ...args, config: { ...config, files: { [file]: {} } } }).ok, false);
+});
+
+test('PostgreSQL identity probing uses container TCP and rejects a different loopback cluster', async () => {
+  const { probeContainerDatabases } = await import('../reference-test-workflow/adapters/postgres.mjs');
+  const addresses = [
+    { database: 'xuanyu_test_example', role: 'xuanyu_test',
+      value: 'postgresql://xuanyu_test@127.0.0.1:55435/xuanyu_test_example' },
+    { database: 'xuanyu_trial_test', role: 'xuanyu_trial_test',
+      value: 'postgresql://xuanyu_trial_test:synthetic-trial-test-only@127.0.0.1:15433/xuanyu_trial_test' },
+  ];
+  let loopbackCluster = '7709149738683301924', opened = 0, ended = 0;
+  const internalSql = [];
+  const execute = (executable, args) => {
+    assert.equal(executable, 'docker');
+    assert.deepEqual(args.slice(0, 3), ['exec', 'a'.repeat(64), 'psql']);
+    const host = args.includes('-h') ? args[args.indexOf('-h') + 1] : null;
+    const database = args[args.indexOf('-d') + 1], role = args[args.indexOf('-U') + 1];
+    internalSql.push(args.at(-1));
+    // PostgreSQL returns NULL for inet_server_port() over a Unix socket.
+    const port = host === '127.0.0.1' ? '5432' : '';
+    return { status: 0, stdout: `${database}|${role}|${port}|7709149738683301924\n` };
+  };
+  class PgClient {
+    constructor(options) { this.url = new URL(options.connectionString); }
+    async connect() { opened++; }
+    async query(sql) {
+      assert.equal(sql, internalSql.at(-1));
+      assert.match(sql, /^SELECT .*pg_control_system\(\)/);
+      return { rows: [{ db: this.url.pathname.slice(1), role: this.url.username,
+        port: 5432, cluster_id: loopbackCluster }] };
+    }
+    async end() { ended++; }
+  }
+  const services = { execute, PgClient }, config = { containerId: 'a'.repeat(64) };
+  assert.deepEqual(await probeContainerDatabases(root, config, addresses, services),
+    { ok: true, clusterId: '7709149738683301924' });
+  assert.equal(opened, 2);
+  assert.equal(ended, 2);
+  loopbackCluster = '7709149738683301925';
+  assert.deepEqual(await probeContainerDatabases(root, config, addresses, services), { ok: false });
+  assert.equal(opened, 3);
+  assert.equal(ended, 3);
 });
 
 test('candidate identity requires the same loopback port, PID, process start, executable and file hash', async () => {
@@ -93,7 +135,7 @@ test('candidate identity requires the same loopback port, PID, process start, ex
 test('live Windows listener identity can be verified and a different executable hash is rejected',
   { skip: process.platform !== 'win32', timeout: 60000 }, async (t) => {
     const { inspectCandidateIdentity } = await import('../reference-test-workflow/adapters/identity.mjs');
-    const directory = mkdtempSync(join(tmpdir(), 'horosa-reference-identity-'));
+    const directory = mkdtempSync(join(tmpdir(), 'xuanyu-reference-identity-'));
     t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
     const server = createServer((_request, response) => response.end('{}'));
     server.listen(0, '127.0.0.1'); await once(server, 'listening');
@@ -115,7 +157,7 @@ test('live Windows listener identity can be verified and a different executable 
 test('a complete mapped replay passes only after live candidate identity is checked before and after',
   { skip: process.platform !== 'win32', timeout: 60000 }, async (t) => {
     const { runWorkflow } = await import('../reference-test-workflow/run.mjs');
-    const directory = mkdtempSync(join(tmpdir(), 'horosa-reference-verified-replay-'));
+    const directory = mkdtempSync(join(tmpdir(), 'xuanyu-reference-verified-replay-'));
     t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
     mkdirSync(join(directory, 'src')); writeFileSync(join(directory, 'src/fixture.txt'), 'fixture');
     for (const args of [['init', '--quiet'], ['add', 'src/fixture.txt'],

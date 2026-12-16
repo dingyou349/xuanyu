@@ -1,4 +1,4 @@
-/* Select, Combobox and native single selects share the same material. */
+@layer components {
 [data-native-dropdown] {
   appearance: auto;
   min-inline-size: 0;
@@ -9,80 +9,94 @@
   color: var(--xy-text);
 }
 :is(.xy-select-trigger, [data-native-dropdown]) {
-  background-color: var(--xy-control-surface, color-mix(in srgb, var(--xy-surface-raised) 96%, var(--xy-accent)));
-  border-color: var(--xy-control-border, color-mix(in srgb, var(--xy-surface-raised) 74%, var(--xy-text-secondary)));
-  border-radius: var(--xy-field-radius);
-  box-shadow: var(--sg-shadow-control);
+  background-color: var(--xy-control-surface, var(--xy-surface-raised));
+  border-color: var(--xy-control-border, var(--xy-hairline-strong, var(--xy-border-strong)));
+  border-radius: var(--xy-radius-md);
+  box-shadow: var(--xy-control-shadow-raised);
+  font-weight: 500;
   text-align: start;
+  touch-action: manipulation;
+  transition: background-color var(--xy-fast) var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1)), border-color var(--xy-fast) var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1)), box-shadow var(--xy-fast) var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1)), scale 120ms var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
 }
-@media (hover: hover) {
+@media (prefers-reduced-motion: no-preference) {
+  :is(.xy-select-trigger, [data-native-dropdown]):active:not(:disabled, [data-disabled]) { scale: 0.98; }
+}
+@media (hover: hover) and (pointer: fine) {
   :is(.xy-select-trigger, [data-native-dropdown]):hover:where(:not(:disabled, [data-disabled], [aria-disabled="true"], [aria-invalid="true"], [data-invalid])) {
-    background-color: var(--xy-control-hover, color-mix(in srgb, var(--xy-surface-raised) 91%, var(--xy-accent)));
-    border-color: color-mix(in srgb, var(--xy-surface-raised) 47%, var(--xy-accent));
+    background-color: var(--xy-control-hover, var(--xy-surface));
+    border-color: var(--xy-control-border-hover, color-mix(in srgb, var(--xy-accent) 55%, var(--xy-border-strong)));
   }
 }
 :is(.xy-select-trigger[data-popup-open], [data-native-dropdown]:where(:open)):where(:not([aria-invalid="true"], [data-invalid])) {
-  background-color: var(--xy-control-picked, color-mix(in srgb, var(--xy-surface-raised) 87%, var(--xy-accent)));
+  background-color: var(--xy-surface-raised);
   border-color: var(--xy-accent);
+  box-shadow: var(--xy-control-shadow-raised);
 }
 :is(.xy-select-trigger, [data-native-dropdown]):focus-visible:where(:not([aria-invalid="true"], [data-invalid])) {
   border-color: var(--xy-control-focus, var(--xy-focus));
+  outline: 2px solid var(--xy-control-focus, var(--xy-focus));
+  outline-offset: 2px;
+}
+[data-field-density="compact"] .xy-select-trigger {
+  min-height: var(--xy-field-height-compact, 32px);
+  padding-block: 4px;
+  padding-inline: 10px;
+  border-radius: var(--xy-radius-sm);
+  font-size: 12.5px;
 }
 [data-slot="select-chevron"] {
   flex: none;
   color: var(--xy-text-muted);
+  transition: transform 180ms var(--xy-ease-spring, ease), color 140ms var(--xy-ease-snap, ease);
 }
-[data-popup-open] > [data-slot="select-chevron"] {
-  color: var(--xy-accent);
-  transform: rotate(180deg);
+[data-popup-open] > [data-slot="select-chevron"] { color: var(--xy-accent); transform: rotate(180deg); }
+:is([data-slot="select-content"], [data-slot="combobox-content"], [data-slot="dropdown-menu-content"]) {
+  background-color: var(--xy-surface-raised);
+  border-color: var(--xy-hairline-strong, var(--xy-border-strong));
+  border-radius: var(--xy-radius-lg);
+  padding: 6px;
+  box-shadow: var(--xy-shadow-floating, var(--sg-shadow-pane));
+  backdrop-filter: none;
 }
-:is([data-slot="select-content"], [data-slot="combobox-content"]) {
-  border-color: var(--xy-control-border, color-mix(in srgb, var(--xy-surface-raised) 72%, var(--xy-text-secondary)));
-  border-radius: var(--xy-field-radius);
-  box-shadow: var(--sg-shadow-pane);
-  scrollbar-width: thin;
-  scrollbar-color: var(--xy-text-muted) transparent;
+:root[data-theme="ink"] :is([data-slot="select-content"], [data-slot="combobox-content"], [data-slot="dropdown-menu-content"]) {
+  background-color: var(--xy-surface-raised);
+  border-color: var(--xy-border-strong);
 }
 :is(.xy-select-option, [data-native-dropdown]:where(:open) option) {
   border-radius: var(--xy-radius-md);
   font-size: var(--xy-text-sm);
-  line-height: 1.4;
+  line-height: 1.45;
+  color: var(--xy-text);
+  touch-action: manipulation;
+  transition: background-color 120ms var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1)), color 120ms var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
 }
 :is(.xy-select-option[data-highlighted], [data-native-dropdown]:where(:open) option:where(:focus-visible)) {
-  background-color: var(--xy-control-hover, color-mix(in srgb, var(--xy-surface-raised) 93%, var(--xy-accent)));
-  outline: 1px solid color-mix(in srgb, var(--xy-accent) 42%, transparent);
-  outline-offset: -1px;
+  background-color: var(--xy-control-hover, var(--xy-surface-sunken));
 }
 :is(.xy-select-option[data-selected], [data-native-dropdown]:where(:open) option:where(:checked)) {
-  background-color: var(--xy-control-picked, color-mix(in srgb, var(--xy-surface-raised) 87%, var(--xy-accent)));
-  color: var(--xy-control-primary, var(--xy-text));
+  background-color: var(--xy-accent-soft);
+  color: var(--xy-accent);
   font-weight: 600;
 }
 :is(.xy-select-option[data-selected][data-highlighted], [data-native-dropdown]:where(:open) option:where(:checked:focus-visible)) {
-  background-color: color-mix(in srgb, var(--xy-control-picked, var(--xy-surface-raised)) 81%, var(--xy-accent));
+  background-color: color-mix(in srgb, var(--xy-accent-soft) 84%, var(--xy-accent));
 }
 [data-slot="select-indicator"] {
   display: grid;
   place-items: center;
   inline-size: 18px;
   block-size: 18px;
-  border-radius: var(--xy-radius-sm);
-  background-color: color-mix(in srgb, var(--xy-accent) 15%, transparent);
+  border-radius: var(--xy-radius-full);
   color: var(--xy-accent);
 }
-/* Keep the real select (values, events and validation). Unsupported browsers
-   and forced-colors mode use the platform picker. */
 @supports (appearance: base-select) and selector(::picker(select)) {
   @media (forced-colors: none) {
-    [data-native-dropdown], [data-native-dropdown]::picker(select) {
-      appearance: base-select;
-    }
-    [data-native-dropdown] {
-      gap: 6px;
-    }
+    [data-native-dropdown], [data-native-dropdown]::picker(select) { appearance: base-select; }
+    [data-native-dropdown] { gap: 6px; }
     [data-native-dropdown]::picker-icon {
       content: "";
       flex: 0 0 0.42em;
+      inline-size: 0.42em;
       block-size: 0.42em;
       align-self: center;
       border-inline-end: 1px solid;
@@ -91,40 +105,32 @@
       transform: translateY(-25%) rotate(45deg);
       transition: transform var(--xy-fast) var(--xy-ease), color var(--xy-fast) var(--xy-ease);
     }
-    [data-native-dropdown]:open::picker-icon {
-      color: var(--xy-accent);
-      transform: translateY(25%) rotate(225deg);
-    }
+    [data-native-dropdown]:open::picker-icon { color: var(--xy-accent); transform: translateY(25%) rotate(225deg); }
     [data-native-dropdown]::picker(select) {
       max-block-size: min(320px, calc(100dvh - 16px));
       max-inline-size: calc(100vw - 16px);
       margin-block: 4px;
       padding: 4px;
-      border: 1px solid var(--xy-control-border, color-mix(in srgb, var(--xy-surface-raised) 72%, var(--xy-text-secondary)));
+      border: 1px solid var(--xy-hairline-strong, var(--xy-border-strong));
       border-radius: var(--xy-field-radius);
       background: var(--xy-surface-raised);
       color: var(--xy-text);
-      box-shadow: var(--sg-shadow-pane);
-      scrollbar-width: thin;
-      scrollbar-color: var(--xy-text-muted) transparent;
+      box-shadow: inset 0 1px 0 var(--xy-specular-top, rgba(255, 255, 255, 0.08)), var(--xy-shadow-floating, var(--sg-shadow-pane));
     }
     @media (prefers-reduced-motion: no-preference) {
       [data-native-dropdown]::picker(select) {
         opacity: 0;
-        transition: opacity var(--xy-fast) var(--xy-ease), display var(--xy-fast) allow-discrete,
-          overlay var(--xy-fast) allow-discrete;
+        transition: opacity var(--xy-fast) var(--xy-ease), display var(--xy-fast), overlay var(--xy-fast);
+        transition-behavior: allow-discrete;
       }
       [data-native-dropdown]:open::picker(select) {
         opacity: 1;
-        @starting-style { opacity: 0; }
+        @starting-style {
+          opacity: 0;
+        }
       }
     }
-    [data-native-dropdown] option {
-      gap: 8px;
-      padding: 7px 10px;
-      white-space: normal;
-      overflow-wrap: anywhere;
-    }
+    [data-native-dropdown] option { gap: 8px; padding: 7px 10px; white-space: normal; overflow-wrap: anywhere; }
     [data-native-dropdown] optgroup {
       padding-block: var(--xy-space-1);
       background-color: transparent;
@@ -151,7 +157,7 @@
       background-color: color-mix(in srgb, var(--xy-accent) 15%, transparent);
       color: var(--xy-accent);
     }
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       [data-native-dropdown] option:hover:where(:not(:disabled, :checked)) {
         background-color: var(--xy-control-hover, color-mix(in srgb, var(--xy-surface-raised) 93%, var(--xy-accent)));
       }
@@ -160,36 +166,29 @@
       }
     }
     @media (max-width: 767px), (pointer: coarse) {
-      [data-native-dropdown] option {
-        min-block-size: var(--xy-touch);
-        font-size: 16px;
-      }
+      [data-native-dropdown] option { min-block-size: var(--xy-touch, 44px); font-size: max(16px, 1em); }
     }
   }
 }
-[data-native-dropdown]:where(:disabled) {
-  color: var(--xy-text-muted);
-  box-shadow: none;
-}
-
+[data-native-dropdown]:where(:disabled) { color: var(--xy-text-muted); box-shadow: none; }
 @media (max-width: 767px), (pointer: coarse) {
-  :is(.xy-select-trigger, [data-native-dropdown], .xy-select-option) {
-    min-height: var(--xy-touch);
-    font-size: 16px;
+  :is(.xy-select-trigger, [data-native-dropdown]) {
+    min-height: var(--xy-touch, 44px);
+    padding-block: 8px;
+    padding-inline: 12px;
+    font-size: max(16px, 1em);
+  }
+  .xy-select-option {
+    min-height: var(--xy-touch, 44px);
+    padding-block: 10px;
+    font-size: max(16px, 1em);
   }
 }
-
 @media (forced-colors: active) {
-  .xy-select-option[data-selected] {
-    outline: 1px solid Highlight;
-    outline-offset: -1px;
-  }
-  .xy-select-option[data-highlighted] {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
-  }
+  .xy-select-option[data-selected] { outline: 1px solid Highlight; outline-offset: -1px; }
+  .xy-select-option[data-highlighted] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   [data-native-dropdown]::picker-icon { transition: none; }
+}
 }

@@ -8,6 +8,7 @@ import {AstroSolarLunarReturnOriginalPanel} from '../src/direction/AstroSolarLun
 import {PredictiveAspectTable} from '../src/direction/PredictiveAspectTable';
 import {setClassicalChartGlobal} from '../src/renderers/astroClassical/classicalChartGlobals.js';
 import {writePlanetHouseInfo} from '../src/renderers/astroSettings/planetHouseInfoStore';
+import {writeAstroWheelVisualStyle} from '../src/renderers/astro/astroWheelVisualStore';
 import {saveTechniqueSnapshot} from '../src/ai/techniqueSnapshots';
 const rpc=vi.hoisted(()=>vi.fn());
 vi.mock('../src/direction/astroPredictiveNativeRpc',()=>({invokeAstroPredictiveNative:rpc}));
@@ -16,7 +17,7 @@ const houses=Array.from({length:12},(_,i)=>({id:`House${i+1}`,lon:i*30}));
 const asp=(id:string)=>({normalAsp:{Sun:{Exact:[{id,asp:60}],Separative:[],Applicative:[]}}});
 const chart:any={params:{date:'1990/01/01',time:'12:00:00',zone:'+08:00',lat:'30n00',lon:'120e00'},result:{chart:{objects:[{id:'Sun',lon:10},{id:'Moon',lon:70},{id:'Mars',lon:130}],houses},lots:[{id:'Pars Spirit',lon:44}],aspects:asp('Moon')}};
 function side(sun:number,other:string,lot:number,date:string){const [day,time]=date.split(' ');return {date,pos:{lat:0,lon:0},chart:{aspects:[{directId:'Ceres',objects:[{natalId:'Juno',aspect:90,delta:0.125}]}]},dirParams:{date:day,time,zone:'+08:00'},dirChart:{chart:{objects:[{id:'Sun',lon:sun},{id:'Moon',lon:80},{id:'Mars',lon:140}],houses},lots:[{id:'Pars Spirit',lon:lot}],aspects:asp(other)}};}
-beforeEach(()=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Sun','Moon','Mars']));localStorage.setItem('horosa.astro.visibleLots',JSON.stringify(['Pars Spirit']));rpc.mockReset().mockResolvedValue({...side(20,'Mars',55,'2026-01-01 12:00:00'),secLuneReturn:side(30,'Moon',66,'2026-01-28 12:00:00')});});
+beforeEach(()=>{localStorage.clear();sessionStorage.clear();writeAstroWheelVisualStyle('classical');localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Sun','Moon','Mars']));localStorage.setItem('xuanyu.astro.visibleLots',JSON.stringify(['Pars Spirit']));rpc.mockReset().mockResolvedValue({...side(20,'Mars',55,'2026-01-01 12:00:00'),secLuneReturn:side(30,'Moon',66,'2026-01-28 12:00:00')});});
 describe('返照双盘共享显示选择',()=>{
  it.each(['solar','lunar'] as const)('%s 常用返照控件按参考页面顺序排列，扩展设置可展开',async(type)=>{
   render(<AstroSolarLunarReturnOriginalPanel type={type} chart={chart}/>);
@@ -60,12 +61,12 @@ describe('返照双盘共享显示选择',()=>{
    expect(document.querySelector('[data-natal-point="Sun"]')).toBeTruthy();
    expect(document.querySelector('[data-natal-point="Asc"]')).toBeNull();
    expect(document.querySelector('[data-natal-point="Pars Spirit"]')).toBeTruthy();
-   act(()=>{localStorage.setItem('horosa.astro.visibleLots','[]');window.dispatchEvent(new Event('horosa:astro-visible-stars-changed'));});
+   act(()=>{localStorage.setItem('xuanyu.astro.visibleLots','[]');window.dispatchEvent(new Event('xuanyu:astro-visible-stars-changed'));});
    expect(document.querySelector('[data-natal-point="Pars Spirit"]')).toBeNull();
    expect(document.querySelector('[data-natal-point="Sun"]')).toBeTruthy();
-   act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([2,16,32,128,8192,256]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+   act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([2,16,32,128,8192,256]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
    expect(document.querySelector('[data-natal-point="Sun"]')).toBeNull();
-   act(()=>{localStorage.setItem('horosa.astro.visibleLots',JSON.stringify(['Pars Spirit']));localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+   act(()=>{localStorage.setItem('xuanyu.astro.visibleLots',JSON.stringify(['Pars Spirit']));localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   }
  });
  it('返照单盘的宫头度数和四角线按共享开关分别显示',async()=>{
@@ -78,25 +79,25 @@ describe('返照双盘共享显示选择',()=>{
   expect(count('[data-reference-cusp-sector]')).toBe(0);
   expect(count('[data-reference-angle-line]')).toBe(4);
   expect(count('[data-reference-planet-sector]')).toBe(12);
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,8192,256]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,8192,256]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   expect(count('[data-cusp-degree]')).toBe(0);
   expect(count('[data-reference-cusp-sector]')).toBe(12);
   expect(count('[data-reference-angle-line]')).toBe(0);
   expect(count('.house-radial-sector')).toBe(12);
   expect(count('[data-reference-planet-sector]')).toBe(12);
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   expect(count('[data-cusp-degree]')).toBe(12);
   expect(count('[data-reference-angle-line]')).toBe(4);
  });
  it('隐藏行星时保留相位并将宫位带移至外侧，同时隐藏四角标签',async()=>{
-  localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Sun','Moon','Mars','Asc','MC']));
+  localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Sun','Moon','Mars','Asc','MC']));
   const withAxes={...chart,result:{...chart.result,chart:{...chart.result.chart,objects:[...chart.result.chart.objects,{id:'Asc',lon:0},{id:'MC',lon:270}]}}};
   render(<AstroSolarLunarReturnOriginalPanel type="solar" chart={withAxes}/>);
   await changeReturnViewAfterReady('原命盘');
   expect(document.querySelectorAll('[data-single-aspect]')).toHaveLength(1);
   expect(document.querySelector('[data-natal-point="Asc"]')).toBeTruthy();
   expect(document.querySelector('[data-natal-point="MC"]')).toBeTruthy();
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([2,16,32,128,8192,256]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([2,16,32,128,8192,256]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   expect(document.querySelector('[data-natal-point]')).toBeNull();
   expect(document.querySelector('.asc-horizon-label')).toBeNull();
   expect(document.querySelector('.mc-axis')).toBeNull();
@@ -105,32 +106,34 @@ describe('返照双盘共享显示选择',()=>{
   const aspect=document.querySelector('[data-single-aspect] line')!;
   expect(aspect).toBeTruthy();
   expect(Math.hypot(Number(aspect.getAttribute('x1'))-400,Number(aspect.getAttribute('y1'))-400)).toBeCloseTo(311);
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([2,16,32,128,1024,8192,256]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([2,16,32,128,1024,8192,256]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   const termLine=document.querySelector('.house-radial-sector line')!;
   expect(Math.hypot(Number(termLine.getAttribute('x2'))-400,Number(termLine.getAttribute('y2'))-400)).toBeCloseTo(318);
  });
  it('单盘将真实四角作为星体列参与选择和避让，未返回的四角不伪造',async()=>{
   const axes=[{id:'Asc',lon:11.229},{id:'Desc',lon:191},{id:'MC',lon:270},{id:'IC',lon:90}];
   const data={...chart,result:{...chart.result,chart:{...chart.result.chart,objects:[...chart.result.chart.objects,...axes]}}};
-  localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Sun','Moon','Mars',...axes.map(a=>a.id)]));
+  localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Sun','Moon','Mars',...axes.map(a=>a.id)]));
   render(<AstroSolarLunarReturnOriginalPanel type="solar" chart={data}/>);
   await changeReturnViewAfterReady('原命盘');
   for(const axis of axes){
    const el=document.querySelector(`[data-natal-point="${axis.id}"]`)!;
-   expect(el.querySelector('[data-natal-glyph]')?.textContent).toBe(({Asc:'0',Desc:'3',MC:'1',IC:'2'} as Record<string,string>)[axis.id]);
+   expect(el.querySelector('[data-natal-glyph]')?.getAttribute('data-planet-id')).toBe(axis.id);
    expect(el.querySelector('[data-natal-planet-degree]')).toBeTruthy();
   }
   const sun=document.querySelector('[data-natal-glyph="Sun"]')!;
   const asc=document.querySelector('[data-natal-glyph="Asc"]')!;
   const ascDegree=document.querySelector('[data-natal-point="Asc"] [data-natal-planet-degree]')!;
-  expect(ascDegree.textContent).toBe("11ºa13'");
-  expect([asc.getAttribute('x'),asc.getAttribute('y')]).not.toEqual([sun.getAttribute('x'),sun.getAttribute('y')]);
+  expect(ascDegree.textContent).toBe("11º13'");
+  expect(ascDegree.querySelector('[data-zodiac-sign="Aries"]')).toBeTruthy();
+  expect([asc.getAttribute('data-glyph-x')??asc.getAttribute('x'),asc.getAttribute('data-glyph-y')??asc.getAttribute('y')])
+   .not.toEqual([sun.getAttribute('data-glyph-x')??sun.getAttribute('x'),sun.getAttribute('data-glyph-y')??sun.getAttribute('y')]);
   const firstHouse=document.querySelector('.house-radial-sector line')!;
   expect(Number(firstHouse.getAttribute('y2'))).toBeCloseTo(400);
   expect(Number(firstHouse.getAttribute('x2'))).toBeLessThan(400);
   expect(document.querySelector('.asc-horizon-label')).toBeNull();
   expect(document.querySelector('.mc-axis')).toBeNull();
-  act(()=>{localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Sun','Moon','Mars','IC']));window.dispatchEvent(new Event('horosa:astro-visible-stars-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Sun','Moon','Mars','IC']));window.dispatchEvent(new Event('xuanyu:astro-visible-stars-changed'));});
   expect(document.querySelector('[data-natal-point="Asc"]')).toBeNull();
   expect(document.querySelector('[data-natal-point="IC"]')).toBeTruthy();
  });
@@ -144,15 +147,15 @@ describe('返照双盘共享显示选择',()=>{
   expect(within(details).getByText('原命盘')).toBeTruthy();
   expect(within(details).getByText('白羊 10º 0′')).toBeTruthy();
   expect(within(details).queryByText('上升')).toBeNull();
-  act(()=>{localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Moon']));localStorage.setItem('horosa.astro.visibleLots','[]');window.dispatchEvent(new Event('horosa:astro-visible-stars-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Moon']));localStorage.setItem('xuanyu.astro.visibleLots','[]');window.dispatchEvent(new Event('xuanyu:astro-visible-stars-changed'));});
   expect(within(details).queryByText('太阳')).toBeNull();
   expect(within(details).getByText('月亮')).toBeTruthy();
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,128,33554432]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,128,33554432]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   expect(within(details).queryByText(/双子 10º/)).toBeNull();
   changeReturnView('对比盘');
   expect(within(details).getByText('返照盘（内圈）')).toBeTruthy();
   expect(within(details).getByText('原命盘（外圈）')).toBeTruthy();
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([2,16,32,128,8192,256]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([2,16,32,128,8192,256]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   expect(within(details).queryByText('返照盘（内圈）')).toBeNull();
   expect(within(details).getByText('原命盘（外圈）')).toBeTruthy();
  });
@@ -166,7 +169,7 @@ describe('返照双盘共享显示选择',()=>{
   chooseSelectValue('双盘内外圈','natal');
   expect(within(details).getByText('原命盘（内圈）')).toBeTruthy();
   expect(within(details).getByText('第二返照盘（外圈）')).toBeTruthy();
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([2,16,32,128,8192,256]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([2,16,32,128,8192,256]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   expect(within(details).queryByText('原命盘（内圈）')).toBeNull();
   expect(within(details).getByText('第二返照盘（外圈）')).toBeTruthy();
  });
@@ -174,7 +177,7 @@ describe('返照双盘共享显示选择',()=>{
   const base=side(20,'Mars',55,'2026-01-01 12:00:00');
   const returned={...base,dirChart:{...base.dirChart,params:{termsVariant:1}}};
   rpc.mockResolvedValueOnce(returned);
-  localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,128,1024,8192,256]));
+  localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,128,1024,8192,256]));
   render(<AstroSolarLunarReturnOriginalPanel type="solar" chart={{...chart,params:{...chart.params,termsVariant:0}}}/>);
   await waitForReturnView('原命盘');
   const segments=()=>Array.from(document.querySelectorAll('[data-single-term-sign="Aries"]'));
@@ -191,17 +194,17 @@ describe('返照双盘共享显示选择',()=>{
   expect(segments()[1].getAttribute('data-term-end')).toBe('14');
   changeReturnView('原命盘');
   expect(segments()[1].getAttribute('data-term-end')).toBe('12');
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   expect(document.querySelectorAll('[data-single-term-sign]')).toHaveLength(0);
   expect(planetSectorEndRadius()-radiusWithTerms).toBeCloseTo(20);
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([2,16,32,128,8192,256]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([2,16,32,128,8192,256]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   expect(document.querySelectorAll('[data-reference-planet-sector]')).toHaveLength(0);
  });
  it('单盘自定义界限按盘面昼夜表绘制',async()=>{
   const row=[['mars',3],['venus',4],['mercury',5],['jupiter',8],['saturn',10]];
   const night=[['saturn',2],['venus',4],['mercury',5],['jupiter',8],['mars',11]];
   const custom={...chart,params:{...chart.params,termsVariant:4,customTermsDay:Array.from({length:12},()=>row),customTermsNight:Array.from({length:12},()=>night)},result:{...chart.result,chart:{...chart.result.chart,isDiurnal:false}}};
-  localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,128,1024,8192,256]));
+  localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,128,1024,8192,256]));
   render(<AstroSolarLunarReturnOriginalPanel type="solar" chart={custom}/>);
   await changeReturnViewAfterReady('原命盘');
   const first=document.querySelector('[data-single-term-sign="Aries"]')!;
@@ -215,15 +218,15 @@ describe('返照双盘共享显示选择',()=>{
   const points=[{id:'Sun',lon:0},{id:'Moon',lon:60},{id:'Uranus',lon:120},{id:'Neptune',lon:210},{id:'Asc',lon:10}];
   const normalAsp={Sun:{Exact:[{id:'Moon',asp:60},{id:'Asc',asp:0}],Separative:[],Applicative:[]},Moon:{Exact:[{id:'Sun',asp:60}],Separative:[],Applicative:[]},Uranus:{Exact:[{id:'Neptune',asp:90}],Separative:[],Applicative:[]}};
   const data={...chart,result:{...chart.result,chart:{...chart.result.chart,objects:points},aspects:{normalAsp}}};
-  localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(points.map(p=>p.id)));
+  localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(points.map(p=>p.id)));
   localStorage.setItem('aspects',JSON.stringify(['Asp0','Asp60','Asp90']));
   render(<AstroSolarLunarReturnOriginalPanel type="solar" chart={data}/>);
   await changeReturnViewAfterReady('原命盘');
   const selectors=()=>Array.from(document.querySelectorAll('[data-single-aspect]')).map(e=>e.getAttribute('data-single-aspect'));
   expect(selectors()).toEqual(['Sun:Moon:60','Sun:Asc:0','Moon:Sun:60']);
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256,16384]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256,16384]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   expect(selectors()).toContain('Uranus:Neptune:90');
-  act(()=>{localStorage.setItem('aspects',JSON.stringify(['Asp90']));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('aspects',JSON.stringify(['Asp90']));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   expect(selectors()).toEqual(['Uranus:Neptune:90']);
  });
  it('单盘星体按显示选项切换着色和文字方向，隐度数时保留留驻标记',async()=>{
@@ -233,28 +236,28 @@ describe('返照双盘共享显示选择',()=>{
   const point=()=>document.querySelector('[data-natal-point="Sun"]')!;
   const glyph=()=>point().querySelector('[data-natal-glyph]')!;
   expect(glyph().getAttribute('fill')).toBe('#ff6f58');
-  expect(glyph().getAttribute('transform')).toBeNull();
-  expect(point().querySelector('[data-natal-motion]')?.textContent).toBe('S');
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,32,128,33554432]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
-  expect(glyph().getAttribute('fill')).toBe('var(--theme-deg-text, #F1EDE3)');
+  expect(glyph().getAttribute('transform')||'').not.toContain('rotate(');
+  expect(point().querySelector('[data-natal-motion]')?.getAttribute('data-motion-id')).toBe('stationary');
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,32,128,33554432]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
+  expect(glyph().getAttribute('fill')).toBe('var(--theme-deg-text, #EDE6DA)');
   expect(glyph().getAttribute('transform')).toContain('rotate(');
   expect(point().querySelector('[data-natal-planet-degree]')).toBeNull();
-  expect(point().querySelector('[data-natal-motion]')?.textContent).toBe('S');
+  expect(point().querySelector('[data-natal-motion]')?.getAttribute('data-motion-id')).toBe('stationary');
  });
  it('单盘及双盘的内外度数刻线独立切换，隐藏行星时只保留外刻线',async()=>{
-  localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256,2048,4096]));
+  localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256,2048,4096]));
   render(<AstroSolarLunarReturnOriginalPanel type="solar" chart={chart}/>);
   await waitForReturnView('对比盘');
   for(const tab of ['返照盘','对比盘']){
    changeReturnView(tab);
    expect(document.querySelectorAll('[data-degree-tick="outer"]')).toHaveLength(360);
    expect(document.querySelectorAll('[data-degree-tick="inner"]')).toHaveLength(360);
-   act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([2,16,32,128,8192,256,2048,4096]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+   act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([2,16,32,128,8192,256,2048,4096]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
    expect(document.querySelectorAll('[data-degree-tick="outer"]')).toHaveLength(360);
    expect(document.querySelectorAll('[data-degree-tick="inner"]')).toHaveLength(0);
-   act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+   act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
    expect(document.querySelectorAll('[data-degree-tick]')).toHaveLength(0);
-   act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256,2048,4096]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+   act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256,2048,4096]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   }
  });
  it('太阳返照默认按年步进，月亮返照默认按月步进',async()=>{
@@ -334,7 +337,7 @@ describe('返照双盘共享显示选择',()=>{
   await changeReturnViewAfterReady('第二返照盘');
   rpc.mockResolvedValueOnce(side(25,'Mars',55,'2026-02-02 12:00:00'));
   fireEvent.click(screen.getByLabelText('返照向后一步'));
-  await screen.findByText(/2026-02-02 12:00:00/);
+  expect((await screen.findAllByText(/2026-02-02 12:00:00/)).length).toBeGreaterThan(0);
   expect(queryReturnViewOption('第二返照盘')).toBeNull();
   expect(screen.getByRole('combobox',{name:'返照显示'})).toHaveAttribute('data-value',returnViewValue('返照盘'));
  });
@@ -355,10 +358,10 @@ describe('返照双盘共享显示选择',()=>{
   let resolve!: (value:any)=>void;
   rpc.mockReturnValue(new Promise(r=>{resolve=r;}));
   render(<AstroSolarLunarReturnOriginalPanel type="solar" chart={chart}/>);
-  expect(screen.getByText(/正在求真实返照根/)).toBeTruthy();
+  expect(screen.getByText(/正在计算返照时刻并排盘/)).toBeTruthy();
   fireEvent.change(screen.getByLabelText('返照地点时区'),{target:{value:'invalid'}});
   expect(screen.getByRole('alert').textContent).toMatch(/时区/);
-  expect(screen.queryByText(/正在求真实返照根/)).toBeNull();
+  expect(screen.queryByText(/正在计算返照时刻并排盘/)).toBeNull();
   await act(async()=>resolve(side(20,'Mars',55,'2026-01-01 12:00:00')));
   expect(screen.queryByText('精确返照：')).toBeNull();
  });
@@ -371,10 +374,10 @@ describe('返照双盘共享显示选择',()=>{
   expect(document.querySelectorAll('[data-point-position]')).toHaveLength(8);
   chooseSelectValue('双盘内外圈','natal');
   expect(document.querySelector('[data-inner-aspect="Sun:Moon:60"]')).toBeTruthy();
-  act(()=>{localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Sun','Mars']));window.dispatchEvent(new Event('horosa:astro-visible-stars-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Sun','Mars']));window.dispatchEvent(new Event('xuanyu:astro-visible-stars-changed'));});
   await waitFor(()=>expect(document.querySelectorAll('[data-body="Moon"]')).toHaveLength(0));
   expect(document.querySelectorAll('[data-inner-aspect]')).toHaveLength(0);
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,33554432]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,33554432]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   await waitFor(()=>expect(document.querySelectorAll('[data-point-position]')).toHaveLength(0));
   expect(document.querySelectorAll('[data-body="Sun"]')).toHaveLength(2);
  });
@@ -382,9 +385,9 @@ describe('返照双盘共享显示选择',()=>{
   render(<AstroSolarLunarReturnOriginalPanel type={type} chart={chart}/>);
   await waitForReturnView('对比盘');changeReturnView('对比盘');
   expect(document.querySelectorAll('[data-cusp-label]')).toHaveLength(12);
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,128,8192]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,128,8192]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   await waitFor(()=>expect(document.querySelectorAll('[data-cusp-label]')).toHaveLength(0));
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,8192]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,8192]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   await waitFor(()=>expect(document.querySelectorAll('[data-cusp-label]')).toHaveLength(12));
   expect(document.querySelectorAll('[data-angle-line]')).toHaveLength(0);
  });
@@ -447,7 +450,7 @@ describe('返照双盘共享显示选择',()=>{
    fireEvent.change(input,{target:{value:date}});
    await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astro_predictive_native',expect.objectContaining({params:expect.objectContaining({targetDate:expected})})));
   }
-  expect(await screen.findByText(/-0044-03-18 05:44:42/)).toBeTruthy();
+  expect((await screen.findAllByText(/-0044-03-18 05:44:42/)).length).toBeGreaterThan(0);
   rpc.mockClear();
   fireEvent.change(input,{target:{value:'1582-10-10'}});
   expect(rpc).not.toHaveBeenCalled();

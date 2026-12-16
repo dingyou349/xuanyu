@@ -1,17 +1,16 @@
 /**
- * 亮色椅子（宣纸 / 素白）——顶栏「外观」区的配色口径。
+ * 亮色外观（宣纸 / 素白）——顶栏与设置「外观」区的配色口径。
  *
- * 只改**颜色变量**，不动主题 id：本仓主题只有 ink / paper 两档（design/tokens.ts:1），
- * 所以「亮色配色」在一张纸色底上换 tone，而不是新增 palette（design/、theme/ 里的
- * 调色板是别处写域，也不该为两个 tone 复制两套主题）。
- *
- * 两个 tone 只在亮色主题下生效；暗色主题下不覆盖任何变量。
+ * 全部三套主题（ink / paper / snow）的色彩变量已由 shared/design/tokens.ts
+ * 单源生成并纯 CSS 承载（web/src/styles/v2/tokens.css、wuxing-tokens.css、base/variables.css）。
+ * 运行时只需切换 `data-xuanyu-tone` 属性并同步浏览器 `theme-color`，不再往 `<html>.style` 批量写入内联变量。
  */
 import { APP_THEMES } from "../design/tokens";
+import { syncThemeColorBase } from "../design/themeColor";
 
 export type PaperTone = "xuan" | "snow";
 
-export const PAPER_TONE_STORAGE_KEY = "horosa.paper.tone";
+const PAPER_TONE_STORAGE_KEY = "xuanyu.paper.tone";
 
 export interface PaperToneDefinition {
   id: PaperTone;
@@ -20,30 +19,43 @@ export interface PaperToneDefinition {
   hint: string;
 }
 
-export const PAPER_TONES: PaperToneDefinition[] = [
-  { id: "xuan", label: "宣纸", hint: "暖宣纸与深玄青（默认亮色）" },
-  { id: "snow", label: "素白", hint: "纯白纸底，字色更深，适合强光与投影" },
+const PAPER_TONES: PaperToneDefinition[] = [
+  { id: "xuan", label: "宣纸", hint: "温润宣纸配宋瓷青黛与暖金（雅致浅色）" },
+  { id: "snow", label: "素白", hint: "纯净画廊素白与清晰面差（强光阅读首选）" },
 ];
 
 const PAPER = APP_THEMES.paper.colors;
 
-/** 素白：在纸色系谱上把底与面推到中性白，强调色仍是玄青 / 朱砂。 */
+/** 纯净画廊素白（Apple Gallery White）：与 shared/design/tokens.ts 的 PAPER_SNOW_COLORS 严格同源。 */
 const SNOW_COLORS: typeof PAPER = {
   ...PAPER,
-  bg: "#FFFFFF",
-  bgDeep: "#F7F7F8",
+  bg: "#F3F4F7",
+  bgDeep: "#E6E8EE",
   surface: "#FFFFFF",
   surfaceRaised: "#FFFFFF",
-  surfaceSunken: "#F4F4F5",
-  border: "#E4E4E7",
-  borderStrong: "#D4D4D8",
-  text: "#18181B",
-  textSecondary: "#3F3F46",
-  textMuted: "#64646E",
-  accentSoft: "#E6EEE9",
+  surfaceSunken: "#ECEEF3",
+  surfaceSubtle: "#F0F2F6",
+  border: "#DFE2E9",
+  borderStrong: "#C5CAD5",
+  text: "#1B1C1F",
+  textSecondary: "#43454C",
+  textMuted: "#60636C",
+  accent: "#125750",
+  accentFill: "#1B1C1F",
+  accentContrast: "#FFFFFF",
+  accentSoft: "#E2EFEA",
+  accentDeep: "#0A332F",
+  accentInk: "#E8C684",
+  seal: "#B53526",
+  gold: "#7C5816",
+  info: "#19558E",
+  success: "#166246",
+  warning: "#874F12",
+  danger: "#C6243E",
+  focus: "#125750",
 };
 
-export function resolvePaperTone(value?: string | null): PaperTone {
+function resolvePaperTone(value?: string | null): PaperTone {
   return value === "snow" ? "snow" : "xuan";
 }
 
@@ -70,8 +82,8 @@ export function savePaperTone(tone: PaperTone): void {
 }
 
 /**
- * 把 tone 的颜色写回根元素。必须在主题变量写入**之后**调用（App.tsx 的 theme effect）。
- * 暗色主题下早退，并清掉上次亮色留下的 tone 标记。
+ * 同步根元素 `data-xuanyu-tone` 属性与浏览器 `theme-color`；颜色值由纯 CSS 令牌层实时承接。
+ * 暗色主题下移除 `data-xuanyu-tone` 标记。
  */
 export function applyPaperTone(
   theme: string | null | undefined,
@@ -83,53 +95,30 @@ export function applyPaperTone(
   if (!target) return;
   const isPaper = theme === "paper" || theme === "suxue" || theme === "moonlit";
   if (!isPaper) {
-    target.removeAttribute("data-horosa-tone");
+    target.removeAttribute("data-xuanyu-tone");
     return;
   }
   const resolved = resolvePaperTone(tone);
   const colors = getPaperToneColors(resolved);
-  const variables: Record<string, string> = {
-    "--xy-bg": colors.bg,
-    "--xy-bg-deep": colors.bgDeep,
-    "--xy-surface": colors.surface,
-    "--xy-surface-raised": colors.surfaceRaised,
-    "--xy-surface-sunken": colors.surfaceSunken,
-    "--xy-border": colors.border,
-    "--xy-border-strong": colors.borderStrong,
-    "--xy-text": colors.text,
-    "--xy-text-secondary": colors.textSecondary,
-    "--xy-text-muted": colors.textMuted,
-    "--xy-accent-soft": colors.accentSoft,
-    // 结果面板仍读的旧别名（design/theme.ts:39-60 的同一组）
-    "--bg-space": colors.bg,
-    "--bg-canvas": colors.bgDeep,
-    "--bg-surface": colors.surface,
-    "--bg-surface-elevated": colors.surfaceRaised,
-    "--bg-surface-hover": colors.surfaceSunken,
-    "--bg-input": colors.surfaceSunken,
-    "--bg-glass-card": colors.surface,
-    "--card-bg": colors.surfaceRaised,
-    "--border-subtle": colors.border,
-    "--border-hairline": colors.borderStrong,
-    "--text-primary": colors.text,
-    "--text-secondary": colors.textSecondary,
-    "--text-tertiary": colors.textMuted,
-    "--text-muted": colors.textMuted,
-  };
-  for (const [key, value] of Object.entries(variables)) target.style.setProperty(key, value);
-  target.setAttribute("data-horosa-tone", resolved);
+  target.setAttribute("data-xuanyu-tone", resolved);
+  if (!root || root === document.documentElement) {
+    syncThemeColorBase(colors.bg);
+  }
 }
 
 /**
  * 双场域渲染协议（A+B 折中）：
- *   · seasonal —— 首页 / 目录 / 历典 / 问策 / 我的等根页面保留二十四节气天光宣彩；
- *   · studio   —— 排盘工作台与 3D 天文馆回到纯净宣纸 / 墨夜画布，避免节气色串入盘面。
+ *   · seasonal —— 首页 / 万象 / 历典 / 问策 / 档案等一级根页面保留二十四节气天光宣彩；
+ *   · studio   —— 排盘工作台、3D 天文馆、典籍、验证、名人星盘与玄学史等二级沉浸页回到纯净宣纸 / 墨夜画布，
+ *                 避免节气色串入盘面或在推栈纯底主区边缘形成色差断层。
  * 只写根级标记，具体视觉在 styles/v2/components.css 里按 data-surface-mood 分支。
  */
 export type SurfaceMood = "seasonal" | "studio";
 
+const STUDIO_MOOD_PAGES = new Set(["chart", "planetarium", "dianji", "verify", "astrodata", "xuanshi"]);
+
 export function surfaceMoodForPage(page: string): SurfaceMood {
-  return page === "chart" || page === "planetarium" ? "studio" : "seasonal";
+  return STUDIO_MOOD_PAGES.has(page) ? "studio" : "seasonal";
 }
 
 export function applySurfaceMood(mood: SurfaceMood, root?: HTMLElement | null): void {

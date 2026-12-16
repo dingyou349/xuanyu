@@ -24,6 +24,9 @@ import { renderWorkspace } from "./helpers/render-workspace";
 
 const REPO = resolve(process.cwd(), "..");
 const RUST_LIB = resolve(REPO, "web/src-tauri/src/lib.rs");
+const RUST_PREDICT_METHOD = resolve(REPO, "rust/xuanyu-contract/src/western_calculation_endpoints.rs");
+const RUST_PREDICTIVE_RPC = resolve(REPO, "rust/xuanyu-contract/src/predictive_rpc.rs");
+const RUST_CALC_ENDPOINTS = resolve(REPO, "rust/xuanyu-contract/src/calculation_endpoints.rs");
 const WEB_SRC = resolve(process.cwd(), "src");
 
 const mocks = vi.hoisted(() => ({
@@ -53,14 +56,13 @@ import {
   allowedChartsOffline,
   calculateChartOffline,
 } from "../src/platform/offlineCalculationEngine";
-import { COMPLETE_MODULE_DIRECTORY } from "../src/components/moduleForm/completeModuleDirectory";
+import { COMPLETE_MODULE_DIRECTORY } from "../src/components/module-form/completeModuleDirectory";
 import {
   CLIENT_STANDALONE_MODULES,
   baseModules,
-} from "../src/components/moduleForm/moduleConstants";
+} from "../src/components/module-form/moduleConstants";
 import { ModuleResults } from "../src/ModuleResults";
 import { useTechniqueCalculation } from "../src/hooks/useTechniqueCalculation";
-import * as backendHub from "../src/platform/pythonBackendHub";
 
 /** 切换「原生端」环境（tauriBridge.isTauri() 读 window.__TAURI_INTERNALS__）。 */
 function setNative(active: boolean) {
@@ -117,7 +119,7 @@ beforeEach(() => {
   mocks.nativeInvoke.mockImplementation(async () => ({ ResultCode: 0, Result: {} }));
 });
 afterEach(() => {
-  localStorage.removeItem("horosa.shusuan.settings.v1");
+  localStorage.removeItem("xuanyu.shusuan.settings.v1");
   setNative(false);
 });
 
@@ -220,6 +222,9 @@ describe("T11 · 能力表单一真值：表本身自洽", () => {
 
   it("非空 endpoint 必须能在 lib.rs 找到真实分支（禁止编写不存在的端点）", () => {
     const lib = readFileSync(RUST_LIB, "utf8");
+    const predictMethodSrc = readFileSync(RUST_PREDICT_METHOD, "utf8");
+    const predictiveRpcSrc = readFileSync(RUST_PREDICTIVE_RPC, "utf8");
+    const calcEndpointsSrc = readFileSync(RUST_CALC_ENDPOINTS, "utf8");
     for (const row of KIND_CAPABILITIES) {
       const endpoint = row.endpoint;
       if (!endpoint) continue;
@@ -234,15 +239,15 @@ describe("T11 · 能力表单一真值：表本身自洽", () => {
       }
       const predictive = /^astro_predictive_native\(([a-z_]+)\)$/.exec(endpoint);
       if (predictive) {
-        // 形式必须是 astro_predictive_native 真实支持的 method（lib.rs 的字符串白名单）
+        // 形式必须是 astro_predictive_native 真实支持的 method（lib.rs 或其委托的 predict_method 字符串白名单）
         expect(
-          lib.includes(`"${predictive[1]}"`),
+          (lib + predictMethodSrc).includes(`"${predictive[1]}"`),
           `${row.kind} 的 method「${predictive[1]}」不在 astro_predictive_native 白名单里`,
         ).toBe(true);
         continue;
       }
       expect(
-        lib.includes(`"${endpoint}"`),
+        (lib + predictiveRpcSrc + calcEndpointsSrc).includes(`"${endpoint}"`),
         `${row.kind} 登记的端点「${endpoint}」在 web/src-tauri/src/lib.rs 里不存在（这会是虚假能力声明）`,
       ).toBe(true);
     }
@@ -432,7 +437,7 @@ describe("T4 · 数算入口：能自算的打通，不能自算的继续显式�
     const panel = screen.getByLabelText("铁板神数框架层");
     expect(panel).toBeVisible();
     // 出生时间齐全 → offlineBazi 金标历法推导真实四柱（不再因空壳 result 永远未取数）。
-    expect(panel.textContent).toMatch(/四柱来源：本地八字历法引擎换算/);
+    expect(panel.textContent).toMatch(/四柱来源：八字历法换算/);
     expect(panel.textContent).not.toMatch(/兄弟八人|父年\s*\d|4165|5165/);
     unmount();
 
@@ -440,7 +445,7 @@ describe("T4 · 数算入口：能自算的打通，不能自算的继续显式�
     noBirth.params = { gender: "male" };
     await renderWorkspace(React.createElement(ModuleResults, { chart: noBirth }));
     const emptyPanel = screen.getByLabelText("铁板神数框架层");
-    expect(emptyPanel.textContent).toMatch(/未取数/);
+    expect(emptyPanel.textContent).toMatch(/暂无数据/);
     expect(emptyPanel.textContent).not.toMatch(/兄弟八人|父年\s*\d|4165|5165/);
   });
 
@@ -483,7 +488,7 @@ describe("T4 · 数算入口：能自算的打通，不能自算的继续显式�
 
   it("四个派别结果缺段时在 ShuSuanBoard 内显式未取数，不出示例盘", async () => {
     await renderWorkspace(React.createElement(ModuleResults, { chart: birthChart("fendjing") }));
-    expect(screen.getByText(/鬼谷分定经原生结果未取数/)).toBeVisible();
+    expect(screen.getByText(/鬼谷分定经暂无排盘结果/)).toBeVisible();
     expect(screen.queryByText(/白玉离垢格|癸甲/)).toBeNull();
   });
 });
@@ -570,52 +575,8 @@ describe("T7 · 塔罗 internal 端点：剩余孤儿不得「看起来能用」
   });
 });
 
-describe("T12 · 死扇出已删除；能力登记 API 保留且 fail-closed", () => {
-  it("pythonBackendHub 不再导出 universalPost / setGlobalBackendMode / serviceHandlers", () => {
-    const exported = backendHub as unknown as Record<string, unknown>;
-    for (const dead of ["universalPost", "setGlobalBackendMode", "serviceHandlers", "getGlobalBackendMode"]) {
-      expect(dead in exported, `${dead} 是零调用死代码，应已删除`).toBe(false);
-    }
-    for (const kept of ["getAllowedChartKinds", "inspectUniversalHub", "describeCapabilityRegistry"]) {
-      expect(typeof exported[kept], `能力登记 API ${kept} 必须保留`).toBe("function");
-    }
-  });
-
-  it("getAllowedChartKinds：网页端返回离线真值表，不与原生能力混淆", async () => {
-    setNative(false);
-    const table = await backendHub.getAllowedChartKinds();
-    expect(Object.keys(table).sort()).toEqual([...OFFLINE_PORTED_KINDS].sort());
-    expect(table.natal, "网页端不得声称能算 natal").not.toBe(true);
-  });
-
-  it("getAllowedChartKinds：原生端调真实 allowedcharts，失败时抛错而不回落到离线表", async () => {
-    setNative(true);
-    mocks.nativeInvoke.mockImplementationOnce(async (cmd: string, args: any) => {
-      expect(cmd).toBe("chart_rpc");
-      expect(args?.action).toBe("allowedcharts");
-      return { ResultCode: 0, Result: { natal: true, bazi: true } };
-    });
-    await expect(backendHub.getAllowedChartKinds()).resolves.toEqual({ natal: true, bazi: true });
-
-    setNative(true);
-    mocks.nativeInvoke.mockImplementationOnce(async () => ({ err: "native unavailable" }));
-    await expect(
-      backendHub.getAllowedChartKinds(),
-      "原生能力表取不到时必须抛错——回落到离线表就是把「本机算不了」伪装成「算得了」",
-    ).rejects.toThrow(/allowedcharts|原生/);
-  });
-
-  it("inspectUniversalHub 的能力清单全部派生自真值表（没有第二份手写清单）", async () => {
-    const status = await backendHub.inspectUniversalHub();
-    expect([...status.nativeBuildKinds].sort()).toEqual([...NATIVE_BUILD_KINDS].sort());
-    expect([...status.nativePanelKinds].sort()).toEqual([...NATIVE_PANEL_KINDS].sort());
-    expect([...status.offlineKinds].sort()).toEqual([...OFFLINE_PORTED_KINDS].sort());
-    expect(status.registeredEndpoints).toContain("allowedcharts");
-  });
-});
-
 it("数算首次建盘使用白名单偏好并隔离另一技法的同名选项", async () => {
- localStorage.setItem("horosa.shusuan.settings.v1",JSON.stringify({version:1,values:{tiebanMethod:"suanpan",tiebanDayunSteps:12,zhengchuanSchool:"xinyi",siblingsInfo:"不得跨盘复用"}}));
+ localStorage.setItem("xuanyu.shusuan.settings.v1",JSON.stringify({version:1,values:{tiebanMethod:"suanpan",tiebanDayunSteps:12,zhengchuanSchool:"xinyi",siblingsInfo:"不得跨盘复用"}}));
  const openResult=vi.fn();
  const {result}=renderHook(()=>useTechniqueCalculation({modules:COMPLETE_MODULE_DIRECTORY,
  chart:{kind:"bazi",name:"来源",params:{date:"1990-01-01",time:"12:00:00",zone:"+08:00",gender:"male",latitude:30,longitude:120,options:{method:"来自其它技法",siblingsInfo:"上一人"}},result:{}} as any,
@@ -625,5 +586,5 @@ it("数算首次建盘使用白名单偏好并隔离另一技法的同名选项"
  const body=(mocks.publicApi.mock.calls as any[]).at(-1)?.[2] as any;
  expect(body.params.options).toMatchObject({method:"suanpan",dayunSteps:12});
  expect(body.params.options).not.toHaveProperty("siblingsInfo");
- localStorage.removeItem("horosa.shusuan.settings.v1");
+ localStorage.removeItem("xuanyu.shusuan.settings.v1");
 });

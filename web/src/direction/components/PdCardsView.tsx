@@ -2,6 +2,7 @@ import { Button as ShadcnButton } from "@/components/ui/button";
 import React from 'react';
 import type { PdEventRow } from '../primaryDirectionEngine';
 import { formatDegree,formatLegacyDegree } from '../directionConstants';
+import { PdSourceText } from './PdSourceText';
 
 export interface PdCardsViewProps {
   mobileViewMode: 'cards' | 'table';
@@ -10,75 +11,98 @@ export interface PdCardsViewProps {
   onSelect?: (row:PdEventRow)=>void;
   eventSelectionDisabled?: boolean;
   selectedSeq?:number|null;
+  nearestCurrentSeq?:number|null;
+  visibleCols?: string[];
+  gridLayout?: 'single' | 'two-col';
   legacyDisplay?:boolean;
 }
 
 export function PdCardsView({
   mobileViewMode,
   pagedRows,
-  loading,onSelect,selectedSeq,eventSelectionDisabled=false,legacyDisplay=false,
+  loading,onSelect,selectedSeq,nearestCurrentSeq=null,visibleCols,gridLayout='single',eventSelectionDisabled=false,legacyDisplay=false,
 }: PdCardsViewProps) {
+  const showPole = Boolean(visibleCols?.includes('pole'));
   return (
     <div
-      className={`mobile-cards-stream ${mobileViewMode === 'cards' ? 'is-active' : ''}`}
+      className={`mobile-cards-stream ${mobileViewMode === 'cards' ? 'is-active' : ''}${gridLayout === 'two-col' ? ' is-two-col' : ''}`}
       tabIndex={0}
       role="region"
       aria-label="主限推运事件流卡片"
     >
-      {pagedRows.map((row) => (
-        <article key={`card-${row.seq}-${row.degree}`} className="pd-event-stream-card"
-          aria-current={selectedSeq===row.seq?"true":undefined}>
-          <div className="card-top-header">
-            <div className="card-age-pill">
-              <span className="age-num">{row.age}</span>
-              <span className="age-unit">岁</span>
-            </div>
-            <span className={`dc-tag ${row.isConverse ? 'converse' : 'direct'}`}>
-              {row.dcText}
-            </span>
-            <span className="card-utc-date">{row.date}</span>
-          </div>
-
-          <div className="card-aspect-stage">
-            <div className="aspect-oppo-row">
-              <div className="prom-side">
-                <span className="planet-glyph-lg">{row.promittorGlyph}</span>
-                <span className="planet-desc-sm">{row.promittorText}</span>
+      {pagedRows.map((row) => {
+        const isSelected = selectedSeq === row.seq;
+        const isNearCurrent = nearestCurrentSeq === row.seq;
+        const canSelect = Boolean(onSelect && !eventSelectionDisabled);
+        return (
+          <article
+            key={`card-${row.seq}-${row.degree}`}
+            className={`pd-event-stream-card${isSelected ? ' is-selected' : ''}${isNearCurrent ? ' is-near-current' : ''}`}
+            aria-current={isSelected ? "true" : undefined}
+            onClick={canSelect ? () => onSelect!(row) : undefined}
+          >
+            <div className="card-top-header">
+              <div className="card-age-pill">
+                <span className="age-num xy-telemetry-num">{row.age}</span>
+                <span className="age-unit">岁</span>
               </div>
-
-              <div className="aspect-center-knot">
-                <span className="aspect-knot-glyph">{row.aspectGlyph || '☌'}</span>
-                <span className="aspect-knot-line" />
-              </div>
-
-              <div className="sig-side">
-                <span className="planet-glyph-lg">{row.significatorGlyph}</span>
-                <span className="planet-desc-sm">{row.significatorText}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="card-bottom-telemetry">
-            <div className="telemetry-item">
-              <span className="item-label">{legacyDisplay?'赤经':'主限弧 Arc'}</span>
-              <strong className="item-val font-mono-val">{(legacyDisplay?formatLegacyDegree:formatDegree)(row.degree)}</strong>
-            </div>
-            <div className="telemetry-item">
-              <span className="item-label">影响期</span>
-              <span className="item-val font-mono-val">{row.orbRange}</span>
-            </div>
-            <div className="telemetry-item">
-              <span className="item-label">坐标</span>
-              <span className="item-val font-mono-val">
-                {row.lensCoords ? `λ=${row.lensCoords.prom.lon.toFixed(1)}°` : "行未给出坐标"}
+              <span className={`pd-dc-badge ${row.isConverse ? 'is-converse' : 'is-direct'}`}>
+                {row.dcText}
               </span>
+              {isNearCurrent && <span className="pd-current-age-tag">近今</span>}
+              <span className="card-utc-date xy-telemetry-num">{row.date}</span>
             </div>
-          </div>
-          {onSelect&&<ShadcnButton unstyled className="pd-card-event-action" type="button" aria-label={`选择第${row.seq}条主限事件法盘`}
-            disabled={eventSelectionDisabled}
-            onClick={()=>onSelect(row)}>查看事件法盘</ShadcnButton>}
-        </article>
-      ))}
+
+            <div className="card-event-encounter">
+              <span className="card-prom"><PdSourceText id={row.promittorId} /></span>
+              <span className="card-arrow" aria-hidden="true">→</span>
+              <span className="card-sig"><PdSourceText id={row.significatorId} /></span>
+            </div>
+
+            <div className="card-bottom-bar">
+              <div className="card-bottom-telemetry">
+                <div className="telemetry-item">
+                  <span className="item-label">{legacyDisplay ? '赤经' : 'Arc'}</span>
+                  <strong className="item-val font-mono-val xy-telemetry-num">
+                    {(legacyDisplay ? formatLegacyDegree : formatDegree)(row.degree)}
+                  </strong>
+                </div>
+                <div className="telemetry-item">
+                  <span className="item-label">影响期</span>
+                  <span className="item-val xy-telemetry-num">{row.orbRange}</span>
+                </div>
+                {showPole && row.pole && row.pole !== '—' && (
+                  <div className="telemetry-item">
+                    <span className="item-label">极点</span>
+                    <span className="item-val xy-telemetry-num">{row.pole}</span>
+                  </div>
+                )}
+                {row.lensCoords && (
+                  <div className="telemetry-item">
+                    <span className="item-label">黄经</span>
+                    <span className="item-val xy-telemetry-num">{`λ=${row.lensCoords.prom.lon.toFixed(1)}°`}</span>
+                  </div>
+                )}
+              </div>
+              {onSelect && (
+                <ShadcnButton
+                  unstyled
+                  className="pd-card-event-action"
+                  type="button"
+                  aria-label={`选择第${row.seq}条主限事件法盘`}
+                  disabled={eventSelectionDisabled}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelect(row);
+                  }}
+                >
+                  查看事件法盘
+                </ShadcnButton>
+              )}
+            </div>
+          </article>
+        );
+      })}
       {pagedRows.length === 0 && (
         <div className="mobile-empty-cards">
           <span className="empty-icon"></span>

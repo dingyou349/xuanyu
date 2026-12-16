@@ -13,7 +13,7 @@
  */
 import { useSyncExternalStore } from "react";
 
-type Model = Record<string, any>;
+type Model = Record<string, unknown>;
 
 const store = new Map<string, Model>();
 const listeners = new Set<() => void>();

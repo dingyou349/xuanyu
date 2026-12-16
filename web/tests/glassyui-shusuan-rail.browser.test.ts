@@ -11,7 +11,7 @@ const shells=existsSync(cache)?readdirSync(cache).filter(n=>n.startsWith("chromi
   .sort().reverse().map(n=>join(cache,n,"chrome-headless-shell-win64","chrome-headless-shell.exe")):[];
 const browser=[process.env.CHROME_HEADLESS_SHELL,...shells,"/usr/bin/chromium-headless-shell"].find((p):p is string=>!!p&&existsSync(p));
 const run=promisify(execFile),common=["--headless","--disable-gpu","--disable-background-networking","--no-first-run"];
-const requestedPort=Number(process.env.HOROSA_SHUSUAN_RAIL_TEST_PORT || 0);
+const requestedPort=Number(process.env.XUANYU_SHUSUAN_RAIL_TEST_PORT || 0);
 let server:ViteDevServer,origin="",cacheDirectory="";
 let desktop:Record<string,any>,mobile:Record<string,any>,forced:Record<string,any>;
 async function capture(flags:string[]){
@@ -109,8 +109,8 @@ describe.skipIf(!browser)("ShuSuan technique rail in Chromium",()=>{
     await server.listen();await server.environments.client.transformRequest("/tests/fixtures/glassyui-shusuan-rail-browser.jsx");await server.environments.client.waitForRequestsIdle();
     const addr=server.httpServer!.address();if(!addr||typeof addr==="string")throw new Error("Vite did not open a TCP port");origin=`http://127.0.0.1:${addr.port}`;
     desktop=await capture(["--window-size=1280,800"]);mobile=await capture(["--window-size=720,844"]);forced=await capture(["--window-size=720,844","--force-high-contrast"]);
-    if(process.env.HOROSA_SHUSUAN_RAIL_QA_DIR){
-      const dir=realpathSync(process.env.HOROSA_SHUSUAN_RAIL_QA_DIR),suffix=process.env.HOROSA_SHUSUAN_RAIL_QA_SUFFIX??"baseline";
+    if(process.env.XUANYU_SHUSUAN_RAIL_QA_DIR){
+      const dir=realpathSync(process.env.XUANYU_SHUSUAN_RAIL_QA_DIR),suffix=process.env.XUANYU_SHUSUAN_RAIL_QA_SUFFIX??"baseline";
       if(!/^[a-z0-9-]+$/.test(suffix))throw new Error("Invalid screenshot suffix");
       for(const [name,size,theme] of [[`shusuan-rail-paper-${suffix}.png`,"390,844","paper"],[`shusuan-rail-ink-${suffix}.png`,"1280,800","ink"]]){
         const target=join(dir,name);if(existsSync(target))throw new Error("Screenshot already exists: "+target);

@@ -28,8 +28,11 @@ export function shusuanReferenceTabs(school: string, chart: ShuSuanBoardProps["c
   const result = asRecord(chart.result);
   const belongsToSchool = (chart.kind === "shusuan" ? "shaozi" : chart.kind) === school;
   const hasResult = belongsToSchool && Object.keys(asRecord(result[school])).length > 0;
-  const sections: Record<string, any>[] = hasResult && Array.isArray(result.sections)
-    ? result.sections.filter(section => section && typeof section.title === "string")
+  const sections: Array<Record<string, unknown> & { title: string }> = hasResult && Array.isArray(result.sections)
+    ? result.sections.filter(
+        (section): section is Record<string, unknown> & { title: string } =>
+          Boolean(section) && typeof section === "object" && !Array.isArray(section) && typeof (section as Record<string, unknown>).title === "string",
+      )
     : [];
   const sectionsFor = (key: string) => key === "overview" ? sections.slice(0, 4)
     : sections.filter(section => groups[key]?.includes(section.title) ||

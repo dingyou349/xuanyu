@@ -56,7 +56,7 @@ export function captureReleaseSnapshot() {
     alerts: takeText('[role="alert"],.ant-message-error,.ant-notification-notice-error'),
     techniqueKind: content.querySelector('[data-technique-kind]')?.getAttribute('data-technique-kind') || null,
     text: norm(content.innerText),
-    hasResult: [...content.querySelectorAll('[data-step="result"] .xy-panel-frame-body,.horosa-pd-pixel-table tbody tr[aria-selected],.pd-event-stream-card')]
+    hasResult: [...content.querySelectorAll('[data-step="result"] .xy-panel-frame-body,.xuanyu-pd-pixel-table tbody tr[aria-selected],.pd-event-stream-card')]
       .some(element => visible(element) && !element.innerText.includes('你的故事，始于这一刻')),
   };
 }

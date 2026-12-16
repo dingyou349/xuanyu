@@ -16,7 +16,7 @@ function PopoverContent({
   alignOffset = 0,
   side = "bottom",
   sideOffset = 4,
-  collisionPadding,
+  collisionPadding = 12,
   unstyled = false,
   container,
   ...props
@@ -28,19 +28,20 @@ function PopoverContent({
   return (
     <PopoverPrimitive.Portal container={container}>
       <PopoverPrimitive.Positioner
-        data-glassy-float=""
+        data-slot="popover-positioner"
         align={align}
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
-        className="isolate z-[var(--xy-z-modal-menu)]"
+        className="isolate z-(--xy-z-modal-menu)"
+        style={{ zIndex: "var(--xy-z-modal-menu, 99999)" }}
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           data-solid-glass={unstyled ? undefined : "pane"}
           className={cn(
-            !unstyled && "z-50 flex w-72 flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden",
+            !unstyled && "flex w-72 flex-col gap-2.5 rounded-[12px] border border-xy-hairline-strong bg-xy-surface-raised p-3 text-sm text-xy-text shadow-[inset_0_1px_0_var(--xy-specular-top,rgba(255,255,255,0.10)),var(--xy-shadow-floating)] overscroll-contain outline-hidden",
             className
           )}
           {...props}
@@ -81,7 +82,7 @@ function PopoverDescription({
   return (
     <PopoverPrimitive.Description
       data-slot="popover-description"
-      className={cn("text-muted-foreground", className)}
+      className={cn("text-xy-text-muted", className)}
       {...props}
     />
   )

@@ -1,3 +1,5 @@
+import { BrandMark } from "./BrandMark";
+
 const ZODIAC = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
 const STEMS = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
 
@@ -6,12 +8,12 @@ function polar(cx: number, cy: number, radius: number, angleDeg: number) {
   return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)] as const;
 }
 
+/**
+ * 印章位。旧版是「玄」字方章；主人定下印章也算品牌标志后，一律改用官方双主题标志。
+ * 尺寸/位置仍由 .seal 的各个上下文规则控制（卷首 28px、页脚 42px 等）。
+ */
 export function Seal({ className = "" }: { className?: string }) {
-  return (
-    <span className={`seal ${className}`.trim()} aria-hidden="true">
-      玄
-    </span>
-  );
+  return <BrandMark className={`seal ${className}`.trim()} />;
 }
 
 export function Astrolabe({ className = "" }: { className?: string }) {
@@ -80,16 +82,14 @@ export function Astrolabe({ className = "" }: { className?: string }) {
             </text>
           );
         })}
-        <rect x="238" y="238" width="44" height="44" className="astrolabe__seal" />
-        <text x="260" y="266" textAnchor="middle" className="astrolabe__seal-text">
-          玄
-        </text>
+        <image x="238" y="238" width="44" height="44" className="astrolabe__seal-tile" data-scheme="dark" href="/favicon.svg" />
+        <image x="238" y="238" width="44" height="44" className="astrolabe__seal-tile" data-scheme="light" href="/favicon-light.svg" />
       </g>
     </svg>
   );
 }
 
-export function StarField() {
+function StarField() {
   return (
     <div className="star-field" aria-hidden="true">
       {Array.from({ length: 18 }, (_, index) => (

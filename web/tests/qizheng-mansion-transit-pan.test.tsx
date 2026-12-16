@@ -161,43 +161,43 @@ function renderWheel(result: any, extraProps: Record<string, any> = {}) {
 describe("七政 · 宿度制驱动 Moira 宿环/命度", () => {
   it("今制与古制按 label 取真实 qizheng.mansions，切换后宿名与入宿度变化", () => {
     const modern = renderWheel(contractResult(), { mansionSystem: "今制" });
-    const modernWheel = modern.container.querySelector(".horosa-guolao-moira-wheel") as HTMLElement;
+    const modernWheel = modern.container.querySelector(".xuanyu-guolao-moira-wheel") as HTMLElement;
     expect(modernWheel.querySelectorAll(".moira-stellar-layer text").length).toBe(28);
     expect(modernWheel.querySelector(".moira-center")?.textContent).toContain("壁水");
     expect(modernWheel.querySelector(".moira-center")?.textContent).toContain("一度");
     modern.unmount();
 
     const ancient = renderWheel(contractResult(), { mansionSystem: "古制" });
-    const ancientWheel = ancient.container.querySelector(".horosa-guolao-moira-wheel") as HTMLElement;
+    const ancientWheel = ancient.container.querySelector(".xuanyu-guolao-moira-wheel") as HTMLElement;
     expect(ancientWheel.querySelectorAll(".moira-stellar-layer text").length).toBe(28);
     // 古制壁宿起点后移 → 同一条真实命度 346.19° 落室火（今制为壁水），证明宿环随制切换。
     expect(ancientWheel.querySelector(".moira-center")?.textContent).toContain("室火");
     expect(ancientWheel.querySelector(".moira-center")?.textContent).not.toContain("壁水");
   });
 
-  it("所选宿度制在契约中缺系统时显式宿度未取数，不固定回退今制", () => {
+  it("所选宿度制在契约中缺系统时显式宿度暂无数据，不固定回退今制", () => {
     const onlyModern = contractResult({
       mansions: [{ label: "今制", boundaries: MANSION_BOUNDARIES }],
     });
     const { container } = renderWheel(onlyModern, { mansionSystem: "古制" });
-    const wheel = container.querySelector(".horosa-guolao-moira-wheel") as HTMLElement;
+    const wheel = container.querySelector(".xuanyu-guolao-moira-wheel") as HTMLElement;
     const missing = Array.from(wheel.querySelectorAll(".moira-missing-label")).map((n) => n.textContent);
-    expect(missing).toContain("宿度未取数");
+    expect(missing).toContain("宿度暂无数据");
     expect(wheel.querySelectorAll(".moira-stellar-layer text:not(.moira-missing-label)").length).toBe(0);
     const center = wheel.querySelector(".moira-center")?.textContent || "";
-    expect(center).toContain("未取数");
+    expect(center).toContain("暂无数据");
     expect(center).not.toContain("壁水");
   });
 
-  it("契约无对应系统的档位（mansionSystem=null）同样未取数；未传 prop 的旧调用沿用今制真值", () => {
+  it("契约无对应系统的档位（mansionSystem=null）同样暂无数据；未传 prop 的旧调用沿用今制真值", () => {
     const unsupported = renderWheel(contractResult(), { mansionSystem: null });
-    const unsupportedWheel = unsupported.container.querySelector(".horosa-guolao-moira-wheel") as HTMLElement;
-    expect(unsupportedWheel.querySelector(".moira-stellar-layer")?.textContent).toContain("宿度未取数");
+    const unsupportedWheel = unsupported.container.querySelector(".xuanyu-guolao-moira-wheel") as HTMLElement;
+    expect(unsupportedWheel.querySelector(".moira-stellar-layer")?.textContent).toContain("宿度暂无数据");
     expect(unsupportedWheel.querySelectorAll(".moira-stellar-layer text:not(.moira-missing-label)").length).toBe(0);
     unsupported.unmount();
 
     const legacy = renderWheel(contractResult());
-    const legacyWheel = legacy.container.querySelector(".horosa-guolao-moira-wheel") as HTMLElement;
+    const legacyWheel = legacy.container.querySelector(".xuanyu-guolao-moira-wheel") as HTMLElement;
     expect(legacyWheel.querySelectorAll(".moira-stellar-layer text").length).toBe(28);
     expect(legacyWheel.querySelector(".moira-center")?.textContent).toContain("壁水");
   });
@@ -224,18 +224,18 @@ describe("七政 · 契约流年 transit 接线", () => {
     });
 
     const { container } = renderWheel(result);
-    const wheel = container.querySelector(".horosa-guolao-moira-wheel") as HTMLElement;
+    const wheel = container.querySelector(".xuanyu-guolao-moira-wheel") as HTMLElement;
     const layers = wheel.querySelector(".moira-planet-layers")?.textContent || "";
     expect(layers).toContain("日");
     expect(layers).toContain("月");
-    expect(layers).not.toContain("流年星曜未取数");
+    expect(layers).not.toContain("流年星曜暂无数据");
   });
 
-  it("未请求 transit 时流曜带保持未取数", () => {
+  it("未请求 transit 时流曜带保持暂无数据", () => {
     const { container } = renderWheel(contractResult({ planets: [] }));
-    const wheel = container.querySelector(".horosa-guolao-moira-wheel") as HTMLElement;
+    const wheel = container.querySelector(".xuanyu-guolao-moira-wheel") as HTMLElement;
     const missing = Array.from(wheel.querySelectorAll(".moira-missing-label")).map((n) => n.textContent);
-    expect(missing).toContain("流年星曜未取数");
+    expect(missing).toContain("流年星曜暂无数据");
   });
 
   it("Studio 在坚七政参数中选择流时即重算；关闭时显式 none", () => {
@@ -253,6 +253,7 @@ describe("七政 · 契约流年 transit 接线", () => {
     );
 
     expect(screen.queryByRole("tab", { name: "流时" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "七政参数设置" }));
     chooseSelectValue("流时", "custom");
     expect(onRecalculate).toHaveBeenCalledTimes(1);
     const firstPatch = onRecalculate.mock.lastCall?.[0];
@@ -272,7 +273,7 @@ describe("七政 · 契约流年 transit 接线", () => {
     view.rerender(
       <QiZhengStudio chart={nextChart} result={withTransit} onRecalculate={onRecalculate} />,
     );
-    expect(screen.getByRole("tab", { name: "流时" })).toBeVisible();
+    expect(screen.getByRole("tab", { name: "流时", hidden: true })).toBeVisible();
     chooseSelectValue("流时", "none");
     expect(onRecalculate).toHaveBeenCalledTimes(2);
     const offPatch = onRecalculate.mock.lastCall?.[0];

@@ -1,8 +1,9 @@
 import { chooseSelectOption } from "./helpers/select";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { FenZhiJieQiBoard } from "../src/renderers/FenZhiJieQiBoard";
+import { FenZhiJieQiBoard } from "../src/renderers/fenzhi/FenZhiJieQiBoard";
 import { clearJieqiYearCache } from "../src/platform/jieqiYear";
+import { resetStudioPreferencesForTest } from "../src/hooks/useStudioPreferences";
 import referenceYear from "./fixtures/fenzhi-reference-year-fuzhou.json";
 
 /**
@@ -129,6 +130,7 @@ const chart3dCalls = () => calledWith("chart3d");
 
 beforeEach(() => {
   clearJieqiYearCache();
+  resetStudioPreferencesForTest();
   state.tauri = true;
   state.universal.mockReset();
   state.chartNative.mockReset();
@@ -157,19 +159,33 @@ const openTab = (name: string) => {
 };
 
 describe("分至 3D 盘 · 原生可用（端点已回传真实 bodies/orbits）", () => {
-  it("3D 场景用本节气真实天体与轨道渲染，信息页签显示真实 JD 与天体数，且不重复请求 chart3d", async () => {
+  it("3D 场景用本节气真实天体与轨道渲染，默认展示简明导览并可切专业 5 页签查看真实 JD/相位/坐标表，且不重复请求 chart3d", async () => {
     const { container } = render(<FenZhiJieQiBoard />);
     await waitFor(() => expect(calledWith("jieqi/year").length).toBe(1));
 
     openTab("立春3D盘");
 
-    // SpaceChart 真渲染（不是占位）：地心三维星图 + 坐标表 10 行
+    // SpaceChart 真渲染（不是占位）：地心三维星图
     await waitFor(() =>
       expect(screen.getByRole("img", { name: /三维星图 · 地心/ })).toBeTruthy(),
     );
+    expect(container.querySelector(".three-view-box")).toBeTruthy();
+
+    // 默认简明节气：右侧呈现 3D 节气天象白话导览舱，展示真实太阳坐标与可点击飞镜天体列表
+    const plainDeck = screen.getByTestId("fenzhi-plain-space-deck");
+    expect(plainDeck.closest(".fenzhi-inspector")).toBeTruthy();
+    expect(plainDeck.textContent).toContain("315.00°");
+    expect(plainDeck.textContent).toContain("10 项");
+    const bodyList = within(plainDeck).getByRole("list", { name: "3D 可聚焦天体列表" });
+    const sunFocusBtn = within(bodyList).getByRole("button", { name: /太阳/ });
+    fireEvent.click(sunFocusBtn);
+    expect(sunFocusBtn).toHaveAttribute("aria-pressed", "true");
+
+    // 切换专业分至：完整 5 页签（信息 / 相位 / 行星 / 希腊点 / 显示）与可点击坐标表 10 行
+    fireEvent.click(within(plainDeck).getByRole("button", { name: "切换专业分至" }));
+
     const tableView = screen.getByRole("table", { name: "天体空间坐标" });
     expect(tableView.querySelectorAll("tbody tr")).toHaveLength(10);
-    expect(container.querySelector(".three-view-box")).toBeTruthy();
 
     // 信息页签：真实儒略日（Result.sourceJD）与天体数/轨道数
     const info = screen.getByRole("tabpanel", { name: "信息" });
@@ -179,7 +195,7 @@ describe("分至 3D 盘 · 原生可用（端点已回传真实 bodies/orbits）
     expect(container.querySelectorAll(".xy-workbench")).toHaveLength(1);
     expect(info.textContent).toContain("2461075.334028");
     expect(info.textContent).toContain("10 项");
-    expect(info.textContent).toContain("1 条真实星历采样轨道");
+    expect(info.textContent).toContain("1 条星历采样轨道");
     expect(info.textContent).toContain("native-swiss-ephemeris");
     expect(info.textContent).toContain("地心");
 
@@ -223,6 +239,7 @@ describe("分至 3D 盘 · 星盘端点无 bodies 时按需请求 chart3d", () =
     await waitFor(() =>
       expect(screen.getByRole("img", { name: /三维星图 · 地心/ })).toBeTruthy(),
     );
+    fireEvent.click(screen.getByRole("button", { name: "切换专业分至" }));
     const info = screen.getByRole("tabpanel", { name: "信息" });
     expect(info.textContent).toContain("2461119.906250");
     expect(info.textContent).toContain("3 项");
@@ -231,7 +248,7 @@ describe("分至 3D 盘 · 星盘端点无 bodies 时按需请求 chart3d", () =
     ).toHaveLength(3);
   });
 
-  it("手机在同一个分至抽屉中切换视图和查看天球资料", async () => {
+  it("手机在同一个分至抽屉中切换视图、双模式并查看天球资料", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(max-width: 767px)", media: query,
       addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     const { container, unmount } = render(<FenZhiJieQiBoard />);
@@ -242,8 +259,12 @@ describe("分至 3D 盘 · 星盘端点无 bodies 时按需请求 chart3d", () =
       fireEvent.click(within(screen.getByRole("dialog", { name: "分至视图" })).getByRole("tab", { name: "3D盘" }));
       await waitFor(() => expect(container.querySelector(".three-canvas-holder")).toBeInTheDocument());
       const canvas = container.querySelector(".three-canvas-holder");
+      // 手机 3D 画布下方展示精要摘要条
+      expect(screen.getByLabelText("3D 天球精要摘要")).toBeVisible();
       const sheet = screen.getByRole("dialog", { name: "分至视图与资料" });
       expect(within(sheet).getByRole("combobox", { name: "选择节气" })).toHaveTextContent("春分");
+      // 抽屉内一键切专业模式查看 5 页签与显示滑块
+      fireEvent.click(within(sheet).getByRole("radio", { name: "专业" }));
       const tabs = within(sheet).getByRole("tablist", { name: "3D 星盘页签" });
       fireEvent.click(within(tabs).getByRole("tab", { name: "显示" }));
       expect(within(sheet).getByRole("slider", { name: "摄像机视野" })).toBeVisible();
@@ -304,7 +325,7 @@ describe("分至 3D 盘 · 缺数据/失败一律显式，不画假场景", () =
 
     await waitFor(() => expect(chart3dCalls().length).toBe(1));
     await waitFor(() =>
-      expect(screen.getByText(/原生 chart3d 失败/)).toBeTruthy(),
+      expect(screen.getByText(/三维天象加载暂未完成/)).toBeTruthy(),
     );
     expect(screen.getByText(/原生 chart3d 连接失败（夹具）/)).toBeTruthy();
     expect(screen.queryByRole("img", { name: /三维星图/ })).toBeNull();

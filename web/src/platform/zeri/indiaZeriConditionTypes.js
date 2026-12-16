@@ -158,7 +158,7 @@ export const INDIA_CONDITION_TYPES = {
 		defaults: { natures: ['good'], values: [] },
 		fields: [
 			{ key: 'natures', kind: 'multiselect', label: '吉凶(任一)', options: [{ value: 'good', label: '吉段(甘露/吉/利/动)' }, { value: 'bad', label: '凶段(病/时/扰)' }] },
-			{ key: 'values', kind: 'multiselect', label: '细选段名(可空)', options: [{ value: 'Amrit', label: '甘露 Amrit' }, { value: 'Shubh', label: '吉 Shubh' }, { value: 'Labh', label: '利 Labh' }, { value: 'Char', label: '动 Char' }, { value: 'Rog', label: '病 Rog' }, { value: 'Kaal', label: '时 Kaal' }, { value: 'Udveg', label: '扰 Udveg' }], hint: '昼夜各8段轮值(jyotish_engine 同表同起排);细选与档任一命中' },
+			{ key: 'values', kind: 'multiselect', label: '细选段名(可空)', options: [{ value: 'Amrit', label: '甘露 Amrit' }, { value: 'Shubh', label: '吉 Shubh' }, { value: 'Labh', label: '利 Labh' }, { value: 'Char', label: '动 Char' }, { value: 'Rog', label: '病 Rog' }, { value: 'Kaal', label: '时 Kaal' }, { value: 'Udveg', label: '扰 Udveg' }], hint: '昼夜各八段轮值时段，按传统吉凶档位或细选段名匹配' },
 		],
 		validate: (p)=>(((p.natures && p.natures.length) || (p.values && p.values.length)) ? '' : '至少选择一档'),
 		summary(p){ return `Choghadia:${[...(p.natures || []).map((n)=>(n === 'good' ? '吉' : '凶')), ...(p.values || [])].join('/')}`; },
@@ -168,7 +168,7 @@ export const INDIA_CONDITION_TYPES = {
 		label: '行星时(Hora)',
 		defaults: { values: ['木'] },
 		fields: [
-			{ key: 'values', kind: 'multiselect', label: '主曜(任一)', options: [{ value: '日', label: '太阳时' }, { value: '月', label: '太阴时' }, { value: '火', label: '火星时' }, { value: '水', label: '水星时' }, { value: '木', label: '木星时' }, { value: '金', label: '金星时' }, { value: '土', label: '土星时' }], hint: '昼12+夜12(日出界;Chaldean 序,shadbala hora 同源)' },
+			{ key: 'values', kind: 'multiselect', label: '主曜(任一)', options: [{ value: '日', label: '太阳时' }, { value: '月', label: '太阴时' }, { value: '火', label: '火星时' }, { value: '水', label: '水星时' }, { value: '木', label: '木星时' }, { value: '金', label: '金星时' }, { value: '土', label: '土星时' }], hint: '按迦勒底行星时序（昼十二、夜十二，日出起算）匹配' },
 		],
 		validate: needValues,
 		summary(p){ return `Hora:${(p.values || []).join('/')}时`; },
@@ -179,7 +179,7 @@ export const INDIA_CONDITION_TYPES = {
 		defaults: { mode: 'avoid', values: [] },
 		fields: [
 			{ key: 'mode', kind: 'select', label: '判法', options: [{ value: 'avoid', label: '避开五忌段(推荐)' }, { value: 'in', label: '处于五忌段' }] },
-			{ key: 'values', kind: 'multiselect', label: '细选忌种(空=全部)', options: [{ value: 'Mrityu', label: '死忌' }, { value: 'Agni', label: '火忌' }, { value: 'Raja', label: '王忌' }, { value: 'Chora', label: '盗忌' }, { value: 'Roga', label: '病忌' }], hint: '((Tithi+Vara+Nak+Lagna)×2)%9(与主印度盘同公式);含 Lagna 变率,细步扫描' },
+			{ key: 'values', kind: 'multiselect', label: '细选忌种(空=全部)', options: [{ value: 'Mrityu', label: '死忌' }, { value: 'Agni', label: '火忌' }, { value: 'Raja', label: '王忌' }, { value: 'Chora', label: '盗忌' }, { value: 'Roga', label: '病忌' }], hint: '结合月相、曜、月宿与上升点推算五大忌时' },
 		],
 		validate: ()=>'',
 		summary(p){ return `${p.mode === 'in' ? '处于' : '避'}五忌${(p.values && p.values.length) ? `(${p.values.length}种)` : ''}`; },
@@ -190,7 +190,7 @@ export const INDIA_CONDITION_TYPES = {
 		defaults: { body: 'Moon', values: ['1'] },
 		fields: [
 			{ key: 'body', kind: 'select', label: '曜', options: [{ value: 'Moon', label: '月' }, { value: 'Sun', label: '日' }] },
-			{ key: 'values', kind: 'multiselect', label: '分足(任一)', options: [{ value: '1', label: '第1足' }, { value: '2', label: '第2足' }, { value: '3', label: '第3足' }, { value: '4', label: '第4足' }], hint: 'NAK_SIZE/4;Vimshottari/Muhurta 标准细分' },
+			{ key: 'values', kind: 'multiselect', label: '分足(任一)', options: [{ value: '1', label: '第1足' }, { value: '2', label: '第2足' }, { value: '3', label: '第3足' }, { value: '4', label: '第4足' }], hint: '将二十七宿每宿四等分，匹配月亮所落宿足' },
 		],
 		validate: needValues,
 		summary(p){ return `${p.body === 'Sun' ? '日' : '月'}宿足:${(p.values || []).join('/')}`; },

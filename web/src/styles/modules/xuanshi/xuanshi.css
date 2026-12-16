@@ -1,181 +1,77 @@
 @reference "../../tailwind.css";
-
+@layer components {
+/* XuanShi history module styles (consolidated from xuanshi + catalogs + views) */
 .xuanshi-root {
   --paper: var(--xy-bg);
   --paper-soft: var(--xy-surface-sunken);
-  --paper-card: var(--xy-surface);
+  --paper-card: var(--xy-surface-raised);
   --ink: var(--xy-text);
   --ink-soft: var(--xy-text-secondary);
   --ink-muted: var(--xy-text-muted);
-  --line: var(--xy-border-strong);
-  --line-soft: var(--xy-border);
+  --line: var(--xy-hairline-strong);
+  --line-soft: var(--xy-hairline);
   --vermilion: var(--xy-seal);
-  --vermilion-soft: color-mix(in srgb, var(--vermilion) 10%, transparent);
-  --jade: var(--xy-success);
-  --jade-soft: color-mix(in srgb, var(--jade) 10%, transparent);
+  --vermilion-soft: color-mix(in srgb, var(--vermilion) 8%, transparent);
+  --jade: var(--xy-accent);
+  --jade-soft: var(--xy-accent-soft);
   --gold: var(--xy-gold);
-  --gold-soft: var(--xy-accent-soft);
-  --xs-shadow-sm: 0 1px 2px rgba(23, 27, 24, 0.04), 0 1px 1px rgba(23, 27, 24, 0.03);
-  --xs-shadow: 0 8px 24px -10px rgba(23, 27, 24, 0.18), 0 2px 6px -2px rgba(23, 27, 24, 0.08);
+  --gold-soft: color-mix(in srgb, var(--gold) 9%, transparent);
+  --xs-shadow-sm: var(--xy-shadow-instrument);
+  --xs-shadow: var(--xy-shadow-floating);
   --xs-serif: var(--xy-font-display);
   --xs-sans: var(--xy-font-ui);
-
-  --radius: 14px;
-  --radius-sm: 8px;
-  --shadow-sm: 0 1px 2px rgba(23, 27, 24, 0.04), 0 1px 1px rgba(23, 27, 24, 0.03);
-  --shadow: 0 8px 24px -10px rgba(23, 27, 24, 0.18), 0 2px 6px -2px rgba(23, 27, 24, 0.08);
-  --shadow-lg: 0 24px 60px -24px rgba(23, 27, 24, 0.30), 0 8px 18px -8px rgba(23, 27, 24, 0.12);
-  --dyn-pre: #3c443e;
-  --dyn-han: #a63b2c;
-  --dyn-six: #386a4f;
-  --dyn-tang: #7e6129;
-  --dyn-song: #2c4a5c;
-  --dyn-late: #6a4356;
-
-  /* 兼容历史前缀 */
-  --xs-paper: var(--paper);
-  --xs-paper-soft: var(--paper-soft);
-  --xs-paper-card: var(--paper-card);
-  --xs-ink: var(--ink);
-  --xs-ink-soft: var(--ink-soft);
-  --xs-ink-muted: var(--ink-muted);
-  --xs-line: var(--line);
-  --xs-line-soft: var(--line-soft);
-  --xs-vermilion: var(--vermilion);
-  --xs-vermilion-soft: var(--vermilion-soft);
-  --xs-jade: var(--jade);
-  --xs-jade-soft: var(--jade-soft);
-  --xs-gold: var(--gold);
-  --xs-gold-soft: var(--gold-soft);
+  --radius: var(--xy-radius-lg);
+  --radius-sm: var(--xy-radius-md);
 }
-
-/* 朝代色只服务图例。 */
-:root[data-horosa-appearance='dark'] .xuanshi-app:not([data-theme]),
-:root[data-horosa-appearance='dark'] .xuanshi-root:not([data-theme]),
-.xuanshi-app[data-theme='ink'],
-.xuanshi-root[data-theme='ink'] {
-  --xs-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.55), 0 2px 6px -2px rgba(0, 0, 0, 0.30);
-  --dyn-pre: #c4c9bf;
-  --dyn-han: #d97757;
-  --dyn-six: #7fb79a;
-  --dyn-tang: #c2a05a;
-  --dyn-song: #a8c7d8;
-  --dyn-late: #b9a3c4;
-}
-
-/* ==========================================================================
-   主外壳布局：.xuanshi-app (侧边栏 + 主舞台)
-   ========================================================================== */
 .xuanshi-app {
   @apply relative flex w-full min-h-0 flex-auto box-border overflow-hidden;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--xs-sans);
 }
-
 .xuanshi-app .xuanshi-stage {
   @apply min-h-0 min-w-0 flex-auto overflow-y-auto overscroll-contain;
   padding: clamp(var(--xy-space-4), 2.1vw, var(--xy-space-8));
 }
-
 @media (max-width: 767px) {
   .xuanshi-app {
     @apply flex-col overflow-visible;
   }
-
   .xuanshi-app .xuanshi-stage {
     @apply overflow-visible;
     padding: var(--xy-space-3);
   }
-
-  /* 顶部导航栏移动端紧凑排版 */
-  .xuanshi-topbar {
-    padding: 8px 12px;
-    gap: 8px;
-    flex-wrap: nowrap;
-  }
-
-  .xuanshi-brand-group {
-    gap: 8px;
-    flex: 0 0 auto;
-  }
-
-  .xuanshi-seal {
-    width: 28px;
-    height: 28px;
-    font-size: 16px;
-  }
-
-  .xuanshi-title {
-    font-size: 16px;
-  }
-
-  .xuanshi-subtitle {
-    display: none;
-  }
-
-  .xuanshi-topbar-search-wrap {
-    flex: 1 1 auto;
-    max-width: none !important;
-  }
-
-  .xuanshi-topbar input {
-    height: 32px;
-    font-size: 13px;
-    padding: 4px 10px;
-  }
-
-  /* 弹窗在手机端自适应 */
-  .xuanshi-modal-card {
-    padding: 18px 14px;
-    width: 95%;
-    max-height: 90vh;
-    border-radius: 14px;
-  }
-
-  .xuanshi-filter-bar,
-  .xuanshi-btn-group {
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 2px;
-  }
+  .xuanshi-topbar { padding: 8px 12px; gap: 8px; flex-wrap: nowrap; }
+  .xuanshi-brand-group { gap: 8px; flex: 0 0 auto; }
+  .xuanshi-seal { width: 28px; height: 28px; font-size: 16px; }
+  .xuanshi-title { font-size: 16px; }
+  .xuanshi-subtitle { display: none; }
+  .xuanshi-topbar .xuanshi-topbar-search-wrap { flex: 1 1 auto; max-width: none; }
+  .xuanshi-topbar input { min-height: var(--xy-touch, 44px); height: auto; font-size: max(16px, 1em); padding: 8px 12px; }
 }
-
-/* 内容居中容器 */
 .xuanshi-app .xuanshi-stage-inner {
   @apply mx-auto min-w-0;
   max-width: var(--xy-page-max-wide);
   container-type: inline-size;
   container-name: history;
 }
-
-/* ==========================================================================
-   品牌印章与标题排印
-   ========================================================================== */
 .xuanshi-seal {
   @apply inline-flex items-center justify-center;
   width: 34px;
   height: 34px;
   flex: 0 0 34px;
-  border-radius: 7px;
+  border-radius: var(--xy-radius-sm);
   background: var(--vermilion);
-  color: var(--xy-accent-contrast);
+  color: var(--xs-seal-contrast);
   font-family: var(--xs-serif);
   font-size: 21px;
   line-height: 1;
   box-shadow: var(--xs-shadow-sm);
   user-select: none;
 }
-
-.xuanshi-seal.is-lg {
-  width: 44px;
-  height: 44px;
-  font-size: 24px;
-  border-radius: 8px;
-}
-
+.xuanshi-seal.is-lg { width: 44px; height: 44px; font-size: 24px; border-radius: 8px; }
+.xuanshi-seal--brand { background: none; color: inherit; font-size: 0; box-shadow: none; }
+.xuanshi-seal--brand > .xy-brand-mark { width: 100%; height: 100%; border-radius: var(--xy-radius-sm); }
 .xuanshi-brand-name {
   font-family: var(--xs-serif);
   font-size: 18px;
@@ -183,7 +79,6 @@
   color: var(--ink);
   letter-spacing: 0.14em;
 }
-
 .xuanshi-eyebrow {
   font-size: 11px;
   letter-spacing: 0.34em;
@@ -191,7 +86,6 @@
   text-transform: uppercase;
   font-weight: 500;
 }
-
 .xuanshi-display {
   font-family: var(--xs-serif);
   font-weight: 300;
@@ -200,22 +94,9 @@
   letter-spacing: -0.004em;
   margin: 0;
 }
-
-.xuanshi-display.is-hero {
-  font-size: clamp(27px, 3vw, 39px);
-  font-weight: 600;
-}
-
-.xuanshi-display.is-h2 {
-  font-size: 24px;
-  font-weight: 400;
-}
-
-/* ==========================================================================
-   卡片与基本控件
-   ========================================================================== */
-.xuanshi-card,
-.xuanshi-root .card {
+.xuanshi-display.is-hero { font-size: clamp(27px, 3vw, 39px); font-weight: 600; }
+.xuanshi-display.is-h2 { font-size: 24px; font-weight: 400; }
+.xuanshi-card, .xuanshi-root .card {
   background: var(--paper-card);
   border: 1px solid var(--line-soft);
   border-radius: var(--xy-radius-lg);
@@ -223,33 +104,9 @@
   padding: 20px;
   transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
-
-.card-flat {
-  background: var(--paper-card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.card-lift {
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-}
-
-.card-lift:hover {
-  transform: translateY(-2px);
-}
-
-.xuanshi-card.is-link,
-.card:hover {
-  cursor: pointer;
-}
-
-.xuanshi-card.is-link:hover,
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--xs-shadow);
-  border-color: var(--ink-muted);
-}
-
+.xuanshi-root .card-flat { background: var(--paper-card); border: 1px solid var(--line); border-radius: var(--radius); }
+.xuanshi-root .card-lift { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+.xuanshi-card.is-link { cursor: pointer; }
 .xuanshi-action-card {
   display: block;
   width: 100%;
@@ -257,9 +114,7 @@
   font: inherit;
   text-align: left;
 }
-
-.xuanshi-chip,
-.chip {
+.xuanshi-chip, .xuanshi-root .chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -272,130 +127,55 @@
   background: transparent;
   white-space: nowrap;
 }
-
-.xuanshi-chip.is-vermilion,
-.chip-vermilion {
+.xuanshi-root button.xuanshi-chip,
+.xuanshi-root button.chip {
+  padding: 4px 12px;
+  min-height: 30px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.xuanshi-chip.is-vermilion, .xuanshi-root .chip-vermilion {
   color: var(--vermilion);
-  border-color: var(--vermilion);
+  border-color: color-mix(in srgb, var(--vermilion) 40%, var(--xy-border));
   background: var(--vermilion-soft);
 }
-
-.xuanshi-chip.is-jade,
-.chip-jade {
-  color: var(--jade);
-  border-color: var(--jade);
-  background: var(--jade-soft);
+.xuanshi-chip.is-jade, .xuanshi-root .chip-jade {
+  color: var(--ink-soft);
+  border-color: var(--xy-border);
+  background: var(--paper-soft);
 }
-
-.xuanshi-chip.is-gold,
-.chip-gold {
+.xuanshi-chip.is-gold {
   color: var(--gold);
-  border-color: var(--gold);
+  border-color: color-mix(in srgb, var(--gold) 38%, var(--xy-border));
   background: var(--gold-soft);
 }
-
-.xuanshi-chip.is-ink,
-.chip-ink {
-  color: var(--ink-soft);
-  border-color: var(--line);
-  background: var(--paper-soft);
+.xuanshi-chip.is-ink { color: var(--ink-soft); border-color: var(--xy-border); background: var(--paper-soft); }
+/* 全部交互式激活筛选/分页标签统一归属主题主强调色，保留原语义类名兼容测试契约 */
+.xuanshi-root button.xuanshi-chip.is-vermilion,
+.xuanshi-root button.chip.chip-vermilion,
+.xuanshi-root button.chip.chip-jade,
+.xuanshi-evpager .xuanshi-chip.is-vermilion {
+  background: var(--xy-accent-fill);
+  border-color: var(--xy-accent-fill);
+  color: var(--xy-accent-contrast);
 }
-
-.chip-dyn {
+.xuanshi-root .chip-dyn {
   border-width: 1px;
-  font-variant-numeric: tabular-nums;
-}
-
-.chip-dyn-pre {
-  color: var(--dyn-pre);
-  border-color: var(--dyn-pre);
-  background: rgba(74, 64, 54, 0.08);
-}
-
-.chip-dyn-han {
-  color: var(--dyn-han);
-  border-color: var(--dyn-han);
-  background: rgba(166, 61, 42, 0.08);
-}
-
-.chip-dyn-six {
-  color: var(--dyn-six);
-  border-color: var(--dyn-six);
-  background: rgba(77, 117, 96, 0.10);
-}
-
-.chip-dyn-tang {
-  color: var(--dyn-tang);
-  border-color: var(--dyn-tang);
-  background: rgba(180, 138, 60, 0.10);
-}
-
-.chip-dyn-song {
-  color: var(--dyn-song);
-  border-color: var(--dyn-song);
-  background: rgba(58, 93, 125, 0.10);
-}
-
-.chip-dyn-late {
-  color: var(--dyn-late);
-  border-color: var(--dyn-late);
-  background: rgba(108, 74, 125, 0.10);
-}
-
-.ev-高 {
-  background: var(--vermilion-soft);
-  color: var(--vermilion);
-  border-color: var(--vermilion);
-}
-
-.ev-中 {
-  background: var(--jade-soft);
-  color: var(--jade);
-  border-color: var(--jade);
-}
-
-.ev-低 {
+  font-family: var(--xy-font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ink-soft);
   background: var(--paper-soft);
-  color: var(--ink-muted);
-  border-color: var(--line);
 }
-
-.xuanshi-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 14px;
-}
-
-.xuanshi-stat {
-  text-align: center;
-  padding: 4px 0;
-}
-
-.xuanshi-stat-num {
-  font-family: var(--xs-serif);
-  font-size: 30px;
-  font-weight: 600;
-  color: var(--ink);
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-}
-
-.xuanshi-stat-label {
-  margin-top: 5px;
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  color: var(--ink-muted);
-}
-
-.xuanshi-stat-sub {
-  margin-top: 3px;
-  font-size: 11px;
-  color: var(--ink-muted);
-  opacity: 0.8;
-}
-
-.xuanshi-btn,
-.btn {
+/* 列表卡片内的朝代标签去彩虹化：中性纸底 + 1px 低饱和矿石色微边，六朝色块留给朝代时间轴 */
+.xuanshi-root .chip-dyn-pre { border-color: color-mix(in srgb, var(--dyn-pre) 34%, var(--xy-border)); }
+.xuanshi-root .chip-dyn-han { border-color: color-mix(in srgb, var(--dyn-han) 34%, var(--xy-border)); }
+.xuanshi-root .chip-dyn-six { border-color: color-mix(in srgb, var(--dyn-six) 34%, var(--xy-border)); }
+.xuanshi-root .chip-dyn-tang { border-color: color-mix(in srgb, var(--dyn-tang) 34%, var(--xy-border)); }
+.xuanshi-root .chip-dyn-song { border-color: color-mix(in srgb, var(--dyn-song) 34%, var(--xy-border)); }
+.xuanshi-root .chip-dyn-late { border-color: color-mix(in srgb, var(--dyn-late) 34%, var(--xy-border)); }
+.xuanshi-stat-label { margin-top: 5px; font-size: 12px; letter-spacing: 0.14em; color: var(--ink-muted); }
+.xuanshi-stat-sub { margin-top: 3px; font-size: 11px; color: var(--ink-muted); opacity: 0.8; }
+.xuanshi-btn, .xuanshi-root .btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -408,38 +188,13 @@
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
-
-.xuanshi-btn:hover,
-.btn:hover {
-  border-color: var(--ink-muted);
-  color: var(--ink);
-  background: var(--paper-soft);
+@media (hover: hover) and (pointer: fine) {
+  .xuanshi-root .card-lift:hover { transform: translateY(-2px); }
+  .xuanshi-root .card:hover { cursor: pointer; }
+  .xuanshi-btn:hover, .xuanshi-root .btn:hover { border-color: var(--ink-muted); color: var(--ink); background: var(--paper-soft); }
 }
-
-.xuanshi-btn.is-primary,
-.btn-primary {
-  background: var(--xy-accent-fill);
-  border-color: var(--xy-accent-fill);
-  color: var(--xy-accent-contrast);
-}
-
-.btn-primary:hover {
-  filter: brightness(1.06);
-}
-
-.btn-ghost {
-  background: transparent;
-  border-color: transparent;
-  color: var(--ink-soft);
-}
-
-.btn-ghost:hover {
-  background: var(--paper-soft);
-  border-color: var(--line-soft);
-  color: var(--ink);
-}
-
-.input {
+.xuanshi-btn.is-primary, .xuanshi-root .btn-primary { background: var(--xy-accent-fill); border-color: var(--xy-accent-fill); color: var(--xy-accent-contrast); }
+.xuanshi-root .input {
   background: var(--paper-card);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -450,52 +205,9 @@
   box-sizing: border-box;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-
-.input::placeholder {
-  color: var(--ink-muted);
-  opacity: 0.7;
-}
-
-.input:focus {
-  outline: none;
-  border-color: var(--vermilion);
-  box-shadow: 0 0 0 3px var(--vermilion-soft);
-}
-
-.view-switch {
-  display: inline-flex;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--paper-card);
-  font-size: 12px;
-}
-
-.view-switch button {
-  padding: 0.35rem 0.7rem;
-  color: var(--ink-muted);
-  border: none;
-  border-right: 1px solid var(--line-soft);
-  cursor: pointer;
-  background: transparent;
-  transition: background 0.1s ease, color 0.1s ease;
-}
-
-.view-switch button:last-child {
-  border-right: none;
-}
-
-.view-switch button:hover {
-  color: var(--ink);
-  background: var(--paper-soft);
-}
-
-.view-switch button.active {
-  background: var(--xy-accent-fill);
-  color: var(--xy-accent-contrast);
-}
-
-.mobile-tile {
+.xuanshi-root .input::placeholder { color: var(--ink-muted); opacity: 0.7; }
+.xuanshi-root .input:focus { outline: none; border-color: var(--xy-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--xy-focus) 14%, transparent); }
+.xuanshi-root .mobile-tile {
   display: flex;
   align-items: center;
   padding: 0.55rem 0.7rem;
@@ -507,49 +219,16 @@
   cursor: pointer;
   transition: background 0.1s ease, border-color 0.1s ease;
 }
-
-.mobile-tile:hover {
-  background: var(--paper-soft);
-  border-color: var(--vermilion-soft);
-  color: var(--ink);
-}
-
-.xuanshi-deco-line {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--line) 18%, var(--line) 82%, transparent);
-  margin: 30px 0;
-}
-
-.xuanshi-section-sub {
-  font-size: 13px;
-  color: var(--ink-muted);
-  margin: 4px 0 18px;
-  line-height: 1.7;
-}
-
-.xuanshi-hint {
-  margin-top: 20px;
-  font-size: 13px;
-  line-height: 1.85;
-  color: var(--ink-muted);
-}
-
+.xuanshi-section-sub { font-size: 13px; color: var(--ink-muted); margin: 4px 0 18px; line-height: 1.7; }
+.xuanshi-hint { margin-top: 20px; font-size: 13px; line-height: 1.85; color: var(--ink-muted); }
 .xuanshi-center {
   @apply flex flex-col items-center justify-center;
   min-height: 340px;
   gap: 12px;
   color: var(--ink-muted);
 }
-
-.xuanshi-link,
-.link {
-  color: var(--vermilion);
-  cursor: pointer;
-}
-
-button.xuanshi-link,
-button.xuanshi-crumb,
-.xuanshi-event-title-action {
+.xuanshi-link, .xuanshi-root .link { color: var(--xy-accent); cursor: pointer; }
+button.xuanshi-link, button.xuanshi-crumb, .xuanshi-event-title-action {
   padding: 0;
   border: 0;
   background: transparent;
@@ -558,26 +237,11 @@ button.xuanshi-crumb,
   text-align: inherit;
   cursor: pointer;
 }
-
-button.xuanshi-link {
-  color: var(--vermilion);
-}
-
-.xuanshi-action-card:focus-visible,
-button.xuanshi-link:focus-visible,
-button.xuanshi-crumb:focus-visible,
-.xuanshi-event-title-action:focus-visible,
-button.xuanshi-btn:focus-visible,
-button.xuanshi-chip:focus-visible,
-button.chip:focus-visible,
-button.xuanshi-trad-tab:focus-visible,
-button.xuanshi-density-btn:focus-visible,
-button[data-xuanshi-action]:focus-visible,
-button.xuanshi-star:focus-visible {
+button.xuanshi-link { color: var(--xy-accent); }
+.xuanshi-action-card:focus-visible, button.xuanshi-link:focus-visible, button.xuanshi-crumb:focus-visible, .xuanshi-event-title-action:focus-visible, button.xuanshi-btn:focus-visible, button.xuanshi-chip:focus-visible, button.chip:focus-visible, button.xuanshi-trad-tab:focus-visible, button.xuanshi-density-btn:focus-visible, button[data-xuanshi-action]:focus-visible, button.xuanshi-star:focus-visible {
   outline: 2px solid var(--xy-focus);
   outline-offset: -2px;
 }
-
 button[data-xuanshi-plain] {
   padding: 0;
   border: 0;
@@ -586,157 +250,93 @@ button[data-xuanshi-plain] {
   font: inherit;
   text-align: inherit;
 }
-
-button.xuanshi-celcol-row,
-button.xuanshi-cityrow {
+button.xuanshi-celcol-row, button.xuanshi-cityrow {
   width: 100%;
   border: 0;
   background: transparent;
   font-family: inherit;
   text-align: left;
 }
-
-button.xuanshi-celcol-row:hover,
-button.xuanshi-cityrow:hover {
-  background: var(--paper-soft);
+@media (hover: hover) and (pointer: fine) {
+  .xuanshi-root .btn-primary:hover { filter: brightness(1.06); }
+  .xuanshi-root .mobile-tile:hover { background: var(--paper-soft); border-color: var(--xy-accent); color: var(--ink); }
+  button.xuanshi-celcol-row:hover, button.xuanshi-cityrow:hover { background: var(--paper-soft); }
 }
-
-button.xuanshi-celcol-row.is-active,
-button.xuanshi-cityrow.is-active {
-  background: var(--vermilion-soft);
-}
-
-.xuanshi-link:hover,
-.link:hover {
-  text-decoration: underline;
-}
-
-/* ==========================================================================
-   收藏星 ☆/★
-   ========================================================================== */
+button.xuanshi-celcol-row.is-active, button.xuanshi-cityrow.is-active { background: var(--xy-accent-soft); color: var(--xy-accent); }
 .xuanshi-star {
   @apply inline-flex items-center justify-center;
   width: 32px;
   height: 32px;
+  padding: 0;
+  flex: 0 0 auto;
   border-radius: 8px;
   cursor: pointer;
-  flex: 0 0 auto;
   font-size: 18px;
   line-height: 1;
-  color: var(--ink-muted);
+  color: var(--ink-soft);
   border: 1px solid var(--line);
   background: var(--paper-card);
   transition: color 0.12s, border-color 0.12s, background 0.12s;
   user-select: none;
 }
-
-.xuanshi-star:hover {
-  color: var(--gold);
-  border-color: var(--gold);
+@media (hover: hover) and (pointer: fine) {
+  .xuanshi-link:hover, .xuanshi-root .link:hover { text-decoration: underline; }
+  .xuanshi-star:hover { color: var(--gold); border-color: var(--gold); }
 }
-
-.xuanshi-star.is-on {
-  color: var(--gold);
-  border-color: var(--gold);
-  background: var(--gold-soft);
-}
-
-/* ==========================================================================
-   段落框与事件脉络
-   ========================================================================== */
-.xuanshi-field {
-  margin-bottom: 18px;
-}
-
-.xuanshi-field-label {
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  margin-bottom: 6px;
-}
-
+.xuanshi-star.is-on { color: var(--gold); border-color: var(--gold); background: var(--gold-soft); }
+.xuanshi-field { margin-bottom: 18px; }
+.xuanshi-field-label { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 6px; }
 .xuanshi-field-body {
-  border-left: 3px solid var(--ink);
-  padding: 0.55rem 0.95rem;
-  background: var(--xy-surface);
+  border-left: 2px solid var(--ink);
+  padding: 0.6rem 1rem;
+  background: var(--paper-card);
   border-radius: 0 6px 6px 0;
   font-size: 15px;
   line-height: 1.85;
   color: var(--ink);
 }
-
-.xuanshi-field.is-original .xuanshi-field-label {
-  color: var(--ink-muted);
-}
-
-.xuanshi-field.is-modern .xuanshi-field-label {
-  color: var(--jade);
-}
-
+.xuanshi-field.is-original .xuanshi-field-label { color: var(--ink-soft); }
+.xuanshi-field.is-modern .xuanshi-field-label { color: var(--xy-accent); }
 .xuanshi-field.is-modern .xuanshi-field-body {
-  border-left-color: var(--gold);
-  background: var(--gold-soft);
+  border-left-color: var(--xy-accent);
+  background: color-mix(in srgb, var(--xy-accent) 4%, var(--paper-card));
 }
-
-.xuanshi-field.is-reading .xuanshi-field-label {
-  color: var(--vermilion);
-}
-
+.xuanshi-field.is-reading .xuanshi-field-label { color: var(--vermilion); }
 .xuanshi-field.is-reading .xuanshi-field-body {
   border-left-color: var(--vermilion);
-  background: var(--vermilion-soft);
+  background: color-mix(in srgb, var(--vermilion) 4%, var(--paper-card));
   color: var(--ink-soft);
 }
-
 .xuanshi-hook-card {
-  border: 1px solid var(--gold-soft);
-  border-color: var(--xy-border-strong);
-  border-radius: 10px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-md);
   padding: 1rem 1.15rem;
-  background: linear-gradient(180deg, rgba(180, 138, 60, 0.06), rgba(166, 61, 42, 0.03));
+  background: var(--paper-card);
   margin-bottom: 18px;
 }
-
-.xuanshi-hook-row {
-  margin-bottom: 12px;
-}
-
-.xuanshi-hook-row:last-child {
-  margin-bottom: 0;
-}
-
+.xuanshi-hook-row { margin-bottom: 12px; }
+.xuanshi-hook-row:last-child { margin-bottom: 0; }
 .xuanshi-hook-tag {
   display: inline-block;
   font-size: 11px;
   letter-spacing: 0.12em;
-  border-radius: 4px;
+  border-radius: var(--xy-radius-sm);
   padding: 1px 7px;
   margin-right: 0.5rem;
   vertical-align: 0.1em;
 }
-
 .xuanshi-hook-tag.is-dianjing {
   color: var(--gold);
-  border: 1px solid var(--xy-border-strong);
+  border: 1px solid color-mix(in srgb, var(--gold) 38%, var(--xy-border));
+  background: var(--gold-soft);
 }
-
 .xuanshi-hook-tag.is-mifa {
-  color: var(--jade);
-  border: 1px solid rgba(60, 120, 90, 0.5);
+  color: var(--xy-accent);
+  border: 1px solid color-mix(in srgb, var(--xy-accent) 36%, var(--xy-border));
+  background: var(--xy-accent-soft);
 }
-
-.xuanshi-hook-text {
-  font-size: 15px;
-  line-height: 1.85;
-  color: var(--ink);
-}
-
-.xuanshi-flow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
+.xuanshi-hook-text { font-size: 15px; line-height: 1.85; color: var(--ink); }
+.xuanshi-flow { display: flex; flex-wrap: wrap; gap: 8px; }
 .xuanshi-flow-step {
   flex: 1 1 180px;
   min-width: 0;
@@ -746,106 +346,18 @@ button.xuanshi-cityrow.is-active {
   padding: 0.55rem 0.8rem;
   background: var(--paper-card);
 }
-
-.xuanshi-flow-label {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: var(--ink-muted);
-  margin-bottom: 4px;
-}
-
-.xuanshi-flow-text {
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: var(--ink-soft);
-}
-
-.xuanshi-flow-step.is-trigger {
-  border-left: 3px solid var(--jade);
-}
-
-.xuanshi-flow-step.is-procedure {
-  border-left: 3px solid var(--gold);
-}
-
-.xuanshi-flow-step.is-outcome {
-  border-left: 3px solid var(--vermilion);
-}
-
-.xuanshi-ev-cols {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 10px;
-}
-
-@media (max-width: 720px) {
-  .xuanshi-ev-cols {
-    grid-template-columns: 1fr;
-  }
-}
-
-.xuanshi-ev-col-label {
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  margin-bottom: 4px;
-}
-
-.xuanshi-ev-col-body {
-  font-size: 14px;
-  line-height: 1.8;
-  padding-left: 0.9rem;
-  white-space: pre-line;
-}
-
-.xuanshi-ev-col.is-original .xuanshi-ev-col-label {
-  color: var(--vermilion);
-}
-
-.xuanshi-ev-col.is-original .xuanshi-ev-col-body {
-  border-left: 3px solid var(--vermilion);
-  color: var(--ink);
-}
-
-.xuanshi-ev-col.is-modern .xuanshi-ev-col-label {
-  color: var(--jade);
-}
-
-.xuanshi-ev-col.is-modern .xuanshi-ev-col-body {
-  border-left: 3px solid var(--jade);
-  color: var(--ink-soft);
-}
-
-.xuanshi-facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px 18px;
-  margin: 10px 0;
-}
-
-@media (max-width: 720px) {
-  .xuanshi-facts {
-    grid-template-columns: 1fr;
-  }
-}
-
-.xuanshi-facts .is-wide {
-  grid-column: 1 / -1;
-}
-
-.xuanshi-facts dt {
-  font-size: 11px;
-  color: var(--ink-muted);
-}
-
-.xuanshi-facts dd {
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--ink-soft);
-  margin: 0 0 2px;
-}
-
+.xuanshi-flow-label { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-muted); margin-bottom: 4px; }
+.xuanshi-flow-text { font-size: 13.5px; line-height: 1.65; color: var(--ink-soft); }
+.xuanshi-flow-step.is-trigger { border-left: 2px solid var(--xy-border-strong); }
+.xuanshi-flow-step.is-procedure { border-left: 2px solid var(--xy-border-strong); }
+.xuanshi-flow-step.is-outcome { border-left: 2px solid var(--vermilion); }
+.xuanshi-ev-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.xuanshi-ev-col-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 4px; }
+.xuanshi-ev-col-body { font-size: 14px; line-height: 1.8; padding-left: 0.9rem; white-space: pre-line; }
+.xuanshi-ev-col.is-original .xuanshi-ev-col-label { color: var(--ink-soft); }
+.xuanshi-ev-col.is-original .xuanshi-ev-col-body { border-left: 2px solid var(--ink); color: var(--ink); }
+.xuanshi-ev-col.is-modern .xuanshi-ev-col-label { color: var(--xy-accent); }
+.xuanshi-ev-col.is-modern .xuanshi-ev-col-body { border-left: 2px solid var(--xy-accent); color: var(--ink-soft); }
 .xuanshi-crumbs {
   font-size: 12px;
   color: var(--ink-muted);
@@ -855,40 +367,16 @@ button.xuanshi-cityrow.is-active {
   gap: 5px;
   align-items: center;
 }
-
-.xuanshi-crumb {
-  cursor: pointer;
-}
-
-.xuanshi-crumb:hover {
-  color: var(--ink);
-}
-
-.xuanshi-crumb-sep {
-  opacity: 0.5;
-}
-
-.xuanshi-detail-grid {
-  display: grid;
-  grid-template-columns: 1fr 280px;
-  gap: 28px;
-  align-items: start;
-}
-
-@media (max-width: 900px) {
-  .xuanshi-detail-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
+.xuanshi-crumb { cursor: pointer; }
+.xuanshi-crumb-sep { opacity: 0.5; }
+.xuanshi-detail-grid { display: grid; grid-template-columns: 1fr 280px; gap: 28px; align-items: start; }
 .xuanshi-meta-card {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--xy-radius-md);
   background: var(--paper-card);
   padding: 14px 16px;
   margin-bottom: 14px;
 }
-
 .xuanshi-meta-label {
   font-size: 10px;
   letter-spacing: 0.18em;
@@ -896,52 +384,21 @@ button.xuanshi-cityrow.is-active {
   color: var(--ink-muted);
   margin-bottom: 8px;
 }
-
-.xuanshi-meta-row {
-  font-size: 12.5px;
-  line-height: 1.7;
-  color: var(--ink-soft);
-  margin-bottom: 3px;
-}
-
-.xuanshi-meta-row .k {
-  color: var(--ink-muted);
-  margin-right: 4px;
-}
-
-/* ==========================================================================
-   多维检索 Facet Search 模块
-   ========================================================================== */
-.xuanshi-facet-search {
-  margin: 6px 0 4px;
-}
-
-.xuanshi-facet-search h2 {
-  font-family: var(--xs-serif);
-}
-
+.xuanshi-meta-row { font-size: 12.5px; line-height: 1.7; color: var(--ink-soft); margin-bottom: 3px; }
+.xuanshi-facet-search { margin: 6px 0 4px; }
+.xuanshi-facet-search h2 { font-family: var(--xs-serif); }
 .xuanshi-search-box {
   display: flex;
   align-items: stretch;
   background: var(--paper-card);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--xy-radius-md);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-
 .xuanshi-search-box:focus-within {
-  border-color: var(--vermilion);
-  box-shadow: 0 0 0 3px var(--vermilion-soft);
+  border-color: var(--xy-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--xy-focus) 14%, transparent);
 }
-
-.xuanshi-search-icon {
-  display: grid;
-  place-items: center;
-  width: 50px;
-  color: var(--ink-muted);
-  font-size: 18px;
-}
-
 .xuanshi-search-input {
   flex: 1;
   min-width: 0;
@@ -954,54 +411,26 @@ button.xuanshi-cityrow.is-active {
   font-family: var(--xs-serif);
   letter-spacing: 0.03em;
 }
-
-.xuanshi-search-input::placeholder {
-  color: var(--ink-muted);
-  opacity: 0.7;
-}
-
+.xuanshi-search-input::placeholder { color: var(--ink-muted); opacity: 0.7; }
 .xuanshi-search-go {
   padding: 0 24px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--xy-accent-fill);
+  color: var(--xy-accent-contrast);
   border: none;
   cursor: pointer;
   font-size: 14px;
+  font-weight: 600;
   letter-spacing: 0.12em;
-  border-radius: 0 9px 9px 0;
-  transition: background 0.15s;
+  border-radius: 0 var(--xy-radius-md) var(--xy-radius-md) 0;
+  transition: background 0.15s ease, filter 0.15s ease;
 }
-
-.xuanshi-search-go:hover {
-  background: var(--xy-accent-fill);
-  color: var(--xy-accent-contrast);
-}
-
-.xuanshi-facets {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-top: 20px;
-}
-
-.xuanshi-facet-row {
-  display: grid;
-  grid-template-columns: 54px 1fr;
-  gap: 14px;
-  align-items: start;
-}
-
+.xuanshi-facets { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+.xuanshi-facet-row { display: grid; grid-template-columns: 54px 1fr; gap: 14px; align-items: start; }
 @media (max-width: 720px) {
-  .xuanshi-facet-row {
-    grid-template-columns: 1fr;
-    gap: 5px;
-  }
-  .xuanshi-facet-key {
-    text-align: left;
-    padding-top: 0;
-  }
+  .xuanshi-ev-cols { grid-template-columns: 1fr; }
+  .xuanshi-facet-row { grid-template-columns: 1fr; gap: 5px; }
+  .xuanshi-facet-key { text-align: left; padding-top: 0; }
 }
-
 .xuanshi-facet-key {
   font-family: var(--xs-serif);
   font-size: 13px;
@@ -1010,19 +439,8 @@ button.xuanshi-cityrow.is-active {
   padding-top: 7px;
   text-align: right;
 }
-
-.xuanshi-facet-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.xuanshi-facet-chips.is-scroll {
-  max-height: 9rem;
-  overflow-y: auto;
-  padding: 2px 4px 2px 0;
-}
-
+.xuanshi-facet-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.xuanshi-facet-chips.is-scroll { max-height: 9rem; overflow-y: auto; padding: 2px 4px 2px 0; }
 .xuanshi-fchip {
   display: inline-flex;
   align-items: baseline;
@@ -1034,45 +452,21 @@ button.xuanshi-cityrow.is-active {
   font-size: 12.5px;
   color: var(--ink);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
   font-family: inherit;
   line-height: 1.5;
 }
-
-.xuanshi-fchip:hover {
-  border-color: var(--ink-soft);
-  background: var(--paper-soft);
+@media (hover: hover) and (pointer: fine) {
+  .xuanshi-crumb:hover { color: var(--ink); }
+  .xuanshi-search-go:hover { background: var(--xy-accent-fill); color: var(--xy-accent-contrast); }
+  .xuanshi-fchip:hover { border-color: var(--ink-soft); background: var(--paper-soft); }
 }
-
-.xuanshi-fchip.is-active {
-  background: var(--xy-accent-fill);
-  color: var(--xy-accent-contrast);
-  border-color: var(--xy-accent-fill);
-}
-
-.xuanshi-fchip.is-active .xuanshi-fchip-n {
-  color: var(--xy-accent-contrast);
-}
-
-.xuanshi-fchip.is-zero {
-  color: var(--ink-muted);
-  opacity: 0.5;
-}
-
-.xuanshi-fchip.is-trad {
-  font-family: var(--xs-serif);
-}
-
-.xuanshi-fchip-label {
-  white-space: nowrap;
-}
-
-.xuanshi-fchip-n {
-  font-size: 10.5px;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-}
-
+.xuanshi-fchip.is-active { background: var(--xy-accent-fill); color: var(--xy-accent-contrast); border-color: var(--xy-accent-fill); }
+.xuanshi-fchip.is-active .xuanshi-fchip-n { color: var(--xy-accent-contrast); }
+.xuanshi-fchip.is-zero { color: var(--ink-muted); opacity: 0.5; }
+.xuanshi-fchip.is-trad { font-family: var(--xs-serif); }
+.xuanshi-fchip-label { white-space: nowrap; }
+.xuanshi-fchip-n { font-size: 10.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .xuanshi-search-summary {
   @apply flex items-center justify-between flex-wrap;
   gap: 12px;
@@ -1081,7 +475,6 @@ button.xuanshi-cityrow.is-active {
   background: var(--paper-soft);
   border-radius: 8px;
 }
-
 .xuanshi-summary-left {
   display: flex;
   align-items: baseline;
@@ -1089,18 +482,8 @@ button.xuanshi-cityrow.is-active {
   font-size: 13.5px;
   color: var(--ink-soft);
 }
-
-.xuanshi-summary-counts b {
-  font-size: 17px;
-  color: var(--vermilion);
-  font-variant-numeric: tabular-nums;
-}
-
-.xuanshi-summary-loading {
-  color: var(--ink-muted);
-  font-style: italic;
-}
-
+.xuanshi-summary-counts b { font-size: 17px; color: var(--xy-accent); font-variant-numeric: tabular-nums; }
+.xuanshi-summary-loading { color: var(--ink-muted); font-style: italic; }
 .xuanshi-clear-btn {
   font-size: 11.5px;
   color: var(--ink-muted);
@@ -1110,15 +493,10 @@ button.xuanshi-cityrow.is-active {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-
-.xuanshi-clear-btn:hover {
-  color: var(--vermilion);
-}
-
 .xuanshi-btn-ink {
   padding: 9px 18px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--xy-accent-fill);
+  color: var(--xy-accent-contrast);
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -1127,25 +505,13 @@ button.xuanshi-cityrow.is-active {
   transition: background 0.15s, color 0.15s;
   white-space: nowrap;
 }
-
-.xuanshi-btn-ink:hover {
-  background: var(--xy-accent-fill);
-  color: var(--xy-accent-contrast);
-}
-
 .xuanshi-examples {
   @apply flex items-baseline flex-wrap;
   gap: 10px;
   margin-top: 13px;
   padding-left: 8px;
 }
-
-.xuanshi-examples-label {
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  color: var(--ink-muted);
-}
-
+.xuanshi-examples-label { font-size: 11px; letter-spacing: 0.22em; color: var(--ink-muted); }
 .xuanshi-example {
   background: none;
   border: none;
@@ -1156,15 +522,6 @@ button.xuanshi-cityrow.is-active {
   border-bottom: 1px dashed var(--line);
   font-family: inherit;
 }
-
-.xuanshi-example:hover {
-  color: var(--vermilion);
-  border-bottom-color: var(--vermilion);
-}
-
-/* ==========================================================================
-   玄学万象 (Events) 列表与密度感知
-   ========================================================================== */
 .xuanshi-trad-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -1174,7 +531,6 @@ button.xuanshi-cityrow.is-active {
   padding-bottom: 14px;
   margin-bottom: 18px;
 }
-
 .xuanshi-trad-tab {
   padding: 6px 16px;
   border-radius: 999px;
@@ -1186,43 +542,28 @@ button.xuanshi-cityrow.is-active {
   color: var(--ink-soft);
   transition: background 0.15s, color 0.15s;
 }
-
-.xuanshi-trad-tab:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .xuanshi-clear-btn:hover { color: var(--xy-accent); }
+  .xuanshi-btn-ink:hover { background: var(--xy-accent); color: var(--xy-accent-contrast); }
+  .xuanshi-example:hover { color: var(--xy-accent); border-bottom-color: var(--xy-accent); }
+  .xuanshi-trad-tab:hover { color: var(--ink); }
 }
-
-.xuanshi-trad-tab.is-active {
-  background: var(--xy-accent-fill);
-  color: var(--xy-accent-contrast);
-}
-
-.xuanshi-trad-tab .xuanshi-trad-n {
-  font-size: 12px;
-  opacity: 0.8;
-  font-variant-numeric: tabular-nums;
-}
-
-.xuanshi-trad-note {
-  margin-left: 6px;
-  font-size: 11px;
-  color: var(--ink-muted);
-}
-
+.xuanshi-trad-tab.is-active { background: var(--xy-accent-fill); color: var(--xy-accent-contrast); }
+.xuanshi-trad-tab .xuanshi-trad-n { font-size: 12px; opacity: 0.8; font-variant-numeric: tabular-nums; }
+.xuanshi-trad-note { margin-left: 6px; font-size: 11px; color: var(--ink-muted); }
 .xuanshi-evbar {
   @apply flex items-center justify-between flex-wrap;
   gap: 10px;
   margin: 12px 0;
   padding-bottom: 8px;
 }
-
 .xuanshi-density {
   display: inline-flex;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--xy-radius-sm);
   overflow: hidden;
   background: var(--paper-card);
 }
-
 .xuanshi-density-btn {
   padding: 3px 11px;
   font-size: 12.5px;
@@ -1233,28 +574,12 @@ button.xuanshi-cityrow.is-active {
   background: transparent;
   font-family: var(--xs-serif);
 }
-
-.xuanshi-density-btn:last-child {
-  border-right: none;
+.xuanshi-density-btn:last-child { border-right: none; }
+@media (hover: hover) and (pointer: fine) {
+  .xuanshi-density-btn:hover { color: var(--ink); background: var(--paper-soft); }
 }
-
-.xuanshi-density-btn:hover {
-  color: var(--ink);
-  background: var(--paper-soft);
-}
-
-.xuanshi-density-btn.is-active {
-  background: var(--xy-accent-fill);
-  color: var(--xy-accent-contrast);
-}
-
-.xuanshi-evlist {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--paper-card);
-  overflow: hidden;
-}
-
+.xuanshi-density-btn.is-active { background: var(--xy-accent-fill); color: var(--xy-accent-contrast); }
+.xuanshi-evlist { border: 1px solid var(--line); border-radius: var(--xy-radius-lg); background: var(--paper-card); overflow: hidden; }
 .xuanshi-evrow {
   display: block;
   padding: 14px 18px;
@@ -1262,28 +587,16 @@ button.xuanshi-cityrow.is-active {
   cursor: pointer;
   transition: background 0.12s;
 }
-
-.xuanshi-evrow:last-child {
-  border-bottom: none;
+.xuanshi-evrow:last-child { border-bottom: none; }
+@media (hover: hover) and (pointer: fine) {
+  .xuanshi-evrow:hover { background: var(--paper-soft); }
 }
-
-.xuanshi-evrow:hover {
-  background: var(--paper-soft);
-}
-
 .xuanshi-evrow-chips {
   @apply flex flex-wrap items-center;
   gap: 6px;
   margin-bottom: 6px;
 }
-
-.xuanshi-evrow-id {
-  margin-left: auto;
-  font-size: 10px;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-}
-
+.xuanshi-evrow-id { margin-left: auto; font-size: 10px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .xuanshi-evrow-title {
   font-family: var(--xs-serif);
   font-size: 15px;
@@ -1293,25 +606,17 @@ button.xuanshi-cityrow.is-active {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .xuanshi-evrow-dot {
   display: inline-block;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--vermilion);
+  background: var(--xy-accent);
   margin-right: 8px;
   vertical-align: middle;
-  opacity: 0.55;
+  opacity: 0.45;
 }
-
-.xuanshi-evrow-src {
-  font-size: 11px;
-  color: var(--ink-muted);
-  margin-left: 8px;
-  font-family: "Noto Sans SC", sans-serif;
-}
-
+.xuanshi-evrow-src { font-size: 11px; color: var(--ink-muted); margin-left: 8px; font-family: var(--xy-font-ui); }
 .xuanshi-evrow-sum {
   margin: 6px 0 0;
   font-size: 13px;
@@ -1321,44 +626,18 @@ button.xuanshi-cityrow.is-active {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-
-/* 密度控制：密=仅标题、中=2行摘要、摘=完整展开 */
-.xuanshi-evlist.is-compact .xuanshi-evrow-sum {
-  display: none;
-}
-.xuanshi-evlist.is-compact .xuanshi-evrow {
-  padding: 9px 18px;
-}
-.xuanshi-evlist.is-compact .xuanshi-evrow-chips {
-  margin-bottom: 0;
-}
-.xuanshi-evlist.is-medium .xuanshi-evrow-sum {
-  -webkit-line-clamp: 2;
-}
-.xuanshi-evlist.is-spacious .xuanshi-evrow-sum {
-  -webkit-line-clamp: unset;
-  display: block;
-}
-
+.xuanshi-evlist.is-compact .xuanshi-evrow-sum { display: none; }
+.xuanshi-evlist.is-compact .xuanshi-evrow { padding: 9px 18px; }
+.xuanshi-evlist.is-compact .xuanshi-evrow-chips { margin-bottom: 0; }
+.xuanshi-evlist.is-medium .xuanshi-evrow-sum { -webkit-line-clamp: 2; }
+.xuanshi-evlist.is-spacious .xuanshi-evrow-sum { -webkit-line-clamp: unset; display: block; }
 .xuanshi-evpager {
   @apply flex flex-wrap justify-center items-center;
   gap: 6px;
   margin-top: 22px;
 }
-
-.xuanshi-evpager .xuanshi-chip {
-  cursor: pointer;
-}
-
-/* ==========================================================================
-   名家列传 (Figures)
-   ========================================================================== */
-.xuanshi-quicklinks {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
+.xuanshi-evpager .xuanshi-chip { cursor: pointer; }
+.xuanshi-quicklinks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .xuanshi-quicklink {
   @apply flex items-center justify-center text-center;
   padding: 14px 8px;
@@ -1371,46 +650,79 @@ button.xuanshi-cityrow.is-active {
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;
 }
-
-.xuanshi-quicklink:hover {
-  border-color: var(--ink-muted);
-  color: var(--vermilion);
-}
-
+/* 列表卡片人物印采用朱文细框空心印，避免多卡同屏出现重红方块；详情卷首 .xuanshi-seal.is-lg 保留白文朱砂实印 */
 .xuanshi-fig-seal {
   @apply inline-flex items-center justify-center text-center;
   width: 50px;
   height: 50px;
   flex: 0 0 50px;
   border-radius: 8px;
-  background: var(--vermilion);
-  color: var(--xy-accent-contrast);
+  background: color-mix(in srgb, var(--vermilion) 6%, var(--paper-card));
+  color: var(--vermilion);
+  border: 1.5px solid color-mix(in srgb, var(--vermilion) 52%, var(--xy-border));
   font-family: var(--xs-serif);
   line-height: 1.05;
   letter-spacing: 0.02em;
   word-break: break-all;
   padding: 3px;
-  box-shadow: var(--xs-shadow-sm);
+  box-shadow: none;
   user-select: none;
 }
-
-/* 故事专题与人物列传 */
-.xuanshi-archive { @apply min-w-0; }
-.xuanshi-archive-filter {
-  @apply mb-4 grid min-w-0 items-center gap-2 p-2.5;
-  background: color-mix(in srgb, var(--xy-accent) 5%, var(--xy-surface-raised));
+.xuanshi-archive {
+  @apply min-w-0;
 }
-.xuanshi-archive-search > button { @apply px-3; }
-.xuanshi-archive-search { @apply grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2; }
-.xuanshi-archive-search-field { @apply relative min-w-0; }
+.xuanshi-archive-filter {
+  @apply mb-5 grid min-w-0 gap-3 p-3.5;
+  background: var(--paper-card);
+}
+.xuanshi-archive-search {
+  @apply grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5;
+}
+.xuanshi-archive-search > button {
+  @apply h-9 px-4;
+}
+.xuanshi-archive-search-field {
+  @apply relative min-w-0;
+}
 .xuanshi-archive-search-field > svg {
-  @apply pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2;
+  @apply pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2;
   color: var(--xy-text-muted);
 }
-.xuanshi-archive-search-field > input { @apply ps-8; }
-.xuanshi-archive-search-field > button { @apply absolute end-0 top-1/2 -translate-y-1/2; }
-.xuanshi-archive-results, .xuanshi-archive-events, .xuanshi-archive-rail { @apply grid min-w-0 gap-3; }
-.xuanshi-archive-results-head { @apply flex min-w-0 flex-wrap items-baseline justify-between gap-2; }
+.xuanshi-archive-search-field > input {
+  padding-inline-start: 2.35rem;
+}
+.xuanshi-archive-search-field > button {
+  @apply absolute end-1 top-1/2 -translate-y-1/2;
+}
+.xuanshi-archive-dynasties {
+  @apply grid min-w-0 items-start gap-2.5 border-t pt-2.5;
+  grid-template-columns: auto minmax(0, 1fr);
+  border-color: var(--xy-hairline);
+}
+.xuanshi-archive-dynasty-key {
+  @apply shrink-0 pt-1.5 font-medium;
+  color: var(--xy-text-muted);
+  font-family: var(--xs-serif);
+  font-size: var(--xy-text-xs);
+  letter-spacing: 0.16em;
+}
+.xuanshi-archive-dynasty-pills {
+  @apply flex min-w-0 flex-wrap items-center gap-1.5;
+}
+.xuanshi-archive-dynasty-pill {
+  @apply h-7 rounded-full px-2.5 text-xs;
+}
+.xuanshi-archive-pill-count {
+  @apply opacity-70 tabular-nums;
+  font-family: var(--xy-font-mono);
+  font-size: 11px;
+}
+.xuanshi-archive-results, .xuanshi-archive-events, .xuanshi-archive-rail {
+  @apply grid min-w-0 gap-3.5;
+}
+.xuanshi-archive-results-head {
+  @apply flex min-w-0 flex-wrap items-baseline justify-between gap-2;
+}
 .xuanshi-archive-section-title {
   @apply m-0 min-w-0 wrap-anywhere;
   color: var(--xy-text);
@@ -1419,7 +731,7 @@ button.xuanshi-cityrow.is-active {
   line-height: 1.35;
 }
 .xuanshi-archive-count, .xuanshi-archive-category {
-  @apply rounded-full px-2 py-0.5 font-medium;
+  @apply rounded-full px-2.5 py-0.5 font-medium;
   font-size: var(--xy-text-xs);
 }
 .xuanshi-archive-count {
@@ -1427,72 +739,97 @@ button.xuanshi-cityrow.is-active {
   background: var(--xy-accent-soft);
   color: var(--xy-accent);
 }
-.xuanshi-archive-category {
-  background: color-mix(in srgb, var(--xy-gold) 9%, var(--xy-surface-raised));
-  color: var(--xy-gold);
+.xuanshi-archive-category { background: var(--gold-soft); color: var(--xy-gold); }
+.xuanshi-archive-entries {
+  @apply m-0 grid min-w-0 list-none gap-3 p-0;
 }
-.xuanshi-archive-entries { @apply m-0 grid min-w-0 list-none gap-2.5 p-0; }
-.xuanshi-archive-entries > li { @apply min-w-0; }
+.xuanshi-archive-entries > li {
+  @apply min-w-0;
+}
 .xuanshi-archive-entry {
   @apply h-full min-w-0 gap-0 p-0;
-  background: var(--xy-surface-raised);
-  transition: border-color var(--xy-fast) var(--xy-ease);
+  background: var(--paper-card);
+  transition: border-color var(--xy-fast) var(--xy-ease), box-shadow var(--xy-fast) var(--xy-ease);
 }
-.xuanshi-archive--stories .xuanshi-archive-entry {
-  background: color-mix(in srgb, var(--xy-gold) 3%, var(--xy-surface-raised));
-}
+.xuanshi-archive--stories .xuanshi-archive-entry { background: var(--paper-card); }
 .xuanshi-archive-entry-open {
-  @apply grid h-auto w-full min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] content-start items-start justify-stretch
-    gap-x-2.5 gap-y-2 rounded-none px-3.5 py-3 text-start whitespace-normal;
+  @apply grid h-full w-full min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_1fr] content-start items-start justify-items-stretch gap-x-3 gap-y-2.5 rounded-none px-4 py-3.5 text-start whitespace-normal;
 }
-.xuanshi-archive-entry-open:has(.xuanshi-archive-entry-seal) {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-}
+.xuanshi-archive-entry-open:has(.xuanshi-archive-entry-seal) { grid-template-columns: auto minmax(0, 1fr) auto; }
 .xuanshi-archive-entry-open:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: -3px; }
 .xuanshi-archive-entry:focus-within { border-color: var(--xy-accent); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
+  .xuanshi-quicklink:hover { border-color: var(--xy-accent); color: var(--xy-accent); }
   .xuanshi-archive-entry:hover { border-color: var(--xy-accent); }
-  .xuanshi-archive-entry-open:hover { background: transparent; }
+  .xuanshi-archive-entry-open:hover { background: transparent; border-color: transparent; }
   .xuanshi-archive-entry-open:hover .xuanshi-archive-entry-title { color: var(--xy-accent); }
+  .xuanshi-archive-entry-open:hover .xuanshi-archive-entry-arrow { color: var(--xy-accent); transform: translateX(2px); }
 }
-.xuanshi-archive-entry-seal.xuanshi-seal { @apply size-9 flex-none self-start; }
+.xuanshi-archive-entry-seal.xuanshi-seal {
+  @apply size-9 flex-none self-start;
+  background: color-mix(in srgb, var(--vermilion) 6%, var(--paper-card));
+  color: var(--vermilion);
+  border: 1.5px solid color-mix(in srgb, var(--vermilion) 52%, var(--xy-border));
+  box-shadow: none;
+  font-size: 18px;
+}
 .xuanshi-archive--stories .xuanshi-seal {
-  background: color-mix(in srgb, var(--xy-accent) 14%, var(--xy-surface-raised));
+  background: color-mix(in srgb, var(--xy-accent) 10%, var(--paper-card));
   color: var(--xy-accent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xy-accent) 25%, var(--xy-border));
+  border: 1px solid color-mix(in srgb, var(--xy-accent) 30%, var(--xy-border));
+  box-shadow: none;
 }
-.xuanshi-archive-entry-text { @apply grid min-w-0 gap-1; }
+.xuanshi-archive-entry-text {
+  @apply grid min-w-0 gap-1;
+}
 .xuanshi-archive-entry-title {
-  @apply min-w-0 wrap-anywhere text-balance font-semibold;
+  @apply min-w-0 wrap-anywhere font-semibold;
   color: var(--xy-text);
   font-family: var(--xy-font-display);
-  font-size: clamp(calc(var(--xy-text-md) + 2px), 2cqi, var(--xy-text-lg));
-  line-height: 1.3;
+  font-size: 16.5px;
+  line-height: 1.35;
+  transition: color var(--xy-fast) var(--xy-ease);
 }
-.xuanshi-archive-meta, .xuanshi-archive-pills { @apply flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1; }
-.xuanshi-archive-meta, .xuanshi-archive-alias {
-  color: var(--xy-text-secondary);
-  font-size: var(--xy-text-xs);
+.xuanshi-archive-meta, .xuanshi-archive-pills {
+  @apply flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1;
 }
-.xuanshi-archive-meta > span { @apply min-w-0 wrap-anywhere; }
-.xuanshi-archive-meta .chip-dyn { @apply px-1.5 font-medium whitespace-normal; font-size: var(--xy-text-xs); }
-.xuanshi-archive-book, .xuanshi-archive-duration { @apply inline-flex items-center gap-1 tabular-nums; }
+.xuanshi-archive-meta, .xuanshi-archive-alias { color: var(--xy-text-secondary); font-size: var(--xy-text-xs); }
+.xuanshi-archive-meta > span {
+  @apply min-w-0;
+}
+.xuanshi-archive-meta .chip-dyn {
+  @apply shrink-0 px-1.5 font-medium whitespace-nowrap;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.xuanshi-archive-book, .xuanshi-archive-duration {
+  @apply inline-flex items-center gap-1 whitespace-nowrap tabular-nums;
+}
 .xuanshi-archive-book { color: var(--xy-gold); }
-.xuanshi-archive-book > svg, .xuanshi-archive-duration > svg { @apply size-3; }
+.xuanshi-archive-book > svg, .xuanshi-archive-duration > svg {
+  @apply size-3 shrink-0;
+}
 .xuanshi-archive-years {
-  @apply font-semibold tabular-nums;
+  @apply font-medium whitespace-nowrap tabular-nums;
   color: var(--xy-gold);
-  font-size: var(--xy-text-sm);
+  font-size: 12px;
 }
-.xuanshi-archive-alias { @apply truncate font-normal; }
+.xuanshi-archive-alias {
+  @apply truncate font-normal;
+  color: var(--xy-text-muted);
+}
 .xuanshi-archive-entry-summary {
-  @apply col-span-full line-clamp-2 border-t pt-1.5 wrap-anywhere text-pretty font-normal;
-  border-color: color-mix(in srgb, var(--xy-border) 75%, transparent);
+  @apply col-span-full line-clamp-2 self-end border-t pt-2.5 wrap-anywhere text-pretty font-normal;
+  border-color: var(--xy-hairline);
   color: var(--xy-text-secondary);
-  font-size: var(--xy-text-base);
-  line-height: 1.55;
+  font-size: 13.5px;
+  line-height: 1.6;
 }
-.xuanshi-archive-entry-arrow { @apply mt-1 self-start; color: var(--xy-accent); }
+.xuanshi-archive-entry-arrow {
+  @apply mt-1 size-4 shrink-0 self-start;
+  color: var(--xy-text-muted);
+  transition: color var(--xy-fast) var(--xy-ease), transform var(--xy-fast) var(--xy-ease);
+}
 .xuanshi-archive-links {
   @apply mt-4 flex flex-wrap items-center justify-center gap-1 border-t pt-2;
   border-color: var(--xy-border);
@@ -1501,10 +838,18 @@ button.xuanshi-cityrow.is-active {
   @apply mb-3 grid min-w-0 gap-2.5 border-b pb-3;
   border-color: var(--xy-border);
 }
-.xuanshi-archive-heading-actions { @apply flex min-w-0 items-center justify-between gap-2; }
-.xuanshi-archive-title-row { @apply flex min-w-0 items-start gap-2.5; }
-.xuanshi-archive-title-row h1 { @apply m-0 wrap-anywhere text-balance; }
-.xuanshi-archive-title-row .xuanshi-archive-meta { @apply mt-1.5; }
+.xuanshi-archive-heading-actions {
+  @apply flex min-w-0 items-center justify-between gap-2;
+}
+.xuanshi-archive-title-row {
+  @apply flex min-w-0 items-start gap-2.5;
+}
+.xuanshi-archive-title-row h1 {
+  @apply m-0 wrap-anywhere text-balance;
+}
+.xuanshi-archive-title-row .xuanshi-archive-meta {
+  @apply mt-1.5;
+}
 .xuanshi-archive-subtitle {
   @apply m-0 wrap-anywhere;
   color: var(--xy-text-secondary);
@@ -1517,27 +862,36 @@ button.xuanshi-cityrow.is-active {
   font-size: var(--xy-text-base);
   line-height: 1.65;
 }
-.xuanshi-archive-reading { @apply grid min-w-0 items-start gap-3; }
-.xuanshi-archive-reader-links { @apply mb-3 flex flex-wrap items-center gap-2; }
-.xuanshi-archive-panel { @apply min-w-0 gap-3 p-3.5; }
-.xuanshi-archive-rail .xuanshi-archive-panel {
-  background: color-mix(in srgb, var(--xy-gold) 5%, var(--xy-surface-raised));
+.xuanshi-archive-reading {
+  @apply grid min-w-0 items-start gap-3;
 }
+.xuanshi-archive-reader-links {
+  @apply mb-3 flex flex-wrap items-center gap-2;
+}
+.xuanshi-archive-panel {
+  @apply min-w-0 gap-3 p-3.5;
+  background: var(--paper-card);
+}
+.xuanshi-archive-rail .xuanshi-archive-panel { background: var(--paper-card); }
 .xuanshi-archive-rail .xuanshi-archive-section-title {
   @apply border-b pb-2 font-semibold;
   border-color: var(--xy-border);
   font-size: var(--xy-text-md);
 }
-.xuanshi-archive-facts { @apply m-0 grid min-w-0 gap-1; }
+.xuanshi-archive-facts {
+  @apply m-0 grid min-w-0 gap-1;
+}
 .xuanshi-archive-facts > div + div, .xuanshi-archive-note-group {
   @apply border-t pt-2;
   border-color: var(--xy-border);
 }
-.xuanshi-archive-note-group, .xuanshi-archive-event-head { @apply grid min-w-0 gap-1.5; }
+.xuanshi-archive-note-group, .xuanshi-archive-event-head {
+  @apply grid min-w-0 gap-1.5;
+}
 .xuanshi-archive-citations, .xuanshi-archive-event-citation {
   @apply m-0 grid min-w-0 gap-1.5 rounded-(--xy-radius-sm) border-s-2 px-3 py-2 wrap-anywhere;
-  background: color-mix(in srgb, var(--xy-gold) 9%, var(--xy-surface-raised));
-  border-color: color-mix(in srgb, var(--xy-gold) 70%, var(--xy-border));
+  background: var(--paper-soft);
+  border-color: color-mix(in srgb, var(--xy-gold) 54%, var(--xy-border));
   color: var(--xy-text);
   font-size: var(--xy-text-sm);
 }
@@ -1551,8 +905,12 @@ button.xuanshi-cityrow.is-active {
   font-size: var(--xy-text-sm);
 }
 .xuanshi-archive-plain-list { color: var(--xy-text-secondary); }
-.xuanshi-archive-prose > :first-child { @apply mt-0; }
-.xuanshi-archive-prose > :last-child { @apply mb-0; }
+.xuanshi-archive-prose > :first-child {
+  @apply mt-0;
+}
+.xuanshi-archive-prose > :last-child {
+  @apply mb-0;
+}
 .xuanshi-archive--figures .xuanshi-archive-prose > p:first-child:has(> strong:first-child):has(+ h2) {
   @apply rounded-(--xy-radius-sm) px-2.5 py-2;
   background: color-mix(in srgb, var(--xy-border) 22%, var(--xy-surface-raised));
@@ -1571,14 +929,22 @@ button.xuanshi-cityrow.is-active {
   @apply border-t pt-3;
   border-color: var(--xy-border);
 }
-.xuanshi-archive-event-links { @apply m-0 grid min-w-0 list-none p-0; }
+.xuanshi-archive-event-links {
+  @apply m-0 grid min-w-0 list-none p-0;
+}
 .xuanshi-archive-event-links button {
   @apply h-auto w-full min-w-0 justify-between gap-2 px-2 py-1.5 text-start whitespace-normal;
 }
-.xuanshi-archive-event-links button span { @apply min-w-0 wrap-anywhere; }
+.xuanshi-archive-event-links button span {
+  @apply min-w-0 wrap-anywhere;
+}
 .xuanshi-archive-event-links li + li { border-block-start: 1px solid var(--xy-border); }
-.xuanshi-archive-more { @apply w-full justify-between; }
-.xuanshi-archive-more[aria-expanded="true"] svg { @apply rotate-180; }
+.xuanshi-archive-more {
+  @apply w-full justify-between;
+}
+.xuanshi-archive-more[aria-expanded="true"] svg {
+  @apply rotate-180;
+}
 .xuanshi-archive-translation {
   @apply mt-0 grid-cols-1 gap-2.5;
 }
@@ -1586,56 +952,84 @@ button.xuanshi-cityrow.is-active {
   @apply min-w-0 rounded-(--xy-radius-sm) p-2.5;
   background: var(--xy-surface-raised);
 }
-.xuanshi-archive-translation .xuanshi-ev-col-label { @apply m-0 font-semibold; font-size: var(--xy-text-sm); }
-.xuanshi-archive-translation .xuanshi-ev-col-body { @apply m-0 mt-2 wrap-anywhere; }
+.xuanshi-archive-translation .xuanshi-ev-col-label {
+  @apply m-0 font-semibold;
+  font-size: var(--xy-text-sm);
+}
+.xuanshi-archive-translation .xuanshi-ev-col-body {
+  @apply m-0 mt-2 wrap-anywhere;
+}
 .xuanshi-archive :is(.xuanshi-archive-heading, .xuanshi-archive-entry-open, [tabindex="-1"]) {
   scroll-margin-block-start: calc(var(--xy-header-h) + var(--xy-safe-top) + var(--xy-space-4));
 }
 .xuanshi-archive :is(h1, h2, h3)[tabindex]:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
-
-@container history (min-width: 35rem) {
+@container history (min-width: 34rem) {
   .xuanshi-archive-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .xuanshi-archive-filter { grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem); }
 }
-@container history (min-width: 50rem) {
-  .xuanshi-archive-entries { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .xuanshi-archive-reader-links { @apply hidden; }
+@container history (min-width: 52rem) {
+  .xuanshi-archive-entries {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .xuanshi-archive-reader-links {
+    @apply hidden;
+  }
   .xuanshi-archive-reading {
     @apply gap-4;
     grid-template-columns: minmax(0, 1fr) minmax(15rem, 28%);
     grid-template-areas: "body rail" "events rail";
     grid-template-rows: min-content auto;
   }
-  .xuanshi-archive-body { grid-area: body; }
+  .xuanshi-archive-body {
+    grid-area: body;
+    @apply p-5;
+  }
   .xuanshi-archive-rail { grid-area: rail; }
   .xuanshi-archive-events { grid-area: events; }
-  .xuanshi-archive-body { @apply p-5; }
   .xuanshi-archive-translation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .xuanshi-archive-directory { max-block-size: 18rem; overflow-y: auto; }
 }
 @media (max-width: 767px) {
+  .xuanshi-archive-dynasties {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .xuanshi-archive-dynasty-key {
+    padding-top: 0;
+  }
+  .xuanshi-archive-dynasty-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  @supports not (scrollbar-width: none){
+  .xuanshi-archive-dynasty-pills::-webkit-scrollbar { display: none; }
+  }
+  .xuanshi-archive-dynasty-pill {
+    flex: 0 0 auto;
+    min-block-size: 36px;
+  }
   .xuanshi-archive :is(.xuanshi-archive-heading, .xuanshi-archive-entry-open, [tabindex="-1"]) {
     scroll-margin-block-start: calc(var(--xy-header-h) + var(--xy-safe-top) + var(--xy-touch) + var(--xy-space-6));
   }
-  .xuanshi-archive :is(.xuanshi-archive-search-field > button,
-    .xuanshi-archive-event-links button, .xuanshi-archive-pills button, .xuanshi-star, .xuanshi-pagination button) {
+  .xuanshi-archive :is(.xuanshi-archive-search-field > button, .xuanshi-archive-event-links button, .xuanshi-archive-pills button, .xuanshi-star, .xuanshi-pagination button) {
     min-block-size: var(--xy-touch);
   }
-  .xuanshi-archive :is(.xuanshi-archive-search-field > button, .xuanshi-star, .xuanshi-pagination button) {
-    min-inline-size: var(--xy-touch);
-  }
+  .xuanshi-archive :is(.xuanshi-archive-search-field > button, .xuanshi-star, .xuanshi-pagination button) { min-inline-size: var(--xy-touch); }
 }
-
-/* ==========================================================================
-   星象大典 (Celestial)
-   ========================================================================== */
-.xuanshi-celestial { @apply min-w-0; }
+.xuanshi-celestial {
+  @apply min-w-0;
+}
 .xuanshi-cel-metrics {
   @apply mb-3 grid min-w-0 grid-cols-3 rounded-(--xy-radius-lg) border py-2;
   border-color: var(--xy-border);
-  background: var(--xy-surface);
+  background: var(--paper-card);
 }
-.xuanshi-cel-metrics > div { @apply flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 px-2.5; }
+.xuanshi-cel-metrics > div {
+  @apply flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 px-2.5;
+}
 .xuanshi-cel-metrics > div + div { border-inline-start: 1px solid var(--xy-border); }
 .xuanshi-cel-metrics dt, .xuanshi-cel-note {
   @apply m-0 wrap-anywhere;
@@ -1650,10 +1044,18 @@ button.xuanshi-cityrow.is-active {
   font-weight: 600;
   line-height: 1.1;
 }
-.xuanshi-cel-tabs { @apply flex min-w-0 flex-col gap-3; }
-.xuanshi-cel-pane:not([hidden]), .xuanshi-cel-results, .xuanshi-cel-detail-rail { @apply grid min-w-0 gap-3; }
-.xuanshi-cel-panel { @apply min-w-0 gap-3 p-3; }
-.xuanshi-cel-panel-head { @apply flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1; }
+.xuanshi-cel-tabs {
+  @apply flex min-w-0 flex-col gap-3;
+}
+.xuanshi-cel-pane:not([hidden]), .xuanshi-cel-results, .xuanshi-cel-detail-rail {
+  @apply grid min-w-0 gap-3;
+}
+.xuanshi-cel-panel {
+  @apply min-w-0 gap-3 p-3;
+}
+.xuanshi-cel-panel-head {
+  @apply flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1;
+}
 .xuanshi-cel-heading {
   @apply m-0 min-w-0 wrap-anywhere font-semibold;
   color: var(--xy-text);
@@ -1661,18 +1063,28 @@ button.xuanshi-cityrow.is-active {
   font-size: var(--xy-text-lg);
   line-height: 1.3;
 }
-.xuanshi-cel-filter { @apply gap-1.5; }
+.xuanshi-cel-filter {
+  @apply gap-1.5;
+}
 .xuanshi-cel-primary-filters, .xuanshi-cel-advanced-filters {
   @apply grid min-w-0 grid-cols-[repeat(2,minmax(0,1fr))] items-end gap-2;
 }
-.xuanshi-cel-search { @apply col-span-full grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-stretch gap-2; }
-.xuanshi-cel-search > button { @apply h-full; }
+.xuanshi-cel-search {
+  @apply col-span-full grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-stretch gap-2;
+}
+.xuanshi-cel-search > button {
+  @apply h-full;
+}
 .xuanshi-cel-search-icon {
   @apply pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2;
   color: var(--xy-text-muted);
 }
-.xuanshi-cel-filter-actions { @apply flex min-w-0 flex-wrap items-center justify-between gap-x-2; }
-.xuanshi-cel-filter-toggle { @apply justify-start px-1.5; }
+.xuanshi-cel-filter-actions {
+  @apply flex min-w-0 flex-wrap items-center justify-between gap-x-2;
+}
+.xuanshi-cel-filter-toggle {
+  @apply justify-start px-1.5;
+}
 .xuanshi-cel-filter-toggle[aria-expanded="true"] svg:last-child { rotate: 180deg; }
 .xuanshi-cel-filter-count, .xuanshi-cel-result-count {
   @apply rounded-full px-2 py-0.5 font-semibold whitespace-nowrap tabular-nums;
@@ -1684,17 +1096,24 @@ button.xuanshi-cityrow.is-active {
   @apply border-t pt-3;
   border-color: var(--xy-border);
 }
-.xuanshi-cel-results-head { @apply min-h-8; }
-.xuanshi-cel-feedback { @apply m-0 p-3; color: var(--xy-text-secondary); }
+.xuanshi-cel-results-head {
+  @apply min-h-8;
+}
+.xuanshi-cel-feedback {
+  @apply m-0 p-3;
+  color: var(--xy-text-secondary);
+}
 .xuanshi-cel-records {
   @apply m-0 grid min-w-0 list-none gap-2.5 p-0;
   grid-template-columns: minmax(0, 1fr);
 }
-.xuanshi-cel-records > li { @apply grid min-w-0; }
+.xuanshi-cel-records > li {
+  @apply grid min-w-0;
+}
 .xuanshi-cel-entry {
   @apply grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-1.5 p-1.5;
   border-color: var(--xy-border);
-  background: var(--xy-surface);
+  background: var(--paper-card);
 }
 .xuanshi-cel-entry-open {
   @apply grid h-auto w-full min-w-0 grid-cols-[minmax(0,1fr)] justify-stretch justify-items-start gap-y-1 px-2.5 py-2 text-start whitespace-normal;
@@ -1716,15 +1135,18 @@ button.xuanshi-cityrow.is-active {
   font-size: var(--xy-text-sm);
   line-height: 1.6;
 }
-.xuanshi-cel-entry-excerpt.horosa-script-classic { font-family: var(--xy-font-display); }
-.xuanshi-cel-entry > .xuanshi-star { @apply mt-1 me-0.5; }
-.xuanshi-pagination { @apply flex flex-wrap items-center justify-center gap-1.5; }
+.xuanshi-cel-entry-excerpt.xuanyu-script-classic { font-family: var(--xy-font-display); }
+.xuanshi-cel-entry > .xuanshi-star {
+  @apply mt-1 me-0.5;
+}
+.xuanshi-pagination {
+  @apply flex flex-wrap items-center justify-center gap-1.5;
+}
 .xuanshi-page-count {
   @apply min-w-14 text-center font-semibold whitespace-nowrap tabular-nums;
   color: var(--xy-text-secondary);
   font-size: var(--xy-text-xs);
 }
-
 .xuanshi-cel-heat-legend {
   @apply inline-flex items-center gap-1.5 whitespace-nowrap;
   color: var(--xy-text-secondary);
@@ -1735,7 +1157,11 @@ button.xuanshi-cityrow.is-active {
   border-color: var(--xy-border);
   background: linear-gradient(90deg, var(--xy-surface-raised), color-mix(in srgb, var(--xy-accent) 38%, var(--xy-surface-raised)));
 }
-.xuanshi-cel-heat-scroll { @apply border; max-block-size: min(26rem, 54dvh); border-color: var(--xy-border); }
+.xuanshi-cel-heat-scroll {
+  @apply border;
+  max-block-size: min(26rem, 54dvh);
+  border-color: var(--xy-border);
+}
 .xuanshi-cel-heat-table[data-slot="table"][data-density] :is(th, td) {
   @apply align-middle text-center;
   padding: 2px;
@@ -1749,10 +1175,10 @@ button.xuanshi-cityrow.is-active {
   background: color-mix(in srgb, var(--xy-accent) var(--xs-heat), var(--xy-surface-raised));
 }
 .xuanshi-cel-heat-table td[data-heat-count="0"] > span { color: var(--xy-text-muted); }
-.xuanshi-cel-heat-table .xuanshi-cel-heat-total { @apply font-semibold; }
-.xuanshi-cel-heat-table button[aria-pressed="true"],
-.xuanshi-cel-sources button[aria-pressed="true"],
-.xuanshi-cel-decade[aria-pressed="true"] {
+.xuanshi-cel-heat-table .xuanshi-cel-heat-total {
+  @apply font-semibold;
+}
+.xuanshi-cel-heat-table button[aria-pressed="true"], .xuanshi-cel-sources button[aria-pressed="true"], .xuanshi-cel-decade[aria-pressed="true"] {
   background: var(--xy-accent-soft);
   color: var(--xy-accent);
   border-color: var(--xy-accent);
@@ -1767,7 +1193,9 @@ button.xuanshi-cityrow.is-active {
   @apply relative grid h-24 min-w-5 grow-0 grid-rows-[minmax(0,1fr)_auto] items-stretch gap-0 rounded-(--xy-radius-sm) px-0 pb-0 text-center;
   color: var(--xy-text-secondary);
 }
-.xuanshi-cel-decade > span:first-child { @apply flex items-end justify-center; }
+.xuanshi-cel-decade > span:first-child {
+  @apply flex items-end justify-center;
+}
 .xuanshi-cel-decade > span:last-child {
   @apply h-4 tabular-nums;
   font-size: var(--xy-text-xs);
@@ -1778,47 +1206,88 @@ button.xuanshi-cityrow.is-active {
   background: color-mix(in srgb, var(--xy-accent) 68%, var(--xy-surface));
 }
 .xuanshi-cel-decade[aria-pressed="true"] i { background: var(--xy-accent); }
-.xuanshi-cel-area-chart { @apply w-full min-w-0; block-size: clamp(15rem, 39dvh, 22rem); }
-.xuanshi-cel-source-grid { @apply grid min-w-0 gap-3; }
-.xuanshi-cel-sources { @apply m-0 grid min-w-0 list-none overflow-auto p-0.5; max-block-size: 17rem; }
+.xuanshi-cel-area-chart {
+  @apply w-full min-w-0;
+  block-size: clamp(15rem, 39dvh, 22rem);
+}
+.xuanshi-cel-source-grid {
+  @apply grid min-w-0 gap-3;
+}
+.xuanshi-cel-sources {
+  @apply m-0 grid min-w-0 list-none overflow-auto p-0.5;
+  max-block-size: 17rem;
+}
 .xuanshi-cel-sources button {
   @apply h-auto w-full justify-between gap-3 px-2 py-1.5 text-start whitespace-normal;
   font-size: var(--xy-text-sm);
 }
-.xuanshi-cel-sources button > span { @apply min-w-0 wrap-anywhere; }
-.xuanshi-cel-sources strong { @apply shrink-0 tabular-nums; color: var(--xy-text-secondary); }
-.xuanshi-cel-sources li + li { border-block-start: 1px solid var(--xy-border); }
-
-.xuanshi-cel-detail-heading { @apply mb-3 grid min-w-0 gap-2; }
-.xuanshi-cel-detail-layout { @apply grid min-w-0 items-start gap-3; }
-.xuanshi-cel-detail-heading .xuanshi-cel-panel-head { @apply flex-nowrap items-start; }
-.xuanshi-cel-detail-date { @apply mt-1; }
-.xuanshi-cel-reading { @apply gap-3; }
-.xuanshi-cel-reading > section + section { @apply border-t pt-3; border-color: var(--xy-border); }
-.xuanshi-cel-reading .xuanshi-prose { @apply mt-1 max-w-[70ch] wrap-anywhere; font-size: var(--xy-text-base); }
-.xuanshi-cel-reading .horosa-script-classic { font-family: var(--xy-font-display); }
-.xuanshi-cel-archive { @apply m-0 grid min-w-0 gap-1; }
-.xuanshi-cel-archive > div + div { @apply border-t; border-color: var(--xy-border); }
-.xuanshi-cel-chart-actions { @apply grid gap-1.5; }
-.xuanshi-celestial :is(h1, h2)[tabindex]:focus-visible {
-  outline: 2px solid var(--xy-focus);
-  outline-offset: 2px;
+.xuanshi-cel-sources button > span {
+  @apply min-w-0 wrap-anywhere;
 }
+.xuanshi-cel-sources strong {
+  @apply shrink-0 tabular-nums;
+  color: var(--xy-text-secondary);
+}
+.xuanshi-cel-sources li + li { border-block-start: 1px solid var(--xy-border); }
+.xuanshi-cel-detail-heading {
+  @apply mb-3 grid min-w-0 gap-2;
+}
+.xuanshi-cel-detail-layout {
+  @apply grid min-w-0 items-start gap-3;
+}
+.xuanshi-cel-detail-heading .xuanshi-cel-panel-head {
+  @apply flex-nowrap items-start;
+}
+.xuanshi-cel-detail-date {
+  @apply mt-1;
+}
+.xuanshi-cel-reading {
+  @apply gap-3;
+}
+.xuanshi-cel-reading > section + section {
+  @apply border-t pt-3;
+  border-color: var(--xy-border);
+}
+.xuanshi-cel-reading .xuanshi-prose {
+  @apply mt-1 max-w-[70ch] wrap-anywhere;
+  font-size: var(--xy-text-base);
+}
+.xuanshi-cel-reading .xuanyu-script-classic { font-family: var(--xy-font-display); }
+.xuanshi-cel-archive {
+  @apply m-0 grid min-w-0 gap-1;
+}
+.xuanshi-cel-archive > div + div {
+  @apply border-t;
+  border-color: var(--xy-border);
+}
+.xuanshi-cel-chart-actions {
+  @apply grid gap-1.5;
+}
+.xuanshi-celestial :is(h1, h2)[tabindex]:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
 .xuanshi-celestial :is(.xuanshi-cel-detail-heading, .xuanshi-cel-entry-open, .xuanshi-cel-results-head > h2) {
   scroll-margin-block-start: calc(var(--xy-header-h) + var(--xy-safe-top) + var(--xy-space-4));
 }
-
 @container history (min-width: 44rem) {
   .xuanshi-cel-primary-filters { grid-template-columns: minmax(16rem, 2fr) repeat(2, minmax(0, 1fr)); }
   .xuanshi-cel-search { grid-column: auto; }
   .xuanshi-cel-advanced-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .xuanshi-cel-records:not(.is-micro), .xuanshi-cel-source-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .xuanshi-cel-detail-layout { grid-template-columns: minmax(0, 1.8fr) minmax(15rem, 1fr); }
-  .xuanshi-cel-panel { @apply p-4; }
-  .xuanshi-cel-heat-scroll-hint { @apply hidden; }
-  .xuanshi-cel-decade-rail { @apply gap-0 pr-5; }
-  .xuanshi-cel-decade { @apply min-w-0 flex-[1_0_3px] grid-cols-[minmax(0,1fr)] rounded-none; }
-  .xuanshi-cel-decade > span:last-child { @apply justify-self-start whitespace-nowrap; }
+  .xuanshi-cel-panel {
+    @apply p-4;
+  }
+  .xuanshi-cel-heat-scroll-hint {
+    @apply hidden;
+  }
+  .xuanshi-cel-decade-rail {
+    @apply gap-0 pr-5;
+  }
+  .xuanshi-cel-decade {
+    @apply min-w-0 flex-[1_0_3px] grid-cols-[minmax(0,1fr)] rounded-none;
+  }
+  .xuanshi-cel-decade > span:last-child {
+    @apply justify-self-start whitespace-nowrap;
+  }
   .xuanshi-cel-decade i { inline-size: 75%; }
   .xuanshi-cel-decade[aria-pressed="true"] > span:last-child {
     @apply relative z-10 px-0.5;
@@ -1826,33 +1295,24 @@ button.xuanshi-cityrow.is-active {
   }
 }
 @container history (max-width: 30rem) {
-  .xuanshi-cel-metrics > div { @apply flex-col items-start justify-between gap-y-1; }
+  .xuanshi-cel-metrics > div {
+    @apply flex-col items-start justify-between gap-y-1;
+  }
 }
 @container history (max-width: 24rem) {
-  .xuanshi-pagination button > span { @apply sr-only; }
-  .xuanshi-cel-metrics > div { @apply px-1.5; }
-  .xuanshi-cel-metrics dd { font-size: var(--xy-text-md); }
-}
-@media (max-width: 767px) {
-  .xuanshi-celestial :is(.xuanshi-cel-detail-heading, .xuanshi-cel-entry-open, .xuanshi-cel-results-head > h2) {
-    scroll-margin-block-start: calc(var(--xy-header-h) + var(--xy-safe-top) + var(--xy-touch) + var(--xy-space-6));
+  .xuanshi-pagination button > span {
+    @apply sr-only;
   }
-  .xuanshi-celestial .xuanshi-star,
-  .xuanshi-cel-chart-actions > button,
-  .xuanshi-cel-heat-table button { min-block-size: var(--xy-touch); }
-  .xuanshi-celestial .xuanshi-star { min-inline-size: var(--xy-touch); }
+  .xuanshi-cel-metrics > div {
+    @apply px-1.5;
+  }
+  .xuanshi-cel-metrics dd { font-size: var(--xy-text-md); }
 }
 @media (forced-colors: active) {
   .xuanshi-cel-decade i { forced-color-adjust: none; background: CanvasText; }
   .xuanshi-celestial button[aria-pressed="true"] { border-color: Highlight; }
 }
-
-.xuanshi-celcol-list {
-  max-height: 320px;
-  overflow-y: auto;
-  padding-right: 4px;
-}
-
+.xuanshi-celcol-list { max-height: 320px; overflow-y: auto; padding-right: 4px; }
 .xuanshi-celcol-row {
   @apply flex items-center justify-between;
   gap: 10px;
@@ -1862,34 +1322,12 @@ button.xuanshi-cityrow.is-active {
   font-size: 13px;
   color: var(--ink-soft);
 }
-
-.xuanshi-celcol-row:hover {
-  background: var(--paper-soft);
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .xuanshi-celcol-row:hover { background: var(--paper-soft); color: var(--ink); }
 }
-
-.xuanshi-celcol-row.is-active {
-  background: var(--vermilion-soft);
-  color: var(--vermilion);
-}
-
-.xuanshi-celcol-name {
-  font-family: var(--xs-serif);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.xuanshi-celcol-n {
-  font-size: 12px;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-  flex: 0 0 auto;
-}
-
-/* ==========================================================================
-   总览首页 (Overview)
-   ========================================================================== */
+.xuanshi-celcol-row.is-active { background: var(--xy-accent-soft); color: var(--xy-accent); }
+.xuanshi-celcol-name { font-family: var(--xs-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xuanshi-celcol-n { font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; flex: 0 0 auto; }
 .xuanshi-overview-head {
   @apply flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-5;
 }
@@ -1898,20 +1336,30 @@ button.xuanshi-cityrow.is-active {
   font-size: var(--xy-text-sm);
   color: var(--ink-soft);
 }
-.xuanshi-overview-actions { @apply flex min-w-0 flex-wrap gap-2; }
+.xuanshi-overview-actions {
+  @apply flex min-w-0 flex-wrap gap-2;
+}
 .xuanshi-overview-search { padding: clamp(var(--xy-space-3), 2cqi, var(--xy-space-6)); }
-.xuanshi-overview-search > .xuanshi-eyebrow { @apply mb-2; }
-
-.xuanshi-page-header { @apply mb-3 grid min-w-0 gap-1; }
-.xuanshi-page-header .xuanshi-section-sub { @apply m-0 wrap-anywhere; }
+.xuanshi-overview-search > .xuanshi-eyebrow {
+  @apply mb-2;
+}
+.xuanshi-page-header {
+  @apply mb-3 grid min-w-0 gap-1;
+}
+.xuanshi-page-header .xuanshi-section-sub {
+  @apply m-0 wrap-anywhere;
+}
 .xuanshi-page-path {
   @apply flex items-center gap-1.5;
   color: var(--ink-muted);
   font-size: var(--xy-text-xs);
 }
-.xuanshi-page-path svg { @apply size-3; }
-.xuanshi-page-path button { @apply -ms-2; }
-
+.xuanshi-page-path svg {
+  @apply size-3;
+}
+.xuanshi-page-path button {
+  @apply -ms-2;
+}
 .xuanshi-home-taster {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
@@ -1919,56 +1367,24 @@ button.xuanshi-cityrow.is-active {
   margin-top: 38px;
   align-items: start;
 }
-
-@media (max-width: 900px) {
-  .xuanshi-home-taster {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-}
-
-.xuanshi-tool-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
-  margin-top: 16px;
-}
-
-@media (max-width: 900px) {
-  .xuanshi-tool-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
+.xuanshi-tool-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 16px; }
 .xuanshi-tool-card {
   @apply relative overflow-hidden cursor-pointer;
   padding: 18px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--xy-radius-md);
   background: var(--paper-card);
   transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
 }
-
 .xuanshi-tool-card::before {
   content: '';
   position: absolute;
   inset: 0 0 auto 0;
   height: 2px;
-  background: var(--accent, var(--vermilion));
+  background: var(--xy-accent);
   opacity: 0;
   transition: opacity 0.18s;
 }
-
-.xuanshi-tool-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent, var(--vermilion));
-  box-shadow: var(--xs-shadow);
-}
-
-.xuanshi-tool-card:hover::before {
-  opacity: 0.85;
-}
-
 .xuanshi-tool-name {
   display: block;
   font-family: var(--xs-serif);
@@ -1977,18 +1393,7 @@ button.xuanshi-cityrow.is-active {
   font-weight: 500;
   transition: color 0.15s;
 }
-
-.xuanshi-tool-card:hover .xuanshi-tool-name {
-  color: var(--accent, var(--vermilion));
-}
-
-.xuanshi-tool-sub {
-  display: block;
-  font-size: 11.5px;
-  color: var(--ink-muted);
-  margin-top: 5px;
-}
-
+.xuanshi-tool-sub { display: block; font-size: 11.5px; color: var(--ink-muted); margin-top: 5px; }
 .xuanshi-collection {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -1996,69 +1401,81 @@ button.xuanshi-cityrow.is-active {
   margin-top: 16px;
   background: var(--line);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--xy-radius-md);
   overflow: hidden;
 }
-
 @media (max-width: 720px) {
-  .xuanshi-collection {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  .xuanshi-collection { grid-template-columns: repeat(2, 1fr); }
+  .xuanshi-collection > .xuanshi-coll-cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
-
-.xuanshi-coll-cell {
-  background: var(--paper);
-  padding: 20px 18px;
-}
-
+.xuanshi-coll-cell { background: var(--paper-card); padding: 20px 18px; }
 .xuanshi-coll-num {
   font-family: var(--xs-serif);
   font-weight: 300;
-  font-size: clamp(26px, calc(3 * var(--horosa-lvw, 1vw)), 36px);
+  font-size: clamp(26px, 3vw, 36px);
   color: var(--ink);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-
-.xuanshi-coll-label {
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  color: var(--ink-muted);
-  margin-top: 10px;
+.xuanshi-coll-label { font-size: 11px; letter-spacing: 0.2em; color: var(--ink-muted); margin-top: 10px; }
+.xuanshi-explore-toolbar {
+  @apply flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2;
 }
-
-/* ==========================================================================
-   图谱、地图与案头
-   ========================================================================== */
-.xuanshi-explore-toolbar { @apply flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2; }
-.xuanshi-explore-field { @apply flex min-w-0 items-center gap-2; }
-.xuanshi-explore-field > svg { @apply size-4 shrink-0; color: var(--xy-accent); }
+.xuanshi-explore-field {
+  @apply flex min-w-0 items-center gap-2;
+}
+.xuanshi-explore-field > svg {
+  @apply size-4 shrink-0;
+  color: var(--xy-accent);
+}
 .xuanshi-explore-select { min-inline-size: 7.25rem; }
-.xuanshi-explore-summary { @apply tabular-nums; color: var(--ink-soft); font-size: var(--xy-text-xs); }
+.xuanshi-explore-summary {
+  @apply tabular-nums;
+  color: var(--ink-soft);
+  font-size: var(--xy-text-xs);
+}
 .xuanshi-explore-summary strong { color: var(--ink); }
-.xuanshi-map-container > .xuanshi-explore-toolbar { @apply border-b border-xy-border pb-3; }
-
-.xuanshi-map-grid { @apply mt-3 grid min-w-0 items-start gap-3; grid-template-columns: minmax(0, 2.35fr) minmax(15rem, 1fr); }
-.xuanshi-map-rail { @apply grid min-w-0 gap-3; }
+.xuanshi-map-container > .xuanshi-explore-toolbar {
+  @apply border-b border-xy-border pb-3;
+}
+.xuanshi-map-grid {
+  @apply mt-3 grid min-w-0 items-start gap-3;
+  grid-template-columns: minmax(0, 2.35fr) minmax(15rem, 1fr);
+}
+.xuanshi-map-rail {
+  @apply grid min-w-0 gap-3;
+}
 .xuanshi-map-card {
-  @apply min-w-0 border-xy-border bg-xy-surface;
+  @apply min-w-0 border-xy-border;
+  background: var(--paper-card);
   padding: var(--xy-space-3);
 }
-.xuanshi-map-atlas { @apply p-0; }
-.xuanshi-map-head { @apply items-center border-b border-xy-border px-3 py-2; }
+.xuanshi-map-atlas {
+  @apply p-0;
+}
+.xuanshi-map-head {
+  @apply items-center border-b border-xy-border px-3 py-2;
+}
 .xuanshi-map-source {
-  @apply mt-3 flex flex-wrap items-center justify-between gap-2 rounded-(--xy-radius-md) border border-xy-border bg-xy-surface px-3 py-2 text-xy-text-secondary;
+  @apply mt-3 flex flex-wrap items-center justify-between gap-2 rounded-(--xy-radius-md) border border-xy-border px-3 py-2 text-xy-text-secondary;
+  background: var(--paper-card);
   font-size: var(--xy-text-sm);
 }
 .xuanshi-map-plot {
   @apply relative isolate overflow-hidden;
-  background: linear-gradient(155deg, var(--xy-surface-raised), color-mix(in srgb, var(--xy-surface-raised) 91%, var(--xy-accent)));
+  background: var(--xy-surface);
   block-size: clamp(300px, 55dvh, 590px);
 }
-.xuanshi-map-canvas, .xuanshi-map-plot > svg { @apply absolute inset-0 size-full; }
-.xuanshi-map-canvas[aria-hidden="true"] { @apply pointer-events-none; }
-.xuanshi-map-plot[data-roam="false"] :is(.xuanshi-map-canvas, .xuanshi-map-canvas *) { touch-action: pan-y pinch-zoom !important; }
-.xuanshi-map-marker { @apply cursor-pointer; }
+.xuanshi-map-canvas, .xuanshi-map-plot > svg {
+  @apply absolute inset-0 size-full;
+}
+.xuanshi-map-canvas[aria-hidden="true"] {
+  @apply pointer-events-none;
+}
+.xuanshi-map-plot[data-roam="false"] :is(.xuanshi-map-canvas, .xuanshi-map-canvas *) { touch-action: pan-y pinch-zoom; }
+.xuanshi-map-marker {
+  @apply cursor-pointer;
+}
 .xuanshi-map-layer-message {
   @apply pointer-events-none absolute inset-s-3 top-3 rounded-(--xy-radius-sm) border border-xy-border bg-xy-surface-raised px-2 py-1.5 text-xy-text-secondary;
   font-size: var(--xy-text-xs);
@@ -2066,11 +1483,22 @@ button.xuanshi-cityrow.is-active {
 .xuanshi-map-footer {
   @apply flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-xy-border px-3 py-2;
 }
-.xuanshi-map-key { @apply flex items-center gap-2 text-xy-text-secondary; font-size: var(--xy-text-xs); }
-.xuanshi-map-key > span { @apply size-2.5 rounded-full bg-xy-seal; }
+.xuanshi-map-key {
+  @apply flex items-center gap-2 text-xy-text-secondary;
+  font-size: var(--xy-text-xs);
+}
+.xuanshi-map-key > span {
+  @apply size-2.5 rounded-full bg-xy-seal;
+}
 .xuanshi-map-key.is-selected > span { background: var(--xy-accent); }
-.xuanshi-map-panel-title { @apply m-0 font-semibold text-xy-text; font-family: var(--xy-font-display); font-size: var(--xy-text-md); }
-.xuanshi-citylist-head { @apply grid gap-2 border-b border-xy-border pb-2; }
+.xuanshi-map-panel-title {
+  @apply m-0 font-semibold text-xy-text;
+  font-family: var(--xy-font-display);
+  font-size: var(--xy-text-md);
+}
+.xuanshi-citylist-head {
+  @apply grid gap-2 border-b border-xy-border pb-2;
+}
 .xuanshi-citylist-rows {
   @apply grid gap-0.5 overflow-y-auto px-0.5;
   max-block-size: clamp(15rem, calc(55dvh - 2.25rem), 34rem);
@@ -2080,33 +1508,70 @@ button.xuanshi-cityrow.is-active {
   @apply grid h-auto w-full grid-cols-[2ch_minmax(0,1fr)_auto_auto] items-center justify-items-start gap-x-2 rounded-(--xy-radius-sm) px-2 py-2 text-start;
   min-block-size: var(--xy-touch);
 }
-.xuanshi-map-city + .xuanshi-map-city { @apply border-t border-t-xy-border; }
+.xuanshi-map-city + .xuanshi-map-city {
+  @apply border-t border-t-xy-border;
+}
 .xuanshi-map-city[aria-pressed="true"] { background: var(--xy-accent-soft); color: var(--xy-accent); }
-.xuanshi-cityrank { @apply text-xy-text-muted tabular-nums; font-size: var(--xy-text-xs); }
-.xuanshi-city-caption { @apply grid min-w-0 gap-0.5; }
-.xuanshi-city-name { @apply leading-tight font-semibold whitespace-normal text-xy-text; }
-.xuanshi-city-aliases { @apply truncate font-normal text-xy-text-muted; font-size: var(--xy-text-xs); }
-.xuanshi-map-count { @apply whitespace-nowrap text-xy-text-secondary tabular-nums; font-size: var(--xy-text-xs); }
+.xuanshi-cityrank {
+  @apply text-xy-text-muted tabular-nums;
+  font-size: var(--xy-text-xs);
+}
+.xuanshi-city-caption {
+  @apply grid min-w-0 gap-0.5;
+}
+.xuanshi-city-name {
+  @apply leading-tight font-semibold whitespace-normal text-xy-text;
+}
+.xuanshi-city-aliases {
+  @apply truncate font-normal text-xy-text-muted;
+  font-size: var(--xy-text-xs);
+}
+.xuanshi-map-count {
+  @apply whitespace-nowrap text-xy-text-secondary tabular-nums;
+  font-size: var(--xy-text-xs);
+}
 .xuanshi-map-event-count {
   @apply w-fit rounded-full bg-xy-accent-soft px-2.5 py-1 font-semibold text-xy-accent tabular-nums;
   font-size: var(--xy-text-xs);
 }
-.xuanshi-map-detail-group { @apply grid min-w-0 gap-1.5 border-t border-xy-border pt-2; }
-.xuanshi-map-detail-group h3 { @apply m-0 font-semibold text-xy-text-secondary; font-size: var(--xy-text-xs); }
-.xuanshi-map-detail-heading { @apply flex items-center justify-between gap-2; }
-.xuanshi-map-disclosure { @apply h-auto w-full justify-start px-0 py-1; }
-.xuanshi-map-disclosure span { @apply ms-auto; }
+.xuanshi-map-detail-group {
+  @apply grid min-w-0 gap-1.5 border-t border-xy-border pt-2;
+}
+.xuanshi-map-detail-group h3 {
+  @apply m-0 font-semibold text-xy-text-secondary;
+  font-size: var(--xy-text-xs);
+}
+.xuanshi-map-detail-heading {
+  @apply flex items-center justify-between gap-2;
+}
+.xuanshi-map-disclosure {
+  @apply h-auto w-full justify-start px-0 py-1;
+}
+.xuanshi-map-disclosure span {
+  @apply ms-auto;
+}
 .xuanshi-map-disclosure[aria-expanded="true"] svg { rotate: 180deg; }
-.xuanshi-map-tags { @apply flex flex-wrap gap-1; }
-.xuanshi-map-tags.is-expanded { @apply max-h-32 overflow-y-auto; }
+.xuanshi-map-tags {
+  @apply flex flex-wrap gap-1;
+}
+.xuanshi-map-tags.is-expanded {
+  @apply max-h-32 overflow-y-auto;
+}
 .xuanshi-map-tags .xuanshi-chip {
   @apply min-w-0 whitespace-normal wrap-anywhere bg-xy-surface-sunken text-xy-text-secondary;
 }
-.xuanshi-map-sheet { @apply flex w-full max-w-lg flex-col; }
-.xuanshi-map-sheet .xuanshi-map-detail { @apply overflow-y-auto rounded-none border-0 bg-transparent px-4 pt-1 pb-4; }
-.xuanshi-map-sheet .xuanshi-map-tags.is-expanded { @apply max-h-none overflow-visible; }
-
-.xuanshi-timeline { @apply min-w-0; }
+.xuanshi-map-sheet {
+  @apply flex w-full max-w-lg flex-col;
+}
+.xuanshi-map-sheet .xuanshi-map-detail {
+  @apply overflow-y-auto rounded-none border-0 bg-transparent px-4 pt-1 pb-4;
+}
+.xuanshi-map-sheet .xuanshi-map-tags.is-expanded {
+  @apply max-h-none overflow-visible;
+}
+.xuanshi-timeline {
+  @apply min-w-0;
+}
 .xuanshi-timeline-card, .xuanshi-timeline-matrix, .xuanshi-timeline-samples {
   @apply min-w-0 gap-3;
   padding: var(--xy-space-3);
@@ -2119,7 +1584,9 @@ button.xuanshi-cityrow.is-active {
   background: var(--xy-accent-soft);
   color: var(--xy-accent);
 }
-.xuanshi-timeline-chart-icon svg { @apply size-5; }
+.xuanshi-timeline-chart-icon svg {
+  @apply size-5;
+}
 .xuanshi-timeline-panel-title {
   @apply m-0 font-semibold;
   color: var(--xy-text);
@@ -2132,12 +1599,13 @@ button.xuanshi-cityrow.is-active {
   color: var(--xy-text-secondary);
   font-size: var(--xy-text-xs);
 }
-.xuanshi-timeline-meta { @apply mt-1; }
+.xuanshi-timeline-meta {
+  @apply mt-1;
+}
 .xuanshi-timeline-window {
   @apply overflow-x-auto overscroll-x-contain rounded-(--xy-radius-md) border;
   background: var(--xy-surface-raised);
   border-color: var(--xy-border);
-  scrollbar-color: var(--xy-border-strong) var(--xy-surface-raised);
 }
 .xuanshi-timeline-window:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: -2px; }
 .xuanshi-timeline-ruler {
@@ -2146,7 +1614,9 @@ button.xuanshi-cityrow.is-active {
   min-inline-size: calc(var(--xs-ruler-width) + var(--xs-era-target) + var(--xy-space-2));
   padding: var(--xy-space-2) calc(var(--xs-era-target) / 2 + var(--xy-space-1));
 }
-.xuanshi-timeline-plot { @apply relative pt-6; }
+.xuanshi-timeline-plot {
+  @apply relative pt-6;
+}
 .xuanshi-timeline-tick {
   @apply pointer-events-none absolute inset-y-0 border-s ps-1 tabular-nums;
   border-color: var(--xs-ruler-line);
@@ -2156,9 +1626,7 @@ button.xuanshi-cityrow.is-active {
 .xuanshi-timeline-lanes {
   @apply relative;
   block-size: calc(var(--xs-lane-count) * var(--xs-lane-height));
-  background-image: repeating-linear-gradient(
-    to bottom, var(--xs-ruler-line) 0 1px, transparent 1px var(--xs-lane-height)
-  );
+  background-image: repeating-linear-gradient( to bottom, var(--xs-ruler-line) 0 1px, transparent 1px var(--xs-lane-height) );
 }
 .xuanshi-era {
   @apply pointer-events-none absolute inset-x-0;
@@ -2185,17 +1653,20 @@ button.xuanshi-cityrow.is-active {
   background: color-mix(in srgb, var(--xs-era-tone) 66%, var(--xy-surface-raised));
   border-color: var(--xs-era-tone);
 }
-.xuanshi-era .xuanshi-era-bar[aria-pressed="true"] {
-  background: var(--xy-accent-soft);
-  border-color: var(--xy-accent);
-  color: var(--xy-accent);
-}
+.xuanshi-era .xuanshi-era-bar[aria-pressed="true"] { background: var(--xy-accent-soft); border-color: var(--xy-accent); color: var(--xy-accent); }
 .xuanshi-era-bar[aria-pressed="true"] + .xuanshi-era-span { background: var(--xy-accent); border-color: var(--xy-accent); }
-.xuanshi-timeline-chart-footer { @apply flex-wrap justify-between gap-y-1; }
-.xuanshi-timeline-caption { @apply flex flex-wrap items-center gap-x-2 gap-y-0.5; }
-.xuanshi-timeline-pan-hint { @apply inline-flex items-center gap-1; }
-.xuanshi-timeline-pan-hint svg { @apply size-3.5; }
-
+.xuanshi-timeline-chart-footer {
+  @apply flex-wrap justify-between gap-y-1;
+}
+.xuanshi-timeline-caption {
+  @apply flex flex-wrap items-center gap-x-2 gap-y-0.5;
+}
+.xuanshi-timeline-pan-hint {
+  @apply inline-flex items-center gap-1;
+}
+.xuanshi-timeline-pan-hint svg {
+  @apply size-3.5;
+}
 .xuanshi-tl-grid {
   @apply mt-3 grid min-w-0 items-start gap-3;
   grid-template-columns: minmax(0, 1fr);
@@ -2203,10 +1674,11 @@ button.xuanshi-cityrow.is-active {
 }
 .xuanshi-timeline-matrix { grid-area: matrix; }
 .xuanshi-timeline-samples { grid-area: samples; }
-.xuanshi-timeline-panel-header { @apply flex-wrap justify-between border-b pb-2.5; border-color: var(--xy-border); }
-.xuanshi-sample-heading {
-  scroll-margin-block-start: calc(var(--xy-header-h) + var(--xy-safe-top) + var(--xy-space-4));
+.xuanshi-timeline-panel-header {
+  @apply flex-wrap justify-between border-b pb-2.5;
+  border-color: var(--xy-border);
 }
+.xuanshi-sample-heading { scroll-margin-block-start: calc(var(--xy-header-h) + var(--xy-safe-top) + var(--xy-space-4)); }
 .xuanshi-sample-heading:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
 .xuanshi-timeline-sample-count {
   @apply rounded-full px-2.5 py-1 font-semibold whitespace-nowrap tabular-nums;
@@ -2214,16 +1686,25 @@ button.xuanshi-cityrow.is-active {
   color: var(--xy-accent);
   font-size: var(--xy-text-xs);
 }
-.xuanshi-timeline-sample-body { @apply grid min-w-0 gap-2; }
-.xuanshi-timeline-status { @apply m-0 px-2 py-4; color: var(--xy-text-secondary); }
+.xuanshi-timeline-sample-body {
+  @apply grid min-w-0 gap-2;
+}
+.xuanshi-timeline-status {
+  @apply m-0 px-2 py-4;
+  color: var(--xy-text-secondary);
+}
 .xuanshi-timeline-event-list, .xuanshi-timeline-matrix-rows, .xuanshi-timeline-legend {
   @apply m-0 min-w-0 list-none p-0;
 }
-.xuanshi-timeline-event-list { @apply grid; }
+.xuanshi-timeline-event-list {
+  @apply grid;
+}
 .xuanshi-timeline-event.xuanshi-evrow {
   @apply grid min-w-0 gap-1.5 rounded-(--xy-radius-sm) px-2.5 py-2.5;
 }
-.xuanshi-timeline-event[data-openable="false"] { @apply cursor-auto; }
+.xuanshi-timeline-event[data-openable="false"] {
+  @apply cursor-auto;
+}
 .xuanshi-timeline-event-title {
   @apply m-0 min-w-0 font-semibold;
   color: var(--xy-text);
@@ -2236,14 +1717,18 @@ button.xuanshi-cityrow.is-active {
   color: inherit;
   font: inherit;
 }
-.xuanshi-timeline-event-action > span { @apply min-w-0 wrap-anywhere; }
+.xuanshi-timeline-event-action > span {
+  @apply min-w-0 wrap-anywhere;
+}
 .xuanshi-timeline-event-action svg, .xuanshi-timeline-period { color: var(--xy-accent); }
 .xuanshi-timeline-event-meta {
   @apply flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 wrap-anywhere;
   color: var(--xy-text-secondary);
   font-size: var(--xy-text-xs);
 }
-.xuanshi-timeline-period { @apply font-semibold; }
+.xuanshi-timeline-period {
+  @apply font-semibold;
+}
 .xuanshi-timeline-excerpt {
   @apply m-0 wrap-anywhere;
   color: var(--xy-text-secondary);
@@ -2251,20 +1736,33 @@ button.xuanshi-cityrow.is-active {
   font-size: var(--xy-text-sm);
   line-height: 1.75;
 }
-.xuanshi-timeline-event[data-openable="true"] .xuanshi-timeline-excerpt { @apply line-clamp-3; }
-.xuanshi-timeline-import { @apply justify-self-start px-0; }
-.xuanshi-timeline-more { @apply w-full justify-between px-2.5; }
+.xuanshi-timeline-event[data-openable="true"] .xuanshi-timeline-excerpt {
+  @apply line-clamp-3;
+}
+.xuanshi-timeline-import {
+  @apply justify-self-start px-0;
+}
+.xuanshi-timeline-more {
+  @apply w-full justify-between px-2.5;
+}
 .xuanshi-timeline-more[aria-expanded="true"] svg { transform: rotate(180deg); }
-
 .xuanshi-timeline-legend {
   @apply flex flex-wrap gap-x-3 gap-y-1.5 rounded-(--xy-radius-sm) p-2.5;
   background: var(--xy-surface-sunken);
   color: var(--xy-text-secondary);
   font-size: var(--xy-text-xs);
 }
-.xuanshi-timeline-legend > li { @apply inline-flex items-center gap-1.5; }
-.xuanshi-timeline-legend > li > span { @apply size-2.5 shrink-0 rounded-sm; }
-.xuanshi-timeline-matrix-rows { @apply grid gap-0.5 px-0.5; }
+.xuanshi-timeline-legend > li {
+  @apply inline-flex items-center gap-1.5;
+}
+.xuanshi-timeline-legend > li > span {
+  --xs-seg-color: transparent;
+  @apply size-2.5 shrink-0 rounded-sm;
+  background-color: var(--xs-seg-color);
+}
+.xuanshi-timeline-matrix-rows {
+  @apply grid gap-0.5 px-0.5;
+}
 .xuanshi-timeline-matrix-rows li + li { border-block-start: 1px solid var(--xy-border); }
 .xuanshi-timeline-matrix-row {
   @apply grid h-auto w-full grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1 px-2 py-1.5 text-start;
@@ -2272,55 +1770,76 @@ button.xuanshi-cityrow.is-active {
   color: var(--xy-text);
   font-size: var(--xy-text-sm);
 }
-.xuanshi-timeline-matrix-row > span:first-child { @apply min-w-0 wrap-anywhere font-semibold; }
+.xuanshi-timeline-matrix-row > span:first-child {
+  @apply min-w-0 wrap-anywhere font-semibold;
+}
 .xuanshi-timeline-matrix-row[aria-pressed="true"] { background: var(--xy-accent-soft); color: var(--xy-accent); border-color: var(--xy-accent); }
-.xuanshi-timeline-matrix-count { @apply tabular-nums; color: var(--xy-text-secondary); font-size: var(--xy-text-xs); }
-.xuanshi-timeline-composition { @apply col-span-full flex h-1.5 w-full overflow-hidden rounded-full; }
-.xuanshi-timeline-composition > span { @apply min-w-0 basis-0; }
+.xuanshi-timeline-matrix-count {
+  @apply tabular-nums;
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-xs);
+}
+.xuanshi-timeline-composition {
+  @apply col-span-full flex h-1.5 w-full overflow-hidden rounded-full;
+}
+.xuanshi-timeline-composition > span {
+  --xs-seg-color: transparent;
+  @apply min-w-0 basis-0;
+  background-color: var(--xs-seg-color);
+}
 .xuanshi-timeline-breakdown {
   @apply mx-2 my-1 flex flex-wrap gap-x-2 gap-y-0.5 pb-1 tabular-nums;
   color: var(--xy-text-secondary);
   font-size: var(--xy-text-xs);
 }
-
 @container history (width > 700px) {
-  .xuanshi-tl-grid {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.45fr);
-    grid-template-areas: "matrix samples";
-  }
+  .xuanshi-tl-grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.45fr); grid-template-areas: "matrix samples"; }
   .xuanshi-timeline-card, .xuanshi-timeline-matrix, .xuanshi-timeline-samples { padding: var(--xy-space-4); }
 }
 @container history (min-width: 58rem) {
-  .xuanshi-timeline-pan-hint { @apply hidden; }
+  .xuanshi-timeline-pan-hint {
+    @apply hidden;
+  }
 }
 @media (forced-colors: active) {
   .xuanshi-era-span, .xuanshi-timeline-legend > li > span, .xuanshi-timeline-composition > span {
     forced-color-adjust: none;
-    background: CanvasText !important;
+    background: CanvasText;
   }
   .xuanshi-era-bar[aria-pressed="true"], .xuanshi-timeline-matrix-row[aria-pressed="true"] { border-color: Highlight; }
 }
-
 .xuanshi-person-layout {
   @apply mt-3 grid min-w-0 items-start gap-3;
   grid-template-columns: minmax(0, 2.25fr) minmax(15rem, 1fr);
 }
-.xuanshi-person-rail { @apply grid min-w-0 gap-3; }
+.xuanshi-person-rail {
+  @apply grid min-w-0 gap-3;
+}
 .xuanshi-person-card {
   @apply min-w-0 gap-3;
   padding: var(--xy-space-3);
   border-color: var(--xy-border);
-  background: var(--xy-surface);
+  background: var(--paper-card);
 }
 .xuanshi-person-filters {
   @apply grid min-w-0 items-end gap-x-4 gap-y-2;
   grid-template-columns: repeat(2, minmax(7.5rem, 1fr)) auto minmax(10rem, 0.85fr);
 }
-.xuanshi-person-field { @apply grid min-w-0 gap-1; }
-.xuanshi-person-field > div { @apply grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-3; }
-.xuanshi-person-field input { @apply tabular-nums; }
-.xuanshi-person-apply { @apply px-4; }
-.xuanshi-person-filter-summary { @apply flex min-w-0 items-center justify-between gap-2 self-stretch; }
+.xuanshi-person-field {
+  @apply grid min-w-0 gap-1;
+}
+.xuanshi-person-field > div {
+  @apply grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-3;
+}
+.xuanshi-person-field input {
+  @apply px-2 text-center tabular-nums;
+}
+.xuanshi-person-apply {
+  @apply px-4;
+}
+.xuanshi-person-filter-summary {
+  @apply flex min-w-0 items-center justify-between gap-2 self-stretch;
+}
 .xuanshi-person-status {
   @apply flex min-w-0 flex-col justify-center gap-0.5 ps-3 tabular-nums;
   border-inline-start: 1px solid var(--xy-border);
@@ -2332,12 +1851,12 @@ button.xuanshi-cityrow.is-active {
   @apply mt-3 flex flex-wrap items-center gap-2 rounded-(--xy-radius-md) border px-3 py-1;
   border-color: var(--xy-border);
   color: var(--xy-text-secondary);
-  background: var(--xy-surface);
+  background: var(--paper-card);
   font-size: var(--xy-text-sm);
 }
 .xuanshi-person-atlas {
   @apply gap-0 p-0;
-  border-color: color-mix(in srgb, var(--xy-accent) 22%, var(--xy-border));
+  border-color: var(--xy-hairline-strong);
 }
 .xuanshi-person-graph-head {
   @apply items-center gap-2 px-3 py-2;
@@ -2346,30 +1865,34 @@ button.xuanshi-cityrow.is-active {
 .xuanshi-person-plot {
   @apply relative isolate overflow-hidden;
   block-size: clamp(320px, 53dvh, 600px);
-  background:
-    radial-gradient(circle, color-mix(in srgb, var(--xy-text-muted) 21%, transparent) 0.55px, transparent 0.9px) center / 28px 28px,
-    radial-gradient(ellipse at center, var(--xy-surface-raised) 42%, color-mix(in srgb, var(--xy-surface-raised) 58%, var(--xy-bg)));
+  background-color: var(--xy-surface);
+  background-image: radial-gradient(circle, var(--xy-reticle-dot) 0.75px, transparent 1px);
+  background-size: 28px 28px;
 }
-.xuanshi-person-canvas { @apply block size-full cursor-grab touch-none; }
+.xuanshi-person-canvas {
+  @apply block size-full cursor-grab touch-none;
+}
 .xuanshi-person-canvas:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: -2px; }
-.xuanshi-person-canvas:active { @apply cursor-grabbing; }
-.xuanshi-person-canvas[data-locked="true"] { @apply cursor-default; touch-action: pan-y pinch-zoom; }
-.xuanshi-person-plot-feedback { @apply pointer-events-none absolute inset-0 grid place-items-center px-3 text-center; color: var(--xy-text-secondary); }
-.xuanshi-person-edge {
-  stroke: color-mix(in srgb, var(--xy-text-muted) 76%, var(--xy-accent));
-  stroke-linecap: round;
-  opacity: 0.62;
+.xuanshi-person-canvas:active {
+  @apply cursor-grabbing;
 }
-.xuanshi-person-node { @apply cursor-pointer; }
+.xuanshi-person-canvas[data-locked="true"] {
+  @apply cursor-default;
+  touch-action: pan-y pinch-zoom;
+}
+.xuanshi-person-plot-feedback {
+  @apply pointer-events-none absolute inset-0 grid place-items-center px-3 text-center;
+  color: var(--xy-text-secondary);
+}
+.xuanshi-person-edge { stroke: color-mix(in srgb, var(--xy-text-muted) 68%, var(--xy-accent)); stroke-linecap: round; opacity: 0.56; }
+.xuanshi-person-node {
+  @apply cursor-pointer;
+}
+/* 节点三阶权重：核心节点独占朱砂印色，次级与外围收归同色系主题主强调色深浅分层 */
 .xuanshi-persons-container [data-weight="high"] { --person-tone: var(--xy-seal); }
-.xuanshi-root[data-theme="ink"] .xuanshi-persons-container [data-weight="high"] { --person-tone: var(--xy-danger); }
-.xuanshi-persons-container [data-weight="medium"] { --person-tone: var(--xy-success); }
-.xuanshi-persons-container [data-weight="low"] { --person-tone: var(--xy-gold); }
-.xuanshi-person-dot {
-  fill: var(--person-tone);
-  stroke: var(--xy-surface-raised);
-  stroke-width: 1.25px;
-}
+.xuanshi-persons-container [data-weight="medium"] { --person-tone: var(--xy-accent); }
+.xuanshi-persons-container [data-weight="low"] { --person-tone: color-mix(in srgb, var(--xy-accent) 46%, var(--xy-text-muted)); }
+.xuanshi-person-dot { fill: var(--person-tone); stroke: var(--xy-surface-raised); stroke-width: 1.25px; }
 .xuanshi-person-node[data-weight="low"] .xuanshi-person-dot {
   fill: color-mix(in srgb, var(--person-tone) 53%, var(--xy-surface-raised));
   stroke: color-mix(in srgb, var(--person-tone) 78%, var(--xy-surface-raised));
@@ -2433,11 +1956,23 @@ button.xuanshi-cityrow.is-active {
   color: var(--xy-text-secondary);
   font-size: var(--xy-text-xs);
 }
-.xuanshi-person-legend-key, .xuanshi-person-legend-key > span { @apply flex items-center gap-1; }
-.xuanshi-person-legend-key { @apply gap-3; }
-.xuanshi-person-legend-key > span:first-child { @apply font-semibold; color: var(--xy-text); }
-.xuanshi-person-legend-key i { @apply size-2 rounded-full; background: var(--person-tone); }
-.xuanshi-person-legend-key i[data-weight="high"] { @apply size-2.5; }
+.xuanshi-person-legend-key, .xuanshi-person-legend-key > span {
+  @apply flex items-center gap-1;
+}
+.xuanshi-person-legend-key {
+  @apply gap-3;
+}
+.xuanshi-person-legend-key > span:first-child {
+  @apply font-semibold;
+  color: var(--xy-text);
+}
+.xuanshi-person-legend-key i {
+  @apply size-2 rounded-full;
+  background: var(--person-tone);
+}
+.xuanshi-person-legend-key i[data-weight="high"] {
+  @apply size-2.5;
+}
 .xuanshi-person-legend-key i[data-weight="low"] {
   @apply size-1.5 border;
   background: color-mix(in srgb, var(--person-tone) 53%, var(--xy-surface-raised));
@@ -2447,11 +1982,25 @@ button.xuanshi-cityrow.is-active {
   border-color: color-mix(in srgb, var(--xy-accent) 40%, var(--xy-border));
   background: color-mix(in srgb, var(--xy-accent-soft) 27%, var(--xy-surface));
 }
-.xuanshi-person-metadata, .xuanshi-person-row small, .xuanshi-person-pair-list small { @apply shrink-0 tabular-nums; color: var(--xy-text-secondary); font-size: var(--xy-text-xs); }
-.xuanshi-person-search { @apply relative; }
-.xuanshi-person-search svg { @apply pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2; color: var(--xy-text-muted); }
-.xuanshi-person-search input { @apply ps-8; }
-.xuanshi-person-index-list, .xuanshi-person-neighbor-list { @apply grid min-w-0 gap-0.5 overflow-y-auto px-0.5; scrollbar-gutter: stable; }
+.xuanshi-person-metadata, .xuanshi-person-row small, .xuanshi-person-pair-list small {
+  @apply shrink-0 tabular-nums;
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-xs);
+}
+.xuanshi-person-search {
+  @apply relative;
+}
+.xuanshi-person-search svg {
+  @apply pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2;
+  color: var(--xy-text-muted);
+}
+.xuanshi-person-search input {
+  padding-inline-start: 2.35rem;
+}
+.xuanshi-person-index-list, .xuanshi-person-neighbor-list {
+  @apply grid min-w-0 gap-0.5 overflow-y-auto px-0.5;
+  scrollbar-gutter: stable;
+}
 .xuanshi-person-index-list { max-block-size: clamp(12rem, 37dvh, 23rem); }
 .xuanshi-person-neighbor-list { max-block-size: 11rem; }
 .xuanshi-person-row {
@@ -2459,60 +2008,101 @@ button.xuanshi-cityrow.is-active {
   border-block-end-color: var(--xy-border);
   font-size: var(--xy-text-sm);
 }
-.xuanshi-person-row > span { @apply min-w-0 wrap-anywhere; }
-.xuanshi-person-row[aria-pressed="true"] { @apply font-semibold; color: var(--xy-accent); background: var(--xy-accent-soft); }
-.xuanshi-person-neighbor-list .xuanshi-person-row small { @apply font-semibold; color: var(--xy-accent); }
-.xuanshi-person-neighbors { @apply grid min-w-0 gap-1; }
-.xuanshi-person-neighbors h3 { @apply m-0 font-medium; color: var(--xy-text-secondary); font-size: var(--xy-text-xs); }
-.xuanshi-person-pairs { @apply mt-3 p-1; }
-.xuanshi-person-pairs-trigger { @apply w-full justify-between px-2; }
+.xuanshi-person-row > span {
+  @apply min-w-0 wrap-anywhere;
+}
+.xuanshi-person-row[aria-pressed="true"] {
+  @apply font-semibold;
+  color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+}
+.xuanshi-person-neighbor-list .xuanshi-person-row small {
+  @apply font-semibold;
+  color: var(--xy-accent);
+}
+.xuanshi-person-neighbors {
+  @apply grid min-w-0 gap-1;
+}
+.xuanshi-person-neighbors h3 {
+  @apply m-0 font-medium;
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-xs);
+}
+.xuanshi-person-pairs {
+  @apply mt-3 p-1;
+}
+.xuanshi-person-pairs-trigger {
+  @apply w-full justify-between px-2;
+}
 .xuanshi-person-pairs-trigger[aria-expanded="true"] svg { rotate: 180deg; }
-.xuanshi-person-pair-list { @apply m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-2 p-2; }
+.xuanshi-person-pair-list {
+  @apply m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-2 p-2;
+}
 .xuanshi-person-pair-list li {
   @apply flex items-center justify-between gap-2 rounded-(--xy-radius-sm) border px-2 py-1.5;
   border-color: var(--xy-border);
   background: var(--xy-surface-raised);
 }
-
 @container history (max-width: 700px) {
   .xuanshi-map-grid { grid-template-columns: minmax(0, 1fr); }
   .xuanshi-map-plot { block-size: auto; min-block-size: 228px; aspect-ratio: 1.25; }
   .xuanshi-citylist-rows { max-block-size: none; scrollbar-gutter: auto; }
   .xuanshi-facet-row { grid-template-columns: minmax(0, 1fr); gap: var(--xy-space-1); }
-  .xuanshi-facet-key { @apply p-0 text-start; }
+  .xuanshi-facet-key {
+    @apply p-0 text-start;
+  }
   .xuanshi-person-layout { grid-template-columns: minmax(0, 1fr); }
   .xuanshi-person-filters { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
-  .xuanshi-person-filter-summary { @apply col-span-full; }
-  .xuanshi-person-status { @apply flex-row flex-wrap items-center justify-start gap-x-2 border-s-0 ps-0; }
+  .xuanshi-person-filter-summary {
+    @apply col-span-full;
+  }
+  .xuanshi-person-status {
+    @apply flex-row flex-wrap items-center justify-start gap-x-2 border-s-0 ps-0;
+  }
   .xuanshi-person-index-list { max-block-size: none; scrollbar-gutter: auto; }
 }
-
 @media (max-width: 767px) {
-  .xuanshi-overview-actions > button { min-block-size: var(--xy-touch); }
-  .xuanshi-map-detail-heading button { min-block-size: var(--xy-touch); }
-  .xuanshi-timeline-chart-footer > button { @apply w-full justify-between; }
-  .xuanshi-sample-heading {
+  .xuanshi-celestial :is(.xuanshi-cel-detail-heading, .xuanshi-cel-entry-open, .xuanshi-cel-results-head > h2) {
     scroll-margin-block-start: calc(var(--xy-header-h) + var(--xy-safe-top) + var(--xy-touch) + var(--xy-space-6));
   }
-  .xuanshi-persons-container .xuanshi-page-header { @apply mb-2 gap-0.5; }
-  .xuanshi-person-filters { @apply gap-x-2.5 gap-y-1; }
-  .xuanshi-person-field > div { @apply grid-cols-[3.75rem_minmax(0,1fr)] gap-1.5; }
-  .xuanshi-person-field input { @apply appearance-none px-1.5; }
-  .xuanshi-person-field input::-webkit-inner-spin-button { @apply appearance-none; }
-  .xuanshi-person-apply { @apply px-2; }
-  .xuanshi-person-graph-head { @apply py-1; }
+  .xuanshi-celestial .xuanshi-star, .xuanshi-cel-chart-actions > button, .xuanshi-cel-heat-table button { min-block-size: var(--xy-touch); }
+  .xuanshi-celestial .xuanshi-star { min-inline-size: var(--xy-touch); }
+  .xuanshi-overview-actions > button, .xuanshi-map-detail-heading button { min-block-size: var(--xy-touch); }
+  .xuanshi-timeline-chart-footer > button {
+    @apply w-full justify-between;
+  }
+  .xuanshi-sample-heading { scroll-margin-block-start: calc(var(--xy-header-h) + var(--xy-safe-top) + var(--xy-touch) + var(--xy-space-6)); }
+  .xuanshi-persons-container .xuanshi-page-header {
+    @apply mb-2 gap-0.5;
+  }
+  .xuanshi-person-filters {
+    @apply gap-x-2.5 gap-y-1;
+  }
+  .xuanshi-person-field > div {
+    @apply grid-cols-[3.75rem_minmax(0,1fr)] gap-1.5;
+  }
+  .xuanshi-person-field input {
+    @apply appearance-none px-1.5;
+  }
+  .xuanshi-person-field input::-webkit-inner-spin-button {
+    @apply appearance-none;
+  }
+  .xuanshi-person-apply {
+    @apply px-2;
+  }
+  .xuanshi-person-graph-head {
+    @apply py-1;
+  }
   .xuanshi-person-plot { block-size: clamp(260px, 33.5dvh, 400px); }
-  .xuanshi-person-legend { @apply gap-y-0.5 py-1; }
-  .xuanshi-person-filter-summary > button { @apply px-1.5; }
+  .xuanshi-person-legend {
+    @apply gap-y-0.5 py-1;
+  }
+  .xuanshi-person-filter-summary > button {
+    @apply px-1.5;
+  }
   .xuanshi-person-detail, .xuanshi-person-index { scroll-margin-block-start: calc(var(--xy-header-h) + var(--xy-safe-top) + var(--xy-touch) + 1.5rem); }
 }
-
-.xuanshi-citylist {
-  align-self: start;
-  max-height: 70vh;
-  overflow-y: auto;
-}
-
+.xuanshi-citylist { align-self: start; max-height: 70vh; overflow-y: auto; }
 .xuanshi-cityrow {
   padding: 10px 8px;
   border-bottom: 1px solid var(--line-soft);
@@ -2520,19 +2110,38 @@ button.xuanshi-cityrow.is-active {
   border-radius: 6px;
   transition: background 0.12s;
 }
-
-.xuanshi-cityrow:last-child {
-  border-bottom: none;
+.xuanshi-cityrow:last-child { border-bottom: none; }
+@media (hover: hover) and (pointer: fine) {
+  .xuanshi-tool-card:hover { transform: translateY(-2px); border-color: var(--xy-accent); box-shadow: var(--xs-shadow); }
+  .xuanshi-tool-card:hover::before { opacity: 0.9; }
+  .xuanshi-tool-card:hover .xuanshi-tool-name { color: var(--xy-accent); }
+  .xuanshi-cityrow:hover { background: var(--paper-soft); }
 }
-
-.xuanshi-cityrow:hover {
-  background: var(--paper-soft);
+.xuanshi-cityrow.is-active { background: var(--xy-accent-soft); color: var(--xy-accent); }
+.xuanshi-desk-daily {
+  background: var(--paper-card);
+  border-left: 2px solid var(--vermilion);
 }
-
-.xuanshi-cityrow.is-active {
-  background: var(--vermilion-soft);
+.xuanshi-micro-bar {
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in srgb, var(--xy-accent) 56%, var(--paper-soft));
+  opacity: 0.88;
+  transition: background 0.15s ease, opacity 0.15s ease;
 }
-
+.xuanshi-micro-bar.is-selected {
+  background: var(--xy-accent);
+  opacity: 1;
+}
+.xuanshi-micro-interp {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--xy-accent);
+}
+.xuanshi-mh-modern {
+  border-left: 2px solid var(--xy-accent);
+  padding-left: 8px;
+}
 .xuanshi-desk-grid {
   display: grid;
   grid-template-columns: 1fr 320px;
@@ -2540,26 +2149,13 @@ button.xuanshi-cityrow.is-active {
   align-items: start;
   margin-top: 20px;
 }
-
+.xuanshi-micro-grid { display: grid; grid-template-columns: 280px 1fr; gap: 18px; align-items: start; }
 @media (max-width: 900px) {
-  .xuanshi-desk-grid {
-    grid-template-columns: 1fr;
-  }
+  .xuanshi-detail-grid { grid-template-columns: 1fr; }
+  .xuanshi-home-taster { grid-template-columns: 1fr; gap: 24px; }
+  .xuanshi-tool-grid { grid-template-columns: repeat(2, 1fr); }
+  .xuanshi-desk-grid, .xuanshi-micro-grid { grid-template-columns: 1fr; }
 }
-
-.xuanshi-micro-grid {
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 18px;
-  align-items: start;
-}
-
-@media (max-width: 900px) {
-  .xuanshi-micro-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 .xuanshi-micro-hover {
   position: fixed;
   z-index: var(--xy-z-tooltip);
@@ -2570,31 +2166,11 @@ button.xuanshi-cityrow.is-active {
   padding: 14px 16px;
   background: var(--paper-card);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--xy-radius-md);
   box-shadow: var(--xs-shadow);
   pointer-events: none;
 }
-
-.xuanshi-mh-field {
-  margin-bottom: 9px;
-}
-
-.xuanshi-mh-field .k {
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  color: var(--ink-muted);
-  text-transform: uppercase;
-  margin-bottom: 3px;
-}
-
-.xuanshi-mh-field .v {
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--ink-soft);
-  max-height: 130px;
-  overflow-y: auto;
-}
-
+.xuanshi-mh-field { margin-bottom: 9px; }
 .xuanshi-mh-meta {
   font-size: 11px;
   color: var(--ink-muted);
@@ -2602,10 +2178,6 @@ button.xuanshi-cityrow.is-active {
   padding-top: 8px;
   border-top: 1px solid var(--line-soft);
 }
-
-/* ==========================================================================
-   Markdown 排印 Prose
-   ========================================================================== */
 .xuanshi-prose {
   color: var(--ink-soft);
   line-height: 1.85;
@@ -2613,78 +2185,37 @@ button.xuanshi-cityrow.is-active {
   max-inline-size: 72ch;
   overflow-wrap: anywhere;
 }
-
-.xuanshi-prose h1,
-.xuanshi-prose h2,
-.xuanshi-prose h3,
-.xuanshi-prose h4 {
+.xuanshi-prose h1, .xuanshi-prose h2, .xuanshi-prose h3, .xuanshi-prose h4 {
   font-family: var(--xs-serif);
   color: var(--ink);
   margin: 1.2em 0 0.5em;
   font-weight: 700;
   line-height: 1.35;
 }
-
-.xuanshi-prose h1 {
-  font-size: 26px;
-}
-.xuanshi-prose h2 {
-  font-size: 22px;
-}
-.xuanshi-prose h3 {
-  font-size: 19px;
-}
-.xuanshi-prose h4 {
-  font-size: 17px;
-}
-
-.xuanshi-prose p {
-  margin: 0.7em 0;
-}
-
-.xuanshi-prose strong,
-.xuanshi-prose b {
-  color: var(--ink);
-  font-weight: 600;
-}
-
+.xuanshi-prose h1 { font-size: 26px; }
+.xuanshi-prose h2 { font-size: 22px; }
+.xuanshi-prose h3 { font-size: 19px; }
+.xuanshi-prose h4 { font-size: 17px; }
+.xuanshi-prose p { margin: 0.7em 0; }
+.xuanshi-prose strong, .xuanshi-prose b { color: var(--ink); font-weight: 600; }
 .xuanshi-prose blockquote {
-  border-left: 3px solid var(--vermilion);
-  padding: 2px 0 2px 14px;
-  color: var(--ink-muted);
+  border-left: 2px solid var(--xy-accent);
+  padding: 4px 12px 4px 14px;
+  color: var(--ink-soft);
   margin: 0.8em 0;
-  background: var(--vermilion-soft);
+  background: var(--paper-soft);
   border-radius: 0 6px 6px 0;
 }
-
 .xuanshi-prose code {
   background: var(--paper-soft);
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: var(--xy-radius-sm);
   font-size: 0.92em;
-  color: var(--vermilion);
+  color: var(--xy-accent);
 }
-
-.xuanshi-prose ul,
-.xuanshi-prose ol {
-  padding-left: 22px;
-  margin: 0.8em 0;
-}
-
-.xuanshi-prose li {
-  margin: 0.35em 0;
-  line-height: 1.75;
-}
-
-.xuanshi-prose hr {
-  border: none;
-  border-top: 1px solid var(--line-soft);
-  margin: 1.5em 0;
-}
-
-/* ==========================================================================
-   旧版弹窗/移动端适配兼容类 (保留以便多端复用)
-   ========================================================================== */
+.xuanshi-prose ul, .xuanshi-prose ol { padding-left: 22px; margin: 0.8em 0; }
+.xuanshi-prose li { margin: 0.35em 0; line-height: 1.75; }
+.xuanshi-prose hr { border: none; border-top: 1px solid var(--line-soft); margin: 1.5em 0; }
 .xuanshi-root {
   display: flex;
   flex-direction: column;
@@ -2698,12 +2229,11 @@ button.xuanshi-cityrow.is-active {
 .xuanshi-root:not(.is-embedded) { block-size: 100%; }
 .xuanshi-fallback-banner {
   @apply shrink-0 border-b px-3 py-2;
-  border-color: var(--line-soft);
-  background: var(--vermilion-soft);
-  color: var(--vermilion);
+  border-color: color-mix(in srgb, var(--xy-warning) 32%, var(--xy-border));
+  background: color-mix(in srgb, var(--xy-warning) 8%, var(--paper-card));
+  color: var(--xy-warning);
   font-size: var(--xy-text-xs);
 }
-
 .xuanshi-topbar {
   @apply flex items-center justify-between;
   padding: 14px 24px;
@@ -2711,22 +2241,12 @@ button.xuanshi-cityrow.is-active {
   border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: var(--xy-z-navigation);
   flex-wrap: wrap;
   gap: 12px;
 }
-
-.xuanshi-brand-group {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.xuanshi-title-wrap {
-  display: flex;
-  flex-direction: column;
-}
-
+.xuanshi-brand-group { display: flex; align-items: center; gap: 12px; }
+.xuanshi-title-wrap { display: flex; flex-direction: column; }
 .xuanshi-title {
   font-family: var(--xs-serif);
   font-size: 20px;
@@ -2734,64 +2254,54 @@ button.xuanshi-cityrow.is-active {
   letter-spacing: 0.04em;
   margin: 0;
 }
-
-.xuanshi-subtitle {
-  font-size: 11px;
-  color: var(--ink-muted);
-  margin-top: 2px;
-}
-
+.xuanshi-subtitle { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
 .xuanshi-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  z-index: 1000;
+  position: absolute;
+  inset-inline: 0;
+  top: var(--xy-scrim-top, 0px);
+  min-height: 100dvh;
+  background: color-mix(in srgb, var(--xy-bg-deep) 60%, transparent);
+  backdrop-filter: none;
+  z-index: var(--xy-z-modal);
   @apply flex items-center justify-center;
   padding: 20px;
 }
-
-.xuanshi-modal-card {
-  background: var(--paper-card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: var(--xs-shadow);
-  width: 100%;
-  max-width: 680px;
-  max-height: 85vh;
-  overflow-y: auto;
-  padding: 28px;
-  position: relative;
-}
-
-.xuanshi-modal-close {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  background: none;
-  border: none;
-  font-size: 22px;
-  color: var(--ink-muted);
-  cursor: pointer;
-  line-height: 1;
-}
-
-.xuanshi-modal-close:hover {
-  color: var(--vermilion);
-}
-
-/* The host already provides the main navigation and header. */
 .xy-main:has(.xuanshi-root.is-embedded) { padding-inline: 0; }
 .xy-main > .xy-xuanshi-transition { max-width: none; }
-
 @media (min-width: 1024px) {
   .xy-main:has(> .xy-xuanshi-transition) { padding-block: 0; }
-  .xy-main > .xy-xuanshi-transition { @apply h-full overflow-auto; }
+  .xy-main > .xy-xuanshi-transition {
+    @apply h-full overflow-auto;
+  }
   .xuanshi-root.is-embedded { block-size: 100%; }
   .xuanshi-stage:focus-visible { outline-offset: -2px; }
 }
-
 @media (max-width: 1023px) {
-  .xuanshi-root.is-embedded .xuanshi-stage { @apply overflow-visible; }
+  .xuanshi-root.is-embedded .xuanshi-stage {
+    @apply overflow-visible;
+  }
+}
+.xuanshi-root .xuanshi-card, .xuanshi-root .card, .xuanshi-evlist, .xuanshi-timeline-card, .xuanshi-timeline-matrix, .xuanshi-timeline-samples, .xuanshi-map-card, .xuanshi-person-card, .xuanshi-archive-entry, .xuanshi-hook-card, .xuanshi-flow-step {
+  border-color: var(--xy-hairline);
+  box-shadow: var(--xy-shadow-instrument);
+}
+.xuanshi-root .xuanshi-evrow-id, .xuanshi-root .xuanshi-timeline-tick, .xuanshi-root .xuanshi-archive-years, .xuanshi-root .xuanshi-archive-count, .xuanshi-root .xuanshi-map-count, .xuanshi-root .xuanshi-map-event-count, .xuanshi-root .xuanshi-cityrank, .xuanshi-root .xuanshi-timeline-sample-count, .xuanshi-root .xuanshi-timeline-matrix-count, .xuanshi-root .xuanshi-fchip-n {
+  font-family: var(--xy-font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.xuanshi-root .xuanshi-timeline-window, .xuanshi-root .xuanshi-map-atlas, .xuanshi-root .xuanshi-person-atlas { border-color: var(--xy-hairline-strong); }
+.xuanshi-root .xuanshi-micro-hover { border-color: var(--xy-hairline-strong); box-shadow: var(--xy-shadow-floating); }
+@media (hover: hover) and (pointer: fine) {
+  .xuanshi-card.is-link:hover, .xuanshi-root .card:hover {
+    transform: none;
+    border-color: var(--xy-hairline-strong);
+    background-color: var(--xy-surface-raised);
+    box-shadow: var(--xy-shadow-instrument);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xuanshi-card, .xuanshi-root .card, .xuanshi-root .card-lift, .xuanshi-btn, .xuanshi-root .btn, .xuanshi-fchip, .xuanshi-trad-tab, .xuanshi-evrow, .xuanshi-cityrow {
+    transition: none;
+  }
+  @media (hover: hover) and (pointer: fine) { .xuanshi-root .card-lift:hover, .xuanshi-card.is-link:hover, .xuanshi-root .card:hover { transform: none; } }}
 }

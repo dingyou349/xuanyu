@@ -3,7 +3,6 @@ import json
 from pathlib import Path
 import re
 import unittest
-import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -13,7 +12,7 @@ class PackageVersionTests(unittest.TestCase):
         index = (ROOT / 'apps/harmony/entry/src/main/ets/pages/Index.ets').read_text(encoding='utf-8')
         permission = json.loads(re.search(r"permission: '([^']+)'", index).group(1))
         urls = permission['javascriptProxyPermission']['urlPermissionList']
-        self.assertEqual(urls, [{'scheme': 'https', 'host': 'horosa.local', 'port': '', 'path': '/web/'}])
+        self.assertEqual(urls, [{'scheme': 'https', 'host': 'xuanyu.local', 'port': '', 'path': '/web/'}])
         self.assertIn("source.port === '-1' || source.port === '443'", index)
 
     def test_harmony_debug_inspection_is_bound_to_generated_build_mode(self):
@@ -34,8 +33,6 @@ class PackageVersionTests(unittest.TestCase):
         importers = re.search(r'^importers:\n([\s\S]*?)(?=^\S|\Z)', lock, re.MULTILINE)
         self.assertIsNotNone(importers)
         self.assertRegex(importers.group(1), r'(?m)^  \.:\s*$')
-        backend = ET.parse(ROOT / 'backend/pom.xml')
-        self.assertEqual(backend.findtext('{http://maven.apache.org/POM/4.0.0}version'), version)
         android = (ROOT / 'apps/android/app/build.gradle.kts').read_text(encoding='utf-8')
         self.assertEqual(re.search(r'versionName = "([^"]+)"', android).group(1), version)
         android_code = int(re.search(r'versionCode = (\d+)', android).group(1))

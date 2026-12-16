@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { XQSelect } from "../../components/xq-ui/XQSelect";
+import { FieldSelect } from "../../components/shared/FieldSelect";
 import { Gua8, Gua64 } from "../../platform/liuyao/GuaConst.js";
 import { createSharedPageSettingsStore } from "../../platform/sharedPageSettingsStore";
 import { LiuYaoSelect } from "./LiuYaoSelect";
@@ -15,7 +15,7 @@ const HEXAGRAM_OPTIONS = [
 ];
 const TRIGRAMS = Gua8 as Array<{ name: string; elem?: string }>;
 
-export const liuyaoMovingPreferences = createSharedPageSettingsStore<{ custom: number; number: number }>("horosa.liuyao.moving.v1", {
+export const liuyaoMovingPreferences = createSharedPageSettingsStore<{ custom: number; number: number }>("xuanyu.liuyao.moving.v1", {
   custom: { label: "自定义动爻取法", def: -1, oneOf: [-1, -2, -3] },
   number: { label: "数字卦动爻取法", def: -1, oneOf: [-1, -2, -3] },
 });
@@ -37,7 +37,7 @@ export function LiuYaoHexagramPicker({ index, moving, rolling, onPick, onToggle,
 }) {
   return <LiuYaoRailSection title="卦象与动爻" defaultOpen>
     <div className="xy-liuyao-picker">
-      <XQSelect ariaLabel="六十四卦" searchPlaceholder="搜索卦名或卦宫" searchable
+      <FieldSelect ariaLabel="六十四卦" searchPlaceholder="搜索卦名或卦宫" searchable
         value={index ?? -1} options={HEXAGRAM_OPTIONS} onChange={value => {
           const gua = HEXAGRAMS[value];
           if (gua) onPick(gua.value);

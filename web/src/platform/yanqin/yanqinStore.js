@@ -23,3 +23,8 @@ export function getYanqinSettings() { return _settings; }
 export function setYanqinSchool(school) { _settings = applyPreset(school); emit(); }
 export function setYanqinSwitch(key, value) { _settings = setOption(_settings, key, value); emit(); }
 export function subscribeYanqin(fn) { _subs.add(fn); return () => { _subs.delete(fn); }; }
+
+let _inputs = {};
+export function getYanqinInputs() { return _inputs; }
+export function setYanqinInputs(patch) { _inputs = { ..._inputs, ...(patch || {}) }; _subs.forEach((fn) => { try { fn(); } catch (e) { /* ignore */ } }); }
+export function __resetYanqinInputsForTests() { _inputs = {}; }

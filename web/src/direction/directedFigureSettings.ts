@@ -1,8 +1,8 @@
 import { canonicalSourceValue } from '../ai/sourceIdentity';
+import { DIRECTED_FIGURES_SETTINGS_EVENT, DIRECTED_FIGURES_SETTINGS_KEY, readDirectionSettings } from './directionSettingsStore';
 import {readTimeLordSettings,requestFields} from './timeLordOptions';
 
-export const DIRECTED_FIGURES_SETTINGS_KEY = 'horosa.direction.settings.v1';
-export const DIRECTED_FIGURES_SETTINGS_EVENT = 'horosa:direction-settings-changed';
+export { DIRECTED_FIGURES_SETTINGS_EVENT, DIRECTED_FIGURES_SETTINGS_KEY };
 export const DIRECTED_FIGURES_KEYS = ['neroman','bezzafigure','jayprofection','michon','timelords'] as const;
 export type DirectedFigureKey = typeof DIRECTED_FIGURES_KEYS[number];
 export function isDirectedFigureKey(key:string):key is DirectedFigureKey {
@@ -15,8 +15,7 @@ const keysByTechnique:Record<DirectedFigureKey,readonly string[]> = {
 
 /** Only the selected techniques' saved settings affect automatic AI calculations. */
 export function directedFigureSettingsFingerprint(keys:readonly string[],timeLordSettings?:Record<string,string>):string {
- let values:Record<string,unknown>={};
- try { values=JSON.parse(localStorage.getItem(DIRECTED_FIGURES_SETTINGS_KEY)||'{}')?.values||{}; } catch {/* Storage can be unavailable. */}
+ const values=readDirectionSettings();
  const selected=keys.filter(isDirectedFigureKey).sort();
  return canonicalSourceValue(selected.map(key=>key==='timelords'
   ?[key,requestFields(timeLordSettings||readTimeLordSettings())]

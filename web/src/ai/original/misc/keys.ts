@@ -116,7 +116,7 @@ export const MISC_SNAPSHOT_KEYS: readonly MiscSnapshotKeySource[] = [
     form: "vendored", impl: "platform/zeri/ziweiZeriSnapshot.js",
   },
   {
-    key: "liurengzeri", label: "六壬择日", panel: "renderers/zeri/LiurengZeriPanel.tsx",
+    key: "liurengzeri", label: "六壬择日", panel: "renderers/zeri/LiuRenZeriPanel.tsx",
     sourceRelPath: "divination/zeri/liurengZeriSnapshot.js",
     sourceSha256: "1522dba029c1bf65da64af48803eb7e14b0c23e340ce1e66476c9970a38139d6",
     form: "vendored", impl: "platform/zeri/liurengZeriSnapshot.js",
@@ -142,10 +142,10 @@ export const MISC_SNAPSHOT_KEYS: readonly MiscSnapshotKeySource[] = [
   {
     key: "fengshui", label: "风水", panel: "renderers/FengshuiEngineWorkspacePanel.tsx（理气工作台桥接）",
     sourceRelPath: "components/fengshui/FengShuiMain.js",
-    sourceNote: "快照正文 builder 在同目录 LiqiWorkspace.js:buildSnapshot（本仓逐字随包于 platform/fengshui/LiqiWorkspace.jsx:1286）",
+    sourceNote: "快照正文构建器位于同目录 LiqiWorkspace（随包内置于 platform/fengshui/LiqiWorkspace.jsx:1286）",
     sourceSha256: "93c92e5c431664e00ef703c77e8b8654d4208f4b5c3fa34c525ce3a7c75bcd3f",
     // 正文 builder 已随包逐字：platform/fengshui/LiqiWorkspace.jsx:1286 buildSnapshot（fengshui parity 测试守护）。
-    form: "vendored", impl: "platform/fengshui/LiqiWorkspace.jsx buildSnapshot → moduleAiSnapshot shim → 本仓桥接落库",
+    form: "vendored", impl: "platform/fengshui/LiqiWorkspace.jsx buildSnapshot → moduleAiSnapshot shim → 本地桥接落库",
   },
   {
     key: "calendar", label: "农历（月历）", panel: "renderers/calendar/CalendarAlmanacBoard.tsx（农历视图）",

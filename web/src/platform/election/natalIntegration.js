@@ -8,7 +8,7 @@
 // divination/election/natalIntegration.js
 // 与本命盘结合（择日清单 §7）：择日盘 = 对本命的一次「永久过运」。
 // 输入两个 facts（本命 natalFacts + 择日 elecFacts），产出合参注记。
-import { ageAt, profectionHouse, firdariaAt, zrL1At, profectionMD, fractionalAge, firdariaSubAt, zrL2At } from './timeLords.js';
+import { ageAt, profectionHouse, firdariaAt, zrL1AtF, zrYearsAt, zrYearsToAge, profectionMD, fractionalAge, firdariaSubAt, zrL2At } from './timeLords.js';
 import { norm360 as norm360TL } from '../../renderers/astroClassical/chartUtils.js';
 import { SIGNS } from '../../renderers/astroClassical/signs.js';
 import { norm360, angularDist } from '../../renderers/astroClassical/chartUtils.js';
@@ -65,19 +65,26 @@ function timeLordNotes(natalFacts, elecFacts, add, opts){
 	// Firdaria 大运(子运于下方 R2 段展开)
 	const fd = firdariaAt(age, !!natalFacts.meta.isDiurnal, (opts || {}).firdariaNightOrder);   // [Q-276④] 大运与子运同一夜序
 	if(fd){
-		add('info', `法达（Firdaria）大运:${cnOf(fd.lord)}（${fd.from}–${fd.to} 岁;子运不展开）。`);
+		add('info', `法达（Firdaria）大运:${cnOf(fd.lord)}（${fd.from}–${fd.to} 岁）。`);
 		if(fd.lord !== 'north_node' && fd.lord !== 'south_node') judge('大运主', fd.lord);
 	}
-	// ZR L1(自幸运点;L2 于下方 R2 段展开)
+	const o = opts || {};
 	const fortune = natalFacts.planets.fortune;
-	const zr = fortune ? zrL1At(fortune.sign, age) : null;
+	let lotSign = fortune ? fortune.sign : null;
+	let lotCn = '福点';
+	if(o.zrLot === 'spirit' && fortune && natalFacts.meta.ascLon != null){
+		const spiritLon = norm360TL(2 * natalFacts.meta.ascLon - fortune.lon);
+		lotSign = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'][Math.floor(spiritLon / 30)];
+		lotCn = '精神点';
+	}
+	const zrY = zrYearsAt(birth, on);
+	const zrAgeText = (y)=>zrYearsToAge(y).toFixed(1);
+	const zr = lotSign && zrY !== null ? zrL1AtF(lotSign, zrY) : null;
 	if(zr){
-		add('info', `黄道释放（ZR）自幸运点 L1:${SIGNS[zr.sign] ? SIGNS[zr.sign].cn : zr.sign} 期（${zr.from}–${zr.to} 岁）,期主 ${cnOf(zr.lord)}（L2 不展开）。`);
+		add('info', `黄道释放（ZR）自${lotCn} L1:${SIGNS[zr.sign] ? SIGNS[zr.sign].cn : zr.sign} 期（${zrAgeText(zr.from)}–${zrAgeText(zr.to)} 岁）,期主 ${cnOf(zr.lord)}。`);
 		judge('ZR 期主', zr.lord);
 	}
 
-	// ── R2 纯增:月限/日限 + 法达子运(夜序两制) + ZR L2/解结/峰期 ──────────────
-	const o = opts || {};
 	const md = profectionMD(birth, on);
 	if(md){
 		const mLord = natalFacts.houses[md.monthly] && natalFacts.houses[md.monthly].ruler;
@@ -94,17 +101,9 @@ function timeLordNotes(natalFacts, elecFacts, add, opts){
 		}else if(fs && !fs.sub){
 			add('info', `法达现行交点期（${cnOf(fs.major.lord)}）:交点期不分子期。`);
 		}
-		// ZR L2:释放点可选幸运点/精神点(精神点=福点关于上升之镜像)
-		let lotSign = fortune ? fortune.sign : null;
-		let lotCn = '幸运点';
-		if(o.zrLot === 'spirit' && fortune && natalFacts.meta.ascLon != null){
-			const spiritLon = norm360TL(2 * natalFacts.meta.ascLon - fortune.lon);
-			lotSign = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'][Math.floor(spiritLon / 30)];
-			lotCn = '精神点';
-		}
-		const z2 = lotSign ? zrL2At(lotSign, ageF) : null;
+		const z2 = lotSign && zrY !== null ? zrL2At(lotSign, zrY, fortune ? fortune.sign : lotSign) : null;
 		if(z2){
-			add('info', `ZR 自${lotCn} L2:${SIGNS[z2.l2.sign] ? SIGNS[z2.l2.sign].cn : z2.l2.sign} 期（L1 第 ${(z2.l2.fromMonths / 12 + z2.l1.from).toFixed(1)}–${(z2.l2.toMonths / 12 + z2.l1.from).toFixed(1)} 年）${z2.loosedBond ? '·已经解结跳对座' : ''}${z2.l1Peak && z2.l2Peak ? '·L1+L2 双角=峰期最强' : (z2.l2Peak ? '·L2 角座(峰段)' : '')}。`);
+			add('info', `ZR 自${lotCn} L2:${SIGNS[z2.l2.sign] ? SIGNS[z2.l2.sign].cn : z2.l2.sign} 期（${zrAgeText(z2.l2.fromMonths / 12 + z2.l1.from)}–${zrAgeText(z2.l2.toMonths / 12 + z2.l1.from)} 岁${z2.l2.truncated ? ';截于 L1 期末' : ''}）${z2.loosedBond ? '·已经解结跳对座' : ''}${z2.l1Peak && z2.l2Peak ? '·L1+L2 双角=峰期最强' : (z2.l2Peak ? '·L2 角座(峰段)' : '')}。`);
 			judge('ZR L2 期主', z2.l2.lord);
 		}
 	}

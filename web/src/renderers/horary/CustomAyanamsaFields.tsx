@@ -4,32 +4,39 @@ import { useState } from "react";
 import { customAyanamsaOf, type CustomAyanamsa } from "../astroSettings/astroCustomAyanamsa";
 
 const STORE = "horosa.astro.customAyanamsa.v1";
-const FALLBACK = "horosa.divination.customAyanamsa.v1";
+const FALLBACK = "xuanyu.divination.customAyanamsa.v1";
 
 function valid(t0: unknown, deg: unknown): CustomAyanamsa | null {
   try { return customAyanamsaOf(t0, deg); } catch { return null; }
 }
 
+type ParamRecord = Record<string, unknown>;
+type StoredSlot = { name?: string; t0?: unknown; deg?: unknown; [key: string]: unknown };
+const asRec = (v: unknown): ParamRecord => (v && typeof v === "object" && !Array.isArray(v) ? (v as ParamRecord) : {});
+
 /** Saved charts take precedence; new charts can use the currently selected global slot. */
-export function initialCustomAyanamsa(params: any, isCase: boolean): CustomAyanamsa | null {
-  const options = params?.options || {};
-  const own = valid(params?.userAyanT0 ?? options.userAyanT0, params?.userAyanDeg ?? options.userAyanDeg);
-  if (own || (isCase && (params?.siderealAyanamsa ?? options.siderealAyanamsa) === "user")) return own;
+export function initialCustomAyanamsa(params: unknown, isCase: boolean): CustomAyanamsa | null {
+  const rec = asRec(params);
+  const options = asRec(rec.options);
+  const own = valid(rec.userAyanT0 ?? options.userAyanT0, rec.userAyanDeg ?? options.userAyanDeg);
+  if (own || (isCase && (rec.siderealAyanamsa ?? options.siderealAyanamsa) === "user")) return own;
   try {
-    const stored = JSON.parse(localStorage.getItem(STORE) || "{}");
-    const slot = Number.isInteger(stored.current) && Array.isArray(stored.slots) ? stored.slots[stored.current] : null;
+    const stored = asRec(JSON.parse(localStorage.getItem(STORE) || "{}"));
+    const currentIdx = typeof stored.current === "number" && Number.isInteger(stored.current) ? stored.current : -1;
+    const slot = currentIdx >= 0 && Array.isArray(stored.slots) ? asRec(stored.slots[currentIdx]) : null;
     const active = valid(slot?.t0, slot?.deg);
     if (active) return active;
-    const fallback = JSON.parse(localStorage.getItem(FALLBACK) || "{}");
+    const fallback = asRec(JSON.parse(localStorage.getItem(FALLBACK) || "{}"));
     return valid(fallback.userAyanT0, fallback.userAyanDeg);
   } catch { return null; }
 }
 
 function saveCustomAyanamsa(value: CustomAyanamsa) {
   try {
-    const raw = JSON.parse(localStorage.getItem(STORE) || "{}");
-    const slots: any[] = Array.isArray(raw.slots) ? [...raw.slots] : [];
-    let current = Number.isInteger(raw.current) && raw.current >= 0 && raw.current < slots.length ? raw.current : null;
+    const raw = asRec(JSON.parse(localStorage.getItem(STORE) || "{}"));
+    const slots: StoredSlot[] = Array.isArray(raw.slots) ? raw.slots.map((item) => asRec(item) as StoredSlot) : [];
+    const rawCurrent = typeof raw.current === "number" && Number.isInteger(raw.current) ? raw.current : null;
+    let current = rawCurrent !== null && rawCurrent >= 0 && rawCurrent < slots.length ? rawCurrent : null;
     if (current === null && slots.length < 10) { current = slots.length; slots.push({ name: "自定义" }); }
     if (current !== null) {
       slots[current] = { ...slots[current], t0: value.userAyanT0, deg: value.userAyanDeg };

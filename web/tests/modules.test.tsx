@@ -274,21 +274,21 @@ it("catalog unavailable falls back to the complete local directory", async () =>
   );
   window.location.hash = "#chart/input";
   render(<App />);
-  expect(await screen.findByText(/已使用本机完整目录/)).toBeVisible();
+  expect(await screen.findByText(/已切换为本地完整列表/)).toBeVisible();
   // 目录是静态真值：接口不可用时本地面板技法仍须可达。
   expect(within(await openModuleList()).getAllByRole("option", { name: /奇门/ }).length).toBeGreaterThan(0);
   // 排盘工作台是二级沉浸推栈：一级根底栏整体不渲染。
-  expect(document.querySelectorAll(".xy-tabbar-item")).toHaveLength(0);
+  expect(document.querySelectorAll(".xy-dock-item")).toHaveLength(0);
 });
 it("一级根页保留五栏底栏，二级推栈隐藏根底栏", () => {
   server();
   window.location.hash = "#home";
   const root = render(<App />);
-  expect(document.querySelectorAll(".xy-tabbar-item")).toHaveLength(5);
+  expect(document.querySelectorAll(".xy-dock-item")).toHaveLength(5);
   root.unmount();
   window.location.hash = "#chart/input";
   render(<App />);
-  expect(document.querySelectorAll(".xy-tabbar-item")).toHaveLength(0);
+  expect(document.querySelectorAll(".xy-dock-item")).toHaveLength(0);
 });
 it("account changes do not refetch or reset the public module directory", async () => {
   setSession(session);
@@ -340,10 +340,9 @@ it("when the catalog is unavailable, local-only panels remain reachable without 
   });
   window.history.replaceState(null, "", "/#chart/input");
   render(<App />);
-  expect(await screen.findByText(/已使用本机完整目录/)).toBeVisible();
+  expect(await screen.findByText(/已切换为本地完整列表/)).toBeVisible();
   await chooseModule("月历");
-  fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
-  expect(await screen.findByRole("grid", { name: "农历整月网格" })).toBeVisible();
+  expect(await screen.findByRole("grid", { name: "农历整月网格" }, { timeout: 10000 })).toBeVisible();
   fireEvent.click(screen.getByRole("tab", { name: "老黄历" }));
   expect(await screen.findByRole("grid", { name: "老黄历月历" })).toBeVisible();
   expect(calculation).toBe(false);
@@ -353,7 +352,7 @@ it("when the catalog is unavailable, local-only panels remain reachable without 
 // - 没有可渲染结果时，必须给出明确拒绝文案，而不是显示模拟盘或示例值。
 // 富面板挂载后会立即发起真实原生请求：允许「正在计算 / 缺少真实本命 / 服务未取数」
 // 等明确状态，但不允许空白或固定示例值。
-const REFUSAL = /尚未取得星阙原版实算结果|不会显示模拟盘|以星阙原版 Rust 真实结果为准|正在|未取数|本地预测服务|不可达|缺少真实|拒绝|无法生成|需要真实|未连接|传统时限|黄道释放|法达/;
+const REFUSAL = /尚未取得星阙原版实算结果|不会显示模拟盘|以星阙原版 Rust 真实结果为准|正在|未取数|暂无数据|计算暂未完成|本机排盘引擎|本地预测服务|不可达|缺少真实|拒绝|无法生成|需要真实|未连接|传统时限|黄道释放|法达/;
 function hasRealStructure(): boolean {
   return (
     document.querySelector(
@@ -393,6 +392,8 @@ it.each([
 ])("%s 只展示真实设置面，不回显夹具结果", async (_kind, settingsAnchor) => {
   const kind = _kind as string;
   await renderWorkspace(<ResultPanel chart={chart(kind)} onSave={() => {}} />);
+  const settingsButton = screen.queryByRole("button", { name: /印占参数设置|七政参数设置|参数/ });
+  if (settingsButton) fireEvent.click(settingsButton);
   const text = document.body.textContent || "";
   expect(text).toContain(settingsAnchor);
   const fixtureValues: Record<string, string[]> = {
@@ -406,8 +407,8 @@ it.each([
 
 it("calendar uses real dates and lunar cells, not synthetic calendar values", async () => {
   await renderWorkspace(<ResultPanel chart={chart("calendar")} onSave={() => {}} />);
-  fireEvent.click(screen.getByText(/原始盘返回的数据（来源日期/));
-  const grid = screen.getByRole("grid", { name: "原始盘返回月历" });
+  fireEvent.click(screen.getByText(/查看历表原始记录/));
+  const grid = screen.getByRole("grid", { name: "原始月历" });
   const leadingCell = within(grid).getAllByRole("gridcell")[0];
   expect(leadingCell).toHaveClass("calendar-muted");
   expect(leadingCell).toHaveTextContent("31");

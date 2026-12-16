@@ -1,7 +1,7 @@
 import React from "react";
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { ShuSuanBoard } from "../src/renderers/ShuSuanBoard";
+import { ShuSuanBoard } from "../src/renderers/shusuan/ShuSuanBoard";
 
 /**
  * 数算板 · 铁板神数入口：此前非参评（canping）技法一律落到
@@ -30,7 +30,7 @@ describe("数算板 · 铁板框架层入口", () => {
   it("其余派别缺结果时显式未取数，不再声称未移植", () => {
     render(<ShuSuanBoard chart={chart} />);
     fireEvent.click(screen.getByRole("tab", { name: "鬼谷分定经" }));
-    expect(screen.getByText(/鬼谷分定经原生结果未取数/)).toBeTruthy();
+    expect(screen.getByText(/鬼谷分定经暂无排盘结果/)).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "蠢子数" }));
     expect(screen.getByText(/未取得蠢子数结果，请/)).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "神数正传" }));

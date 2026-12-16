@@ -93,7 +93,7 @@
     },
     "fengshui": {
       "source": "八宅 · 大游年，坎坐山起伏位通行，主年留空；逐宫核对所有方位与游星。",
-      "root": "svg.horosa-fs-luoshu",
+      "root": "svg.xuanyu-fs-luoshu",
       "fields": [
         {
           "selector": ":scope > g:not(:nth-child(5))",

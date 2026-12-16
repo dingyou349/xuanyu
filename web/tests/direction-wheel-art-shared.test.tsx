@@ -6,6 +6,7 @@ import {AstroPrenatalSyzygyOriginalPanel} from '../src/direction/AstroPredictive
 import {AstroSolarLunarReturnOriginalPanel} from '../src/direction/AstroSolarLunarReturnOriginalPanel';
 import {AstroGivenYearOriginalPanel} from '../src/direction/AstroGivenYearOriginalPanel';
 import {writeWheelArt} from '../src/renderers/astroSettings/wheelArtStore';
+import {writeAstroWheelVisualStyle} from '../src/renderers/astro/astroWheelVisualStore';
 import {chooseSelectValue} from './helpers/select';
 import {waitForReturnView,changeReturnView} from './helpers/returnV3132';
 
@@ -27,6 +28,7 @@ const syzygy={type:'full',jd:2460394.7919,datetime:'2024-03-25 07:00:20',date:'2
 
 beforeEach(()=>{
  localStorage.clear();backend.predict.mockReset();backend.chart.mockReset();
+ writeAstroWheelVisualStyle('classical');
  backend.predict.mockImplementation(async(_command,args)=>args.method==='prenatal_syzygy'?syzygy:{...side,secLuneReturn:side});
  backend.chart.mockResolvedValue({params,result:{chart:wheel,lots:[]}});
 });
@@ -75,8 +77,8 @@ describe('星运共享盘面美术',()=>{
 
  it('方盘手机位置列表显示被圆盘开关隐藏的星体和完整度分',async()=>{
   vi.stubGlobal('matchMedia',(query:string)=>({media:query,matches:query==='(max-width: 767px)',addEventListener:vi.fn(),removeEventListener:vi.fn()}));
-  localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([2,16,32,128,256]));
-  localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Sun','Moon']));
+  localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([2,16,32,128,256]));
+  localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Sun','Moon']));
   act(()=>writeWheelArt('northIndian'));
   render(<AstroPrenatalSyzygyOriginalPanel chart={natal}/>);
   await waitFor(()=>expect(screen.getByLabelText('产前朔望完整星盘').querySelector('[data-art="northIndian"]')).toBeTruthy());
@@ -89,12 +91,12 @@ describe('星运共享盘面美术',()=>{
 
  it('方盘手机位置与缺少黄经但提供星座和度数的原始星体一致',async()=>{
   const sparse={...natal,result:{...natal.result,chart:{...wheel,objects:[...objects,{id:'Neptune',sign:'Aries',signlon:12.5,lonspeed:-1}]}}};
-  localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Sun','Neptune']));
+  localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Sun','Neptune']));
   act(()=>writeWheelArt('southIndian'));
   render(<AstroDecennialsOriginalPanel chart={sparse}/>);
   await waitFor(()=>expect(document.querySelector('[title="海王星 12°30′ 逆行"]')).toBeTruthy());
   const list=screen.getByLabelText('手机星体位置');fireEvent.click(within(list).getByText('查看星体位置'));
-  expect(within(list).getAllByRole('listitem').map(e=>e.textContent)).toContain('海王星白羊 12º 30′ 逆行');
+  expect(within(list).getAllByRole('listitem').map(e=>e.textContent)).toContain('海王星 白羊 12º 30′ 逆行');
  });
 
  it.each([
@@ -107,8 +109,8 @@ describe('星运共享盘面美术',()=>{
   const main={...side,chart:{objects:at(8.25),aspects:[]},dirChart:{...side.dirChart,chart:{...wheel,objects:at(7.25)}}};
   const secondSide={...side,chart:{objects:at(12.25),aspects:[]},dirChart:{...side.dirChart,chart:{...wheel,objects:at(11.25)}}};
   backend.predict.mockResolvedValue({...main,secLuneReturn:secondSide});
-  localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Sun','Asc']));
-  localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256]));
+  localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Sun','Asc']));
+  localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,128,8192,256]));
   if(name==='流年法') vi.stubGlobal('matchMedia',(query:string)=>({media:query,matches:query==='(max-width: 767px)',addEventListener:vi.fn(),removeEventListener:vi.fn()}));
   render(component());
   const tab=second?'第二返照对比盘':'对比盘';
@@ -128,6 +130,6 @@ describe('星运共享盘面美术',()=>{
   const list=screen.getByLabelText('手机星体位置');fireEvent.click(within(list).getByText('查看星体位置'));
   const label=name==='流年法'?'天象盘（外圈）':second?'第二返照盘（外圈）':'返照盘（外圈）';
   expect(within(within(list).getByRole('region',{name:label})).getAllByRole('listitem').map(e=>e.textContent))
-   .toContain(second?'上升白羊 12º 15′':'上升白羊 8º 15′');
+   .toContain(second?'上升 白羊 12º 15′':'上升 白羊 8º 15′');
  });
 });

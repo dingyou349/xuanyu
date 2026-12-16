@@ -8,7 +8,6 @@ import "/src/styles/entry.ts";
 import { applyThemeCssVariables } from "/src/theme/themeConfig.ts";
 import { applyPaperTone } from "/src/shell/appearance.ts";
 import { MobileTechniquesPage } from "/src/MobileTechniquesPage.tsx";
-import { HomePage } from "/src/pages/home/HomePage.tsx";
 import { DEFAULT_PROFILES } from "/src/profile/profileManager.ts";
 import { TechniquePicker } from "/src/pages/technique/TechniquePicker.tsx";
 import { WanxiangPage } from "/src/pages/technique/WanxiangPage.tsx";
@@ -38,15 +37,6 @@ function Library({ theme }) {
   return <MobileTechniquesPage modules={modules} kind="astrology" theme={theme}
     onSelectTechnique={kind => selected.push(kind)}
     onSelectTarget={(menu, subtab) => targets.push([menu, subtab])} />;
-}
-function HomeHarness({ theme }) {
-  const [shortcuts, setShortcuts] = useState(["astrology", "bazi"]);
-  return <HomePage activeProfile={DEFAULT_PROFILES[0]}
-    modules={modules} theme={theme} customShortcuts={shortcuts}
-    recent={{ name:"研习命盘", label:"占星", date:"2026-11-18" }}
-    onSelectTechnique={kind => selected.push(kind)} onNavigatePage={page => navigated.push(page)}
-    onOpenProfile={noop}
-    onSaveCustomShortcuts={next => { saved.push(next); setShortcuts(next); }} />;
 }
 function PickerHarness() {
   const [open, setOpen] = useState(false);
@@ -142,13 +132,6 @@ const hoverLibraryTile = async () => {
   const card = tile.closest('.mobile-technique-card');
   return {...await sampleCardMotion(card), tile:withFixtureHover(tile, info)};
 };
-const ziweiChoice = dialog => [...dialog.querySelectorAll('[role="checkbox"]')]
-  .find(control => doc.getElementById(control.getAttribute('aria-labelledby'))?.textContent.trim() === '紫微');
-const drawHome = async (name = "paper") => {
-  theme(name);
-  flushSync(() => root["render"](<HomeHarness key={name} theme={name} />));
-  await pause();
-};
 
 enableFixtureHover();
 drawLibrary("ink"); await pause();
@@ -204,42 +187,6 @@ const libraryAlias = { cards:cardTitles(), labelled:doc.querySelector('.xy-menu-
 doc.querySelector('.xy-menu-subtab').click();
 libraryAlias.target = targets.pop();
 doc.querySelector('[aria-label="清空搜索"]').click(); await pause();
-await drawHome("ink");
-const profileInkMotion = await sampleCardMotion(doc.querySelector('.xy-observation-profile'));
-await drawHome();
-const homeCard = doc.querySelector('.xy-home-quick');
-const favorite = doc.querySelector('.xy-home-favorite');
-const recentAction = doc.querySelector('.xy-home-recent-action');
-const profileCard = doc.querySelector('.xy-observation-profile');
-const home = { card:info(homeCard), favorite:info(favorite), favoriteHover:withFixtureHover(favorite, info),
-  material:[profileCard, favorite, recentAction].map(themedCardPaint),
-  favoriteMotion:await sampleCardMotion(favorite), recentMotion:await sampleCardMotion(recentAction),
-  profileInkMotion, profilePaperMotion:await sampleCardMotion(profileCard),
-  hasLibrarySearch:!!searchLibrary(), recent:!!doc.querySelector('.xy-home-recent'),
-  profileControls:[...doc.querySelectorAll('.xy-observation-profile button')].map(info),
-  duplicateNavigation:[...doc.querySelectorAll('button')].some(button => button.textContent.trim() === '打开万象') };
-[...doc.querySelectorAll('button')].find(button => button.textContent.trim() === '命盘档案').click();
-home.target = navigated.pop();
-const trigger = shortcutOpener();
-trigger.focus(); trigger.click(); await pause();
-const modal = shortcutDialog();
-const ziwei = ziweiChoice(modal);
-const choiceTile = ziwei.closest('label');
-const modalInfo = { dialog:info(modal), portaled:!!modal && !homeCard.contains(modal),
-  width:innerWidth, title:modal?.textContent.includes("编辑常用技法"),
-  choice:info(choiceTile), choiceHover:withFixtureHover(choiceTile, info) };
-const initialChoice = ziwei.getAttribute("aria-checked");
-choiceTile.click(); await pause();
-const edited = ziwei.getAttribute("aria-checked");
-ziwei.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape", bubbles:true})); await pause();
-const modalEscape = {closed:!shortcutDialog(), focusReturned:doc.activeElement === trigger, saves:saved.length};
-trigger.click(); await pause();
-const reopened = ziweiChoice(shortcutDialog());
-const restored = reopened.getAttribute("aria-checked");
-reopened.click(); await pause();
-[...shortcutDialog().querySelectorAll('button')].find(button => button.textContent.trim() === "完成保存").click(); await pause();
-const modalSave = {initialChoice, edited, restored, saved:saved[0], closed:!shortcutDialog(), focusReturned:doc.activeElement === trigger,
-  shortcutAdded:[...doc.querySelectorAll('.xy-home-favorite')].some(button => button.textContent.trim() === "紫微")};
 
 const mobileWanxiang = matchMedia('(max-width: 1023px)').matches;
 let quickCastCalls = 0;
@@ -350,11 +297,6 @@ for (const sheet of [...doc.styleSheets]) for (const rule of [...sheet.cssRules]
 }
 const reduced = librarySnapshot();
 reduced.foil = foilInfo(libraryCards()[0]);
-await drawHome();
-shortcutOpener().click(); await pause();
-reduced.dialog = info(shortcutDialog());
-shortcutDialog().dispatchEvent(new KeyboardEvent("keydown", {key:"Escape", bubbles:true})); await pause();
-reduced.home = info(doc.querySelector('.xy-home-quick'));
 for (const [rule, value] of rules) rule.media.mediaText = value;
 
 function MotionFixture() {
@@ -592,5 +534,5 @@ const pickerContinuity = forced ? null : await runPickerContinuity();
 const navContinuity = forced ? null : runPrimaryNavContinuity();
 const searchContinuity = forced ? null : await runSearchContinuity();
 const pickerSwipes = !forced && innerWidth < 768 ? [await runPickerSwipe('paper'), await runPickerSwipe('ink')] : null;
-doc.getElementById("result").textContent = JSON.stringify({libraryInk, libraryPaper, libraryInkHover, libraryPaperHover, filtered, libraryAlias, realmKeyboard, scrollHighlight, realmJump, modalInfo, modalEscape, modalSave,
-  home, wanxiang, lidian, profile, picker, reduced, forced, motion, pickerContinuity, navContinuity, searchContinuity, pickerSwipes});
+doc.getElementById("result").textContent = JSON.stringify({libraryInk, libraryPaper, libraryInkHover, libraryPaperHover, filtered, libraryAlias, realmKeyboard, scrollHighlight, realmJump,
+  wanxiang, lidian, profile, picker, reduced, forced, motion, pickerContinuity, navContinuity, searchContinuity, pickerSwipes});

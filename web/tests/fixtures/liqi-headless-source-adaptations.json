@@ -139,5 +139,26 @@
       "from": " * 正文与原版逐字一致；还原校验:",
       "to": " * 界面保留原版结构，计算与快照复用 liqiWorkspaceState.js；还原校验:"
     }
-  ]
+  ],
+  "workbenchPresentation": {
+    "beforeSha256": "f10ede2480765cc9d788e4750e25ee121747ed7032a0d332a77566b766ac536c",
+    "afterSha256": "66fdeb8dbda4762f8c9c040a0788404036856d6c3a7612842321191f06b38886",
+    "operations": [
+      {
+        "start": 2698,
+        "from": "",
+        "to": "import { liqiDisplayResult } from './liqiDisplay.js';\r\n"
+      },
+      {
+        "start": 11313,
+        "from": "\tconst result = useMemo(()=>computeLiqi(school, {\r\n",
+        "to": "\tconst pan = useMemo(()=>computeLiqi(school, {\r\n"
+      },
+      {
+        "start": 11864,
+        "from": "",
+        "to": "\tconst result = useMemo(()=>liqiDisplayResult(pan), [pan]);\r\n"
+      }
+    ]
+  }
 }

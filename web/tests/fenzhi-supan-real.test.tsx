@@ -1,9 +1,10 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { FenZhiJieQiBoard } from "../src/renderers/FenZhiJieQiBoard";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { FenZhiJieQiBoard } from "../src/renderers/fenzhi/FenZhiJieQiBoard";
 import { loadTechniqueSnapshot } from "../src/ai/techniqueSnapshots";
 import { clearJieqiYearCache } from "../src/platform/jieqiYear";
+import { resetStudioPreferencesForTest } from "../src/hooks/useStudioPreferences";
 import referenceYear from "./fixtures/fenzhi-reference-year-fuzhou.json";
 import { invokeUniversalBackendRpc, invokeRustBackend, calculateChartNative, isTauri } from "../src/platform/tauriBridge";
 import { Su28 } from "../src/platform/suzhan/Su28Helper.js";
@@ -15,7 +16,7 @@ vi.mock("../src/platform/tauriBridge", () => ({
   invokeRustBackend: vi.fn(),
   calculateChartNative: vi.fn(),
 }));
-vi.mock("../src/renderers/AstroWheel", () => ({ AstroWheel: () => <div data-testid="real-astro-wheel" /> }));
+vi.mock("../src/renderers/astro/AstroWheel", () => ({ AstroWheel: () => <div data-testid="real-astro-wheel" /> }));
 vi.mock("../src/SpaceChart", () => ({ SpaceChart: () => <div data-testid="real-3d-wheel" /> }));
 
 /** 分至节气盘（原生 Swiss）真实返回：params 带交节时刻 + 经纬度。 */
@@ -62,6 +63,7 @@ function baziResponse() {
 
 beforeEach(() => {
   clearJieqiYearCache();
+  resetStudioPreferencesForTest();
   vi.resetAllMocks();
   localStorage.clear();
   vi.mocked(isTauri).mockReturnValue(true);
@@ -142,19 +144,63 @@ describe("分至宿盘 · 以节气盘真实时刻/经纬度驱动真实宿盘",
     expect(vi.mocked(invokeRustBackend).mock.calls.some(([cmd]) => cmd === "astro_predictive_native")).toBe(false);
   });
 
-  it("手机嵌入宿盘时先显示可横向查看的大盘，选项可展开", async () => {
+  it("桌面端宿盘采用左满幅单行选项条 + 右双模式独立资料舱（简明四象卡 / 专业四页签）", async () => {
+    const { container } = render(<FenZhiJieQiBoard />);
+    await waitFor(() => expect(invokeUniversalBackendRpc).toHaveBeenCalled());
+    chooseSelectOption("选择节气", "立春");
+    fireEvent.click(screen.getByRole("tab", { name: "宿盘" }));
+
+    await waitFor(() => expect(container.querySelectorAll("[data-suzhan-mansion]").length).toBe(28));
+    // 左栏舞台直接显示单行选项条，不再嵌套旧的垂直折叠 <details>
+    const stageCol = container.querySelector(".fenzhi-studio-stage-col")!;
+    expect(stageCol.querySelector(".suzhan-stage-toolbar")).toBeTruthy();
+    expect(stageCol.querySelector("details.suzhan-embedded-options")).toBeNull();
+    expect(stageCol.querySelector("details.suzhan-embedded-details")).toBeNull();
+
+    // 默认简明节气：右侧呈现四象 28 宿气象卡与可折叠快照
+    const plainDeck = screen.getByTestId("fenzhi-plain-suzhan-deck");
+    expect(plainDeck.closest(".fenzhi-inspector")).toBeTruthy();
+    expect(plainDeck.textContent).toContain("东方苍龙");
+    expect(plainDeck.textContent).toContain("北方玄武");
+    expect(plainDeck.textContent).toContain("西方白虎");
+    expect(plainDeck.textContent).toContain("南方朱雀");
+
+    // 切换专业分至：右侧切换为 4 页签专业宿盘资料舱
+    fireEvent.click(screen.getByRole("radio", { name: "专业分至" }));
+    const proTabs = within(screen.getByRole("tablist", { name: "宿盘专业资料页签" }));
+    expect(proTabs.getByRole("tab", { name: "概览" })).toBeTruthy();
+    expect(proTabs.getByRole("tab", { name: "二十八宿" })).toBeTruthy();
+    expect(proTabs.getByRole("tab", { name: "宫宿落度" })).toBeTruthy();
+    expect(proTabs.getByRole("tab", { name: "神煞快照" })).toBeTruthy();
+
+    fireEvent.click(proTabs.getByRole("tab", { name: "二十八宿" }));
+    expect(container.querySelectorAll("[data-suzhan-mansion]").length).toBe(28);
+    fireEvent.click(proTabs.getByRole("tab", { name: "神煞快照" }));
+    expect(container.querySelector('[data-testid="suzhan-snapshot"]')?.textContent).toContain("日期：2026-02-04 04:01:00");
+  });
+
+  it("手机嵌入宿盘默认适合屏幕、可一键放大横向查看，盘下摘要条与抽屉直达二十八宿资料", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ media: query, matches: query === "(max-width: 767px)", addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     const { container } = render(<FenZhiJieQiBoard />);
     fireEvent.click(screen.getByRole("button", { name: "分至视图" }));
     chooseSelectOption("选择节气", "立春");
     fireEvent.click(screen.getByRole("tab", { name: "宿盘" }));
     fireEvent.click(screen.getByRole("button", { name: "查看盘面" }));
-    await waitFor(() => expect(container.querySelectorAll("[data-suzhan-mansion]").length).toBe(28));
-    expect(screen.getByRole("region", { name: "宿盘盘面，可横向查看" })).toHaveAttribute("tabindex", "0");
+
+    await waitFor(() => expect(container.querySelector("svg.suzhan-board-svg")?.textContent).toContain("角"));
+    // 手机默认适合屏幕，点「放大盘面」才进入可横向滑动大盘
+    const zoomBtn = screen.getByRole("button", { name: "放大盘面" });
+    expect(zoomBtn).toBeVisible();
+    fireEvent.click(zoomBtn);
     expect(screen.getByRole("button", { name: "适合屏幕" })).toBeVisible();
-    const options = screen.getByText("宿盘选项").closest("details")!;
-    expect(options).not.toHaveAttribute("open");
-    fireEvent.click(screen.getByText("宿盘选项"));
+    expect(screen.getByRole("region", { name: "宿盘盘面，可横向查看" })).toHaveAttribute("tabindex", "0");
+    // 单行选项条直接可用，不再隐藏于旧 details 折叠区
     expect(screen.getByRole("combobox", { name: "宿盘盘型" })).toBeVisible();
+    // 盘下紧凑摘要条可一键打开抽屉查看完整 28 宿
+    const summary = screen.getByLabelText("宿盘精要摘要");
+    expect(summary).toBeVisible();
+    fireEvent.click(within(summary).getByRole("button", { name: "展开宿盘资料" }));
+    const sheet = screen.getByRole("dialog", { name: "分至视图与资料" });
+    await waitFor(() => expect(sheet.querySelectorAll("[data-suzhan-mansion]").length).toBe(28));
   });
 });

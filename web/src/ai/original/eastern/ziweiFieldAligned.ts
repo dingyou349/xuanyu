@@ -45,10 +45,17 @@ function genderLabel(value: unknown): string {
   return "";
 }
 
-function starCell(stars: any[] | undefined): string {
+type UnknownRecord = Record<string, unknown>;
+
+function asRecord(value: unknown): UnknownRecord | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as UnknownRecord) : null;
+}
+
+function starCell(stars: unknown): string {
   if (!Array.isArray(stars) || stars.length === 0) return "";
   const parts: string[] = [];
-  for (const star of stars) {
+  for (const rawStar of stars) {
+    const star = asRecord(rawStar);
     const name = text(star?.name);
     if (!name) continue;
     const extra: string[] = [];
@@ -76,15 +83,16 @@ export interface ZiWeiFieldAlignedOptions {
  * 字段对齐版紫微快照。输入必须是 `calculateZiweiFull()` 的真实结果对象。
  * @returns 快照文本；无真实数据时返回 `''`。
  */
-export function buildZiWeiFieldAlignedSnapshot(result: any, options: ZiWeiFieldAlignedOptions = {}): string {
-  if (!result || typeof result !== "object") return "";
-  const chart = result.chart && typeof result.chart === "object" ? result.chart : null;
-  const houses = Array.isArray(result.houses) ? result.houses : [];
+export function buildZiWeiFieldAlignedSnapshot(result: unknown, options: ZiWeiFieldAlignedOptions = {}): string {
+  const resultRec = asRecord(result);
+  if (!resultRec) return "";
+  const chart = asRecord(resultRec.chart);
+  const houses = Array.isArray(resultRec.houses) ? resultRec.houses.map((h) => asRecord(h)).filter((h): h is UnknownRecord => h !== null) : [];
   if (!chart || houses.length === 0) return "";
 
   const lines: string[] = [];
-  const nongli = chart.nongli && typeof chart.nongli === "object" ? chart.nongli : {};
-  const fourPillars = chart.fourPillars && typeof chart.fourPillars === "object" ? chart.fourPillars : {};
+  const nongli = asRecord(chart.nongli) ?? {};
+  const fourPillars = asRecord(chart.fourPillars) ?? {};
 
   // ── 起盘信息（逐字段判定，缺则不写该行）──
   lines.push("[起盘信息]");
@@ -105,16 +113,16 @@ export function buildZiWeiFieldAlignedSnapshot(result: any, options: ZiWeiFieldA
   if (ju) lines.push(`五行局：${ju}`);
   if (text(chart.zidou)) lines.push(`紫微星落支：${text(chart.zidou)}`);
   if (text(chart.doujun)) lines.push(`斗君：${text(chart.doujun)}`);
-  const lifeMaster = text(chart.lifeMaster) || text(result.lifeLord);
-  const bodyMaster = text(chart.bodyMaster) || text(result.bodyLord);
+  const lifeMaster = text(chart.lifeMaster) || text(resultRec.lifeLord);
+  const bodyMaster = text(chart.bodyMaster) || text(resultRec.bodyLord);
   if (lifeMaster) lines.push(`命主：${lifeMaster}`);
   if (bodyMaster) lines.push(`身主：${bodyMaster}`);
-  if (text(result.dayMaster)) lines.push(`日主（日干）：${text(result.dayMaster)}`);
-  const lifeHouse = houses[num(chart.lifeHouseIndex) ?? -1] || result.lifePalace;
+  if (text(resultRec.dayMaster)) lines.push(`日主（日干）：${text(resultRec.dayMaster)}`);
+  const lifeHouse = houses[num(chart.lifeHouseIndex) ?? -1] || asRecord(resultRec.lifePalace);
   if (lifeHouse && text(lifeHouse.name)) {
     lines.push(`命宫：${text(lifeHouse.name)}${text(lifeHouse.ganzi) ? `（${text(lifeHouse.ganzi)}）` : ""}`);
   }
-  const bodyHouse = houses[num(chart.bodyHouseIndex) ?? -1] || result.bodyPalace;
+  const bodyHouse = houses[num(chart.bodyHouseIndex) ?? -1] || asRecord(resultRec.bodyPalace);
   if (bodyHouse && text(bodyHouse.name)) {
     lines.push(`身宫：${text(bodyHouse.name)}${text(bodyHouse.ganzi) ? `（${text(bodyHouse.ganzi)}）` : ""}`);
   }
@@ -154,7 +162,8 @@ export function buildZiWeiFieldAlignedSnapshot(result: any, options: ZiWeiFieldA
     const pools = [house?.starsMain, house?.starsAssist, house?.starsEvil, house?.starsOthersGood, house?.starsOthersBad, house?.starsSmall];
     for (const pool of pools) {
       if (!Array.isArray(pool)) continue;
-      for (const star of pool) {
+      for (const rawStar of pool) {
+        const star = asRecord(rawStar);
         const name = text(star?.name);
         const sihua = text(star?.sihua);
         if (!name || !sihua) continue;
@@ -169,9 +178,12 @@ export function buildZiWeiFieldAlignedSnapshot(result: any, options: ZiWeiFieldA
   }
 
   // ── 格局（result.patterns 真实条目）──
-  const patterns = Array.isArray(result.patterns) ? result.patterns : [];
+  const patterns = Array.isArray(resultRec.patterns) ? resultRec.patterns : [];
   const patternRows = patterns
-    .map((pattern: any): string[] => [text(pattern?.name), text(pattern?.category), text(pattern?.duanyi)])
+    .map((rawPattern): string[] => {
+      const pattern = asRecord(rawPattern);
+      return [text(pattern?.name), text(pattern?.category), text(pattern?.duanyi)];
+    })
     .filter((row: string[]) => Boolean(row[0]));
   if (patternRows.length) {
     lines.push("");
@@ -185,7 +197,7 @@ export function buildZiWeiFieldAlignedSnapshot(result: any, options: ZiWeiFieldA
     const birthYear = num(birth.slice(0, 4));
     if (birthYear !== null) {
       const nominalAge = targetYear - birthYear + 1; // 虚岁（与原版一致口径）
-      const active = houses.find((house: any) => {
+      const active = houses.find((house) => {
         const range = house?.direction;
         return Array.isArray(range) && range.length === 2 && nominalAge >= Number(range[0]) && nominalAge <= Number(range[1]);
       });
@@ -198,7 +210,7 @@ export function buildZiWeiFieldAlignedSnapshot(result: any, options: ZiWeiFieldA
         const mainStars = starCell(active?.starsMain);
         if (mainStars) lines.push(`该宫主星：${mainStars}`);
         // 流年干支：仅当 result 提供（本仓 core 不提供时不写，绝不推演）。
-        const flowGanZhi = text(result.flowYearGanZhi) || text(chart.flowYearGanZhi);
+        const flowGanZhi = text(resultRec.flowYearGanZhi) || text(chart.flowYearGanZhi);
         if (flowGanZhi) lines.push(`流年干支：${flowGanZhi}`);
       }
     }
@@ -209,11 +221,12 @@ export function buildZiWeiFieldAlignedSnapshot(result: any, options: ZiWeiFieldA
 }
 
 /** 面板守卫：只有真实紫微结果（含 houses）才产快照；否则返回 `''`（不覆盖旧快照）。 */
-export function buildZiWeiFieldAlignedGuarded(result: any, options: ZiWeiFieldAlignedOptions = {}): string {
-  if (!result || typeof result !== "object") return "";
-  const chart = result.chart;
-  const houses = result.houses;
+export function buildZiWeiFieldAlignedGuarded(result: unknown, options: ZiWeiFieldAlignedOptions = {}): string {
+  const rec = asRecord(result);
+  if (!rec) return "";
+  const chart = rec.chart;
+  const houses = rec.houses;
   if (!chart || typeof chart !== "object") return "";
   if (!Array.isArray(houses) || houses.length === 0) return "";
-  return `${buildZiWeiFieldAlignedSnapshot(result, options)}`.trim();
+  return `${buildZiWeiFieldAlignedSnapshot(rec, options)}`.trim();
 }

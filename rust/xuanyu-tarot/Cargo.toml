@@ -1,0 +1,12 @@
+[package]
+name = "xuanyu-tarot"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Original-source StarQue tarot engines and structured reports (L1), shared by the Tauri shell and local service."
+
+[dependencies]
+xuanyu-core = { path = "../xuanyu-core" }
+serde_json = { workspace = true }
+sha2 = "0.11"

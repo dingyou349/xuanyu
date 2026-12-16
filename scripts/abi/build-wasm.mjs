@@ -22,20 +22,20 @@ import { describeEphemerisFiles, loadEphemerisFiles } from "./ephemeris-files.mj
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "../..");
 const TARGET_DIR = resolve(REPO, process.env.CARGO_TARGET_DIR || "target", "wasm32-unknown-unknown/abi");
-const STATICLIB = join(TARGET_DIR, "libhorosa_core_abi.a");
-const WASM = join(TARGET_DIR, "horosa_core_abi.wasm");
+const STATICLIB = join(TARGET_DIR, "libxuanyu_core_abi.a");
+const WASM = join(TARGET_DIR, "xuanyu_core_abi.wasm");
 const EMCC = process.env.EMCC ?? (process.platform === "win32" ? "C:/emsdk/upstream/emscripten/emcc.bat" : "emcc");
 const CARGO = process.env.CARGO ?? "cargo";
 const ABI_FUNCTIONS = [
-  "horosa_abi_version",
-  "horosa_alloc",
-  "horosa_set_now_rfc3339",
-  "horosa_calculate_json",
-  "horosa_browser_request_json",
-  "horosa_free_string",
-  "horosa_free_buffer",
-  "horosa_ephemeris_add",
-  "horosa_ephemeris_count",
+  "xuanyu_abi_version",
+  "xuanyu_alloc",
+  "xuanyu_set_now_rfc3339",
+  "xuanyu_calculate_json",
+  "xuanyu_browser_request_json",
+  "xuanyu_free_string",
+  "xuanyu_free_buffer",
+  "xuanyu_ephemeris_add",
+  "xuanyu_ephemeris_count",
 ];
 
 export function linkStandaloneWasm({
@@ -56,11 +56,17 @@ export function linkStandaloneWasm({
   }
 
   const staging = mkdtempSync(join(dirname(wasm), ".wasm-link-"));
-  const candidate = join(staging, "horosa_core_abi.wasm");
+  const winmath = join(REPO, "rust/xuanyu-ephe/native/winmath");
+  const candidate = join(staging, "xuanyu_core_abi.wasm");
   try {
     const result = run(executable, [
       ...prefix, "-O2", "-fno-fast-math", "-ffp-contract=off", staticLibrary,
-      "-o", candidate, "--no-entry", "-sSTANDALONE_WASM=1", "-sALLOW_MEMORY_GROWTH=1",
+      // Swiss C and Rust's scalar math both resolve these symbols at final link.
+      ...["trig.c", "inverse.c", "exp.c", "log.c", "wasm_link.c"].map(name => join(winmath, name)),
+      ...["sin", "cos", "tan", "atan", "atan2", "asin", "acos", "exp", "log"].map(name => "-Wl,--wrap=" + name),
+      // The JSON host decoder needs more than the default 64 KiB to reach
+      // serde_json's recursion guard on deeply nested calculation requests.
+      "-o", candidate, "--no-entry", "-sSTANDALONE_WASM=1", "-sALLOW_MEMORY_GROWTH=1", "-sSTACK_SIZE=524288",
       "-sEXPORTED_FUNCTIONS=" + requiredFunctions.map(name => "_" + name).join(","),
       "-sERROR_ON_UNDEFINED_SYMBOLS=1",
     ], { cwd, env: compilerEnv, encoding: "utf8", stdio: ["ignore", "inherit", "pipe"], shell: false });
@@ -98,7 +104,7 @@ function buildWasm() {
     console.log("[build-wasm] 1/2 cargo rustc --target wasm32-unknown-unknown --profile abi --crate-type staticlib");
     const cargo = spawnSync(
       CARGO,
-      ["rustc", "--locked", "-p", "horosa-core-abi", "--target", "wasm32-unknown-unknown", "--profile", "abi", "--crate-type", "staticlib"],
+      ["rustc", "--locked", "-p", "xuanyu-core-abi", "--target", "wasm32-unknown-unknown", "--profile", "abi", "--crate-type", "staticlib"],
       {
         cwd: REPO, stdio: "inherit",
         env: {

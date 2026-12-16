@@ -1,7 +1,6 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
 import { isopsephy } from "../src/renderers/astroEgypt/egyptianData.js";
-import { egyptIsopsephy } from "../src/renderers/astroEgypt/EgyptClockNumbersOriginal";
 import * as Yanqin from "../src/platform/yanqin/yanqinSchools.js";
 import * as Liuyao from "../src/platform/liuyao/liuyaoSchools.js";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
@@ -9,12 +8,11 @@ import { XianQinPanel } from "../src/renderers/xianqin/XianQinPanel";
 import { chooseSelectValue } from "./helpers/select";
 import { setYanqinSchool } from "../src/platform/yanqin/yanqinStore.js";
 
-afterEach(cleanup);
 beforeEach(() => localStorage.clear());
 
 describe("3.13.2 数字占和流派恢复", () => {
-  it("希腊名字的重音、气息符及古字母在两个计算入口一致", () => {
-    for (const calculate of [isopsephy, egyptIsopsephy]) {
+  it("希腊名字的重音、气息符及古字母在核心算法下一致", () => {
+    for (const calculate of [isopsephy]) {
       expect(calculate("αλεξανδρος")).toBe(521);
       expect(calculate("Αλέξανδρος")).toBe(521);
       expect(calculate("ἈΛΈΞΑΝΔΡΟΣ")).toBe(521);
@@ -70,6 +68,9 @@ describe("3.13.2 数字占和流派恢复", () => {
 
   it("六爻页面的下拉选项实际使用流派匹配并可恢复", async () => {
     render(<LiuYaoNativeBoard chart={{ kind: "guazhan", params: {} }} />);
+    fireEvent.click(screen.getByRole("radio", { name: "专业研卦" }));
+    const openSettings = screen.queryByRole("button", { name: "打开六爻起卦与流派设置" });
+    if (openSettings) fireEvent.click(openSettings);
     const school = await screen.findByRole("combobox", { name: "六爻流派预设" });
     const option = screen.getByRole("combobox", { name: "六爻土长生口径" });
     const initial = option.getAttribute("data-value")!;

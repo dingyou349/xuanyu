@@ -1,6 +1,6 @@
 import React from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 const { invoke, save } = vi.hoisted(() => ({ invoke: vi.fn(), save: vi.fn() }));
 vi.mock("../src/direction/astroPredictiveNativeRpc", () => ({ invokeAstroPredictiveNative: invoke }));
@@ -8,19 +8,21 @@ vi.mock("../src/ai/original/astro/derivedAstroSnapshot", () => ({ saveDerivedAst
 vi.mock("../src/platform/tauriBridge", () => ({
   calculateChartNative: vi.fn(), invokeUniversalBackendRpc: vi.fn(), isTauri: () => false,
 }));
-vi.mock("../src/renderers/AstroWheel", () => ({
+vi.mock("../src/renderers/astro/AstroWheel", () => ({
   AstroWheel: ({ chartData }: any) => <div aria-label="派生轮盘">{chartData.result.chart.objects[0].lon}</div>,
 }));
-vi.mock("../src/renderers/AstroInfoDeck", () => ({
+vi.mock("../src/renderers/astro/AstroInfoDeck", () => ({
   AstroInfoDeck: ({ chartData, persistNatalSnapshot }: any) =>
     <div aria-label="派生信息">{chartData.result.chart.objects[0].lon}/{String(persistNatalSnapshot)}</div>,
 }));
 
-import { AuxiliaryChartBoard } from "../src/renderers/AuxiliaryChartBoard";
+import { AuxiliaryChartBoard } from "../src/renderers/auxiliary/AuxiliaryChartBoard";
+import { resetStudioPreferencesForTest } from "../src/hooks/useStudioPreferences";
 
 const params = { date: "1987-03-15", time: "12:00:00", zone: "+08:00", lat: "39n54", lon: "116e24", hsys: 3, zodiacal: 0 };
 const chart = { kind: "astrology", params, result: { chart: { objects: [{ id: "Sun", lon: 354 }], houses: [] } } } as any;
 const result = (lon: number) => ({ chart: { chart: { objects: [{ id: "Sun", lon }], houses: [{ id: "House1", lon: 0 }] }, params } });
+beforeEach(() => { resetStudioPreferencesForTest({ auxiliary: { mode: "pro", pinned: true } }); });
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
 
 describe("辅盘十三分与十二分", () => {
@@ -28,6 +30,7 @@ describe("辅盘十三分与十二分", () => {
     invoke.mockImplementation(async (_endpoint, payload) => result(payload.method === "chart13" ? 41 : 83));
     const view = render(<AuxiliaryChartBoard chart={chart} variant="thirteen" />);
     expect((await screen.findByLabelText("派生轮盘")).textContent).toBe("41");
+    fireEvent.click(screen.getByRole("tab", { name: "完整古典 8 页" }));
     expect(screen.getByLabelText("派生信息").textContent).toBe("41/false");
     expect(invoke).toHaveBeenCalledWith("astro_predictive_native", expect.objectContaining({
       method: "chart13", params: expect.objectContaining({ date: "1987/03/15", lat: "39n54", lon: "116e24", strongRecption: 0 }),

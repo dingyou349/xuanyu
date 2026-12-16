@@ -1,6 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { AstroWheel } from "../src/renderers/AstroWheel";
+import { AstroWheel } from "../src/renderers/astro/AstroWheel";
+import { writeAstroWheelVisualStyle } from "../src/renderers/astro/astroWheelVisualStore";
+
+beforeEach(() => {
+  localStorage.clear();
+  writeAstroWheelVisualStyle("classical");
+});
 
 // Benchmark data directly reproducing the user reference chart (media_1791401002991_e4e9eb3f.png):
 // Ascendant: 29° Taurus (♉) 22'
@@ -84,7 +90,7 @@ describe("星盘左侧起始水平线严格以上升点 (Asc) 为基准", () => 
     const texts = Array.from(ascLabelGroup!.querySelectorAll("text")).map((t) => t.textContent);
     expect(texts).toContain("Asc");
     expect(texts).toContain("29°");
-    expect(texts).toContain("b"); // 金牛座在 ywastrochart 中的字符代码
+    expect(ascLabelGroup!.querySelector('[data-zodiac-sign="Taurus"]')).toBeTruthy();
     expect(texts).toContain("22'");
   });
 
@@ -138,7 +144,7 @@ describe("星盘左侧起始水平线严格以上升点 (Asc) 为基准", () => 
     const mcTexts = Array.from(mcGroup!.querySelectorAll("text")).map((t) => t.textContent);
     expect(mcTexts).toContain("MC");
     expect(mcTexts).toContain("13°");
-    expect(mcTexts).toContain("k"); // 水瓶座在 ywastrochart 中的字符代码
+    expect(mcGroup!.querySelector('[data-zodiac-sign="Aquarius"]')).toBeTruthy();
     expect(mcTexts).toContain("13'");
   });
 });

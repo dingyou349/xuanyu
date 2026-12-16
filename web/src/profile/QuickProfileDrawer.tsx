@@ -1,104 +1,330 @@
-import { useMemo, useRef, useState, type Ref } from "react";
-import { Button } from "@/components/ui/button";
+import "@/styles/modules/profile/profile-styles";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent, type Ref } from "react";
+import { Pencil, Star } from "lucide-react";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
-import { OverlayShell } from "@/components/shared/OverlayShell";
-import { cn } from "@/design/cn";
 import { Icon } from "@/design/icons";
+import { haptic } from "@/mobile/mobileHaptics";
 import { type UserProfile, getStoredProfiles, getActiveProfileId } from "./profileManager";
+import { computeProfileAstroPreview } from "./profileAstroPreview";
 import { SAGE_CASES, sageToUserProfile } from "./sageCaseData";
 import { ALL_PROFILES, filterProfiles, profileCategories, ProfileBrowseControls } from "./ProfileBrowseControls";
+import { PROFILE_CATEGORIES_CHANGED_EVENT } from "./profileCategoryStore";
+import "./quick-profile-drawer.css";
 
 interface QuickProfileDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectProfile: (profile: UserProfile) => void;
+  onEditProfile?: (profile: UserProfile) => void;
   onCreateNew?: () => void;
   onManage?: () => void;
   title?: string;
   /** A temporary chart or comparison slot may have no selected archive. */
   selectedId?: string | null;
+  /** Whether the current technique uses Chinese gender/four-pillar cues (false in Western/Vedic studios). */
+  showChineseMeta?: boolean;
   finalFocus?: () => HTMLElement | false | null;
 }
 
 const SAGE_PROFILES = SAGE_CASES.map(sageToUserProfile);
+const SAGE_ID_SET = new Set(SAGE_PROFILES.map((s) => s.id));
 
-export function QuickProfileDrawer({ isOpen, onClose, onSelectProfile, onCreateNew, onManage,
-  title = "切换档案", selectedId, finalFocus }: QuickProfileDrawerProps) {
-  const closeRef = useRef<HTMLButtonElement>(null);
+export function QuickProfileDrawer({
+  isOpen,
+  onClose,
+  onSelectProfile,
+  onEditProfile,
+  onCreateNew,
+  onManage,
+  title = "切换档案",
+  selectedId,
+  showChineseMeta = true,
+  finalFocus,
+}: QuickProfileDrawerProps) {
+  const searchRef = useRef<HTMLInputElement>(null);
   return (
-    <ResponsiveDialog open={isOpen} label={title} onClose={onClose} initialFocus={closeRef} finalFocus={finalFocus}
-      className="flex w-full max-w-lg flex-col">
-      <QuickProfileList title={title} onClose={onClose} onSelectProfile={onSelectProfile}
-        onCreateNew={onCreateNew} onManage={onManage} selectedId={selectedId} closeRef={closeRef} />
+    <ResponsiveDialog
+      open={isOpen}
+      label={title}
+      onClose={onClose}
+      initialFocus={searchRef}
+      finalFocus={finalFocus}
+      className="xy-qpd-popup"
+    >
+      <QuickProfileList
+        title={title}
+        onClose={onClose}
+        onSelectProfile={onSelectProfile}
+        onEditProfile={onEditProfile}
+        onCreateNew={onCreateNew}
+        onManage={onManage}
+        selectedId={selectedId}
+        showChineseMeta={showChineseMeta}
+        searchRef={searchRef}
+      />
     </ResponsiveDialog>
   );
 }
 
-function QuickProfileList({ title, onClose, onSelectProfile, onCreateNew, onManage, selectedId, closeRef }:
-  Omit<QuickProfileDrawerProps, "isOpen" | "finalFocus"> & { closeRef: Ref<HTMLButtonElement> }) {
+function QuickProfileList({
+  title,
+  onClose,
+  onSelectProfile,
+  onEditProfile,
+  onCreateNew,
+  onManage,
+  selectedId,
+  showChineseMeta = true,
+  searchRef,
+}: Omit<QuickProfileDrawerProps, "isOpen" | "finalFocus"> & { searchRef: Ref<HTMLInputElement> }) {
   const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
   const [category, setCategory] = useState(ALL_PROFILES);
-  const [profiles] = useState(getStoredProfiles);
-  const categories = useMemo(() => profileCategories(profiles, ["先贤案例"]), [profiles]);
+  const [profiles, setProfiles] = useState(getStoredProfiles);
+  const [categoryRevision, setCategoryRevision] = useState(0);
+  const [highlightIdx, setHighlightIdx] = useState<number>(-1);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const categories = useMemo(() => profileCategories(profiles, ["先贤案例"]), [profiles, categoryRevision]);
   const currentId = selectedId === undefined ? getActiveProfileId() : selectedId ?? "";
   const list = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sync = () => {
+      setProfiles(getStoredProfiles());
+      setCategoryRevision((v) => v + 1);
+    };
+    window.addEventListener("xuanyu:profiles_changed", sync);
+    window.addEventListener(PROFILE_CATEGORIES_CHANGED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("xuanyu:profiles_changed", sync);
+      window.removeEventListener(PROFILE_CATEGORIES_CHANGED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
   const filtered = useMemo(() => {
     const ids = new Set(profiles.map(({ id }) => id));
-    const includeCases = category === "先贤案例" || (category === ALL_PROFILES && search.trim());
+    const includeCases = category === "先贤案例" || (category === ALL_PROFILES && Boolean(deferredSearch.trim()));
     const cases = SAGE_PROFILES.filter(({ id }) => !ids.has(id) && (includeCases || id === currentId));
-    return filterProfiles([...profiles, ...cases], search, category, currentId);
-  }, [profiles, category, search, currentId]);
+    const matched = filterProfiles([...profiles, ...cases], deferredSearch, category, currentId);
+    // Keep active first, then pinned, then most recently used
+    return matched.toSorted((a, b) => {
+      if (a.id === currentId && b.id !== currentId) return -1;
+      if (b.id === currentId && a.id !== currentId) return 1;
+      if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+      return (b.lastUsedAt ?? 0) - (a.lastUsedAt ?? 0);
+    });
+  }, [profiles, category, deferredSearch, currentId]);
+
+  const previewMap = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof computeProfileAstroPreview>>();
+    for (const p of filtered) {
+      map.set(
+        p.id,
+        computeProfileAstroPreview({
+          date: p.date,
+          time: p.time,
+          longitude: p.longitude,
+          zone: p.zone,
+          isDst: p.isDst,
+        }),
+      );
+    }
+    return map;
+  }, [filtered]);
+
+  const selectAndClose = (profile: UserProfile) => {
+    haptic("selection");
+    onClose();
+    onSelectProfile(profile);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!filtered.length) return;
+    const target = event.target as HTMLElement | null;
+    // Do not hijack arrows inside the category radio group
+    if (target?.getAttribute("role") === "radio") return;
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setHighlightIdx((prev) => {
+        const next = prev < filtered.length - 1 ? prev + 1 : 0;
+        list.current?.querySelectorAll<HTMLElement>("[data-qpd-item]")[next]?.scrollIntoView({ block: "nearest" });
+        return next;
+      });
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setHighlightIdx((prev) => {
+        const next = prev > 0 ? prev - 1 : filtered.length - 1;
+        list.current?.querySelectorAll<HTMLElement>("[data-qpd-item]")[next]?.scrollIntoView({ block: "nearest" });
+        return next;
+      });
+    } else if (event.key === "Enter" && highlightIdx >= 0 && highlightIdx < filtered.length) {
+      if (target?.tagName === "INPUT" || target?.closest("[data-qpd-list]")) {
+        event.preventDefault();
+        selectAndClose(filtered[highlightIdx]);
+      }
+    }
+  };
 
   return (
-    <OverlayShell variant="plain" headClassName="shrink-0 py-1.5"
-      title={<h2 aria-hidden="true" className="font-[family-name:var(--xy-font-display)] text-lg font-semibold">{title}</h2>}
-      close={<Button ref={closeRef} variant="ghost" size="icon" type="button" onClick={onClose} aria-label="关闭档案选择">
-        <Icon name="close" size={18} />
-      </Button>}
-      bodyClassName="flex min-h-0 flex-col overflow-hidden p-0"
-      footerClassName="flex shrink-0 justify-end gap-2 px-4 py-3"
-      footer={(onManage || onCreateNew) && <>
-        {onManage && <Button variant="outline" type="button" className="flex-1" onClick={() => { onClose(); onManage(); }}>管理档案</Button>}
-        {onCreateNew && <Button type="button" className="flex-1" onClick={() => { onClose(); onCreateNew(); }}>
-          <Icon name="plus" size={16} />新建档案
-        </Button>}
-      </>}>
-      <div className="shrink-0 border-b border-xy-border">
-        <ProfileBrowseControls search={search} category={category} categories={categories}
-          onSearchChange={(value) => { if (list.current) list.current.scrollTop = 0; setSearch(value); }}
-          onCategoryChange={(value) => { if (list.current) list.current.scrollTop = 0; setCategory(value); }} />
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden" onKeyDown={handleKeyDown}>
+      <header className="xy-qpd-header">
+        <div className="xy-qpd-title-group">
+          <h2 aria-hidden="true" className="xy-qpd-title">{title}</h2>
+          <span className="xy-qpd-count xy-telemetry-num">{filtered.length}</span>
+        </div>
+        <div className="xy-qpd-header-actions">
+          {onCreateNew ? (
+            <button
+              type="button"
+              className="xy-qpd-new-btn"
+              onClick={() => {
+                haptic("selection");
+                onClose();
+                onCreateNew();
+              }}
+            >
+              <Icon name="plus" size={13} aria-hidden="true" />
+              <span>新建档案</span>
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="xy-qpd-close-btn"
+            aria-label="关闭档案选择"
+            onClick={() => {
+              haptic("light");
+              onClose();
+            }}
+          >
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+      </header>
+
+      <div className="xy-qpd-browse-wrap">
+        <ProfileBrowseControls
+          search={search}
+          category={category}
+          categories={categories}
+          searchInputRef={searchRef}
+          onSearchChange={(value) => {
+            if (list.current) list.current.scrollTop = 0;
+            setHighlightIdx(-1);
+            setSearch(value);
+          }}
+          onCategoryChange={(value) => {
+            haptic("selection");
+            if (list.current) list.current.scrollTop = 0;
+            setHighlightIdx(-1);
+            setCategory(value);
+          }}
+        />
       </div>
-      <div ref={list} className="grid min-h-0 content-start gap-1.5 overflow-y-auto overscroll-contain px-4 py-3" role="list" aria-label="匹配档案">
-        {filtered.map(profile => {
+
+      <div ref={list} data-qpd-list className="xy-qpd-list" role="list" aria-label="匹配档案">
+        {filtered.map((profile, idx) => {
           const isCurrent = profile.id === currentId;
+          const isHighlighted = idx === highlightIdx;
+          const isSage = SAGE_ID_SET.has(profile.id);
+          const genderLabel = profile.gender === "female" ? "坤造" : "乾造";
+          const preview = previewMap.get(profile.id);
           return (
-            <div key={profile.id} role="listitem" className="min-w-0">
-              <Button variant="outline" type="button" aria-current={isCurrent ? "true" : undefined}
-                className={cn("quick-profile-card h-auto w-full min-w-0 justify-start gap-3 px-3 py-2.5 text-start whitespace-normal [touch-action:manipulation]",
-                  isCurrent && "border-xy-accent bg-xy-accent-soft text-xy-text")}
-                onClick={() => { onClose(); onSelectProfile(profile); }}>
-                <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg border border-xy-border bg-xy-accent-soft text-xy-accent">
+            <div key={profile.id} role="listitem" data-qpd-item className="xy-qpd-row min-w-0">
+              <button
+                type="button"
+                aria-current={isCurrent ? "true" : undefined}
+                data-highlighted={isHighlighted ? "true" : undefined}
+                className="quick-profile-card"
+                onClick={() => selectAndClose(profile)}
+              >
+                <span aria-hidden="true" className="xy-qpd-avatar" data-gender={profile.gender}>
                   {Array.from(profile.name)[0] || <Icon name="user" size={17} />}
                 </span>
-                <span className="grid min-w-0 flex-1 gap-1">
-                  <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <strong className="min-w-0 wrap-anywhere text-base leading-snug">{profile.name}</strong>
-                    {profile.category && <span className="wrap-anywhere text-xs text-xy-text-secondary">{profile.category}</span>}
+                <span className="xy-qpd-card-copy">
+                  <span className="xy-qpd-card-head">
+                    {profile.pinned && (
+                      <Star size={11} className="text-xy-accent shrink-0" fill="currentColor" aria-hidden="true" />
+                    )}
+                    <strong className="xy-qpd-card-name">{profile.name}</strong>
+                    {showChineseMeta ? <span className="xy-qpd-card-tag">{genderLabel}</span> : null}
+                    {profile.category ? <span className="xy-qpd-card-tag">{profile.category}</span> : null}
+                    {!profile.pinned && profile.lastUsedAt && !isCurrent ? (
+                      <span className="xy-qpd-card-tag xy-qpd-recent-pill">最近</span>
+                    ) : null}
                   </span>
-                  <span className="flex flex-wrap gap-x-2 gap-y-0.5 text-xs leading-snug text-xy-text-secondary">
-                    <span className="tabular-nums">{profile.date} {profile.time.slice(0, 5)}</span>
-                    {profile.cityName && <span className="wrap-anywhere">{profile.cityName}</span>}
+                  <span className="xy-qpd-card-meta">
+                    <span className="xy-qpd-card-time xy-telemetry-num">{profile.date} {profile.time.slice(0, 5)}</span>
+                    {profile.cityName ? (
+                      <>
+                        <span className="xy-qpd-card-dot" aria-hidden="true">·</span>
+                        <span>{profile.cityName}</span>
+                      </>
+                    ) : null}
+                    {showChineseMeta && preview ? (
+                      <>
+                        <span className="xy-qpd-card-dot" aria-hidden="true">·</span>
+                        <span className="xy-qpd-bazi-brief">{preview.baziLine}</span>
+                      </>
+                    ) : null}
                   </span>
                 </span>
-                {isCurrent ? <span aria-hidden="true" className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-xy-accent">
-                  <Icon name="check" size={14} />当前
-                </span> : <Icon name="chevron" size={14} className="text-xy-text-secondary" />}
-              </Button>
+                {isCurrent ? (
+                  <span aria-hidden="true" className="xy-qpd-card-active">
+                    <span className="xy-qpd-card-seal" />
+                    <span>当前</span>
+                  </span>
+                ) : (
+                  <Icon name="chevron" size={14} className="xy-qpd-card-chevron" />
+                )}
+              </button>
+              {onEditProfile && !isSage ? (
+                <button
+                  type="button"
+                  className="xy-qpd-edit-btn"
+                  aria-label={`编辑档案 ${profile.name}`}
+                  title="编辑此档案"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    haptic("selection");
+                    onClose();
+                    onEditProfile(profile);
+                  }}
+                >
+                  <Pencil size={13} aria-hidden="true" />
+                </button>
+              ) : null}
             </div>
           );
         })}
-        {!filtered.length && <div role="status" className="px-2 py-7 text-center text-sm text-xy-text-secondary">未找到匹配的档案</div>}
+        {!filtered.length && (
+          <div role="status" className="xy-qpd-empty">
+            未找到匹配的档案
+          </div>
+        )}
       </div>
-    </OverlayShell>
+
+      {onManage ? (
+        <footer className="xy-qpd-footer">
+          <button
+            type="button"
+            className="xy-qpd-manage-btn"
+            onClick={() => {
+              haptic("selection");
+              onClose();
+              onManage();
+            }}
+          >
+            <span className="xy-qpd-manage-left">
+              <Icon name="settings" size={15} aria-hidden="true" />
+              <span>管理档案</span>
+            </span>
+            <Icon name="chevron" size={14} aria-hidden="true" />
+          </button>
+        </footer>
+      ) : null}
+    </div>
   );
 }

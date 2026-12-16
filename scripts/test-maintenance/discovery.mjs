@@ -5,8 +5,8 @@ import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 const slash = (p) => p.replaceAll('\\', '/');
 const code = /\.(?:[cm]?[jt]sx?)$/i;
 const webTest = /^web\/(?:tests|src)\/.+\.test\.(?:ts|tsx)$/i;
-const cloudTest = /^backend\/cloud-node\/test\/.+\.test\.ts$/i;
-const testLike = (file) => /(?:\.(?:test|spec)\.(?:[cm]?[jt]sx?|py|rs)|(?:^|\/)test_[^/]+\.(?:py|mjs|cjs)|(?:^|\/)[^/]+(?:Test|Tests)\.(?:java|kt|swift))$/i.test(file);
+const cloudTest = /^backend\/cloud-go\/.+_test\.go$/i;
+const testLike = (file) => /(?:\.(?:test|spec)\.(?:[cm]?[jt]sx?|py|rs)|(?:^|\/)test_[^/]+\.(?:py|mjs|cjs)|(?:^|\/)[^/]+(?:Test|Tests)\.(?:java|kt|swift)|(?:^|\/)[^/]+_test\.go)$/i.test(file);
 
 export function gitFiles(root) {
   const result = spawnSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
@@ -17,7 +17,7 @@ export function gitFiles(root) {
 
 function classify(file) {
   if (webTest.test(file)) return { suite: 'web', excluded: /(?:\.browser|-browser)\.test\.ts$/i.test(file) ? 'browser-listener' : null };
-  if (cloudTest.test(file)) return { suite: 'cloud', excluded: /\.integration\.test\.ts$/i.test(file) ? 'postgres-integration' : null };
+  if (cloudTest.test(file)) return { suite: 'cloud', excluded: null };
   if (/^scripts\/tests\/(?:test_.+\.(?:mjs|cjs|py)|.+\.test\.(?:mjs|cjs)|.+\.Tests\.ps1)$/i.test(file)) {
     return { suite: 'tools', excluded: null };
   }
@@ -44,7 +44,7 @@ export function inventory(root, paths = gitFiles(root)) {
     try {
       const stat = lstatSync(file);
       if (!stat.isFile() || !within(canonicalRoot, realpathSync(file))) continue;
-      if (type.suite === 'web' || type.suite === 'cloud' || type.suite === 'rust-inline') content = readFileSync(file, 'utf8');
+      if (type.suite === 'web' || type.suite === 'rust-inline') content = readFileSync(file, 'utf8');
     } catch (error) {
       if (error.code !== 'ENOENT') inaccessible.push({ file: original, error: error.code || 'read-error' });
       continue;
@@ -71,9 +71,8 @@ export function planChanges(changes) {
       fullWeb('共享依赖或配置变更'); fullCloud('共享依赖或配置变更');
     } else if (/^(?:Cargo\.toml|Cargo\.lock|rust\/|web\/src-tauri\/)/i.test(p)) {
       plan.rust.required = true;
-    } else if (/^backend\/cloud-node\//i.test(p)) {
+    } else if (/^backend\/cloud-go\//i.test(p)) {
       fullCloud('云端代码、测试或配置变更');
-      if (/^backend\/cloud-node\/test\/.+\.integration\.test\.ts$/i.test(p)) plan.unmapped.push(p);
     } else if (/^scripts\//i.test(p)) {
       plan.tools.required = true;
       if (p === 'scripts/test-maintenance/suite-migrations.json') fullWeb('测试套件迁移或选择映射变更');

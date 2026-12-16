@@ -1,8 +1,8 @@
-# Build the local Rust service (horosa-service).
+# Build the local Rust service (xuanyu-service).
 #
 # WHY THIS SCRIPT EXISTS
 # ----------------------
-# On this machine a *clean* MSVC build of the C dependencies (horosa-ephe /
+# On this machine a *clean* MSVC build of the C dependencies (xuanyu-ephe /
 # libsqlite3-sys) fails with:
 #
 #   cl : Command line error D8050 : cannot execute "<...>\c1.dll":
@@ -19,8 +19,8 @@
 # ----------
 # Build the C dependencies with clang-cl, which does not spawn c1.dll. Verified
 # end to end on this machine:
-#   * cargo test -p horosa-service --lib          -> 29 passed / 0 failed
-#   * cargo test -p horosa-service --test storage -> 8 passed / 0 failed
+#   * cargo test -p xuanyu-service --lib          -> 29 passed / 0 failed
+#   * cargo test -p xuanyu-service --test storage -> 8 passed / 0 failed
 #   * the service serves real traffic (SQLite + Swiss Ephemeris + all endpoints)
 #
 # USAGE
@@ -81,12 +81,12 @@ $previousBuildDirectory = $env:CARGO_BUILD_BUILD_DIR
 Push-Location $workspace
 try {
     $env:CARGO_BUILD_BUILD_DIR = $targetDirectory
-    cargo build -p horosa-service @cargoOutputArgs
+    cargo build -p xuanyu-service @cargoOutputArgs
     if ($LASTEXITCODE -ne 0) { throw "cargo build failed ($LASTEXITCODE)" }
     if ($Test) {
-        cargo test -p horosa-service --lib @cargoOutputArgs
+        cargo test -p xuanyu-service --lib @cargoOutputArgs
         if ($LASTEXITCODE -ne 0) { throw "cargo test --lib failed ($LASTEXITCODE)" }
-        cargo test -p horosa-service --test storage @cargoOutputArgs
+        cargo test -p xuanyu-service --test storage @cargoOutputArgs
         if ($LASTEXITCODE -ne 0) { throw "cargo test --test storage failed ($LASTEXITCODE)" }
     }
 } finally {
@@ -95,8 +95,8 @@ try {
 }
 
 Write-Host ''
-if ($Release) { Write-Host 'Built: target\release\horosa-service.exe' }
-else { Write-Host 'Built: target\debug\horosa-service.exe' }
+if ($Release) { Write-Host 'Built: target\release\xuanyu-service.exe' }
+else { Write-Host 'Built: target\debug\xuanyu-service.exe' }
 Write-Host 'Start it with the project data dir (the plain default is NOT the one this project uses):'
 if ($Release) {
     Write-Host '  powershell -File scripts/start-rust-service.ps1 -Release'

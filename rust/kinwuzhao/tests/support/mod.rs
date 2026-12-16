@@ -18,7 +18,33 @@ pub fn cases(kind: &str) -> Vec<Value> {
     let mut text = String::new();
     gz.read_to_string(&mut text).expect("gunzip goldens");
     let v: Value = serde_json::from_str(&text).expect("parse goldens");
-    v["cases"].as_array().cloned().unwrap_or_default()
+    let mut cases = v["cases"].as_array().cloned().unwrap_or_default();
+    let overlay_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("crate dir")
+        .join("xuanyu-contract")
+        .join("test-data")
+        .join("backend-bff-v3161-source.json.gz");
+    let mut overlay_text = String::new();
+    flate2::read::GzDecoder::new(std::fs::File::open(&overlay_path).expect("open v3.16.1 overlay"))
+        .read_to_string(&mut overlay_text)
+        .expect("gunzip v3.16.1 overlay");
+    let overlay: Value = serde_json::from_str(&overlay_text).expect("parse v3.16.1 overlay");
+    assert_eq!(overlay["referenceCommit"], "3ce47211ae9a433cc4a621d9c0496c980a8a4750");
+    if let Some(items) = overlay["kinds"][kind]["cases"].as_array() {
+        for item in items {
+            let id = item["id"].as_str().expect("v3.16.1 overlay id");
+            let target = cases
+                .iter_mut()
+                .find(|c| c["id"].as_str() == Some(id))
+                .unwrap_or_else(|| panic!("{kind}/{id}: missing archived case"));
+            let mut req_diffs = Vec::new();
+            diff("request", &target["request"], &item["request"], &mut req_diffs);
+            assert!(req_diffs.is_empty(), "{kind}/{id}: request drift: {req_diffs:?}");
+            target["response"]["result"] = item["result"].clone();
+        }
+    }
+    cases
 }
 
 fn ignore(key: &str) -> bool {

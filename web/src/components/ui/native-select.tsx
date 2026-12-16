@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cn } from "@/design/cn"
-import { controlFocus, controlInvalid } from "./control-classes"
+import { controlFocus, controlInvalid, controlRaised } from "./control-classes"
 
 type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
   /** Numeric sizes retain the native multi-row select behavior. */
@@ -27,7 +27,7 @@ function NativeSelect({ className, size = "default", unstyled = false, onKeyDown
     <div
       data-slot="native-select-wrapper"
       data-size={typeof size === "number" ? undefined : size}
-      className={cn("group/native-select relative w-fit has-[select:disabled]:opacity-50", className)}
+      className={cn("group/native-select relative w-fit has-[select:disabled]:opacity-45", className)}
     >
       <select
         data-slot="native-select"
@@ -37,10 +37,12 @@ function NativeSelect({ className, size = "default", unstyled = false, onKeyDown
         size={nativeSize}
         onKeyDown={handleKeyDown}
         className={cn(
-          "w-full min-w-0 rounded-lg border border-input bg-transparent py-1 pl-2.5 text-base md:text-sm transition-colors outline-none select-none max-md:min-h-(--xy-touch)",
-          "selection:bg-primary selection:text-primary-foreground disabled:pointer-events-none disabled:cursor-not-allowed dark:bg-input/30 dark:hover:bg-input/50",
-          controlFocus, controlInvalid,
-          isListbox ? "h-auto appearance-auto pr-2.5" : "h-(--xy-field-height) data-[size=sm]:h-7",
+          "w-full min-w-0 rounded-(--xy-r-control,8px) py-1 pl-2.5 text-[13px] outline-none select-none transition-[background-color,border-color,box-shadow] duration-[120ms] ease-(--xy-ease-snap) max-md:min-h-(--xy-touch) max-md:text-base",
+          "disabled:pointer-events-none disabled:cursor-not-allowed disabled:shadow-none",
+          controlRaised,
+          controlFocus,
+          controlInvalid,
+          isListbox ? "h-auto appearance-auto pr-2.5" : "h-(--xy-field-height) data-[size=sm]:h-8 data-[size=sm]:rounded-(--xy-r-chip,7px) data-[size=sm]:text-[12.5px]",
         )}
         {...props}
       />
@@ -52,8 +54,4 @@ function NativeSelectOption({ className, ...props }: React.ComponentProps<"optio
   return <option data-slot="native-select-option" className={cn("bg-[Canvas] text-[CanvasText]", className)} {...props} />
 }
 
-function NativeSelectOptGroup({ className, ...props }: React.ComponentProps<"optgroup">) {
-  return <optgroup data-slot="native-select-optgroup" className={cn("bg-[Canvas] text-[CanvasText]", className)} {...props} />
-}
-
-export { NativeSelect, NativeSelectOptGroup, NativeSelectOption }
+export { NativeSelect, NativeSelectOption }

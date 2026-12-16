@@ -4,8 +4,9 @@ import { fetchFailed } from "../degradeCopy";
 import { Gua64 } from "../../platform/liuyao/GuaConst.js";
 import { guaScriptureKey, loadGuaScripture, type GuaScripture } from "../../platform/liuyao/guaScripture";
 import { InspectorSection } from "@/components/workbench/InspectorSection";
+import type { LiuYaoAnalysis } from "./liuyaoTypes";
 
-export { guaScriptureKey, loadGuaScripture, resetGuaScriptureCache } from "../../platform/liuyao/guaScripture";
+export { guaScriptureKey,  resetGuaScriptureCache } from "../../platform/liuyao/guaScripture";
 
 /**
  * 六爻「卦辞」页：本卦 / 互卦 / 之卦的经传原文。
@@ -26,7 +27,7 @@ function ScriptureBody({ entry, data }: { entry: GuaCiEntry; data: GuaScripture 
   return (
     <article className="xy-liuyao-stack xy-liuyao-scripture">
       <header className="grid gap-1">
-        <h4 className="xy-liuyao-scripture-title m-0">{data.desc || entry.guaName || data.name || "未取数"}</h4>
+        <h4 className="xy-liuyao-scripture-title m-0">{data.desc || entry.guaName || data.name || "暂无数据"}</h4>
         <div className="flex flex-wrap items-center gap-x-3 text-xs text-xy-text-muted">
           {data.ord ? <span>第 {data.ord} 卦</span> : null}
           {data.url ? (
@@ -40,7 +41,7 @@ function ScriptureBody({ entry, data }: { entry: GuaCiEntry; data: GuaScripture 
 
       <InspectorSection title="卦辞">
         {data.卦辞 ? <p className="xy-liuyao-scripture-lead">{data.卦辞}</p>
-          : <p className="text-xy-danger">卦辞：该卦条目未取数</p>}
+          : <p className="text-xy-danger">卦辞：该卦条目暂无数据</p>}
       </InspectorSection>
 
       <InspectorSection title="爻辞">
@@ -55,7 +56,7 @@ function ScriptureBody({ entry, data }: { entry: GuaCiEntry; data: GuaScripture 
               </li>
             ))}
           </ol>
-        ) : <p className="text-xy-danger">爻辞：该卦条目未取数</p>}
+        ) : <p className="text-xy-danger">爻辞：该卦条目暂无数据</p>}
       </InspectorSection>
 
       {([["彖曰", data.彖], ["象曰", data.象]] as const).map(([title, content]) => content ? (
@@ -99,15 +100,15 @@ export function LiuYaoGuaCiPanel({ entries }: { entries: GuaCiEntry[] }) {
   return (
     <div data-testid="liuyao-guaci">
       <Tabs className="flex-col" value={String(effective)} onValueChange={(value) => setActive(Number(value))}>
-        <TabsList activateOnFocus className="max-w-full" aria-label="卦辞 本互之">
+        <TabsList variant="sub-segmented" fill activateOnFocus className="max-w-full" aria-label="卦辞 本互之">
           {tabs.map((t, i) => (
-            <TabsTrigger key={`${t.label}-${i}`} value={String(i)} className="max-md:min-h-(--xy-touch)">
+            <TabsTrigger key={`${t.label}-${i}`} value={String(i)}>
               {t.label}
             </TabsTrigger>
           ))}
         </TabsList>
 
-        <p className="m-0 text-xs text-xy-text-muted">经传原文取自随包卦库。</p>
+        <p className="m-0 text-xs text-xy-text-muted">经传原文源自传统易经卦辞。</p>
 
         {tabs.map((current, i) => {
           const slot = current.key ? state[current.key] : undefined;
@@ -115,7 +116,7 @@ export function LiuYaoGuaCiPanel({ entries }: { entries: GuaCiEntry[] }) {
             <TabsContent keepMounted unstyled key={`${current.label}-${i}`} value={String(i)}>
               {i === effective && (!current.key ? (
                 <p role="status" className="xy-liuyao-reading-status">
-                  经文未取数：当前无有效卦象（先在上方起卦）。
+                  经文暂无数据：当前无有效卦象（请先在上方起卦）。
                 </p>
               ) : slot?.error ? (
                 <p role="status" className="xy-liuyao-reading-status">
@@ -131,7 +132,7 @@ export function LiuYaoGuaCiPanel({ entries }: { entries: GuaCiEntry[] }) {
             </TabsContent>
           );
         })}
-        {tabs.length === 0 ? <p role="status" className="xy-liuyao-reading-status">经文未取数：当前无有效卦象（先在上方起卦）。</p> : null}
+        {tabs.length === 0 ? <p role="status" className="xy-liuyao-reading-status">经文暂无数据：当前无有效卦象（请先在上方起卦）。</p> : null}
       </Tabs>
     </div>
   );
@@ -144,7 +145,7 @@ export function LiuYaoGuaCiPanel({ entries }: { entries: GuaCiEntry[] }) {
  */
 export function guaCiEntries(input: {
   castLines?: number[] | null;
-  result?: any;
+  result?: LiuYaoAnalysis | null;
   guaName?: string;
 }): GuaCiEntry[] {
   const { castLines, result, guaName } = input;

@@ -1,291 +1,100 @@
-/* ==========================================================================
-   ASTROLOGY INFO DECK PC 格局速览 ALIGNED STYLES
-   Aligned with Horosa PC running_horosa_pc_zhanxing.png
-   ========================================================================== */
-
-.deck-pc-section {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
+@layer components {
+.deck-pc-section { display: flex; flex-direction: column; gap: 6px; }
 .pc-subheading {
   margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--gold-primary);
-  letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--xy-font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--xy-text);
+  letter-spacing: 0.04em;
 }
-
+.pc-subheading::before {
+  content: "";
+  display: inline-block;
+  flex: 0 0 12px;
+  height: 2px;
+  background: var(--xy-seal);
+}
 .pc-info-kv-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 6px 12px;
-  padding: 8px 10px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-md);
+  box-shadow: var(--xy-shadow-instrument);
 }
-
 .pc-info-kv-grid .kv-item {
   display: flex;
   justify-content: space-between;
+  gap: 8px;
   font-size: 11.5px;
+  font-variant-numeric: tabular-nums lining-nums;
 }
-
-.pc-info-kv-grid .kv-item .k {
-  color: var(--text-tertiary);
-}
-
-.pc-info-kv-grid .kv-item .v {
-  color: var(--text-primary);
-}
-
-.pc-lords-kv-row {
-  display: flex;
-  gap: 12px;
-}
-
+.pc-lords-kv-row { display: flex; gap: 10px; }
 .lord-kv-pill {
   flex: 1;
   display: flex;
   justify-content: space-between;
-  padding: 6px 10px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-md);
+  box-shadow: var(--xy-shadow-instrument);
   font-size: 12px;
+  font-variant-numeric: tabular-nums lining-nums;
 }
-
-.lord-kv-pill .k {
-  color: var(--text-tertiary);
-}
-
-.lord-kv-pill .v {
-  color: var(--gold-light);
-}
-
 .pc-pattern-deck-box {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-gold);
-  border-radius: var(--radius-sm);
+  padding: 11px 12px;
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-hairline-strong);
+  border-radius: var(--xy-radius-md);
+  box-shadow: var(--xy-shadow-instrument);
 }
-
-.pattern-deck-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 11.5px;
-}
-
-.pattern-deck-row .p-label {
-  width: 65px;
-  flex-shrink: 0;
-  color: var(--text-tertiary);
-  font-weight: 500;
-}
-
-.pattern-deck-row .p-val {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
-
-.pattern-deck-row .p-val.wrap {
-  flex-wrap: wrap;
-}
-
-.badge-pill {
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
-  font-size: 11px;
-}
-
+.pattern-deck-row { display: flex; align-items: flex-start; gap: 8px; font-size: 11.5px; }
+.pattern-deck-row .p-label { width: 65px; flex-shrink: 0; color: var(--xy-text-muted); font-weight: 500; }
+.pattern-deck-row .p-val { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.pattern-deck-row .p-val.wrap { flex-wrap: wrap; }
+.badge-pill { padding: 2px 7px; border-radius: var(--xy-radius-sm); font-size: 11px; font-weight: 500; }
 .badge-pill.danger {
-  background: rgba(239, 68, 68, 0.15);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: color-mix(in srgb, var(--xy-danger) 12%, var(--xy-surface-sunken));
+  color: var(--xy-danger);
+  border: 1px solid color-mix(in srgb, var(--xy-danger) 32%, transparent);
 }
-
 .badge-pill.success {
-  background: rgba(16, 185, 129, 0.15);
-  color: var(--aurora-teal);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: color-mix(in srgb, var(--xy-success) 12%, var(--xy-surface-sunken));
+  color: var(--xy-success);
+  border: 1px solid color-mix(in srgb, var(--xy-success) 32%, transparent);
 }
-
-.badge-pill.neutral {
-  background: var(--xy-surface-sunken);
-  color: var(--text-secondary);
-  border: 1px solid var(--xy-border-strong);
-}
-
+.badge-pill.neutral { background: var(--xy-surface-sunken); color: var(--xy-text-secondary); border: 1px solid var(--xy-hairline); }
 .text-chip {
-  padding: 2px 6px;
+  padding: 2px 7px;
   font-size: 11px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-sm);
+  color: var(--xy-text-secondary);
 }
-
-/* ── 格局速览 · toOverviewRows 紧凑条目（一条目 = glyph 簇 + note；note 按吉凶染色）── */
-.pattern-deck-row .p-val.wrap .ov-item {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  max-width: 100%;
-}
-
-.pattern-deck-row .p-val.wrap .ov-item .ov-glyphs {
-  white-space: nowrap;
-}
-
-.pattern-deck-row .p-val.wrap .ov-item .ov-glyph {
-  margin: 0 1px;
-}
-
-.pattern-deck-row .p-val.wrap .ov-item .ov-text {
-  margin: 0 1px;
-  color: var(--text-secondary);
-}
-
+.pattern-deck-row .p-val.wrap .ov-item { display: inline-flex; flex-wrap: wrap; align-items: baseline; max-width: 100%; }
+.pattern-deck-row .p-val.wrap .ov-item .ov-glyphs { white-space: nowrap; }
+.pattern-deck-row .p-val.wrap .ov-item .ov-glyph { margin: 0 1px; }
+.pattern-deck-row .p-val.wrap .ov-item .ov-text { margin: 0 1px; color: var(--xy-text-secondary); }
 .pattern-deck-row .p-val.wrap .ov-item .ov-note {
   margin-left: 3px;
   font-size: 11px;
   white-space: normal;
   overflow-wrap: anywhere;
-  color: var(--text-tertiary);
+  color: var(--xy-text-muted);
 }
-
-.pattern-deck-row .p-val.wrap .ov-item .ov-note.ov-tone-good {
-  color: var(--horosa-jade);
-}
-
-.pattern-deck-row .p-val.wrap .ov-item .ov-note.ov-tone-bad {
-  color: var(--horosa-danger);
-}
-
-.power-chip.gold {
-  padding: 3px 8px;
-  font-size: 11px;
-  background: var(--xy-accent-soft);
-  border: 1px solid var(--xy-border-strong);
-  border-radius: var(--radius-sm);
-  color: var(--gold-light);
-  line-height: 1.4;
-}
-
-
-/* ==========================================================================
-   RESULT & CHART THEME POLISH (排盘与全技法主题深度适配)
-   ========================================================================== */
-
-/* 1. Moonlit (皓月素雪 · 极简雅白) Result & Chart Polish */
-
-/* ── Moonlit / Suxue: 占星右侧信息甲板及全Tab模块浅色深度适配 ── */
-
-/* Tab 1: 盘面 (DeckInfoTab) */
-
-/* Tab 2: 相位 (DeckAspectsTab) */
-
-/* Tab 3: 行星 (DeckPlanetsTab) */
-
-/* Tab 4: 古典 (DeckClassicalTab) */
-
-/* Tab 5: 可能性 (DeckPossibilitiesTab) */
-
-/* Tab 6: 格局 (DeckPatternsTab) */
-
-/* Tab 7: 埃及 (AstroEgyptDecanPanel) */
-
-/* 移动端数据甲板 (AstroMobileDataDeck) 浅色适配 */
-
-/* 紫微斗数选中国位浅色渐变适配 (去除深黑底色) */
-
-/* 紫微星曜文字在素雪浅色模式下的高对比度配色 */
-
-/* 紫微宫位底栏与干支 */
-
-/* 紫微中宫八字胶囊与聚焦指示 */
-
-/* 右侧大限与详析透镜 */
-
-/* 分至八节浅色模式文字与边框 */
-
-/* 奇门九宫浅色模式文字与边框 */
-
-/* 六爻、金口、太乙、双人合盘在浅色模式 */
-
-/* 2. Celadon (玉衡青瓷) Result & Chart Polish */
-
-/* Celadon: 占星右侧信息甲板及全Tab模块青瓷色深度适配 */
-
-/* Tab 1: 盘面 (DeckInfoTab) */
-
-/* Tab 2: 相位 (DeckAspectsTab) */
-
-/* Tab 3: 行星 (DeckPlanetsTab) */
-
-/* Tab 4: 古典 (DeckClassicalTab) */
-
-/* Tab 5: 可能性 (DeckPossibilitiesTab) */
-
-/* Tab 6: 格局 (DeckPatternsTab) */
-
-/* Tab 7: 埃及 (AstroEgyptDecanPanel) */
-
-/* 移动端数据甲板 (AstroMobileDataDeck) 青瓷色适配 */
-
-/* 3. Amethyst (紫薇辰极) Result & Chart Polish */
-
-/* Amethyst: 占星右侧信息甲板及全Tab模块紫薇辰极深度适配 */
-
-/* Tab 1: 盘面 (DeckInfoTab) */
-
-/* Tab 2: 相位 (DeckAspectsTab) */
-
-/* Tab 3: 行星 (DeckPlanetsTab) */
-
-/* Tab 4: 古典 (DeckClassicalTab) */
-
-/* Tab 5: 可能性 (DeckPossibilitiesTab) */
-
-/* Tab 6: 格局 (DeckPatternsTab) */
-
-/* Tab 7: 埃及 (AstroEgyptDecanPanel) */
-
-/* 移动端数据甲板 (AstroMobileDataDeck) 紫薇辰极适配 */
-
-/* ==========================================================================
-   4. iOS 26 (星穹液态) 占星右侧信息甲板及全Tab模块拟态适配
-   ========================================================================== */
-
-/* Tab 1: 盘面 (DeckInfoTab) */
-
-/* Tab 2: 相位 (DeckAspectsTab) */
-
-/* Tab 3: 行星 (DeckPlanetsTab) */
-
-/* Tab 4: 古典 (DeckClassicalTab) */
-
-/* Tab 5: 可能性 (DeckPossibilitiesTab) */
-
-/* Tab 6: 格局 (DeckPatternsTab) */
-
-/* Tab 7: 埃及 (AstroEgyptDecanPanel) */
-
-/* 移动端数据甲板 (AstroMobileDataDeck) 星穹适配 */
-
-
-/* ==========================================================================
-   Integrated Spatio-Temporal Coordinates Dock inside ResultPanel
-   ========================================================================== */
-
+.pattern-deck-row .p-val.wrap .ov-item .ov-note.ov-tone-good { color: var(--xy-success); }
+.pattern-deck-row .p-val.wrap .ov-item .ov-note.ov-tone-bad { color: var(--xy-danger); }
 .result-meta-strip {
   display: flex;
   flex-wrap: wrap;
@@ -294,8 +103,6 @@
   margin-top: 10px;
   margin-bottom: 16px;
 }
-
-/* 独立全屏工作台 (七政四余 / 印度吠陀) 顶部紧凑控制条 */
 .studio-compact-action-bar {
   display: flex;
   align-items: center;
@@ -303,54 +110,33 @@
   gap: 10px;
   padding: 6px 12px;
   margin-bottom: 6px;
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-gold);
-  border-radius: 10px;
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-hairline-strong);
+  border-radius: var(--xy-radius-md);
+  box-shadow: var(--xy-shadow-instrument);
   flex-wrap: wrap;
 }
-
-.studio-compact-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
 .studio-compact-badge {
+  font-family: var(--xy-font-mono);
   font-size: 10.5px;
-  font-weight: 700;
-  color: var(--gold-primary);
-  background: var(--gold-glow);
-  border: 1px solid var(--border-gold);
+  font-weight: 600;
+  color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--xy-accent) 36%, transparent);
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--xy-radius-full);
   white-space: nowrap;
 }
-
 .studio-compact-title {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--text-primary);
-  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--xy-text);
+  font-family: var(--xy-font-display);
+  letter-spacing: 0.03em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-.studio-compact-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.studio-compact-save-btn {
-  padding: 4px 12px !important;
-  font-size: 12px !important;
-  min-height: 28px !important;
-  height: 28px !important;
-  border-radius: 999px !important;
-}
-
 @media (max-width: 768px) {
   .result-meta-strip {
     flex-wrap: nowrap;
@@ -362,129 +148,64 @@
     margin-bottom: 10px;
     gap: 6px;
   }
-
-  .result-meta-strip::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* 在手机端将高频交互按钮（换档案、微调时空、设置、即时）前置，方便单手拇指触达 */
-  .result-meta-strip .profile-switcher-pill-btn,
-  .result-meta-strip .modify-coordinates-pill-btn,
-  .result-meta-strip .mobile-settings-pill-btn,
-  .result-meta-strip .quick-now-pill-btn {
-    order: -1;
-    flex-shrink: 0;
-  }
-
-  .result-meta-strip .meta-pill,
-  .result-meta-strip .result-about-pill-btn {
-    flex-shrink: 0;
-  }
+  @supports not (scrollbar-width: none) {
+  .result-meta-strip::-webkit-scrollbar { display: none; } }
+  .result-meta-strip .profile-switcher-pill-btn, .result-meta-strip .mobile-settings-pill-btn { order: -1; flex-shrink: 0; }
+  .result-meta-strip .meta-pill { flex-shrink: 0; }
 }
-
-.profile-switcher-pill-btn,
-.quick-now-pill-btn,
-.modify-coordinates-pill-btn {
+.profile-switcher-pill-btn {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   height: 28px;
   padding: 0 10px;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 500;
-  border-radius: 14px;
+  font-variant-numeric: tabular-nums lining-nums;
+  border-radius: var(--xy-radius-full);
   cursor: pointer;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--xy-hairline);
   background: var(--xy-surface-sunken);
-  color: var(--text-secondary);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--xy-text-secondary);
+  transition: border-color var(--xy-fast, 140ms) var(--xy-ease-snap), background-color var(--xy-fast, 140ms) var(--xy-ease-snap), color var(--xy-fast, 140ms) var(--xy-ease-snap), transform 120ms var(--xy-ease-snap);
   white-space: nowrap;
 }
-
-.profile-switcher-pill-btn:hover {
-  background: var(--gold-glow, rgba(212, 175, 55, 0.12));
-  border-color: var(--gold-primary);
-  color: var(--gold-light);
-}
-
-.quick-now-pill-btn:hover {
-  background: var(--gold-glow, rgba(56, 189, 248, 0.12));
-  border-color: var(--gold-primary);
-  color: var(--gold-light);
-}
-
-.modify-coordinates-pill-btn {
-  border-color: var(--border-gold, rgba(212, 175, 55, 0.3));
-  color: var(--gold-light);
-  background: var(--gold-glow, rgba(212, 175, 55, 0.06));
-}
-
-.modify-coordinates-pill-btn:hover,
-.modify-coordinates-pill-btn.active {
-  background: var(--gold-primary);
-  color: #0c0904;
-  border-color: var(--gold-primary);
-  box-shadow: 0 2px 8px var(--gold-glow, rgba(212, 175, 55, 0.25));
-}
-
 .result-integrated-coords-dock {
-  background: var(--xy-surface);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--xy-border-strong);
-  border-radius: 12px;
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-hairline-strong);
+  border-radius: var(--xy-radius-lg);
   padding: 16px 20px;
   margin-bottom: 20px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
-  animation: fadeInCoordsDock 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--xy-shadow-floating);
+  animation: fadeInCoordsDock 0.2s var(--xy-ease-spring);
 }
-
 @keyframes fadeInCoordsDock {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-
-.coords-form-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 12px;
-  align-items: end;
-}
-
+.coords-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; align-items: end; }
 .coords-form-grid label {
   display: flex;
   flex-direction: column;
   gap: 4px;
   font-size: 11px;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--xy-text-secondary);
 }
-
-.coords-form-grid input,
-.coords-form-grid select {
+.coords-form-grid input, .coords-form-grid select {
   height: 34px;
   min-height: 34px;
   padding: 4px 10px;
-  font-size: 12px !important;
-  border-radius: 6px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-input);
-  color: var(--text-primary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums lining-nums;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-hairline-strong);
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text);
   box-sizing: border-box;
+  transition: border-color var(--xy-fast, 140ms) var(--xy-ease-snap);
 }
-
-.coords-form-grid input:focus,
-.coords-form-grid select:focus {
-  outline: none;
-  border-color: var(--gold-primary);
-  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
-}
-
+.coords-form-grid input:focus, .coords-form-grid select:focus { outline: 2px solid var(--xy-focus); outline-offset: 1px; border-color: var(--xy-focus); }
 .coords-stepper-bar {
   display: flex;
   flex-wrap: wrap;
@@ -492,45 +213,28 @@
   gap: 6px;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--xy-hairline);
 }
-
-.coords-stepper-bar .stepper-label {
-  font-size: 11px;
-  color: var(--text-tertiary);
-  margin-right: 4px;
-}
-
+.coords-stepper-bar .stepper-label { font-size: 11px; color: var(--xy-text-muted); margin-right: 4px; }
 .coords-stepper-bar .stepper-btn {
-  height: 24px;
-  padding: 0 8px;
+  height: 26px;
+  padding: 0 9px;
+  font-family: var(--xy-font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
   font-size: 11px;
-  border-radius: 4px;
-  border: 1px solid var(--border-subtle);
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid var(--xy-hairline);
   background: var(--xy-surface-sunken);
-  color: var(--text-secondary);
+  color: var(--xy-text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: border-color var(--xy-fast, 140ms) var(--xy-ease-snap), background-color var(--xy-fast, 140ms) var(--xy-ease-snap), color var(--xy-fast, 140ms) var(--xy-ease-snap), transform 120ms var(--xy-ease-snap);
 }
-
-.coords-stepper-bar .stepper-btn:hover {
-  background: var(--xy-accent-soft);
-  border-color: var(--xy-accent);
-  color: var(--gold-primary);
-}
-
 .coords-stepper-bar .stepper-now {
-  background: rgba(56, 189, 248, 0.08);
-  border-color: rgba(56, 189, 248, 0.3);
-  color: var(--starlight-cyan);
+  background: var(--xy-accent-soft);
+  border-color: color-mix(in srgb, var(--xy-accent) 42%, transparent);
+  color: var(--xy-accent);
   margin-left: auto;
 }
-
-.coords-stepper-bar .stepper-now:hover {
-  background: rgba(56, 189, 248, 0.2);
-  border-color: var(--starlight-cyan);
-}
-
 .coords-form-actions {
   display: flex;
   align-items: center;
@@ -538,31 +242,34 @@
   margin-top: 14px;
   justify-content: flex-end;
 }
-
 .btn-apply-coords {
   height: 32px;
   padding: 0 16px;
   font-size: 12px;
   font-weight: 600;
-  border-radius: 6px;
+  border-radius: var(--xy-radius-md);
   cursor: pointer;
 }
-
 .btn-cancel-coords {
   height: 32px;
   padding: 0 12px;
   font-size: 12px;
-  border-radius: 6px;
-  border: 1px solid var(--border-subtle);
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-hairline);
   background: transparent;
-  color: var(--text-tertiary);
+  color: var(--xy-text-secondary);
   cursor: pointer;
 }
-
-.btn-cancel-coords:hover {
-  color: var(--text-primary);
-  background: var(--xy-accent-soft);
+@media (hover: hover) and (pointer: fine) {
+  .profile-switcher-pill-btn:hover { background: var(--xy-surface-raised); border-color: var(--xy-hairline-strong); color: var(--xy-text); }
+  .coords-stepper-bar .stepper-btn:hover { background: var(--xy-accent-soft); border-color: var(--xy-accent); color: var(--xy-accent); }
+  .coords-stepper-bar .stepper-now:hover { background: var(--xy-accent-fill); border-color: var(--xy-accent-fill); color: var(--xy-accent-contrast); }
+  .btn-cancel-coords:hover { color: var(--xy-text); background: var(--xy-surface-sunken); border-color: var(--xy-hairline-strong); }
 }
-
-/* Theme variations for coords dock */
-
+.profile-switcher-pill-btn:active:not(:disabled), .coords-stepper-bar .stepper-btn:active:not(:disabled) { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .result-integrated-coords-dock { animation: none; }
+  .profile-switcher-pill-btn, .coords-stepper-bar .stepper-btn { transition: none; }
+  .profile-switcher-pill-btn:active:not(:disabled), .coords-stepper-bar .stepper-btn:active:not(:disabled) { transform: none; }
+}
+}

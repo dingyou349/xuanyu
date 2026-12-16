@@ -1,7 +1,7 @@
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'local-processes.ps1')
 
-function Get-HorosaStatePath {
+function Get-XuanyuStatePath {
     param([string]$Workspace)
     return Join-Path $Workspace ('.data\owned-skill-pilot-' + $script:SkillPilotPort + '.json')
 }
@@ -13,7 +13,7 @@ function Test-ProcessOwnership {
     if (-not [string]::Equals([IO.Path]::GetFullPath($Record.exe), [IO.Path]::GetFullPath($Live.ExecutablePath), [StringComparison]::OrdinalIgnoreCase)) { return $false }
     $difference = [Math]::Abs((([datetime]$Live.CreationDate).ToUniversalTime() - ([datetime]$Record.startedAt).ToUniversalTime()).TotalSeconds)
     if ($difference -gt 0.001 -or -not $Record.PSObject.Properties['stopEvent'] -or
-        [string]$Record.stopEvent -notmatch '^Global\\HorosaOwned-[0-9a-f]{32}-stop$') { return $false }
+        [string]$Record.stopEvent -notmatch '^Global\\XuanyuOwned-[0-9a-f]{32}-stop$') { return $false }
     $line = [string]$Live.CommandLine
     return $line.IndexOf((Join-Path $Workspace 'scripts\run-owned.py'), [StringComparison]::OrdinalIgnoreCase) -ge 0 -and
         $line.IndexOf((Join-Path $Workspace 'backend\skill-bridge\bridge.py'), [StringComparison]::OrdinalIgnoreCase) -ge 0 -and

@@ -42,9 +42,19 @@ function pad2(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-export default function moment(input?: unknown, fmt?: string | string[]) {
+export interface MomentLike {
+  isValid(): boolean;
+  valueOf(): number;
+  clone(): MomentLike;
+  add(amount: number, unit: string): MomentLike;
+  diff(other: unknown, unit?: string, asFloat?: boolean): number;
+  format(pattern?: string): string;
+  toDate(): Date | null;
+}
+
+export default function moment(input?: unknown, fmt?: string | string[]): MomentLike {
   const date = input === undefined ? new Date() : parseDate(input, fmt);
-  const api: any = {
+  const api: MomentLike = {
     isValid(): boolean {
       return !!date;
     },
@@ -66,9 +76,10 @@ export default function moment(input?: unknown, fmt?: string | string[]) {
       return moment(next.getTime(), fmt);
     },
     /** 原版用 diff(other,'years',true)：按 365.2422 天/年折算（moment 用 365/366 混合口径，此前已登记为 shim 差异）。 */
-    diff(other: any, unit = "days", asFloat = false): number {
+    diff(other: unknown, unit = "days", asFloat = false): number {
       if (!date) return NaN;
-      const otherMs = other && typeof other.valueOf === "function" ? other.valueOf() : Number(other);
+      const otherObj = other && typeof other === "object" ? (other as { valueOf?: () => unknown }) : null;
+      const otherMs = otherObj && typeof otherObj.valueOf === "function" ? Number(otherObj.valueOf()) : Number(other);
       if (!Number.isFinite(otherMs)) return NaN;
       const ms = date.getTime() - otherMs;
       let value: number;

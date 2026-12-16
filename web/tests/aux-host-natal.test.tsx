@@ -1,5 +1,5 @@
 import React from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const { calculateChartNative } = vi.hoisted(() => ({
@@ -11,7 +11,9 @@ vi.mock("../src/platform/tauriBridge", () => ({
   isTauri: () => false,
 }));
 
-import { AuxiliaryChartBoard } from "../src/renderers/AuxiliaryChartBoard";
+import { AuxiliaryChartBoard } from "../src/renderers/auxiliary/AuxiliaryChartBoard";
+import { resetStudioPreferencesForTest } from "../src/hooks/useStudioPreferences";
+beforeEach(() => { resetStudioPreferencesForTest({ auxiliary: { mode: "pro", pinned: true } }); });
 
 /**
  * 辅盘宿主可能不是本命盘（germany 量化盘只回中点）。世俗/卜卦/择日/巴比伦等
@@ -50,7 +52,7 @@ afterEach(() => {
 describe("辅盘 · 宿主本命盘补给", () => {
   it("骰子仅使用档案参数，首次打开无需计算本命盘", async () => {
     const view = render(<AuxiliaryChartBoard chart={GERMANY_CHART} variant="dice" />);
-    await screen.findByLabelText("辅盘骰子");
+    await screen.findByTestId("aux-dice-studio");
     expect(calculateChartNative).not.toHaveBeenCalled();
 
     view.rerender(<AuxiliaryChartBoard chart={GERMANY_CHART} variant="harmonics" />);

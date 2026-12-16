@@ -88,7 +88,7 @@ describe("yizhangjing 事盘 · 保存真实输入/完整模型/设置（既有 
 
 		render(<YiZhangJingPanel repository={repo} />);
 		expect(screen.getByRole("button", { name: "存为事盘" })).toBeDisabled();
-		expect(screen.getByTestId("yizhangjing-case-archive").textContent).toMatch(/未取数/);
+		expect(screen.getByTestId("yizhangjing-case-archive").textContent).toMatch(/暂无数据/);
 	});
 });
 

@@ -1,45 +1,775 @@
 @reference "tailwindcss";
+@layer components {
 
-.xy-wanxiang-shortcuts {
-  @apply grid min-w-0 gap-(--xy-space-2);
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.xy-wx-page {
+  @apply min-w-0;
+  gap: clamp(24px, 2.8vw, 36px);
+  padding-top: 4px;
 }
 
-.xy-wanxiang-entries .xy-wanxiang-shortcuts {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+/* ==========================================================================
+   一体双层细线观象首台（当前基准档案 + 今日时令天象）
+   ========================================================================== */
+.xy-wx-console {
+  @apply grid min-w-0 overflow-hidden;
+  border: 0;
+  border-bottom: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-.xy-wanxiang-featured .xy-holographic-slot {
-  @apply grid;
+.xy-wx-profile-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 12px 2px 16px;
+  background: transparent;
 }
 
-.xy-wanxiang-shortcuts button {
-  @apply h-auto min-w-0 min-h-(--xy-touch) whitespace-normal px-2 py-2;
+.xy-wx-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 320px;
 }
 
-.xy-wanxiang-shortcuts button svg {
+.xy-wx-profile-avatar {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-family: var(--xy-font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  border: 1px solid color-mix(in oklab, var(--xy-accent) 40%, var(--xy-hairline));
+  background: color-mix(in oklab, var(--xy-accent) 10%, var(--xy-surface-raised));
+  color: var(--xy-accent);
+  user-select: none;
+}
+
+.xy-wx-profile-avatar.is-female {
+  border-color: color-mix(in oklab, var(--xy-seal) 42%, var(--xy-hairline));
+  background: color-mix(in oklab, var(--xy-seal) 10%, var(--xy-surface-raised));
+  color: var(--xy-seal);
+}
+
+.xy-wx-profile-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+
+.xy-wx-profile-name {
+  font-family: var(--xy-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--xy-text);
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+}
+
+.xy-wx-profile-gender {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 1px 8px;
+  border-radius: var(--xy-radius-full);
+  border: 0;
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+  line-height: 1.45;
+}
+
+.xy-wx-profile-gender.is-female {
+  border-color: color-mix(in oklab, var(--xy-seal) 36%, var(--xy-hairline));
+  color: var(--xy-seal);
+}
+
+.xy-wx-profile-bazi {
+  font-family: var(--xy-font-ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--xy-accent);
+}
+
+.xy-wx-profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--xy-text-muted);
+  letter-spacing: 0.01em;
+}
+
+.xy-wx-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+[data-slot="button"].xy-wx-profile-return {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: var(--xy-radius-full);
+  font-size: 12.5px;
+}
+
+[data-slot="button"].xy-wx-profile-action {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--xy-radius-full);
+  color: var(--xy-text-secondary);
+  font-size: 12.5px;
+}
+
+/* 下栏：今日时令、宜忌与实时月相微遥测细带 */
+.xy-wx-almanac-bar {
+  @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2 min-w-0;
+  padding: 10px 22px;
+  background: var(--xy-surface-sunken);
+}
+
+.xy-wx-profile-strip + .xy-wx-almanac-bar {
+  border-top: 1px solid var(--xy-hairline);
+}
+
+.xy-wx-almanac-term {
+  @apply flex items-center gap-2 min-w-0 shrink-0;
+}
+
+.xy-wx-almanac-dot {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 auto;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-seal);
+}
+
+.xy-wx-almanac-term-main {
+  color: var(--xy-text);
+  font-family: var(--xy-font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.xy-wx-almanac-term-sub {
+  @apply truncate;
+  color: var(--xy-text-muted);
+  font-family: var(--xy-font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.xy-wx-almanac-stream {
+  @apply flex min-w-0 flex-1 items-center gap-1;
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid var(--xy-hairline);
+}
+
+[data-slot="button"].xy-wx-almanac-pill,
+[data-slot="button"].xy-wx-sky-pill {
+  @apply inline-flex h-auto min-w-0 items-center justify-start flex-nowrap gap-1.5 font-normal whitespace-nowrap cursor-pointer select-none outline-none;
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--xy-radius-full);
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums lining-nums;
+  transition:
+    border-color var(--xy-fast, 140ms) var(--xy-ease-snap),
+    background-color var(--xy-fast, 140ms) var(--xy-ease-snap),
+    color var(--xy-fast, 140ms) var(--xy-ease-snap),
+    transform 120ms var(--xy-ease-snap);
+}
+
+[data-slot="button"].xy-wx-almanac-pill:active,
+[data-slot="button"].xy-wx-sky-pill:active {
+  transform: scale(0.985);
+}
+
+[data-slot="button"].xy-wx-almanac-pill:focus-visible,
+[data-slot="button"].xy-wx-sky-pill:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-slot="button"].xy-wx-almanac-pill:hover,
+  [data-slot="button"].xy-wx-sky-pill:hover {
+    border-color: var(--xy-hairline);
+    background-color: var(--xy-surface-raised);
+    color: var(--xy-text);
+  }
+}
+
+.xy-wx-yi-tag,
+.xy-wx-ji-tag {
+  @apply inline-flex items-center justify-center shrink-0 font-semibold;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: var(--xy-radius-codex, 4px);
+  font-family: var(--xy-font-display);
+  font-size: 11.5px;
+  line-height: 1;
+}
+
+.xy-wx-yi-tag {
+  border-color: color-mix(in srgb, var(--xy-accent) 36%, var(--xy-hairline));
+  background-color: transparent;
+  color: var(--xy-accent);
+}
+
+.xy-wx-ji-tag {
+  border-color: color-mix(in srgb, var(--xy-seal) 38%, var(--xy-hairline));
+  background-color: transparent;
+  color: var(--xy-seal);
+}
+
+.xy-wx-almanac-sep {
+  color: var(--xy-hairline-strong);
+  font-size: 11px;
+  margin-inline: 2px;
+}
+
+.xy-wx-almanac-items {
+  @apply min-w-0 truncate;
+  color: var(--xy-text-secondary);
+}
+
+.xy-wx-moon-svg {
   @apply shrink-0;
   color: var(--xy-accent);
 }
 
-.xy-wanxiang-shortcuts button .xy-wanxiang-group-chevron {
-  width: 12px;
-  height: 12px;
+[data-slot="button"].xy-wx-cast-btn {
+  @apply inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer select-none outline-none;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 13px;
+  border: 1px solid color-mix(in oklab, var(--xy-accent) 36%, var(--xy-hairline-strong));
+  border-radius: var(--xy-radius-full);
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--xy-accent);
+  font-family: var(--xy-font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  transition:
+    border-color var(--xy-fast, 140ms) var(--xy-ease-spring),
+    background-color var(--xy-fast, 140ms) var(--xy-ease-spring),
+    color var(--xy-fast, 140ms) var(--xy-ease-spring),
+    transform 120ms var(--xy-ease-snap);
+}
+
+[data-slot="button"].xy-wx-cast-btn:active {
+  transform: scale(0.985);
+}
+
+[data-slot="button"].xy-wx-cast-btn:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-slot="button"].xy-wx-cast-btn:hover {
+    border-color: var(--xy-accent-fill);
+    background-color: var(--xy-accent-fill);
+    color: var(--xy-accent-contrast);
+  }
+}
+
+/* ==========================================================================
+   择象启盘 · 3×2 宋刻发丝格栅排印矩阵
+   ========================================================================== */
+.xy-wx-intent-hub {
+  @apply grid min-w-0;
+  gap: 16px;
+}
+
+.xy-wx-intent-head {
+  @apply flex flex-wrap items-end justify-between gap-3 min-w-0;
+}
+
+.xy-wx-intent-head-copy {
+  @apply grid min-w-0;
+  gap: 5px;
+}
+
+.xy-wx-intent-heading {
+  @apply m-0 inline-flex items-center gap-2.5;
+  color: var(--xy-text);
+  font: 600 clamp(22px, 2.2vw, 27px)/1.24 var(--xy-font-display);
+  letter-spacing: 0.02em;
+}
+
+.xy-wx-intent-heading::before {
+  content: "";
+  display: inline-block;
+  flex: 0 0 3px;
+  height: 19px;
+  border-radius: var(--xy-radius-full);
+  background-color: var(--xy-accent);
+}
+
+.xy-wx-intent-lead {
+  @apply m-0;
+  padding-inline-start: 14px;
   color: var(--xy-text-secondary);
+  font-size: 13.5px;
+  letter-spacing: -0.008em;
+  line-height: 1.5;
+}
+
+[data-slot="button"].xy-wx-browse-btn {
+  @apply inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer select-none outline-none;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--xy-radius-full);
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--xy-text-secondary);
+  font-family: var(--xy-font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition:
+    color var(--xy-fast, 140ms) var(--xy-ease-spring),
+    background-color var(--xy-fast, 140ms) var(--xy-ease-spring),
+    transform 120ms var(--xy-ease-snap);
+}
+
+[data-slot="button"].xy-wx-browse-btn:active {
+  transform: scale(0.985);
+}
+
+[data-slot="button"].xy-wx-browse-btn:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-slot="button"].xy-wx-browse-btn:hover {
+    background-color: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+}
+
+/* Apple Bento 3×2 意图矩阵：独立大圆角微抬卡面 + 悬停轻扬 */
+.xy-wx-intent-grid {
+  @apply grid min-w-0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+@media (min-width: 768px) {
+  .xy-wx-intent-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 1024px) {
-  .xy-wanxiang-featured .xy-wanxiang-shortcuts button {
-    @apply justify-start gap-2 px-3;
+  .xy-wx-intent-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
 
-  .xy-wanxiang-group-chevron {
-    margin-inline-start: auto;
+.xy-wx-intent-card {
+  --xy-intent-accent: var(--xy-accent);
+  position: relative;
+  @apply flex h-full min-w-0 flex-col justify-between;
+  gap: 14px;
+  padding: 18px 8px 16px;
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  transition:
+    background-color 150ms var(--xy-ease),
+    border-color 150ms var(--xy-ease);
+}
+
+.xy-wx-intent-card[data-intent="personality"] { --xy-intent-accent: var(--xy-accent); }
+.xy-wx-intent-card[data-intent="love"] { --xy-intent-accent: var(--xy-seal); }
+.xy-wx-intent-card[data-intent="decide"] { --xy-intent-accent: var(--xy-wuxing-wood); }
+.xy-wx-intent-card[data-intent="timing"] { --xy-intent-accent: var(--xy-wuxing-earth); }
+.xy-wx-intent-card[data-intent="cosmos"] { --xy-intent-accent: var(--xy-wuxing-water); }
+.xy-wx-intent-card[data-intent="ask-ai"] { --xy-intent-accent: var(--xy-gold); }
+
+.xy-wx-intent-card[data-featured="true"] {
+  border-top-color: var(--xy-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .xy-wx-intent-card:hover {
+    background-color: color-mix(in oklab, var(--xy-surface-sunken) 60%, transparent);
+  }
+  .xy-wx-intent-card:hover .xy-wx-intent-icon {
+    color: var(--xy-accent);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .xy-wx-intent-card:hover {
+    transform: none;
+  }
+}
+
+.xy-wx-intent-body {
+  @apply grid min-w-0;
+  gap: 12px;
+}
+
+.xy-wx-intent-card-top {
+  @apply flex items-center justify-between gap-2 min-w-0;
+}
+
+.xy-wx-intent-index {
+  @apply inline-flex items-center gap-2;
+}
+
+.xy-wx-intent-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  color: var(--xy-text-muted);
+  font-family: var(--xy-font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+}
+
+.xy-wx-intent-num {
+  font-family: var(--xy-font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--xy-text-muted);
+}
+
+.xy-wx-intent-card[data-featured="true"] .xy-wx-intent-num {
+  color: var(--xy-accent);
+}
+
+.xy-wx-intent-icon {
+  @apply inline-flex items-center justify-center shrink-0;
+  width: 28px;
+  height: 28px;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  color: var(--xy-text-secondary);
+  transition: color 150ms var(--xy-ease);
+}
+
+.xy-wx-intent-card-copy {
+  @apply grid min-w-0;
+  gap: 5px;
+}
+
+.xy-wx-intent-title {
+  @apply m-0;
+  color: var(--xy-text);
+  font-family: var(--xy-font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+
+.xy-wx-intent-sub {
+  @apply m-0;
+  color: var(--xy-text-secondary);
+  font-size: 13px;
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+
+.xy-wx-intent-actions {
+  @apply grid min-w-0;
+  gap: 4px;
+}
+
+[data-slot="button"].xy-wx-intent-main {
+  @apply flex w-full items-center justify-between gap-2.5 text-left cursor-pointer select-none outline-none;
+  height: auto;
+  min-height: 38px;
+  padding: 11px 0 4px;
+  border: 0;
+  border-top: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--xy-text);
+  font-family: var(--xy-font-ui);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  transition:
+    color 150ms var(--xy-ease-spring),
+    border-color 150ms var(--xy-ease-spring),
+    transform 120ms var(--xy-ease-snap);
+}
+
+[data-slot="button"].xy-wx-intent-main:active {
+  transform: scale(0.985);
+}
+
+[data-slot="button"].xy-wx-intent-main:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+  border-radius: var(--xy-radius-codex, 4px);
+}
+
+.xy-wx-intent-main-label {
+  @apply min-w-0 truncate;
+}
+
+.xy-wx-intent-arrow {
+  @apply shrink-0;
+  color: var(--xy-intent-accent, var(--xy-accent));
+  transition: transform 160ms var(--xy-ease-snap);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-slot="button"].xy-wx-intent-main:hover {
+    border-top-color: color-mix(in oklab, var(--xy-accent) 44%, var(--xy-hairline));
+    background: transparent;
+    color: var(--xy-accent);
+  }
+  [data-slot="button"].xy-wx-intent-main:hover .xy-wx-intent-arrow {
+    transform: translateX(4px);
+  }
+}
+
+/* 紧凑左对齐轻文字辅链：零冗余水平留白，明确弱于主入口 */
+.xy-wx-intent-alts {
+  @apply flex flex-wrap items-center min-w-0;
+  gap: 2px 8px;
+}
+
+[data-slot="button"].xy-wx-intent-alt {
+  @apply inline-flex h-auto items-center justify-start font-normal whitespace-nowrap cursor-pointer select-none outline-none;
+  min-height: 26px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: var(--xy-radius-codex, 4px);
+  background: transparent;
+  box-shadow: none;
+  color: var(--xy-text-muted);
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  transition: color 140ms var(--xy-ease-snap);
+}
+
+[data-slot="button"].xy-wx-intent-alt:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.xy-wx-intent-alt-sep {
+  color: var(--xy-hairline-strong);
+  font-size: 11px;
+  user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-slot="button"].xy-wx-intent-alt:hover {
+    background: transparent;
+    color: var(--xy-accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+/* ==========================================================================
+   页脚极简收束
+   ========================================================================== */
+
+/* ==========================================================================
+   平板与移动端精调（≤1023px & ≤767px）
+   ========================================================================== */
+@media (max-width: 1023px) {
+  .xy-wx-almanac-bar {
+    gap: 8px 12px;
+    padding: 10px 16px;
+  }
+  .xy-wx-almanac-term {
+    order: 1;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .xy-wx-almanac-term-main,
+  .xy-wx-almanac-term-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-slot="button"].xy-wx-cast-btn,
+  [data-slot="button"][data-solid-glass="button"].xy-wx-cast-btn {
+    order: 2;
+    flex: 0 0 auto;
+    height: var(--xy-touch);
+    min-height: var(--xy-touch);
+    min-width: var(--xy-touch);
+    padding: 0 12px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .xy-wx-almanac-stream {
+    order: 3;
+    flex: 1 1 100%;
+    min-width: 0;
+    padding-block: 4px;
+    padding-inline-start: 0;
+    padding-inline-end: 14px;
+    border-inline-start: 0;
+    gap: 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, black calc(100% - 16px), transparent);
+  }
+  @supports not (scrollbar-width: none){
+  .xy-wx-almanac-stream::-webkit-scrollbar {
+    display: none;
+  }
+  }
+  [data-slot="button"].xy-wx-almanac-pill,
+  [data-slot="button"].xy-wx-sky-pill {
+    flex: 0 0 auto;
+    min-height: var(--xy-touch);
+    height: var(--xy-touch);
+    min-width: var(--xy-touch);
+    padding: 4px 10px;
+    border-color: var(--xy-hairline);
+    background-color: var(--xy-surface-raised);
   }
 }
 
 @media (max-width: 767px) {
-  .xy-wanxiang-featured .xy-wanxiang-shortcuts button {
-    @apply flex-col gap-1;
+  .xy-wx-page {
+    gap: 20px;
   }
+  .xy-wx-profile-strip {
+    padding: 14px 16px;
+    gap: 10px;
+  }
+  .xy-wx-profile-actions {
+    width: 100%;
+    padding-top: 10px;
+    border-top: 1px solid var(--xy-hairline);
+  }
+  [data-slot="button"].xy-wx-profile-return,
+  [data-slot="button"].xy-wx-profile-action {
+    height: var(--xy-touch);
+    min-height: var(--xy-touch);
+    min-width: var(--xy-touch);
+  }
+  .xy-wx-almanac-term {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    column-gap: 8px;
+  }
+  .xy-wx-almanac-term-main {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .xy-wx-almanac-term-sub {
+    flex: 1 0 100%;
+    padding-inline-start: 13px;
+    font-size: 11px;
+  }
+  .xy-wx-intent-head {
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .xy-wx-intent-lead {
+    padding-inline-start: 0;
+    font-size: 12.5px;
+  }
+  .xy-wx-intent-card {
+    padding: 18px 18px 16px;
+    gap: 16px;
+  }
+  .xy-wx-intent-title {
+    font-size: 17px;
+  }
+  .xy-wx-intent-sub {
+    font-size: 12.5px;
+  }
+  [data-slot="button"].xy-wx-browse-btn {
+    height: var(--xy-touch);
+    min-height: var(--xy-touch);
+    padding: 0 12px;
+  }
+  [data-slot="button"].xy-wx-intent-main {
+    min-height: var(--xy-touch);
+  }
+  .xy-wx-intent-alts {
+    gap: 4px 10px;
+  }
+  [data-slot="button"].xy-wx-intent-alt {
+    min-height: var(--xy-touch);
+    padding: 6px 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-wx-intent-card,
+  .xy-wx-intent-icon,
+  .xy-wx-intent-arrow,
+  [data-slot="button"].xy-wx-almanac-pill,
+  [data-slot="button"].xy-wx-sky-pill,
+  [data-slot="button"].xy-wx-cast-btn,
+  [data-slot="button"].xy-wx-browse-btn,
+  [data-slot="button"].xy-wx-intent-main,
+  [data-slot="button"].xy-wx-intent-alt {
+    transition: none;
+  }
+  [data-slot="button"].xy-wx-almanac-pill:active,
+  [data-slot="button"].xy-wx-sky-pill:active,
+  [data-slot="button"].xy-wx-cast-btn:active,
+  [data-slot="button"].xy-wx-browse-btn:active,
+  [data-slot="button"].xy-wx-intent-main:active {
+    transform: none;
+  }
+}
 }

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import "/src/styles/entry.ts";
-import "/src/ai/aiChatLayout.css";
+import "/src/ai/ai-chat-layout.css";
 import "/src/ai/aiResponsive.css";
 import { applyThemeCssVariables } from "/src/theme/themeConfig.ts";
 import { applyPaperTone } from "/src/shell/appearance.ts";

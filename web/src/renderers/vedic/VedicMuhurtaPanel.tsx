@@ -1,10 +1,12 @@
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { Table as SharedTable } from "@/components/ui/table";
 import { Card as SharedCard } from "@/components/ui/card";
 import { INFO_CARD } from "@/components/shared/surfaces";
 import { SectionHeader as SharedSectionHeader } from "@/components/shared/SectionHeader";
 import React from 'react';
+import { hasIndiaValue, INDIA_MISSING_TEXT, indiaText } from './vedicChartDisplay';
 import { INDIA_PLANET_CN_NAMES } from './vedicConstants';
+import { asRecord, asRecordArray } from './vedicTypes';
 
 /**
  * 择时全量面板 —— 只渲染原生 Rust jyotish.muhurta 真值
@@ -20,14 +22,12 @@ import { INDIA_PLANET_CN_NAMES } from './vedicConstants';
  */
 
 export interface VedicMuhurtaPanelProps {
-  jyotish?: any;
+  jyotish?: unknown;
 }
 
-const MISSING = '未取数';
-
-const hasValue = (value: any): boolean => value !== undefined && value !== null && value !== '';
-
-const text = (value: any): string => (hasValue(value) ? String(value) : MISSING);
+const MISSING = INDIA_MISSING_TEXT;
+const hasValue = hasIndiaValue;
+const text = indiaText;
 
 /** 原生吉凶枚举键的中文读数；键缺省时回退显示原生键本身。 */
 const NATURE_CN: Record<string, string> = {
@@ -38,42 +38,43 @@ const NATURE_CN: Record<string, string> = {
   bad: '凶',
 };
 
-const natureText = (nature: any): string => {
+const natureText = (nature: unknown): string => {
   if (!hasValue(nature)) return MISSING;
   const key = String(nature);
   return NATURE_CN[key] ? `${NATURE_CN[key]} ${key}` : key;
 };
 
-const boolText = (value: any): string => (typeof value === 'boolean' ? (value ? '是' : '否') : MISSING);
+const boolText = (value: unknown): string => (typeof value === 'boolean' ? (value ? '是' : '否') : MISSING);
 
 /** 原生 weekday 索引：0=星期日 … 6=星期六（Rust BirthTime::weekday 与 vara 同口径）。 */
 const WEEKDAY_CN = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
-const weekdayText = (weekday: any): string => {
+const weekdayText = (weekday: unknown): string => {
   if (typeof weekday !== 'number' || !Number.isFinite(weekday)) return MISSING;
   const label = WEEKDAY_CN[weekday];
   return label ? `${label}（weekday ${weekday}）` : `weekday ${weekday}`;
 };
 
-const jdText = (value: any): string =>
+const jdText = (value: unknown): string =>
   typeof value === 'number' && Number.isFinite(value) ? String(value) : MISSING;
 
-const planetName = (id: any): string => {
+const planetName = (id: unknown): string => {
   if (!hasValue(id)) return MISSING;
   const key = String(id);
   const cn = INDIA_PLANET_CN_NAMES[key];
   return cn && cn !== key ? `${cn}（${key}）` : key;
 };
 
-const timeRangeText = (row: any): string => {
-  const start = text(row?.start);
-  const end = text(row?.end);
+const timeRangeText = (row: unknown): string => {
+  const rec = asRecord(row);
+  const start = text(rec?.start);
+  const end = text(rec?.end);
   return start === MISSING && end === MISSING ? MISSING : `${start} ~ ${end}`;
 };
 
 const DAY_NIGHT_CN: Record<string, string> = { day: '昼', night: '夜' };
 
-const periodText = (period: any): string => {
+const periodText = (period: unknown): string => {
   if (!hasValue(period)) return MISSING;
   const key = String(period);
   return DAY_NIGHT_CN[key] ? `${DAY_NIGHT_CN[key]}（${key}）` : key;
@@ -85,39 +86,48 @@ const Section: React.FC<{ testId: string; title: string; children: React.ReactNo
   children,
 }) => (
   <div data-testid={testId} style={{ marginTop: 10 }}>
-    <div className="horosa-india-card-note">{title}</div>
+    <div className="xuanyu-india-card-note">{title}</div>
     {children}
   </div>
 );
 
 const MissingNote: React.FC<{ what: string }> = ({ what }) => (
-  <ResultFeedback className="horosa-india-card-note" status={<>
-    本次排盘未返回原生 {what}，未取数。
+  <ResultFeedback className="xuanyu-india-card-note" status={<>
+    当前盘面暂未生成{what}，请重新排盘。
   </>} />
 );
 
+function MuhurtaScrollTable({ headers, children }: { headers: readonly string[]; children: React.ReactNode }) {
+  return (
+    <SharedTable density="compact" containerProps={{ style: { overflowX: 'auto' } }} className="xuanyu-india-shad-table">
+      <thead><tr>{headers.map((h) => <th key={h}>{h}</th>)}</tr></thead>
+      <tbody>{children}</tbody>
+    </SharedTable>
+  );
+}
+
 export const VedicMuhurtaPanel: React.FC<VedicMuhurtaPanelProps> = ({ jyotish }) => {
-  const muhurta = jyotish?.muhurta && typeof jyotish.muhurta === 'object' ? jyotish.muhurta : null;
+  const muhurta = asRecord(asRecord(jyotish)?.muhurta);
+  const panelHeader = (
+    <SharedSectionHeader title={<>Muhurta 择时全量 · 出生须臾 / 30 须臾表 / Hora / Choghadia / Panchaka / Abhijit</>}
+      titleAs="h3" titleClassName="xuanyu-info-card-title" />
+  );
 
   if (!muhurta) {
     return (
-      <SharedCard as="div" size="sm" className={`${INFO_CARD} horosa-info-card`} data-testid="vedic-muhurta-panel">
-        <SharedSectionHeader title={<>
-          Muhurta 择时全量 · 出生须臾 / 30 须臾表 / Hora / Choghadia / Panchaka / Abhijit
-        </>} titleAs="h3" titleClassName="horosa-info-card-title" />
-        <ResultFeedback className="horosa-india-card-note" status={<>
-          本次排盘未返回原生择时数据（jyotish.muhurta 缺失），未取数。
-        </>} />
+      <SharedCard as="div" size="sm" className={`${INFO_CARD} xuanyu-info-card`} data-testid="vedic-muhurta-panel">
+        {panelHeader}
+        <ResultFeedback className="xuanyu-india-card-note" status={<>当前盘面暂未生成 Muhurta 择时数据，请重新排盘。</>} />
       </SharedCard>
     );
   }
 
-  const birth = muhurta.birthMuhurta && typeof muhurta.birthMuhurta === 'object' ? muhurta.birthMuhurta : null;
-  const table = muhurta.muhurtaTable && typeof muhurta.muhurtaTable === 'object' ? muhurta.muhurtaTable : null;
-  const hora = muhurta.horaTable && typeof muhurta.horaTable === 'object' ? muhurta.horaTable : null;
-  const choghadia = muhurta.choghadia && typeof muhurta.choghadia === 'object' ? muhurta.choghadia : null;
-  const panchaka = muhurta.panchaka && typeof muhurta.panchaka === 'object' ? muhurta.panchaka : null;
-  const abhijit = muhurta.abhijit && typeof muhurta.abhijit === 'object' ? muhurta.abhijit : null;
+  const birth = asRecord(muhurta.birthMuhurta);
+  const table = asRecord(muhurta.muhurtaTable);
+  const hora = asRecord(muhurta.horaTable);
+  const choghadia = asRecord(muhurta.choghadia);
+  const panchaka = asRecord(muhurta.panchaka);
+  const abhijit = asRecord(muhurta.abhijit);
 
   const periods: Array<{ key: 'day' | 'night'; label: string }> = [
     { key: 'day', label: '昼 15 须臾' },
@@ -125,21 +135,19 @@ export const VedicMuhurtaPanel: React.FC<VedicMuhurtaPanelProps> = ({ jyotish })
   ];
 
   return (
-    <SharedCard as="div" size="sm" className={`${INFO_CARD} horosa-info-card`} data-testid="vedic-muhurta-panel">
-      <SharedSectionHeader title={<>
-        Muhurta 择时全量 · 出生须臾 / 30 须臾表 / Hora / Choghadia / Panchaka / Abhijit
-      </>} titleAs="h3" titleClassName="horosa-info-card-title" />
+    <SharedCard as="div" size="sm" className={`${INFO_CARD} xuanyu-info-card`} data-testid="vedic-muhurta-panel">
+      {panelHeader}
 
-      {hasValue(muhurta.vedicDate) && <div className="horosa-india-card-note" data-testid="muhurta-vedic-day">
+      {hasValue(muhurta.vedicDate) && <div className="xuanyu-india-card-note" data-testid="muhurta-vedic-day">
         出生吠陀日：{text(muhurta.vedicDate)} · {weekdayText(muhurta.vedicWeekday)}。以日出为日界，日出前沿用前一天。
       </div>}
 
-      <Section testId="muhurta-birth-section" title="出生须臾 Birth Muhurta（原生 birthMuhurta）">
+      <Section testId="muhurta-birth-section" title="出生须臾 Birth Muhurta">
         {!birth ? (
-          <MissingNote what="出生须臾（muhurta.birthMuhurta）" />
+          <MissingNote what="出生须臾" />
         ) : (
           <>
-            <SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="horosa-india-shad-table">
+            <SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="xuanyu-india-shad-table">
               <tbody>
                 <tr>
                   <td>时段</td>
@@ -152,7 +160,7 @@ export const VedicMuhurtaPanel: React.FC<VedicMuhurtaPanelProps> = ({ jyotish })
                 <tr>
                   <td>名称</td>
                   <td data-testid="muhurta-birth-name">
-                    <strong className="horosa-india-emph">{text(birth.name)}</strong>
+                    <strong className="xuanyu-india-emph">{text(birth.name)}</strong>
                     {hasValue(birth.nameEn) ? ` · ${birth.nameEn}` : ''}
                   </td>
                 </tr>
@@ -175,145 +183,99 @@ export const VedicMuhurtaPanel: React.FC<VedicMuhurtaPanelProps> = ({ jyotish })
               </tbody>
             </SharedTable>
             {birth.isAbhijit === true && (
-              <div className="horosa-india-card-note" data-testid="muhurta-birth-abhijit">
-                Abhijit 须臾 · {birth.abhijitAuspicious === false ? '周三不取吉' : birth.abhijitAuspicious === true ? '本吠陀日取吉' : '吉否未取数'}
+              <div className="xuanyu-india-card-note" data-testid="muhurta-birth-abhijit">
+                Abhijit 须臾 · {birth.abhijitAuspicious === false ? '周三不取吉' : birth.abhijitAuspicious === true ? '本吠陀日取吉' : '吉否待定'}
               </div>
             )}
           </>
         )}
       </Section>
 
-      <Section testId="muhurta-table-section" title="30 须臾表（昼/夜各 15，原生 muhurtaTable）">
+      <Section testId="muhurta-table-section" title="30 须臾表（昼/夜各 15）">
         {!table ? (
-          <MissingNote what="须臾表（muhurta.muhurtaTable）" />
+          <MissingNote what="须臾表" />
         ) : (
           periods.map(({ key, label }) => {
-            const rows = Array.isArray(table[key]) ? table[key] : null;
+            const rows = Array.isArray(table[key]) ? asRecordArray(table[key]) : null;
             if (!rows) {
               return (
                 <div key={key} data-testid={`muhurta-${key}-missing`}>
-                  <div className="horosa-india-card-note">{label}</div>
-                  <ResultFeedback className="horosa-india-card-note" status={<>本次排盘未返回原生{label}数据，未取数。</>} />
+                  <div className="xuanyu-india-card-note">{label}</div>
+                  <ResultFeedback className="xuanyu-india-card-note" status={<>当前盘面暂未生成{label}数据。</>} />
                 </div>
               );
             }
             return (
               <div key={key} style={{ marginTop: 4 }}>
-                <div className="horosa-india-card-note">{label}</div>
-                
-                  <SharedTable density="compact" containerProps={{"style":{ overflowX: 'auto' }}} className="horosa-india-shad-table">
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>名称</th>
-                        <th>梵名</th>
-                        <th>主神</th>
-                        <th>吉凶</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((row: any, index: number) => (
-                        <tr key={hasValue(row?.index) ? row.index : index} data-testid={`muhurta-${key}-${hasValue(row?.index) ? row.index : index + 1}`}>
-                          <td>{text(row?.index)}</td>
-                          <td>{text(row?.name)}{row?.isAbhijit === true ? '（Abhijit）' : ''}</td>
-                          <td>{text(row?.nameEn)}</td>
-                          <td>{text(row?.lord)}</td>
-                          <td>{natureText(row?.nature)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </SharedTable>
-                
+                <div className="xuanyu-india-card-note">{label}</div>
+                <MuhurtaScrollTable headers={['#', '名称', '梵名', '主神', '吉凶']}>
+                  {rows.map((row, index) => (
+                    <tr key={String(hasValue(row.index) ? row.index : index)} data-testid={`muhurta-${key}-${String(hasValue(row.index) ? row.index : index + 1)}`}>
+                      <td>{text(row.index)}</td>
+                      <td>{text(row.name)}{row.isAbhijit === true ? '（Abhijit）' : ''}</td>
+                      <td>{text(row.nameEn)}</td>
+                      <td>{text(row.lord)}</td>
+                      <td>{natureText(row.nature)}</td>
+                    </tr>
+                  ))}
+                </MuhurtaScrollTable>
               </div>
             );
           })
         )}
       </Section>
 
-      <Section testId="muhurta-hora-section" title="Hora 昼夜时（各 12 段，原生 horaTable）">
+      <Section testId="muhurta-hora-section" title="Hora 昼夜时（各 12 段）">
         {!hora || !Array.isArray(hora.rows) ? (
-          <MissingNote what="Hora 表（muhurta.horaTable）" />
+          <MissingNote what="Hora 表" />
         ) : (
           <>
-            <div className="horosa-india-card-note" data-testid="muhurta-hora-weekday">
+            <div className="xuanyu-india-card-note" data-testid="muhurta-hora-weekday">
               值日：{weekdayText(hora.weekday)}
             </div>
-            
-              <SharedTable density="compact" containerProps={{"style":{ overflowX: 'auto' }}} className="horosa-india-shad-table">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>时段</th>
-                    <th>主曜</th>
-                    <th>起止</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {hora.rows.map((row: any, index: number) => (
-                    <tr key={hasValue(row?.index) ? row.index : index} data-testid={`hora-${hasValue(row?.index) ? row.index : index + 1}`}>
-                      <td>{text(row?.index)}</td>
-                      <td>{periodText(row?.period)}</td>
-                      <td>
-                        {hasValue(row?.lordCN)
-                          ? `${row.lordCN}（${text(row?.lord)}）`
-                          : planetName(row?.lord)}
-                      </td>
-                      <td>{timeRangeText(row)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </SharedTable>
-            
+            <MuhurtaScrollTable headers={['#', '时段', '主曜', '起止']}>
+              {asRecordArray(hora.rows).map((row, index) => (
+                <tr key={String(hasValue(row.index) ? row.index : index)} data-testid={`hora-${String(hasValue(row.index) ? row.index : index + 1)}`}>
+                  <td>{text(row.index)}</td>
+                  <td>{periodText(row.period)}</td>
+                  <td>{hasValue(row.lordCN) ? `${row.lordCN}（${text(row.lord)}）` : planetName(row.lord)}</td>
+                  <td>{timeRangeText(row)}</td>
+                </tr>
+              ))}
+            </MuhurtaScrollTable>
           </>
         )}
       </Section>
 
-      <Section testId="muhurta-choghadia-section" title="Choghadia 昼夜八段（原生 choghadia）">
+      <Section testId="muhurta-choghadia-section" title="Choghadia 昼夜八段">
         {!choghadia || !Array.isArray(choghadia.rows) ? (
-          <MissingNote what="Choghadia 表（muhurta.choghadia）" />
+          <MissingNote what="Choghadia 表" />
         ) : (
           <>
-            <div className="horosa-india-card-note" data-testid="muhurta-choghadia-weekday">
+            <div className="xuanyu-india-card-note" data-testid="muhurta-choghadia-weekday">
               值日：{weekdayText(choghadia.weekday)}
             </div>
-            
-              <SharedTable density="compact" containerProps={{"style":{ overflowX: 'auto' }}} className="horosa-india-shad-table">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>时段</th>
-                    <th>名称</th>
-                    <th>吉凶</th>
-                    <th>主曜</th>
-                    <th>起止</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {choghadia.rows.map((row: any, index: number) => (
-                    <tr key={`${row?.period ?? ''}-${hasValue(row?.index) ? row.index : index}`} data-testid={`choghadia-${hasValue(row?.index) ? row.index : index + 1}`}>
-                      <td>{text(row?.index)}</td>
-                      <td>{periodText(row?.period)}</td>
-                      <td>
-                        {text(row?.cn)}
-                        {hasValue(row?.key) ? `（${row.key}）` : ''}
-                      </td>
-                      <td>{natureText(row?.nature)}</td>
-                      <td>{planetName(row?.planet)}</td>
-                      <td>{timeRangeText(row)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </SharedTable>
-            
+            <MuhurtaScrollTable headers={['#', '时段', '名称', '吉凶', '主曜', '起止']}>
+              {asRecordArray(choghadia.rows).map((row, index) => (
+                <tr key={`${String(row.period ?? '')}-${String(hasValue(row.index) ? row.index : index)}`} data-testid={`choghadia-${String(hasValue(row.index) ? row.index : index + 1)}`}>
+                  <td>{text(row.index)}</td>
+                  <td>{periodText(row.period)}</td>
+                  <td>{text(row.cn)}{hasValue(row.key) ? `（${row.key}）` : ''}</td>
+                  <td>{natureText(row.nature)}</td>
+                  <td>{planetName(row.planet)}</td>
+                  <td>{timeRangeText(row)}</td>
+                </tr>
+              ))}
+            </MuhurtaScrollTable>
           </>
         )}
       </Section>
 
-      <Section testId="muhurta-panchaka-section" title="Panchaka 五忌（原生 panchaka）">
+      <Section testId="muhurta-panchaka-section" title="Panchaka 五忌">
         {!panchaka ? (
-          <MissingNote what="Panchaka 判定（muhurta.panchaka）" />
+          <MissingNote what="Panchaka 判定" />
         ) : (
-          <SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="horosa-india-shad-table">
+          <SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="xuanyu-india-shad-table">
             <tbody>
               <tr>
                 <td>余数</td>
@@ -330,7 +292,7 @@ export const VedicMuhurtaPanel: React.FC<VedicMuhurtaPanelProps> = ({ jyotish })
               <tr>
                 <td>读数</td>
                 <td data-testid="muhurta-panchaka-label">
-                  <strong className="horosa-india-emph">{text(panchaka.typeLabel)}</strong>
+                  <strong className="xuanyu-india-emph">{text(panchaka.typeLabel)}</strong>
                 </td>
               </tr>
               <tr>
@@ -342,11 +304,11 @@ export const VedicMuhurtaPanel: React.FC<VedicMuhurtaPanelProps> = ({ jyotish })
         )}
       </Section>
 
-      <Section testId="muhurta-abhijit-section" title="Abhijit 至吉须臾（原生 abhijit）">
+      <Section testId="muhurta-abhijit-section" title="Abhijit 至吉须臾">
         {!abhijit ? (
-          <MissingNote what="Abhijit 吉时（muhurta.abhijit）" />
+          <MissingNote what="Abhijit 吉时" />
         ) : (
-          <SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="horosa-india-shad-table">
+          <SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="xuanyu-india-shad-table">
             <tbody>
               <tr>
                 <td>须臾序号</td>
@@ -365,8 +327,8 @@ export const VedicMuhurtaPanel: React.FC<VedicMuhurtaPanelProps> = ({ jyotish })
         )}
       </Section>
 
-      <div className="horosa-india-card-note">
-        所有须臾 / Hora / Choghadia 窗口均由原生内核按真实日出日落切分；未取数项不回退示例时刻。
+      <div className="xuanyu-india-card-note">
+        所有须臾 / Hora / Choghadia 窗口均按真实日出日落切分，暂缺项不显示推测时刻。
       </div>
     </SharedCard>
   );

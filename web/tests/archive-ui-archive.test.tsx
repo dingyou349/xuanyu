@@ -13,7 +13,7 @@ import {
   IDBDatabase as FakeDatabase,
 } from "fake-indexeddb";
 import App from "../src/App";
-import { getSessionGeneration, logout, setSession } from "../src/api";
+import { applicationApiBase, getSessionGeneration, logout, setSession } from "../src/api";
 import { archiveRepository } from "../src/archive/repository";
 import { exportBackup } from "../src/archive/backup";
 import { SavePanel, type SaveOperation } from "../src/archive/SavePanel";
@@ -23,6 +23,35 @@ import type { ArchiveRecord } from "../src/archive/types";
 import completePc from "../../pc-contract/fixtures/complete-natal.json";
 import { a, b, calculate, chart, delayRouteRead, server, uploads } from "./helpers/archiveUiHarness";
 import { cloudSaveReceipt, isCloudSummaries } from "./helpers/cloudArchiveResponses";
+import { saveCaseTurn } from "../src/ai/caseConversation";
+
+it("案例问策按本机档案身份打开同名记录各自的对话和原技法", async () => {
+  server();
+  const first = await archiveRepository.saveLocal(chart, { name: "同名合成案例", notes: "第一份" });
+  const second = await archiveRepository.saveLocal(chart, { name: "同名合成案例", notes: "第二份" });
+  const rows = [{ record: first, id: "one", text: "第一份研判" }, { record: second, id: "two", text: "第二份研判" }];
+  localStorage.setItem("xuanyu.ai.sessions.v2", JSON.stringify(rows.map(({ id, text }) => ({
+    id, title: text, createdAt: 1, updatedAt: 2,
+    messages: [{ id: `q-${id}`, role: "user", content: "这个案例怎么分析？", createdAt: 1 },
+      { id: `a-${id}`, role: "assistant", content: "合成回答 " + text, createdAt: 2 }],
+  }))));
+  for (const { record, id } of rows) saveCaseTurn(`${applicationApiBase}|anonymous`, `a-${id}`, {
+    sources: [{ origin: "local", id: record.id, kind: record.recordType, name: record.name }],
+    techniques: ["bazi"], materialIds: ["missing-fixture"],
+  });
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "命盘" }));
+  const row = (await screen.findByText("第一份")).closest("article")!;
+  fireEvent.click(within(row).getByRole("button", { name: "案例问策" }));
+  await waitFor(() => expect(window.location.hash).toBe("#ai"));
+  expect(await screen.findByLabelText("灵枢智能体中枢")).toBeVisible();
+  expect(await screen.findByRole("button", { name: "历史卷宗" })).toBeEnabled();
+  fireEvent.click(screen.getByRole("button", { name: "历史卷宗" }));
+  const drawer = within(await screen.findByRole("dialog"));
+  expect(drawer.getByText("第一份研判")).toBeVisible();
+  fireEvent.click(drawer.getByText("第一份研判"));
+  expect(await screen.findByText("这个案例怎么分析？")).toBeVisible();
+});
 
 async function expectPreservedPcArchive() {
   expect(await screen.findByRole("status", { name: "占星本命" })).toHaveTextContent("旧格式本命档案暂不可查看");
@@ -59,7 +88,7 @@ it("local archive edits, searches, confirms deletion and preserves original sett
     target: { value: "新备注" },
   });
   await screen.findByText("新名称");
-  fireEvent.click(within(screen.getByRole("navigation", { name: "主导航" })).getByRole("button", { name: "观象" }));
+  fireEvent.click(within(screen.getByRole("navigation", { name: "主导航" })).getByRole("button", { name: "问策" }));
   fireEvent.click(screen.getByRole("button", { name: "命盘" }));
   expect(await screen.findByLabelText("搜索档案")).toHaveValue("新备注");
   await screen.findByText("新名称");

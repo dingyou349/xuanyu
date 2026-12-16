@@ -1,6 +1,11 @@
 import { chooseSelectValue, chooseSelectElementValue } from "./helpers/select";
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { computeLiuyaoCase } from "../src/platform/liuyao/compute";
@@ -18,14 +23,14 @@ const chart = { kind: "guazhan", params };
 const four = new Set(["长生", "帝旺", "墓", "绝"]);
 const settingKey = "horosa.liuyao.settings.v1";
 
-beforeEach(() => { localStorage.clear(); __resetTechniqueSnapshots(); });
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); });
 afterEach(() => __resetTechniqueSnapshots());
 
 it("十二宫与生旺墓绝切换同时作用于本卦和装卦表，预设生效且不改变卦象", async () => {
   const onSaveParams = vi.fn();
   const initial = computeLiuyaoCase(params);
   expect(initial.ok).toBe(true);
-  const rawStages = [...initial.analysis.yaos].sort((a, b) => b.pos - a.pos).map(y => y.changsheng).filter(Boolean);
+  const rawStages = [...initial.analysis!.yaos!].sort((a, b) => b.pos - a.pos).map(y => y.changsheng).filter(Boolean) as string[];
   expect(rawStages.some(stage => !four.has(stage))).toBe(true);
   render(<LiuYaoNativeBoard chart={chart} onSaveParams={onSaveParams} />);
   const main = await screen.findByTestId("liuyao-hex-ben");

@@ -24,26 +24,62 @@ function requestDownloadConsent(id: number, group: BrowserAssetGroup, plan: Brow
 const needExtendedEphemeris = new Error("需要下载历史星历");
 let historicalFiles: Map<string, Uint8Array> | undefined;
 
-async function loadEngine(root: string, assets: BrowserCalculationAssets, id: number): Promise<WasmCore> {
+let sharedModule: { sha256: string; module: WebAssembly.Module } | undefined;
+const cachedCoreEphemeris = new Map<string, Uint8Array<ArrayBuffer>>();
+
+async function loadEngine(
+  root: string,
+  assets: BrowserCalculationAssets,
+  id: number,
+  providedModule?: WebAssembly.Module,
+): Promise<WasmCore> {
   const available = new Map<string, Uint8Array<ArrayBuffer>>();
+  const skipUrls = new Set<string>();
   const historical = new Set(assets.extendedEphemeris?.bundles.flatMap(bundle => bundle.files.map(file => file.name)));
+  const existingModule = providedModule ?? (sharedModule?.sha256 === assets.wasm.sha256 ? sharedModule.module : undefined);
+  if (existingModule) {
+    skipUrls.add(assets.wasm.url);
+  }
+  for (const ephe of assets.ephemeris) {
+    const cached = cachedCoreEphemeris.get(ephe.url);
+    if (cached && cached.byteLength === ephe.size) {
+      available.set(ephe.url, cached);
+      skipUrls.add(ephe.url);
+    }
+  }
   try {
     await loadBrowserAssetGroup(root, assets, "core", {
       authorizeDownload: plan => requestDownloadConsent(id, "core", plan),
       progress: progress => showProgress(id, "core", progress),
-      onAsset: (asset, bytes) => available.set(asset.url, bytes),
+      skipUrls: skipUrls.size > 0 ? skipUrls : undefined,
+      onPersistWarning: message => self.postMessage({ id, type: "persist-warning", message }),
+      onAsset: (asset, bytes) => {
+        available.set(asset.url, bytes);
+        if (asset.url !== assets.wasm.url) {
+          cachedCoreEphemeris.set(asset.url, bytes);
+        }
+      },
     });
     const wasm = available.get(assets.wasm.url);
-    if (!wasm) throw new Error("浏览器计算引擎缺失");
+    if (!wasm && !existingModule) throw new Error("浏览器计算引擎缺失");
     const core = await loadWasmCore({
       wasmUrl: new URL(assets.wasm.url, root),
-      wasmBytes: wasm.buffer,
+      wasmBytes: existingModule ? undefined : wasm?.buffer,
+      wasmModule: existingModule,
       loadEphemeris(name) {
         if (!historical.has(name)) return undefined;
         if (!historicalFiles) throw needExtendedEphemeris;
         return historicalFiles.get(name);
       },
     });
+    if (!existingModule) {
+      sharedModule = { sha256: assets.wasm.sha256, module: core.compiledModule };
+      try {
+        self.postMessage({ type: "wasm-module-compiled", sha256: assets.wasm.sha256, module: core.compiledModule });
+      } catch {
+        // Older environments that cannot structured-clone WebAssembly.Module still work via cache.
+      }
+    }
     for (const { name, url } of assets.ephemeris) {
       const bytes = available.get(url);
       if (!bytes) throw new Error("浏览器星历文件缺失");
@@ -62,6 +98,7 @@ async function loadHistoricalFiles(root: string, assets: BrowserCalculationAsset
     await loadBrowserAssetGroup(root, assets, "history", {
       authorizeDownload: plan => requestDownloadConsent(id, "history", plan),
       progress: progress => showProgress(id, "history", progress),
+      onPersistWarning: message => self.postMessage({ id, type: "persist-warning", message }),
       onAsset: (asset, bytes) => {
         for (const file of bundles.get(asset.url)!.files) {
           files.set(file.name, bytes.subarray(file.offset, file.offset + file.size));
@@ -92,14 +129,14 @@ function localRequestId(): string {
 let initialization: Promise<WasmCore> | undefined;
 
 async function calculate(request: BrowserCalculationRequest): Promise<void> {
-  const { id, path, body, query, root, assets } = request;
+  const { id, path, body, query, root, assets, compiledWasm } = request;
   const context = JSON.stringify({
     path, query, engineVersion: assets.engineVersion, catalogVersion: assets.catalogVersion,
     requestId: path === "/api/v1/calculate" ? localRequestId() : undefined,
   });
   const json = `${context.slice(0, -1)},"body":${body}}`;
   const now = localNow(new Date());
-  const getCore = () => initialization ??= loadEngine(root, assets, id);
+  const getCore = () => initialization ??= loadEngine(root, assets, id, compiledWasm);
   let core: WasmCore;
   try {
     core = await getCore();

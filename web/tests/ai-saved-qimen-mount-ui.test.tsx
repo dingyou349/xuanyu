@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { AIPanel } from '../src/AIPanel';
 import { buildLocalQimenChart } from '../src/platform/qimen/route';
 import { computeQimenFull } from '../src/platform/qimen/qimenAdapter';
+import { closeAiTechniqueDetails, openAiContextPreview, openAiTechniqueDetails } from './helpers/aiWorkspaceNavigation';
 
 const { getLocal, listLocal } = vi.hoisted(() => ({ getLocal: vi.fn(), listLocal: vi.fn() }));
 vi.mock('../src/archive/repository', () => ({ archiveRepository: { getLocal, listLocal } }));
@@ -15,11 +16,13 @@ it('AI 选择奇门事盘后，发送预览使用该档案的九宫结果', asyn
   const record = { id: 'case-id', name: '奇门合成事盘', recordType: 'case', chart, settings: {} };
   listLocal.mockResolvedValue([record]); getLocal.mockResolvedValue(record);
   render(<AIPanel />);
-  await within(screen.getByLabelText('本人命盘')).findByRole('option', { name: /奇门合成事盘/ });
-  fireEvent.change(screen.getByLabelText('本人命盘'), { target: { value: 'local:case-id' } });
-  await waitFor(() => expect(screen.getByLabelText('本人命盘')).toHaveValue('local:case-id'));
+  const d1 = await openAiTechniqueDetails(false);
+  await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /奇门合成事盘/ });
+  fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:case-id' } });
+  await waitFor(() => expect(within(d1).getByLabelText('本人命盘')).toHaveValue('local:case-id'));
+  await closeAiTechniqueDetails();
   fireEvent.change(screen.getByRole('textbox', { name: '输入研判问题' }), { target: { value: '分析奇门事盘' } });
-  fireEvent.click(within(screen.getByTestId('ai-send-context-preview')).getByRole('button', { name: '详情' }));
-  await waitFor(() => expect(screen.getByTestId('ai-send-system-preview')).toHaveTextContent('2026-06-21 23:30'));
-  expect(screen.getByTestId('ai-send-system-preview')).toHaveTextContent('九宫');
+  const preview = openAiContextPreview();
+  await waitFor(() => expect(preview).toHaveTextContent('2026-06-21 23:30'));
+  expect(preview).toHaveTextContent('九宫');
 });

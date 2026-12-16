@@ -14,7 +14,7 @@ export function issueKey(suite, file, name, kind = 'case') {
 function fileName(name, context) {
   let absolute = name;
   if (!isAbsolute(name)) {
-    const prefix = context.suite === 'web' ? 'web' : 'backend/cloud-node';
+    const prefix = context.suite === 'web' ? 'web' : 'backend/cloud-go';
     absolute = resolve(context.root, name.startsWith(`${prefix}/`) ? name : join(prefix, name));
   }
   const rel = relative(context.root, absolute);

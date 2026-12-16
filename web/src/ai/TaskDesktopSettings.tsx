@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../components/ui/button';
 import { Checkbox } from '../components/ui/checkbox';
-import { XQToastNotice } from '../components/xq-ui/XQToast';
+import { ToastNotice } from '../components/shared/ToastHost';
 import { browserDesktopNotificationEnvironment, DESKTOP_TASK_PREF_EVENT, desktopTaskNotificationsEnabled,
   sendDesktopTestNotification, setDesktopTaskNotifications, type DesktopNotificationEnvironment } from './desktopTaskNotifications';
 
@@ -50,7 +50,7 @@ export function TaskDesktopSettings({ owner, isCurrent, environment }: Props) {
     finally { if (current()) setBusy(false); }
   }
   return <div className="ai-desktop-notice-settings">
-    <XQToastNotice message={error} tone="danger" onConsumed={() => setError('')} />
+    <ToastNotice message={error} tone="danger" onConsumed={() => setError('')} />
     <label className="ai-task-toggle"><Checkbox className="ai-task-checkbox" aria-label="系统通知" checked={enabled} disabled={!env || busy}
       onCheckedChange={checked => void change(checked === true)} />系统通知</label>
     <Button unstyled type="button" disabled={!env || !enabled || busy} onClick={() => void test()}>测试通知</Button>

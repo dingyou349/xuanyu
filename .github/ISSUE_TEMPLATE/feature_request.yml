@@ -1,0 +1,24 @@
+name: Feature Request / 功能建议
+description: Propose a new traditional technique view, UX improvement, or self-hosting capability / 建议新功能、界面体验改进或自托管增强
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use Case / 使用场景
+      description: What problem are you trying to solve or what experience would you like to improve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / 期望方案
+      description: Describe how you envision this working.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References / 参考来源
+      description: Traditional texts, UX references, or related issues (optional).

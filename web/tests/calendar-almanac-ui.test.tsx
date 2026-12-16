@@ -135,7 +135,7 @@ describe("黄历月历、日课和年度榜联动", () => {
     fireEvent.blur(screen.getByLabelText("黄历年"));
     await waitFor(() => {
       const text = screen.getByLabelText("选中日农历详情").textContent || "";
-      expect(text).toContain("奇门年卦：未取数（该年不在年卦表 1–10230 内");
+      expect(text).toContain("奇门年卦：暂无数据（该年不在年卦表 1–10230 内");
       expect(text).not.toContain("/gua/desc");
     });
   });
@@ -175,5 +175,16 @@ describe("黄历月历、日课和年度榜联动", () => {
     expect(hours).toHaveFocus();
     expect(within(hours).getByRole("table", { name: "时辰吉凶" })).toBeInTheDocument();
     expect(screen.queryByText("交叉校验")).not.toBeInTheDocument();
+  });
+
+  it("老黄历月历支持用事吉日高亮筛选并统计命中天数", () => {
+    render(<CalendarAlmanacBoard chart={chart} />);
+    const filterBar = screen.getByRole("group", { name: "本月用事吉日高亮筛选" });
+    fireEvent.click(within(filterBar).getByRole("button", { name: "嫁娶" }));
+    expect(within(filterBar).getByRole("status")).toHaveTextContent(/本月宜「嫁娶」共 \d+ 日/);
+    const grid = screen.getByRole("grid", { name: "老黄历月历" });
+    expect(grid.querySelectorAll(".is-event-good").length).toBeGreaterThan(0);
+    fireEvent.click(within(filterBar).getByRole("button", { name: "全部" }));
+    expect(grid.querySelectorAll(".is-event-good")).toHaveLength(0);
   });
 });

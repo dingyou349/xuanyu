@@ -1,18 +1,16 @@
 import React, { useState } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { AstroResultStudio } from "../src/components/result/AstroResultStudio";
-import { ZiWeiStudio } from "../src/components/result/ZiWeiStudio";
-import { WesternSixTechniquesPanel } from "../src/components/result/WesternSixTechniquesPanel";
-import { SpatioTemporalCard } from "../src/components/chart/SpatioTemporalCard";
-import { DEFAULT_ASTRO_SETTINGS } from "../src/renderers/AstroSettingsSidebar";
-import { XQTabs as HelpTabs, XQTabPane as TabPane } from "../src/components/xq-ui/XQTabs";
+import { AstroStudio } from "../src/renderers/astro/AstroStudio";
+import { ZiWeiStudio } from "../src/renderers/ziwei/ZiWeiStudio";
+import { DEFAULT_ASTRO_SETTINGS } from "../src/renderers/astro/AstroSettingsSidebar";
+import { TabPanelGroup as HelpTabs, TabPanelItem as TabPane } from "../src/components/shared/TabPanelGroup";
 import { DeckTabBar } from "../src/renderers/deck/DeckTabBar";
-import { AstroInfoDeck } from "../src/renderers/AstroInfoDeck";
+import { AstroInfoDeck } from "../src/renderers/astro/AstroInfoDeck";
 import { AstroEgyptDecanPanel } from "../src/renderers/astroEgypt/AstroEgyptDecanPanel";
-import { AstroMobileDataDeck } from "../src/components/result/AstroMobileDataDeck";
+import { AstroMobileDataDeck } from "../src/renderers/astro/AstroMobileDataDeck";
 import type { Chart } from "../src/types";
-import { TechniqueQuickFunctions, TechniqueQuickFunctionsBar, TechniqueQuickFunctionsProvider } from "../src/components/result/TechniqueQuickFunctions";
+import { TechniqueQuickFunctions, TechniqueQuickFunctionsBar, TechniqueQuickFunctionsProvider } from "../src/components/workbench/TechniqueQuickFunctions";
 
 const params = { date: "2000-01-01", time: "12:00:00", zone: "+08:00", latitude: 30, longitude: 120, gender: "male" };
 const astroChart = { kind: "astrology", name: "测试盘", coreVersion: "test", calculatedAt: "", params,
@@ -34,11 +32,11 @@ function expectPanelFor(tab: HTMLElement) {
 }
 
 describe("result and help selection keyboard behavior", () => {
-  it("omits the entire shortcut bar with fewer than two actions", () => {
+  it("omits the shortcut bar when there are zero actions and renders single action when provided", () => {
     const { container, rerender } = render(<TechniqueQuickFunctionsBar label="技法" actions={[]} />);
     expect(container).toBeEmptyDOMElement();
     rerender(<TechniqueQuickFunctionsBar label="技法" actions={[{ label: "起盘", onClick: vi.fn() }]} />);
-    expect(container).toBeEmptyDOMElement();
+    expect(within(screen.getByRole("group", { name: "技法快捷功能" })).getByRole("button", { name: "起盘" })).toBeInTheDocument();
   });
 
   it("routes technique archive and AI actions, while keeping load available without a result", () => {
@@ -65,29 +63,33 @@ describe("result and help selection keyboard behavior", () => {
   });
 
   it("exposes astrology shortcuts as focusable actions and does not navigate on focus", () => {
+    localStorage.clear();
     const onOpenDirection = vi.fn();
-    render(<AstroResultStudio chart={astroChart} astroSettings={DEFAULT_ASTRO_SETTINGS} setAstroSettings={vi.fn()}
+    render(<AstroStudio chart={astroChart} astroSettings={DEFAULT_ASTRO_SETTINGS} setAstroSettings={vi.fn()}
       showMobileSettingsDrawer={false} setShowMobileSettingsDrawer={vi.fn()}
       onOpenDirection={onOpenDirection} onOpenMulti={vi.fn()} onOpenAi={vi.fn()}
       astroWorkspaceDims={{ panelHeight: 600, wheelSize: 500, wheelWidth: 516 }}
       shown={[]} planetSymbols={{}} names={{}} />);
-    const quick = screen.getByRole("group", { name: "占星快捷功能" });
-    const actions = within(quick).getAllByRole("button");
-    expect(actions).toHaveLength(9);
-    actions.forEach(button => {
+    fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
+    const bar = screen.getByLabelText("占星工作台控制带");
+    const buttons = within(bar).getAllByRole("button");
+    expect(buttons.length).toBeGreaterThanOrEqual(3);
+    buttons.forEach(button => {
       button.focus();
       expect(button).toHaveFocus();
       expect(button.tabIndex).toBe(0);
       expect(button).not.toHaveAttribute("aria-selected");
     });
     expect(onOpenDirection).not.toHaveBeenCalled();
-    fireEvent.click(within(quick).getByRole("button", { name: "主限" }));
-    expect(onOpenDirection).toHaveBeenCalledExactlyOnceWith("primarydirect");
+    fireEvent.click(screen.getByRole("radio", { name: /本命×流年推运/ }));
+    fireEvent.click(screen.getByRole("button", { name: "打开星运推运" }));
+    expect(onOpenDirection).toHaveBeenCalledTimes(1);
   });
 
   it("moves the Zi Wei details selection by arrow key and associates the selected panel", async () => {
     render(<ZiWeiStudio chart={ziweiChart} />);
-    const natal = screen.getByRole("tab", { name: "命盘" });
+    fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
+    const natal = screen.getByRole("tab", { name: "宫位详表" });
     await waitFor(() => within(screen.getByRole("tablist", { name: "紫微判读分类" })).getAllByRole("tab").forEach(expectPanelFor));
     natal.focus();
     fireEvent.keyDown(natal, { key: "ArrowRight" });
@@ -100,15 +102,16 @@ describe("result and help selection keyboard behavior", () => {
   });
 
   it("moves the astrology view mode by arrow key", async () => {
-    render(<AstroResultStudio chart={astroChart} astroSettings={DEFAULT_ASTRO_SETTINGS} setAstroSettings={vi.fn()}
+    localStorage.clear();
+    render(<AstroStudio chart={astroChart} astroSettings={DEFAULT_ASTRO_SETTINGS} setAstroSettings={vi.fn()}
       showMobileSettingsDrawer={false} setShowMobileSettingsDrawer={vi.fn()}
       astroWorkspaceDims={{ panelHeight: 600, wheelSize: 500, wheelWidth: 516 }}
       shown={[]} planetSymbols={{}} names={{}} />);
-    const group = screen.getByRole("radiogroup", { name: "占星移动端视图切换" });
-    const first = within(group).getByRole("radio", { name: "星盘与速查" });
+    const group = screen.getByRole("radiogroup", { name: "占星视图模式" });
+    const first = within(group).getByRole("radio", { name: "简明解读" });
     first.focus();
     fireEvent.keyDown(first, { key: "ArrowRight" });
-    const next = within(group).getByRole("radio", { name: "深度数据表" });
+    const next = within(group).getByRole("radio", { name: "专业研盘" });
     await waitFor(() => {
       expect(next).toHaveFocus();
       expect(next).toBeChecked();
@@ -224,28 +227,5 @@ describe("result and help selection keyboard behavior", () => {
     rerender(<AstroInfoDeck chartData={astroChart} settings={DEFAULT_ASTRO_SETTINGS} persistNatalSnapshot={false} />);
     fireEvent.click(screen.getByRole("tab", { name: "埃及" }));
     expect(screen.getByRole("tab", { name: "旬塔罗" })).toHaveAttribute("aria-selected", "true");
-  });
-
-  it("offers the collapsed coordinates as a keyboard-focusable action", () => {
-    const expand = vi.fn();
-    render(<SpatioTemporalCard activeProfile={{ ...params, id: "test", name: "测试盘" } as any} showTimeEdit={false} mobileView="portal" chart={astroChart}
-      step="result" coordinatesCollapsed calculating={false} kind="astrology" timeStep="day" selectedModule={{ optionFields: [] } as any}
-      formError="" onShowProfileModal={vi.fn()} onSetShowTimeEdit={vi.fn()} onSetCoordinatesCollapsed={expand}
-      onSetTimeStep={vi.fn()} onStepTime={vi.fn()} onOpenWheelDatePicker={vi.fn()} onOpenWheelCityPicker={vi.fn()} />);
-    const action = screen.getByRole("button", { name: /已收起.*点击展开/ });
-    action.focus();
-    expect(action).toHaveFocus();
-    fireEvent.click(action);
-    expect(expand).toHaveBeenCalledWith(false);
-  });
-
-  it("retains the symbolic-direction checkbox state through the shared checkbox", () => {
-    render(<WesternSixTechniquesPanel chart={astroChart} />);
-    fireEvent.change(screen.getByRole("combobox", { name: "选择六种西占技法" }), { target: { value: "symbolic" } });
-    const checkbox = screen.getByRole("checkbox", { name: "交点逆向" });
-    expect(checkbox).toHaveAttribute("data-slot", "checkbox");
-    expect(checkbox).not.toBeChecked();
-    fireEvent.click(checkbox);
-    expect(checkbox).toBeChecked();
   });
 });

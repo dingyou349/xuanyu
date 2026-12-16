@@ -1,10 +1,11 @@
 /** Capability suite; original regression sections are tracked in scripts/test-maintenance/suite-migrations.json. */
 import { describe, expect, it } from "vitest";
+import { sha256, bodyOf } from "./helpers/vendoredSourceParity";
+import { restoreV3161Source } from "./helpers/restoreV3161Source";
 import oracle from "./fixtures/relative-score-v3132.json";
 import historical from "./fixtures/relative-extra-original-source-oracle.json";
 import dialV315 from "./fixtures/relative-dial-v315-source.json";
 import { scoreRelativeComp } from "../src/platform/relative/relativeMath";
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -40,19 +41,11 @@ const META = oracle.meta as any;
 const FILES = META.files as Record<string, any>;
 const ROOT = path.resolve(process.cwd(), "src/platform/relative");
 
-const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
-
-function bodyOf(vendoredText: string, bodyMark: string, label: string): string {
-  const at = vendoredText.indexOf(bodyMark);
-  expect(at, `${label} 缺正文开始标记`).toBeGreaterThanOrEqual(0);
-  return vendoredText.slice(at + bodyMark.length);
-}
-
 describe("合盘未尽法 vendored 文件 · 原版 sha256 逐文件核对", () => {
   it("随包引擎和排序依赖的正文逐字节匹配 v3.15.0 上游", async () => {
     expect(Object.keys(dialV315.sources).sort()).toEqual(['stableOrder.js', 'uranianDial.js']);
     for (const [name, entry] of Object.entries(dialV315.sources)) {
-      const bytes = await readFile(path.join(ROOT, name));
+      const bytes = restoreV3161Source(await readFile(path.join(ROOT, name)), path.join(ROOT, name));
       expect(sha256(bytes), `${name} 落盘 sha256 与 fixture 不符`).toBe(entry.vendoredSha256);
       const text = bytes.toString("utf8");
       expect(text.startsWith(META.headerBegin), `${name} 必须带来源头`).toBe(true);

@@ -18,7 +18,7 @@ function lastBody(): any {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  delete window.HOROSA_API_BASE_URL;
+  delete window.XUANYU_API_BASE_URL;
   delete window.__TAURI_INTERNALS__;
   nativeInvoke.mockReset();
 });
@@ -129,7 +129,19 @@ const easternReferenceEndpoints = [
 ];
 const indiaReferenceEndpoints = ["java", "python"].flatMap(language =>
   ["chart", "rectify"].map(method => `reference/${language}/india/${method}`));
+const acgReferenceEndpoints = ["java", "python"].flatMap(language =>
+  ["acg", "acgpoint", "acgevent"].map(method => `reference/${language}/location/${method}`));
+const chartPredictReferenceEndpoints = [
+  ...["java", "python"].flatMap(language => ["chart", "chart13", "chart12"].map(method => `reference/${language}/${method}`)),
+  ...["java", "python"].flatMap(language =>
+    ["solarreturn", "lunarreturn", "givenyear", "profection", "solararc", "planetaryarc", "persianchart",
+      "pd", "pdchart", "pd3d", "pdpoles", "zr", "dice", "dist", "agepoint"]
+      .map(method => `reference/${language}/predict/${method}`)),
+  "reference/python/predict/td",
+];
 const newReferenceEndpoints = [
+  ...chartPredictReferenceEndpoints,
+  ...acgReferenceEndpoints,
   ...indiaReferenceEndpoints,
   "jdn/date", "jdn/python/date", "jdn/num",
   "predict/profection", "predict/solararc", "predict/java/pd", "predict/python/pd", "predict/python/zr",
@@ -161,7 +173,7 @@ describe("参考技法公共桥", () => {
   it.each(referenceEndpoints)("浏览器端将 %s 路由到配置的本地 Rust 服务并原样发送参数", async (endpoint) => {
     const fetchMock = vi.fn(async () => Response.json({ ResultCode: 0, Result: { source: "service" } }));
     vi.stubGlobal("fetch", fetchMock);
-    window.HOROSA_API_BASE_URL = "http://127.0.0.1:8092/";
+    window.XUANYU_API_BASE_URL = "http://127.0.0.1:8092/";
     const payload = { sample: { date: "2000-01-01", lat: 39.9 }, count: 2 };
 
     await expect(invokeUniversalBackendRpc(endpoint, payload)).resolves.toEqual({
@@ -210,7 +222,7 @@ describe("参考技法公共桥", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(invokeUniversalBackendRpc("calc/azimuth", payload)).rejects.toThrow(/HTTP 400.*payload must be an object/);
+    await expect(invokeUniversalBackendRpc("calc/azimuth", payload)).rejects.toThrow(/payload must be an object/);
     expect(lastBody()).toEqual({ endpoint: "calc/azimuth", params: payload });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -225,7 +237,7 @@ describe("参考技法公共桥", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     await expect(invokeUniversalBackendRpc("qizheng/election/not-a-real-action", {}))
-      .rejects.toThrow(/Not running under Tauri/);
+      .rejects.toThrow(/暂不支持桌面端本地直连/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -241,7 +253,7 @@ describe("参考技法公共桥", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it.each([...astroExtraReferenceEndpoints, ...skyReferenceEndpoints, ...easternReferenceEndpoints, ...indiaReferenceEndpoints])("Tauri 下 %s 保留来源协议和完整业务参数", async (endpoint) => {
+  it.each([...astroExtraReferenceEndpoints, ...skyReferenceEndpoints, ...easternReferenceEndpoints, ...indiaReferenceEndpoints, ...acgReferenceEndpoints, ...chartPredictReferenceEndpoints])("Tauri 下 %s 保留来源协议和完整业务参数", async (endpoint) => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     window.__TAURI_INTERNALS__ = {};

@@ -1,0 +1,279 @@
+@layer components {
+/* ==========================================================================
+   底部操作栏：桌面/平板稳驻表单卡片底部（彻底根治 pages.css fixed 悬浮遮挡）
+   ========================================================================== */
+@media (min-width: 768px) {
+  .xy-input-card:not(.is-phone-cards) .xy-technique-actionbar {
+    position: static;
+    inset: auto;
+    z-index: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--xy-space-4);
+    padding: 18px 0 0;
+    margin-top: 2px;
+    border-top: 1px solid var(--xy-hairline);
+    background: transparent;
+  }
+  .xy-input-card:not(.is-phone-cards) .xy-technique-actionbar > * {
+    flex: 0 1 auto;
+  }
+  .xy-technique-actionbar-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--xy-text-muted);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+  .xy-technique-actionbar-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-accent);
+  }
+  .xy-technique-actionbar .xy-technique-primary-cta {
+    min-width: 11.5rem;
+    min-height: 42px;
+    padding-inline: var(--xy-space-6);
+    border-radius: var(--xy-radius-full);
+    font-family: var(--xy-font-ui);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    box-shadow: var(--xy-control-shadow-primary);
+    transition:
+      transform 110ms var(--xy-ease-snap),
+      background-color var(--xy-fast, 160ms) var(--xy-ease-spring),
+      border-color var(--xy-fast, 160ms) var(--xy-ease-spring);
+  }
+  .xy-technique-actionbar .xy-technique-primary-cta:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/* ==========================================================================
+   手机端（≤767px）：三张清晰分组卡 + 底部吸底主按钮
+   ========================================================================== */
+@media (max-width: 767px) {
+  .xy-input-card.is-phone-cards {
+    gap: 12px;
+    border: 0;
+    padding: 0 0 calc(96px + var(--xy-safe-bottom, 0px));
+    background: transparent;
+    box-shadow: none;
+  }
+  .xy-input-card.is-phone-cards .xy-input-source {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    min-width: 0;
+  }
+  .xy-input-card.is-phone-cards .xy-input-row > .xy-input-source {
+    width: auto;
+    flex: 0 0 auto;
+    min-width: 112px;
+  }
+  .xy-input-card.is-phone-cards .xy-input-row-copy small,
+  .xy-input-card.is-phone-cards .xy-input-row-copy strong {
+    white-space: nowrap;
+  }
+  .xy-quick-partner-chips {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .xy-input-card.is-phone-cards .xy-input-source > button {
+    min-width: 0;
+    min-height: var(--xy-touch, 44px);
+  }
+  .xy-input-mobile-card {
+    display: grid;
+    gap: var(--xy-space-2);
+    min-width: 0;
+    max-width: 100%;
+    padding: var(--xy-space-3) var(--xy-space-4);
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface);
+    box-shadow: var(--xy-shadow-instrument);
+  }
+  .xy-input-mobile-card > .xy-input-title {
+    margin: 0;
+  }
+  .xy-input-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--xy-space-2);
+    min-width: 0;
+  }
+  .xy-input-card-head > .xy-input-title {
+    margin: 0;
+  }
+  .xy-input-module-badge {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 2px var(--xy-space-2);
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-surface-sunken);
+    color: var(--xy-text-secondary);
+    font-size: var(--xy-text-xs);
+    overflow-wrap: anywhere;
+  }
+  .xy-input-module-empty {
+    margin: 0;
+    color: var(--xy-text-secondary);
+    font-size: var(--xy-text-sm);
+    line-height: 1.5;
+  }
+  .xy-input-mobile-card button.xy-input-row.xy-input-row-tappable {
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    min-height: var(--xy-touch);
+    padding: var(--xy-space-2) 0;
+    border-inline: 0;
+    border-bottom: 0;
+    border-radius: 0;
+    text-align: left;
+    white-space: normal;
+    transition: transform var(--xy-duration-fast, 140ms) var(--xy-ease-snap);
+  }
+  .xy-input-mobile-card button.xy-input-row.xy-input-row-tappable:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .xy-input-mobile-card button.xy-input-row.xy-input-row-tappable:focus-visible {
+    border-radius: var(--xy-radius-sm);
+  }
+  .xy-input-row-tappable .xy-input-row-action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--xy-space-1);
+    min-height: auto;
+    font-size: var(--xy-text-xs);
+  }
+  .xy-input-pair-block {
+    display: grid;
+    min-width: 0;
+    gap: var(--xy-space-2);
+    padding-top: var(--xy-space-2);
+    border-top: 1px solid var(--xy-hairline);
+  }
+  .xy-input-mobile-card .xy-input-advanced {
+    min-width: 0;
+    padding: var(--xy-space-2) 0 0;
+    border: 0;
+    border-top: 1px solid var(--xy-hairline);
+    border-radius: 0;
+    background: transparent;
+  }
+  .xy-input-mobile-card .xy-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .xy-input-mobile-card .xy-field {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .xy-input-mobile-card .xy-input-parameter-summary {
+    margin: 0;
+  }
+  .xy-input-card.is-phone-cards .xy-technique-actionbar {
+    z-index: var(--xy-z-navigation);
+    background: var(--xy-surface);
+    border-top: 1px solid var(--xy-hairline-strong);
+    box-shadow: var(--xy-shadow-instrument);
+  }
+  .xy-technique-actionbar .xy-technique-pill-cta {
+    width: 100%;
+    min-height: 48px;
+    border-radius: var(--xy-radius-full);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    transition:
+      transform var(--xy-duration-fast, 140ms) var(--xy-ease-snap),
+      background-color var(--xy-fast) var(--xy-ease-snap),
+      opacity var(--xy-fast) var(--xy-ease-snap);
+  }
+  .xy-technique-actionbar .xy-technique-pill-cta:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-input-mobile-card button.xy-input-row.xy-input-row-tappable,
+  .xy-technique-actionbar .xy-technique-pill-cta,
+  .xy-technique-actionbar .xy-technique-primary-cta {
+    transition: none;
+  }
+  .xy-input-mobile-card button.xy-input-row.xy-input-row-tappable:active:not(:disabled),
+  .xy-technique-actionbar .xy-technique-pill-cta:active:not(:disabled),
+  .xy-technique-actionbar .xy-technique-primary-cta:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .xy-input-card,
+  .xy-input-mobile-card {
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .xy-input-parameter-summary {
+    gap: var(--xy-space-1);
+  }
+  .xy-input-parameter-summary > div {
+    padding: 7px 6px;
+  }
+  .xy-input-parameter-summary dd {
+    font-size: clamp(11px, 3.3vw, var(--xy-text-sm));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
+  }
+}
+
+/* ==========================================================================
+   观象溯源提示横幅
+   ========================================================================== */
+.xy-observation-trace-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--xy-space-2);
+  margin-bottom: var(--xy-space-3);
+  padding: var(--xy-space-2) var(--xy-space-3);
+  border: 1px solid var(--xy-hairline);
+  border-inline-start: 3px solid var(--xy-seal);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface);
+  box-shadow: var(--xy-shadow-instrument);
+  color: var(--xy-text);
+  font-size: var(--xy-text-sm);
+}
+.xy-observation-trace-banner-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--xy-space-2);
+  min-width: 0;
+}
+.xy-observation-trace-banner-tag {
+  color: var(--xy-seal);
+  font-size: var(--xy-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.xy-observation-trace-banner-meta {
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-xs);
+}
+}

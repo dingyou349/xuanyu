@@ -82,9 +82,9 @@ def validate_api_configuration(api_base, version, release):
 def native_asset_overrides(index, api_base, version, release):
     validate_api_configuration(api_base, version, release)
     api_origin = json.dumps(api_base.rstrip('/'))
-    transport = ('window.HOROSA_API_BASE_URL="";window.HOROSA_CLOUD_API_BASE_URL=' + api_origin
-                 if release else 'window.HOROSA_API_BASE_URL=' + api_origin)
-    native_config = 'window.HOROSA_NATIVE_DEBUG=' + str(not release).lower() + ';' + transport + ';'
+    transport = ('window.XUANYU_API_BASE_URL="";window.XUANYU_CLOUD_API_BASE_URL=' + api_origin
+                 if release else 'window.XUANYU_API_BASE_URL=' + api_origin)
+    native_config = 'window.XUANYU_NATIVE_DEBUG=' + str(not release).lower() + ';' + transport + ';'
     html = index.decode('utf-8')
     if NATIVE_CONFIG_SCRIPT not in html:
         if '<head>' not in html:
@@ -122,7 +122,7 @@ def release_source_configuration(build_dir, manifest=None):
     if manifest is None:
         manifest = json.loads((build_dir / 'release-manifest.json').read_bytes())
     source_name = manifest.get('source')
-    if not isinstance(source_name, str) or not re.fullmatch(r'source/horosa-[0-9a-f]{40}-source\.tar\.gz', source_name):
+    if not isinstance(source_name, str) or not re.fullmatch(r'source/xuanyu-[0-9a-f]{40}-source\.tar\.gz', source_name):
         raise ValueError('Native release requires the corresponding Web source archive')
     source = build_dir / source_name
     if source.resolve() != source or not source.is_file():

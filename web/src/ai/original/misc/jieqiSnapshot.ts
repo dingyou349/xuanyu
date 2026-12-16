@@ -22,42 +22,52 @@
 import { buildAstroSnapshotContent } from "../astro/astroAiSnapshot";
 import { msg, splitDegree } from "../../../platform/dice/diceCore.js";
 
-export type JieqiFourColumnsOf = (item: any) => Record<string, { ganzi?: string } | null> | null;
-export type JieqiSuSectionBuilder = (chartObj: any, fields: any, planetDisplay: any) => string;
+type UnknownRecord = Record<string, unknown>;
 
-export interface JieqiSnapshotDeps {
+function asRecord(value: unknown): UnknownRecord {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as UnknownRecord) : {};
+}
+
+export type JieqiFourColumnsOf<T = never> = (item: T) => Record<string, { ganzi?: string } | null> | null;
+export type JieqiSuSectionBuilder = (chartObj: unknown, fields: unknown, planetDisplay: unknown) => string;
+
+export interface JieqiSnapshotDeps<Row = never> {
   /** 原版 getJieqiFourColumns（本仓缺，缺省空对象 → 四柱列留空并如实标注） */
-  fourColumnsOf?: JieqiFourColumnsOf;
+  fourColumnsOf?: JieqiFourColumnsOf<Row>;
   /** 原版 buildJieQiSuSection（本仓缺，缺省空串 → 原版兜底 '无数据'） */
   suSection?: JieqiSuSectionBuilder;
 }
 
-const DEFAULT_DEPS: Required<JieqiSnapshotDeps> = {
+const DEFAULT_DEPS: Required<JieqiSnapshotDeps<unknown>> = {
   fourColumnsOf: () => ({}),
   suSection: () => "",
 };
 
 /** 原版 buildJieQiAstroLightSection（withHeaders=true 分支为原版死分支，此处按原样保留）。 */
-export function buildJieQiAstroLightSection(chartObj: any, fields: any, withHeaders = true) {
-  const chart = chartObj && chartObj.chart ? chartObj.chart : {};
-  const params = chartObj && chartObj.params ? chartObj.params : {};
-  const houses = chart.houses || [];
-  const objects = chart.objects || [];
+export function buildJieQiAstroLightSection(chartObj: unknown, fields: unknown, withHeaders = true) {
+  const objRec = asRecord(chartObj);
+  const chart = asRecord(objRec.chart);
+  const params = asRecord(objRec.params);
+  const fieldsRec = asRecord(fields);
+  const houses = Array.isArray(chart.houses) ? chart.houses : [];
+  const objects = Array.isArray(chart.objects) ? chart.objects : [];
   const lines: string[] = [];
 
   if (withHeaders) {
     lines.push("[起盘信息]");
   }
-  const lon = fields && fields.lon ? fields.lon.value : params.lon;
-  const lat = fields && fields.lat ? fields.lat.value : params.lat;
+  const lonField = asRecord(fieldsRec.lon);
+  const latField = asRecord(fieldsRec.lat);
+  const lon = fieldsRec.lon ? lonField.value : params.lon;
+  const lat = fieldsRec.lat ? latField.value : params.lat;
   if (lon || lat) {
-    lines.push(`经纬度：${lon || ""} ${lat || ""}`);
+    lines.push(`经纬度：${String(lon || "")} ${String(lat || "")}`);
   }
   if (params.birth) {
-    lines.push(`时间：${params.birth}`);
+    lines.push(`时间：${String(params.birth)}`);
   }
   if (params.zone !== undefined && params.zone !== null) {
-    lines.push(`时区：${params.zone}`);
+    lines.push(`时区：${String(params.zone)}`);
   }
   if (chart.zodiacal) {
     lines.push(`黄道：${msg(chart.zodiacal)}`);
@@ -73,10 +83,12 @@ export function buildJieQiAstroLightSection(chartObj: any, fields: any, withHead
     lines.push("");
     lines.push("宫位宫头：");
   }
-  houses.forEach((house: any, idx: number) => {
-    if (house && house.lon !== undefined && house.lon !== null) {
-      const deg = splitDegree(house.lon) as [number, number];
-      const sign = Math.floor((((house.lon % 360) + 360) % 360) / 30);
+  houses.forEach((rawHouse, idx: number) => {
+    const house = asRecord(rawHouse);
+    if (rawHouse && house.lon !== undefined && house.lon !== null) {
+      const lonNum = Number(house.lon);
+      const deg = splitDegree(lonNum) as [number, number];
+      const sign = Math.floor((((lonNum % 360) + 360) % 360) / 30);
       const signs = ["白羊", "金牛", "双子", "巨蟹", "狮子", "处女", "天秤", "天蝎", "射手", "摩羯", "水瓶", "双鱼"];
       lines.push(`${msg(house.id) || `第${idx + 1}宫`}：${Math.abs(deg[0] % 30)}˚${signs[sign]}${Math.abs(deg[1])}分`);
     }
@@ -88,7 +100,8 @@ export function buildJieQiAstroLightSection(chartObj: any, fields: any, withHead
   } else {
     lines.push("行星与点：");
   }
-  objects.forEach((obj: any) => {
+  objects.forEach((rawObj) => {
+    const obj = asRecord(rawObj);
     const sd = splitDegree(obj.signlon) as [number, number];
     lines.push(`${msg(obj.id)}：${sd[0]}˚${msg(obj.sign)}${sd[1]}分；宫位=${msg(obj.house)}`);
   });
@@ -115,40 +128,49 @@ export function parseJieQiTab(currentTab: string, jieqis: string[]) {
   return null;
 }
 
-export function buildJieQiSnapshotText(
-  result: any,
-  baseFields: any,
+export function buildJieQiSnapshotText<Row = unknown>(
+  result: unknown,
+  baseFields: unknown,
   jieqis: string[],
-  planetDisplay: any,
-  deps: JieqiSnapshotDeps = {},
+  planetDisplay: unknown,
+  deps: JieqiSnapshotDeps<Row> = {},
 ) {
-  const { fourColumnsOf, suSection } = { ...DEFAULT_DEPS, ...deps };
+  const fourColumnsOf = (deps.fourColumnsOf ?? DEFAULT_DEPS.fourColumnsOf) as (item: unknown) => Record<string, { ganzi?: string } | null> | null;
+  const suSection = deps.suSection ?? DEFAULT_DEPS.suSection;
   const lines: string[] = [];
-  const charts = result && result.charts ? result.charts : {};
+  const resRec = asRecord(result);
+  const charts = asRecord(resRec.charts);
+  const baseRec = asRecord(baseFields);
+  const dateField = asRecord(baseRec.date);
+  const dateValue = dateField.value as { format?: (fmt: string) => string } | undefined;
+  const zoneField = asRecord(baseRec.zone);
+  const lonField = asRecord(baseRec.lon);
+  const latField = asRecord(baseRec.lat);
   lines.push("[节气盘参数]");
-  if (baseFields && baseFields.date && baseFields.date.value) {
-    lines.push(`年份：${baseFields.date.value.format("YYYY")}`);
+  if (dateValue && typeof dateValue.format === "function") {
+    lines.push(`年份：${dateValue.format("YYYY")}`);
   }
-  if (baseFields && baseFields.zone) {
-    lines.push(`时区：${baseFields.zone.value}`);
+  if (baseRec.zone) {
+    lines.push(`时区：${String(zoneField.value)}`);
   }
-  if (baseFields && baseFields.lon && baseFields.lat) {
-    lines.push(`经纬度：${baseFields.lon.value} ${baseFields.lat.value}`);
+  if (baseRec.lon && baseRec.lat) {
+    lines.push(`经纬度：${String(lonField.value)} ${String(latField.value)}`);
   }
   lines.push("说明：以下包含二分二至（春分、夏至、秋分、冬至）的星盘与宿盘专用导出。");
   // [Q-224/T-180] 整年快照补 [二十四节气] 段(交节时刻 + 四柱,与页面「二十四节气」页签同源):此前停在默认页签导出只有参数头。
-  const rows24 = result && Array.isArray(result.jieqi24) ? result.jieqi24 : [];
+  const rows24 = Array.isArray(resRec.jieqi24) ? resRec.jieqi24 : [];
   let fourColumnsMissing = false;
   if (rows24.length) {
     lines.push("");
     lines.push("[二十四节气]");
     lines.push("| 节气 | 交节时刻 | 年柱 | 月柱 | 日柱 | 时柱 |");
     lines.push("| --- | --- | --- | --- | --- | --- |");
-    rows24.forEach((item: any) => {
-      const fc = fourColumnsOf(item) || {};
+    rows24.forEach((rawItem) => {
+      const item = asRecord(rawItem);
+      const fc = fourColumnsOf(rawItem) || {};
       if (!fc.year && !fc.month && !fc.day && !fc.time) fourColumnsMissing = true;
-      const gz = (c: any) => (c && c.ganzi ? c.ganzi : "");
-      lines.push(`| ${item && item.jieqi ? item.jieqi : ""} | ${item && item.time ? item.time : ""} | ${gz(fc.year)} | ${gz(fc.month)} | ${gz(fc.day)} | ${gz(fc.time)} |`);
+      const gz = (c: { ganzi?: string } | null | undefined) => (c && c.ganzi ? c.ganzi : "");
+      lines.push(`| ${item.jieqi ? String(item.jieqi) : ""} | ${item.time ? String(item.time) : ""} | ${gz(fc.year)} | ${gz(fc.month)} | ${gz(fc.day)} | ${gz(fc.time)} |`);
     });
     if (fourColumnsMissing) {
       lines.push("");
@@ -183,20 +205,20 @@ export function buildJieQiSnapshotText(
   return lines.join("\n").trim();
 }
 
-export function buildJieQiCurrentSnapshotText(
+export function buildJieQiCurrentSnapshotText<Row = unknown>(
   currentTab: string,
-  result: any,
-  baseFields: any,
+  result: unknown,
+  baseFields: unknown,
   jieqis: string[],
-  planetDisplay: any,
-  deps: JieqiSnapshotDeps = {},
+  planetDisplay: unknown,
+  deps: JieqiSnapshotDeps<Row> = {},
 ) {
-  const { suSection } = { ...DEFAULT_DEPS, ...deps };
+  const suSection = deps.suSection ?? DEFAULT_DEPS.suSection;
   const info = parseJieQiTab(currentTab, jieqis);
   if (!info) {
     return "";
   }
-  const charts = result && result.charts ? result.charts : {};
+  const charts = asRecord(asRecord(result).charts);
   const one = charts[info.title];
   if (!one) {
     return "";
@@ -218,16 +240,16 @@ export function buildJieQiCurrentSnapshotText(
  * 面板侧便利封装（本仓适配层）：由「分至标题 → 真实盘 wrap」映射与 24 节气真值行，
  * 组装出原版 builder 需要的 result/baseFields 形状；缺段由 builder 如实标注。
  */
-export function buildJieqiBoardSnapshot(input: {
+export function buildJieqiBoardSnapshot<Row extends { jieqi: string; time: string } = { jieqi: string; time: string }>(input: {
   year: number;
   zone: string;
   lon?: string;
   lat?: string;
-  rows24: Array<{ jieqi: string; time: string }>;
-  charts: Record<string, any>;
+  rows24: Row[];
+  charts: Record<string, unknown>;
   jieqis?: string[];
   currentTab?: string;
-  deps?: JieqiSnapshotDeps;
+  deps?: JieqiSnapshotDeps<Row>;
 }) {
   const jieqis = input.jieqis || ["春分", "夏至", "秋分", "冬至"];
   const baseFields = {

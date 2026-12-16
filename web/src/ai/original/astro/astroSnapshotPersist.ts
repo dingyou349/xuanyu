@@ -1,7 +1,7 @@
 /**
  * 原版 `saveAstroAISnapshot` 的**本仓持久化桥**（task-14）。
  *
- * 原版把 astro 快照写两份：内存 + `localStorage['horosa.ai.snapshot.astro.v1']` + `window.__horosa_astro_ai_snapshot`。
+ * 原版把 astro 快照写两份：内存 + `localStorage['horosa.ai.snapshot.astro.v1']` + `window.__xuanyu_astro_ai_snapshot`。
  * 本仓快照持久化已统一到 `web/src/ai/techniqueSnapshots.ts`（键前缀 `horosa.ai.snapshot.module.v1.`），
  * 由 AI 上下文按技法键统一挂载 —— 因此这里只负责两件事：
  *   1. 把本仓 astrology 结果映射成原版 `chartObj` / `fields`（Rust astro_engine 输出与原版同构）；
@@ -18,9 +18,10 @@ export interface AstroSnapshotChartLike {
   id?: string;
   chartId?: string;
   name?: string;
-  params?: Record<string, any>;
-  result?: Record<string, any>;
-  [key: string]: any;
+  techniqueResult?: Parameters<typeof techniqueSnapshotMeta>[0];
+  params?: Record<string, unknown>;
+  result?: Record<string, unknown>;
+  [key: string]: unknown;
 }
 
 export interface AstroSnapshotDisplayCoordinates {
@@ -35,7 +36,7 @@ const PARALLEL_POINT_ORDER = [
   'Chiron', 'North Node', 'South Node', 'Syzygy', 'Pars Fortuna', 'Dark Moon', 'Purple Clouds',
   'Pholus', 'Ceres', 'Pallas', 'Juno', 'Vesta', 'Intp_Apog', 'Intp_Perg', 'MC', 'IC', 'Asc', 'Desc',
 ];
-const isRecord = (value: unknown): value is Record<string, any> =>
+const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
 function referenceParallelOrder(declParallel: unknown): unknown {
@@ -52,7 +53,7 @@ function referenceParallelOrder(declParallel: unknown): unknown {
 function referencePredictOrder(predict: unknown, objects: unknown): unknown {
   if (!isRecord(predict) || !isRecord(predict.PlanetSign) || !Array.isArray(objects)) return predict;
   const signs = predict.PlanetSign;
-  const insertion = [...new Set(objects.map(object => object?.id)
+  const insertion = [...new Set(objects.map(object => (isRecord(object) ? object.id : undefined))
     .filter((id): id is string => typeof id === 'string' && Object.hasOwn(signs, id)))];
   for (const id of Object.keys(signs)) if (!insertion.includes(id)) insertion.push(id);
   let capacity = 16;
@@ -73,12 +74,27 @@ function referencePredictOrder(predict: unknown, objects: unknown): unknown {
  * （`chart.objects/houses/hsys/zodiacal`、`aspects.normalAsp|immediateAsp|signAsp`、`receptions`、
  * `mutuals`、`declParallel`、`lots`、`surround`），因此这里只做**取值兜底**，不重命名、不造值。
  */
-export function astroChartObjectOf(chart: AstroSnapshotChartLike | null | undefined): any {
+export interface AstroChartObject extends Record<string, unknown> {
+  chart: Record<string, unknown>;
+  params: Record<string, unknown>;
+  aspects?: unknown;
+  receptions?: unknown;
+  mutuals?: unknown;
+  declParallel?: Record<string, unknown> | unknown;
+  predict?: Record<string, unknown> | unknown;
+  surround?: unknown;
+  lots?: unknown;
+  isDiurnal?: unknown;
+  chartId?: string | null;
+}
+
+export function astroChartObjectOf(chart: AstroSnapshotChartLike | null | undefined): AstroChartObject | null {
   if (!chart) return null;
-  const res = chart.result || {};
-  const inner = res.chart || chart.chart || null;
+  const res = isRecord(chart.result) ? chart.result : {};
+  const inner = isRecord(res.chart) ? res.chart : (isRecord(chart.chart) ? chart.chart : null);
   if (!inner) return null;
-  const params = { ...(chart.params || {}), ...(res.params || {}) };
+  const params = { ...(isRecord(chart.params) ? chart.params : {}), ...(isRecord(res.params) ? res.params : {}) };
+  const configs = isRecord(res.configurations) ? res.configurations : undefined;
   return {
     // The reference builder consumes other top-level result fields as well,
     // notably predict.PlanetSign and optional extraAspects. Preserve the real
@@ -91,7 +107,7 @@ export function astroChartObjectOf(chart: AstroSnapshotChartLike | null | undefi
     mutuals: res.mutuals,
     declParallel: referenceParallelOrder(res.declParallel ?? res.declinationParallel),
     predict: referencePredictOrder(res.predict, inner.objects),
-    surround: res.surround ?? res.configurations?.surroundings,
+    surround: res.surround ?? configs?.surroundings,
     lots: res.lots ?? inner.lots,
     isDiurnal: res.isDiurnal ?? inner.isDiurnal,
     chartId: chart.id ?? chart.chartId ?? null,
@@ -102,13 +118,15 @@ export function astroChartObjectOf(chart: AstroSnapshotChartLike | null | undefi
  * 本仓 chart → 原版 `fields`（排盘表单设置）。原版 `fieldValue()` 读的就是这份：
  * 请求参数优先、`result.params` echo 兜底，与 `astro_engine.rs` 回传的 `params` 同源。
  */
-export function astroSnapshotFieldsOf(chart: AstroSnapshotChartLike | null | undefined): Record<string, any> {
+export function astroSnapshotFieldsOf(chart: AstroSnapshotChartLike | null | undefined): Record<string, unknown> {
   if (!chart) return {};
-  const params = chart.params || {};
+  const params = isRecord(chart.params) ? chart.params : {};
+  const options = isRecord(params.options) ? params.options : {};
+  const resParams = isRecord(chart.result) && isRecord(chart.result.params) ? chart.result.params : {};
   return {
-    ...(params.options || {}),
+    ...options,
     ...params,
-    ...((chart.result || {}).params || {}),
+    ...resParams,
   };
 }
 
@@ -144,7 +162,7 @@ export function matchingArchivedDecimalCoordinate(input: unknown, effective: unk
 }
 
 /** Preserve input notation when drawing and display use the same exact coordinate. */
-export function astroSnapshotCoordinates(source: Record<string, any>, computed: AstroSnapshotDisplayCoordinates) {
+export function astroSnapshotCoordinates(source: Record<string, unknown>, computed: AstroSnapshotDisplayCoordinates) {
   return {
     lat: matchingCoordinateLabel(source.lat, computed.lat, 'lat') ??
       matchingCoordinateLabel(source.latitude, computed.lat, 'lat') ?? computed.lat,
@@ -153,7 +171,7 @@ export function astroSnapshotCoordinates(source: Record<string, any>, computed: 
   };
 }
 
-function applyCoordinateDisplay(fields: Record<string, any>, chart: AstroSnapshotChartLike,
+function applyCoordinateDisplay(fields: Record<string, unknown>, chart: AstroSnapshotChartLike,
   display?: AstroSnapshotDisplayCoordinates): void {
   if (!display) return;
   for (const axis of ['lat', 'lon'] as const) {
@@ -168,7 +186,8 @@ function applyCoordinateDisplay(fields: Record<string, any>, chart: AstroSnapsho
 
 /** 是否具备「真实结果」：必须有真实星体数组（不接受空壳盘）。 */
 export function hasRealAstroResult(chart: AstroSnapshotChartLike | null | undefined): boolean {
-  const objects = chart?.result?.chart?.objects;
+  const resChart = isRecord(chart?.result) && isRecord(chart.result.chart) ? chart.result.chart : null;
+  const objects = resChart?.objects;
   return Array.isArray(objects) && objects.length > 0;
 }
 
@@ -178,7 +197,7 @@ export function hasRealAstroResult(chart: AstroSnapshotChartLike | null | undefi
  */
 export function buildAstroSnapshotTextForChart(
   chart: AstroSnapshotChartLike | null | undefined,
-  options: Record<string, any> = {},
+  options: Record<string, unknown> = {},
   displayCoordinates?: AstroSnapshotDisplayCoordinates,
 ): string {
   const skillText = skillTextFromChart(chart, 'astrochart');

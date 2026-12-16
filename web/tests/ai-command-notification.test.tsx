@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AIPanel } from '../src/AIPanel';
-import { streamChatCompletion } from '../src/aiModelService';
+import { getDefaultCustomConfig, saveStoredCustomConfig, setStoredAiMode, streamChatCompletion } from '../src/aiModelService';
 import { sourceSignature } from '../src/ai/sourceIdentity';
 
 vi.mock('../src/archive/repository', () => ({ archiveRepository: { listLocal: vi.fn(async () => []), getLocal: vi.fn() } }));
@@ -13,6 +13,8 @@ beforeEach(()=>{localStorage.clear();sessionStorage.clear();vi.clearAllMocks();}
 afterEach(()=>vi.useRealTimers());
 
 it('内置简报在实际请求中使用参考端的四段结构和字数限制', async () => {
+  setStoredAiMode('custom');
+  saveStoredCustomConfig(getDefaultCustomConfig());
   const chart = { id: 'brief-example', name: '合成命盘', kind: 'astrology',
     params: { date: '1990-01-01', time: '12:00:00', zone: '+08:00' }, result: {} } as const;
   render(<AIPanel currentChart={chart as any} requiredSourceSignature={sourceSignature(chart)} />);

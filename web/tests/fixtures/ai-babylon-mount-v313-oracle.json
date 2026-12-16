@@ -1,0 +1,3931 @@
+{
+  "source": "Original Starque buildBabylonSnapshotForFields with live reference /chart and /astroextra/ephemeris",
+  "commit": "daab60ce05c8f0e78cc51b5e7974120f81aed79c",
+  "sha256": {
+    "snapshot": "8509df323140a3b83dbdeeceeafd1000939a436b4b6575e913bcff9e8c0a9073",
+    "schools": "422b01426c133640a828030ce8fb0d684b8a27f33a2bf2495f2d1e0213e8a18f"
+  },
+  "cases": [
+    {
+      "id": "default",
+      "birth": {
+        "date": "1989-12-31",
+        "time": "12:00:00",
+        "zone": "+08:00",
+        "lat": "26n04",
+        "lon": "119e19"
+      },
+      "settings": {},
+      "expected": "[起盘信息]\n技法:巴比伦占星(美索不达米亚天象体系);坐标:恒星黄道 · 毕宿锚(Aldebaran=金牛15°);派系:现代实位·A 规范;分至规范:春分白羊 10°。\n纪元:塞琉古纪元 S.E.2300 年\n出生历日(算术历):S.E.2300 年 Ṭebētu(十月)2 日;19 年周期第 1 年;该月满(30 日)。算术历与逐月观测实历可差 ±1–2 日。\n本体系无十二宫位、无相位、无上升点——星盘为数据清单,解读装置为「位」(三分+日段)与行星神性吉凶。\n\n[七曜按宫]\n固定序 月-日-木-金-水-土-火(吉→中→凶编排序,非空间序):\n月:摩羯 20°52′(MÁŠ / SUḪUR.MÁŠ);可变\n日:射手 14°50′(PA (Pabilsag));可变\n木星:双子 10°42′(MAŠ.MAŠ);大吉\n金星:摩羯 11°44′(MÁŠ / SUḪUR.MÁŠ);小吉;在其本三分之宫\n水星:摩羯 1°16′(MÁŠ / SUḪUR.MÁŠ);可变/中性\n土星:射手 20°53′(PA (Pabilsag));大凶;已没 ŠÚ(与日同,不可见)\n火星:天蝎 14°26′(GÍR.TAB);小凶;在其本三分之宫\n\n[分至天狼星]\n该年图式方案(19 年周期):春分 Addaru(十二月)24 日;夏至 Simanu(三月)15 日;秋分 Ulūlu(六月)18 日;冬至 Kislīmu(九月)21 日。\n天狼星:偕日升 Duʾūzu(四月)6 日;偕日没 Ayyaru(二月)12 日(图式推得,非实测)。\n出生前最近满月:1989-12-13(月在双子),该日 NA(日出→月落)≈ 7.5 UŠ;最近新月:1989-12-28,残月晨 KUR(月出→日出)≈ 25.7 UŠ。\n出生邻近之食:1990-01-27 日食·环食(食分 11.8 指)(生后);1990-02-10 月食·全食(食分 12.9 指)(生后)。\n\n[位三法]\n① 近生分至月三分主:木星(组 白羊–狮–射手)。\n② 行星实宫三分:金星、火星——兴旺、平安之位。\n③ 生日日段主:第 2 日 → 木星段。\n「位」为三分+日段方案,非希腊宫位;楔文旺位只给宫,度数属希腊叠加。\n\n[行星神性]\n月:Nanna/Sîn(圣数 30) · 可变 · 最长老行星神;智慧、丰饶;日神之父\n日:Utu/Šamaš(圣数 20) · 可变 · 公义/律法之神;月神长子\n木星:Marduk (Bēl) · 大吉 · 主神之星;王权、国家、福祉\n金星:Inanna/Ištar(圣数 15) · 小吉 · 唯一阴性行星;爱与战;晨=男、昏=女\n水星:Nabû (↔Ninurta) · 可变/中性 · 书写、智慧、命运之神;暗而快\n土星:Ninurta (↔Šamaš) · 大凶 · 「夜之太阳」;慢稳;「律法与公义之星」\n火星:Nergal · 小凶 · 瘟疫、战争、死亡、冥界之神;「恒为诸行星之末」\n出生月所主之国(月食地理):Elam(东方)。\n\n[微黄道]\n十二分变体:B(加于点本身/楔文);微段 = 2;30°,全周 144 段。\n月:摩羯 20°52′ → ×12 微宫 处女;×13 图式月位 天秤 1°10′;×277 历日 第10月第18日。\n日:射手 14°50′ → ×12 微宫 金牛;×13 图式月位 双子 12°49′;×277 历日 第1月第29日。\n\n[数理星历]\n（五星会合现象序列自本盘恒星黄经推演 8 步:System A 阶梯函数;木星按 System A;真实古星历以观测现象为锚。月亮多列取前 6 行）\n◆ 木星（System A）；周期 Π=391 现象·Z=36 黄道回·Y=427 年;均会合弧 33;8,45(=33.1586°)；日期常数 c=12;5,8 tithi·整月基数 12 月\n| # | 黄经 | 宫位 | 会合弧 Δλ | 间隔 Δt |\n| --- | --- | --- | --- | --- |\n| 1 | 70.71° | 双子 10;42° | 36° | 13 月 + 18;5,8 t |\n| 2 | 103.09° | 巨蟹 13;5° | 30° | 13 月 + 12;5,8 t |\n| 3 | 133.09° | 狮子 13;5° | 30° | 13 月 + 12;5,8 t |\n| 4 | 163.09° | 处女 13;5° | 30° | 13 月 + 12;5,8 t |\n| 5 | 193.09° | 天秤 13;5° | 30° | 13 月 + 12;5,8 t |\n| 6 | 223.09° | 天蝎 13;5° | 30° | 13 月 + 12;5,8 t |\n| 7 | 255.71° | 射手 15;42° | 36° | 13 月 + 18;5,8 t |\n| 8 | 291.71° | 摩羯 21;42° | 36° | 13 月 + 18;5,8 t |\n◆ 土星（System A）；周期 Π=256 现象·Z=9 黄道回·Y=265 年;均会合弧 12;39,22,30(=12.6563°)；日期常数 c=11;27,20 tithi·整月基数 12 月\n| # | 黄经 | 宫位 | 会合弧 Δλ | 间隔 Δt |\n| --- | --- | --- | --- | --- |\n| 1 | 260.88° | 射手 20;53° | 11;43,8° | 12 月 + 23;10,28 t |\n| 2 | 272.60° | 摩羯 2;36° | 11;43,8° | 12 月 + 23;10,28 t |\n| 3 | 284.31° | 摩羯 14;19° | 11;43,8° | 12 月 + 23;10,28 t |\n| 4 | 296.03° | 摩羯 26;2° | 11;43,8° | 12 月 + 23;10,28 t |\n| 5 | 307.75° | 水瓶 7;45° | 11;43,8° | 12 月 + 23;10,28 t |\n| 6 | 319.47° | 水瓶 19;28° | 11;43,8° | 12 月 + 23;10,28 t |\n| 7 | 331.43° | 双鱼 1;26° | 14;3,45° | 12 月 + 25;31,5 t |\n| 8 | 345.49° | 双鱼 15;29° | 14;3,45° | 12 月 + 25;31,5 t |\n◆ 火星（System A）；周期 Π=133 现象·Z=18 黄道回·Y=284 年;均会合弧 48;43,18(=48.722°)；日期常数 c=23;37,52 tithi·整月基数 24 月\n| # | 黄经 | 宫位 | 会合弧 Δλ | 间隔 Δt |\n| --- | --- | --- | --- | --- |\n| 1 | 224.44° | 天蝎 14;26° | 40° | 26 月 + 3;37,52 t |\n| 2 | 276.66° | 摩羯 6;40° | 60° | 26 月 + 23;37,52 t |\n| 3 | 354.99° | 双鱼 24;59° | 90° | 27 月 + 23;37,52 t |\n| 4 | 62.49° | 双子 2;30° | 45° | 26 月 + 8;37,52 t |\n| 5 | 107.49° | 巨蟹 17;30° | 45° | 26 月 + 8;37,52 t |\n| 6 | 141.66° | 狮子 21;40° | 30° | 25 月 + 23;37,52 t |\n| 7 | 171.66° | 处女 21;40° | 30° | 25 月 + 23;37,52 t |\n| 8 | 208.88° | 天秤 28;53° | 40° | 26 月 + 3;37,52 t |\n◆ 金星（System A·昏末见 Ω）；周期 Π=720 现象·Z=1151 黄道回·Y=1151 年;均会合弧 360°+215;30(=575.5°)；日期常数 c=17;40 tithi·整月基数 12 月\n| # | 黄经 | 宫位 | 会合弧 Δλ | 间隔 Δt |\n| --- | --- | --- | --- | --- |\n| 1 | 281.74° | 摩羯 11;44° | 215;30° | 19 月 + 23;10 t |\n| 2 | 137.24° | 狮子 17;14° | 215;30° | 19 月 + 23;10 t |\n| 3 | 352.74° | 双鱼 22;44° | 215;30° | 19 月 + 23;10 t |\n| 4 | 208.24° | 天秤 28;14° | 215;30° | 19 月 + 23;10 t |\n| 5 | 63.74° | 双子 3;44° | 215;30° | 19 月 + 23;10 t |\n| 6 | 279.24° | 摩羯 9;14° | 215;30° | 19 月 + 23;10 t |\n| 7 | 134.74° | 狮子 14;44° | 215;30° | 19 月 + 23;10 t |\n| 8 | 350.24° | 双鱼 20;14° | 215;30° | 19 月 + 23;10 t |\n◆ 水星（System A·晨初见 Γ）；周期 Π=145 现象·Z=46 黄道回·Y=46 年;均会合弧 1,54;12,25(=114.207°)；日期常数 c=3;30,39 tithi·整月基数 0 月\n| # | 黄经 | 宫位 | 会合弧 Δλ | 间隔 Δt |\n| --- | --- | --- | --- | --- |\n| 1 | 271.27° | 摩羯 1;16° | 106° | 3 月 + 19;30,39 t |\n| 2 | 47.69° | 金牛 17;42° | 141;20° | 4 月 + 24;50,39 t |\n| 3 | 149.14° | 狮子 29;9° | 106° | 3 月 + 19;30,39 t |\n| 4 | 255.14° | 射手 15;9° | 106° | 3 月 + 19;30,39 t |\n| 5 | 26.19° | 白羊 26;12° | 141;20° | 4 月 + 24;50,39 t |\n| 6 | 133.02° | 狮子 13;1° | 106° | 3 月 + 19;30,39 t |\n| 7 | 239.02° | 天蝎 29;1° | 106° | 3 月 + 19;30,39 t |\n| 8 | 4.69° | 白羊 4;42° | 141;20° | 4 月 + 24;50,39 t |\n◆ 月亮多列星历（逐朔望，前 6 行）\n| 行 | Φ(UŠ) | B 太阳黄经 | 太阳月速 | C 昼长(UŠ) | C′ | F 月速(°/日) |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | 2,7;26,27 | 射手 14;50° | 30 | 154.1 | — | 13;30,30 |\n| 2 | 2,10;12,22 | 摩羯 14;50° | 30 | 145.9 | 4.07 | 14;12,30 |\n| 3 | 2,12;58,18 | 水瓶 14;50° | 30 | 157.9 | -6.00 | 14;54,30 |\n| 4 | 2,15;44,13 | 双鱼 14;50° | 30 | 169.9 | -6.00 | 15;36,30 |\n| 5 | 2,15;39,29 | 白羊 13;43° | 28;7,30 | 181.5 | -5.78 | 16;18,30 |\n| 6 | 2,12;53,33 | 金牛 11;51° | 28;7,30 | 192.7 | -5.63 | 17;0,30 |\n\n[吉日历]\n出生月:Ṭebētu(十月)· 30 日;出生日:第 2 日。月始于日落后新月牙首见;日始于日落;昼夜各三更。\n十二月序:1·Nisannu 2·Ayyaru 3·Simanu 4·Duʾūzu 5·Abu 6·Ulūlu 7·Tašrītu 8·Araḫsamnu 9·Kislīmu 10·Ṭebētu 11·Šabaṭu 12·Addaru;19 年 7 闰:周期第 3,6,8,11,14,17,19 年;第 17 年闰六月,其余闰十二月。\n月宜忌汇编（「他拆毁、他建造」）:月之宜忌汇编(105 节、数百条,与历法绑定):各类活动(建造、拆屋、仪式、婚、行、医、农…)在某月宜/不宜;两种排列(按活动/按月)便于双向查检。\n逐日吉凶历:逐日吉凶历:给一年每一日的简略宜忌处方(吉日与凶日皆列),面向专家的占卜日历;与月宜忌互补。（逐日全年表未在公开校勘逐条刊布——此处呈现体系结构与代表逻辑,不虚构逐日条目。）\n诞生月吉凶（诞生预兆链）:满月恰落在 14 日为「正/理想」(则新月在 30 日,万象和谐);落在 13/15/16 日皆凶。；「生于某月」之吉凶底料出自月宜忌传统。\n医疗吉日链:「生于某月」之吉凶底料接诞生预兆;微黄道医疗之「于吉日施药/护符」即调用吉日历选日。\n\n[年历预测]\n（目标年周期法:自 Y−周期 年的观测档案取各天体现象与位置 → 施小修正 → 汇为来年逐月预测摘要）\n| 天体 | 周期(年) | ±1 日精度 | 备注 |\n| --- | --- | --- | --- |\n| 木星 | 71 / 83 | 55% | 两周期(会合/恒星);71 年需约 −6° 黄经修正 |\n| 金星 | 8 | 91% | 精 8 年 − 4 日 = 5 会合 ≈ 99 朔望月 |\n| 水星 | 46 | 97% | = 145 会合;精度最高 |\n| 土星 | 59 | 80% | ≈57 会合 + 2 恒星回;日修正约 −17/+28 日 |\n| 火星 | 47 / 79 | 68% | 两周期;最难 |\n| 月 | 18 | — | = Saros = 223 朔望月(Lunar Six 与月食) |\n本盘目标年取数（S.E.2300）:木星 ← S.E.2229 与 S.E.2217 年之档案；金星 ← S.E.2292 年之档案；水星 ← S.E.2254 年之档案；土星 ← S.E.2241 年之档案；火星 ← S.E.2253 与 S.E.2221 年之档案；月 ← S.E.2282 年之档案\nLunar Six（朔望六时距,单位 UŠ）:NA₁(新月):日落 → 月落(新月牙之夜;标月始)；KUR(新月):月出 → 日出(残月末见之晨)；ŠÚ(满月):月落 → 日出(日出前最后一次月落)；NA(满月):日出 → 月落(日出后第一次月落)；ME(满月):月出 → 日落(日落前最后一次月出)；GE₆(满月):日落 → 月出(日落后第一次月出)（单位 UŠ。ŠÚ+NA=满月落之日退;ME+GE₆=满月升之日退;Σ四项≈2×满月日速。目标年法:取 Y−18(=223 月)之值加 1/3 修正,如 ŠÚᵢ=ŠÚᵢ₋₂₂₃+⅓(ŠÚ+NA)ᵢ₋₂₂₃。「Lunar Three」=月满/缺(30/29)、满月附近 NA、残月 KUR。）\n月与食（Saros）:月之目标年周期 = 18 年 = 223 朔望月 = 1 Saros;≈6585.32 日 ≈ 18 年 11 日 8 时；3 Saros = 669 朔望月 ≈ 54 年 33 日(单 Saros 使食西移约 120°、迟约 8 时)。",
+      "requests": [
+        {
+          "url": "/chart",
+          "input": {
+            "date": "1989/12/31",
+            "time": "12:00:00",
+            "ad": 1,
+            "zone": "+08:00",
+            "lat": "26n04",
+            "lon": "119e19",
+            "gpsLat": 0,
+            "gpsLon": 0,
+            "hsys": 1,
+            "zodiacal": 1,
+            "siderealAyanamsa": "aldebaran_15tau",
+            "tradition": 1,
+            "strongRecption": 0,
+            "simpleAsp": 0,
+            "virtualPointReceiveAsp": 0,
+            "predictive": 0,
+            "name": "",
+            "pos": "",
+            "cid": null
+          },
+          "result": {
+            "params": {
+              "birth": "1989-12-31 12:00:00",
+              "ad": 1,
+              "lat": "26n04",
+              "lon": "119e19",
+              "hsys": 1,
+              "zone": "+08:00",
+              "tradition": false,
+              "zodiacal": "Sidereal",
+              "siderealAyanamsa": "aldebaran_15tau",
+              "doubingSu28": 0,
+              "termsVariant": 0,
+              "showPdBounds": 1,
+              "pdtype": 0,
+              "pdMethod": "core_alchabitius",
+              "pdTimeKey": "Ptolemy",
+              "pdDirect": 1,
+              "pdConverse": 1,
+              "pdAntiscia": 0,
+              "pdTerms": 0,
+              "pdGeometry": "improved",
+              "pdAspectSide": 0,
+              "pdTradConverse": 1,
+              "pdIgnoreSigLat": 0,
+              "pdIgnorePromLat": 0,
+              "pdLunarParallax": 0,
+              "pdTruePosition": 0,
+              "pdSolarArcRegressive": 0,
+              "pdYearDays": 0,
+              "pdPromAspectLat": 0,
+              "pdSyncRev": "pd_method_sync_v26",
+              "gpsLat": 0,
+              "gpsLon": 0
+            },
+            "chart": {
+              "zodiacal": "Sidereal",
+              "siderealAyanamsa": "aldebaran_15tau",
+              "objects": [
+                {
+                  "id": "Jupiter",
+                  "type": "Planet",
+                  "lon": 70.7060508238784,
+                  "lat": -0.120223083158906,
+                  "ra": 95.79587305141708,
+                  "decl": 23.2132759182903,
+                  "sign": "Gemini",
+                  "signlon": 10.7060508238784,
+                  "azimuth": 213.72735745368124,
+                  "altitudeTrue": -34.006772972646345,
+                  "altitudeAppa": -34.006772972646345,
+                  "lonspeed": -0.1351600190079238,
+                  "latspeed": 0.00242145181005266,
+                  "raspeed": -0.14679942390233217,
+                  "declspeed": 0.007847537192882538,
+                  "su": "参",
+                  "outOfBounds": false,
+                  "oobDelta": -0.229,
+                  "phasisElong": 175.874,
+                  "phase": "free",
+                  "phasisEvent": null,
+                  "wholeSignHouse": 4,
+                  "joy": false,
+                  "joyHouse": 11,
+                  "ofSect": true,
+                  "feral": false,
+                  "degreeGender": "masculine",
+                  "mansion": {
+                    "idx": 6,
+                    "name": "Al-Hanah",
+                    "cn": "印星",
+                    "nature": "吉",
+                    "use": "狩猎·围攻",
+                    "startDeg": 64.2857
+                  },
+                  "degreeQuality": "B",
+                  "specialDegree": {
+                    "fortune": true
+                  },
+                  "monomoiria": "Saturn",
+                  "ninthPart": "Capricorn",
+                  "darijan": "Venus",
+                  "movedir": "Retrograde",
+                  "stationState": null,
+                  "apogeeDir": "rising",
+                  "numberTrend": "decreasing",
+                  "antisciaPoint": {
+                    "sign": "Cancer",
+                    "signlon": 19.2939491761216,
+                    "lon": 109.2939491761216
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Capricorn",
+                    "signlon": 19.2939491761216,
+                    "lon": 289.2939491761216
+                  },
+                  "house": "House4",
+                  "meanSpeed": 0.0833,
+                  "aboveHorizon": false,
+                  "hayyiz": "None",
+                  "ruleHouses": [
+                    "House1",
+                    "House10"
+                  ],
+                  "exaltHouse": "House5",
+                  "score": 0,
+                  "dignities": {
+                    "ruler": "Mercury",
+                    "exalt": null,
+                    "dayTrip": "Saturn",
+                    "nightTrip": "Mercury",
+                    "partTrip": "Jupiter",
+                    "term": "Jupiter",
+                    "face": "Mars",
+                    "exile": "Jupiter",
+                    "fall": null
+                  },
+                  "selfDignity": [
+                    "partTrip",
+                    "term",
+                    "exile"
+                  ],
+                  "isPeregrining": false,
+                  "governSign": "Pisces",
+                  "governPlanets": [],
+                  "su28": "井"
+                },
+                {
+                  "id": "Mars",
+                  "type": "Planet",
+                  "lon": 224.43973490501102,
+                  "lat": -0.018339057392808892,
+                  "ra": 247.35563082225676,
+                  "decl": -21.827679823165283,
+                  "sign": "Scorpio",
+                  "signlon": 14.439734905011022,
+                  "azimuth": 59.13545538468509,
+                  "altitudeTrue": 20.392279200150657,
+                  "altitudeAppa": 20.433822376459176,
+                  "lonspeed": 0.7029796366733881,
+                  "latspeed": -0.01091317920838281,
+                  "raspeed": 0.746577079815505,
+                  "declspeed": -0.11845596229297585,
+                  "su": "房",
+                  "isViaCombust": true,
+                  "outOfBounds": false,
+                  "oobDelta": -1.615,
+                  "phasisElong": 30.393,
+                  "phase": "free",
+                  "phasisEvent": null,
+                  "wholeSignHouse": 9,
+                  "joy": false,
+                  "joyHouse": 6,
+                  "ofSect": false,
+                  "feral": false,
+                  "degreeGender": "feminine",
+                  "mansion": {
+                    "idx": 18,
+                    "name": "Al-Qalb",
+                    "cn": "心星",
+                    "nature": "参半",
+                    "use": "攻伐·复仇",
+                    "startDeg": 218.5714
+                  },
+                  "degreeQuality": "B",
+                  "specialDegree": null,
+                  "monomoiria": "Saturn",
+                  "ninthPart": "Scorpio",
+                  "darijan": "Jupiter",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "falling",
+                  "numberTrend": "increasing",
+                  "antisciaPoint": {
+                    "sign": "Aquarius",
+                    "signlon": 15.56026509498895,
+                    "lon": 315.56026509498895
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Leo",
+                    "signlon": 15.560265094988978,
+                    "lon": 135.56026509498898
+                  },
+                  "house": "House9",
+                  "meanSpeed": 0.5166,
+                  "aboveHorizon": true,
+                  "hayyiz": "None",
+                  "ruleHouses": [
+                    "House2",
+                    "House9"
+                  ],
+                  "exaltHouse": "House11",
+                  "score": 8,
+                  "dignities": {
+                    "ruler": "Mars",
+                    "exalt": null,
+                    "dayTrip": "Venus",
+                    "nightTrip": "Mars",
+                    "partTrip": "Moon",
+                    "term": "Mercury",
+                    "face": "Sun",
+                    "exile": "Venus",
+                    "fall": "Moon"
+                  },
+                  "selfDignity": [
+                    "ruler",
+                    "nightTrip"
+                  ],
+                  "isPeregrining": false,
+                  "governSign": "Leo",
+                  "governPlanets": [],
+                  "su28": "箕"
+                },
+                {
+                  "id": "Sun",
+                  "type": "Planet",
+                  "lon": 254.83242342248562,
+                  "lat": -0.000039631928050283615,
+                  "ra": 280.2843913143336,
+                  "decl": -23.103803128884383,
+                  "sign": "Sagittarius",
+                  "signlon": 14.832423422485618,
+                  "azimuth": 29.04802903449786,
+                  "altitudeTrue": 35.51258052748003,
+                  "altitudeAppa": 35.534272932403155,
+                  "lonspeed": 1.0194849742091183,
+                  "latspeed": 0.000040060158671530876,
+                  "raspeed": 1.1056218264630915,
+                  "declspeed": 0.07244701125424141,
+                  "su": "箕",
+                  "outOfBounds": false,
+                  "oobDelta": -0.338,
+                  "wholeSignHouse": 10,
+                  "joy": false,
+                  "joyHouse": 9,
+                  "ofSect": true,
+                  "feral": false,
+                  "degreeGender": "feminine",
+                  "mansion": {
+                    "idx": 20,
+                    "name": "Al-Naaim",
+                    "cn": "鸵星",
+                    "nature": "凶",
+                    "use": "驯兽·亦主险",
+                    "startDeg": 244.2857
+                  },
+                  "degreeQuality": "B",
+                  "specialDegree": {
+                    "pitted": true
+                  },
+                  "monomoiria": "Mars",
+                  "ninthPart": "Leo",
+                  "darijan": "Mars",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "falling",
+                  "numberTrend": "increasing",
+                  "antisciaPoint": {
+                    "sign": "Capricorn",
+                    "signlon": 15.16757657751441,
+                    "lon": 285.1675765775144
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Cancer",
+                    "signlon": 15.167576577514382,
+                    "lon": 105.16757657751438
+                  },
+                  "house": "House10",
+                  "meanSpeed": 0.9833,
+                  "aboveHorizon": true,
+                  "hayyiz": "Hayyiz",
+                  "ruleHouses": [
+                    "House6"
+                  ],
+                  "exaltHouse": "House2",
+                  "score": 3,
+                  "dignities": {
+                    "ruler": "Jupiter",
+                    "exalt": null,
+                    "dayTrip": "Sun",
+                    "nightTrip": "Jupiter",
+                    "partTrip": "Saturn",
+                    "term": "Venus",
+                    "face": "Moon",
+                    "exile": "Mercury",
+                    "fall": null
+                  },
+                  "selfDignity": [
+                    "dayTrip"
+                  ],
+                  "isPeregrining": false,
+                  "governSign": "Virgo",
+                  "governPlanets": [],
+                  "su28": "斗"
+                },
+                {
+                  "id": "Saturn",
+                  "type": "Planet",
+                  "lon": 260.8773988190352,
+                  "lat": 0.29494058628750763,
+                  "ra": 286.7781689593035,
+                  "decl": -22.24751390812017,
+                  "sign": "Sagittarius",
+                  "signlon": 20.877398819035193,
+                  "azimuth": 22.07238537507544,
+                  "altitudeTrue": 37.82507458365714,
+                  "altitudeAppa": 37.8450168842541,
+                  "lonspeed": 0.11808456789184679,
+                  "latspeed": -0.0012284188384327364,
+                  "raspeed": 0.12692997556614988,
+                  "declspeed": 0.012343880257574033,
+                  "su": "箕",
+                  "outOfBounds": false,
+                  "oobDelta": -1.195,
+                  "phasisElong": 6.045,
+                  "phase": "combust",
+                  "phasisEvent": null,
+                  "wholeSignHouse": 10,
+                  "joy": false,
+                  "joyHouse": 12,
+                  "ofSect": true,
+                  "feral": false,
+                  "degreeGender": "feminine",
+                  "mansion": {
+                    "idx": 21,
+                    "name": "Al-Baldah",
+                    "cn": "荒星",
+                    "nature": "平",
+                    "use": "耕作·建造",
+                    "startDeg": 257.1429
+                  },
+                  "degreeQuality": "S",
+                  "specialDegree": null,
+                  "monomoiria": "Jupiter",
+                  "ninthPart": "Libra",
+                  "darijan": "Sun",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "rising",
+                  "numberTrend": "decreasing",
+                  "antisciaPoint": {
+                    "sign": "Capricorn",
+                    "signlon": 9.122601180964807,
+                    "lon": 279.1226011809648
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Cancer",
+                    "signlon": 9.122601180964807,
+                    "lon": 99.1226011809648
+                  },
+                  "house": "House10",
+                  "meanSpeed": 0.0333,
+                  "aboveHorizon": true,
+                  "hayyiz": "Hayyiz",
+                  "ruleHouses": [
+                    "House11",
+                    "House12"
+                  ],
+                  "exaltHouse": "House8",
+                  "score": 4,
+                  "dignities": {
+                    "ruler": "Jupiter",
+                    "exalt": null,
+                    "dayTrip": "Sun",
+                    "nightTrip": "Jupiter",
+                    "partTrip": "Saturn",
+                    "term": "Mercury",
+                    "face": "Saturn",
+                    "exile": "Mercury",
+                    "fall": null
+                  },
+                  "selfDignity": [
+                    "partTrip",
+                    "face"
+                  ],
+                  "isPeregrining": false,
+                  "governSign": "Virgo",
+                  "governPlanets": [],
+                  "su28": "牛",
+                  "sunPos": "Combust"
+                },
+                {
+                  "id": "Mercury",
+                  "type": "Planet",
+                  "lon": 271.2690679843507,
+                  "lat": 0.22303564990006525,
+                  "ra": 297.8333925600974,
+                  "decl": -20.750763873699647,
+                  "sign": "Capricorn",
+                  "signlon": 1.2690679843507269,
+                  "azimuth": 9.035800049242653,
+                  "altitudeTrue": 40.18814015819012,
+                  "altitudeAppa": 40.206471999844446,
+                  "lonspeed": -0.0354963276467802,
+                  "latspeed": 0.29640069983732026,
+                  "raspeed": -0.09612835105634913,
+                  "declspeed": 0.2846576202245907,
+                  "su": "斗",
+                  "outOfBounds": false,
+                  "oobDelta": -2.692,
+                  "phasisElong": 16.437,
+                  "phase": "free",
+                  "phasisEvent": null,
+                  "wholeSignHouse": 11,
+                  "joy": false,
+                  "joyHouse": 1,
+                  "ofSect": false,
+                  "feral": true,
+                  "degreeGender": "masculine",
+                  "mansion": {
+                    "idx": 22,
+                    "name": "Sad al-Dhabih",
+                    "cn": "屠者吉",
+                    "nature": "吉",
+                    "use": "医疗·脱困",
+                    "startDeg": 270
+                  },
+                  "degreeQuality": "D",
+                  "specialDegree": {
+                    "pitted": true
+                  },
+                  "monomoiria": "Mercury",
+                  "ninthPart": "Capricorn",
+                  "darijan": "Saturn",
+                  "movedir": "Retrograde",
+                  "stationState": null,
+                  "apogeeDir": "falling",
+                  "numberTrend": "increasing",
+                  "antisciaPoint": {
+                    "sign": "Sagittarius",
+                    "signlon": 28.730932015649273,
+                    "lon": 268.7309320156493
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Gemini",
+                    "signlon": 28.730932015649273,
+                    "lon": 88.73093201564927
+                  },
+                  "house": "House10",
+                  "meanSpeed": 0.9833,
+                  "aboveHorizon": true,
+                  "hayyiz": "None",
+                  "ruleHouses": [
+                    "House4",
+                    "House7"
+                  ],
+                  "exaltHouse": "House7",
+                  "score": 2,
+                  "dignities": {
+                    "ruler": "Saturn",
+                    "exalt": "Mars",
+                    "dayTrip": "Venus",
+                    "nightTrip": "Moon",
+                    "partTrip": "Mars",
+                    "term": "Mercury",
+                    "face": "Jupiter",
+                    "exile": "Moon",
+                    "fall": "Jupiter"
+                  },
+                  "selfDignity": [
+                    "term"
+                  ],
+                  "isPeregrining": false,
+                  "governSign": "Libra",
+                  "governPlanets": [
+                    "Pluto"
+                  ],
+                  "su28": "女",
+                  "sunPos": "Sunbeams"
+                },
+                {
+                  "id": "Venus",
+                  "type": "Planet",
+                  "lon": 281.7358545820978,
+                  "lat": 1.5771538445966622,
+                  "ra": 308.3279033447469,
+                  "decl": -17.157358072798214,
+                  "sign": "Capricorn",
+                  "signlon": 11.735854582097772,
+                  "azimuth": 355.29325955308445,
+                  "altitudeTrue": 42.442867633842866,
+                  "altitudeAppa": 42.459802615516274,
+                  "lonspeed": -0.07441348566791742,
+                  "latspeed": 0.23991094414846986,
+                  "raspeed": -0.13736871149812138,
+                  "declspeed": 0.21414183913683002,
+                  "su": "女",
+                  "outOfBounds": false,
+                  "oobDelta": -6.285,
+                  "phasisElong": 26.903,
+                  "phase": "free",
+                  "phasisEvent": null,
+                  "wholeSignHouse": 11,
+                  "joy": false,
+                  "joyHouse": 5,
+                  "ofSect": false,
+                  "feral": false,
+                  "degreeGender": "feminine",
+                  "mansion": {
+                    "idx": 22,
+                    "name": "Sad al-Dhabih",
+                    "cn": "屠者吉",
+                    "nature": "吉",
+                    "use": "医疗·脱困",
+                    "startDeg": 270
+                  },
+                  "degreeQuality": "S",
+                  "specialDegree": {
+                    "fortune": true
+                  },
+                  "monomoiria": "Jupiter",
+                  "ninthPart": "Aries",
+                  "darijan": "Venus",
+                  "movedir": "Retrograde",
+                  "stationState": null,
+                  "apogeeDir": "falling",
+                  "numberTrend": "increasing",
+                  "antisciaPoint": {
+                    "sign": "Sagittarius",
+                    "signlon": 18.264145417902228,
+                    "lon": 258.2641454179022
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Gemini",
+                    "signlon": 18.264145417902228,
+                    "lon": 78.26414541790223
+                  },
+                  "house": "House11",
+                  "meanSpeed": 0.9833,
+                  "aboveHorizon": true,
+                  "hayyiz": "None",
+                  "ruleHouses": [
+                    "House3",
+                    "House8"
+                  ],
+                  "exaltHouse": "House1",
+                  "score": 3,
+                  "dignities": {
+                    "ruler": "Saturn",
+                    "exalt": "Mars",
+                    "dayTrip": "Venus",
+                    "nightTrip": "Moon",
+                    "partTrip": "Mars",
+                    "term": "Jupiter",
+                    "face": "Mars",
+                    "exile": "Moon",
+                    "fall": "Jupiter"
+                  },
+                  "selfDignity": [
+                    "dayTrip"
+                  ],
+                  "isPeregrining": false,
+                  "governSign": "Libra",
+                  "governPlanets": [
+                    "Pluto"
+                  ],
+                  "su28": "危"
+                },
+                {
+                  "id": "Moon",
+                  "type": "Planet",
+                  "lon": 290.859609846111,
+                  "lat": -0.12450670512783385,
+                  "ra": 317.9794750553013,
+                  "decl": -16.315007613995075,
+                  "sign": "Capricorn",
+                  "signlon": 20.859609846111027,
+                  "azimuth": 343.29663341589065,
+                  "altitudeTrue": 40.1862971729432,
+                  "altitudeAppa": 40.204630208838786,
+                  "lonspeed": 13.209571548180747,
+                  "latspeed": 1.1982853120005017,
+                  "raspeed": 12.780071774167615,
+                  "declspeed": 5.048546552749787,
+                  "su": "女",
+                  "outOfBounds": false,
+                  "oobDelta": -7.127,
+                  "oobMode": "returning",
+                  "wholeSignHouse": 11,
+                  "joy": false,
+                  "joyHouse": 3,
+                  "ofSect": false,
+                  "feral": false,
+                  "degreeGender": "masculine",
+                  "mansion": {
+                    "idx": 23,
+                    "name": "Sad Bula",
+                    "cn": "吞者吉",
+                    "nature": "凶",
+                    "use": "和解·亦主散",
+                    "startDeg": 282.8571
+                  },
+                  "degreeQuality": "D",
+                  "specialDegree": null,
+                  "monomoiria": "Sun",
+                  "ninthPart": "Cancer",
+                  "darijan": "Mercury",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "falling",
+                  "numberTrend": "increasing",
+                  "lightTrend": "waxing",
+                  "antisciaPoint": {
+                    "sign": "Sagittarius",
+                    "signlon": 9.140390153888973,
+                    "lon": 249.14039015388897
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Gemini",
+                    "signlon": 9.140390153888973,
+                    "lon": 69.14039015388897
+                  },
+                  "house": "House11",
+                  "meanSpeed": 13.1833,
+                  "aboveHorizon": true,
+                  "hayyiz": "None",
+                  "ruleHouses": [
+                    "House5"
+                  ],
+                  "exaltHouse": "House3",
+                  "score": -2,
+                  "dignities": {
+                    "ruler": "Saturn",
+                    "exalt": "Mars",
+                    "dayTrip": "Venus",
+                    "nightTrip": "Moon",
+                    "partTrip": "Mars",
+                    "term": "Venus",
+                    "face": "Sun",
+                    "exile": "Moon",
+                    "fall": "Jupiter"
+                  },
+                  "selfDignity": [
+                    "nightTrip",
+                    "exile"
+                  ],
+                  "isPeregrining": false,
+                  "governSign": "Libra",
+                  "governPlanets": [
+                    "Pluto"
+                  ],
+                  "isVOC": false,
+                  "moonPhase": "First Quarter",
+                  "su28": "危"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "url": "/astroextra/ephemeris",
+          "input": {
+            "date": "1989/07/01",
+            "time": "12:00:00",
+            "endDate": "1990/07/02",
+            "zone": "+08:00",
+            "lat": "26n04",
+            "lon": "119e19",
+            "planets": [
+              "Sun",
+              "Moon"
+            ],
+            "includeTransits": false
+          },
+          "result": {
+            "lunarPhases": [
+              {
+                "jd": 2447710.707665915,
+                "datetime": "1989-07-03 12:59:02",
+                "date": "1989-07-03",
+                "time": "12:59:02",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 101.25085478316767,
+                "sunLon": 101.25085482091946,
+                "sign": "Cancer",
+                "signlon": 11.250854783167668
+              },
+              {
+                "jd": 2447718.513167108,
+                "datetime": "1989-07-11 08:18:58",
+                "date": "1989-07-11",
+                "time": "08:18:58",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 198.694967799128,
+                "sunLon": 108.69496772593467,
+                "sign": "Libra",
+                "signlon": 18.694967799127994
+              },
+              {
+                "jd": 2447726.237227733,
+                "datetime": "1989-07-19 01:41:36",
+                "date": "1989-07-19",
+                "time": "01:41:36",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 296.0612270455121,
+                "sunLon": 116.06122718499732,
+                "sign": "Capricorn",
+                "signlon": 26.061227045512112
+              },
+              {
+                "jd": 2447733.063364143,
+                "datetime": "1989-07-25 21:31:15",
+                "date": "1989-07-25",
+                "time": "21:31:15",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 32.57690413441417,
+                "sunLon": 122.5769040469409,
+                "sign": "Taurus",
+                "signlon": 2.576904134414171
+              },
+              {
+                "jd": 2447740.170545722,
+                "datetime": "1989-08-02 00:05:35",
+                "date": "1989-08-02",
+                "time": "00:05:35",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 129.37363391416693,
+                "sunLon": 129.37363403139744,
+                "sign": "Leo",
+                "signlon": 9.37363391416693
+              },
+              {
+                "jd": 2447748.228148515,
+                "datetime": "1989-08-10 01:28:32",
+                "date": "1989-08-10",
+                "time": "01:28:32",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 227.0937807071288,
+                "sunLon": 137.0937807225823,
+                "sign": "Scorpio",
+                "signlon": 17.093780707128786
+              },
+              {
+                "jd": 2447755.629589314,
+                "datetime": "1989-08-17 11:06:37",
+                "date": "1989-08-17",
+                "time": "11:06:37",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 324.1993914650526,
+                "sunLon": 144.19939137880985,
+                "sign": "Aquarius",
+                "signlon": 24.1993914650526
+              },
+              {
+                "jd": 2447762.277898694,
+                "datetime": "1989-08-24 02:40:10",
+                "date": "1989-08-24",
+                "time": "02:40:10",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 60.598417705396045,
+                "sunLon": 150.59841756700237,
+                "sign": "Gemini",
+                "signlon": 0.5984177053960451
+              },
+              {
+                "jd": 2447769.739246989,
+                "datetime": "1989-08-31 13:44:31",
+                "date": "1989-08-31",
+                "time": "13:44:31",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 157.80525607757227,
+                "sunLon": 157.8052561895475,
+                "sign": "Virgo",
+                "signlon": 7.805256077572267
+              },
+              {
+                "jd": 2447777.90917247,
+                "datetime": "1989-09-08 17:49:13",
+                "date": "1989-09-08",
+                "time": "17:49:13",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 255.7250659197996,
+                "sunLon": 165.72506584793294,
+                "sign": "Sagittarius",
+                "signlon": 15.72506591979959
+              },
+              {
+                "jd": 2447784.9934443184,
+                "datetime": "1989-09-15 19:50:34",
+                "date": "1989-09-15",
+                "time": "19:50:34",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 352.6157075200122,
+                "sunLon": 172.6157075235529,
+                "sign": "Pisces",
+                "signlon": 22.615707520012222
+              },
+              {
+                "jd": 2447791.590156848,
+                "datetime": "1989-09-22 10:09:50",
+                "date": "1989-09-22",
+                "time": "10:09:50",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 89.05556752805683,
+                "sunLon": 179.0555675499522,
+                "sign": "Gemini",
+                "signlon": 29.055567528056827
+              },
+              {
+                "jd": 2447799.407533253,
+                "datetime": "1989-09-30 05:46:51",
+                "date": "1989-09-30",
+                "time": "05:46:51",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 186.7214994328258,
+                "sunLon": 186.72149946238517,
+                "sign": "Libra",
+                "signlon": 6.721499432825794
+              },
+              {
+                "jd": 2447807.536220188,
+                "datetime": "1989-10-08 08:52:09",
+                "date": "1989-10-08",
+                "time": "08:52:09",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 284.7290761732321,
+                "sunLon": 194.72907604048217,
+                "sign": "Capricorn",
+                "signlon": 14.729076173232102
+              },
+              {
+                "jd": 2447814.355454857,
+                "datetime": "1989-10-15 04:31:51",
+                "date": "1989-10-15",
+                "time": "04:31:51",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 21.472175254951136,
+                "sunLon": 201.47217504794224,
+                "sign": "Aries",
+                "signlon": 21.472175254951136
+              },
+              {
+                "jd": 2447821.054712648,
+                "datetime": "1989-10-21 21:18:47",
+                "date": "1989-10-21",
+                "time": "21:18:47",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 118.12239200853699,
+                "sunLon": 208.12239200387415,
+                "sign": "Cancer",
+                "signlon": 28.12239200853699
+              },
+              {
+                "jd": 2447829.143784369,
+                "datetime": "1989-10-29 23:27:03",
+                "date": "1989-10-29",
+                "time": "23:27:03",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 216.18894235687608,
+                "sunLon": 216.1889423047171,
+                "sign": "Scorpio",
+                "signlon": 6.188942356876083
+              },
+              {
+                "jd": 2447837.0909016975,
+                "datetime": "1989-11-06 22:10:54",
+                "date": "1989-11-06",
+                "time": "22:10:54",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 314.14803373928413,
+                "sunLon": 224.14803365456552,
+                "sign": "Aquarius",
+                "signlon": 14.14803373928413
+              },
+              {
+                "jd": 2447843.7440161654,
+                "datetime": "1989-11-13 13:51:23",
+                "date": "1989-11-13",
+                "time": "13:51:23",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 50.83189843634869,
+                "sunLon": 230.83189830765974,
+                "sign": "Taurus",
+                "signlon": 20.831898436348688
+              },
+              {
+                "jd": 2447850.696953381,
+                "datetime": "1989-11-20 12:43:37",
+                "date": "1989-11-20",
+                "time": "12:43:37",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 147.83901469057298,
+                "sunLon": 237.8390146907248,
+                "sign": "Leo",
+                "signlon": 27.83901469057298
+              },
+              {
+                "jd": 2447858.9032430598,
+                "datetime": "1989-11-28 17:40:40",
+                "date": "1989-11-28",
+                "time": "17:40:40",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 246.13857061398582,
+                "sunLon": 246.13857050453714,
+                "sign": "Sagittarius",
+                "signlon": 6.13857061398582
+              },
+              {
+                "jd": 2447866.559549416,
+                "datetime": "1989-12-06 09:25:45",
+                "date": "1989-12-06",
+                "time": "09:25:45",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 343.9035920352225,
+                "sunLon": 253.90359203789998,
+                "sign": "Pisces",
+                "signlon": 13.903592035222516
+              },
+              {
+                "jd": 2447873.1874085017,
+                "datetime": "1989-12-13 00:29:52",
+                "date": "1989-12-13",
+                "time": "00:29:52",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 80.6358522880648,
+                "sunLon": 260.6358521760448,
+                "sign": "Gemini",
+                "signlon": 20.635852288064797
+              },
+              {
+                "jd": 2447880.496187622,
+                "datetime": "1989-12-20 07:54:31",
+                "date": "1989-12-20",
+                "time": "07:54:31",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 178.07112215044057,
+                "sunLon": 268.0711223010383,
+                "sign": "Virgo",
+                "signlon": 28.071122150440573
+              },
+              {
+                "jd": 2447888.6386039504,
+                "datetime": "1989-12-28 11:19:35",
+                "date": "1989-12-28",
+                "time": "11:19:35",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 276.36769366351876,
+                "sunLon": 276.36769364952875,
+                "sign": "Capricorn",
+                "signlon": 6.367693663518764
+              },
+              {
+                "jd": 2447895.944670821,
+                "datetime": "1990-01-04 18:40:20",
+                "date": "1990-01-04",
+                "time": "18:40:20",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 13.815963257204094,
+                "sunLon": 283.81596319683473,
+                "sign": "Aries",
+                "signlon": 13.815963257204094
+              },
+              {
+                "jd": 2447902.7061306485,
+                "datetime": "1990-01-11 12:56:50",
+                "date": "1990-01-11",
+                "time": "12:56:50",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 110.70536958794364,
+                "sunLon": 290.7053696915768,
+                "sign": "Cancer",
+                "signlon": 20.705369587943636
+              },
+              {
+                "jd": 2447910.3869918236,
+                "datetime": "1990-01-19 05:17:16",
+                "date": "1990-01-19",
+                "time": "05:17:16",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 208.5266178311659,
+                "sunLon": 298.5266176940149,
+                "sign": "Libra",
+                "signlon": 28.526617831165908
+              },
+              {
+                "jd": 2447918.30557921,
+                "datetime": "1990-01-27 03:20:02",
+                "date": "1990-01-27",
+                "time": "03:20:02",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 306.58398802608724,
+                "sunLon": 306.58398797607344,
+                "sign": "Aquarius",
+                "signlon": 6.5839880260872405
+              },
+              {
+                "jd": 2447925.272511775,
+                "datetime": "1990-02-03 02:32:25",
+                "date": "1990-02-03",
+                "time": "02:32:25",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 43.66059562003025,
+                "sunLon": 313.6605955374853,
+                "sign": "Taurus",
+                "signlon": 13.66059562003025
+              },
+              {
+                "jd": 2447932.3025956997,
+                "datetime": "1990-02-10 03:15:44",
+                "date": "1990-02-10",
+                "time": "03:15:44",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 140.78318908880723,
+                "sunLon": 320.7831889427916,
+                "sign": "Leo",
+                "signlon": 20.783189088807234
+              },
+              {
+                "jd": 2447940.2830738076,
+                "datetime": "1990-02-18 02:47:38",
+                "date": "1990-02-18",
+                "time": "02:47:38",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 238.84654672968279,
+                "sunLon": 328.84654672914456,
+                "sign": "Scorpio",
+                "signlon": 28.846546729682785
+              },
+              {
+                "jd": 2447947.871112282,
+                "datetime": "1990-02-25 16:54:24",
+                "date": "1990-02-25",
+                "time": "16:54:24",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 336.49244032265534,
+                "sunLon": 336.49244033814426,
+                "sign": "Pisces",
+                "signlon": 6.492440322655341
+              },
+              {
+                "jd": 2447954.586843873,
+                "datetime": "1990-03-04 10:05:03",
+                "date": "1990-03-04",
+                "time": "10:05:03",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 73.2368083623654,
+                "sunLon": 343.2368085113988,
+                "sign": "Gemini",
+                "signlon": 13.236808362365394
+              },
+              {
+                "jd": 2447961.9572939225,
+                "datetime": "1990-03-11 18:58:30",
+                "date": "1990-03-11",
+                "time": "18:58:30",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 170.60890669133633,
+                "sunLon": 350.60890655074445,
+                "sign": "Virgo",
+                "signlon": 20.60890669133633
+              },
+              {
+                "jd": 2447970.104463155,
+                "datetime": "1990-03-19 22:30:26",
+                "date": "1990-03-19",
+                "time": "22:30:26",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 268.72405385220713,
+                "sunLon": 358.7240538985585,
+                "sign": "Sagittarius",
+                "signlon": 28.724053852207135
+              },
+              {
+                "jd": 2447977.3252236494,
+                "datetime": "1990-03-27 03:48:19",
+                "date": "1990-03-27",
+                "time": "03:48:19",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 5.889188911586234,
+                "sunLon": 5.889189033168009,
+                "sign": "Aries",
+                "signlon": 5.889188911586234
+              },
+              {
+                "jd": 2447983.933333213,
+                "datetime": "1990-04-02 18:24:00",
+                "date": "1990-04-02",
+                "time": "18:24:00",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 102.42076205454772,
+                "sunLon": 12.42076201258883,
+                "sign": "Cancer",
+                "signlon": 12.420762054547723
+              },
+              {
+                "jd": 2447991.6378336498,
+                "datetime": "1990-04-10 11:18:29",
+                "date": "1990-04-10",
+                "time": "11:18:29",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 200.0008695960138,
+                "sunLon": 20.000869745808053,
+                "sign": "Libra",
+                "signlon": 20.000869596013814
+              },
+              {
+                "jd": 2447999.793431992,
+                "datetime": "1990-04-18 15:02:33",
+                "date": "1990-04-18",
+                "time": "15:02:33",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 297.9889995057055,
+                "sunLon": 27.98899952334877,
+                "sign": "Capricorn",
+                "signlon": 27.98899950570552
+              },
+              {
+                "jd": 2448006.6857325383,
+                "datetime": "1990-04-25 12:27:27",
+                "date": "1990-04-25",
+                "time": "12:27:27",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 34.714977465920256,
+                "sunLon": 34.71497747517501,
+                "sign": "Taurus",
+                "signlon": 4.714977465920256
+              },
+              {
+                "jd": 2448013.345710153,
+                "datetime": "1990-05-02 04:17:49",
+                "date": "1990-05-02",
+                "time": "04:17:49",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 131.19132666465455,
+                "sunLon": 41.191326536856415,
+                "sign": "Leo",
+                "signlon": 11.191326664654554
+              },
+              {
+                "jd": 2448021.313031728,
+                "datetime": "1990-05-10 03:30:46",
+                "date": "1990-05-10",
+                "time": "03:30:46",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 228.90657558665404,
+                "sunLon": 48.90657542822192,
+                "sign": "Scorpio",
+                "signlon": 18.906575586654043
+              },
+              {
+                "jd": 2448029.3228797563,
+                "datetime": "1990-05-18 03:44:57",
+                "date": "1990-05-18",
+                "time": "03:44:57",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 326.6349453626655,
+                "sunLon": 56.634945216609715,
+                "sign": "Aquarius",
+                "signlon": 26.63494536266552
+              },
+              {
+                "jd": 2448035.9910540828,
+                "datetime": "1990-05-24 19:47:07",
+                "date": "1990-05-24",
+                "time": "19:47:07",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 63.05246335060112,
+                "sunLon": 63.052463264867946,
+                "sign": "Gemini",
+                "signlon": 3.0524633506011227
+              },
+              {
+                "jd": 2448042.840779389,
+                "datetime": "1990-05-31 16:10:43",
+                "date": "1990-05-31",
+                "time": "16:10:43",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 159.6288431141186,
+                "sunLon": 69.62884306409981,
+                "sign": "Virgo",
+                "signlon": 9.62884311411861
+              },
+              {
+                "jd": 2448050.9591100463,
+                "datetime": "1990-06-08 19:01:07",
+                "date": "1990-06-08",
+                "time": "19:01:07",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 257.40125083775155,
+                "sunLon": 77.40125083241918,
+                "sign": "Sagittarius",
+                "signlon": 17.401250837751547
+              },
+              {
+                "jd": 2448058.699788744,
+                "datetime": "1990-06-16 12:47:42",
+                "date": "1990-06-16",
+                "time": "12:47:42",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 354.7979023067069,
+                "sunLon": 84.79790233333196,
+                "sign": "Pisces",
+                "signlon": 24.797902306706874
+              },
+              {
+                "jd": 2448065.2879107245,
+                "datetime": "1990-06-23 02:54:35",
+                "date": "1990-06-23",
+                "time": "02:54:35",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 91.08842891201014,
+                "sunLon": 91.0884290162632,
+                "sign": "Cancer",
+                "signlon": 1.0884289120101442
+              },
+              {
+                "jd": 2448072.4218533286,
+                "datetime": "1990-06-30 06:07:28",
+                "date": "1990-06-30",
+                "time": "06:07:28",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 187.89472958130546,
+                "sunLon": 97.89472942135717,
+                "sign": "Libra",
+                "signlon": 7.894729581305455
+              }
+            ],
+            "eclipses": [
+              {
+                "jd": 2447755.6306855613,
+                "datetime": "1989-08-17 11:08:11",
+                "date": "1989-08-17",
+                "time": "11:08:11",
+                "type": "lunar_eclipse",
+                "eclipseType": "total",
+                "body": "Moon",
+                "lon": 324.2151542699423,
+                "sign": "Aquarius",
+                "signlon": 24.215154269942275,
+                "magnitude": 1.5986984275805547,
+                "digit": 19.2,
+                "band": "全"
+              },
+              {
+                "jd": 2447769.729795839,
+                "datetime": "1989-08-31 13:30:54",
+                "date": "1989-08-31",
+                "time": "13:30:54",
+                "type": "solar_eclipse",
+                "eclipseType": "partial",
+                "body": "Sun",
+                "lon": 157.7961111916253,
+                "sign": "Virgo",
+                "signlon": 7.7961111916253,
+                "magnitude": 0.6346812452635013,
+                "digit": 7.6,
+                "band": "大"
+              },
+              {
+                "jd": 2447918.312773878,
+                "datetime": "1990-01-27 03:30:24",
+                "date": "1990-01-27",
+                "time": "03:30:24",
+                "type": "solar_eclipse",
+                "eclipseType": "annular",
+                "body": "Sun",
+                "lon": 306.591303638231,
+                "sign": "Aquarius",
+                "signlon": 6.591303638231011,
+                "magnitude": 0.9820887719680945,
+                "digit": 11.8,
+                "band": "大"
+              },
+              {
+                "jd": 2447932.2993435613,
+                "datetime": "1990-02-10 03:11:03",
+                "date": "1990-02-10",
+                "time": "03:11:03",
+                "type": "lunar_eclipse",
+                "eclipseType": "total",
+                "body": "Moon",
+                "lon": 140.74045529999728,
+                "sign": "Leo",
+                "signlon": 20.74045529999728,
+                "magnitude": 1.0748843045475847,
+                "digit": 12.9,
+                "band": "全"
+              }
+            ],
+            "riseSet": [
+              {
+                "body": "Sun",
+                "rise": {
+                  "jd": 2447708.3846031395,
+                  "datetime": "1989-07-01 05:13:50",
+                  "date": "1989-07-01",
+                  "time": "05:13:50",
+                  "retflag": 0
+                },
+                "set": {
+                  "jd": 2447707.9576214384,
+                  "datetime": "1989-06-30 18:58:58",
+                  "date": "1989-06-30",
+                  "time": "18:58:58",
+                  "retflag": 0
+                },
+                "upperTransit": {
+                  "jd": 2447707.6710209874,
+                  "datetime": "1989-06-30 12:06:16",
+                  "date": "1989-06-30",
+                  "time": "12:06:16",
+                  "retflag": 0
+                },
+                "lowerTransit": {
+                  "jd": 2447708.1710894527,
+                  "datetime": "1989-07-01 00:06:22",
+                  "date": "1989-07-01",
+                  "time": "00:06:22",
+                  "retflag": 0
+                }
+              },
+              {
+                "body": "Moon",
+                "rise": {
+                  "jd": 2447708.2852055696,
+                  "datetime": "1989-07-01 02:50:42",
+                  "date": "1989-07-01",
+                  "time": "02:50:42",
+                  "retflag": 0
+                },
+                "set": {
+                  "jd": 2447707.8432586277,
+                  "datetime": "1989-06-30 16:14:18",
+                  "date": "1989-06-30",
+                  "time": "16:14:18",
+                  "retflag": 0
+                },
+                "upperTransit": {
+                  "jd": 2447707.5444617257,
+                  "datetime": "1989-06-30 09:04:01",
+                  "date": "1989-06-30",
+                  "time": "09:04:01",
+                  "retflag": 0
+                },
+                "lowerTransit": {
+                  "jd": 2447708.065203203,
+                  "datetime": "1989-06-30 21:33:54",
+                  "date": "1989-06-30",
+                  "time": "21:33:54",
+                  "retflag": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "url": "/astroextra/ephemeris",
+          "input": {
+            "date": "1989/12/13",
+            "time": "12:00:00",
+            "endDate": "1989/12/13",
+            "zone": "+08:00",
+            "lat": "26n04",
+            "lon": "119e19",
+            "planets": [
+              "Sun",
+              "Moon"
+            ],
+            "includeTransits": false
+          },
+          "result": {
+            "lunarPhases": [
+              {
+                "jd": 2447873.1874085017,
+                "datetime": "1989-12-13 00:29:52",
+                "date": "1989-12-13",
+                "time": "00:29:52",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 80.6358522880648,
+                "sunLon": 260.6358521760448,
+                "sign": "Gemini",
+                "signlon": 20.635852288064797
+              }
+            ],
+            "eclipses": [],
+            "riseSet": [
+              {
+                "body": "Sun",
+                "rise": {
+                  "jd": 2447873.4448496113,
+                  "datetime": "1989-12-13 06:40:35",
+                  "date": "1989-12-13",
+                  "time": "06:40:35",
+                  "retflag": 0
+                },
+                "set": {
+                  "jd": 2447872.883771695,
+                  "datetime": "1989-12-12 17:12:38",
+                  "date": "1989-12-12",
+                  "time": "17:12:38",
+                  "retflag": 0
+                },
+                "upperTransit": {
+                  "jd": 2447872.664116681,
+                  "datetime": "1989-12-12 11:56:20",
+                  "date": "1989-12-12",
+                  "time": "11:56:20",
+                  "retflag": 0
+                },
+                "lowerTransit": {
+                  "jd": 2447873.1642778153,
+                  "datetime": "1989-12-12 23:56:34",
+                  "date": "1989-12-12",
+                  "time": "23:56:34",
+                  "retflag": 0
+                }
+              },
+              {
+                "body": "Moon",
+                "rise": {
+                  "jd": 2447872.859174964,
+                  "datetime": "1989-12-12 16:37:13",
+                  "date": "1989-12-12",
+                  "time": "16:37:13",
+                  "retflag": 0
+                },
+                "set": {
+                  "jd": 2447873.465786723,
+                  "datetime": "1989-12-13 07:10:44",
+                  "date": "1989-12-13",
+                  "time": "07:10:44",
+                  "retflag": 0
+                },
+                "upperTransit": {
+                  "jd": 2447873.162253127,
+                  "datetime": "1989-12-12 23:53:39",
+                  "date": "1989-12-12",
+                  "time": "23:53:39",
+                  "retflag": 0
+                },
+                "lowerTransit": {
+                  "jd": 2447872.639586902,
+                  "datetime": "1989-12-12 11:21:00",
+                  "date": "1989-12-12",
+                  "time": "11:21:00",
+                  "retflag": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "url": "/astroextra/ephemeris",
+          "input": {
+            "date": "1989/12/26",
+            "time": "12:00:00",
+            "endDate": "1989/12/26",
+            "zone": "+08:00",
+            "lat": "26n04",
+            "lon": "119e19",
+            "planets": [
+              "Sun",
+              "Moon"
+            ],
+            "includeTransits": false
+          },
+          "result": {
+            "lunarPhases": [],
+            "eclipses": [],
+            "riseSet": [
+              {
+                "body": "Sun",
+                "rise": {
+                  "jd": 2447886.4496789114,
+                  "datetime": "1989-12-26 06:47:32",
+                  "date": "1989-12-26",
+                  "time": "06:47:32",
+                  "retflag": 0
+                },
+                "set": {
+                  "jd": 2447885.8876961856,
+                  "datetime": "1989-12-25 17:18:17",
+                  "date": "1989-12-25",
+                  "time": "17:18:17",
+                  "retflag": 0
+                },
+                "upperTransit": {
+                  "jd": 2447885.6685285456,
+                  "datetime": "1989-12-25 12:02:41",
+                  "date": "1989-12-25",
+                  "time": "12:02:41",
+                  "retflag": 0
+                },
+                "lowerTransit": {
+                  "jd": 2447886.168700894,
+                  "datetime": "1989-12-26 00:02:56",
+                  "date": "1989-12-26",
+                  "time": "00:02:56",
+                  "retflag": 0
+                }
+              },
+              {
+                "body": "Moon",
+                "rise": {
+                  "jd": 2447886.3783369367,
+                  "datetime": "1989-12-26 05:04:48",
+                  "date": "1989-12-26",
+                  "time": "05:04:48",
+                  "retflag": 0
+                },
+                "set": {
+                  "jd": 2447885.7814693246,
+                  "datetime": "1989-12-25 14:45:19",
+                  "date": "1989-12-25",
+                  "time": "14:45:19",
+                  "retflag": 0
+                },
+                "upperTransit": {
+                  "jd": 2447885.5613449044,
+                  "datetime": "1989-12-25 09:28:20",
+                  "date": "1989-12-25",
+                  "time": "09:28:20",
+                  "retflag": 0
+                },
+                "lowerTransit": {
+                  "jd": 2447886.0787630924,
+                  "datetime": "1989-12-25 21:53:25",
+                  "date": "1989-12-25",
+                  "time": "21:53:25",
+                  "retflag": 0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "system-b-arsacid",
+      "birth": {
+        "date": "2024-04-01",
+        "time": "09:30:00",
+        "zone": "-05:00",
+        "lat": "40n43",
+        "lon": "74w00",
+        "hsys": 0
+      },
+      "settings": {
+        "babylonScheme": "systemB",
+        "babylonEra": "arsacid"
+      },
+      "expected": "[起盘信息]\n技法:巴比伦占星(美索不达米亚天象体系);坐标:恒星黄道 · 毕宿锚(Aldebaran=金牛15°);派系:数理复原·锯齿(System B);分至规范:春分白羊 8°。\n纪元:安息纪元 2271 年\n出生历日(算术历):S.E.2335 年 Nisannu(一月)20 日;19 年周期第 17 年;该月缺(29 日)。算术历与逐月观测实历可差 ±1–2 日。\n本体系无十二宫位、无相位、无上升点——星盘为数据清单,解读装置为「位」(三分+日段)与行星神性吉凶。\n\n[七曜按宫]\n固定序 月-日-木-金-水-土-火(吉→中→凶编排序,非空间序):\n月:射手 10°39′(PA (Pabilsag));可变\n日:双鱼 17°15′(zibbātu / KUN);可变\n木星:白羊 22°23′(LÚ.ḪUN.GÁ);大吉;在其本三分之宫\n金星:双鱼 0°30′(zibbātu / KUN);小吉;在其秘密之屋(旺宫)\n水星:白羊 2°7′(LÚ.ḪUN.GÁ);可变/中性;已没 ŠÚ(与日同,不可见)\n土星:水瓶 18°34′(GU / GU.LA);大凶;在其本三分之宫\n火星:水瓶 12°23′(GU / GU.LA);小凶\n\n[分至天狼星]\n该年图式方案(19 年周期):春分 Ulūlu(六月)22 日;夏至 Kislīmu(九月)13 日;秋分 Addaru(十二月)16 日;冬至 Simanu(三月)19 日。\n天狼星:偕日升 Ṭebētu(十月)4 日;偕日没 Araḫsamnu(八月)10 日(图式推得,非实测)。\n出生前最近满月:2024-03-25(月在天秤),该日 NA(日出→月落)≈ 3.1 UŠ;最近新月:2024-04-08,残月晨 KUR(月出→日出)≈ 14.6 UŠ。\n出生邻近之食:2024-03-25 月食·penumbral(生前);2024-04-08 日食·全食(食分 12.3 指)(生后)。\n\n[位三法]\n① 近生分至月三分主:火星(组 巨蟹–天蝎–双鱼)。\n② 行星实宫三分:木星、土星——兴旺、平安之位。\n③ 生日日段主:第 20 日 → 水星段。\n「位」为三分+日段方案,非希腊宫位;楔文旺位只给宫,度数属希腊叠加。\n\n[行星神性]\n月:Nanna/Sîn(圣数 30) · 可变 · 最长老行星神;智慧、丰饶;日神之父\n日:Utu/Šamaš(圣数 20) · 可变 · 公义/律法之神;月神长子\n木星:Marduk (Bēl) · 大吉 · 主神之星;王权、国家、福祉\n金星:Inanna/Ištar(圣数 15) · 小吉 · 唯一阴性行星;爱与战;晨=男、昏=女\n水星:Nabû (↔Ninurta) · 可变/中性 · 书写、智慧、命运之神;暗而快\n土星:Ninurta (↔Šamaš) · 大凶 · 「夜之太阳」;慢稳;「律法与公义之星」\n火星:Nergal · 小凶 · 瘟疫、战争、死亡、冥界之神;「恒为诸行星之末」\n出生月所主之国(月食地理):Akkad(巴比伦尼亚)(南方)。\n\n[微黄道]\n十二分变体:B(加于点本身/楔文);微段 = 2;30°,全周 144 段。\n月:射手 10°39′ → ×12 微宫 白羊;×13 图式月位 白羊 18°27′;×277 历日 第11月第10日。\n日:双鱼 17°15′ → ×12 微宫 处女;×13 图式月位 天秤 14°17′;×277 历日 第3月第9日。\n\n[数理星历]\n（五星会合现象序列自本盘恒星黄经推演 8 步:System A 阶梯函数;木星按 System B 锯齿函数;真实古星历以观测现象为锚。月亮多列取前 6 行）\n◆ 木星（System B）；周期 Π=391 现象·Z=36 黄道回·Y=427 年;均会合弧 33;8,45(=33.1586°)；日期常数 c=12;5,8 tithi·整月基数 12 月\n| # | 黄经 | 宫位 | 会合弧 Δλ | 间隔 Δt |\n| --- | --- | --- | --- | --- |\n| 1 | 22.39° | 白羊 22;23° | 33;8,45° | 13 月 + 15;13,53 t |\n| 2 | 55.53° | 金牛 25;32° | 34;56,45° | 13 月 + 17;1,53 t |\n| 3 | 90.48° | 巨蟹 0;29° | 36;44,45° | 13 月 + 18;49,53 t |\n| 4 | 127.22° | 狮子 7;13° | 37;31,15° | 13 月 + 19;36,23 t |\n| 5 | 164.75° | 处女 14;45° | 35;43,15° | 13 月 + 17;48,23 t |\n| 6 | 200.47° | 天秤 20;28° | 33;55,15° | 13 月 + 16;0,23 t |\n| 7 | 234.39° | 天蝎 24;23° | 32;7,15° | 13 月 + 14;12,23 t |\n| 8 | 266.51° | 射手 26;30° | 30;19,15° | 13 月 + 12;24,23 t |\n◆ 土星（System A）；周期 Π=256 现象·Z=9 黄道回·Y=265 年;均会合弧 12;39,22,30(=12.6563°)；日期常数 c=11;27,20 tithi·整月基数 12 月\n| # | 黄经 | 宫位 | 会合弧 Δλ | 间隔 Δt |\n| --- | --- | --- | --- | --- |\n| 1 | 318.57° | 水瓶 18;34° | 11;43,8° | 12 月 + 23;10,28 t |\n| 2 | 330.35° | 双鱼 0;21° | 14;3,45° | 12 月 + 25;31,5 t |\n| 3 | 344.41° | 双鱼 14;25° | 14;3,45° | 12 月 + 25;31,5 t |\n| 4 | 358.47° | 双鱼 28;28° | 14;3,45° | 12 月 + 25;31,5 t |\n| 5 | 12.54° | 白羊 12;32° | 14;3,45° | 12 月 + 25;31,5 t |\n| 6 | 26.60° | 白羊 26;36° | 14;3,45° | 12 月 + 25;31,5 t |\n| 7 | 40.66° | 金牛 10;40° | 14;3,45° | 12 月 + 25;31,5 t |\n| 8 | 54.72° | 金牛 24;43° | 14;3,45° | 12 月 + 25;31,5 t |\n◆ 火星（System A）；周期 Π=133 现象·Z=18 黄道回·Y=284 年;均会合弧 48;43,18(=48.722°)；日期常数 c=23;37,52 tithi·整月基数 24 月\n| # | 黄经 | 宫位 | 会合弧 Δλ | 间隔 Δt |\n| --- | --- | --- | --- | --- |\n| 1 | 312.38° | 水瓶 12;23° | 90° | 27 月 + 23;37,52 t |\n| 2 | 31.79° | 金牛 1;47° | 67;30° | 27 月 + 1;7,52 t |\n| 3 | 86.19° | 双子 26;12° | 45° | 26 月 + 8;37,52 t |\n| 4 | 127.46° | 狮子 7;28° | 30° | 25 月 + 23;37,52 t |\n| 5 | 157.46° | 处女 7;28° | 30° | 25 月 + 23;37,52 t |\n| 6 | 189.95° | 天秤 9;57° | 40° | 26 月 + 3;37,52 t |\n| 7 | 229.95° | 天蝎 19;57° | 40° | 26 月 + 3;37,52 t |\n| 8 | 284.92° | 摩羯 14;55° | 60° | 26 月 + 23;37,52 t |\n◆ 金星（System A·昏末见 Ω）；周期 Π=720 现象·Z=1151 黄道回·Y=1151 年;均会合弧 360°+215;30(=575.5°)；日期常数 c=17;40 tithi·整月基数 12 月\n| # | 黄经 | 宫位 | 会合弧 Δλ | 间隔 Δt |\n| --- | --- | --- | --- | --- |\n| 1 | 330.50° | 双鱼 0;30° | 215;30° | 19 月 + 23;10 t |\n| 2 | 186.00° | 天秤 6° | 215;30° | 19 月 + 23;10 t |\n| 3 | 41.50° | 金牛 11;30° | 215;30° | 19 月 + 23;10 t |\n| 4 | 257.00° | 射手 17° | 215;30° | 19 月 + 23;10 t |\n| 5 | 112.50° | 巨蟹 22;30° | 215;30° | 19 月 + 23;10 t |\n| 6 | 328.00° | 水瓶 28° | 215;30° | 19 月 + 23;10 t |\n| 7 | 183.50° | 天秤 3;30° | 215;30° | 19 月 + 23;10 t |\n| 8 | 39.00° | 金牛 9° | 215;30° | 19 月 + 23;10 t |\n◆ 水星（System A·晨初见 Γ）；周期 Π=145 现象·Z=46 黄道回·Y=46 年;均会合弧 1,54;12,25(=114.207°)；日期常数 c=3;30,39 tithi·整月基数 0 月\n| # | 黄经 | 宫位 | 会合弧 Δλ | 间隔 Δt |\n| --- | --- | --- | --- | --- |\n| 1 | 2.12° | 白羊 2;7° | 141;20° | 4 月 + 24;50,39 t |\n| 2 | 115.63° | 巨蟹 25;38° | 94;13,20° | 3 月 + 7;43,59 t |\n| 3 | 220.96° | 天蝎 10;58° | 106° | 3 月 + 19;30,39 t |\n| 4 | 340.62° | 双鱼 10;37° | 141;20° | 4 月 + 24;50,39 t |\n| 5 | 101.30° | 巨蟹 11;18° | 94;13,20° | 3 月 + 7;43,59 t |\n| 6 | 204.84° | 天秤 24;50° | 106° | 3 月 + 19;30,39 t |\n| 7 | 319.12° | 水瓶 19;7° | 141;20° | 4 月 + 24;50,39 t |\n| 8 | 86.97° | 双子 26;58° | 94;13,20° | 3 月 + 7;43,59 t |\n◆ 月亮多列星历（逐朔望，前 6 行）\n| 行 | Φ(UŠ) | B 太阳黄经 | 太阳月速 | C 昼长(UŠ) | C′ | F 月速(°/日) |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | 2,7;26,27 | 双鱼 17;15° | 30 | 171.7 | — | 13;30,30 |\n| 2 | 2,10;12,22 | 白羊 15;59° | 28;7,30 | 183.2 | -5.75 | 14;12,30 |\n| 3 | 2,12;58,18 | 金牛 14;7° | 28;7,30 | 194.4 | -5.63 | 14;54,30 |\n| 4 | 2,15;44,13 | 双子 12;14° | 28;7,30 | 205.7 | -5.63 | 15;36,30 |\n| 5 | 2,15;39,29 | 巨蟹 10;22° | 28;7,30 | 215.1 | -4.68 | 16;18,30 |\n| 6 | 2,12;53,33 | 狮子 8;29° | 28;7,30 | 203.8 | 5.63 | 17;0,30 |\n\n[吉日历]\n出生月:Nisannu(一月)· 29 日;出生日:第 20 日。月始于日落后新月牙首见;日始于日落;昼夜各三更。\n十二月序:1·Nisannu 2·Ayyaru 3·Simanu 4·Duʾūzu 5·Abu 6·Ulūlu 7·Tašrītu 8·Araḫsamnu 9·Kislīmu 10·Ṭebētu 11·Šabaṭu 12·Addaru;19 年 7 闰:周期第 3,6,8,11,14,17,19 年;第 17 年闰六月,其余闰十二月。\n月宜忌汇编（「他拆毁、他建造」）:月之宜忌汇编(105 节、数百条,与历法绑定):各类活动(建造、拆屋、仪式、婚、行、医、农…)在某月宜/不宜;两种排列(按活动/按月)便于双向查检。\n逐日吉凶历:逐日吉凶历:给一年每一日的简略宜忌处方(吉日与凶日皆列),面向专家的占卜日历;与月宜忌互补。（逐日全年表未在公开校勘逐条刊布——此处呈现体系结构与代表逻辑,不虚构逐日条目。）\n诞生月吉凶（诞生预兆链）:满月恰落在 14 日为「正/理想」(则新月在 30 日,万象和谐);落在 13/15/16 日皆凶。；「生于某月」之吉凶底料出自月宜忌传统。\n医疗吉日链:「生于某月」之吉凶底料接诞生预兆;微黄道医疗之「于吉日施药/护符」即调用吉日历选日。\n\n[年历预测]\n（目标年周期法:自 Y−周期 年的观测档案取各天体现象与位置 → 施小修正 → 汇为来年逐月预测摘要）\n| 天体 | 周期(年) | ±1 日精度 | 备注 |\n| --- | --- | --- | --- |\n| 木星 | 71 / 83 | 55% | 两周期(会合/恒星);71 年需约 −6° 黄经修正 |\n| 金星 | 8 | 91% | 精 8 年 − 4 日 = 5 会合 ≈ 99 朔望月 |\n| 水星 | 46 | 97% | = 145 会合;精度最高 |\n| 土星 | 59 | 80% | ≈57 会合 + 2 恒星回;日修正约 −17/+28 日 |\n| 火星 | 47 / 79 | 68% | 两周期;最难 |\n| 月 | 18 | — | = Saros = 223 朔望月(Lunar Six 与月食) |\n本盘目标年取数（S.E.2335）:木星 ← S.E.2264 与 S.E.2252 年之档案；金星 ← S.E.2327 年之档案；水星 ← S.E.2289 年之档案；土星 ← S.E.2276 年之档案；火星 ← S.E.2288 与 S.E.2256 年之档案；月 ← S.E.2317 年之档案\nLunar Six（朔望六时距,单位 UŠ）:NA₁(新月):日落 → 月落(新月牙之夜;标月始)；KUR(新月):月出 → 日出(残月末见之晨)；ŠÚ(满月):月落 → 日出(日出前最后一次月落)；NA(满月):日出 → 月落(日出后第一次月落)；ME(满月):月出 → 日落(日落前最后一次月出)；GE₆(满月):日落 → 月出(日落后第一次月出)（单位 UŠ。ŠÚ+NA=满月落之日退;ME+GE₆=满月升之日退;Σ四项≈2×满月日速。目标年法:取 Y−18(=223 月)之值加 1/3 修正,如 ŠÚᵢ=ŠÚᵢ₋₂₂₃+⅓(ŠÚ+NA)ᵢ₋₂₂₃。「Lunar Three」=月满/缺(30/29)、满月附近 NA、残月 KUR。）\n月与食（Saros）:月之目标年周期 = 18 年 = 223 朔望月 = 1 Saros;≈6585.32 日 ≈ 18 年 11 日 8 时；3 Saros = 669 朔望月 ≈ 54 年 33 日(单 Saros 使食西移约 120°、迟约 8 时)。",
+      "requests": [
+        {
+          "url": "/chart",
+          "input": {
+            "date": "2024/04/01",
+            "time": "09:30:00",
+            "ad": 1,
+            "zone": "-05:00",
+            "lat": "40n43",
+            "lon": "74w00",
+            "gpsLat": 0,
+            "gpsLon": 0,
+            "hsys": 0,
+            "zodiacal": 1,
+            "siderealAyanamsa": "aldebaran_15tau",
+            "tradition": 1,
+            "strongRecption": 0,
+            "simpleAsp": 0,
+            "virtualPointReceiveAsp": 0,
+            "predictive": 0,
+            "name": "",
+            "pos": "",
+            "cid": null
+          },
+          "result": {
+            "params": {
+              "birth": "2024-04-01 09:30:00",
+              "ad": 1,
+              "lat": "40n43",
+              "lon": "74w00",
+              "hsys": 0,
+              "zone": "-05:00",
+              "tradition": false,
+              "zodiacal": "Sidereal",
+              "siderealAyanamsa": "aldebaran_15tau",
+              "doubingSu28": 0,
+              "termsVariant": 0,
+              "showPdBounds": 1,
+              "pdtype": 0,
+              "pdMethod": "core_alchabitius",
+              "pdTimeKey": "Ptolemy",
+              "pdDirect": 1,
+              "pdConverse": 1,
+              "pdAntiscia": 0,
+              "pdTerms": 0,
+              "pdGeometry": "improved",
+              "pdAspectSide": 0,
+              "pdTradConverse": 1,
+              "pdIgnoreSigLat": 0,
+              "pdIgnorePromLat": 0,
+              "pdLunarParallax": 0,
+              "pdTruePosition": 0,
+              "pdSolarArcRegressive": 0,
+              "pdYearDays": 0,
+              "pdPromAspectLat": 0,
+              "pdSyncRev": "pd_method_sync_v26",
+              "gpsLat": 0,
+              "gpsLon": 0
+            },
+            "chart": {
+              "zodiacal": "Sidereal",
+              "siderealAyanamsa": "aldebaran_15tau",
+              "objects": [
+                {
+                  "id": "Mercury",
+                  "type": "Planet",
+                  "lon": 2.116180118965288,
+                  "lat": 3.2686685500189108,
+                  "ra": 24.049853196092457,
+                  "decl": 13.527020640071282,
+                  "sign": "Aries",
+                  "signlon": 2.116180118965288,
+                  "azimuth": 319.8108751274097,
+                  "altitudeTrue": 45.996778069784284,
+                  "altitudeAppa": 46.01173788502957,
+                  "lonspeed": 0.03825531290695202,
+                  "latspeed": 0.03246127297456954,
+                  "raspeed": 0.024481634874139055,
+                  "declspeed": 0.04414526453181168,
+                  "su": "娄",
+                  "outOfBounds": false,
+                  "oobDelta": -9.912,
+                  "phasisElong": 14.864,
+                  "phase": "free",
+                  "phasisEvent": "eveningSetting",
+                  "wholeSignHouse": 11,
+                  "joy": false,
+                  "joyHouse": 1,
+                  "ofSect": false,
+                  "feral": false,
+                  "degreeGender": "masculine",
+                  "mansion": {
+                    "idx": 1,
+                    "name": "Al-Sharatain",
+                    "cn": "初星",
+                    "nature": "吉",
+                    "use": "出行·开端",
+                    "startDeg": 0
+                  },
+                  "degreeQuality": "D",
+                  "specialDegree": null,
+                  "monomoiria": "Mars",
+                  "ninthPart": "Aries",
+                  "darijan": "Mars",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "falling",
+                  "numberTrend": "increasing",
+                  "antisciaPoint": {
+                    "sign": "Virgo",
+                    "signlon": 27.883819881034697,
+                    "lon": 177.8838198810347
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Pisces",
+                    "signlon": 27.883819881034697,
+                    "lon": 357.8838198810347
+                  },
+                  "house": "House11",
+                  "meanSpeed": 0.9833,
+                  "aboveHorizon": true,
+                  "hayyiz": "None",
+                  "ruleHouses": [
+                    "House1",
+                    "House4"
+                  ],
+                  "exaltHouse": "House4",
+                  "score": 0,
+                  "dignities": {
+                    "ruler": "Mars",
+                    "exalt": "Sun",
+                    "dayTrip": "Sun",
+                    "nightTrip": "Jupiter",
+                    "partTrip": "Saturn",
+                    "term": "Jupiter",
+                    "face": "Mars",
+                    "exile": "Venus",
+                    "fall": "Saturn"
+                  },
+                  "selfDignity": [],
+                  "isPeregrining": true,
+                  "governSign": "Capricorn",
+                  "governPlanets": [
+                    "Pluto"
+                  ],
+                  "su28": "胃",
+                  "sunPos": "Sunbeams"
+                },
+                {
+                  "id": "Jupiter",
+                  "type": "Planet",
+                  "lon": 22.386702816784165,
+                  "lat": -0.8189016054435001,
+                  "ra": 45.26077085078557,
+                  "decl": 16.261307701176204,
+                  "sign": "Aries",
+                  "signlon": 22.386702816784165,
+                  "azimuth": 294.806567779125,
+                  "altitudeTrue": 36.9802748615097,
+                  "altitudeAppa": 37.00083478126087,
+                  "lonspeed": 0.21490520057991477,
+                  "latspeed": 0.002512930675067193,
+                  "raspeed": 0.21419106613612454,
+                  "declspeed": 0.06258631312376979,
+                  "su": "胃",
+                  "outOfBounds": false,
+                  "oobDelta": -7.177,
+                  "phasisElong": 35.134,
+                  "phase": "free",
+                  "phasisEvent": null,
+                  "wholeSignHouse": 11,
+                  "joy": true,
+                  "joyHouse": 11,
+                  "ofSect": true,
+                  "feral": false,
+                  "degreeGender": "feminine",
+                  "mansion": {
+                    "idx": 2,
+                    "name": "Al-Butain",
+                    "cn": "腹星",
+                    "nature": "凶",
+                    "use": "不宜动土",
+                    "startDeg": 12.8571
+                  },
+                  "degreeQuality": "E",
+                  "specialDegree": null,
+                  "monomoiria": "Jupiter",
+                  "ninthPart": "Libra",
+                  "darijan": "Jupiter",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "rising",
+                  "numberTrend": "decreasing",
+                  "antisciaPoint": {
+                    "sign": "Virgo",
+                    "signlon": 7.613297183215764,
+                    "lon": 157.61329718321576
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Pisces",
+                    "signlon": 7.6132971832158205,
+                    "lon": 337.6132971832158
+                  },
+                  "house": "House11",
+                  "meanSpeed": 0.0833,
+                  "aboveHorizon": true,
+                  "hayyiz": "Hayyiz",
+                  "ruleHouses": [
+                    "House7",
+                    "House10"
+                  ],
+                  "exaltHouse": "House2",
+                  "score": 3,
+                  "dignities": {
+                    "ruler": "Mars",
+                    "exalt": "Sun",
+                    "dayTrip": "Sun",
+                    "nightTrip": "Jupiter",
+                    "partTrip": "Saturn",
+                    "term": "Mars",
+                    "face": "Venus",
+                    "exile": "Venus",
+                    "fall": "Saturn"
+                  },
+                  "selfDignity": [
+                    "nightTrip"
+                  ],
+                  "isPeregrining": false,
+                  "governSign": "Capricorn",
+                  "governPlanets": [
+                    "Pluto"
+                  ],
+                  "su28": "毕"
+                },
+                {
+                  "id": "Moon",
+                  "type": "Planet",
+                  "lon": 250.6500622831498,
+                  "lat": -5.216504143157915,
+                  "ra": 276.5177530142365,
+                  "decl": -28.52269486859102,
+                  "sign": "Sagittarius",
+                  "signlon": 10.650062283149794,
+                  "azimuth": 66.27314367898464,
+                  "altitudeTrue": -14.35243288380386,
+                  "altitudeAppa": -14.35243288380386,
+                  "lonspeed": 13.32151567614244,
+                  "latspeed": -0.2100243057840449,
+                  "raspeed": 15.09428405112651,
+                  "declspeed": 0.3916111981662441,
+                  "su": "尾",
+                  "outOfBounds": true,
+                  "oobDelta": 5.084,
+                  "oobMode": "returning",
+                  "wholeSignHouse": 7,
+                  "joy": false,
+                  "joyHouse": 3,
+                  "ofSect": false,
+                  "feral": false,
+                  "degreeGender": "masculine",
+                  "mansion": {
+                    "idx": 20,
+                    "name": "Al-Naaim",
+                    "cn": "鸵星",
+                    "nature": "凶",
+                    "use": "驯兽·亦主险",
+                    "startDeg": 244.2857
+                  },
+                  "degreeQuality": "D",
+                  "specialDegree": null,
+                  "monomoiria": "Mercury",
+                  "ninthPart": "Cancer",
+                  "darijan": "Mars",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "falling",
+                  "numberTrend": "increasing",
+                  "lightTrend": "waning",
+                  "antisciaPoint": {
+                    "sign": "Capricorn",
+                    "signlon": 19.349937716850206,
+                    "lon": 289.3499377168502
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Cancer",
+                    "signlon": 19.349937716850206,
+                    "lon": 109.3499377168502
+                  },
+                  "house": "House7",
+                  "meanSpeed": 13.1833,
+                  "aboveHorizon": true,
+                  "hayyiz": "InWrongPos",
+                  "ruleHouses": [
+                    "House2"
+                  ],
+                  "exaltHouse": "House12",
+                  "score": 1,
+                  "dignities": {
+                    "ruler": "Jupiter",
+                    "exalt": null,
+                    "dayTrip": "Sun",
+                    "nightTrip": "Jupiter",
+                    "partTrip": "Saturn",
+                    "term": "Jupiter",
+                    "face": "Moon",
+                    "exile": "Mercury",
+                    "fall": null
+                  },
+                  "selfDignity": [
+                    "face"
+                  ],
+                  "isPeregrining": false,
+                  "governSign": "Virgo",
+                  "governPlanets": [],
+                  "isVOC": false,
+                  "moonPhase": "Third Quarter",
+                  "su28": "斗"
+                },
+                {
+                  "id": "Mars",
+                  "type": "Planet",
+                  "lon": 312.3847218878643,
+                  "lat": -1.2242816953364994,
+                  "ra": 339.63650524032397,
+                  "decl": -9.897430936196107,
+                  "sign": "Aquarius",
+                  "signlon": 12.384721887864316,
+                  "azimuth": 20.30542850937917,
+                  "altitudeTrue": 28.506302272505444,
+                  "altitudeAppa": 28.534785480170072,
+                  "lonspeed": 0.7782132698100984,
+                  "latspeed": -0.0033182686405445845,
+                  "raspeed": 0.7340984423097395,
+                  "declspeed": 0.28710786177437725,
+                  "su": "危",
+                  "outOfBounds": false,
+                  "oobDelta": -13.541,
+                  "phasisElong": 34.868,
+                  "phase": "free",
+                  "phasisEvent": null,
+                  "wholeSignHouse": 9,
+                  "joy": false,
+                  "joyHouse": 6,
+                  "ofSect": false,
+                  "feral": false,
+                  "degreeGender": "masculine",
+                  "mansion": {
+                    "idx": 25,
+                    "name": "Sad al-Akhbiyah",
+                    "cn": "帐吉",
+                    "nature": "凶",
+                    "use": "围攻·囚禁",
+                    "startDeg": 308.5714
+                  },
+                  "degreeQuality": "D",
+                  "specialDegree": null,
+                  "monomoiria": "Venus",
+                  "ninthPart": "Capricorn",
+                  "darijan": "Mercury",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "falling",
+                  "numberTrend": "increasing",
+                  "antisciaPoint": {
+                    "sign": "Scorpio",
+                    "signlon": 17.615278112135684,
+                    "lon": 227.61527811213568
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Taurus",
+                    "signlon": 17.615278112135684,
+                    "lon": 47.615278112135684
+                  },
+                  "house": "House9",
+                  "meanSpeed": 0.5166,
+                  "aboveHorizon": true,
+                  "hayyiz": "InWrongPos",
+                  "ruleHouses": [
+                    "House6",
+                    "House11"
+                  ],
+                  "exaltHouse": "House8",
+                  "score": 0,
+                  "dignities": {
+                    "ruler": "Saturn",
+                    "exalt": null,
+                    "dayTrip": "Saturn",
+                    "nightTrip": "Mercury",
+                    "partTrip": "Jupiter",
+                    "term": "Venus",
+                    "face": "Mercury",
+                    "exile": "Sun",
+                    "fall": null
+                  },
+                  "selfDignity": [],
+                  "isPeregrining": true,
+                  "governSign": "Scorpio",
+                  "governPlanets": [],
+                  "su28": "壁"
+                },
+                {
+                  "id": "Saturn",
+                  "type": "Planet",
+                  "lon": 318.57086490076983,
+                  "lat": -1.6685255318050038,
+                  "ra": 345.59920288944085,
+                  "decl": -7.9613945961968655,
+                  "sign": "Aquarius",
+                  "signlon": 18.570864900769834,
+                  "azimuth": 13.915915704204735,
+                  "altitudeTrue": 31.29568637757983,
+                  "altitudeAppa": 31.321141453938065,
+                  "lonspeed": 0.11231227306362736,
+                  "latspeed": -0.0020912393646113033,
+                  "raspeed": 0.10545008171110667,
+                  "declspeed": 0.04135106875486929,
+                  "su": "危",
+                  "outOfBounds": false,
+                  "oobDelta": -15.477,
+                  "phasisElong": 28.681,
+                  "phase": "free",
+                  "phasisEvent": null,
+                  "wholeSignHouse": 9,
+                  "joy": false,
+                  "joyHouse": 12,
+                  "ofSect": true,
+                  "feral": false,
+                  "degreeGender": "feminine",
+                  "mansion": {
+                    "idx": 25,
+                    "name": "Sad al-Akhbiyah",
+                    "cn": "帐吉",
+                    "nature": "凶",
+                    "use": "围攻·囚禁",
+                    "startDeg": 308.5714
+                  },
+                  "degreeQuality": "B",
+                  "specialDegree": {
+                    "azemene": true
+                  },
+                  "monomoiria": "Sun",
+                  "ninthPart": "Pisces",
+                  "darijan": "Mercury",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "falling",
+                  "numberTrend": "increasing",
+                  "antisciaPoint": {
+                    "sign": "Scorpio",
+                    "signlon": 11.429135099230166,
+                    "lon": 221.42913509923017
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Taurus",
+                    "signlon": 11.429135099230166,
+                    "lon": 41.429135099230166
+                  },
+                  "house": "House9",
+                  "meanSpeed": 0.0333,
+                  "aboveHorizon": true,
+                  "hayyiz": "Hayyiz",
+                  "ruleHouses": [
+                    "House8",
+                    "House9"
+                  ],
+                  "exaltHouse": "House5",
+                  "score": 8,
+                  "dignities": {
+                    "ruler": "Saturn",
+                    "exalt": null,
+                    "dayTrip": "Saturn",
+                    "nightTrip": "Mercury",
+                    "partTrip": "Jupiter",
+                    "term": "Jupiter",
+                    "face": "Mercury",
+                    "exile": "Sun",
+                    "fall": null
+                  },
+                  "selfDignity": [
+                    "ruler",
+                    "dayTrip"
+                  ],
+                  "isPeregrining": false,
+                  "governSign": "Scorpio",
+                  "governPlanets": [],
+                  "su28": "壁"
+                },
+                {
+                  "id": "Venus",
+                  "type": "Planet",
+                  "lon": 330.50054044434575,
+                  "lat": -1.471097115147633,
+                  "ra": 356.5445315767136,
+                  "decl": -3.0995081886635396,
+                  "sign": "Pisces",
+                  "signlon": 0.5005404443457451,
+                  "azimuth": 1.0224734077290236,
+                  "altitudeTrue": 36.60640648910221,
+                  "altitudeAppa": 36.627247480161444,
+                  "lonspeed": 1.2360278077754514,
+                  "latspeed": -0.007577908554653587,
+                  "raspeed": 1.1387139675889804,
+                  "declspeed": 0.48376767268409876,
+                  "su": "室",
+                  "outOfBounds": false,
+                  "oobDelta": -20.339,
+                  "phasisElong": 16.752,
+                  "phase": "free",
+                  "phasisEvent": null,
+                  "wholeSignHouse": 10,
+                  "joy": false,
+                  "joyHouse": 5,
+                  "ofSect": false,
+                  "feral": false,
+                  "degreeGender": "masculine",
+                  "mansion": {
+                    "idx": 26,
+                    "name": "Al-Fargh al-Muqaddam",
+                    "cn": "前泻",
+                    "nature": "凶",
+                    "use": "不宜立约",
+                    "startDeg": 321.4286
+                  },
+                  "degreeQuality": "D",
+                  "specialDegree": null,
+                  "monomoiria": "Jupiter",
+                  "ninthPart": "Cancer",
+                  "darijan": "Jupiter",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "rising",
+                  "numberTrend": "decreasing",
+                  "antisciaPoint": {
+                    "sign": "Libra",
+                    "signlon": 29.499459555654255,
+                    "lon": 209.49945955565425
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Aries",
+                    "signlon": 29.499459555654255,
+                    "lon": 29.499459555654255
+                  },
+                  "house": "House10",
+                  "meanSpeed": 0.9833,
+                  "aboveHorizon": true,
+                  "hayyiz": "None",
+                  "ruleHouses": [
+                    "House5",
+                    "House12"
+                  ],
+                  "exaltHouse": "House10",
+                  "score": 9,
+                  "dignities": {
+                    "ruler": "Jupiter",
+                    "exalt": "Venus",
+                    "dayTrip": "Venus",
+                    "nightTrip": "Mars",
+                    "partTrip": "Moon",
+                    "term": "Venus",
+                    "face": "Saturn",
+                    "exile": "Mercury",
+                    "fall": "Mercury"
+                  },
+                  "selfDignity": [
+                    "exalt",
+                    "dayTrip",
+                    "term"
+                  ],
+                  "isPeregrining": false,
+                  "governSign": "Sagittarius",
+                  "governPlanets": [
+                    "Moon"
+                  ],
+                  "su28": "奎",
+                  "sunPos": "Sunbeams"
+                },
+                {
+                  "id": "Sun",
+                  "type": "Planet",
+                  "lon": 347.25230486201616,
+                  "lat": -0.0002256913139417081,
+                  "ra": 11.358869160547282,
+                  "decl": 4.879656917422924,
+                  "sign": "Pisces",
+                  "signlon": 17.25230486201616,
+                  "azimuth": 340.4925963546502,
+                  "altitudeTrue": 42.39676842889033,
+                  "altitudeAppa": 42.41373075454089,
+                  "lonspeed": 0.9865839467530955,
+                  "latspeed": -0.000004663840883365611,
+                  "raspeed": 0.9118297616683836,
+                  "declspeed": 0.38471532318249546,
+                  "su": "奎",
+                  "outOfBounds": false,
+                  "oobDelta": -18.559,
+                  "wholeSignHouse": 10,
+                  "joy": false,
+                  "joyHouse": 9,
+                  "ofSect": true,
+                  "feral": false,
+                  "degreeGender": "feminine",
+                  "mansion": {
+                    "idx": 28,
+                    "name": "Batn al-Hut",
+                    "cn": "鱼腹",
+                    "nature": "吉",
+                    "use": "行船·商贸·和合",
+                    "startDeg": 347.1429
+                  },
+                  "degreeQuality": "D",
+                  "specialDegree": null,
+                  "monomoiria": "Venus",
+                  "ninthPart": "Sagittarius",
+                  "darijan": "Moon",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "rising",
+                  "numberTrend": "decreasing",
+                  "antisciaPoint": {
+                    "sign": "Libra",
+                    "signlon": 12.74769513798384,
+                    "lon": 192.74769513798384
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Aries",
+                    "signlon": 12.74769513798384,
+                    "lon": 12.74769513798384
+                  },
+                  "house": "House10",
+                  "meanSpeed": 0.9833,
+                  "aboveHorizon": true,
+                  "hayyiz": "None",
+                  "ruleHouses": [
+                    "House3"
+                  ],
+                  "exaltHouse": "House11",
+                  "score": 0,
+                  "dignities": {
+                    "ruler": "Jupiter",
+                    "exalt": "Venus",
+                    "dayTrip": "Venus",
+                    "nightTrip": "Mars",
+                    "partTrip": "Moon",
+                    "term": "Mercury",
+                    "face": "Jupiter",
+                    "exile": "Mercury",
+                    "fall": "Mercury"
+                  },
+                  "selfDignity": [],
+                  "isPeregrining": true,
+                  "governSign": "Sagittarius",
+                  "governPlanets": [
+                    "Moon"
+                  ],
+                  "su28": "娄"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "url": "/astroextra/ephemeris",
+          "input": {
+            "date": "2023/10/01",
+            "time": "12:00:00",
+            "endDate": "2024/10/01",
+            "zone": "-05:00",
+            "lat": "40n43",
+            "lon": "74w00",
+            "planets": [
+              "Sun",
+              "Moon"
+            ],
+            "includeTransits": false
+          },
+          "result": {
+            "lunarPhases": [
+              {
+                "jd": 2460224.0748084537,
+                "datetime": "2023-10-06 08:47:43",
+                "date": "2023-10-06",
+                "time": "08:47:43",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 103.04902345739649,
+                "sunLon": 193.04902351156252,
+                "sign": "Cancer",
+                "signlon": 13.049023457396487
+              },
+              {
+                "jd": 2460232.246634846,
+                "datetime": "2023-10-14 12:55:09",
+                "date": "2023-10-14",
+                "time": "12:55:09",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 201.12606597552133,
+                "sunLon": 201.12606595228286,
+                "sign": "Libra",
+                "signlon": 21.12606597552133
+              },
+              {
+                "jd": 2460239.645451819,
+                "datetime": "2023-10-21 22:29:27",
+                "date": "2023-10-21",
+                "time": "22:29:27",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 298.4719308081803,
+                "sunLon": 208.47193066905442,
+                "sign": "Capricorn",
+                "signlon": 28.471930808180275
+              },
+              {
+                "jd": 2460246.3500332884,
+                "datetime": "2023-10-28 15:24:03",
+                "date": "2023-10-28",
+                "time": "15:24:03",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 35.15127075622219,
+                "sunLon": 215.15127089613287,
+                "sign": "Taurus",
+                "signlon": 5.151270756222189
+              },
+              {
+                "jd": 2460253.8588991216,
+                "datetime": "2023-11-05 03:36:49",
+                "date": "2023-11-05",
+                "time": "03:36:49",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 132.66073669705798,
+                "sunLon": 222.66073658898443,
+                "sign": "Leo",
+                "signlon": 12.660736697057985
+              },
+              {
+                "jd": 2460261.894030576,
+                "datetime": "2023-11-13 04:27:24",
+                "date": "2023-11-13",
+                "time": "04:27:24",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 230.73166563254026,
+                "sunLon": 230.73166566633708,
+                "sign": "Scorpio",
+                "signlon": 20.731665632540256
+              },
+              {
+                "jd": 2460268.9513157955,
+                "datetime": "2023-11-20 05:49:54",
+                "date": "2023-11-20",
+                "time": "05:49:54",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 327.8455898795098,
+                "sunLon": 237.84558990999048,
+                "sign": "Aquarius",
+                "signlon": 27.845589879509816
+              },
+              {
+                "jd": 2460275.886327093,
+                "datetime": "2023-11-27 04:16:19",
+                "date": "2023-11-27",
+                "time": "04:16:19",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 64.85285068887437,
+                "sunLon": 244.85285083464717,
+                "sign": "Gemini",
+                "signlon": 4.852850688874369
+              },
+              {
+                "jd": 2460283.742548113,
+                "datetime": "2023-12-05 00:49:16",
+                "date": "2023-12-05",
+                "time": "00:49:16",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 162.81231702901601,
+                "sunLon": 252.81231695136762,
+                "sign": "Virgo",
+                "signlon": 12.812317029016015
+              },
+              {
+                "jd": 2460291.4805810205,
+                "datetime": "2023-12-12 18:32:02",
+                "date": "2023-12-12",
+                "time": "18:32:02",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 260.6737662373022,
+                "sunLon": 260.67376638178837,
+                "sign": "Sagittarius",
+                "signlon": 20.673766237302175
+              },
+              {
+                "jd": 2460298.2772494606,
+                "datetime": "2023-12-19 13:39:14",
+                "date": "2023-12-19",
+                "time": "13:39:14",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 357.5904625212898,
+                "sunLon": 267.5904623987848,
+                "sign": "Pisces",
+                "signlon": 27.590462521289794
+              },
+              {
+                "jd": 2460305.5230646185,
+                "datetime": "2023-12-26 19:33:13",
+                "date": "2023-12-26",
+                "time": "19:33:13",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 94.96864172819815,
+                "sunLon": 274.96864166306574,
+                "sign": "Cancer",
+                "signlon": 4.9686417281981505
+              },
+              {
+                "jd": 2460313.646147584,
+                "datetime": "2024-01-03 22:30:27",
+                "date": "2024-01-03",
+                "time": "22:30:27",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 193.24527733436204,
+                "sunLon": 283.24527746128325,
+                "sign": "Libra",
+                "signlon": 13.245277334362044
+              },
+              {
+                "jd": 2460320.9982019416,
+                "datetime": "2024-01-11 06:57:25",
+                "date": "2024-01-11",
+                "time": "06:57:25",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 290.7402402107372,
+                "sunLon": 290.74024027688824,
+                "sign": "Capricorn",
+                "signlon": 20.740240210737227
+              },
+              {
+                "jd": 2460327.661534374,
+                "datetime": "2024-01-17 22:52:37",
+                "date": "2024-01-17",
+                "time": "22:52:37",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 27.52950724568627,
+                "sunLon": 297.5295072511892,
+                "sign": "Aries",
+                "signlon": 27.52950724568627
+              },
+              {
+                "jd": 2460335.2458384386,
+                "datetime": "2024-01-25 12:54:00",
+                "date": "2024-01-25",
+                "time": "12:54:00",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 125.24550065363445,
+                "sunLon": 305.2455005971518,
+                "sign": "Leo",
+                "signlon": 5.245500653634451
+              },
+              {
+                "jd": 2460343.470819836,
+                "datetime": "2024-02-02 18:17:59",
+                "date": "2024-02-02",
+                "time": "18:17:59",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 223.59852751219734,
+                "sunLon": 313.59852749610303,
+                "sign": "Scorpio",
+                "signlon": 13.598527512197336
+              },
+              {
+                "jd": 2460350.4577656738,
+                "datetime": "2024-02-09 17:59:11",
+                "date": "2024-02-09",
+                "time": "17:59:11",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 320.682364517816,
+                "sunLon": 320.6823646412847,
+                "sign": "Aquarius",
+                "signlon": 20.682364517815984
+              },
+              {
+                "jd": 2460357.1256542257,
+                "datetime": "2024-02-16 10:00:57",
+                "date": "2024-02-16",
+                "time": "10:00:57",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 57.426237187882,
+                "sunLon": 327.4262370208865,
+                "sign": "Taurus",
+                "signlon": 27.426237187882002
+              },
+              {
+                "jd": 2460365.021134501,
+                "datetime": "2024-02-24 07:30:26",
+                "date": "2024-02-24",
+                "time": "07:30:26",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 155.38439509929873,
+                "sunLon": 335.38439515617404,
+                "sign": "Virgo",
+                "signlon": 5.384395099298729
+              },
+              {
+                "jd": 2460373.141315078,
+                "datetime": "2024-03-03 10:23:30",
+                "date": "2024-03-03",
+                "time": "10:23:30",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 253.53891813708222,
+                "sunLon": 343.53891829737074,
+                "sign": "Sagittarius",
+                "signlon": 13.53891813708222
+              },
+              {
+                "jd": 2460379.8753053597,
+                "datetime": "2024-03-10 04:00:26",
+                "date": "2024-03-10",
+                "time": "04:00:26",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 350.27985547798914,
+                "sunLon": 350.27985554350903,
+                "sign": "Pisces",
+                "signlon": 20.279855477989145
+              },
+              {
+                "jd": 2460386.674113517,
+                "datetime": "2024-03-16 23:10:43",
+                "date": "2024-03-16",
+                "time": "23:10:43",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 87.06114190506517,
+                "sunLon": 357.0611420067999,
+                "sign": "Gemini",
+                "signlon": 27.06114190506517
+              },
+              {
+                "jd": 2460394.791895186,
+                "datetime": "2024-03-25 02:00:20",
+                "date": "2024-03-25",
+                "time": "02:00:20",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 185.12065421233103,
+                "sunLon": 5.120654082170989,
+                "sign": "Libra",
+                "signlon": 5.120654212331033
+              },
+              {
+                "jd": 2460402.6352305464,
+                "datetime": "2024-04-01 22:14:44",
+                "date": "2024-04-01",
+                "time": "22:14:44",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 282.87247847282185,
+                "sunLon": 12.872478628247201,
+                "sign": "Capricorn",
+                "signlon": 12.872478472821854
+              },
+              {
+                "jd": 2460409.264486765,
+                "datetime": "2024-04-08 13:20:52",
+                "date": "2024-04-08",
+                "time": "13:20:52",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 19.40044044116237,
+                "sunLon": 19.400440421886724,
+                "sign": "Aries",
+                "signlon": 19.40044044116237
+              },
+              {
+                "jd": 2460416.3007774106,
+                "datetime": "2024-04-15 14:13:07",
+                "date": "2024-04-15",
+                "time": "14:13:07",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 116.302479746284,
+                "sunLon": 26.30247983819793,
+                "sign": "Cancer",
+                "signlon": 26.302479746284007
+              },
+              {
+                "jd": 2460424.4923483185,
+                "datetime": "2024-04-23 18:48:59",
+                "date": "2024-04-23",
+                "time": "18:48:59",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 214.29961352916018,
+                "sunLon": 34.29961355432328,
+                "sign": "Scorpio",
+                "signlon": 4.299613529160183
+              },
+              {
+                "jd": 2460431.977275466,
+                "datetime": "2024-05-01 06:27:17",
+                "date": "2024-05-01",
+                "time": "06:27:17",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 311.57663416247993,
+                "sunLon": 41.57663402289976,
+                "sign": "Aquarius",
+                "signlon": 11.576634162479934
+              },
+              {
+                "jd": 2460438.6402340285,
+                "datetime": "2024-05-07 22:21:56",
+                "date": "2024-05-07",
+                "time": "22:21:56",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 48.03453937525409,
+                "sunLon": 48.03453927367758,
+                "sign": "Taurus",
+                "signlon": 18.03453937525409
+              },
+              {
+                "jd": 2460445.991669213,
+                "datetime": "2024-05-15 06:48:00",
+                "date": "2024-05-15",
+                "time": "06:48:00",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 145.13675472638363,
+                "sunLon": 55.13675459552095,
+                "sign": "Leo",
+                "signlon": 25.13675472638363
+              },
+              {
+                "jd": 2460454.0785722784,
+                "datetime": "2024-05-23 08:53:09",
+                "date": "2024-05-23",
+                "time": "08:53:09",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 242.91996150011335,
+                "sunLon": 62.919961456731265,
+                "sign": "Sagittarius",
+                "signlon": 2.919961500113345
+              },
+              {
+                "jd": 2460461.2171360306,
+                "datetime": "2024-05-30 12:12:41",
+                "date": "2024-05-30",
+                "time": "12:12:41",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 339.771310547608,
+                "sunLon": 69.77131047120248,
+                "sign": "Pisces",
+                "signlon": 9.771310547607982
+              },
+              {
+                "jd": 2460468.026208525,
+                "datetime": "2024-06-06 07:37:44",
+                "date": "2024-06-06",
+                "time": "07:37:44",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 76.29526501795714,
+                "sunLon": 76.29526498350005,
+                "sign": "Gemini",
+                "signlon": 16.295265017957135
+              },
+              {
+                "jd": 2460475.7211484364,
+                "datetime": "2024-06-14 00:18:27",
+                "date": "2024-06-14",
+                "time": "00:18:27",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 173.65442579870012,
+                "sunLon": 83.65442581275713,
+                "sign": "Virgo",
+                "signlon": 23.654425798700117
+              },
+              {
+                "jd": 2460483.5471418253,
+                "datetime": "2024-06-21 20:07:53",
+                "date": "2024-06-21",
+                "time": "20:07:53",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 271.1240597384503,
+                "sunLon": 91.12405970103114,
+                "sign": "Capricorn",
+                "signlon": 1.1240597384502848
+              },
+              {
+                "jd": 2460490.4120955816,
+                "datetime": "2024-06-28 16:53:25",
+                "date": "2024-06-28",
+                "time": "16:53:25",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 7.670443464499344,
+                "sunLon": 97.67044339918695,
+                "sign": "Aries",
+                "signlon": 7.670443464499344
+              },
+              {
+                "jd": 2460497.45653153,
+                "datetime": "2024-07-05 17:57:24",
+                "date": "2024-07-05",
+                "time": "17:57:24",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 104.38885211234039,
+                "sunLon": 104.38885213784756,
+                "sign": "Cancer",
+                "signlon": 14.388852112340388
+              },
+              {
+                "jd": 2460505.4505689195,
+                "datetime": "2024-07-13 17:48:49",
+                "date": "2024-07-13",
+                "time": "17:48:49",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 202.0133650421083,
+                "sunLon": 112.0133651127313,
+                "sign": "Libra",
+                "signlon": 22.01336504210829
+              },
+              {
+                "jd": 2460512.9285811535,
+                "datetime": "2024-07-21 05:17:09",
+                "date": "2024-07-21",
+                "time": "05:17:09",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 299.1468923457097,
+                "sunLon": 119.14689227809129,
+                "sign": "Capricorn",
+                "signlon": 29.146892345709716
+              },
+              {
+                "jd": 2460519.619141971,
+                "datetime": "2024-07-27 21:51:34",
+                "date": "2024-07-27",
+                "time": "21:51:34",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 35.53578155847656,
+                "sunLon": 125.53578144826429,
+                "sign": "Taurus",
+                "signlon": 5.5357815584765575
+              },
+              {
+                "jd": 2460526.967406427,
+                "datetime": "2024-08-04 06:13:04",
+                "date": "2024-08-04",
+                "time": "06:13:04",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 132.5671194177389,
+                "sunLon": 132.56711957735087,
+                "sign": "Leo",
+                "signlon": 12.567119417738894
+              },
+              {
+                "jd": 2460535.1380545846,
+                "datetime": "2024-08-12 10:18:48",
+                "date": "2024-08-12",
+                "time": "10:18:48",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 230.40181722218617,
+                "sunLon": 140.40181711170558,
+                "sign": "Scorpio",
+                "signlon": 20.401817222186168
+              },
+              {
+                "jd": 2460542.2679278306,
+                "datetime": "2024-08-19 13:25:49",
+                "date": "2024-08-19",
+                "time": "13:25:49",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 327.2531001588864,
+                "sunLon": 147.25310007586071,
+                "sign": "Aquarius",
+                "signlon": 27.25310015888641
+              },
+              {
+                "jd": 2460548.8929590336,
+                "datetime": "2024-08-26 04:25:52",
+                "date": "2024-08-26",
+                "time": "04:25:52",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 63.63614903229641,
+                "sunLon": 153.63614910757315,
+                "sign": "Gemini",
+                "signlon": 3.6361490322964087
+              },
+              {
+                "jd": 2460556.5802721134,
+                "datetime": "2024-09-02 20:55:36",
+                "date": "2024-09-02",
+                "time": "20:55:36",
+                "type": "lunar_phase",
+                "phase": "New Moon",
+                "moonLon": 161.06991414851709,
+                "sunLon": 161.06991426811655,
+                "sign": "Virgo",
+                "signlon": 11.069914148517086
+              },
+              {
+                "jd": 2460564.7539334646,
+                "datetime": "2024-09-11 01:05:40",
+                "date": "2024-09-11",
+                "time": "01:05:40",
+                "type": "lunar_phase",
+                "phase": "First Quarter",
+                "moonLon": 259.00398020210446,
+                "sunLon": 169.00398012464095,
+                "sign": "Sagittarius",
+                "signlon": 19.003980202104458
+              },
+              {
+                "jd": 2460571.6072728983,
+                "datetime": "2024-09-17 21:34:28",
+                "date": "2024-09-17",
+                "time": "21:34:28",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 355.6791736719585,
+                "sunLon": 175.6791738162341,
+                "sign": "Pisces",
+                "signlon": 25.679173671958495
+              },
+              {
+                "jd": 2460578.284640526,
+                "datetime": "2024-09-24 13:49:53",
+                "date": "2024-09-24",
+                "time": "13:49:53",
+                "type": "lunar_phase",
+                "phase": "Last Quarter",
+                "moonLon": 92.20690721011403,
+                "sunLon": 182.20690719001576,
+                "sign": "Cancer",
+                "signlon": 2.206907210114025
+              }
+            ],
+            "eclipses": [
+              {
+                "jd": 2460232.2496679793,
+                "datetime": "2023-10-14 12:59:31",
+                "date": "2023-10-14",
+                "time": "12:59:31",
+                "type": "solar_eclipse",
+                "eclipseType": "annular",
+                "body": "Sun",
+                "lon": 201.12907133312984,
+                "sign": "Libra",
+                "signlon": 21.129071333129843,
+                "magnitude": 0.9763592684532809,
+                "digit": 11.7,
+                "band": "大"
+              },
+              {
+                "jd": 2460246.3430974707,
+                "datetime": "2023-10-28 15:14:04",
+                "date": "2023-10-28",
+                "time": "15:14:04",
+                "type": "lunar_eclipse",
+                "eclipseType": "partial",
+                "body": "Moon",
+                "lon": 35.052605815357744,
+                "sign": "Taurus",
+                "signlon": 5.052605815357744,
+                "magnitude": 0.12243618741718341,
+                "digit": 1.5,
+                "band": "小"
+              },
+              {
+                "jd": 2460394.8006088505,
+                "datetime": "2024-03-25 02:12:53",
+                "date": "2024-03-25",
+                "time": "02:12:53",
+                "type": "lunar_eclipse",
+                "eclipseType": "penumbral",
+                "body": "Moon",
+                "lon": 185.22391172834176,
+                "sign": "Libra",
+                "signlon": 5.223911728341761,
+                "magnitude": 0,
+                "digit": 0,
+                "band": "小"
+              },
+              {
+                "jd": 2460409.2620413844,
+                "datetime": "2024-04-08 13:17:20",
+                "date": "2024-04-08",
+                "time": "13:17:20",
+                "type": "solar_eclipse",
+                "eclipseType": "total",
+                "body": "Sun",
+                "lon": 19.398036659246074,
+                "sign": "Aries",
+                "signlon": 19.398036659246074,
+                "magnitude": 1.0284637080919734,
+                "digit": 12.3,
+                "band": "全"
+              },
+              {
+                "jd": 2460571.614092363,
+                "datetime": "2024-09-17 21:44:18",
+                "date": "2024-09-17",
+                "time": "21:44:18",
+                "type": "lunar_eclipse",
+                "eclipseType": "partial",
+                "body": "Moon",
+                "lon": 355.782746166279,
+                "sign": "Pisces",
+                "signlon": 25.782746166279026,
+                "magnitude": 0.08558068713682596,
+                "digit": 1,
+                "band": "小"
+              }
+            ],
+            "riseSet": [
+              {
+                "body": "Sun",
+                "rise": {
+                  "jd": 2460218.9528233847,
+                  "datetime": "2023-10-01 05:52:04",
+                  "date": "2023-10-01",
+                  "time": "05:52:04",
+                  "retflag": 0
+                },
+                "set": {
+                  "jd": 2460219.443484873,
+                  "datetime": "2023-10-01 17:38:37",
+                  "date": "2023-10-01",
+                  "time": "17:38:37",
+                  "retflag": 0
+                },
+                "upperTransit": {
+                  "jd": 2460219.1983818626,
+                  "datetime": "2023-10-01 11:45:40",
+                  "date": "2023-10-01",
+                  "time": "11:45:40",
+                  "retflag": 0
+                },
+                "lowerTransit": {
+                  "jd": 2460218.698494409,
+                  "datetime": "2023-09-30 23:45:50",
+                  "date": "2023-09-30",
+                  "time": "23:45:50",
+                  "retflag": 0
+                }
+              },
+              {
+                "body": "Moon",
+                "rise": {
+                  "jd": 2460219.495472663,
+                  "datetime": "2023-10-01 18:53:29",
+                  "date": "2023-10-01",
+                  "time": "18:53:29",
+                  "retflag": 0
+                },
+                "set": {
+                  "jd": 2460219.0600982835,
+                  "datetime": "2023-10-01 08:26:32",
+                  "date": "2023-10-01",
+                  "time": "08:26:32",
+                  "retflag": 0
+                },
+                "upperTransit": {
+                  "jd": 2460218.7633067104,
+                  "datetime": "2023-10-01 01:19:10",
+                  "date": "2023-10-01",
+                  "time": "01:19:10",
+                  "retflag": 0
+                },
+                "lowerTransit": {
+                  "jd": 2460219.2811623267,
+                  "datetime": "2023-10-01 13:44:52",
+                  "date": "2023-10-01",
+                  "time": "13:44:52",
+                  "retflag": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "url": "/astroextra/ephemeris",
+          "input": {
+            "date": "2024/03/25",
+            "time": "12:00:00",
+            "endDate": "2024/03/25",
+            "zone": "-05:00",
+            "lat": "40n43",
+            "lon": "74w00",
+            "planets": [
+              "Sun",
+              "Moon"
+            ],
+            "includeTransits": false
+          },
+          "result": {
+            "lunarPhases": [
+              {
+                "jd": 2460394.791895186,
+                "datetime": "2024-03-25 02:00:20",
+                "date": "2024-03-25",
+                "time": "02:00:20",
+                "type": "lunar_phase",
+                "phase": "Full Moon",
+                "moonLon": 185.12065421233103,
+                "sunLon": 5.120654082170989,
+                "sign": "Libra",
+                "signlon": 5.120654212331033
+              }
+            ],
+            "eclipses": [
+              {
+                "jd": 2460394.8006088505,
+                "datetime": "2024-03-25 02:12:53",
+                "date": "2024-03-25",
+                "time": "02:12:53",
+                "type": "lunar_eclipse",
+                "eclipseType": "penumbral",
+                "body": "Moon",
+                "lon": 185.22391172834176,
+                "sign": "Libra",
+                "signlon": 5.223911728341761,
+                "magnitude": 0,
+                "digit": 0,
+                "band": "小"
+              }
+            ],
+            "riseSet": [
+              {
+                "body": "Sun",
+                "rise": {
+                  "jd": 2460394.9513599062,
+                  "datetime": "2024-03-25 05:49:57",
+                  "date": "2024-03-25",
+                  "time": "05:49:57",
+                  "retflag": 0
+                },
+                "set": {
+                  "jd": 2460395.468209678,
+                  "datetime": "2024-03-25 18:14:13",
+                  "date": "2024-03-25",
+                  "time": "18:14:13",
+                  "retflag": 0
+                },
+                "upperTransit": {
+                  "jd": 2460395.209541861,
+                  "datetime": "2024-03-25 12:01:44",
+                  "date": "2024-03-25",
+                  "time": "12:01:44",
+                  "retflag": 0
+                },
+                "lowerTransit": {
+                  "jd": 2460394.709646738,
+                  "datetime": "2024-03-25 00:01:53",
+                  "date": "2024-03-25",
+                  "time": "00:01:53",
+                  "retflag": 0
+                }
+              },
+              {
+                "body": "Moon",
+                "rise": {
+                  "jd": 2460395.491632923,
+                  "datetime": "2024-03-25 18:47:57",
+                  "date": "2024-03-25",
+                  "time": "18:47:57",
+                  "retflag": 0
+                },
+                "set": {
+                  "jd": 2460394.9599154005,
+                  "datetime": "2024-03-25 06:02:17",
+                  "date": "2024-03-25",
+                  "time": "06:02:17",
+                  "retflag": 0
+                },
+                "upperTransit": {
+                  "jd": 2460394.7084957063,
+                  "datetime": "2024-03-25 00:00:14",
+                  "date": "2024-03-25",
+                  "time": "00:00:14",
+                  "retflag": 0
+                },
+                "lowerTransit": {
+                  "jd": 2460395.2220326015,
+                  "datetime": "2024-03-25 12:19:44",
+                  "date": "2024-03-25",
+                  "time": "12:19:44",
+                  "retflag": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "url": "/astroextra/ephemeris",
+          "input": {
+            "date": "2024/04/06",
+            "time": "12:00:00",
+            "endDate": "2024/04/06",
+            "zone": "-05:00",
+            "lat": "40n43",
+            "lon": "74w00",
+            "planets": [
+              "Sun",
+              "Moon"
+            ],
+            "includeTransits": false
+          },
+          "result": {
+            "lunarPhases": [],
+            "eclipses": [],
+            "riseSet": [
+              {
+                "body": "Sun",
+                "rise": {
+                  "jd": 2460406.9377102097,
+                  "datetime": "2024-04-06 05:30:18",
+                  "date": "2024-04-06",
+                  "time": "05:30:18",
+                  "retflag": 0
+                },
+                "set": {
+                  "jd": 2460407.4769496387,
+                  "datetime": "2024-04-06 18:26:48",
+                  "date": "2024-04-06",
+                  "time": "18:26:48",
+                  "retflag": 0
+                },
+                "upperTransit": {
+                  "jd": 2460407.207081575,
+                  "datetime": "2024-04-06 11:58:12",
+                  "date": "2024-04-06",
+                  "time": "11:58:12",
+                  "retflag": 0
+                },
+                "lowerTransit": {
+                  "jd": 2460406.707178482,
+                  "datetime": "2024-04-05 23:58:20",
+                  "date": "2024-04-05",
+                  "time": "23:58:20",
+                  "retflag": 0
+                }
+              },
+              {
+                "body": "Moon",
+                "rise": {
+                  "jd": 2460406.8971073367,
+                  "datetime": "2024-04-06 04:31:50",
+                  "date": "2024-04-06",
+                  "time": "04:31:50",
+                  "retflag": 0
+                },
+                "set": {
+                  "jd": 2460407.377680373,
+                  "datetime": "2024-04-06 16:03:52",
+                  "date": "2024-04-06",
+                  "time": "16:03:52",
+                  "retflag": 0
+                },
+                "upperTransit": {
+                  "jd": 2460407.133168273,
+                  "datetime": "2024-04-06 10:11:46",
+                  "date": "2024-04-06",
+                  "time": "10:11:46",
+                  "retflag": 0
+                },
+                "lowerTransit": {
+                  "jd": 2460406.615181633,
+                  "datetime": "2024-04-05 21:45:52",
+                  "date": "2024-04-05",
+                  "time": "21:45:52",
+                  "retflag": 0
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bce",
+      "birth": {
+        "date": "-0300-04-09",
+        "time": "05:40:00",
+        "zone": "+03:00",
+        "lat": "32n33",
+        "lon": "44e25"
+      },
+      "settings": {
+        "babylonScheme": "systemA"
+      },
+      "expected": "[起盘信息]\n技法:巴比伦占星(美索不达米亚天象体系);坐标:恒星黄道 · 毕宿锚(Aldebaran=金牛15°);派系:数理复原·阶梯(System A);分至规范:春分白羊 10°。\n纪元:塞琉古纪元 S.E.12 年\n出生历日(算术历):S.E.12 年 Nisannu(一月)9 日;19 年周期第 12 年;该月满(30 日)。算术历与逐月观测实历可差 ±1–2 日。\n本体系无十二宫位、无相位、无上升点——星盘为数据清单,解读装置为「位」(三分+日段)与行星神性吉凶。\n\n[七曜按宫]\n固定序 月-日-木-金-水-土-火(吉→中→凶编排序,非空间序):\n月:狮子 22°41′(UR.A (UR.GU.LA));可变\n日:白羊 21°35′(LÚ.ḪUN.GÁ);可变;在其秘密之屋(旺宫)\n木星:双子 21°45′(MAŠ.MAŠ);大吉\n金星:白羊 0°35′(LÚ.ḪUN.GÁ);小吉\n水星:金牛 9°59′(MUL.MUL / GU₄.AN.NA);可变/中性\n土星:白羊 8°36′(LÚ.ḪUN.GÁ);大凶;已没 ŠÚ(与日同,不可见)\n火星:水瓶 11°5′(GU / GU.LA);小凶\n\n[分至天狼星]\n该年图式方案(19 年周期):春分 Abu(五月)8 日;夏至 Tašrītu(七月)29 日;秋分 Šabaṭu(十一月)2 日;冬至 Ayyaru(二月)5 日。\n天狼星:偕日升 Araḫsamnu(八月)20 日;偕日没 Ulūlu(六月)26 日(图式推得,非实测)。\n\n[位三法]\n① 近生分至月三分主:金星(组 金牛–处女–摩羯)。\n② 行星实宫三分:本盘无行星落其本三分。\n③ 生日日段主:第 9 日 → 金星段。\n「位」为三分+日段方案,非希腊宫位;楔文旺位只给宫,度数属希腊叠加。\n\n[行星神性]\n月:Nanna/Sîn(圣数 30) · 可变 · 最长老行星神;智慧、丰饶;日神之父\n日:Utu/Šamaš(圣数 20) · 可变 · 公义/律法之神;月神长子\n木星:Marduk (Bēl) · 大吉 · 主神之星;王权、国家、福祉\n金星:Inanna/Ištar(圣数 15) · 小吉 · 唯一阴性行星;爱与战;晨=男、昏=女\n水星:Nabû (↔Ninurta) · 可变/中性 · 书写、智慧、命运之神;暗而快\n土星:Ninurta (↔Šamaš) · 大凶 · 「夜之太阳」;慢稳;「律法与公义之星」\n火星:Nergal · 小凶 · 瘟疫、战争、死亡、冥界之神;「恒为诸行星之末」\n出生月所主之国(月食地理):Akkad(巴比伦尼亚)(南方)。\n\n[微黄道]\n十二分变体:B(加于点本身/楔文);微段 = 2;30°,全周 144 段。\n月:狮子 22°41′ → ×12 微宫 金牛;×13 图式月位 金牛 24°47′;×277 历日 第10月第11日。\n日:白羊 21°35′ → ×12 微宫 射手;×13 图式月位 摩羯 10°33′;×277 历日 第8月第8日。\n\n[数理星历]\n（五星会合现象序列自本盘恒星黄经推演 8 步:System A 阶梯函数;木星按 System A;真实古星历以观测现象为锚。月亮多列取前 6 行）\n◆ 木星（System A）；周期 Π=391 现象·Z=36 黄道回·Y=427 年;均会合弧 33;8,45(=33.1586°)；日期常数 c=12;5,8 tithi·整月基数 12 月\n| # | 黄经 | 宫位 | 会合弧 Δλ | 间隔 Δt |\n| --- | --- | --- | --- | --- |\n| 1 | 81.75° | 双子 21;45° | 36° | 13 月 + 18;5,8 t |\n| 2 | 112.29° | 巨蟹 22;18° | 30° | 13 月 + 12;5,8 t |\n| 3 | 142.29° | 狮子 22;18° | 30° | 13 月 + 12;5,8 t |\n| 4 | 172.29° | 处女 22;18° | 30° | 13 月 + 12;5,8 t |\n| 5 | 202.29° | 天秤 22;18° | 30° | 13 月 + 12;5,8 t |\n| 6 | 232.29° | 天蝎 22;18° | 30° | 13 月 + 12;5,8 t |\n| 7 | 266.75° | 射手 26;45° | 36° | 13 月 + 18;5,8 t |\n| 8 | 302.75° | 水瓶 2;45° | 36° | 13 月 + 18;5,8 t |\n◆ 土星（System A）；周期 Π=256 现象·Z=9 黄道回·Y=265 年;均会合弧 12;39,22,30(=12.6563°)；日期常数 c=11;27,20 tithi·整月基数 12 月\n| # | 黄经 | 宫位 | 会合弧 Δλ | 间隔 Δt |\n| --- | --- | --- | --- | --- |\n| 1 | 8.60° | 白羊 8;36° | 14;3,45° | 12 月 + 25;31,5 t |\n| 2 | 22.66° | 白羊 22;40° | 14;3,45° | 12 月 + 25;31,5 t |\n| 3 | 36.72° | 金牛 6;43° | 14;3,45° | 12 月 + 25;31,5 t |\n| 4 | 50.78° | 金牛 20;47° | 14;3,45° | 12 月 + 25;31,5 t |\n| 5 | 64.85° | 双子 4;51° | 14;3,45° | 12 月 + 25;31,5 t |\n| 6 | 78.91° | 双子 18;55° | 14;3,45° | 12 月 + 25;31,5 t |\n| 7 | 92.97° | 巨蟹 2;58° | 14;3,45° | 12 月 + 25;31,5 t |\n| 8 | 107.03° | 巨蟹 17;2° | 14;3,45° | 12 月 + 25;31,5 t |\n◆ 火星（System A）；周期 Π=133 现象·Z=18 黄道回·Y=284 年;均会合弧 48;43,18(=48.722°)；日期常数 c=23;37,52 tithi·整月基数 24 月\n| # | 黄经 | 宫位 | 会合弧 Δλ | 间隔 Δt |\n| --- | --- | --- | --- | --- |\n| 1 | 311.08° | 水瓶 11;5° | 90° | 27 月 + 23;37,52 t |\n| 2 | 30.81° | 金牛 0;48° | 67;30° | 27 月 + 1;7,52 t |\n| 3 | 85.54° | 双子 25;32° | 45° | 26 月 + 8;37,52 t |\n| 4 | 127.03° | 狮子 7;2° | 30° | 25 月 + 23;37,52 t |\n| 5 | 157.03° | 处女 7;2° | 30° | 25 月 + 23;37,52 t |\n| 6 | 189.37° | 天秤 9;22° | 40° | 26 月 + 3;37,52 t |\n| 7 | 229.37° | 天蝎 19;22° | 40° | 26 月 + 3;37,52 t |\n| 8 | 284.05° | 摩羯 14;3° | 60° | 26 月 + 23;37,52 t |\n◆ 金星（System A·昏末见 Ω）；周期 Π=720 现象·Z=1151 黄道回·Y=1151 年;均会合弧 360°+215;30(=575.5°)；日期常数 c=17;40 tithi·整月基数 12 月\n| # | 黄经 | 宫位 | 会合弧 Δλ | 间隔 Δt |\n| --- | --- | --- | --- | --- |\n| 1 | 0.58° | 白羊 0;35° | 215;30° | 19 月 + 23;10 t |\n| 2 | 216.08° | 天蝎 6;5° | 215;30° | 19 月 + 23;10 t |\n| 3 | 71.58° | 双子 11;35° | 215;30° | 19 月 + 23;10 t |\n| 4 | 287.08° | 摩羯 17;5° | 215;30° | 19 月 + 23;10 t |\n| 5 | 142.58° | 狮子 22;35° | 215;30° | 19 月 + 23;10 t |\n| 6 | 358.08° | 双鱼 28;5° | 215;30° | 19 月 + 23;10 t |\n| 7 | 213.58° | 天蝎 3;35° | 215;30° | 19 月 + 23;10 t |\n| 8 | 69.08° | 双子 9;5° | 215;30° | 19 月 + 23;10 t |\n◆ 水星（System A·晨初见 Γ）；周期 Π=145 现象·Z=46 黄道回·Y=46 年;均会合弧 1,54;12,25(=114.207°)；日期常数 c=3;30,39 tithi·整月基数 0 月\n| # | 黄经 | 宫位 | 会合弧 Δλ | 间隔 Δt |\n| --- | --- | --- | --- | --- |\n| 1 | 39.98° | 金牛 9;59° | 141;20° | 4 月 + 24;50,39 t |\n| 2 | 143.36° | 狮子 23;21° | 106° | 3 月 + 19;30,39 t |\n| 3 | 249.36° | 射手 9;21° | 106° | 3 月 + 19;30,39 t |\n| 4 | 18.48° | 白羊 18;29° | 141;20° | 4 月 + 24;50,39 t |\n| 5 | 127.23° | 狮子 7;14° | 106° | 3 月 + 19;30,39 t |\n| 6 | 233.23° | 天蝎 23;14° | 106° | 3 月 + 19;30,39 t |\n| 7 | 356.98° | 双鱼 26;59° | 141;20° | 4 月 + 24;50,39 t |\n| 8 | 112.21° | 巨蟹 22;12° | 94;13,20° | 3 月 + 7;43,59 t |\n◆ 月亮多列星历（逐朔望，前 6 行）\n| 行 | Φ(UŠ) | B 太阳黄经 | 太阳月速 | C 昼长(UŠ) | C′ | F 月速(°/日) |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | 2,7;26,27 | 白羊 21;35° | 28;7,30 | 184.6 | — | 13;30,30 |\n| 2 | 2,10;12,22 | 金牛 19;42° | 28;7,30 | 195.9 | -5.63 | 14;12,30 |\n| 3 | 2,12;58,18 | 双子 17;50° | 28;7,30 | 207.1 | -5.63 | 14;54,30 |\n| 4 | 2,15;44,13 | 巨蟹 15;57° | 28;7,30 | 213.6 | -3.24 | 15;36,30 |\n| 5 | 2,15;39,29 | 狮子 14;5° | 28;7,30 | 202.4 | 5.63 | 16;18,30 |\n| 6 | 2,12;53,33 | 处女 12;12° | 28;7,30 | 191.1 | 5.63 | 17;0,30 |\n\n[吉日历]\n出生月:Nisannu(一月)· 30 日;出生日:第 9 日。月始于日落后新月牙首见;日始于日落;昼夜各三更。\n十二月序:1·Nisannu 2·Ayyaru 3·Simanu 4·Duʾūzu 5·Abu 6·Ulūlu 7·Tašrītu 8·Araḫsamnu 9·Kislīmu 10·Ṭebētu 11·Šabaṭu 12·Addaru;19 年 7 闰:周期第 3,6,8,11,14,17,19 年;第 17 年闰六月,其余闰十二月。\n月宜忌汇编（「他拆毁、他建造」）:月之宜忌汇编(105 节、数百条,与历法绑定):各类活动(建造、拆屋、仪式、婚、行、医、农…)在某月宜/不宜;两种排列(按活动/按月)便于双向查检。\n逐日吉凶历:逐日吉凶历:给一年每一日的简略宜忌处方(吉日与凶日皆列),面向专家的占卜日历;与月宜忌互补。（逐日全年表未在公开校勘逐条刊布——此处呈现体系结构与代表逻辑,不虚构逐日条目。）\n诞生月吉凶（诞生预兆链）:满月恰落在 14 日为「正/理想」(则新月在 30 日,万象和谐);落在 13/15/16 日皆凶。；「生于某月」之吉凶底料出自月宜忌传统。\n医疗吉日链:「生于某月」之吉凶底料接诞生预兆;微黄道医疗之「于吉日施药/护符」即调用吉日历选日。\n\n[年历预测]\n（目标年周期法:自 Y−周期 年的观测档案取各天体现象与位置 → 施小修正 → 汇为来年逐月预测摘要）\n| 天体 | 周期(年) | ±1 日精度 | 备注 |\n| --- | --- | --- | --- |\n| 木星 | 71 / 83 | 55% | 两周期(会合/恒星);71 年需约 −6° 黄经修正 |\n| 金星 | 8 | 91% | 精 8 年 − 4 日 = 5 会合 ≈ 99 朔望月 |\n| 水星 | 46 | 97% | = 145 会合;精度最高 |\n| 土星 | 59 | 80% | ≈57 会合 + 2 恒星回;日修正约 −17/+28 日 |\n| 火星 | 47 / 79 | 68% | 两周期;最难 |\n| 月 | 18 | — | = Saros = 223 朔望月(Lunar Six 与月食) |\n本盘目标年取数（S.E.12）:木星 ← S.E.-59 与 S.E.-71 年之档案；金星 ← S.E.4 年之档案；水星 ← S.E.-34 年之档案；土星 ← S.E.-47 年之档案；火星 ← S.E.-35 与 S.E.-67 年之档案；月 ← S.E.-6 年之档案\nLunar Six（朔望六时距,单位 UŠ）:NA₁(新月):日落 → 月落(新月牙之夜;标月始)；KUR(新月):月出 → 日出(残月末见之晨)；ŠÚ(满月):月落 → 日出(日出前最后一次月落)；NA(满月):日出 → 月落(日出后第一次月落)；ME(满月):月出 → 日落(日落前最后一次月出)；GE₆(满月):日落 → 月出(日落后第一次月出)（单位 UŠ。ŠÚ+NA=满月落之日退;ME+GE₆=满月升之日退;Σ四项≈2×满月日速。目标年法:取 Y−18(=223 月)之值加 1/3 修正,如 ŠÚᵢ=ŠÚᵢ₋₂₂₃+⅓(ŠÚ+NA)ᵢ₋₂₂₃。「Lunar Three」=月满/缺(30/29)、满月附近 NA、残月 KUR。）\n月与食（Saros）:月之目标年周期 = 18 年 = 223 朔望月 = 1 Saros;≈6585.32 日 ≈ 18 年 11 日 8 时；3 Saros = 669 朔望月 ≈ 54 年 33 日(单 Saros 使食西移约 120°、迟约 8 时)。",
+      "requests": [
+        {
+          "url": "/chart",
+          "input": {
+            "date": "-300/04/09",
+            "time": "05:40:00",
+            "ad": -1,
+            "zone": "+03:00",
+            "lat": "32n33",
+            "lon": "44e25",
+            "gpsLat": 0,
+            "gpsLon": 0,
+            "hsys": 1,
+            "zodiacal": 1,
+            "siderealAyanamsa": "aldebaran_15tau",
+            "tradition": 1,
+            "strongRecption": 0,
+            "simpleAsp": 0,
+            "virtualPointReceiveAsp": 0,
+            "predictive": 0,
+            "name": "",
+            "pos": "",
+            "cid": null
+          },
+          "result": {
+            "params": {
+              "birth": "-300-04-09 05:40:00",
+              "ad": -1,
+              "lat": "32n33",
+              "lon": "44e25",
+              "hsys": 1,
+              "zone": "+03:00",
+              "tradition": false,
+              "zodiacal": "Sidereal",
+              "siderealAyanamsa": "aldebaran_15tau",
+              "doubingSu28": 0,
+              "termsVariant": 0,
+              "showPdBounds": 1,
+              "pdtype": 0,
+              "pdMethod": "core_alchabitius",
+              "pdTimeKey": "Ptolemy",
+              "pdDirect": 1,
+              "pdConverse": 1,
+              "pdAntiscia": 0,
+              "pdTerms": 0,
+              "pdGeometry": "improved",
+              "pdAspectSide": 0,
+              "pdTradConverse": 1,
+              "pdIgnoreSigLat": 0,
+              "pdIgnorePromLat": 0,
+              "pdLunarParallax": 0,
+              "pdTruePosition": 0,
+              "pdSolarArcRegressive": 0,
+              "pdYearDays": 0,
+              "pdPromAspectLat": 0,
+              "pdSyncRev": "pd_method_sync_v26",
+              "gpsLat": 0,
+              "gpsLon": 0
+            },
+            "chart": {
+              "zodiacal": "Sidereal",
+              "siderealAyanamsa": "aldebaran_15tau",
+              "objects": [
+                {
+                  "id": "Venus",
+                  "type": "Planet",
+                  "lon": 0.5821302747914662,
+                  "lat": -1.5554940445129426,
+                  "ra": 354.5694888809093,
+                  "decl": -4.080198021585045,
+                  "sign": "Aries",
+                  "signlon": 0.5821302747914662,
+                  "azimuth": 274.29707831946723,
+                  "altitudeTrue": 4.498738254026355,
+                  "altitudeAppa": 4.664475263806131,
+                  "lonspeed": 1.2177520690621397,
+                  "latspeed": 0.0021775836715384788,
+                  "raspeed": 1.1172483404141371,
+                  "declspeed": 0.4898978890748142,
+                  "su": "娄",
+                  "outOfBounds": false,
+                  "oobDelta": -19.653,
+                  "phasisElong": 20.998,
+                  "phase": "free",
+                  "phasisEvent": null,
+                  "wholeSignHouse": 1,
+                  "joy": false,
+                  "joyHouse": 5,
+                  "ofSect": false,
+                  "feral": true,
+                  "degreeGender": "masculine",
+                  "mansion": {
+                    "idx": 1,
+                    "name": "Al-Sharatain",
+                    "cn": "初星",
+                    "nature": "吉",
+                    "use": "出行·开端",
+                    "startDeg": 0
+                  },
+                  "degreeQuality": "D",
+                  "specialDegree": null,
+                  "monomoiria": "Saturn",
+                  "ninthPart": "Aries",
+                  "darijan": "Mars",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "rising",
+                  "numberTrend": "decreasing",
+                  "antisciaPoint": {
+                    "sign": "Virgo",
+                    "signlon": 29.41786972520856,
+                    "lon": 179.41786972520856
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Pisces",
+                    "signlon": 29.41786972520856,
+                    "lon": 359.41786972520856
+                  },
+                  "house": "House12",
+                  "meanSpeed": 0.9833,
+                  "aboveHorizon": true,
+                  "hayyiz": "InWrongPos",
+                  "ruleHouses": [
+                    "House2",
+                    "House7"
+                  ],
+                  "exaltHouse": "House12",
+                  "score": -5,
+                  "dignities": {
+                    "ruler": "Mars",
+                    "exalt": "Sun",
+                    "dayTrip": "Sun",
+                    "nightTrip": "Jupiter",
+                    "partTrip": "Saturn",
+                    "term": "Jupiter",
+                    "face": "Mars",
+                    "exile": "Venus",
+                    "fall": "Saturn"
+                  },
+                  "selfDignity": [
+                    "exile"
+                  ],
+                  "isPeregrining": true,
+                  "governSign": "Capricorn",
+                  "governPlanets": [
+                    "Neptune"
+                  ],
+                  "su28": "奎"
+                },
+                {
+                  "id": "Saturn",
+                  "type": "Planet",
+                  "lon": 8.596139448173908,
+                  "lat": -2.313395807980055,
+                  "ra": 2.217111591590957,
+                  "decl": -1.5524861104572563,
+                  "sign": "Aries",
+                  "signlon": 8.596139448173908,
+                  "azimuth": 268.05378382609604,
+                  "altitudeTrue": -0.5823013284981069,
+                  "altitudeAppa": -0.03800693973275959,
+                  "lonspeed": 0.1273470571354568,
+                  "latspeed": -0.0008744237917126319,
+                  "raspeed": 0.1169116816512174,
+                  "declspeed": 0.05042752824479444,
+                  "su": "娄",
+                  "outOfBounds": false,
+                  "oobDelta": -22.181,
+                  "phasisElong": 12.984,
+                  "phase": "free",
+                  "phasisEvent": null,
+                  "wholeSignHouse": 1,
+                  "joy": false,
+                  "joyHouse": 12,
+                  "ofSect": true,
+                  "feral": false,
+                  "degreeGender": "feminine",
+                  "mansion": {
+                    "idx": 1,
+                    "name": "Al-Sharatain",
+                    "cn": "初星",
+                    "nature": "吉",
+                    "use": "出行·开端",
+                    "startDeg": 0
+                  },
+                  "degreeQuality": "D",
+                  "specialDegree": {
+                    "pitted": true
+                  },
+                  "monomoiria": "Jupiter",
+                  "ninthPart": "Gemini",
+                  "darijan": "Mars",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "falling",
+                  "numberTrend": "increasing",
+                  "antisciaPoint": {
+                    "sign": "Virgo",
+                    "signlon": 21.40386055182603,
+                    "lon": 171.40386055182603
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Pisces",
+                    "signlon": 21.403860551826085,
+                    "lon": 351.4038605518261
+                  },
+                  "house": "House12",
+                  "meanSpeed": 0.0333,
+                  "aboveHorizon": true,
+                  "hayyiz": "Hayyiz",
+                  "ruleHouses": [
+                    "House10",
+                    "House11"
+                  ],
+                  "exaltHouse": "House7",
+                  "score": -1,
+                  "dignities": {
+                    "ruler": "Mars",
+                    "exalt": "Sun",
+                    "dayTrip": "Sun",
+                    "nightTrip": "Jupiter",
+                    "partTrip": "Saturn",
+                    "term": "Venus",
+                    "face": "Mars",
+                    "exile": "Venus",
+                    "fall": "Saturn"
+                  },
+                  "selfDignity": [
+                    "partTrip",
+                    "fall"
+                  ],
+                  "isPeregrining": false,
+                  "governSign": "Capricorn",
+                  "governPlanets": [
+                    "Neptune"
+                  ],
+                  "su28": "奎",
+                  "sunPos": "Sunbeams"
+                },
+                {
+                  "id": "Sun",
+                  "type": "Planet",
+                  "lon": 21.580151137324396,
+                  "lat": -0.00010831184503623755,
+                  "ra": 13.216838697198414,
+                  "decl": 5.7396879758636095,
+                  "sign": "Aries",
+                  "signlon": 21.580151137324396,
+                  "azimuth": 255.96498226884106,
+                  "altitudeTrue": -5.9001367848326485,
+                  "altitudeAppa": -5.9001367848326485,
+                  "lonspeed": 0.9633174617405016,
+                  "latspeed": -0.00003941313104618109,
+                  "raspeed": 0.8908201990360003,
+                  "declspeed": 0.3773988585368029,
+                  "su": "胃",
+                  "outOfBounds": false,
+                  "oobDelta": -17.994,
+                  "wholeSignHouse": 1,
+                  "joy": false,
+                  "joyHouse": 9,
+                  "ofSect": true,
+                  "feral": false,
+                  "degreeGender": "masculine",
+                  "mansion": {
+                    "idx": 2,
+                    "name": "Al-Butain",
+                    "cn": "腹星",
+                    "nature": "凶",
+                    "use": "不宜动土",
+                    "startDeg": 12.8571
+                  },
+                  "degreeQuality": "E",
+                  "specialDegree": null,
+                  "monomoiria": "Saturn",
+                  "ninthPart": "Libra",
+                  "darijan": "Jupiter",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "rising",
+                  "numberTrend": "decreasing",
+                  "antisciaPoint": {
+                    "sign": "Virgo",
+                    "signlon": 8.419848862675622,
+                    "lon": 158.41984886267562
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Pisces",
+                    "signlon": 8.419848862675622,
+                    "lon": 338.4198488626756
+                  },
+                  "house": "House1",
+                  "meanSpeed": 0.9833,
+                  "aboveHorizon": true,
+                  "hayyiz": "Hayyiz",
+                  "ruleHouses": [
+                    "House5"
+                  ],
+                  "exaltHouse": "House1",
+                  "score": 7,
+                  "dignities": {
+                    "ruler": "Mars",
+                    "exalt": "Sun",
+                    "dayTrip": "Sun",
+                    "nightTrip": "Jupiter",
+                    "partTrip": "Saturn",
+                    "term": "Mars",
+                    "face": "Venus",
+                    "exile": "Venus",
+                    "fall": "Saturn"
+                  },
+                  "selfDignity": [
+                    "exalt",
+                    "dayTrip"
+                  ],
+                  "isPeregrining": false,
+                  "governSign": "Capricorn",
+                  "governPlanets": [
+                    "Neptune"
+                  ],
+                  "su28": "娄"
+                },
+                {
+                  "id": "Mercury",
+                  "type": "Planet",
+                  "lon": 39.97760575097007,
+                  "lat": 2.597007998960793,
+                  "ra": 29.594014460199364,
+                  "decl": 15.02183392497315,
+                  "sign": "Taurus",
+                  "signlon": 9.97760575097007,
+                  "azimuth": 238.74878956727835,
+                  "altitudeTrue": -13.48305126551638,
+                  "altitudeAppa": -13.48305126551638,
+                  "lonspeed": 0.3380060203065907,
+                  "latspeed": -0.09858505519020874,
+                  "raspeed": 0.3632466301924113,
+                  "declspeed": 0.02596078758798715,
+                  "su": "昴",
+                  "outOfBounds": false,
+                  "oobDelta": -8.711,
+                  "phasisElong": 18.397,
+                  "phase": "free",
+                  "phasisEvent": null,
+                  "wholeSignHouse": 2,
+                  "joy": false,
+                  "joyHouse": 1,
+                  "ofSect": false,
+                  "feral": false,
+                  "degreeGender": "masculine",
+                  "mansion": {
+                    "idx": 4,
+                    "name": "Al-Dabaran",
+                    "cn": "随星",
+                    "nature": "凶",
+                    "use": "破败·冲突",
+                    "startDeg": 38.5714
+                  },
+                  "degreeQuality": "B",
+                  "specialDegree": {
+                    "azemene": true
+                  },
+                  "monomoiria": "Venus",
+                  "ninthPart": "Pisces",
+                  "darijan": "Venus",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "falling",
+                  "numberTrend": "increasing",
+                  "antisciaPoint": {
+                    "sign": "Leo",
+                    "signlon": 20.022394249029958,
+                    "lon": 140.02239424902996
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Aquarius",
+                    "signlon": 20.022394249029958,
+                    "lon": 320.02239424902996
+                  },
+                  "house": "House1",
+                  "meanSpeed": 0.9833,
+                  "aboveHorizon": false,
+                  "hayyiz": "None",
+                  "ruleHouses": [
+                    "House3",
+                    "House6"
+                  ],
+                  "exaltHouse": "House6",
+                  "score": 3,
+                  "dignities": {
+                    "ruler": "Venus",
+                    "exalt": "Moon",
+                    "dayTrip": "Venus",
+                    "nightTrip": "Moon",
+                    "partTrip": "Mars",
+                    "term": "Mercury",
+                    "face": "Mercury",
+                    "exile": "Mars",
+                    "fall": null
+                  },
+                  "selfDignity": [
+                    "term",
+                    "face"
+                  ],
+                  "isPeregrining": false,
+                  "governSign": "Aquarius",
+                  "governPlanets": [
+                    "Mars"
+                  ],
+                  "su28": "胃"
+                },
+                {
+                  "id": "Jupiter",
+                  "type": "Planet",
+                  "lon": 81.75344424761845,
+                  "lat": 0.160087815832161,
+                  "ra": 73.19315357423567,
+                  "decl": 22.98489010910347,
+                  "sign": "Gemini",
+                  "signlon": 21.753444247618447,
+                  "azimuth": 197.56032427542272,
+                  "altitudeTrue": -31.70987500061372,
+                  "altitudeAppa": -31.70987500061372,
+                  "lonspeed": 0.15762816845393093,
+                  "latspeed": 0.001470871684954801,
+                  "raspeed": 0.1699128488278148,
+                  "declspeed": 0.019808097070666445,
+                  "su": "井",
+                  "outOfBounds": false,
+                  "oobDelta": -0.748,
+                  "phasisElong": 60.173,
+                  "phase": "free",
+                  "phasisEvent": null,
+                  "wholeSignHouse": 3,
+                  "joy": false,
+                  "joyHouse": 11,
+                  "ofSect": true,
+                  "feral": false,
+                  "degreeGender": "feminine",
+                  "mansion": {
+                    "idx": 7,
+                    "name": "Al-Dhira",
+                    "cn": "臂星",
+                    "nature": "吉",
+                    "use": "增益·收获",
+                    "startDeg": 77.1429
+                  },
+                  "degreeQuality": "B",
+                  "specialDegree": null,
+                  "monomoiria": "Venus",
+                  "ninthPart": "Aries",
+                  "darijan": "Saturn",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "rising",
+                  "numberTrend": "decreasing",
+                  "antisciaPoint": {
+                    "sign": "Cancer",
+                    "signlon": 8.24655575238154,
+                    "lon": 98.24655575238154
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Capricorn",
+                    "signlon": 8.24655575238154,
+                    "lon": 278.24655575238154
+                  },
+                  "house": "House3",
+                  "meanSpeed": 0.0833,
+                  "aboveHorizon": false,
+                  "hayyiz": "None",
+                  "ruleHouses": [
+                    "House9",
+                    "House12"
+                  ],
+                  "exaltHouse": "House4",
+                  "score": -2,
+                  "dignities": {
+                    "ruler": "Mercury",
+                    "exalt": null,
+                    "dayTrip": "Saturn",
+                    "nightTrip": "Mercury",
+                    "partTrip": "Jupiter",
+                    "term": "Mars",
+                    "face": "Sun",
+                    "exile": "Jupiter",
+                    "fall": null
+                  },
+                  "selfDignity": [
+                    "partTrip",
+                    "exile"
+                  ],
+                  "isPeregrining": false,
+                  "governSign": "Pisces",
+                  "governPlanets": [],
+                  "su28": "井"
+                },
+                {
+                  "id": "Moon",
+                  "type": "Planet",
+                  "lon": 142.67504886717487,
+                  "lat": -0.7503972031009131,
+                  "ra": 137.7762283774403,
+                  "decl": 15.673208378635415,
+                  "sign": "Leo",
+                  "signlon": 22.675048867174866,
+                  "azimuth": 127.38975998831805,
+                  "altitudeTrue": -25.3645645295445,
+                  "altitudeAppa": -25.3645645295445,
+                  "lonspeed": 14.452626847917058,
+                  "latspeed": -1.2690442610218005,
+                  "raspeed": 13.934470394845418,
+                  "declspeed": -5.518642232754709,
+                  "su": "张",
+                  "outOfBounds": false,
+                  "oobDelta": -8.06,
+                  "oobMode": "returning",
+                  "wholeSignHouse": 5,
+                  "joy": false,
+                  "joyHouse": 3,
+                  "ofSect": false,
+                  "feral": false,
+                  "degreeGender": "feminine",
+                  "mansion": {
+                    "idx": 12,
+                    "name": "Al-Sarfah",
+                    "cn": "转星",
+                    "nature": "凶",
+                    "use": "宜破·不宜立",
+                    "startDeg": 141.4286
+                  },
+                  "degreeQuality": "B",
+                  "specialDegree": {
+                    "pitted": true
+                  },
+                  "monomoiria": "Mars",
+                  "ninthPart": "Libra",
+                  "darijan": "Mars",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "falling",
+                  "numberTrend": "increasing",
+                  "lightTrend": "waxing",
+                  "antisciaPoint": {
+                    "sign": "Taurus",
+                    "signlon": 7.324951132825163,
+                    "lon": 37.32495113282516
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Scorpio",
+                    "signlon": 7.324951132825134,
+                    "lon": 217.32495113282513
+                  },
+                  "house": "House5",
+                  "meanSpeed": 13.1833,
+                  "aboveHorizon": false,
+                  "hayyiz": "None",
+                  "ruleHouses": [
+                    "House4"
+                  ],
+                  "exaltHouse": "House2",
+                  "score": 0,
+                  "dignities": {
+                    "ruler": "Sun",
+                    "exalt": null,
+                    "dayTrip": "Sun",
+                    "nightTrip": "Jupiter",
+                    "partTrip": "Saturn",
+                    "term": "Mercury",
+                    "face": "Mars",
+                    "exile": "Saturn",
+                    "fall": null
+                  },
+                  "selfDignity": [],
+                  "isPeregrining": true,
+                  "governSign": "Taurus",
+                  "governPlanets": [
+                    "Mercury"
+                  ],
+                  "isVOC": false,
+                  "moonPhase": "Second Quarter",
+                  "su28": "星"
+                },
+                {
+                  "id": "Mars",
+                  "type": "Planet",
+                  "lon": 311.07765717696196,
+                  "lat": -1.4551295472049157,
+                  "ra": 306.6371375040181,
+                  "decl": -20.93033531234556,
+                  "sign": "Aquarius",
+                  "signlon": 11.077657176961964,
+                  "azimuth": 320.3533983808927,
+                  "altitudeTrue": 27.553690117616693,
+                  "altitudeAppa": 27.583334334208754,
+                  "lonspeed": 0.7301948553632144,
+                  "latspeed": -0.019380414098240765,
+                  "raspeed": 0.7636643307339678,
+                  "declspeed": 0.1565609880896512,
+                  "su": "危",
+                  "outOfBounds": false,
+                  "oobDelta": -2.803,
+                  "phasisElong": 70.502,
+                  "phase": "free",
+                  "phasisEvent": null,
+                  "wholeSignHouse": 11,
+                  "joy": false,
+                  "joyHouse": 6,
+                  "ofSect": false,
+                  "feral": false,
+                  "degreeGender": "feminine",
+                  "mansion": {
+                    "idx": 25,
+                    "name": "Sad al-Akhbiyah",
+                    "cn": "帐吉",
+                    "nature": "凶",
+                    "use": "围攻·囚禁",
+                    "startDeg": 308.5714
+                  },
+                  "degreeQuality": "D",
+                  "specialDegree": {
+                    "pitted": true
+                  },
+                  "monomoiria": "Sun",
+                  "ninthPart": "Capricorn",
+                  "darijan": "Mercury",
+                  "movedir": "Direct",
+                  "stationState": null,
+                  "apogeeDir": "falling",
+                  "numberTrend": "increasing",
+                  "antisciaPoint": {
+                    "sign": "Scorpio",
+                    "signlon": 18.922342823038036,
+                    "lon": 228.92234282303804
+                  },
+                  "cantisciaPoint": {
+                    "sign": "Taurus",
+                    "signlon": 18.922342823038036,
+                    "lon": 48.922342823038036
+                  },
+                  "house": "House11",
+                  "meanSpeed": 0.5166,
+                  "aboveHorizon": true,
+                  "hayyiz": "InWrongPos",
+                  "ruleHouses": [
+                    "House1",
+                    "House8"
+                  ],
+                  "exaltHouse": "House10",
+                  "score": 0,
+                  "dignities": {
+                    "ruler": "Saturn",
+                    "exalt": null,
+                    "dayTrip": "Saturn",
+                    "nightTrip": "Mercury",
+                    "partTrip": "Jupiter",
+                    "term": "Venus",
+                    "face": "Mercury",
+                    "exile": "Sun",
+                    "fall": null
+                  },
+                  "selfDignity": [],
+                  "isPeregrining": true,
+                  "governSign": "Scorpio",
+                  "governPlanets": [],
+                  "su28": "虚"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,37 +1,93 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <title>Horosa</title>
+  <title>玄语</title>
   <defs>
-    <radialGradient id="paper" cx="244" cy="184" r="360" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="0.6" stop-color="#F6F6F8"/>
-      <stop offset="1" stop-color="#E6E6EB"/>
+    <clipPath id="tile-clip">
+      <rect width="512" height="512" rx="112"/>
+    </clipPath>
+    <radialGradient id="bg" cx="184" cy="104" r="490" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#222C2A"/>
+      <stop offset="0.46" stop-color="#101615"/>
+      <stop offset="1" stop-color="#050707"/>
     </radialGradient>
-    <radialGradient id="corona" cx="256" cy="256" r="146" gradientUnits="userSpaceOnUse">
-      <stop offset="0.62" stop-color="#000000" stop-opacity="0"/>
-      <stop offset="0.74" stop-color="#000000" stop-opacity="0.13"/>
-      <stop offset="0.9" stop-color="#000000" stop-opacity="0.03"/>
+    <radialGradient id="aura" cx="256" cy="252" r="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#24A389" stop-opacity="0.24"/>
+      <stop offset="0.55" stop-color="#105246" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#061412" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="256" y1="0" x2="256" y2="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.15"/>
+      <stop offset="0.45" stop-color="#D9FFF5" stop-opacity="0.025"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bezel" x1="110" y1="12" x2="402" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF7E2" stop-opacity="0.34"/>
+      <stop offset="0.42" stop-color="#D7B26A" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#E5C279" stop-opacity="0.20"/>
+    </linearGradient>
+    <radialGradient id="bloom" cx="345.38" cy="176.02" r="245" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF5" stop-opacity="0.92"/>
+      <stop offset="0.16" stop-color="#FFE5A0" stop-opacity="0.62"/>
+      <stop offset="0.40" stop-color="#D49E42" stop-opacity="0.22"/>
+      <stop offset="0.74" stop-color="#1E8C76" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#061210" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="disc-shadow" cx="259" cy="267" r="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0.72" stop-color="#000000" stop-opacity="0.64"/>
+      <stop offset="0.86" stop-color="#000000" stop-opacity="0.30"/>
       <stop offset="1" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="ink" x1="150" y1="110" x2="362" y2="402" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#040405"/>
-      <stop offset="0.68" stop-color="#111114"/>
-      <stop offset="1" stop-color="#29292E"/>
+    <linearGradient id="sun-ring" x1="376" y1="136" x2="132" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.18" stop-color="#FFF2C6"/>
+      <stop offset="0.48" stop-color="#E7BA61"/>
+      <stop offset="0.78" stop-color="#9A6C26"/>
+      <stop offset="1" stop-color="#275E52"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="218" cy="296" r="172" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#172A26"/>
+      <stop offset="0.58" stop-color="#091110"/>
+      <stop offset="1" stop-color="#040707"/>
+    </radialGradient>
+    <radialGradient id="flare-core" cx="345.38" cy="176.02" r="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="0.20" stop-color="#FFF5D4" stop-opacity="0.88"/>
+      <stop offset="0.46" stop-color="#E7BA61" stop-opacity="0.30"/>
+      <stop offset="0.74" stop-color="#D49E42" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#D49E42" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim-white" x1="210" y1="118" x2="390" y2="311" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#FFFFFF" stop-opacity="0.65"/>
+      <stop offset="0.65" stop-color="#FFFDF5" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rim-jade" x1="214" y1="376" x2="151" y2="193" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3AC9AB" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#3AC9AB" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#3AC9AB" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <rect id="tile" width="512" height="512" rx="108" fill="url(#paper)"/>
-  <circle cx="256" cy="256" r="146" fill="url(#corona)"/>
-  <g transform="rotate(23.5 256 256)">
-    <path d="M 330.76 103.32 A 170 170 0 0 1 330.76 408.68 A 191 191 0 0 0 330.76 103.32 Z" fill="url(#ink)"/>
-    <g transform="rotate(180 256 256)">
-      <path d="M 330.76 103.32 A 170 170 0 0 1 330.76 408.68 A 191 191 0 0 0 330.76 103.32 Z" fill="url(#ink)"/>
-    </g>
-    <circle cx="256" cy="86" r="5.2" fill="#070709" fill-opacity="0.88"/>
-    <circle cx="256" cy="426" r="5.2" fill="#070709" fill-opacity="0.88"/>
-    <g transform="rotate(-14 256 256)">
-      <path d="M 189.71 338.71 A 106 106 0 0 1 189.71 173.29 A 130 130 0 0 0 189.71 338.71 Z" fill="url(#ink)"/>
+
+  <rect id="tile" width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g id="tile-surface" clip-path="url(#tile-clip)">
+    <circle cx="256" cy="252" r="220" fill="url(#aura)"/>
+    <rect width="512" height="205" fill="url(#sheen)"/>
+    <g id="artwork">
+      <circle cx="345.38" cy="176.02" r="240" fill="url(#bloom)"/>
+      <circle cx="259" cy="267" r="180" fill="url(#disc-shadow)"/>
+      <circle cx="259" cy="253" r="144" fill="url(#sun-ring)"/>
+      <circle cx="251" cy="261" r="123" fill="url(#moon)"/>
+      <path d="M 210.09 118.62 A 143 143 0 0 1 389.64 311.16" fill="none" stroke="url(#rim-white)" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M 213.61 376.08 A 121 121 0 0 1 150.69 193.34" fill="none" stroke="url(#rim-jade)" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="345.38" cy="176.02" r="96" fill="url(#flare-core)"/>
+      <g transform="rotate(45 345.38 176.02)" opacity="0.62">
+        <path d="M 307.58 176.02 Q 345.38 173.72 383.18 176.02 Q 345.38 178.32 307.58 176.02 Z" fill="#FFFDF6"/>
+        <path d="M 345.38 138.22 Q 347.68 176.02 345.38 213.82 Q 343.08 176.02 345.38 138.22 Z" fill="#FFFDF6"/>
+      </g>
+      <path d="M 263.48 176.02 Q 345.38 171.62 427.28 176.02 Q 345.38 180.42 263.48 176.02 Z" fill="#FFFDF6" fill-opacity="0.95"/>
+      <path d="M 345.38 104.62 Q 349.78 176.02 345.38 247.42 Q 340.98 176.02 345.38 104.62 Z" fill="#FFFDF6" fill-opacity="0.95"/>
+      <circle cx="345.38" cy="176.02" r="15.8" fill="#FFFFFF"/>
     </g>
   </g>
-  <path fill-rule="evenodd" fill="url(#ink)"
-        d="M 298.27 158.79 A 106 106 0 0 1 213.73 353.21 A 53 53 0 0 0 256 256 A 53 53 0 0 1 298.27 158.79 Z M 277.13 182.9 Q 280.07 203.97 298.13 207.4 Q 280.07 210.83 277.13 231.9 Q 274.19 210.83 256.13 207.4 Q 274.19 203.97 277.13 182.9 Z"/>
-  <path d="M 234.87 280.1 Q 237.81 301.17 255.87 304.6 Q 237.81 308.03 234.87 329.1 Q 231.93 308.03 213.87 304.6 Q 231.93 301.17 234.87 280.1 Z" fill="#060608"/>
+  <rect id="tile-bezel" x="6" y="6" width="500" height="500" rx="106" fill="none" stroke="url(#bezel)" stroke-width="3"/>
 </svg>

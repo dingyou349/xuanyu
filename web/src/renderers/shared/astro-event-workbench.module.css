@@ -1,0 +1,88 @@
+@layer components {
+  .wheel > :global([data-workbench-canvas]), .wheelEmpty { width: 100%; }
+  .judgment :global([aria-label="择日表格速查"]) th { color: var(--xy-text); background: var(--xy-surface-raised); }
+  .tabList {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .tabTrigger {
+    flex: 0 0 auto;
+  }
+  @media (min-width: 1024px) {
+    .layout[data-workbench-height="fill"] .wheel {
+      position: static;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .layout[data-workbench-height="fill"] .wheel > :global([data-workbench-canvas]) { flex: 1 1 auto; height: 100%; min-height: 0; }
+  }
+  @media (max-width: 767px) {
+    .layout:global(.xy-mobile-workbench) { display: block; padding: 0 0 calc(76px + var(--xy-safe-bottom)); }
+    .layout:global(.xy-mobile-workbench) .wheel {
+      position: static;
+      min-width: 0;
+      padding: var(--xy-space-1);
+      border: 1px solid var(--xy-hairline);
+      border-radius: var(--xy-radius-lg);
+      background: var(--xy-surface);
+    }
+    .mobileStageControls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--xy-space-2);
+      margin-top: var(--xy-space-2);
+      padding: 6px 10px;
+      border: 1px solid var(--xy-hairline);
+      border-radius: var(--xy-radius-md);
+      background: var(--xy-surface-raised);
+    }
+    .mobileStageControls p {
+      margin: 0;
+      min-width: 0;
+      flex: 1 1 auto;
+      color: var(--xy-text-secondary);
+      font-family: var(--xy-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+    .mobileStageControls :where(button) {
+      width: auto;
+      flex: 0 0 auto;
+      min-height: var(--xy-touch);
+      height: auto;
+      padding: 0 var(--xy-space-3);
+      border-radius: var(--xy-radius-full);
+      font-size: var(--xy-text-xs);
+      font-weight: 600;
+    }
+    .mobileOverlay .settings, .mobileOverlay .judgment { min-width: 0; }
+    .mobileOverlay .settings > h2 { display: none; }
+    .mobileOverlay .judgment :global([role="tablist"]) { flex-wrap: nowrap; overflow-x: auto; }
+    .mobileOverlay .judgment :global([role="tab"]) { flex: 0 0 auto; min-height: var(--xy-touch); }
+    .mobileOverlay .judgment > :global([aria-label="择日择优扫描"]) { order: -2; }
+    .mobileOverlay .closeReference { min-height: var(--xy-touch); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mobileStageControls :where(button):hover {
+      background: var(--xy-surface-raised);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mobileStageControls :where(button),
+    .tabTrigger {
+      transition: none;
+    }
+  }
+  @media (pointer: coarse) {
+    .mobileStageControls :where(button),
+    .mobileOverlay .judgment :global([role="tab"]),
+    .mobileOverlay .closeReference {
+      min-height: var(--xy-touch);
+    }
+  }
+}

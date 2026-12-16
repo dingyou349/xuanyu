@@ -49,5 +49,5 @@ export const SecondaryProgressionPanel = panel(['progressions.mobile'], () => im
 export const ReturnTimelinePanel = panel(['returntimeline.extra'], () => import('./panels/ephemerisReturnPanels').then(module => module.ReturnTimelinePanel));
 export const PrimaryDirChartPanel = panel(['primarydirchart'], () => import('./AstroPrimarySkyOriginalPanels').then(module => module.PrimaryDirChartPanel));
 export const PrimaryDirSpherePanel = panel(['primarydirsphere'], () => import('./AstroPrimarySkyOriginalPanels').then(module => module.PrimaryDirSpherePanel));
-export const WesternTimeLordsPanel = panel(['firdaria'], () => import('../components/result/WesternTimeLordsPanel').then(module => module.WesternTimeLordsPanel));
+export const WesternTimeLordsPanel = panel(['firdaria'], () => import('../renderers/astro/WesternTimeLordsPanel').then(module => module.WesternTimeLordsPanel));
 export const AstroZodiacalReleaseOriginalPanel = panel(['zodialrelease'], () => import('./AstroZodiacalReleaseOriginalPanel').then(module => module.AstroZodiacalReleaseOriginalPanel));

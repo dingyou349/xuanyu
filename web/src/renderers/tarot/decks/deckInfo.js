@@ -23,7 +23,7 @@ export const DECK_INFO = {
 		differences: '对RWS:编号逻辑同(8=Adjustment、11=Lust),但多处改名(Magus/Priestess/Adjustment/Lust/Art/Aeon/Universe/Disks),图风抽象,占星-卡巴拉显式印牌,有Tzaddi/Heh互换(变体B:星座不动、字母对调)。对TdM:仅Justice在8位近似(但此为Adjustment),余体系全异。',
 	},
 	golden_dawn: {
-		identity: '现代西方塔罗的"算法母层",是体系本身而非某副市售牌;RWS与Thoth皆为其"前端实现"。把塔罗与卡巴拉生命之树、希伯来字母、占星(行星/星座/旬星)、四元素焊成统一系统。78张;宫廷用King(骑乘者)/Queen/Prince/Princess。',
+		identity: '现代西方塔罗的理论母本，是体系本身而非某副市售牌；RWS 与 Thoth 皆由此体系衍化而来。把塔罗与卡巴拉生命之树、希伯来字母、占星(行星/星座/旬星)、四元素焊成统一系统。78张;宫廷用King(骑乘者)/Queen/Prince/Princess。',
 		history: '源自英国Hermetic Order of the Golden Dawn(1888创立)内部教材,核心文本"Book T – The Tarot"(归于MacGregor Mathers,据称源自Cipher Manuscripts);会内有成员手绘临摹的仪式用牌,现代有Wang/Regardie复原版。',
 		visual: '高度象征化的会内仪式牌;小牌带"Lord of…"标题与行星×星座(旬星);承载生命之树10质点(Kether…Malkuth)+22路径符号;愚者=Aleph起,12简单字母配12星座、7双字母配7行星、3母字母配三元素,占星对应自洽。',
 		pips: '小牌Ace–10对应同序数Sephira(Ace=Kether…10=Malkuth),带"Lord of…"标题与旬星;核心为Elemental Dignities邻牌算法——同元素强化,火风/水土友好,火水/风土敌对,火土/风水中立,看牌参考左右邻牌元素定强弱善恶(逆位的替代)。',

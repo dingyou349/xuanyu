@@ -17,10 +17,7 @@
 use serde_json::{json, Map, Value};
 
 use crate::aspects::{self, Obj};
-use crate::dignities;
-use crate::PerChart;
-
-const SEVEN: [&str; 7] = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"];
+use crate::dignities::{self, sign_index, SEVEN_PLANETS as SEVEN};
 const OUTER: [&str; 3] = ["Uranus", "Neptune", "Pluto"];
 
 /// `setupJoy` 的 JOY 表。
@@ -51,9 +48,7 @@ fn swe_body(id: &str) -> Option<i32> {
     })
 }
 
-fn sign_index(sign: &str) -> Option<usize> {
-    dignities::SIGN_LIST.iter().position(|s| *s == sign)
-}
+use crate::PerChart;
 
 /// `takePlanetDignity` 的 `dignities` dict 形状（键序 = `essential.getInfo` 插入序）。
 fn dignities_object(info: &[(&'static str, Option<&'static str>)]) -> Value {
@@ -82,63 +77,101 @@ fn obj_of<'a>(objs: &'a [Obj], id: &str) -> Option<&'a Obj> {
     objs.iter().find(|o| o.id == id)
 }
 
-/// `chartdynamics.isVOC`: the historical mode scans all points and lots;
-/// the other modes use the seven traditional planets, optionally plus outers.
-fn moon_is_voc(
+/// `chartdynamics._vocPairOrb`（v3.16.0）。
+fn voc_pair_orb(obj: &Obj, other: &Obj, angle: f64, policy: &aspects::OrbPolicy) -> f64 {
+    match policy.mode {
+        "wholeSign" | "wholeSignMoiety" => 0.0,
+        "byAspect" => aspects::BY_ASPECT_ORBS
+            .iter()
+            .find(|(a, _)| *a == angle as i64)
+            .map(|(_, v)| *v)
+            .unwrap_or(aspects::MAX_MINOR_ASP_ORB),
+        _ => policy.eff_orb(obj).max(policy.eff_orb(other)),
+    }
+}
+
+/// `chartdynamics.vocAllModes`（v3.16.0）：六口径 × [只计七政, 加计三王星]，随盘下发并同时驱动 `isVOC`。
+fn moon_voc_all_modes(
     moon: &Obj,
     objs: &[Obj],
-    voc_objs: &[Obj],
-    mode: Option<&str>,
-    include_outer: bool,
     policy: &aspects::OrbPolicy,
     simple_asp: bool,
-) -> bool {
-    let applying = |scan: &[String], candidates: &[Obj]| {
-        aspects::aspects_by_cat_scan(
-            candidates, "Moon", &aspects::MAJOR_ASPECTS, scan, policy, simple_asp,
-        )
-    };
-    let no_applications = |buckets: &Map<String, Value>| {
-        ["Applicative", "Exact"].iter().all(|key| {
-            buckets.get(*key).and_then(Value::as_array).map_or(true, Vec::is_empty)
-        })
-    };
-    let lilly = || no_applications(&applying(&aspects::scan_list(false), voc_objs));
+) -> Map<String, Value> {
+    let remain = 30.0 - moon.signlon;
+    let exempt = ["Taurus", "Cancer", "Sagittarius", "Pisces"].contains(&moon.sign.as_str());
+    let mut classic_arr = [false, false];
+    let mut by_orb_arr = [false, false];
+    let mut by_sign_perfect_arr = [false, false];
+    let mut by_sign_orb_arr = [false, false];
+    let mut kenodromia_arr = [false, false];
+    let mut exempt4_arr = [false, false];
 
-    match mode.unwrap_or("lilly") {
-        "exempt4" => {
-            lilly() && !["Taurus", "Cancer", "Sagittarius", "Pisces"].contains(&moon.sign.as_str())
+    for (i, include_outer) in [false, true].into_iter().enumerate() {
+        let mut targets: Vec<&str> = SEVEN.iter().copied().filter(|id| *id != "Moon").collect();
+        if include_outer {
+            targets.extend(OUTER.iter().copied());
         }
-        mode @ ("by_orb" | "by_sign_orb" | "by_sign_perfect" | "kenodromia") => {
-            let mut targets: Vec<&str> = SEVEN.iter().copied().filter(|id| *id != "Moon").collect();
-            if include_outer { targets.extend(OUTER.iter().copied()); }
-            if mode == "by_sign_perfect" || mode == "kenodromia" {
-                let limit = if mode == "by_sign_perfect" { 30.0 - moon.signlon } else { 30.0 };
-                // The source considers only forward arcs greater than 1e-9 degrees.
-                return !targets.iter().filter_map(|id| obj_of(objs, id)).any(|target| {
-                    aspects::MAJOR_ASPECTS.iter().any(|angle| {
-                        [-*angle, *angle].iter().any(|delta| {
-                            let point = (target.lon + *delta).rem_euclid(360.0);
-                            let arc = (point - moon.lon).rem_euclid(360.0);
-                            arc > 1e-9 && arc <= limit + 1e-9
-                        })
-                    })
-                });
+        let mut app: Vec<(f64, &'static str)> = Vec::new();
+        let mut arcs: Vec<(f64, f64)> = Vec::new();
+        let vm = moon.lonspeed;
+        for tid in targets {
+            let Some(other) = obj_of(objs, tid) else { continue };
+            if let Some(hit) = aspects::voc_applying_pair(moon, other, policy, simple_asp) {
+                app.push(hit);
             }
-            let scan: Vec<String> = targets.iter().map(|id| (*id).to_string()).collect();
-            let buckets = applying(&scan, objs);
-            if mode == "by_sign_orb" {
-                no_applications(&buckets)
+            let vt = other.lonspeed;
+            let rel = vm - vt;
+            let scale = if vm > 0.0 && rel > 1e-6 {
+                Some(vm / rel)
+            } else if vm <= 0.0 {
+                Some(1.0)
             } else {
-                !["Applicative", "Exact"].iter().any(|key| {
-                    buckets.get(*key).and_then(Value::as_array).is_some_and(|aspects| {
-                        aspects.iter().any(|aspect| aspect["orb"].as_f64().is_some_and(|orb| orb.abs() <= 12.5))
-                    })
-                })
+                None
+            };
+            if let Some(sc) = scale {
+                for a in aspects::MAJOR_ASPECTS {
+                    let l = voc_pair_orb(moon, other, a, policy);
+                    for pt in [(other.lon - a).rem_euclid(360.0), (other.lon + a).rem_euclid(360.0)] {
+                        let x = (pt - moon.lon).rem_euclid(360.0);
+                        if x > 1e-9 {
+                            arcs.push((x * sc, l * sc));
+                        }
+                    }
+                }
             }
         }
-        _ => lilly(),
+        let classic = app.is_empty();
+        let exact_now = app.iter().any(|(_, m)| *m == "Exact");
+        classic_arr[i] = classic;
+        exempt4_arr[i] = classic && !exempt;
+        by_orb_arr[i] = !app.iter().any(|(o, _)| *o <= 12.5);
+        by_sign_perfect_arr[i] = !exact_now && !arcs.iter().any(|(x, _)| *x <= remain + 1e-9);
+        kenodromia_arr[i] = !exact_now && !arcs.iter().any(|(x, _)| *x <= 30.0 + 1e-9);
+        by_sign_orb_arr[i] = classic && !arcs.iter().any(|(x, l)| *x - *l <= remain + 1e-9);
     }
+
+    let mut out = Map::new();
+    out.insert("classic".into(), json!(classic_arr));
+    out.insert("by_orb".into(), json!(by_orb_arr));
+    out.insert("by_sign_perfect".into(), json!(by_sign_perfect_arr));
+    out.insert("by_sign_orb".into(), json!(by_sign_orb_arr));
+    out.insert("kenodromia".into(), json!(kenodromia_arr));
+    out.insert("exempt4".into(), json!(exempt4_arr));
+    out
+}
+
+fn moon_is_voc_from_modes(modes: &Map<String, Value>, mode: Option<&str>, include_outer: bool) -> bool {
+    let key = match mode {
+        Some(k @ ("classic" | "by_orb" | "by_sign_perfect" | "by_sign_orb" | "kenodromia" | "exempt4")) => k,
+        _ => "classic",
+    };
+    let idx = if include_outer { 1 } else { 0 };
+    modes
+        .get(key)
+        .and_then(Value::as_array)
+        .and_then(|arr| arr.get(idx))
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
 }
 
 /// 对任意 chart（含旋转/派生后）跑富化管线，返回 19 键已补齐的 objects 数组。
@@ -154,7 +187,7 @@ pub fn enrich_chart_objects(base: &PerChart, chart: &Value, params: &Value) -> R
         .cloned()
         .ok_or_else(|| "enrich_chart_objects: 目标盘缺少 objects".to_string())?;
     let objs = aspects::objs_of(&objects);
-    let _tradition = params.get("tradition").and_then(Value::as_bool).unwrap_or(false);
+    let _tradition = dignities::truthy(params.get("tradition"));
     let is_diurnal = chart["isDiurnal"]
         .as_bool()
         .or_else(|| chart["chart"]["isDiurnal"].as_bool())
@@ -165,7 +198,7 @@ pub fn enrich_chart_objects(base: &PerChart, chart: &Value, params: &Value) -> R
         .and_then(|o| sign_index(&o.sign))
         .unwrap_or(0);
     let jd = base.jd();
-    let session = horosa_ephe::EphemerisSession::new(None).ok();
+    let session = xuanyu_ephe::EphemerisSession::new(None).ok();
     // 请求级尊贵口径（`perchart.py:762-802 push_classical_request` 的 terms/trip/exalt/scores 四族）。
     // **只用于 `setupDignities`**：`ruleHouses`/`exaltHouse` 在参考侧读模块静态表
     // （`perchart.py:2008-2009 tables.ESSENTIAL_DIGNITIES`），不受任何 push 影响，故那里继续用
@@ -264,7 +297,7 @@ pub fn enrich_chart_objects(base: &PerChart, chart: &Value, params: &Value) -> R
         if id == "Moon" {
             let mut mode = Value::Null;
             if let Some(session) = &session {
-                let eq_flag = horosa_ephe::SWIEPH | horosa_ephe::EQUATORIAL;
+                let eq_flag = xuanyu_ephe::SWIEPH | xuanyu_ephe::EQUATORIAL;
                 let now = session.planet(jd, 1, eq_flag).ok().map(|p| p[1].abs());
                 let prev = session.planet(jd - 1.0 / 24.0, 1, eq_flag).ok().map(|p| p[1].abs());
                 if let (Some(a), Some(b)) = (now, prev) {
@@ -316,7 +349,7 @@ pub fn enrich_chart_objects(base: &PerChart, chart: &Value, params: &Value) -> R
         // ── apogeeDir / numberTrend / lightTrend（distspeed） ──
         if let Some(session) = &session {
             if let Some(body) = swe_body(id) {
-                if let Ok(p) = session.planet(jd, body, horosa_ephe::SWIEPH | horosa_ephe::SPEED) {
+                if let Ok(p) = session.planet(jd, body, xuanyu_ephe::SWIEPH | xuanyu_ephe::SPEED) {
                     let distspeed = p[5];
                     out.insert("apogeeDir".into(), json!(if distspeed > 0.0 { "rising" } else { "falling" }));
                     out.insert(
@@ -378,10 +411,11 @@ pub fn enrich_chart_objects(base: &PerChart, chart: &Value, params: &Value) -> R
             }
             if id == "Moon" {
                 let mode = params.get("vocMode").and_then(Value::as_str);
-                let include_outer = horosa_western::western_objects::source_truthy(params.get("vocIncludeOuter"));
-                out.insert("isVOC".into(), json!(moon_is_voc(
-                    obj, &objs, &voc_objs, mode, include_outer, &orb_policy, simple_asp,
-                )));
+                let include_outer = xuanyu_western::western_objects::source_truthy(params.get("vocIncludeOuter"));
+                let _ = &voc_objs;
+                let vm = moon_voc_all_modes(obj, &objs, &orb_policy, simple_asp);
+                out.insert("isVOC".into(), json!(moon_is_voc_from_modes(&vm, mode, include_outer)));
+                out.insert("vocModes".into(), Value::Object(vm));
                 out.insert("moonPhase".into(), json!(moon_phase(sun_lon, obj.lon)));
             }
         }
@@ -437,8 +471,8 @@ fn phasis_event(base: &PerChart, id: &str, lon: f64, sun_lon: f64) -> Option<&'s
     let jd = base.jd();
     let (lat, geo_lon) = base.position();
     // 会话必须在块内即建即销：`EphemerisSession::new` 持进程级 `SESSION_LOCK`。
-    let session = horosa_ephe::EphemerisSession::new(None).ok()?;
-    horosa_western::source_phasis::event(&session, jd, lat, geo_lon, id, lon, sun_lon)
+    let session = xuanyu_ephe::EphemerisSession::new(None).ok()?;
+    xuanyu_western::source_phasis::event(&session, jd, lat, geo_lon, id, lon, sun_lon)
 }
 
 /// 本命 objects 的最终形状：**按对象类别给键**（各 key 数即金标实测值）。
@@ -475,14 +509,14 @@ pub fn enriched_objects(base: &PerChart) -> Result<Value, String> {
     // 1) 33 键基线（12 富化键 + su/mansion/antiscia；角点走 16 键序列化器）
     let base33: Vec<Value> = {
         let params = base.params();
-        let sidereal = horosa_ephe::chart_parameters::is_sidereal(params);
-        let mode = horosa_ephe::chart_parameters::ayanamsa(params).1;
-        let ep = horosa_ephe::EphemerisSession::new(if sidereal { Some(mode) } else { None })?;
-        let true_eps = ep.planet(base.jd(), -1, horosa_ephe::SWIEPH)?[0];
+        let sidereal = xuanyu_ephe::chart_parameters::is_sidereal(params);
+        let mode = xuanyu_ephe::chart_parameters::ayanamsa(params).1;
+        let ep = xuanyu_ephe::EphemerisSession::new(if sidereal { Some(mode) } else { None })?;
+        let true_eps = ep.planet(base.jd(), -1, xuanyu_ephe::SWIEPH)?[0];
         let eps = crate::enriched::round4(true_eps);
-        let offset = if sidereal { ep.apparent_ayanamsa(base.jd(), horosa_ephe::SWIEPH)? } else { 0.0 };
+        let offset = if sidereal { ep.apparent_ayanamsa(base.jd(), xuanyu_ephe::SWIEPH)? } else { 0.0 };
         let turn = if base.position().0 < 0.0
-            && horosa_western::western_objects::source_truthy(params.get("southchart")) {180.0} else {0.0};
+            && xuanyu_western::western_objects::source_truthy(params.get("southchart")) {180.0} else {0.0};
         let mc_lon = objs.iter().find(|o| o.id == "MC").map(|o| o.lon).unwrap_or(0.0);
         let physical_mc = if natal_horizon { initial_lons.get("MC").copied().unwrap_or(mc_lon) } else { mc_lon };
         let mc_ra = ep.transform_coordinates((physical_mc + turn + offset).rem_euclid(360.0), 0.0, -true_eps)[0];
@@ -590,17 +624,31 @@ pub fn enriched_objects(base: &PerChart) -> Result<Value, String> {
         "Purple Clouds", "Pholus", "Ceres", "Pallas", "Juno", "Vesta", "Intp_Apog", "Intp_Perg",
     ];
     let sun_lon_for_pos = objs.iter().find(|o| o.id == "Sun").map(|o| o.lon).unwrap_or(0.0);
+    let threshold = |key, default| params.get(key).and_then(|value| value.as_f64()
+        .or_else(|| value.as_bool().map(|b| if b { 1.0 } else { 0.0 }))
+        .or_else(|| value.as_str().and_then(|text| text.parse::<f64>().ok())))
+        .filter(|value| value.is_finite()).unwrap_or(default);
+    let cazimi = threshold("cazimiOrb", 17.0 / 60.0);
+    let combust = threshold("combustOrb", 8.5);
+    let beams = threshold("underBeamsOrb", 17.0);
+    let chariot = crate::dignities::truthy(params.get("combustOwnChariotExempt"));
+    let dignity = crate::dignities::DignityContext::from_params(params, is_diurnal);
     for (idx, item) in objs52.iter_mut().enumerate() {
         let Some(obj) = objs.get(idx) else { continue };
         if obj.id == "Sun" || !LIST_OBJECTS_HAS_SUNPOS.contains(&obj.id.as_str()) {
             continue;
         }
         let elong = (((obj.lon - sun_lon_for_pos + 180.0).rem_euclid(360.0)) - 180.0).abs();
-        let sunpos = if elong < 17.0 / 60.0 {
+        let exempt = chariot && dignity.get_info(&obj.sign, obj.signlon).iter().any(|(kind, owner)|
+            (*kind == "term" || *kind == if is_diurnal { "dayTrip" } else { "nightTrip" })
+                && *owner == Some(obj.id.as_str()));
+        let sunpos = if elong < cazimi {
             Some("Cazimi")
-        } else if elong < 8.5 {
+        } else if exempt {
+            None
+        } else if elong >= cazimi && elong < combust {
             Some("Combust")
-        } else if elong < 17.0 {
+        } else if elong >= combust && elong < beams {
             Some("Sunbeams")
         } else {
             None
@@ -609,6 +657,22 @@ pub fn enriched_objects(base: &PerChart) -> Result<Value, String> {
             map.insert("sunPos".into(), json!(sp));
         }
     }
+    // Flatlib creates pair midpoints even when PerChart.objlists does not
+    // include them. setupPlanets enriches only its roster, leaving those
+    // implicit objects with GenericObject's eleven fields and two speeds.
+    let roster = base.objlists();
+    for (item, raw) in objs52.iter_mut().zip(&objects) {
+        if raw["type"] == "Middle" && !roster.iter().any(|id| raw["id"] == id.as_str()) {
+            let mut basic = raw.clone();
+            basic.as_object_mut().unwrap().retain(|key, _| matches!(key.as_str(),
+                "id" | "type" | "lon" | "lat" | "ra" | "decl" | "sign" | "signlon" |
+                "azimuth" | "altitudeTrue" | "altitudeAppa" | "lonspeed" | "latspeed" |
+                "_orbOverride" | "_orbScale"));
+            *item = basic;
+        }
+    }
+    // Required luminaries take part in enrichment, then follow the public roster.
+    objs52.retain(|object| base.public_object(object["id"].as_str().unwrap_or_default()));
     Ok(Value::Array(objs52))
 }
 
@@ -632,7 +696,8 @@ mod tests {
         let outer = point("Uranus", 35.0, 0.1);
         let objects = vec![moon.clone(), outer];
         let policy = aspects::OrbPolicy::default();
-        let voc = |mode, include| moon_is_voc(&moon, &objects, &objects, Some(mode), include, &policy, false);
+        let modes = moon_voc_all_modes(&moon, &objects, &policy, false);
+        let voc = |mode, include| moon_is_voc_from_modes(&modes, Some(mode), include);
         // Seven planets have no target; adding Uranus creates an applying
         // conjunction in the 30-degree window but outside Aries' remaining 2°.
         assert!(voc("kenodromia", false));
@@ -640,14 +705,20 @@ mod tests {
         assert!(voc("by_sign_perfect", true));
         assert!(!voc("by_sign_orb", true));
         assert!(!voc("by_orb", true));
-        assert!(!voc("lilly", false)); // lilly always scans Uranus.
+        // v3.16.0: classic respects include_outer (7 planets = VOC, 10 planets = not VOC).
+        assert!(voc("classic", false));
+        assert!(!voc("classic", true));
 
-        let at_boundary = vec![moon.clone(), point("Uranus", 30.0, 0.1)];
-        assert!(!moon_is_voc(&moon, &at_boundary, &at_boundary, Some("by_sign_perfect"), true, &policy, false));
-        let past_boundary = vec![moon.clone(), point("Uranus", 30.0001, 0.1)];
-        assert!(moon_is_voc(&moon, &past_boundary, &past_boundary, Some("by_sign_perfect"), true, &policy, false));
+        let at_boundary = vec![moon.clone(), point("Uranus", 30.0, 0.0)];
+        assert!(!moon_is_voc_from_modes(&moon_voc_all_modes(&moon, &at_boundary, &policy, false), Some("by_sign_perfect"), true));
+        // With positive target speed, velocity scaling stretches catch-up arc past boundary.
+        let moving_boundary = vec![moon.clone(), point("Uranus", 30.0, 0.1)];
+        assert!(moon_is_voc_from_modes(&moon_voc_all_modes(&moon, &moving_boundary, &policy, false), Some("by_sign_perfect"), true));
+        let past_boundary = vec![moon.clone(), point("Uranus", 30.0001, 0.0)];
+        assert!(moon_is_voc_from_modes(&moon_voc_all_modes(&moon, &past_boundary, &policy, false), Some("by_sign_perfect"), true));
+        // Exact conjunction now counts as non-VOC in v3.16.0 (`exact_now`).
         let exact = vec![moon.clone(), point("Uranus", 28.0, 0.1)];
-        assert!(moon_is_voc(&moon, &exact, &exact, Some("kenodromia"), true, &policy, false));
+        assert!(!moon_is_voc_from_modes(&moon_voc_all_modes(&moon, &exact, &policy, false), Some("kenodromia"), true));
     }
 
     #[test]
@@ -656,15 +727,19 @@ mod tests {
         moon.orb_scale = Some(2.0);
         let objects = vec![moon.clone(), point("Sun", 14.0, 1.0)];
         let policy = aspects::OrbPolicy::default();
-        assert!(moon_is_voc(&moon, &objects, &objects, Some("by_orb"), false, &policy, false));
-        assert!(!moon_is_voc(&moon, &objects, &objects, Some("by_sign_orb"), false, &policy, false));
-        assert_eq!(moon_is_voc(&moon, &objects, &objects, Some("unknown"), false, &policy, false),
-            moon_is_voc(&moon, &objects, &objects, Some("lilly"), false, &policy, false));
+        let modes = moon_voc_all_modes(&moon, &objects, &policy, false);
+        assert!(moon_is_voc_from_modes(&modes, Some("by_orb"), false));
+        assert!(!moon_is_voc_from_modes(&modes, Some("by_sign_orb"), false));
+        assert_eq!(
+            moon_is_voc_from_modes(&modes, Some("unknown"), false),
+            moon_is_voc_from_modes(&modes, Some("classic"), false)
+        );
 
         let cancer = point("Moon", 91.0, 13.0);
         let alone = vec![cancer.clone()];
-        assert!(moon_is_voc(&cancer, &alone, &alone, Some("lilly"), false, &policy, false));
-        assert!(!moon_is_voc(&cancer, &alone, &alone, Some("exempt4"), false, &policy, false));
+        let alone_modes = moon_voc_all_modes(&cancer, &alone, &policy, false);
+        assert!(moon_is_voc_from_modes(&alone_modes, Some("classic"), false));
+        assert!(!moon_is_voc_from_modes(&alone_modes, Some("exempt4"), false));
     }
 
     #[test]

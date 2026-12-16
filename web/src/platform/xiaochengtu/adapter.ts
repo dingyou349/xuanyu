@@ -18,8 +18,8 @@ import * as Const from "./xiaochengtuConst.js";
 
 // ── 常量（原样透出常量层真值） ──────────────────────────
 export const DI_PAN: Record<number, string> = Const.DI_PAN;
-export const GUA_GONG: Record<string, number> = Const.GUA_GONG;
-export const PANG_GONG: Record<number, number> = Const.PANG_GONG;
+const GUA_GONG: Record<string, number> = Const.GUA_GONG;
+const PANG_GONG: Record<number, number> = Const.PANG_GONG;
 /** 落宫映射单一真值源（宫号 → 本卦/之卦的上下卦与互卦槽）。 */
 export const BU_JU_SLOTS: Record<number, string> = Const.BU_JU_SLOTS;
 export const GONG_ZHU: Record<number, string> = Const.GONG_ZHU;
@@ -31,9 +31,9 @@ export const PANG_TUI_ZONG_TEXT: string = Const.PANG_TUI_ZONG_TEXT;
 export const ZHENG_TUI_TEXT: string = Const.ZHENG_TUI_TEXT;
 export const TUI_XUN_TEXT: string = Const.TUI_XUN_TEXT;
 export const SI_XIANG_DEF_TEXT: string = Const.SI_XIANG_DEF_TEXT;
-export const SI_XIANG_MATRIX_TEXT: string = Const.SI_XIANG_MATRIX_TEXT;
+const SI_XIANG_MATRIX_TEXT: string = Const.SI_XIANG_MATRIX_TEXT;
 export const SI_XIANG_BASE: Record<string, string> = Const.SI_XIANG_BASE;
-export const QING_WEI_TEXT: string = Const.QING_WEI_TEXT;
+const QING_WEI_TEXT: string = Const.QING_WEI_TEXT;
 export const HUI_LIN_TEXT: string = Const.HUI_LIN_TEXT;
 export const QU_BI_TEXT: string = Const.QU_BI_TEXT;
 export const PI_KOUJING_LABEL: Record<string, string> = Const.PI_KOUJING_LABEL;
@@ -48,13 +48,13 @@ export const STOCK_QI_GUA_TEXT: string = Const.STOCK_QI_GUA_TEXT;
 export const YAN_PAN_RULES: string[] = Const.YAN_PAN_RULES;
 export const ZHANG_DIE_NOTE: string = Const.ZHANG_DIE_NOTE;
 export const KLINE_YONG_GONG_TEXT: string = Const.KLINE_YONG_GONG_TEXT;
-export const YING_QI_RI_TEXT: string = Const.YING_QI_RI_TEXT;
-export const YING_QI_YUE_TEXT: string = Const.YING_QI_YUE_TEXT;
-export const MING_MING_TEXT: string = Const.MING_MING_TEXT;
-export const FA_WU_DING_FA_TEXT: string = Const.FA_WU_DING_FA_TEXT;
-export const BU_WU_XING_TEXT: string = Const.BU_WU_XING_TEXT;
-export const TIAN_DI_PAN_TEXT: string = Const.TIAN_DI_PAN_TEXT;
-export const ZHONG_GONG_TEXT: string = Const.ZHONG_GONG_TEXT;
+const YING_QI_RI_TEXT: string = Const.YING_QI_RI_TEXT;
+const YING_QI_YUE_TEXT: string = Const.YING_QI_YUE_TEXT;
+const MING_MING_TEXT: string = Const.MING_MING_TEXT;
+const FA_WU_DING_FA_TEXT: string = Const.FA_WU_DING_FA_TEXT;
+const BU_WU_XING_TEXT: string = Const.BU_WU_XING_TEXT;
+const TIAN_DI_PAN_TEXT: string = Const.TIAN_DI_PAN_TEXT;
+const ZHONG_GONG_TEXT: string = Const.ZHONG_GONG_TEXT;
 
 /** 游书九宫排布（原版中栏 `LUOSHU_ROWS`，5 为中宫无卦）。 */
 export const LUOSHU_ROWS: number[][] = [[4, 9, 2], [3, 5, 7], [8, 1, 6]];
@@ -129,7 +129,7 @@ export const DEFAULT_INPUT: XiaoChengTuInput = {
 };
 
 /** 手录六爻文本 → 6/7/8/9 数组（不足六位或非法值 → 空，回落种子派生，同原版口径）。 */
-export function parseCounts(counts: Array<number | null>): number[] | null {
+function parseCounts(counts: Array<number | null>): number[] | null {
   const list = counts.map((v) => Number(v)).filter((v) => [6, 7, 8, 9].indexOf(v) >= 0);
   return list.length === 6 ? list : null;
 }

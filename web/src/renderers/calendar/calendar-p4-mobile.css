@@ -1,0 +1,404 @@
+@reference "../../styles/tailwind.css";
+@layer components {
+
+/* ==========================================================================
+   12. 触控 & 移动端深度优化（390px 首屏月历 + 单行横向胶囊 + 渐进式展开）
+   ========================================================================== */
+@media (max-width: 767px), (pointer: coarse) {
+  .calendar-p4-nav button,
+  .calendar-p4-qimen-yeargua-toggle {
+    min-height: var(--xy-touch, 44px);
+  }
+}
+
+@media (max-width: 767px) {
+  .calendar-p4-board,
+  .calendar-p4-day,
+  .calendar-p4-side {
+    padding: 12px 10px;
+    border-radius: var(--xy-radius-card, 12px);
+  }
+
+  /* 移动端单行横向可滑胶囊「用事高亮」，彻底告别两行九宫格按钮墙 */
+  .calendar-event-filter-bar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .calendar-event-pills {
+    flex-wrap: nowrap;
+    flex: 1 1 auto;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    gap: 6px;
+    padding-block: 2px;
+  }
+
+  @supports not (scrollbar-width: none) {
+    .calendar-event-pills::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .calendar-event-pill {
+    min-height: 34px;
+    height: 34px;
+    padding: 0 13px;
+    scroll-snap-align: start;
+  }
+
+  .calendar-event-count {
+    display: none;
+  }
+
+  /* 移动端月历紧凑清爽 */
+  .calendar-p4-grid .calendar-p4-cell {
+    min-inline-size: 0;
+    min-height: 58px;
+    padding: 5px 2px;
+  }
+
+  .calendar-p4-cell-top {
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+
+  .calendar-p4-cell-day {
+    font-size: 13.5px;
+  }
+
+  .calendar-p4-cell-day.is-today-badge {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+
+  .calendar-p4-cell-mid {
+    justify-content: center;
+    gap: 1px 2px;
+  }
+
+  .calendar-p4-cell-gz {
+    flex: 1 0 100%;
+    text-align: center;
+  }
+
+  .calendar-p4-cell-meta > .calendar-p4-jc {
+    margin-inline-start: 0;
+  }
+
+  .calendar-p4-cell-yiji,
+  .calendar-p4-cell-xiu,
+  .calendar-p4-cell-wutu {
+    display: none;
+  }
+
+  .calendar-p4-cell-meta {
+    font-size: 10.5px;
+    justify-content: center;
+  }
+
+  /* 移动端仅在主工作台启用渐进式折叠（择日弹窗保留完整可见） */
+  .calendar-p4-tabs-root .calendar-p4-mobile-disclosure {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: var(--xy-radius-full, 999px);
+    border: 1px solid var(--xy-hairline-strong);
+    background: var(--xy-surface-raised);
+    color: var(--xy-accent);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .calendar-p4-tabs-root .calendar-p4-lore-section:not(.is-mobile-open) .calendar-p4-lore-body {
+    display: none;
+  }
+
+  .calendar-p4-tabs-root .calendar-p4-side:not(.is-mobile-table-open) .calendar-p4-hours-table-wrap {
+    display: none;
+  }
+
+  /* 董公移动端双列卡片（隐藏桌面星期表头与前后占位格） */
+  .calendar-p4-tongshu-month {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .calendar-p4-tongshu-week,
+  .calendar-p4-trow-empty {
+    display: none;
+  }
+
+  .calendar-p4-hours {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 移动端工具栏：精确分配列宽并统一控件高度 38px，确保「年/月/日/时辰」标签基线对齐且「12」「31」永不截断 */
+  .calendar-p4-toolbar {
+    display: grid;
+    grid-template-columns: minmax(76px, 1.2fr) minmax(66px, 1fr) minmax(66px, 1fr) minmax(56px, 0.85fr);
+    gap: 6px;
+    align-items: start;
+    padding: 9px 10px;
+    border-radius: var(--xy-radius-card, 12px);
+  }
+
+  .calendar-p4-toolbar [data-slot="select-trigger"] {
+    padding-inline: 6px;
+    gap: 2px;
+  }
+
+  .calendar-p4-toolbar :is(.calendar-p4-year-input, .calendar-p4-hour-input, [data-slot="select-trigger"]) {
+    height: 38px;
+    min-height: 38px;
+  }
+
+  .calendar-p4-tabs-root .calendar-p4-toolbar:is([data-calendar-view="nongli"], [data-calendar-view="tongshu"]) {
+    grid-template-columns: minmax(82px, 1.3fr) minmax(68px, 1fr) minmax(68px, 1fr);
+  }
+
+  .calendar-p4-tabs-root .calendar-p4-toolbar[data-calendar-view="year"] {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .calendar-p4-tabs-root .calendar-p4-year-controls {
+    grid-column: auto;
+  }
+
+  .calendar-p4-tabs-root .calendar-p4-burial-toggle {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .calendar-school-controls {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+  }
+
+  .calendar-school-controls .calendar-school-field {
+    flex: 1 1 11rem;
+  }
+
+  .calendar-school-controls .pd-tool-group:not(.calendar-school-field) {
+    flex: 1 1 5.5rem;
+  }
+
+  .calendar-detail-link-wrap {
+    display: inline-flex;
+  }
+
+  .calendar-p4-board > .calendar-detail-link-wrap {
+    margin-block-start: var(--xy-space-1);
+  }
+
+  .calendar-p4-workbench .calendar-p4-hours table {
+    min-inline-size: 34rem;
+  }
+
+  .rizi-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(4.5rem, 0.72fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .rizi-filters [data-slot="select-trigger"],
+  .rizi-filters [data-slot="input"] {
+    padding-inline: var(--xy-space-2);
+  }
+
+  .rizi-ranking-scroll {
+    max-block-size: none;
+  }
+
+  .rizi-ranking-full {
+    max-block-size: min(30rem, 58dvh);
+  }
+
+  .calendar-year-reasons {
+    min-inline-size: 0;
+  }
+
+  .calendar-ranking-mobile {
+    @apply block text-[13px] font-normal leading-relaxed text-xy-text-secondary;
+    overflow-wrap: anywhere;
+  }
+
+  .rizi-ranking-table :is(th, td):nth-child(n+3):nth-child(-n+8),
+  .calendar-year-table :is(th, td):nth-child(n+2):nth-child(-n+7),
+  .calendar-year-table :is(th, td):nth-child(9) {
+    display: none;
+  }
+
+  .rizi-ranking-table :is(th, td):first-child:not([colspan]),
+  .rizi-ranking-table :is(th, td):last-child:not([colspan]),
+  .calendar-year-table :is(th, td):nth-child(8) {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  .rizi-ranking-table tbody td:first-child,
+  .rizi-ranking-table tbody td:last-child,
+  .calendar-year-table tbody td:nth-child(8) {
+    vertical-align: top;
+  }
+
+  .rizi-ranking-table .rizi-ranking-date {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    width: 100%;
+    height: auto;
+    gap: 0;
+    padding: 0;
+    border-color: transparent;
+    text-align: start;
+    white-space: normal;
+    line-height: 1.65;
+  }
+
+  .calendar-p4-year-date {
+    justify-content: flex-start;
+    align-items: flex-start;
+    padding-inline: 0;
+    line-height: 1.65;
+  }
+
+  .calendar-year-table tbody th:first-child {
+    text-align: left;
+    background: transparent;
+  }
+
+  .calendar-year-table tbody td:nth-child(8),
+  .rizi-ranking-table tbody td:last-child {
+    font-weight: 650;
+  }
+
+  .calendar-qimen-table :is(th, td):nth-child(5) {
+    min-inline-size: 7rem;
+  }
+
+  .calendar-p4-toolbar .calendar-p4-view-group {
+    grid-column: 1 / -1;
+  }
+
+  .calendar-p4-year-controls {
+    grid-column: span 2;
+  }
+
+  .calendar-p4-toolbar > .civil-time-stepper {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .calendar-p4-toolbar .pd-tool-group {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .calendar-p4-toolbar .pd-label {
+    font-size: 11px;
+    color: var(--xy-text-muted);
+  }
+
+  .calendar-p4-toolbar :is(.calendar-p4-year-input, .calendar-p4-hour-input, [data-slot="select-trigger"]) {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .calendar-zeri-responsive.xy-mobile-workbench {
+    display: block;
+    padding-bottom: 60px;
+  }
+
+  .calendar-zeri-responsive .calendar-p4-board {
+    padding: 8px 4px;
+  }
+
+  .calendar-zeri-responsive .calendar-p4-board-head strong {
+    flex-basis: 100%;
+  }
+
+  .calendar-zeri-responsive .calendar-p4-nav {
+    @apply grid grid-cols-3 w-full;
+  }
+
+  .calendar-zeri-responsive .calendar-p4-nav button {
+    min-height: 44px;
+  }
+
+  .calendar-zeri-responsive .calendar-p4-nav button:nth-child(4) {
+    display: none;
+  }
+
+  .calendar-zeri-responsive .calendar-p4-grid {
+    gap: 2px;
+  }
+
+  .calendar-zeri-responsive .calendar-p4-cell {
+    min-height: 60px;
+    padding: 3px 1px;
+    text-align: center;
+  }
+
+  .calendar-zeri-responsive .calendar-p4-cell-top {
+    @apply grid justify-items-center gap-0;
+  }
+
+  .calendar-zeri-responsive .calendar-p4-cell-day {
+    font-size: 14px;
+  }
+
+  .calendar-zeri-responsive .calendar-p4-cell-lunar,
+  .calendar-zeri-responsive .calendar-p4-cell-gz {
+    font-size: 11px;
+  }
+
+  .calendar-zeri-responsive .calendar-p4-cell-meta,
+  .calendar-zeri-responsive .calendar-p4-cell-yiji {
+    display: none;
+  }
+
+  .calendar-zeri-overlay .xuanyu-pd-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    padding: 0;
+  }
+
+  .calendar-zeri-overlay .pd-tool-group {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .calendar-zeri-overlay .pd-tool-group > div {
+    min-width: 0;
+  }
+
+  .calendar-zeri-overlay .xuanyu-pd-toolbar button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar-event-pill,
+  .calendar-p4-cell,
+  .calendar-p4-trow,
+  .calendar-hours-table tbody tr,
+  .calendar-clickable-row,
+  .rizi-ranking-row,
+  .rizi-people-toggle svg {
+    transition: none;
+  }
+}
+}

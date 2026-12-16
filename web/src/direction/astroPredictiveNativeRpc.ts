@@ -15,27 +15,46 @@ import {
 } from "../platform/tauriBridge";
 import { usesSkill } from '../techniques/settings';
 import { calculateSkillSolarReturn } from '../techniques/chartAdapter';
+import { isRecord, type NativeRpcEnvelope, type UnknownRecord } from './directionTypes';
 
 /** 直接检测 Tauri 运行时，避免单元测试对 isTauri 的桩影响真实分支选择。 */
 function hasTauriRuntime(): boolean {
   return typeof window !== "undefined" && Boolean(window.__TAURI_INTERNALS__ || window.__TAURI__);
 }
 
-export async function invokeAstroPredictiveNative<T = any>(
+export interface AstroPredictiveNativePayload {
+  method?: string;
+  params: UnknownRecord;
+  [key: string]: unknown;
+}
+
+export async function invokeAstroPredictiveNative<T = UnknownRecord>(
+  endpoint: 'astroextra/ephemeris',
+  payload: UnknownRecord,
+): Promise<T>;
+export async function invokeAstroPredictiveNative<T = UnknownRecord>(
   endpoint: string,
-  payload: any = {},
+  payload: AstroPredictiveNativePayload,
+): Promise<T>;
+export async function invokeAstroPredictiveNative<T = UnknownRecord>(
+  endpoint: string,
+  payload: UnknownRecord,
 ): Promise<T> {
-  if (endpoint === 'astro_predictive_native' && payload?.method === 'solar_lunar_return' &&
-      payload.params?.returnType === 'solar' && usesSkill('solarreturn'))
-    return await calculateSkillSolarReturn(payload.params) as T;
+  const params = isRecord(payload.params) ? payload.params : undefined;
+  if (
+    endpoint === 'astro_predictive_native' &&
+    payload.method === 'solar_lunar_return' &&
+    params?.returnType === 'solar' &&
+    usesSkill('solarreturn')
+  ) {
+    return (await calculateSkillSolarReturn(params)) as T;
+  }
   if (hasTauriRuntime()) {
     return await invokeRustBackend<T>(endpoint, payload);
   }
-  const envelope: any = await invokeUniversalBackendRpc<any>(endpoint, payload);
+  const envelope = await invokeUniversalBackendRpc<NativeRpcEnvelope<T> | T>(endpoint, payload);
   if (
-    envelope &&
-    typeof envelope === "object" &&
-    !Array.isArray(envelope) &&
+    isRecord(envelope) &&
     Object.prototype.hasOwnProperty.call(envelope, "Result")
   ) {
     const code = envelope.ResultCode;

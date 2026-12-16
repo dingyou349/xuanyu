@@ -4,6 +4,7 @@ import { AIPanel } from "../src/AIPanel";
 import { AiChatStreamView } from "../src/ai/AiChatStreamView";
 import { getChatSessions, saveChatSessions } from "../src/aiModelService";
 import { RESPONSIVE_QUERIES } from "../src/design/breakpoints";
+import { closeAiHistory, closeAiTechniqueDetails, openAiHistory, openAiTechniqueDetails } from "./helpers/aiWorkspaceNavigation";
 
 beforeEach(() => {
   localStorage.clear();
@@ -12,58 +13,44 @@ beforeEach(() => {
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-it("问策主区仍可选择案例和打开技法设置", () => {
+it("问策主区仍可选择命主档案、合盘对象和打开技法设置", async () => {
   render(<AIPanel session={null} currentChart={null} />);
   expect(screen.queryByRole("complementary", { name: "本轮分析上下文" })).toBeNull();
-  const stage = screen.getByRole("region", { name: "对话分析工作台" });
-  expect(within(stage).getByLabelText("选择案例")).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "打开技法与命盘设置" }));
-  expect(screen.getByRole("dialog", { name: "技法与排盘设置" })).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "完成" }));
-  fireEvent.click(within(stage).getByRole("button", { name: /命盘与实况/ }));
-  expect(within(stage).getByRole("region", { name: "双盘挂载" })).toBeVisible();
+  const stage = screen.getByRole("region", { name: "灵枢智能体中枢" });
+  expect(within(stage).getByRole("button", { name: "切换或编辑命主档案" })).toBeVisible();
+  const dialog = await openAiTechniqueDetails();
+  expect(dialog).toBeVisible();
+  await closeAiTechniqueDetails();
+  expect(within(stage).getByRole("button", { name: "选择合盘对象" })).toBeVisible();
 });
 
-it("桌面折叠历史时保留草稿和筛选，刷新后记住折叠状态", () => {
+it("历史抽屉搜索筛选时保留草稿并记住筛选操作", async () => {
   vi.stubGlobal("matchMedia", (query: string) => ({ media: query, matches: query === RESPONSIVE_QUERIES.shellDesktop,
     addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   saveChatSessions([{ id: "recent", title: "已有对话", createdAt: 1, updatedAt: 1, messages: [] }]);
-  const ui = render(<AIPanel session={null} currentChart={null} />);
-  const history = screen.getByRole("navigation", { name: "本机对话历史" });
-  const toggle = screen.getByRole("button", { name: "收起对话历史" });
-  expect(toggle).toHaveAttribute("aria-expanded", "true");
-  fireEvent.change(within(history).getByRole("searchbox", { name: "搜索对话" }), { target: { value: "已有" } });
-  fireEvent.change(screen.getByRole("textbox", { name: "输入研判问题" }), { target: { value: "草稿" } });
-  fireEvent.click(toggle);
-  expect(toggle).toHaveAttribute("aria-expanded", "false");
-  expect(history).not.toBeVisible();
-  expect(screen.getByRole("textbox", { name: "输入研判问题" })).toHaveValue("草稿");
-  fireEvent.click(screen.getByRole("button", { name: "展开对话历史" }));
-  expect(history).toBeVisible();
-  expect(within(history).getByRole("searchbox", { name: "搜索对话" })).toHaveValue("已有");
-  fireEvent.click(toggle);
-  ui.unmount();
   render(<AIPanel session={null} currentChart={null} />);
-  expect(screen.getByRole("button", { name: "展开对话历史" })).toHaveAttribute("aria-expanded", "false");
-  expect(screen.queryByRole("navigation", { name: "本机对话历史" })).toBeNull();
+  fireEvent.change(screen.getByRole("textbox", { name: "输入研判问题" }), { target: { value: "草稿" } });
+  const history = await openAiHistory();
+  fireEvent.change(within(history).getByRole("searchbox", { name: "搜索对话" }), { target: { value: "已有" } });
+  expect(within(history).getByRole("button", { name: "已有对话" })).toBeVisible();
+  await closeAiHistory();
+  expect(screen.getByRole("textbox", { name: "输入研判问题" })).toHaveValue("草稿");
+  expect(await openAiHistory()).toBeVisible();
 });
 
-it("会话标题与辅助操作共用桌面页头，提问建议只预填输入", async () => {
+it("开场引导六大服务卡与输入舱共享同一布局，更多操作保留已有草稿", async () => {
   vi.stubGlobal("matchMedia", (query: string) => ({ media: query, matches: query === RESPONSIVE_QUERIES.shellDesktop,
     addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   render(<AIPanel session={null} currentChart={null} />);
-  const header = screen.getByRole("group", { name: "当前问策会话" });
-  expect(within(header).getByRole("heading", { name: "新对话" })).toBeVisible();
-  expect(within(header).getByText("本机保存")).toBeVisible();
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/你想解哪方面的问题|今问何事/);
   const composer = screen.getByRole("textbox", { name: "输入研判问题" });
-  fireEvent.click(within(screen.getByRole("region", { name: "提问建议" })).getAllByRole("button")[0]);
-  expect(composer).not.toHaveValue("");
-  expect(composer).toHaveFocus();
-
+  const cards = screen.getByRole("group", { name: "六大多维命理服务入口" });
+  expect(cards.compareDocumentPosition(composer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  fireEvent.change(composer, { target: { value: "已有输入草稿" } });
   fireEvent.click(screen.getByRole("button", { name: "更多问策操作" }));
   const actions = await screen.findByRole("dialog", { name: "问策操作" });
-  fireEvent.click(within(actions).getByRole("button", { name: "放大对话字号" }));
-  expect(document.querySelector(".ai-messages-scroll-area")).toHaveClass("font-size-large");
+  expect(within(actions).getByRole("button", { name: "命令帮助" })).toBeVisible();
+  expect(composer).toHaveValue("已有输入草稿");
 });
 
 it("手机更多操作保留草稿并可打开命令帮助", () => {
@@ -75,8 +62,8 @@ it("手机更多操作保留草稿并可打开命令帮助", () => {
     fireEvent.change(input, { target: { value: "未发送的问题" } });
     fireEvent.click(screen.getByRole("button", { name: "更多问策操作" }));
     const actions = screen.getByRole("dialog", { name: "问策操作" });
-    expect(within(actions).getByRole("button", { name: "新对话" })).toBeVisible();
-    expect(within(actions).getByRole("button", { name: "任务中心" })).toBeVisible();
+    expect(within(actions).getByRole("button", { name: "新对话" })).toBeInTheDocument();
+    expect(within(actions).getByRole("button", { name: "任务中心" })).toBeInTheDocument();
     fireEvent.click(within(actions).getByRole("button", { name: "命令帮助" }));
     const help = screen.getByRole("region", { name: "斜杠命令帮助" });
     expect(help).toBeVisible();
@@ -105,17 +92,17 @@ it("通过对话历史切换并新建会话时保留以前的消息", async () =
   ]);
   render(<AIPanel session={null} currentChart={null} />);
 
-  fireEvent.click(screen.getByRole("button", { name: "打开对话历史" }));
+  await openAiHistory();
   const history = await screen.findByRole("dialog", { name: "对话历史" });
   fireEvent.click(within(history).getByRole("button", { name: "第二段对话" }));
   expect(await screen.findByText("第二段答案")).toBeVisible();
 
-  fireEvent.click(screen.getByRole("button", { name: "打开对话历史" }));
+  await openAiHistory();
   fireEvent.click(within(await screen.findByRole("dialog", { name: "对话历史" })).getByRole("button", { name: "新对话" }));
   expect(screen.queryByText("第二段答案")).toBeNull();
   expect(getChatSessions().map((session) => session.id)).toEqual(["one", "two"]);
 
-  fireEvent.click(screen.getByRole("button", { name: "打开对话历史" }));
+  await openAiHistory();
   fireEvent.click(within(await screen.findByRole("dialog", { name: "对话历史" })).getByRole("button", { name: "第一段对话" }));
   expect(await screen.findByText("第一段答案")).toBeVisible();
 });
@@ -148,4 +135,18 @@ it("生成时阅读旧消息不会强制跳到底部，可主动回到最新消�
     if (originalScrollTo) Object.defineProperty(HTMLElement.prototype, "scrollTo", originalScrollTo);
     else Reflect.deleteProperty(HTMLElement.prototype, "scrollTo");
   }
+});
+
+it("等待首段回复时显示消息流内的生成状态，收到正文后收起", () => {
+  const props = {
+    chatMessages: [{ id: "sent", role: "user" as const, content: "问题", createdAt: 1 }],
+    isStreaming: true,
+    streamingText: "",
+    streamingReasoning: "",
+  };
+  const view = render(<AiChatStreamView {...props} />);
+  expect(screen.getByRole("status")).toHaveTextContent("正在生成回答");
+  view.rerender(<AiChatStreamView {...props} streamingText="正文" />);
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.getByText("正文")).toBeVisible();
 });

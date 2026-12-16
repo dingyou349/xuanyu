@@ -1,56 +1,21 @@
 use serde_json::Value;
 // Production must not embed tests/fixtures/module-results.json or reuse
 // sample readings as if they were computed from the current person's chart.
-// 基础干支/纳音常量已迁入 horosa-shusuan；此处 re-export 保持
+// 基础干支/纳音常量已迁入 xuanyu-shusuan；此处 re-export 保持
 // `crate::metaphysics_engine::HEAVENLY_STEMS` 等旧路径与单一真值。
-pub use horosa_shusuan::metaphysics_engine::{
+pub use xuanyu_shusuan::metaphysics_engine::{
     BRANCH_ELEMENTS, EARTHLY_BRANCHES, HEAVENLY_STEMS, HIDDEN_STEMS, NA_YIN,
     STEM_ELEMENTS, STEM_YIN_YANG,
 };
-
-// 十神判定 (日元干 vs 目标干)
-pub fn get_ten_god(day_stem: &str, target_stem: &str) -> &'static str {
-    let day_idx = HEAVENLY_STEMS.iter().position(|&s| s == day_stem).unwrap_or(0);
-    let target_idx = HEAVENLY_STEMS.iter().position(|&s| s == target_stem).unwrap_or(0);
-
-    let day_el = day_idx / 2;
-    let target_el = target_idx / 2;
-    let same_polarity = (day_idx % 2) == (target_idx % 2);
-
-    if day_el == target_el {
-        if same_polarity { "比" } else { "劫" }
-    } else if (day_el + 1) % 5 == target_el {
-        // 我生者
-        if same_polarity { "食" } else { "伤" }
-    } else if (day_el + 2) % 5 == target_el {
-        // 我克者
-        if same_polarity { "才" } else { "财" }
-    } else if (day_el + 3) % 5 == target_el {
-        // 克我者
-        if same_polarity { "杀" } else { "官" }
-    } else {
-        // 生我者
-        if same_polarity { "枭" } else { "印" }
-    }
-}
-
-/// 计算日柱干支 (基于 JDN 与基准锚点: 2026-05-18 = 壬辰, JDN 2461179)
-pub fn get_day_ganzhi(jdn: i64) -> (usize, &'static str, &'static str) {
-    // 2026-05-18 JDN = 2461179, 甲子序数为 28 (壬辰)
-    let gz_idx = ((jdn + 49) % 60 + 60) % 60 as i64;
-    let stem_idx = (gz_idx % 10) as usize;
-    let branch_idx = (gz_idx % 12) as usize;
-    (gz_idx as usize, HEAVENLY_STEMS[stem_idx], EARTHLY_BRANCHES[branch_idx])
-}
 
 /// Original front-end Bazi result, with mobile request option normalization.
 pub fn compute_bazi(params: &Value) -> Result<Value, String> {
     crate::bazi_ui::compute_bazi_workbench(params)
 }
 
-/// Composed Java Bazi layers now live in `horosa-bazi`; keep one delegate.
+/// Composed Java Bazi layers now live in `xuanyu-bazi`; keep one delegate.
 pub fn compute_java_bazi(params: &Value) -> Result<Value, String> {
-    horosa_bazi::metaphysics::compute_java_bazi(params)
+    xuanyu_bazi::metaphysics::compute_java_bazi(params)
 }
 
 /// 紫微斗数排盘推算 (1:1 严格对齐星阙端真实算法)
@@ -79,7 +44,7 @@ pub fn compute_traditional(kind: &str, params: &Value) -> Result<Value, String> 
         "qimen" => crate::qimen_native_pan::full_birth(params),
         "taiyi" => crate::taiyi_nongli::compute_taiyi(params),
         "fenzhi" => crate::traditional_solar_terms::compute_solar_terms(params),
-        "lingqijing" => horosa_qimen::lingqi_engine::compute_lingqi(params),
+        "lingqijing" => xuanyu_qimen::lingqi_engine::compute_lingqi(params),
         "chart3d" => crate::chart3d_state::compute(params),
         other => Err(format!(
             "Native Rust technique '{other}' is not yet implemented; original algorithm and parameter parity are required. No demonstration chart has been returned."

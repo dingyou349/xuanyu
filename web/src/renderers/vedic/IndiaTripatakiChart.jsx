@@ -8,7 +8,7 @@ import React, { Component } from 'react';
 import { Button as ShadcnButton } from '../../components/ui/button';
 import './india-stage.css';
 
-export const INDIA_TRIPATAKI_SCU_KEYS = ['value', 'height', 'center', 'monthIndex', 'label'];
+const INDIA_TRIPATAKI_SCU_KEYS = ['value', 'height', 'center', 'monthIndex', 'label'];
 
 const PLANET_CN = {
 	Sun: '日', Moon: '月', Mars: '火', Mercury: '水', Jupiter: '木',

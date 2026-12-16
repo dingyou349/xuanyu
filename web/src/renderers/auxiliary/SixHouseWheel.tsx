@@ -2,19 +2,25 @@ import React from "react";
 import * as AstroText from "../astroClassical/astroText.js";
 import { ZODIAC_SIGNS as WHEEL_SIGNS } from "../astro/astroConstants";
 import { ZodiacGlyph } from "../astro/ZodiacGlyph";
+import { ZodiacSvgIcon } from "../../components/shared/ZodiacIcon";
+import { hasPlanetGlyph, PlanetSvgIcon } from "../../components/shared/PlanetIcon";
 import { astroWheelPalette, ASTRO_WHEEL_TEXT_FONT } from "../astro/astroWheelPresentation";
-import { TNP_GLYPH_PATHS } from "../germany/uranian/UranianGlyphs.jsx";
+import { useAstroWheelAppearance } from "../astro/useAstroWheelAppearance";
+import type { AstroElementKey } from "../astro/astroWheelPalettes";
 import { ZODIAC_SIGNS, formatZodiac, spreadAngles, type SixHouseFrame, type SixHousePoint } from "../../platform/auxiliary/sixHouses";
 
 export function SixHouseLongitude({ lon }: { lon: number }) {
+  const { palette, isAstrolabe } = useAstroWheelAppearance();
   const formatted = formatZodiac(lon);
   const index = ZODIAC_SIGNS.findIndex(sign => formatted.startsWith(sign.glyph));
   if (index < 0) return <>{formatted}</>;
   const sign = ZODIAC_SIGNS[index];
   const coordinates = formatted.slice(sign.glyph.length);
-  const colors = ["#e8804f", "#c8a94e", "#5cb4cf", "#7b8ff0"];
+  const signColor = isAstrolabe
+    ? palette.elements[WHEEL_SIGNS[index].element as AstroElementKey]
+    : WHEEL_SIGNS[index].color;
   return <span aria-label={`${sign.zh}座${coordinates}`}>
-    <ZodiacGlyph sign={sign.name} className="aux-six-house-glyph" style={{ color: colors[index % 4] }} />{coordinates}
+    <ZodiacGlyph sign={sign.name} className="aux-six-house-glyph" style={{ color: signColor }} />{coordinates}
   </span>;
 }
 
@@ -85,7 +91,19 @@ export function SixHouseWheel({
     ((baseFont * 1.2) / Math.max(30, pointRadius)) * (180 / Math.PI),
   );
   const placed = spreadAngles(points, minGap);
-  const palette = astroWheelPalette();
+  const { visualStyle, palette: astrolabePalette, isAstrolabe, isCelestialDark } = useAstroWheelAppearance();
+  const basePalette = astroWheelPalette();
+  const palette = isAstrolabe
+    ? {
+        ...basePalette,
+        wheelBg: astrolabePalette.discCenter,
+        centerDisc: astrolabePalette.innerSkyCenter,
+        ringStroke: astrolabePalette.ringStroke,
+        ringStrokeSubtle: astrolabePalette.ringSubtle,
+        degText: astrolabePalette.textPrimary,
+        houseNum: astrolabePalette.houseNum,
+      }
+    : basePalette;
   const stroke = palette.ringStroke;
 
   return (
@@ -93,44 +111,54 @@ export function SixHouseWheel({
       viewBox={`0 0 ${size} ${size}`}
       role="img"
       aria-label={`${frame.label}六宫框轮盘`}
-      style={{ width: "100%", maxWidth: size, height: "auto", background: palette.wheelBg, borderRadius: "50%", color: "var(--horosa-chart-stroke, var(--xy-text))", display: "block" }}
+      data-wheel-visual={visualStyle}
+      data-astrolabe-palette={astrolabePalette.id}
+      style={{
+        width: "100%",
+        maxWidth: size,
+        height: "auto",
+        background: palette.wheelBg,
+        borderRadius: "50%",
+        color: isAstrolabe ? astrolabePalette.textPrimary : "var(--xy-chart-stroke, var(--xy-text))",
+        display: "block",
+      }}
     >
-      <circle cx={cx} cy={cy} r={outer} fill="none" stroke={stroke} strokeWidth={1.1} opacity={0.85} />
-      <circle cx={cx} cy={cy} r={signInner} fill="none" stroke={stroke} strokeWidth={0.9} opacity={0.5} />
+      <circle cx={cx} cy={cy} r={outer} fill={isAstrolabe ? astrolabePalette.discCenter : "none"} stroke={isAstrolabe ? astrolabePalette.outerRim : stroke} strokeWidth={1.1} opacity={0.88} />
+      <circle cx={cx} cy={cy} r={signInner} fill="none" stroke={stroke} strokeWidth={0.9} opacity={0.55} />
 
       {/* 真实黄道星座带（每 30° 一格） */}
       {ZODIAC_SIGNS.map((sign, index) => {
         const start = index * 30;
         const end = start + 30;
         const [gx, gy] = polarPoint(cx, cy, (outer + signInner) / 2, start + 15);
+        const signColor = isAstrolabe
+          ? astrolabePalette.elements[WHEEL_SIGNS[index].element as AstroElementKey]
+          : WHEEL_SIGNS[index].color;
         return (
           <g key={sign.name}>
             <path
               d={ringSectorPath(cx, cy, signInner, outer, start, end)}
-              fill={WHEEL_SIGNS[index].color}
-              fillOpacity={0.08}
+              fill={signColor}
+              fillOpacity={isCelestialDark ? 0.14 : 0.08}
               stroke={stroke}
               strokeWidth={0.5}
-              opacity={0.55}
+              opacity={0.62}
             />
-            <text
+            <ZodiacSvgIcon
+              sign={WHEEL_SIGNS[index].id}
+              data-wheel-sign={WHEEL_SIGNS[index].id}
               x={gx}
               y={gy}
-              textAnchor="middle"
-              dominantBaseline="central"
-              fontSize={Math.max(9, size * 0.034)}
-              data-wheel-sign={WHEEL_SIGNS[index].id}
-              fill={WHEEL_SIGNS[index].color}
-              fontFamily="ywastrochart"
-            >
-              {AstroText.AstroMsg[sign.name] || sign.glyph}
-            </text>
+              size={Math.max(10, size * 0.036)}
+              color={signColor}
+              pointerEvents="none"
+            />
           </g>
         );
       })}
 
       {/* 真实宫头径向线 + 宫号（子午局不等距同样照画） */}
-      <circle cx={cx} cy={cy} r={hole} fill="none" stroke={stroke} strokeWidth={0.7} opacity={0.4} />
+      <circle cx={cx} cy={cy} r={hole} fill={isAstrolabe ? astrolabePalette.innerSkyCenter : "none"} stroke={stroke} strokeWidth={0.7} opacity={0.55} />
       {frame.cusps.map((cusp, index) => {
         const c = ((cusp % 360) + 360) % 360;
         const isAngle = index % 3 === 0;
@@ -176,10 +204,8 @@ export function SixHouseWheel({
           <g key={`point-${item.id}`} data-wheel-point={item.id}>
             <line x1={px} y1={py} x2={lx} y2={ly} stroke={color} strokeWidth={0.6} opacity={0.35} />
             <circle cx={px} cy={py} r={1.6} fill={color} opacity={0.8} />
-            {TNP_GLYPH_PATHS[item.id] ? (
-              <g transform={`translate(${lx - glyphSize / 2} ${ly - glyphSize / 2}) scale(${glyphSize / 24})`}>
-                <path d={TNP_GLYPH_PATHS[item.id]} fill="none" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" style={{ pointerEvents: "none" }} />
-              </g>
+            {hasPlanetGlyph(item.id) ? (
+              <PlanetSvgIcon planet={item.id} x={lx} y={ly} size={glyphSize} color={color} pointerEvents="none" />
             ) : (
               <text
                 x={lx}

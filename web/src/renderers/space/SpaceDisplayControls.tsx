@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { InspectorSection } from "@/components/workbench/InspectorSection";
-import { XQSelect, XQSwitch } from "../../components/xq-ui";
+import { FieldSelect, SwitchField } from "../../components/shared";
 import type { SpaceAppearance } from "./spaceAppearance";
 
 type SliderKey = "fov" | "longitude" | "latitude" | "sunIntensity" | "ambientIntensity" | "starDistance" | "starRadius";
@@ -22,37 +22,77 @@ const colors: { key: ColorKey; label: string }[] = [
   { key: "textColor", label: "文本颜色" },
 ];
 
-export function SpaceDisplayControls({ value, onChange, onPreset, available }: {
+export type SpaceCameraPreset = "vernal" | "north" | "top" | "asc" | "reset";
+
+export function SpaceDisplayControls({
+  value,
+  onChange,
+  onPreset,
+  available,
+  activePreset,
+  onResetColors,
+  showPresets = true,
+  hideHudDuplicates = false,
+}: {
   value: SpaceAppearance;
   onChange: (patch: Partial<SpaceAppearance>) => void;
-  onPreset: (preset: "vernal" | "north" | "top" | "asc") => void;
+  onPreset?: (preset: "vernal" | "north" | "top" | "asc") => void;
   available: { webgl: boolean; equator: boolean; ascendant: boolean; virtual28: boolean; su28: boolean; polar: boolean; fixed: boolean; dipperLine: boolean };
+  activePreset?: SpaceCameraPreset | null;
+  onResetColors?: () => void;
+  showPresets?: boolean;
+  hideHudDuplicates?: boolean;
 }) {
   return <div className="grid min-w-0 gap-2">
-    <InspectorSection title="视角预设">
-      <div className="grid grid-cols-2 gap-1.5">
-        <Button size="sm" disabled={!available.webgl} onClick={() => onPreset("vernal")} variant="outline" type="button">春分点</Button>
-        <Button size="sm" disabled={!available.webgl || !available.equator} onClick={() => onPreset("north")} variant="outline" type="button">北天极</Button>
-        <Button size="sm" disabled={!available.webgl} onClick={() => onPreset("top")} variant="outline" type="button">黄道极</Button>
-        <Button size="sm" disabled={!available.webgl || !available.ascendant} onClick={() => onPreset("asc")} variant="outline" type="button">出生地地平</Button>
+    {showPresets && onPreset && <InspectorSection title="视角预设">
+      <div className="space-preset-grid grid grid-cols-2 gap-1.5">
+        <Button size="sm" disabled={!available.webgl} aria-pressed={activePreset === "vernal"} onClick={() => onPreset("vernal")} variant={activePreset === "vernal" ? "secondary" : "outline"} type="button">春分点</Button>
+        <Button size="sm" disabled={!available.webgl || !available.equator} aria-pressed={activePreset === "north"} onClick={() => onPreset("north")} variant={activePreset === "north" ? "secondary" : "outline"} type="button">北天极</Button>
+        <Button size="sm" disabled={!available.webgl} aria-pressed={activePreset === "top"} onClick={() => onPreset("top")} variant={activePreset === "top" ? "secondary" : "outline"} type="button">黄道极</Button>
+        <Button size="sm" disabled={!available.webgl || !available.ascendant} aria-pressed={activePreset === "asc"} onClick={() => onPreset("asc")} variant={activePreset === "asc" ? "secondary" : "outline"} type="button">出生地地平</Button>
       </div>
-    </InspectorSection>
-    <InspectorSection title="显示开关">
+    </InspectorSection>}
+    {!hideHudDuplicates && <InspectorSection title="天球风格与标牌">
       <div className="space-display-switches">
-        <XQSwitch size="sm" label="摄像机旋转" checked={value.autoRotate} onChange={autoRotate => onChange({ autoRotate })} />
-        <XQSwitch size="sm" label="有云地球" checked={false} disabled subtitle="地球纹理未提供" />
-        <XQSwitch size="sm" label="隐藏地球" checked={!value.showEarth} onChange={hidden => onChange({ showEarth: !hidden })} />
-        <XQSwitch size="sm" label="地球自转轴" checked={value.showEarthAxis} disabled={!available.equator} onChange={showEarthAxis => onChange({ showEarthAxis })} />
-        <XQSwitch size="sm" label="隐藏地球附近星体" checked={value.hideNearby} onChange={hideNearby => onChange({ hideNearby })} />
-        <XQSwitch size="sm" label="使用虚拟28宿" checked={value.virtual28} disabled={!available.virtual28} onChange={virtual28 => onChange({ virtual28 })} />
-        <XQSwitch size="sm" label="隐藏28宿距星" checked={value.hide28} disabled={!available.su28} onChange={hide28 => onChange({ hide28 })} />
-        <XQSwitch size="sm" label="隐藏北极和北斗" checked={value.hidePolar} disabled={!available.polar} onChange={hidePolar => onChange({ hidePolar })} />
-        <XQSwitch size="sm" label="隐藏其它恒星" checked={value.hideFixed} disabled={!available.fixed} onChange={hideFixed => onChange({ hideFixed })} />
-        <XQSwitch size="sm" label="显示斗柄连线" checked={value.showDipperLine} disabled={!available.dipperLine} onChange={showDipperLine => onChange({ showDipperLine })} />
+        <FieldSelect
+          label="天球底色"
+          ariaLabel="天球底色模式"
+          value={value.canvasTone}
+          options={[
+            { value: "theme", label: "随主题浑天仪" },
+            { value: "dark", label: "深空夜幕" },
+          ]}
+          onChange={canvasTone => onChange({ canvasTone: canvasTone as SpaceAppearance["canvasTone"] })}
+        />
+        <FieldSelect
+          label="天体标牌"
+          ariaLabel="天体标牌密度"
+          value={value.badgeDensity}
+          options={[
+            { value: "core", label: "精简核心标牌" },
+            { value: "all", label: "全部星标" },
+            { value: "none", label: "隐藏浮动标牌" },
+          ]}
+          onChange={badgeDensity => onChange({ badgeDensity: badgeDensity as SpaceAppearance["badgeDensity"] })}
+        />
+      </div>
+    </InspectorSection>}
+    <InspectorSection title="天球图层开关">
+      <div className="space-display-switches">
+        {!hideHudDuplicates && <SwitchField size="sm" label="摄像机旋转" checked={value.autoRotate} onChange={autoRotate => onChange({ autoRotate })} />}
+        <SwitchField size="sm" label="有云地球" checked={false} disabled subtitle="暂未内置云层贴图" />
+        <SwitchField size="sm" label="隐藏地球" checked={!value.showEarth} onChange={hidden => onChange({ showEarth: !hidden })} />
+        <SwitchField size="sm" label="地球自转轴" checked={value.showEarthAxis} disabled={!available.equator} onChange={showEarthAxis => onChange({ showEarthAxis })} />
+        <SwitchField size="sm" label="隐藏地球附近星体" checked={value.hideNearby} onChange={hideNearby => onChange({ hideNearby })} />
+        <SwitchField size="sm" label="使用虚拟28宿" checked={value.virtual28} disabled={!available.virtual28} onChange={virtual28 => onChange({ virtual28 })} />
+        {!hideHudDuplicates && <SwitchField size="sm" label="隐藏28宿距星" checked={value.hide28} disabled={!available.su28} onChange={hide28 => onChange({ hide28 })} />}
+        <SwitchField size="sm" label="隐藏北极和北斗" checked={value.hidePolar} disabled={!available.polar} onChange={hidePolar => onChange({ hidePolar })} />
+        <SwitchField size="sm" label="隐藏其它恒星" checked={value.hideFixed} disabled={!available.fixed} onChange={hideFixed => onChange({ hideFixed })} />
+        <SwitchField size="sm" label="显示斗柄连线" checked={value.showDipperLine} disabled={!available.dipperLine} onChange={showDipperLine => onChange({ showDipperLine })} />
       </div>
     </InspectorSection>
-    <InspectorSection title="渲染参数">
-      <XQSelect label="纹理编码" ariaLabel="纹理编码" value={value.encoding}
+    <InspectorSection title="显示效果">
+      <FieldSelect label="纹理编码" ariaLabel="纹理编码" value={value.encoding}
         options={[{ value: "sRGB", label: "sRGB" }, { value: "Linear", label: "Linear" }]}
         onChange={encoding => onChange({ encoding })} />
       {sliders.map(({ key, label, min, max, step }) => <div key={key}>
@@ -61,10 +101,11 @@ export function SpaceDisplayControls({ value, onChange, onPreset, available }: {
       </div>)}
     </InspectorSection>
     <InspectorSection title="颜色">
-      {colors.map(({ key, label }) => <label className="flex items-center justify-between gap-2" key={key}>
+      {colors.map(({ key, label }) => <label className="space-color-row flex items-center justify-between gap-2" key={key}>
         <span>{label}</span>
         <Input type="color" aria-label={label} className="w-11 cursor-pointer p-1" value={value[key]} onChange={event => onChange({ [key]: event.target.value })} />
       </label>)}
+      {onResetColors && <Button size="sm" variant="ghost" type="button" className="space-reset-colors-btn w-full justify-center" onClick={onResetColors}>恢复主题默认配色</Button>}
     </InspectorSection>
   </div>;
 }

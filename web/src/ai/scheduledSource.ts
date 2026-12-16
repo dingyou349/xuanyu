@@ -1,6 +1,7 @@
 import { api, getSession } from '../api';
 import { cloudArchivesEnabled } from '../cloudCapabilities';
 import { archiveRepository } from '../archive/repository';
+import { loadAllCloudSummaries } from '../archive/cloudPagination';
 import { throwIfAborted } from '../platform/abort';
 import type { ArchiveSummary } from '../archive/types';
 import { extractChartTechniqueContext, SUPPORTED_TECHNIQUES } from '../aiTechniqueContext';
@@ -32,7 +33,7 @@ export function scheduledSourceOptions(local: ArchiveSummary[], cloud: Calculati
 export async function listScheduledSources(signedIn: boolean): Promise<ScheduledSourceList> {
   const [local, cloud] = await Promise.allSettled([
     archiveRepository.listLocal(),
-    signedIn && cloudArchivesEnabled() ? api<CalculationSummary[]>('/charts/summaries') : Promise.resolve([]),
+    signedIn && cloudArchivesEnabled() ? loadAllCloudSummaries() : Promise.resolve([]),
   ]);
   if (local.status === 'rejected' && cloud.status === 'rejected') throw new ScheduledExecutionError('无法读取命盘和事盘列表。');
   const localRows = local.status === 'fulfilled' && Array.isArray(local.value) ? local.value : [];
@@ -49,7 +50,7 @@ export async function loadScheduledSource(key: string, readers: SourceReaders = 
   if (!validScheduledSourceKey(key)) throw new ScheduledExecutionError('定时任务的档案来源无效。');
   const [namespace, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
   try {
-    let source: any;
+    let source: Chart;
     if (namespace === 'local') {
       const record = await readers.local(id);
       if (!record || record.id !== id || record.deletedAt || !record.chart) throw Error('missing');

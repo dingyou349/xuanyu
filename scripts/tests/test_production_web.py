@@ -13,15 +13,12 @@ import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
-
+from _loader import load_script_module
 
 def source_packager():
     file = Path(__file__).resolve().parents[2] / 'deploy/public-web/pack-browser-source.py'
-    spec = importlib.util.spec_from_file_location('pack_browser_source', file)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = load_script_module('pack_browser_source', file)
     return module
-
 
 class ProductionWebTests(unittest.TestCase):
     def test_corresponding_source_includes_website_and_shared_build_inputs(self):
@@ -38,17 +35,17 @@ class ProductionWebTests(unittest.TestCase):
             'site/.env', 'site/.env.production.local', 'site/src/.env', 'site/dist/index.html',
             'site/.ssr/entry-server.js', 'site/public/backup.log', 'web/.env.local',
             'web/public/astrodata/astrodata-aa.sqlite.gz', '.data/profile.sqlite',
-            'backend/cloud-node/.env.production', 'deploy/cloud-account/secrets/database',
+            'backend/cloud-go/.env.production', 'deploy/cloud-account/secrets/database',
         ):
             self.assertFalse(pack.release_file(name, set(), set()), name)
 
     def test_corresponding_source_stops_if_a_required_blob_is_missing(self):
         pack = source_packager()
-        compiled_asset = 'rust/horosa-bazi/resources/bazi/tables.json'
+        compiled_asset = 'rust/xuanyu-bazi/resources/bazi/tables.json'
         paths = pack.REQUIRED_BUILD_FILES | {'web/src-tauri/resources/ephe/fixture.se1', compiled_asset}
         entries = [b'100644 blob ' + b'a' * 40 + b'\t' + name.encode() for name in sorted(paths)]
         ephemeris = {'web/src-tauri/resources/ephe/fixture.se1'}
-        rust_inputs = {compiled_asset, 'rust/horosa-bazi/resources/bazi'}
+        rust_inputs = {compiled_asset, 'rust/xuanyu-bazi/resources/bazi'}
         selected = pack.release_blobs(entries, rust_inputs, ephemeris)
         self.assertEqual({name for _, _, name in selected}, paths)
         for name in ('site/src/routes.ts', next(iter(ephemeris)), compiled_asset):
@@ -58,7 +55,7 @@ class ProductionWebTests(unittest.TestCase):
 
     def test_corresponding_source_uses_repository_ephemeris_paths(self):
         pack = source_packager()
-        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {'HOROSA_EPHE_DIR': folder}):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {'XUANYU_EPHE_DIR': folder}):
             (Path(folder) / 'semo_999.se1').write_bytes(b'local override')
             with patch.object(pack, 'git', return_value=b''), patch.object(pack, 'release_blobs') as select:
                 pack.select_source_blobs('HEAD', compiled=False)
@@ -140,69 +137,72 @@ class ProductionWebTests(unittest.TestCase):
         pack = source_packager()
         root = Path('workspace with spaces').resolve()
         dependencies = [
-            root / 'rust/horosa-core-abi/src/browser.rs',
-            root / 'rust/horosa-core-abi/../horosa-bazi/resources/bazi/chart table.json',
+            root / 'rust/xuanyu-core-abi/src/browser.rs',
+            root / 'rust/xuanyu-core-abi/../xuanyu-bazi/resources/bazi/chart table.json',
             root / 'target/wasm32-unknown-unknown/generated.rs',
             root.parent / 'other/rust/private.rs',
         ]
         escaped = ' '.join(str(file).replace(' ', r'\ ') for file in dependencies)
-        actual = pack.dep_info_inputs('libhorosa_core_abi.a: ' + escaped, root)
-        self.assertEqual(actual, {'rust/horosa-core-abi/src/browser.rs', 'rust/horosa-bazi/resources/bazi/chart table.json'})
+        actual = pack.dep_info_inputs('libxuanyu_core_abi.a: ' + escaped, root)
+        self.assertEqual(actual, {'rust/xuanyu-core-abi/src/browser.rs', 'rust/xuanyu-bazi/resources/bazi/chart table.json'})
 
-    def test_production_target_transforms_syntax_for_android_webview_83(self):
+    def test_production_target_matches_baseline_2024(self):
         web = Path(__file__).resolve().parents[2] / 'web'
         script = """
 import { loadConfigFromFile } from 'vite';
-import { transform } from 'esbuild';
 const loaded = await loadConfigFromFile({command:'build', mode:'production'}, 'vite.config.ts');
-const source = 'export function sample(a) { a.x ??= 1; a.y ||= 2; a.z &&= 3; return a; }';
-const result = await transform(source, {target: loaded.config.build.target, format:'esm'});
-console.log(result.code);
+console.log(JSON.stringify({ target: loaded.config.build.target, minify: loaded.config.build.minify }));
 """
         result = subprocess.run([shutil.which('node') or 'node', '--input-type=module', '-e', script],
                                 cwd=web, capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertNotIn('??=', result.stdout, 'logical assignment is unsupported by WebView 83')
-        self.assertNotIn('||=', result.stdout, 'logical assignment is unsupported by WebView 83')
-        self.assertNotIn('&&=', result.stdout, 'logical assignment is unsupported by WebView 83')
+        config = json.loads(result.stdout)
+        self.assertEqual(config['target'], ['chrome121', 'edge121', 'firefox128', 'safari17.4'])
+        self.assertEqual(config['minify'], 'oxc')
 
     def test_default_api_routes_share_the_gateway(self):
         web = Path(__file__).resolve().parents[2] / 'web'
         env = dict(os.environ)
-        env.pop('HOROSA_API_TARGET', None)
-        env.pop('HOROSA_ACCOUNT_API_TARGET', None)
-        env.pop('HOROSA_PREDICT_TARGET', None)
+        env.pop('XUANYU_API_TARGET', None)
+        env.pop('XUANYU_ACCOUNT_API_TARGET', None)
+        env.pop('XUANYU_PREDICT_TARGET', None)
+        env.pop('XUANYU_GATEWAY_TARGET', None)
+        env.pop('XUANYU_LOCAL_CLOUD_DEV', None)
         result = subprocess.run([shutil.which('node') or 'node', '--input-type=module', '-e',
             "import {loadConfigFromFile} from 'vite'; const loaded=await loadConfigFromFile({command:'serve',mode:'production'},'vite.config.ts'); console.log(JSON.stringify(loaded.config.preview?.proxy||{}));"],
             cwd=web, capture_output=True, text=True, timeout=20, env=env)
         self.assertEqual(result.returncode, 0, result.stderr)
         proxy = json.loads(result.stdout)
         for prefix in ('/api', '/api/v1/auth', '/api/v1/ai', '/api/v1/charts/calculate', '/api/v1/charts', '/predict'):
-            self.assertEqual(proxy[prefix], 'http://127.0.0.1:8092', prefix)
+            self.assertEqual(proxy[prefix], 'http://127.0.0.1:8091', prefix)
 
     def test_preview_has_explicit_api_proxy(self):
         web = Path(__file__).resolve().parents[2] / 'web'
-        for target, expected in ((None, 'http://127.0.0.1:8092'),
+        for target, expected in ((None, 'http://127.0.0.1:8091'),
                                  ('http://127.0.0.1:8088', 'http://127.0.0.1:8088')):
             with self.subTest(target=target):
                 env = dict(os.environ)
-                env.pop('HOROSA_API_TARGET', None)
-                env.pop('HOROSA_PREDICT_TARGET', None)
+                env.pop('XUANYU_API_TARGET', None)
+                env.pop('XUANYU_PREDICT_TARGET', None)
+                env.pop('XUANYU_GATEWAY_TARGET', None)
+                env.pop('XUANYU_LOCAL_CLOUD_DEV', None)
                 if target:
-                    env['HOROSA_API_TARGET'] = target
+                    env['XUANYU_API_TARGET'] = target
                 result = subprocess.run([shutil.which('node') or 'node', '--input-type=module', '-e',
                     "import {loadConfigFromFile} from 'vite'; const loaded=await loadConfigFromFile({command:'serve',mode:'production'},'vite.config.ts'); console.log(JSON.stringify(loaded.config.preview?.proxy||{}));"],
                     cwd=web, capture_output=True, text=True, timeout=20, env=env)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 proxy = json.loads(result.stdout)
                 self.assertEqual(proxy.get('/api'), expected)
-                self.assertEqual(proxy.get('/predict'), 'http://127.0.0.1:19089' if target else 'http://127.0.0.1:8092')
+                self.assertEqual(proxy.get('/predict'), 'http://127.0.0.1:19089' if target else 'http://127.0.0.1:8091')
 
     def test_account_and_ai_routes_use_bff_without_hijacking_rust_calculation(self):
         web = Path(__file__).resolve().parents[2] / 'web'
         env = dict(os.environ)
-        env.pop('HOROSA_API_TARGET', None)
-        env['HOROSA_ACCOUNT_API_TARGET'] = 'http://127.0.0.1:8091'
+        env.pop('XUANYU_API_TARGET', None)
+        env.pop('XUANYU_LOCAL_CLOUD_DEV', None)
+        env['XUANYU_GATEWAY_TARGET'] = 'http://127.0.0.1:8092'
+        env['XUANYU_ACCOUNT_API_TARGET'] = 'http://127.0.0.1:8091'
         result = subprocess.run([shutil.which('node') or 'node', '--input-type=module', '-e',
             "import {loadConfigFromFile} from 'vite'; const loaded=await loadConfigFromFile({command:'serve',mode:'development'},'vite.config.ts'); console.log(JSON.stringify(loaded.config.server?.proxy||{}));"],
             cwd=web, capture_output=True, text=True, timeout=20, env=env)
@@ -222,9 +222,11 @@ console.log(result.code);
     def test_remote_account_proxy_uses_https_host_without_changing_local_calculation(self):
         web = Path(__file__).resolve().parents[2] / 'web'
         env = dict(os.environ)
-        env.pop('HOROSA_API_TARGET', None)
-        env['HOROSA_ACCOUNT_API_TARGET'] = 'https://cloud.example.test'
-        env['HOROSA_ACCOUNT_HTTPS_PROXY'] = ''
+        env.pop('XUANYU_API_TARGET', None)
+        env.pop('XUANYU_GATEWAY_TARGET', None)
+        env.pop('XUANYU_LOCAL_CLOUD_DEV', None)
+        env['XUANYU_ACCOUNT_API_TARGET'] = 'https://cloud.example.test'
+        env['XUANYU_ACCOUNT_HTTPS_PROXY'] = ''
         result = subprocess.run([shutil.which('node') or 'node', '--input-type=module', '-e',
             "import {loadConfigFromFile} from 'vite'; const loaded=await loadConfigFromFile({command:'serve',mode:'development'},'vite.config.ts'); console.log(JSON.stringify(loaded.config.server?.proxy||{}));"],
             cwd=web, capture_output=True, text=True, timeout=20, env=env)
@@ -232,19 +234,18 @@ console.log(result.code);
         proxy = json.loads(result.stdout)
         self.assertEqual(proxy['/api/v1/ai'], {'target': 'https://cloud.example.test', 'changeOrigin': True})
         self.assertEqual(proxy['/api/v1/auth'], proxy['/api/v1/ai'])
-        self.assertEqual(proxy['/api/v1/charts/calculate'], 'http://127.0.0.1:8092')
+        self.assertEqual(proxy['/api/v1/charts/calculate'], 'http://127.0.0.1:8091')
 
     def test_remote_account_proxy_can_use_explicit_https_tunnel(self):
         web = Path(__file__).resolve().parents[2] / 'web'
         env = dict(os.environ)
-        env['HOROSA_ACCOUNT_API_TARGET'] = 'https://cloud.example.test'
-        env['HOROSA_ACCOUNT_HTTPS_PROXY'] = 'http://127.0.0.1:10809'
+        env['XUANYU_ACCOUNT_API_TARGET'] = 'https://cloud.example.test'
+        env['XUANYU_ACCOUNT_HTTPS_PROXY'] = 'http://127.0.0.1:10809'
         result = subprocess.run([shutil.which('node') or 'node', '--input-type=module', '-e',
             "import {loadConfigFromFile} from 'vite'; const loaded=await loadConfigFromFile({command:'serve',mode:'development'},'vite.config.ts'); const proxy=loaded.config.server.proxy['/api/v1/ai']; console.log(JSON.stringify({target:proxy.target,changeOrigin:proxy.changeOrigin,agent:proxy.agent?.constructor.name}));"],
             cwd=web, capture_output=True, text=True, timeout=20, env=env)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout), {'target': 'https://cloud.example.test', 'changeOrigin': True, 'agent': 'HttpsProxyAgent'})
-
 
 if __name__ == '__main__':
     unittest.main()

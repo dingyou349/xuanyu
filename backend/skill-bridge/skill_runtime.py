@@ -34,6 +34,17 @@ class SkillRuntime:
             def start_local_services(self, **_):
                 raise BridgeError("SKILL_RUNTIME_UNAVAILABLE", "skill算源尚未就绪，请先启动配置的运行时", 503)
 
+        class PilotService(HorosaSkillService):
+            def _call_remote(self, endpoint, payload, *, backend=None):
+                # These are the Java operations selected by the two StarQue pages.
+                # Choose them before Skill builds dependent tables and its export.
+                if endpoint in ("/chart", "/predict/solarreturn"):
+                    backend = "java"
+                value = super()._call_remote(endpoint, payload, backend=backend)
+                if endpoint in ("/chart", "/predict/solarreturn"):
+                    self.pilot_java_endpoints.append(endpoint)
+                return value
+
         state = Path(state).resolve()
         state.mkdir(parents=True, exist_ok=True)
         settings = Settings(server_root=java_origin, chart_server_root=chart_origin,
@@ -41,9 +52,10 @@ class SkillRuntime:
                             trace_dir=state / "traces", runtime_root=state / "unused-runtime",
                             trace_enabled=False, mcp_result_view="full", mcp_result_max_chars=64 * 1024 * 1024,
                             mcp_result_max_tokens=64 * 1024 * 1024)
-        self.service = HorosaSkillService(settings, runtime_manager=ExistingServicesOnly())
+        self.service = PilotService(settings, runtime_manager=ExistingServicesOnly())
         self.identity = {"provider": "horosa-skill", "packageVersion": __version__,
                          "upstreamCommit": self.lock["upstreamCommit"], "sourceHash": self.lock["sourceHash"],
+                         "adapterVersion": PILOT["adapterVersion"],
                          "runtimeIdentity": "externally-managed-services", "runtimeBuildProvenanceVerified": False}
         self._stats = self._source_stats()
         self.node = shutil.which("node.exe" if os.name == "nt" else "node")
@@ -62,6 +74,7 @@ class SkillRuntime:
         if changed:
             verify_source(self.root, self.lock)
             self._stats = self._source_stats()
+        self.service.pilot_java_endpoints = []
         if request["technique"] == "rizi":
             envelope = self._rizi(request["input"])
         else:
@@ -76,7 +89,8 @@ class SkillRuntime:
             except Exception as error:
                 raise BridgeError(getattr(error, "code", "SKILL_FAILED"), str(error), 502,
                                   getattr(error, "details", None)) from error
-        return normalize_result(request, envelope, self.identity)
+        engine = {**self.identity, "javaChartEndpoints": self.service.pilot_java_endpoints}
+        return normalize_result(request, envelope, engine)
 
     def _rizi(self, payload):
         completed = subprocess.run([self.node, str(DIRECTORY / "rizi.mjs")],

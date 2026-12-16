@@ -111,21 +111,21 @@ describe("离线引擎 fail-closed 契约（严禁以近似/夹具冒充计算�
       name: "八字",
       params: { date: "2026-05-18", time: "12:00:00", zone: "+08:00" },
     });
-    expect(bazi.result.pillars.day.stem).toBe("壬");
+    expect((bazi.result as { pillars: { day: { stem: string } } }).pillars.day.stem).toBe("壬");
 
     const ziwei = calculateChartOffline({
       kind: "ziwei",
       name: "紫微",
       params: { date: "2026-05-18", time: "12:00:00", zone: "+08:00" },
     });
-    expect(ziwei.result.palaces).toHaveLength(12);
+    expect((ziwei.result as { palaces: unknown[] }).palaces).toHaveLength(12);
 
     const qimen = calculateChartOffline({
       kind: "qimen",
       name: "奇门",
       params: { date: "2026-10-10", time: "12:00:00", qimenMode: "hour" },
     });
-    expect(qimen.result.ninePalaces).toBeDefined();
+    expect((qimen.result as { ninePalaces: unknown }).ninePalaces).toBeDefined();
   });
 
   it("allowedChartsOffline 只承认真正可离线计算的技法", () => {
@@ -163,12 +163,12 @@ describe("离线引擎 fail-closed 契约（严禁以近似/夹具冒充计算�
       operation: "calendar.jdn-date",
       params: { jdn: 2451545 },
     });
-    expect(known.response.Result.date).toBe("2000/01/01");
+    expect((known.response.Result as { date: string }).date).toBe("2000/01/01");
 
     const other = pcOperationOffline({
       operation: "calendar.jdn-date",
       params: { jdn: 2460000 },
     });
-    expect(other.response.Result.date).toBe("2023/02/24");
+    expect((other.response.Result as { date: string }).date).toBe("2023/02/24");
   });
 });

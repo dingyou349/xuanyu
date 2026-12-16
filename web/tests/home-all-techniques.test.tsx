@@ -37,6 +37,7 @@ function mountLibrary() {
 }
 
 afterEach(() => {
+  window.localStorage.removeItem("xuanyu.technique.recent.v1");
   vi.unstubAllGlobals();
 });
 
@@ -78,6 +79,35 @@ it("工作台搜索泛音盘自动展开调波盘入口", () => {
 });
 
 describe("工作台技法选择器", () => {
+  it("手机可切换常用与最近技法，并直接打开准确的子技法", () => {
+    stubViewport(true);
+    window.localStorage.setItem("xuanyu.technique.recent.v1", JSON.stringify([
+      { menuId: "auxchart", subtabId: "harmonic" },
+      { menuId: "auxchart", subtabId: "relocation" },
+      { menuId: "removed-menu" },
+      { menuId: "auxchart", subtabId: "removed-tab" },
+      { menuId: "auxchart", subtabId: "harmonic" },
+      { menuId: "bazi" },
+    ]));
+    const onSelect = vi.fn();
+    render(<TechniquePicker open shortcuts={["bazi"]} currentMenuId="auxchart" currentSubtabId="harmonic"
+      onClose={vi.fn()} onSelect={onSelect} />);
+
+    expect(screen.getByRole("region", { name: "我的常用" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "最近打开" }));
+    const recent = screen.getByRole("region", { name: "最近打开" });
+    expect(within(recent).getAllByRole("button").map(button => button.textContent)).toEqual(["调波盘", "重置盘", "八字"]);
+    expect(within(recent).getByRole("button", { name: "调波盘" })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(within(recent).getByRole("button", { name: "重置盘" }));
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith("germany", "auxchart", "relocation");
+    fireEvent.change(screen.getByRole("searchbox", { name: "搜索技法" }), { target: { value: "泛音盘" } });
+    expect(screen.queryByRole("region", { name: "最近打开" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "清空搜索" }));
+    expect(screen.getByRole("region", { name: "最近打开" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "命" }));
+    expect(screen.queryByRole("region", { name: "最近打开" })).toBeNull();
+  });
+
   it("手机常用技法沿用已选顺序并直达相应工作台，搜索时收起", () => {
     stubViewport(true);
     const onSelect = vi.fn();
@@ -148,7 +178,7 @@ describe("工作台技法选择器", () => {
       viewport.height -= 250;
       viewport.dispatchEvent(new Event("resize"));
     });
-    expect(overlay.style.getPropertyValue("--xy-picker-inset-bottom")).toBe("250px");
+    expect(overlay.style.getPropertyValue("--xy-overlay-inset-bottom")).toBe("250px");
     expect(search).toHaveValue("十二串宫");
     expect(screen.getByRole("button", { name: /十二串宫.*辅助/ })).toBeVisible();
 
@@ -156,7 +186,7 @@ describe("工作台技法选择器", () => {
       viewport.height = window.innerHeight;
       viewport.dispatchEvent(new Event("resize"));
     });
-    expect(overlay.style.getPropertyValue("--xy-picker-inset-bottom")).toBe("");
+    expect(overlay.style.getPropertyValue("--xy-overlay-inset-bottom")).toBe("");
   });
 
   it("跨分类搜索已有别称，提供空结果与清除，并用 Enter 打开子技法", () => {
@@ -187,11 +217,11 @@ describe("万象技法库", () => {
     mountLibrary();
     const categories = within(screen.getByRole("navigation", { name: "术数境界分类" }));
     expect(categories.getAllByRole("button").map(button => button.querySelector(".realm-tab-count")?.textContent))
-      .toEqual(["28", "10", "9", "9"]);
+      .toEqual(["29", "10", "9", "10"]);
     for (const [category, entries] of [
       ["命盘与推运", ["辅盘", "合盘", "数算"]],
       ["易与三式", ["分至", "塔罗"]],
-      ["工具工作台", ["AI分析", "玄学史", "数据库", "小工具"]],
+      ["工具工作台", ["AI分析", "玄学史", "数据库", "典籍", "验证"]],
     ] as const) {
       const list = within(screen.getByRole("region", { name: category }));
       for (const label of entries) expect(list.getByRole("button", { name: label })).toBeVisible();
@@ -249,7 +279,7 @@ describe("万象技法库", () => {
       if (item.id === "cnyibu") return "其他易卜";
       return item.label;
     });
-    expect(names.sort()).toEqual([...workbenches, "小工具"].sort());
+    expect(names.sort()).toEqual(workbenches.sort());
     const categories = within(screen.getByRole("navigation", { name: "术数境界分类" })).getAllByRole("button");
     const counts = categories.map(button => Number(button.querySelector(".realm-tab-count")?.textContent));
     expect(counts[0]).toBe(names.length);

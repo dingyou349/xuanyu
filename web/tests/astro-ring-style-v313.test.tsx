@@ -1,13 +1,17 @@
 import React from "react";
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
-import { AstroWheel } from "../src/renderers/AstroWheel";
+import { render } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
+import { AstroWheel } from "../src/renderers/astro/AstroWheel";
+import { writeAstroWheelVisualStyle } from "../src/renderers/astro/astroWheelVisualStore";
+
+beforeEach(() => {
+  localStorage.clear();
+  writeAstroWheelVisualStyle("classical");
+});
 
 const houses = Array.from({ length: 12 }, (_, i) => ({ id: `House${i + 1}`, lon: (17 + i * 30) % 360 }));
 const chartData = { result: { chart: { houses, objects: [{ id: "Sun", lon: 80 }, { id: "Asc", lon: 17 }], isDiurnal: true } } };
 const base = { referencePalette: true, referenceAngleLines: true, showCuspDegrees: true, showPlanets: true, showHouses: true };
-
-afterEach(cleanup);
 
 describe("经典圆盘外环", () => {
   it("清简按宫头分带；经典按十二星座分带", () => {

@@ -5,8 +5,8 @@
  * 不含任何排盘/断事逻辑。**移动端实现，不是原版逐字副本。**
  */
 import React from 'react';
-import { XQSelect as SharedSelect } from '../../components/xq-ui/XQSelect';
-import { XQSegmentedControl } from '../../components/xq-ui/XQSegmentedControl';
+import { FieldSelect as SharedSelect } from '../../components/shared/FieldSelect';
+import { RadioSegmentedControl } from '../../components/ui/segmented-control';
 
 function optionLabel(value) {
 	if (typeof value === 'string' || typeof value === 'number') return String(value);
@@ -40,7 +40,7 @@ XQSelect.OptGroup = function XQSelectOptGroup() { return null; };
 
 export function XQSegmented({ value, options, onChange, className, style, size, ariaLabel }) {
 	return (
-		<div style={style}><XQSegmentedControl value={value} className={className} ariaLabel={ariaLabel} size={size === 'small' ? 'sm' : 'md'}
+		<div style={style}><RadioSegmentedControl value={value} className={className} ariaLabel={ariaLabel} size={size === 'small' ? 'sm' : 'md'}
 			options={(options || []).map((option)=>({ ...option, ariaLabel: typeof option.label === 'string' ? option.label : undefined }))}
 			onChange={(next)=>onChange && onChange({ target: { value: next } })} /></div>
 	);

@@ -1,0 +1,170 @@
+@layer tokens {
+  /* ==========================================================================
+     典藏全局外观、盘面皮肤与海报版式语义令牌（*-tokens.css 统一令牌源）
+     ========================================================================== */
+
+  :root {
+    --xy-folio-dunhuang-bg: #17110B;
+    --xy-folio-dunhuang-surface: #211910;
+    --xy-folio-dunhuang-border: rgba(226, 180, 96, 0.56);
+    --xy-folio-dunhuang-inner: rgba(226, 180, 96, 0.24);
+    --xy-folio-dunhuang-ink: #F5E9D3;
+    --xy-folio-dunhuang-secondary: #CBB89D;
+    --xy-folio-dunhuang-muted: #9F8B70;
+    --xy-folio-dunhuang-accent: #E3B664;
+    --xy-folio-dunhuang-seal: #C84F3B;
+    --xy-folio-dunhuang-seal-ink: #FCF5E8;
+
+    --xy-folio-celadon-bg: #EAF1EC;
+    --xy-folio-celadon-surface: #F6FAF7;
+    --xy-folio-celadon-border: #5E8B82;
+    --xy-folio-celadon-inner: rgba(54, 101, 95, 0.22);
+    --xy-folio-celadon-ink: #162624;
+    --xy-folio-celadon-secondary: #37504C;
+    --xy-folio-celadon-muted: #5B746F;
+    --xy-folio-celadon-accent: #2C6760;
+    --xy-folio-celadon-seal: #AD3F2F;
+    --xy-folio-celadon-seal-ink: #FAFDFB;
+  }
+
+  /* 1. 敦煌金箔 · 暗金暖砂 */
+  :root[data-cosmetic-theme="dunhuang-gilt"] {
+    --xy-bg: #14100C;
+    --xy-bg-deep: #0B0805;
+    --xy-surface: #1D1711;
+    --xy-surface-raised: #271F17;
+    --xy-surface-sunken: #110D09;
+    --xy-surface-subtle: #18130E;
+    --xy-border: rgba(224, 184, 114, 0.16);
+    --xy-border-strong: rgba(224, 184, 114, 0.30);
+    --xy-text: #F4E9D6;
+    --xy-text-secondary: #C8B79E;
+    --xy-text-muted: #9D8B72;
+    --xy-accent: #DFB062;
+    --xy-accent-fill: #E6BC72;
+    --xy-accent-contrast: #1A130A;
+    --xy-accent-soft: rgba(223, 176, 98, 0.14);
+    --xy-gold: #E6BC72;
+    --xy-seal: #D65F4A;
+    --xy-focus: #E6BC72;
+    --xy-control-surface: #231C14;
+    --xy-control-border: rgba(224, 184, 114, 0.22);
+    --xy-control-border-hover: rgba(224, 184, 114, 0.42);
+    --xy-control-hover: #2E241A;
+    --xy-control-track: #120E0A;
+    --xy-control-primary: var(--xy-accent-fill);
+    --xy-control-primary-hover: #F0CB88;
+    --xy-control-on-primary: var(--xy-accent-contrast);
+    --xy-canvas-skylight: radial-gradient(ellipse 80% 48% at 50% -8%, rgba(212, 163, 89, 0.12) 0%, transparent 72%);
+  }
+
+  /* 2. 宋瓷天青 · 汝窑温润 */
+  :root[data-cosmetic-theme="song-celadon"] {
+    --xy-bg: #ECF2EE;
+    --xy-bg-deep: #E1EAE4;
+    --xy-surface: #F6FAF7;
+    --xy-surface-raised: #FCFDFC;
+    --xy-surface-sunken: #E6EFEA;
+    --xy-surface-subtle: #EFF5F1;
+    --xy-border: #D0DDD6;
+    --xy-border-strong: #B1C5BC;
+    --xy-text: #162624;
+    --xy-text-secondary: #37504C;
+    --xy-text-muted: #556E6A;
+    --xy-accent: #2C6760;
+    --xy-accent-fill: #23554F;
+    --xy-accent-contrast: #F7FBF9;
+    --xy-accent-soft: #DCEBE6;
+    --xy-gold: #8A6A3A;
+    --xy-seal: #B04232;
+    --xy-focus: #2C6760;
+    --xy-control-surface: #FAFDFB;
+    --xy-control-border: #C4D4CC;
+    --xy-control-border-hover: #90ABA0;
+    --xy-control-hover: #E7F0EC;
+    --xy-control-track: #E2ECE7;
+    --xy-control-primary: var(--xy-accent-fill);
+    --xy-control-primary-hover: #2C6760;
+    --xy-control-on-primary: var(--xy-accent-contrast);
+    --xy-canvas-skylight: radial-gradient(ellipse 84% 52% at 50% -10%, rgba(255, 255, 255, 0.92) 0%, rgba(220, 238, 232, 0.36) 52%, transparent 76%);
+  }
+
+  /* 3. 螺钿墨漆 · 璇玑夜色 */
+  :root[data-cosmetic-theme="mother-of-pearl"] {
+    --xy-bg: #0B0F16;
+    --xy-bg-deep: #05080D;
+    --xy-surface: #121824;
+    --xy-surface-raised: #1A2233;
+    --xy-surface-sunken: #0D121B;
+    --xy-surface-subtle: #101621;
+    --xy-border: rgba(132, 206, 209, 0.16);
+    --xy-border-strong: rgba(154, 184, 236, 0.30);
+    --xy-text: #EBF2F7;
+    --xy-text-secondary: #ADC0D4;
+    --xy-text-muted: #7F95AE;
+    --xy-accent: #7ED0CC;
+    --xy-accent-fill: #8EDCD8;
+    --xy-accent-contrast: #081318;
+    --xy-accent-soft: rgba(126, 208, 204, 0.14);
+    --xy-gold: #C7B2F0;
+    --xy-seal: #E47A8F;
+    --xy-focus: #8EDCD8;
+    --xy-control-surface: #161E2D;
+    --xy-control-border: rgba(132, 206, 209, 0.22);
+    --xy-control-border-hover: rgba(164, 140, 224, 0.44);
+    --xy-control-hover: #1E283C;
+    --xy-control-track: #0C111A;
+    --xy-control-primary: var(--xy-accent-fill);
+    --xy-control-primary-hover: #ACE9E6;
+    --xy-control-on-primary: var(--xy-accent-contrast);
+    --xy-canvas-skylight: radial-gradient(ellipse 80% 48% at 50% -10%, rgba(122, 199, 196, 0.11) 0%, rgba(164, 140, 224, 0.06) 44%, transparent 74%);
+  }
+
+  /* 东方盘面皮肤（紫微斗数 · 四柱八字专属作用域） */
+  :root[data-eastern-skin="vermilion-woodblock"] .ziwei-studio-card,
+  :root[data-eastern-skin="vermilion-woodblock"] .bazi-studio-card {
+    --xy-surface: #FBF6EA;
+    --xy-surface-raised: #FFFDF7;
+    --xy-surface-sunken: #F2E9D5;
+    --xy-border: rgba(168, 50, 38, 0.22);
+    --xy-border-strong: rgba(168, 50, 38, 0.40);
+    --xy-text: #221B17;
+    --xy-text-secondary: #4B3D35;
+    --xy-text-muted: #726054;
+    --xy-accent: #A83226;
+    --xy-accent-soft: rgba(168, 50, 38, 0.10);
+    --xy-seal: #A83226;
+  }
+
+  :root[data-eastern-skin="jade-gilt"] .ziwei-studio-card,
+  :root[data-eastern-skin="jade-gilt"] .bazi-studio-card {
+    --xy-surface: #0E1817;
+    --xy-surface-raised: #152422;
+    --xy-surface-sunken: #091110;
+    --xy-border: rgba(207, 174, 104, 0.20);
+    --xy-border-strong: rgba(207, 174, 104, 0.38);
+    --xy-text: #EAF2EE;
+    --xy-text-secondary: #B2C7BF;
+    --xy-text-muted: #7F9B91;
+    --xy-accent: #D6B56D;
+    --xy-accent-soft: rgba(214, 181, 109, 0.14);
+    --xy-seal: #DF6B57;
+  }
+
+  /* 塔罗典藏桌布氛围叠加 */
+  :root[data-tarot-skin="starlit-velvet"] .tarot-fullscreen-card {
+    --xy-surface: #121626;
+    --xy-surface-raised: #1A2036;
+    --xy-surface-sunken: #0B0E1A;
+    --xy-border: rgba(223, 192, 125, 0.20);
+    --xy-accent: #DFC07D;
+  }
+
+  :root[data-tarot-skin="gilded-botanical"] .tarot-fullscreen-card {
+    --xy-surface: #111F1A;
+    --xy-surface-raised: #182C25;
+    --xy-surface-sunken: #0B1612;
+    --xy-border: rgba(216, 179, 106, 0.22);
+    --xy-accent: #D8B36A;
+  }
+}

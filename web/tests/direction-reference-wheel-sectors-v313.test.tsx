@@ -1,8 +1,9 @@
 import React from 'react';
 import { getThemeTokens } from '../src/theme/themeConfig';
-import {afterEach,describe,expect,it,vi} from 'vitest';
+import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import {act,render} from '@testing-library/react';
-import {AstroWheel} from '../src/renderers/AstroWheel';
+import {AstroWheel} from '../src/renderers/astro/AstroWheel';
+import {writeAstroWheelVisualStyle} from '../src/renderers/astro/astroWheelVisualStore';
 
 const chart={result:{chart:{objects:[
  {id:'Asc',lon:0,sign:'Aries',signlon:0},{id:'Desc',lon:180,sign:'Libra',signlon:0},
@@ -11,7 +12,8 @@ const chart={result:{chart:{objects:[
 ],houses:Array.from({length:12},(_,i)=>({id:`House${i+1}`,lon:i*30}))}}};
 const settings={referencePalette:true,showPlanets:true,showHouses:true,showAngles:true,
  referenceAngleLines:true,referenceAspects:{enabled:[0,60,90,120,180],includeOuter:false}};
-afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals()});
+beforeEach(()=>{localStorage.clear();writeAstroWheelVisualStyle('classical');});
+afterEach(()=>{localStorage.clear();vi.restoreAllMocks();vi.unstubAllGlobals()});
 
 describe('参考单盘宫位扇区',()=>{
  it('未启用参考配色的单盘保留原有宫位绘制',()=>{
@@ -76,15 +78,15 @@ describe('参考单盘宫位扇区',()=>{
   const view=render(<AstroWheel chartData={crowded} settings={{...settings,visibleStars:['Sun','Moon','Mercury']}}/>);
   const glyph=(id:string)=>view.container.querySelector(`[data-natal-glyph="${id}"]`)!;
   const distance=(a:string,b:string)=>{
-   const x=(id:string)=>Number(glyph(id).getAttribute('x'));
-   const y=(id:string)=>Number(glyph(id).getAttribute('y'));
+   const x=(id:string)=>Number(glyph(id).getAttribute('data-glyph-x')??glyph(id).getAttribute('x'));
+   const y=(id:string)=>Number(glyph(id).getAttribute('data-glyph-y')??glyph(id).getAttribute('y'));
    return Math.hypot(x(a)-x(b),y(a)-y(b))*width/800;
   };
   expect(distance('Sun','Moon')).toBeGreaterThanOrEqual(31);
   expect(distance('Moon','Mercury')).toBeGreaterThanOrEqual(31);
   width=800;act(()=>resize());
   const sun=glyph('Sun'),moon=glyph('Moon');
-  const angle=(point:Element)=>Math.atan2(Number(point.getAttribute('y'))-400,Number(point.getAttribute('x'))-400)*180/Math.PI;
+  const angle=(point:Element)=>Math.atan2(Number(point.getAttribute('data-glyph-y')??point.getAttribute('y'))-400,Number(point.getAttribute('data-glyph-x')??point.getAttribute('x'))-400)*180/Math.PI;
   expect(Math.abs(angle(sun)-angle(moon))).toBeCloseTo(7.5,5);
  });
 });

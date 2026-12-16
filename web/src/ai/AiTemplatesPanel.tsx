@@ -6,6 +6,7 @@ import { useMemo, useRef, useState } from "react";
 import {
   AI_WORKSPACE_LIMITS,
   createTemplateRecord,
+  formatAiTimestamp,
   type AiPromptTemplate,
 } from "./aiWorkspaceStore";
 import {
@@ -36,18 +37,7 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "模版解析失败";
 }
 
-function formatTime(timestamp: number): string {
-  try {
-    return new Date(timestamp).toLocaleString("zh-CN", {
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return "";
-  }
-}
+const formatTime = formatAiTimestamp;
 
 export function AiTemplatesPanel({
   templates,
@@ -182,7 +172,7 @@ export function AiTemplatesPanel({
       const rendered = renderPromptTemplate(template.content, previewVariables);
       if (rendered.text.length > AI_WORKSPACE_LIMITS.maxComposerChars) {
         setInsertError(
-          `渲染结果 ${rendered.text.length} 字，超过输入框 ${AI_WORKSPACE_LIMITS.maxComposerChars} 字上限；请缩短模版或减少上下文变量。`,
+          `整理后共有 ${rendered.text.length} 字，超过输入框 ${AI_WORKSPACE_LIMITS.maxComposerChars} 字上限；请缩短模版或减少参考资料变量。`,
         );
         return;
       }
@@ -199,35 +189,37 @@ export function AiTemplatesPanel({
         <div>
           <h2 className="ai-workspace-title">模版</h2>
           <p className="ai-workspace-subtitle">
-            变量会在发送时按本轮真实值渲染，作为系统指令随流式对话请求发送。
+            变量会在发送时按当前真实资料自动填充，作为 AI 设定指令随对话一起发送。
           </p>
         </div>
         <span className="ai-workspace-badge local">仅本机</span>
       </div>
 
       <div className="ai-workspace-notice">
-        启用后：模版以真实变量渲染，写入本轮 system prompt 并进入请求。
-        「插入输入框」只把渲染结果预填到输入框，不会自动启用模版；若该模版已经启用，
-        发送时仍会按变量再渲染一次，建议「启用模版」与「插入输入框」二选一。
-        仅支持下列变量，未知变量或错误语法会直接报错并阻止保存 / 发送。
+        启用后：模版会自动填入当前真实资料，作为本轮 AI 设定指令随问题发送。
+        「插入输入框」只把整理后的内容预填到输入框，不会自动启用模版；若该模版已启用，
+        发送时仍会按当前资料再套用一次，建议「启用模版」与「插入输入框」二选一。
+        仅支持下方列出的变量，未支持的变量或格式有误会提示修改并阻止保存或发送。
       </div>
 
       <div className="ai-workspace-vars" aria-label="可用模版变量">
         {TEMPLATE_VARIABLES.map((variable) => (
           <span key={variable} className="ai-workspace-var-tag">
-            <code>{`{{${variable}}}`}</code>
-            <small>{TEMPLATE_VARIABLE_LABELS[variable]}</small>
+            <span>{TEMPLATE_VARIABLE_LABELS[variable]}</span>
+            <small><code>{`{{${variable}}}`}</code></small>
           </span>
         ))}
       </div>
 
       <div className="ai-workspace-toolbar">
-        <ShadcnButton unstyled type="button" className="ai-workspace-btn primary" onClick={startCreate}>
+        <ShadcnButton type="button" variant="default" size="xs" className="ai-workspace-btn primary" onClick={startCreate}>
           新建模版
         </ShadcnButton>
         {activeTemplateId && (
-          <ShadcnButton unstyled
+          <ShadcnButton
             type="button"
+            variant="outline"
+            size="xs"
             className="ai-workspace-btn"
             onClick={() => onChangeActiveTemplateId(null)}
           >
@@ -274,19 +266,21 @@ export function AiTemplatesPanel({
                   current ? { ...current, content: event.target.value } : current,
                 )
               }
-              placeholder={"例如：请以古典命理顾问口吻回答。\n用户问题：{{user_prompt}}\n命盘事实：{{source_context}}\n本机资料：{{retrieved_context}}"}
+              placeholder={"例如：请以古典命理顾问口吻回答。\n我的问题：{{user_prompt}}\n命盘资料：{{source_context}}\n本机资料：{{retrieved_context}}"}
             /></FieldRow>
 
           <div className="ai-workspace-vars" aria-label="插入变量">
             {TEMPLATE_VARIABLES.map((variable) => (
-              <ShadcnButton unstyled
+              <ShadcnButton
                 key={variable}
                 type="button"
+                variant="pill"
+                size="xs"
                 className="ai-workspace-var-chip"
-                aria-label={`插入变量 {{${variable}}}`}
+                aria-label={`插入变量 ${TEMPLATE_VARIABLE_LABELS[variable]} {{${variable}}}`}
                 onClick={() => insertVariable(variable)}
               >
-                {`{{${variable}}}`}
+                {`${TEMPLATE_VARIABLE_LABELS[variable]} {{${variable}}}`}
               </ShadcnButton>
             ))}
           </div>
@@ -299,7 +293,7 @@ export function AiTemplatesPanel({
 
           <div className="ai-workspace-preview">
             <div className="ai-workspace-preview-head">
-              <strong>渲染预览（使用当前真实变量）</strong>
+              <strong>最终效果预览（使用当前真实资料）</strong>
               {preview?.result && <span>{preview.result.text.length} 字</span>}
             </div>
             {preview?.error ? (
@@ -312,9 +306,9 @@ export function AiTemplatesPanel({
                   {preview.result.text}
                 </pre>
                 <p className="ai-workspace-item-meta">
-                  使用变量：
+                  已使用变量：
                   {preview.result.variablesUsed.length
-                    ? preview.result.variablesUsed.map((key) => `{{${key}}}`).join("、")
+                    ? preview.result.variablesUsed.map((key) => `${TEMPLATE_VARIABLE_LABELS[key] || key} ({{${key}}})`).join("、")
                     : "无"}
                 </p>
               </>
@@ -324,11 +318,13 @@ export function AiTemplatesPanel({
           </div>
 
           <div className="ai-workspace-item-actions">
-            <ShadcnButton unstyled type="button" className="ai-workspace-btn primary" onClick={saveDraft}>
+            <ShadcnButton type="button" variant="default" size="xs" className="ai-workspace-btn primary" onClick={saveDraft}>
               保存模版
             </ShadcnButton>
-            <ShadcnButton unstyled
+            <ShadcnButton
               type="button"
+              variant="outline"
+              size="xs"
               className="ai-workspace-btn"
               onClick={() => {
                 setDraft(null);
@@ -367,8 +363,10 @@ export function AiTemplatesPanel({
                   </p>
                 </div>
                 <div className="ai-workspace-item-actions">
-                  <ShadcnButton unstyled
+                  <ShadcnButton
                     type="button"
+                    variant={isActive ? "default" : "outline"}
+                    size="xs"
                     className={`ai-workspace-btn ${isActive ? "primary" : ""}`}
                     aria-pressed={isActive}
                     aria-label={
@@ -378,16 +376,20 @@ export function AiTemplatesPanel({
                   >
                     {isActive ? "已启用" : "启用"}
                   </ShadcnButton>
-                  <ShadcnButton unstyled
+                  <ShadcnButton
                     type="button"
+                    variant="outline"
+                    size="xs"
                     className="ai-workspace-btn"
                     aria-label={`插入输入框 ${template.name}`}
                     onClick={() => insertIntoComposer(template)}
                   >
                     插入输入框
                   </ShadcnButton>
-                  <ShadcnButton unstyled
+                  <ShadcnButton
                     type="button"
+                    variant="outline"
+                    size="xs"
                     className="ai-workspace-btn"
                     aria-label={`编辑模版 ${template.name}`}
                     onClick={() => startEdit(template)}
@@ -396,16 +398,20 @@ export function AiTemplatesPanel({
                   </ShadcnButton>
                   {isConfirming ? (
                     <>
-                      <ShadcnButton unstyled
+                      <ShadcnButton
                         type="button"
+                        variant="destructive"
+                        size="xs"
                         className="ai-workspace-btn danger"
                         aria-label={`确认删除模版 ${template.name}`}
                         onClick={() => removeTemplate(template)}
                       >
                         确认删除
                       </ShadcnButton>
-                      <ShadcnButton unstyled
+                      <ShadcnButton
                         type="button"
+                        variant="outline"
+                        size="xs"
                         className="ai-workspace-btn"
                         onClick={() => setConfirmDeleteId(null)}
                       >
@@ -413,8 +419,10 @@ export function AiTemplatesPanel({
                       </ShadcnButton>
                     </>
                   ) : (
-                    <ShadcnButton unstyled
+                    <ShadcnButton
                       type="button"
+                      variant="outline"
+                      size="xs"
                       className="ai-workspace-btn"
                       aria-label={`删除模版 ${template.name}`}
                       onClick={() => setConfirmDeleteId(template.id)}

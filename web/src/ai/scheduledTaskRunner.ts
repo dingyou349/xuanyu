@@ -1,48 +1,29 @@
 import { createAiWorkspaceId } from './aiWorkspaceStore';
-import { SCHEDULED_TASK_CHANNEL, SCHEDULED_TASK_EVENT, ScheduledTaskStore, TASK_TICK_MS, type ScheduledTask } from './scheduledTaskStore';
+import { SCHEDULED_TASK_CHANNEL_SPEC, ScheduledTaskStore, TASK_TICK_MS, type ScheduledTask } from './scheduledTaskStore';
+import { createTaskLeaseMonitor, requestBrowserLock, subscribeTaskChannels } from './taskStoreBase';
 
 export type TaskLock = (owner: string, work: () => Promise<void>) => Promise<boolean>;
-export const browserTaskLock: TaskLock = async (owner, work) => {
-  if (typeof navigator === 'undefined' || !navigator.locks?.request) return false;
-  let acquired = false;
-  await navigator.locks.request(`horosa-ai-scheduler:${owner}`, { ifAvailable: true }, async lock => {
-    if (!lock) return;
-    acquired = true; await work();
-  });
-  return acquired;
-};
+const browserTaskLock: TaskLock = (owner, work) => requestBrowserLock(`xuanyu-ai-scheduler:${owner}`, work);
 
 /** Only errors deliberately constructed by our code may be shown in task records. */
 export class ScheduledExecutionError extends Error {}
 
 interface Options {
-  store: ScheduledTaskStore;
-  owner: string;
+  store: ScheduledTaskStore; owner: string;
   execute: (task: ScheduledTask, signal: AbortSignal) => Promise<string | { text: string; question: string }>;
-  withLock?: TaskLock;
-  now?: () => number;
-  newRunId?: () => string;
-  heartbeatMs?: number;
-  timeoutMs?: number;
-  onError?: () => void;
-  onFinished?: (task: ScheduledTask, ok: boolean) => void;
+  withLock?: TaskLock; now?: () => number; newRunId?: () => string;
+  heartbeatMs?: number; timeoutMs?: number; onError?: () => void; onFinished?: (task: ScheduledTask, ok: boolean) => void;
 }
 
 export class ScheduledTaskRunner {
-  private stopped = false;
-  private started = false;
-  private timer: ReturnType<typeof setInterval> | null = null;
-  private channel: BroadcastChannel | null = null;
+  private stopped = false; private started = false;
+  private timer: ReturnType<typeof setInterval> | null = null; private unsubscribe: (() => void) | null = null;
   private active: { controller: AbortController; task: ScheduledTask; runId: string } | null = null;
-  private revision = 0;
-  private kickPending = false;
-  private readonly now: () => number;
-  private readonly withLock: TaskLock;
-  private readonly newRunId: () => string;
+  private revision = 0; private kickPending = false;
+  private readonly now: () => number; private readonly withLock: TaskLock; private readonly newRunId: () => string;
 
   constructor(private readonly options: Options) {
-    this.now = options.now || Date.now;
-    this.withLock = options.withLock || browserTaskLock;
+    this.now = options.now || Date.now; this.withLock = options.withLock || browserTaskLock;
     this.newRunId = options.newRunId || (() => createAiWorkspaceId('scheduled-run'));
   }
 
@@ -74,11 +55,7 @@ export class ScheduledTaskRunner {
   start(): void {
     if (this.started || this.stopped) return;
     this.started = true;
-    if (typeof window !== 'undefined') window.addEventListener(SCHEDULED_TASK_EVENT, this.changed);
-    if (typeof BroadcastChannel !== 'undefined') {
-      this.channel = new BroadcastChannel(SCHEDULED_TASK_CHANNEL);
-      this.channel.onmessage = this.changed;
-    }
+    this.unsubscribe = subscribeTaskChannels([SCHEDULED_TASK_CHANNEL_SPEC], this.changed);
     void this.refreshEnabled();
   }
 
@@ -87,8 +64,7 @@ export class ScheduledTaskRunner {
     this.stopped = true; this.revision++;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
-    if (typeof window !== 'undefined') window.removeEventListener(SCHEDULED_TASK_EVENT, this.changed);
-    this.channel?.close(); this.channel = null;
+    this.unsubscribe?.(); this.unsubscribe = null;
     this.active?.controller.abort();
   }
 
@@ -100,28 +76,11 @@ export class ScheduledTaskRunner {
       const task = await this.options.store.claimDue(this.options.owner, this.now(), runId);
       if (!task) return;
       if (this.stopped) { await this.options.store.interrupt(this.options.owner, task.id, runId, this.now()); return; }
-      const controller = new AbortController();
-      this.active = { controller, task, runId };
-      let checking = false;
-      const check = async () => {
-        if (checking || controller.signal.aborted) return;
-        checking = true;
-        try {
-          if (!await this.options.store.heartbeat(this.options.owner, task.id, runId, this.now())) controller.abort();
-        } catch { controller.abort(); }
-        finally { checking = false; }
-      };
-      const changed = () => { void check(); };
-      if (typeof window !== 'undefined') window.addEventListener(SCHEDULED_TASK_EVENT, changed);
-      const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(SCHEDULED_TASK_CHANNEL);
-      if (channel) channel.onmessage = changed;
-      const heartbeat = setInterval(changed, this.options.heartbeatMs || 30_000);
-      const timeout = setTimeout(() => controller.abort(), this.options.timeoutMs || 10 * 60_000);
-      let onAbort: (() => void) | undefined;
-      const aborted = new Promise<never>((_, reject) => {
-        onAbort = () => reject(new DOMException('任务已中断', 'AbortError'));
-        if (controller.signal.aborted) onAbort(); else controller.signal.addEventListener('abort', onAbort, { once: true });
+      const monitor = createTaskLeaseMonitor({
+        spec: SCHEDULED_TASK_CHANNEL_SPEC, heartbeatMs: this.options.heartbeatMs || 30_000, timeoutMs: this.options.timeoutMs || 10 * 60_000,
+        heartbeat: () => this.options.store.heartbeat(this.options.owner, task.id, runId, this.now()),
       });
+      const { controller, aborted } = monitor; this.active = { controller, task, runId };
       try {
         const output = await Promise.race([this.options.execute(task, controller.signal), aborted]);
         if (controller.signal.aborted) await this.options.store.interrupt(this.options.owner, task.id, runId, this.now());
@@ -135,10 +94,7 @@ export class ScheduledTaskRunner {
           ok: false, text: error instanceof ScheduledExecutionError ? error.message : '模型请求未完成，请检查配置与网络。',
         }, this.now())) this.options.onFinished?.(task, false);
       } finally {
-        clearInterval(heartbeat); clearTimeout(timeout);
-        if (onAbort) controller.signal.removeEventListener('abort', onAbort);
-        if (typeof window !== 'undefined') window.removeEventListener(SCHEDULED_TASK_EVENT, changed);
-        channel?.close();
+        monitor.dispose();
         if (this.active?.runId === runId) this.active = null;
       }
     });

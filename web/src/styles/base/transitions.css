@@ -1,179 +1,59 @@
-/* ==========================================================================
-   HOROSA · 寰宇天象仪 · 全局统一切换过渡与平滑微动效系统
-   Global Unified Transition & Motion Design Architecture
-   ========================================================================== */
-
+@layer base {
 :root {
-  /* ========================================================================
-     1. 标准缓动贝塞尔曲线 (Timing Functions)
-     ======================================================================== */
-  /* Apple/iOS 顶级物理弹性阻尼曲线：丝滑自然、收尾柔和无生硬顿挫 */
-  --horosa-spring: cubic-bezier(0.16, 1, 0.3, 1);
-  /* 带有微回弹的生动曲线：用于卡片入场、按钮激活、弹窗弹出 */
-  --horosa-spring-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
-  /* 平滑减速曲线：用于展开、淡入、菜单展开 */
-  --horosa-smooth-out: cubic-bezier(0, 0, 0.2, 1);
-  /* 平滑加速曲线：用于折叠、淡出、退出 */
+  --horosa-spring: var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
+  --horosa-spring-bouncy: var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
+  --horosa-smooth-out: var(--xy-ease, cubic-bezier(0.22, 1, 0.36, 1));
   --horosa-smooth-in: cubic-bezier(0.4, 0, 1, 1);
-  /* 恒定自然缓动：用于背景颜色、阴影渐变 */
-  --horosa-ease: cubic-bezier(0.25, 1, 0.5, 1);
-
-  /* ========================================================================
-     2. 统一定律时序阶梯 (Duration Tokens)
-     ======================================================================== */
-  --duration-micro: 120ms;    /* 微交互：按压反弹、勾选、原位高亮 */
-  --duration-fast: 200ms;     /* 快速反馈：按钮悬浮 Hover、Tab 切换选中、气泡 */
-  --duration-normal: 320ms;   /* 视图切换：抽屉展开、面板切换、表单行增删 */
-  --duration-slow: 480ms;     /* 宏观转场：整屏排盘、发牌入场、视窗切换 */
-  --duration-cosmic: 700ms;   /* 天象意象：星盘旋转、天球推移、法阵位移 */
-
+  --horosa-ease: var(--xy-ease-snap, cubic-bezier(0.16, 1, 0.3, 1));
+  --duration-micro: var(--xy-fast, 160ms);
+  --duration-fast: var(--xy-fast, 160ms);
+  --duration-normal: var(--xy-base, 240ms);
+  --duration-slow: var(--xy-slow, 320ms);
+  --duration-cosmic: var(--xy-slow, 320ms);
 }
-
-/* ==========================================================================
-   4. 全局交互控件平滑基准 (Global Interactive Elements Smoothing)
-   ========================================================================== */
-
-/* 按钮统一微交互：防生硬突变，增加微弹性手感 */
-button,
-.tarot-view-mode-btn,
-.lens-tab-btn {
-  transition-property: background-color, border-color, color, opacity, scale;
-  transition-duration: var(--xy-fast);
-  transition-timing-function: var(--xy-ease);
+button, .tarot-view-mode-btn, .lens-tab-btn {
+  transition-property: background-color, border-color, color, opacity;
+  transition-duration: var(--xy-fast, 160ms);
+  transition-timing-function: var(--xy-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
-
-/* 输入框与下拉选择框平滑焦点呼吸 */
-input[type="text"],
-input[type="number"],
-input[type="search"],
-select,
-textarea {
+input[type="text"], input[type="number"], input[type="search"], select, textarea {
   transition-property: border-color, background-color, color;
-  transition-duration: var(--xy-fast);
-  transition-timing-function: var(--xy-ease);
+  transition-duration: var(--xy-fast, 160ms);
+  transition-timing-function: var(--xy-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
-
-/* 标签页与导航切换平滑光晕 */
-.lens-tab-btn,
-[role="tab"] {
-  position: relative;
+.lens-tab-btn, [role="tab"] { position: relative; }
+@keyframes xuanyuFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-
-/* ==========================================================================
-   5. 全局关键帧过渡动画 (Keyframe Library)
-   ========================================================================== */
-
-/* 柔和渐现进入 */
-@keyframes horosaFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@keyframes xuanyuSlideUp {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
-
-/* 平滑轻推出现 */
-@keyframes horosaSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* 塔罗发牌与落牌动效：带微小层叠与浮升感 */
 @keyframes tarotCardDealIn {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) scale(0.94);
-  }
-  60% {
-    opacity: 0.95;
-    transform: translateY(-2px) scale(1.01);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  0% { opacity: 0; transform: translateY(20px) scale(0.94); }
+  60% { opacity: 0.95; transform: translateY(-2px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
-
-/* 塔罗卡牌翻牌/反转 180 度立体丝滑旋转 */
 @keyframes tarotCardFlip {
-  from {
-    transform: rotateY(90deg) scale(0.96);
-    opacity: 0.7;
-  }
-  to {
-    transform: rotateY(0deg) scale(1);
-    opacity: 1;
-  }
+  from { transform: rotateY(90deg) scale(0.96); opacity: 0.7; }
+  to { transform: rotateY(0deg) scale(1); opacity: 1; }
 }
-
-/* 优雅更新微光扫描条（用于无闪烁重算提示） */
-@keyframes horosaShimmerBar {
-  0% {
-    background-position: -200% 0;
+@keyframes xuanyuShimmerBar {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button, .tarot-view-mode-btn, .lens-tab-btn {
+    transition-property: background-color, border-color, color, opacity, scale;
   }
-  100% {
-    background-position: 200% 0;
+  .xuanyu-tab-pane-transition {
+    animation: xuanyuFadeIn var(--xy-base, 240ms) var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1)) both;
   }
 }
-
-/* 呼吸微光脉冲 */
-@keyframes horosaPulseHalo {
-  0%, 100% {
-    box-shadow: 0 0 0 rgba(212, 175, 55, 0);
-  }
-  50% {
-    box-shadow: 0 0 16px rgba(212, 175, 55, 0.28);
+@media (prefers-reduced-motion: reduce) {
+  .xuanyu-tab-pane-transition {
+    animation: none;
   }
 }
-
-/* ==========================================================================
-   6. 统一切换辅助类与状态类 (Utility Classes)
-   ========================================================================== */
-
-.horosa-smooth-fade {
-  animation: horosaFadeIn var(--duration-normal) var(--horosa-spring) both;
-}
-
-.horosa-smooth-slide {
-  animation: horosaSlideUp var(--duration-normal) var(--horosa-spring) both;
-}
-
-.horosa-tab-pane-transition {
-  animation: horosaFadeIn var(--duration-normal) var(--horosa-spring) both;
-}
-
-/* 无闪烁异步更新指示器 */
-.horosa-updating-overlay {
-  position: relative;
-}
-
-.horosa-updating-overlay::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(212, 175, 55, 0.2) 20%,
-    rgba(245, 228, 184, 0.95) 50%,
-    rgba(212, 175, 55, 0.2) 80%,
-    transparent 100%
-  );
-  background-size: 200% 100%;
-  animation: horosaShimmerBar 1.2s infinite linear;
-  z-index: 50;
-  pointer-events: none;
-  border-radius: 9999px;
 }

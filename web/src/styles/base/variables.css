@@ -1,11 +1,15 @@
+@layer tokens {
 /* ==========================================================================
-   HOROSA · 寰宇天象仪 · RED DOT AWARD DESIGN SYSTEM
-   Cosmic Obelisk & Celestial Precision Design Architecture
+   HOROSA · 寰宇天象仪 · PURE-CSS SEMANTIC ALIAS BRIDGE
+   ==========================================================================
+   All 3 themes (ink / paper / snow) resolve purely through CSS custom properties
+   from v2/tokens.css & v2/wuxing-tokens.css — zero inline <html>.style stamping.
    ========================================================================== */
 
 :root {
   color-scheme: dark;
-  /* Color Palette: 墨夜 · 黑金（观象口径；运行时由 applyAppTheme 覆盖） */
+
+  /* Core semantic aliases (live-resolved across ink / paper / snow) */
   --bg-space: var(--xy-bg);
   --bg-canvas: var(--xy-bg-deep);
   --bg-surface: var(--xy-surface);
@@ -13,44 +17,26 @@
   --bg-surface-hover: var(--xy-surface-sunken);
   --bg-input: var(--xy-surface-sunken);
   --bg-glass-card: var(--xy-surface);
-  --card-bg: var(--bg-surface-elevated);
-  
+  --card-bg: var(--xy-surface-raised);
+
   /* Borders & Hairlines */
   --border-subtle: var(--xy-border);
   --border-hairline: var(--xy-border-strong);
-  --border-gold: var(--xy-border-strong);
-  --border-gold-glow: var(--xy-border-strong);
+  --border-gold: rgba(213, 184, 134, 0.36);
+  --border-gold-glow: rgba(213, 184, 134, 0.62);
 
-  /* 暖金操作与强调 */
+  /* Accent & Gold */
   --gold-primary: var(--xy-accent);
-  --gold-light: var(--xy-accent-ink);
+  --gold-light: var(--xy-accent);
   --gold-deep: var(--xy-accent-fill);
   --gold-glow: var(--xy-accent-soft);
   --gold-gradient: linear-gradient(135deg, var(--xy-accent-ink), var(--xy-accent), var(--xy-accent-fill));
+  --horosa-astro-gold-hover: #E8D4AE;
 
-  /* Starlight & Planetary Hues（观象：改为一律低饱和） */
+  /* Starlight & Planetary Hues（低饱和观象色） */
   --starlight-cyan: #8facbf;
-  --planetary-indigo: #7f93a8;
   --nebula-violet: #9a8fa8;
   --aurora-teal: #6fa08d;
-
-  /* Five Elements (五行正色 · 观象低饱和版) */
-  --wuxing-metal: #c4c9bf;
-  --wuxing-wood: #7fb79a;
-  --wuxing-water: #8fa8c8;
-  --wuxing-fire: #d97757;
-  --wuxing-earth: #d0a85c;
-  /* Six-Ren stems share element hues; local metal/water contrast stays scoped. */
-  --horosa-liureng-stem-wood: var(--horosa-bazi-wood);
-  --horosa-liureng-stem-fire: var(--horosa-bazi-fire);
-  --horosa-liureng-stem-earth: var(--horosa-bazi-earth);
-
-  /* Classical Guoxue Craftsmanship Tokens (国学雅韵装饰与印信色) */
-  --guoxue-cinnabar: #a6392b;
-  --guoxue-cinnabar-glow: rgba(166, 57, 43, 0.22);
-  --guoxue-jade: #7fb79a;
-  --guoxue-amber: #c2a05a;
-  --guoxue-hairline-divider: linear-gradient(90deg, transparent 0%, var(--border-gold) 20%, var(--gold-primary) 50%, var(--border-gold) 80%, transparent 100%);
 
   /* Typography Colors */
   --text-primary: var(--xy-text);
@@ -62,125 +48,266 @@
   /* Elevation Shadows & Glassmorphic Reflections */
   --shadow-glass: none;
   --shadow-card: none;
-  --shadow-glow: 0 0 25px rgba(212, 175, 55, 0.2);
-  --shadow-gold-button: 0 4px 20px rgba(212, 175, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  --shadow-glow: none;
+  --shadow-gold-button: none;
 
-  /* iOS 18 & iOS 26 Liquid Glass Core Tokens (液态玻璃超未来设计系统) */
-  --glass-blur: 36px;
-  --glass-blur-heavy: 52px;
-  --glass-saturate: 215%;
-  --glass-contrast: 106%;
-  --glass-specular-border: rgba(255, 255, 255, 0.24);
-  --glass-specular-top: inset 0 1.2px 1.5px 0 rgba(255, 255, 255, 0.65);
-  --glass-specular-bottom: inset 0 -1px 1px 0 rgba(0, 0, 0, 0.2);
-  --glass-inner-bevel: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  --glass-elevation-shadow: 0 18px 48px -8px rgba(0, 0, 0, 0.45), 0 6px 18px -2px rgba(0, 0, 0, 0.22);
-  --glass-surface-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 100%);
-  --glass-surface-bg: rgba(14, 22, 38, 0.72);
-  --glass-sheen: linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(255, 255, 255, 0.08) 40%, rgba(10, 16, 28, 0.68) 100%);
-  --glass-rim-color: rgba(212, 175, 55, 0.45);
-  --glass-squircle-lg: 26px;
-  --glass-squircle-md: 18px;
-  --glass-squircle-sm: 12px;
-
-  /* iOS 26 Future Tokens */
-  --ios26-spring-curve: cubic-bezier(0.16, 1, 0.3, 1);
-  --ios26-radius-capsule: 9999px;
-  --ios26-radius-squircle: 28px;
-  --ios26-specular-rim: inset 0 1.2px 1.5px rgba(255, 255, 255, 0.7);
-  --ios26-specular-inner: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-  --ios26-optical-blur: blur(40px) saturate(215%) contrast(106%);
+  /* Glass surface legacy aliases */
+  --glass-specular-border: rgba(234, 224, 206, 0.15);
+  --glass-surface-bg: var(--xy-surface);
+  --glass-sheen: none;
+  --glass-rim-color: rgba(213, 184, 134, 0.28);
 
   /* Geometry & Radii */
   --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
-  --radius-full: 9999px;
-  --card-bg: var(--bg-surface-elevated);
+  --radius-sm: var(--xy-radius-sm, 6px);
+  --radius-md: var(--xy-radius-md, 8px);
+  --radius-lg: var(--xy-radius-lg, 16px);
+  --radius-xl: var(--xy-radius-xl, 24px);
+  --radius-full: var(--xy-radius-full, 999px);
 
-  /* Fonts */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
-  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "Kaiti SC", "SimSun", Georgia, serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-
-  font-family: var(--font-sans);
-  color: var(--text-secondary);
-  background: var(--bg-space);
-  font-synthesis: none;
-  line-height: 1.65;
-  font-weight: 400;
-  font-size: 14px;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
-}
-
-/* ==========================================================================
-   MULTI-THEME RED DOT PALETTES
-   ========================================================================== */
-
-/* Theme 1: 墨夜 · 黑金 (Default) */
-:root {
-  --bg-space: var(--xy-bg);
-  --bg-canvas: var(--xy-bg-deep);
-  --bg-surface: var(--xy-surface);
-  --bg-surface-elevated: var(--xy-surface-raised);
-  --bg-surface-hover: var(--xy-surface-sunken);
-  --bg-input: var(--xy-surface-sunken);
-  --bg-glass-card: var(--xy-surface);
-  --border-subtle: var(--xy-border);
-  --border-hairline: var(--xy-border-strong);
-  --border-gold: var(--xy-border-strong);
-  --border-gold-glow: var(--xy-border-strong);
-  --gold-primary: var(--xy-accent);
-  --gold-light: var(--xy-accent-ink);
-  --gold-deep: var(--xy-accent-fill);
-  --gold-glow: var(--xy-accent-soft);
-  --gold-gradient: linear-gradient(135deg, var(--xy-accent-ink), var(--xy-accent), var(--xy-accent-fill));
-  --text-primary: var(--xy-text);
-  --text-secondary: var(--xy-text-secondary);
-  --text-tertiary: var(--xy-text-muted);
-  --text-muted: var(--xy-text-muted);
-  --text-gold: var(--xy-accent);
-
-  /* BaZi Five Elements & Calligraphy Tokens */
-  --horosa-bazi-wood: #7fb79a;
-  --horosa-bazi-fire: #d97757;
-  --horosa-bazi-earth: #d0a85c;
-  --horosa-bazi-metal: #c4c9bf;
-  --horosa-bazi-water: #8fa8c8;
-  --horosa-bazi-interaction: #8e948c;
-  --horosa-gold: var(--xy-gold);
+  /* Fonts — 统一指向自托管离线四轨字体令牌（tokens.css） */
+  --font-sans: var(--xy-font-ui);
+  --font-serif: var(--xy-font-serif);
+  --font-mono: var(--xy-font-mono);
 
   /* Sidebar Theme Tokens */
   --bg-sidebar: var(--xy-surface-sunken);
   --bg-sidebar-mobile: var(--xy-surface-sunken);
   --border-sidebar: var(--xy-border);
   --shadow-sidebar: none;
-  --brand-badge-bg: var(--xy-accent-fill);
-  --brand-badge-border: rgba(247, 239, 226, 0.42);
-  --brand-badge-glow: none;
-  --nav-btn-hover-bg: var(--xy-accent-soft);
-  --nav-btn-active-bg: var(--xy-accent-soft);
-  --nav-btn-active-border: var(--xy-border-strong);
-  --nav-btn-active-text: var(--xy-text);
 
-  /* iOS 26 Floating Capsule Dock Tokens */
-  --ios26-dock-bg: var(--xy-surface-sunken);
-  --ios26-dock-border: var(--xy-border);
-  --ios26-dock-shadow: none;
-  --ios26-dock-active-pill: rgba(214, 179, 106, 0.14);
-  --ios26-dock-active-border: var(--xy-border-strong);
-  --ios26-dock-active-glow: none;
-  --ios26-dock-active-text: var(--xy-text);
-  --ios26-dock-active-color: #d6b36a;
+  /* Retained generic panel aliases (mirrors shared/design/theme-aliases.json) */
+  --horosa-bg: var(--xy-bg);
+  --horosa-bg-root: var(--xy-bg);
+  --horosa-astro-bg: var(--xy-bg);
+  --horosa-surface: var(--xy-surface);
+  --horosa-surface-solid: var(--xy-surface);
+  --horosa-surface-card: var(--xy-surface-raised);
+  --horosa-surface-raised: var(--xy-surface-raised);
+  --horosa-surface-sunken: var(--xy-surface-sunken);
+  --horosa-surface-panel: var(--xy-surface);
+  --horosa-surface-input: var(--xy-surface-sunken);
+  --horosa-panel-bg: var(--xy-surface);
+  --horosa-panel-soft: var(--xy-surface-sunken);
+  --horosa-card-bg: var(--xy-surface);
+  --horosa-astro-panel: var(--xy-surface);
+  --horosa-astro-panel-2: var(--xy-surface-raised);
+  --horosa-text: var(--xy-text);
+  --horosa-text-secondary: var(--xy-text-secondary);
+  --horosa-text-soft: var(--xy-text-secondary);
+  --horosa-text-muted: var(--xy-text-muted);
+  --horosa-muted: var(--xy-text-muted);
+  --horosa-astro-text: var(--xy-text);
+  --horosa-astro-label: var(--xy-text-secondary);
+  --horosa-astro-muted: var(--xy-text-muted);
+  --horosa-border: var(--xy-border);
+  --horosa-border-soft: var(--xy-border);
+  --horosa-border-strong: var(--xy-border-strong);
+  --horosa-astro-line: var(--xy-border);
+  --horosa-astro-line-strong: var(--xy-border-strong);
+  --horosa-accent: var(--xy-accent);
+  --horosa-astro-gold: var(--xy-gold);
+  --horosa-accent-soft: var(--xy-accent-soft);
+  --horosa-accent-strong: var(--xy-accent);
+  --horosa-on-accent: var(--xy-accent-contrast);
+  --horosa-table-row-alt: var(--xy-surface-sunken);
+  --horosa-focus: var(--xy-focus);
+  --horosa-success: var(--xy-success);
+  --horosa-warning: var(--xy-warning);
+  --horosa-danger: var(--xy-danger);
+  --horosa-jade: var(--xy-success);
+  --horosa-cinnabar: var(--xy-danger);
+  --horosa-gold: var(--xy-gold);
+  --horosa-jx-xiong: var(--xy-danger);
+  --xq-system-red: var(--xy-danger);
+  --xq-system-orange: var(--xy-warning);
+  --xq-system-green: var(--xy-success);
+  --xq-secondary-system-background: var(--xy-surface);
+  --xq-secondary-label: var(--xy-text-secondary);
+  --xq-border: var(--xy-border);
+  --xq-bg-grouped: var(--xy-surface-sunken);
+  --xq-bg-card: var(--xy-surface);
+  --xq-bg-control: var(--xy-accent-soft);
+  --xq-bg-popover: var(--xy-surface-raised);
+  --xq-border-specular: var(--xy-border);
+  --xq-border-active: var(--xy-accent);
+  --xq-text-primary: var(--xy-text);
+  --xq-text-secondary: var(--xy-text-secondary);
+  --xq-text-tertiary: var(--xy-text-muted);
+  --xq-separator: var(--xy-border);
+  --xq-hover-bg: var(--xy-accent-soft);
+  --xq-shadow-popover: var(--xy-shadow-floating);
+
+  /* Technique Panel & Chart Tokens (ink default) */
+  --theme-panel-bg: var(--xy-surface);
+  --theme-panel-border: rgba(213, 184, 134, 0.18);
+  --theme-chip-bg: rgba(213, 184, 134, 0.08);
+  --theme-chip-border: rgba(213, 184, 134, 0.24);
+  --theme-wheel-bg: radial-gradient(circle at 50% 50%, var(--xy-surface-raised) 0%, var(--xy-surface-sunken) 70%, var(--xy-bg-deep) 100%);
+  --theme-center-disc: var(--xy-chart-disc);
+  --theme-ring-stroke: var(--xy-chart-stroke);
+  --theme-ring-stroke-subtle: var(--xy-chart-stroke-subtle);
+  --theme-horizon-axis: var(--xy-chart-axis-horizon);
+  --theme-meridian-axis: var(--xy-chart-axis-meridian);
+  --theme-house-spoke: var(--xy-chart-spoke);
+  --theme-house-num: #CBC5B8;
+  --theme-deg-text: #EDE6DA;
+  --theme-min-text: var(--xy-text-muted);
+  --theme-retro-color: var(--xy-chart-retro);
+
+  /* ZiWei / QiMen / LiuYao Tokens (ink default) */
+  --theme-ziwei-major-star: #D5B886;
+  --theme-ziwei-minor-star: #B2B7BD;
+  --theme-ziwei-palace-bg: var(--xy-surface-raised);
+  --theme-ziwei-border: rgba(213, 184, 134, 0.22);
+  --theme-qimen-gate: var(--xy-wuxing-earth);
+  --theme-qimen-star: var(--xy-wuxing-water);
+  --theme-qimen-deity: #C68C94;
+  --theme-liuyao-yang: var(--xy-wuxing-earth);
+  --theme-liuyao-yin: var(--xy-wuxing-water);
+
+  /* Moira / Classic / QiZheng Vertical Wheel Tokens (ink default) */
+  --moira-bg: var(--xy-chart-disc);
+  --moira-ink: var(--xy-text);
+  --moira-line: var(--xy-chart-stroke-subtle);
+  --moira-center-disc: var(--xy-chart-disc);
+  --moira-tooltip-bg: var(--xy-surface-raised);
+  --moira-tooltip-text: var(--xy-text);
+  --moira-tooltip-border: var(--xy-accent);
+  --moira-green: var(--xy-wuxing-wood);
+  --moira-blue: var(--xy-wuxing-water);
+  --moira-red: var(--xy-wuxing-fire);
+  --moira-magenta: #E3C17A;
+  --moira-gold: var(--xy-accent);
+  --moira-brown: var(--xy-wuxing-earth);
+  --moira-now-mark: var(--xy-chart-retro);
+  --moira-pale: rgba(188, 218, 207, 0.25);
+  --moira-muted-planet: var(--xy-text-muted);
+  --moira-dignity-strong: var(--xy-accent);
+  --moira-dignity-weak: var(--xy-chart-retro);
+  --moira-ele-now: var(--xy-wuxing-water);
+  --moira-ele-below: var(--xy-wuxing-fire);
+  --moira-ele-mark: var(--xy-wuxing-earth);
+  --classic-bg: transparent;
+  --classic-board-bg: var(--xy-chart-disc);
+  --classic-border: var(--xy-chart-stroke);
+  --classic-cell-bg: var(--xy-surface);
+  --classic-line: var(--xy-chart-stroke-subtle);
+  --classic-text: var(--xy-text);
+  --classic-text-muted: var(--xy-text-muted);
+  --classic-center-bg: var(--xy-surface-raised);
+  --classic-accent: var(--xy-accent);
+  --classic-elem-fire: var(--xy-wuxing-fire);
+  --classic-elem-earth: var(--xy-wuxing-earth);
+  --classic-elem-wood: var(--xy-wuxing-wood);
+  --classic-elem-water: var(--xy-wuxing-water);
+  --classic-elem-green: var(--xy-wuxing-wood);
+  --qizheng-bg: var(--xy-bg);
+  --qizheng-bg-panel: var(--xy-chart-disc);
+  --qizheng-center-disc: var(--xy-surface-raised);
+  --qizheng-ring-fill: var(--xy-surface);
+  --qizheng-ring-fill-alt: var(--xy-surface-raised);
+  --qizheng-ring-stroke: var(--xy-chart-stroke-subtle);
+  --qizheng-current-sector: rgba(80, 66, 30, 0.78);
+  --qizheng-accent: var(--xy-accent);
+  --qizheng-text: var(--xy-text);
+  --qizheng-text-muted: var(--xy-text-muted);
+  --qizheng-text-shensha: var(--xy-text-secondary);
+  --qizheng-palace-text: var(--xy-accent);
+  --qizheng-tick-stroke: var(--xy-chart-stroke-subtle);
+  --qizheng-division-line: var(--xy-chart-stroke);
+
+  /* Direction & Predictive Astrology Tokens (ink default) */
+  --direction-card-bg: var(--xy-surface);
+  --direction-card-border: var(--xy-border);
+  --direction-card-stage-bg: rgba(0, 0, 0, 0.32);
+  --direction-card-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --direction-active-text: var(--xy-accent-contrast);
+  --direction-th-bg: var(--xy-surface-raised);
+  --direction-th-text: var(--xy-text-muted);
+  --direction-table-odd-bg: rgba(255, 255, 255, 0.015);
+  --direction-chip-bg: rgba(213, 184, 134, 0.08);
+  --direction-chip-border: rgba(213, 184, 134, 0.24);
+  --direction-tag-direct-bg: rgba(227, 193, 122, 0.16);
+  --direction-tag-direct-border: rgba(227, 193, 122, 0.35);
+  --direction-tag-direct-text: #E8D4AE;
+  --direction-tag-converse-bg: rgba(110, 181, 232, 0.14);
+  --direction-tag-converse-border: rgba(110, 181, 232, 0.35);
+  --direction-tag-converse-text: var(--xy-info);
+
+  font-family: var(--xy-font-ui);
+  color: var(--text-secondary);
+  background: var(--bg-space);
+  font-synthesis: none;
+  line-height: 1.72;
+  font-weight: 400;
 }
 
-/* Theme 2: 玉衡青瓷 · Song Celadon Jade */
+:root[data-theme="paper"] {
+  --border-gold: var(--xy-border-strong);
+  --border-gold-glow: var(--xy-accent);
+  --gold-gradient: linear-gradient(135deg, var(--xy-accent), var(--xy-accent-fill));
+  --horosa-astro-gold-hover: #4A7D68;
+  --glass-specular-border: var(--xy-border);
+  --glass-rim-color: var(--xy-accent-ink);
+  --bg-sidebar: var(--xy-surface);
+  --bg-sidebar-mobile: var(--xy-surface);
+  --theme-panel-bg: var(--xy-surface);
+  --theme-panel-border: var(--xy-border);
+  --theme-chip-bg: var(--xy-surface-sunken);
+  --theme-chip-border: var(--xy-border);
+  --theme-wheel-bg: radial-gradient(circle, var(--xy-surface-raised), var(--xy-surface) 70%, var(--xy-surface-sunken));
+  --theme-house-num: var(--xy-text-muted);
+  --theme-deg-text: var(--xy-text);
+  --theme-ziwei-major-star: #7E6129;
+  --theme-ziwei-minor-star: var(--xy-text-secondary);
+  --theme-ziwei-palace-bg: var(--xy-surface);
+  --theme-ziwei-border: var(--xy-border);
+  --theme-qimen-gate: #8A6423;
+  --theme-qimen-star: #2C4A5C;
+  --theme-qimen-deity: #7A4551;
+  --theme-liuyao-yang: #8A6423;
+  --theme-liuyao-yin: #2C4A5C;
+  --moira-bg: var(--xy-surface-raised);
+  --moira-magenta: #8E2492;
+  --moira-pale: rgba(150, 112, 46, 0.14);
+  --classic-board-bg: var(--xy-surface-raised);
+  --classic-cell-bg: var(--xy-surface);
+  --classic-center-bg: var(--xy-surface-raised);
+  --qizheng-bg-panel: var(--xy-surface-raised);
+  --qizheng-center-disc: var(--xy-surface-sunken);
+  --qizheng-ring-fill: color-mix(in srgb, var(--xy-surface-sunken) 88%, var(--xy-surface-raised));
+  --qizheng-ring-fill-alt: var(--xy-surface-raised);
+  --qizheng-current-sector: rgba(150, 112, 46, 0.16);
+  --qizheng-text-shensha: var(--xy-seal);
+  --direction-card-bg: var(--xy-surface-raised);
+  --direction-card-border: var(--xy-border);
+  --direction-card-stage-bg: var(--xy-surface-sunken);
+  --direction-card-shadow: 0 4px 18px rgba(20, 26, 24, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --direction-active-text: var(--xy-accent-contrast);
+  --direction-th-bg: var(--xy-surface-sunken);
+  --direction-th-text: var(--xy-text-secondary);
+  --direction-table-odd-bg: var(--xy-surface);
+  --direction-chip-bg: var(--xy-surface-sunken);
+  --direction-chip-border: var(--xy-border);
+  --direction-tag-direct-bg: rgba(117, 82, 24, 0.12);
+  --direction-tag-direct-border: rgba(117, 82, 24, 0.34);
+  --direction-tag-direct-text: var(--xy-gold);
+  --direction-tag-converse-bg: rgba(27, 86, 133, 0.10);
+  --direction-tag-converse-border: rgba(27, 86, 133, 0.28);
+  --direction-tag-converse-text: var(--xy-info);
+}
 
-/* Theme 3: 紫薇辰极 · Imperial Amethyst */
-
-/* Theme 4: 皓月素雪 · Moonlit Zen */
+:root[data-theme="paper"][data-xuanyu-tone="snow"] {
+  --horosa-astro-gold-hover: #0B5245;
+  --moira-pale: rgba(11, 82, 69, 0.12);
+  --qizheng-current-sector: rgba(11, 82, 69, 0.12);
+  --direction-card-shadow: 0 4px 18px rgba(29, 29, 31, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  --direction-tag-direct-bg: rgba(123, 89, 27, 0.11);
+  --direction-tag-direct-border: rgba(123, 89, 27, 0.32);
+  --direction-tag-converse-bg: rgba(23, 82, 138, 0.10);
+  --direction-tag-converse-border: rgba(23, 82, 138, 0.28);
+}
 
 * {
   box-sizing: border-box;
@@ -190,7 +317,6 @@ body {
   margin: 0;
   background-color: var(--bg-space);
   background-image: none;
-  background-attachment: fixed;
   color: var(--text-secondary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -198,22 +324,39 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Custom Minimalist Scrollbars
-   对齐参考 styles.less:2-20：3px 宽、10px 圆角、颜色走主题变量，
-   避免硬编码暗色 rgba 在宣纸/亮色主题下仍是深色轨道。 */
-::-webkit-scrollbar {
-  width: 3px;
-  height: 3px;
-}
-::-webkit-scrollbar-track {
-  border-radius: 10px;
-  background: var(--xy-bg-deep, rgba(6, 9, 14, 0.6));
-}
-::-webkit-scrollbar-thumb {
-  border-radius: 10px;
-  background: var(--xy-border-strong, rgba(255, 255, 255, 0.16));
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--xy-accent, var(--gold-primary));
+/* Custom Minimalist Scrollbars (Modern Web Guidance: standard scrollbar-color & scrollbar-width
+   with @supports not fallback for WebKit engines lacking scrollbar-color) */
+:root {
+  --scrollbar-thumb: var(--xy-border-strong, rgba(255, 255, 255, 0.2));
+  --scrollbar-track: var(--xy-bg-deep, transparent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
 }
 
+@supports not (scrollbar-color: auto) {
+  :root {
+    scrollbar-width: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  ::-webkit-scrollbar-track {
+    border-radius: 10px;
+    background: var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: var(--scrollbar-thumb);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--xy-accent, var(--gold-primary));
+    }
+  }
+}
+}

@@ -1,7 +1,7 @@
 import React from "react";
 import {describe,it,expect,beforeEach,vi} from "vitest";
 import {render,screen,waitFor} from "@testing-library/react";
-import oracle from "../../rust/horosa-secondary/resources/test-data/planetarium-astrodata-original-js-oracle.json";
+import oracle from "../../rust/xuanyu-secondary/resources/test-data/planetarium-astrodata-original-js-oracle.json";
 import * as projection from "../src/planetarium/planetariumProjection";
 import {AstrodataView} from "../src/database/AstrodataView";
 import {frameCounterZoom,frameMinHeight,readFrameHostZoom,needsCounterZoom}

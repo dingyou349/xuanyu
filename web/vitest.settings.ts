@@ -1,6 +1,6 @@
 import { configDefaults, type ViteUserConfig } from "vitest/config";
-import { testProjects } from "./vitest.projects";
-import { testWorkerBudget } from "./vitest.runtime";
+import { testProjects } from "./vitest.projects.ts";
+import { testWorkerBudget } from "./vitest.runtime.ts";
 
 export function webTestConfig(webDirectory: string): NonNullable<ViteUserConfig["test"]> {
   const includes = testProjects(webDirectory);
@@ -9,7 +9,7 @@ export function webTestConfig(webDirectory: string): NonNullable<ViteUserConfig[
     // them available explicitly, but the default developer tests use no port.
     exclude: [
       ...configDefaults.exclude,
-      ...(process.env.HOROSA_RUN_LISTENING_TESTS === "1" ? [] : ["**/*.browser.test.ts", "**/*-browser.test.ts"]),
+      ...(process.env.XUANYU_RUN_LISTENING_TESTS === "1" ? [] : ["**/*.browser.test.ts", "**/*-browser.test.ts"]),
     ],
     // Native threads preserve browser globals and cross-realm Response/Error
     // identity used by existing jsdom contracts. CLI --pool remains available.

@@ -32,24 +32,24 @@ describe("奇门原版 15 个源函数 Rust 参数工作台",()=>{
  it("实际原始九宫、日时干及下拉设置传 Rust，明细与旺衰出现",async()=>{
   render(<QiMenSettingsSourceNativePanel evaluations={samples} pan={sourcePan}/>);
   fireEvent.click(screen.getByRole("button",{name:"计算暗干与起局参数"}));
-  await waitFor(()=>expect(screen.getByLabelText("奇门设置Rust结果")).toBeTruthy());
+  await waitFor(()=>expect(screen.getByLabelText("奇门参数试算结果")).toBeTruthy());
   const args=(rpc.mock.calls[0]?.[1] as any).args;
   expect(args[0]).toEqual(sourcePan);
   expect(args[2]).toMatchObject({yy:"阳",shiGan:"丁",zhishiGong:"离"});
   expect(screen.getByLabelText("奇门暗干明细").textContent).toContain("巽宫暗干：丙");
-  expect(screen.getByLabelText("奇门设置Rust结果").textContent).toContain("丑·土");
+  expect(screen.getByLabelText("奇门参数试算结果").textContent).toContain("丑·土");
   expect(screen.queryByLabelText("奇门设置完整结构化源结果")).not.toBeInTheDocument();
-  expect(screen.getByLabelText("奇门设置Rust结果")).not.toHaveTextContent(/路由|节气种子/);
+  expect(screen.getByLabelText("奇门参数试算结果")).not.toHaveTextContent(/路由|节气种子/);
  });
  it("切换盘式、阴阳遁和起局模式后重新计算，旧结果立即失效",async()=>{
   render(<QiMenSettingsSourceNativePanel evaluations={samples} pan={sourcePan}/>);
   fireEvent.click(screen.getByRole("button",{name:"计算暗干与起局参数"}));
-  await waitFor(()=>expect(screen.getByLabelText("奇门设置Rust结果")).toBeTruthy());
+  await waitFor(()=>expect(screen.getByLabelText("奇门参数试算结果")).toBeTruthy());
   fireEvent.change(screen.getByLabelText("阴阳遁"),{target:{value:"阴"}});
   fireEvent.change(screen.getByLabelText("暗干法"),{target:{value:"zhishi_zhuan"}});
   fireEvent.change(screen.getByLabelText("盘式"),{target:{value:"飞盘"}});
   fireEvent.change(screen.getByLabelText("排盘家"),{target:{value:"4"}});
-  expect(screen.queryByLabelText("奇门设置Rust结果")).toBeNull();
+  expect(screen.queryByLabelText("奇门参数试算结果")).toBeNull();
   fireEvent.click(screen.getByRole("button",{name:"计算暗干与起局参数"}));
   await waitFor(()=>expect(rpc.mock.calls).toHaveLength(2));
   const args=(rpc.mock.calls[1]?.[1] as any).args;
@@ -61,9 +61,9 @@ describe("奇门原版 15 个源函数 Rust 参数工作台",()=>{
   const {unmount}=render(<QiMenSettingsSourceNativePanel evaluations={samples} pan={sourcePan}/>);
   fireEvent.change(screen.getByLabelText("奇门试算时干"),{target:{value:"乙"}});
   fireEvent.click(screen.getByRole("button",{name:"保存试算参数"}));
-  expect(JSON.parse(localStorage.getItem("horosa.qimen-settings-source-options.v1")||"{}").shiGan).toBe("乙");
+  expect(JSON.parse(localStorage.getItem("xuanyu.qimen-settings-source-options.v1")||"{}").shiGan).toBe("乙");
   fireEvent.click(screen.getByRole("button",{name:"计算暗干与起局参数"}));
-  await waitFor(()=>expect(screen.getByLabelText("奇门设置Rust结果")).toBeTruthy());
+  await waitFor(()=>expect(screen.getByLabelText("奇门参数试算结果")).toBeTruthy());
   expect(rpc).toHaveBeenCalledTimes(1);
   unmount();
   vi.mocked(isTauri).mockReturnValue(true);

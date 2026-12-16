@@ -7,7 +7,7 @@ import {
   AI_WORKSPACE_LIMITS, createAiWorkspaceId, loadBundles, saveBundles,
   type AiWorkspaceBundle, type AiLocalMaterial, type AiPromptTemplate,
 } from "./aiWorkspaceStore";
-import { XQToastNotice } from "../components/xq-ui/XQToast";
+import { ToastNotice } from "../components/shared/ToastHost";
 
 type Snapshot = Omit<AiWorkspaceBundle, "id" | "name" | "createdAt" | "systemPrompt">;
 
@@ -20,7 +20,7 @@ interface Props {
   onApply: (bundle: AiWorkspaceBundle) => string | null;
 }
 
-const modeNames = { platform: "本机规则", server: "服务端模型", custom: "自定义接口" };
+const modeNames = { platform: "云端模型", server: "云端模型", custom: "自定义模型" };
 
 export function AiBundlePanel({ query = "", snapshot, materials, templates, techniques, onApply }: Props) {
   const [bundles, setBundles] = useState(loadBundles);
@@ -57,19 +57,19 @@ export function AiBundlePanel({ query = "", snapshot, materials, templates, tech
 
   return (
     <section className="ai-workspace-panel" aria-label="组合">
-      <XQToastNotice message={notice} tone="success" onConsumed={() => setNotice("")} />
+      <ToastNotice message={notice} tone="success" onConsumed={() => setNotice("")} />
       <div className="ai-workspace-panel-head">
         <div><h2 className="ai-workspace-title">组合</h2>
-          <p className="ai-workspace-subtitle">保存当前的资料、模版、技法、模型接入方式和上下文设置，以便一键恢复。</p></div>
+          <p className="ai-workspace-subtitle">保存当前的资料、模版、技法、模型接入方式和对话设置，以便一键恢复。</p></div>
         <span className="ai-workspace-badge local">仅本机</span>
       </div>
-      <p className="ai-workspace-item-meta">组合引用现有资料和模版，不保存接口密钥；套用时会替换当前选择。</p>
+      <p className="ai-workspace-item-meta">组合引用现有资料和模版，不保存模型密钥；套用时会替换当前选择。</p>
       <div className="ai-workspace-toolbar">
         <ShadcnButton unstyled type="button" className="ai-workspace-btn primary" onClick={() => { setName(""); setSystemPrompt(""); setError(""); }}>保存当前组合</ShadcnButton>
       </div>
       {name !== null && <div className="ai-workspace-editor">
         <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>组合名称</>}><ShadcnInput  className="ai-workspace-input" aria-label="组合名称" value={name} maxLength={AI_WORKSPACE_LIMITS.maxTemplateNameChars} onChange={(event) => setName(event.target.value)} /></FieldRow>
-        <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>组合系统提示词（可选）</>}><ShadcnTextarea  className="ai-workspace-textarea" aria-label="组合系统提示词" value={systemPrompt} maxLength={AI_WORKSPACE_LIMITS.maxBundlePromptChars} onChange={(event) => setSystemPrompt(event.target.value)} placeholder="例如：请按古典口径说明判断依据" /></FieldRow>
+        <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>组合附加指令（可选）</>}><ShadcnTextarea  className="ai-workspace-textarea" aria-label="组合附加指令" value={systemPrompt} maxLength={AI_WORKSPACE_LIMITS.maxBundlePromptChars} onChange={(event) => setSystemPrompt(event.target.value)} placeholder="例如：请按古典口径说明判断依据" /></FieldRow>
         <div className="ai-workspace-item-actions">
           <ShadcnButton unstyled type="button" className="ai-workspace-btn primary" onClick={save}>保存组合</ShadcnButton>
           <ShadcnButton unstyled type="button" className="ai-workspace-btn" onClick={() => { setName(null); setError(""); }}>取消</ShadcnButton>
@@ -85,10 +85,10 @@ export function AiBundlePanel({ query = "", snapshot, materials, templates, tech
             <div className="ai-workspace-item-main"><strong className="ai-workspace-item-title">{bundle.name}</strong>
               <span className="ai-workspace-item-meta">{modeNames[bundle.mode]} · {materialNames.length} 份资料 · {techniqueNames.length} 个技法</span>
               <details><summary>查看套用内容</summary>
-                <p>资料：{materialNames.join("、") || "无"}{!bundle.settings.materialInjectionEnabled && "（资料注入已关闭）"}</p>
+                <p>资料：{materialNames.join("、") || "无"}{!bundle.settings.materialInjectionEnabled && "（已关闭附带资料）"}</p>
                 <p>模版：{templateName}</p><p>技法：{techniqueNames.join("、") || "无"}</p>
-                <p>系统提示词：{bundle.systemPrompt || "无"}</p>
-                <p>温度：{bundle.settings.temperature ?? "默认"} · top_p：{bundle.settings.topP ?? "默认"}</p>
+                <p>附加指令：{bundle.systemPrompt || "无"}</p>
+                <p>回答发散度（温度）：{bundle.settings.temperature ?? "默认"} · 用词范围：{bundle.settings.topP ?? "默认"}</p>
                 <p>资料预算 {bundle.settings.materialBudgetChars} 字 · 最多 {bundle.settings.maxMaterialsPerSend} 份 · 历史 {bundle.settings.historyMessageLimit} 条</p>
               </details>
             </div>

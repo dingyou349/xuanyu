@@ -31,10 +31,13 @@ const fullDocText = (Comp: React.ComponentType) => {
 };
 const flatDocText=(Comp:React.ComponentType)=>fullDocText(Comp).replace(/\n/g, "");
 const manuals=import.meta.glob('../src/renderers/help/*HelpDoc.tsx',{eager:true,import:'default'}) as Record<string,React.ComponentType>;
-const expectedTitles=new Map<React.ComponentType,string>(reference.documents.map(doc=>[manuals[`../src/renderers/help/${doc.name}.tsx`],doc.title]));
+const alias:Record<string,string>={LiurengHelpDoc:'LiuRenHelpDoc'};
+const expectedTitles=new Map<React.ComponentType,string>(reference.documents.map(doc=>[manuals[`../src/renderers/help/${alias[doc.name]??doc.name}.tsx`],doc.title]));
 expectedTitles.set(HELP_DOC_BY_KEY.acg,'占星地图 · 操作手册');
 expectedTitles.set(HELP_DOC_BY_KEY.mundane,'世俗盘 · 操作手册');
 expectedTitles.set(HELP_DOC_BY_KEY.babylon,'巴比伦 · 操作手册');
+expectedTitles.set(HELP_DOC_BY_KEY.dianji,'典籍 · 操作手册');
+expectedTitles.set(HELP_DOC_BY_KEY.verify,'验证 · 操作手册');
 
 describe("技法操作手册 · 注册表", () => {
   it("注册表非空，且每个 key 都有对应的标题与组件", () => {

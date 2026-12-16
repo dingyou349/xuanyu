@@ -36,11 +36,15 @@ export function bjShiftMinutes(zone){
 	return Number.isFinite(h) ? Math.round((8 - h) * 60) : 0;
 }
 
-// 按 lunar-javascript 自己的历法(1582 年前儒略历)平移分钟:日期走 Solar.next,时分秒整数进退,不经浮点儒略日。
-export function shiftSolarMinutes(solar, minutes){
-	let secs = solar.getHour() * 3600 + solar.getMinute() * 60 + solar.getSecond() + minutes * 60;
+// 按 lunar-javascript 自己的历法(1582 年前儒略历)平移秒 / 分钟:日期走 Solar.next,时分秒整数进退,不经浮点儒略日。
+export function shiftSolarSeconds(solar, seconds){
+	let secs = solar.getHour() * 3600 + solar.getMinute() * 60 + solar.getSecond() + Math.round(seconds);
 	const dayShift = Math.floor(secs / 86400);
 	secs -= dayShift * 86400;
 	const d = dayShift === 0 ? solar : solar.next(dayShift);
 	return Solar.fromYmdHms(d.getYear(), d.getMonth(), d.getDay(), Math.floor(secs / 3600), Math.floor((secs % 3600) / 60), secs % 60);
+}
+
+export function shiftSolarMinutes(solar, minutes){
+	return shiftSolarSeconds(solar, minutes * 60);
 }

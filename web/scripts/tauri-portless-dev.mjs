@@ -8,7 +8,7 @@ const workspace = path.resolve(web, "..");
 const cli = path.join(web, "node_modules", "@tauri-apps", "cli", "tauri.js");
 const env = {
   ...desktopCargoEnvironment(web),
-  HOROSA_DATA_DIR: process.env.HOROSA_DATA_DIR?.trim() || path.join(workspace, ".data"),
+  XUANYU_DATA_DIR: process.env.XUANYU_DATA_DIR?.trim() || path.join(workspace, ".data"),
 };
 
 const child = spawn(process.execPath, [cli, "dev", "--no-dev-server", ...process.argv.slice(2)], {

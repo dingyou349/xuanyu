@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildVerifiedAstroRadix } from "../src/renderers/astroOriginalRadixParams";
+import { buildVerifiedAstroRadix } from "../src/renderers/astro/astroOriginalRadixParams";
 import { primaryNatalKey } from "../src/direction/primaryEventSelection";
 import { partnerToOriginalParams, timeSpaceInput } from "../src/platform/relative/relativeMobile";
 import { electionChartParams, natalParamsOf, fetchElectionPdHits } from "../src/platform/election/electionNative";

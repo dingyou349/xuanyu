@@ -1,9 +1,10 @@
 import {astroYear,civilJdnOfYmd,civilYmdOfJdn,formatCivilDate,gregJdnOfYmd,gregYmdOfJdn} from './civilCalendar';
 
 /** Match the reference civilMoment.birthMomentOfChart: civil day → local proleptic Gregorian moment. */
-export function civilBirthLocalDate(chartObj: any): Date | null {
- const rawBirth=`${chartObj?.params?.birth||''}`.trim();
- const era=chartObj?.params?.ad??chartObj?.params?.options?.ad;
+export function civilBirthLocalDate(chartObj: unknown): Date | null {
+ const root = chartObj && typeof chartObj === 'object' ? (chartObj as { params?: { birth?: unknown; ad?: unknown; options?: { ad?: unknown } } }) : null;
+ const rawBirth=`${root?.params?.birth||''}`.trim();
+ const era=root?.params?.ad??root?.params?.options?.ad;
  const birth=rawBirth && !rawBirth.startsWith('-') && Number(era)<0 ? `-${rawBirth.replace(/^\+/, '')}` : rawBirth;
  // The source dateTimeParse accepts mixed separators, partial dates, and
  // normalizes a civil reform-gap date or non-leap February 29 through JDN.

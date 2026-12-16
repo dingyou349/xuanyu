@@ -17,7 +17,7 @@ describe("Tauri local storage without a listening service", () => {
   });
 
   it("probes the native database once, even when a legacy service URL is configured", async () => {
-    (window as any).HOROSA_LOCAL_SERVICE_URL = "http://127.0.0.1:8090";
+    (window as any).XUANYU_LOCAL_SERVICE_URL = "http://127.0.0.1:8090";
     native.mockResolvedValue({ status: 200, data: {
       coreVersion: "rust-engine", storage: { engine: "sqlite", ready: true, id: "device-1" },
     } });
@@ -30,7 +30,7 @@ describe("Tauri local storage without a listening service", () => {
       method: "GET", path: "/health",
     }));
     expect(fetch).not.toHaveBeenCalled();
-    delete (window as any).HOROSA_LOCAL_SERVICE_URL;
+    delete (window as any).XUANYU_LOCAL_SERVICE_URL;
   });
 
   it("preserves status and error codes while routing archive and profile operations to IPC", async () => {

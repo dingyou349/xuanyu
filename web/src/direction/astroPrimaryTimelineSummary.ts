@@ -4,7 +4,7 @@ import type {PdEventRow} from './primaryDirectionEngine';
 import {parsePrimaryStarPoint} from './primaryStarPoint';
 
 /** Reference PDSphere's point short name, including meaningful parallel axes. */
-export function primaryTimelinePointShort(id:string):string{
+function primaryTimelinePointShort(id:string):string{
  const text=String(id||''),parts=text.split('_');
  const cn=(value:string)=>{
   if(value?.startsWith('House'))return `${value.slice(5)}宫`;

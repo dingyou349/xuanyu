@@ -23,11 +23,7 @@ use crate::tables::{self, k2};
 const ELEMS: [&str; 5] = ["木", "火", "土", "金", "水"];
 const XIANG_ORDER: [&str; 5] = ["木", "火", "土", "金", "水"];
 const POSITION_LABELS: [&str; 6] = ["兆", "木乡", "火乡", "土乡", "金乡", "水乡"];
-#[allow(dead_code)]
-const STEMS: [&str; 10] = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
-const BRANCHES: [&str; 12] = [
-    "子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥",
-];
+use xuanyu_core::shared_primitives::BRANCHES;
 #[allow(dead_code)]
 const LIUQIN_ROLES: [&str; 5] = ["兄弟", "子孙", "妻财", "官鬼", "父母"];
 const XUN_NAMES: [&str; 6] = ["甲子旬", "甲戌旬", "甲申旬", "甲午旬", "甲辰旬", "甲寅旬"];
@@ -606,7 +602,8 @@ pub fn rumu_three(
                 "本兆{}，官鬼属{}，{}月为{}之墓，盘中见{}支。",
                 zhao_elem,
                 gui_elem,
-                tables::lookup("classics", "BRANCH_MONTH", month_branch),
+                tables::lookup_int("classics", "BRANCH_MONTH", month_branch)
+                    .map(|month| month.to_string()).unwrap_or_default(),
                 gui_elem,
                 gui_elem
             )),

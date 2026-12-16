@@ -1,10 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { HolographicLayers, useHolographicMotion } from "@/components/ui/holographic-surface";
 import { LiquidTabIndicator } from "@/components/ui/liquid-tab-indicator";
 import { useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent, type Ref } from "react";
-import { TechniqueGlyph } from "./components/TechniqueGlyph";
 import { TechniqueCardSubtabs } from "./components/TechniqueCardSubtabs";
+import "./components/technique-switcher/technique-switcher-shared.css";
+import "./components/technique-switcher/technique-switcher-sheet.css";
 import { RESPONSIVE_QUERIES } from "./design/breakpoints";
 import { Icon } from "./design/icons";
 import { preferredScrollBehavior } from "./design/motion";
@@ -14,8 +14,10 @@ import { activeSubtabFor, menuForKind } from "./design/workbench";
 import { useMediaQuery } from "./hooks/useMediaQuery";
 import { matchesUserQuery, scriptTextEquals } from "./locale/scriptMode.js";
 import { useCatalogueSearchMotion } from "./pages/technique/useCatalogueSearchMotion";
+import { WANXIANG_SCENE_FILTERS } from "./pages/technique/wanxiangPlainGuide";
+import { getShellScrollContainer, scrollShellTo, subscribeShellScroll } from "./shell/shellScroll";
 import type { ModuleDefinition } from "./types";
-import "./MobileTechniquesPage.css";
+import "./mobile-techniques-page.css";
 
 type SelectDirectoryTarget = (menu: string, subtab?: string, view?: string) => void;
 
@@ -34,35 +36,41 @@ function chapterOffset(nav: HTMLElement, desktop: boolean) {
   return stickyTop + gap + (desktop ? 0 : nav.offsetHeight);
 }
 
-function TechniqueCard({ entry, current, subtabId, query, theme, onSelectTechnique, onSelectTarget }: {
+function TechniqueCard({ entry, current, subtabId, query, onSelectTechnique, onSelectTarget }: {
   entry: TechniqueDirectoryEntry;
   current: boolean;
   subtabId?: string;
   query: string;
-  theme: string;
   onSelectTechnique: (kind: string) => void;
   onSelectTarget: SelectDirectoryTarget;
 }) {
   const { kind, label, menu, description } = entry;
   const titleId = useId();
   return (
-    <div className="catalog-tile-slot xy-holographic-slot" data-catalog-entry={entry.id} data-catalog-family={!!menu?.subtabs?.length || undefined}>
-      <article className="mobile-technique-card xy-technique-card xy-holographic-card" data-solid-glass="card" data-active={current || undefined}>
-        <HolographicLayers />
-        <Button unstyled
-          type="button"
-          className={`mobile-vertical-technique-tile ${current ? "selected" : ""}`}
-          onClick={() => menu ? onSelectTarget(menu.id) : onSelectTechnique(kind)}
-          aria-current={current ? "true" : undefined}
-          aria-labelledby={titleId}
-          aria-description={description}
-        >
-          <span className="xy-technique-card-icon">
-            <TechniqueGlyph kind={menu?.id === "direction" ? menu.id : kind} theme={theme} size={24} className="tile-glyph" />
+    <div className="catalog-tile-slot" data-catalog-entry={entry.id} data-catalog-family={!!menu?.subtabs?.length || undefined}>
+      <article className="xy-ts-card is-directory mobile-technique-card xy-technique-card" data-active={current || undefined}>
+        <div className="xy-wx-card-head">
+          <Button unstyled
+            type="button"
+            className={`mobile-vertical-technique-tile ${current ? "selected" : ""}`}
+            onClick={() => menu ? onSelectTarget(menu.id) : onSelectTechnique(kind)}
+            aria-current={current ? "true" : undefined}
+            aria-labelledby={titleId}
+            aria-description={description}
+          >
+            <span className={`xy-ts-icon-badge xy-technique-card-icon${current ? " is-active" : ""}`}>
+              <Icon name={entry.menu?.icon ?? "sparkle"} size={17} className="tile-glyph" />
+            </span>
+            <span className="tile-name-label min-w-0 flex-auto" id={titleId}>{label}</span>
+          </Button>
+          <span className="xy-wx-card-meta" aria-hidden="true">
+            {menu?.subtabs?.length ? (
+              <span className="xy-wx-family-count">{menu.subtabs.length} 项</span>
+            ) : null}
+            <Icon name="chevron" size={14} className="catalog-tile-chevron" />
           </span>
-          <span className="tile-name-label min-w-0 flex-auto" id={titleId}>{label}</span>
-          <Icon name="chevron" size={14} className="catalog-tile-chevron" />
-        </Button>
+        </div>
+        {entry.plainSummary ? <p className="xy-wx-card-summary">{entry.plainSummary}</p> : null}
         {menu?.subtabs ? (
           <TechniqueCardSubtabs
             label={label}
@@ -89,7 +97,7 @@ export function MobileTechniquesPage({
   subtabId,
   onSelectTechnique,
   onSelectTarget,
-  theme = "ink",
+  theme: _theme = "ink",
   ref,
 }: {
   modules: ModuleDefinition[];
@@ -102,7 +110,9 @@ export function MobileTechniquesPage({
   ref?: Ref<TechniqueLibraryHandle>;
 }) {
   const [currentLocation, setCurrentLocation] = useState<DirectoryLocation>("all");
+  const [navCondensed, setNavCondensed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeScene, setActiveScene] = useState<string | null>(null);
   const libraryId = useId();
   const searchRef = useRef<HTMLInputElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -110,18 +120,19 @@ export function MobileTechniquesPage({
   const navRef = useRef<HTMLElement>(null);
   const chapterRefs = useRef<Partial<Record<DirectoryChapter, HTMLElement | null>>>({});
   const composing = useRef(false);
-  useHolographicMotion(sectionRef);
   const desktop = useMediaQuery(RESPONSIVE_QUERIES.shellDesktop);
   const needle = searchQuery.trim().normalize("NFKC");
   const searchMotion = useCatalogueSearchMotion(needle, desktop);
   const entries = useMemo(() => techniqueDirectory(modules), [modules]);
   const scrollToLocation = useCallback((location: DirectoryLocation, target: HTMLElement, offset: number) => {
-    const root = document.scrollingElement;
+    const container = getShellScrollContainer();
+    const root = container ?? document.scrollingElement;
     if (root?.clientHeight) {
+      const containerTop = container ? container.getBoundingClientRect().top : 0;
       const top = Math.max(0, Math.min(root.scrollHeight - root.clientHeight,
-        root.scrollTop + target.getBoundingClientRect().top - offset));
+        root.scrollTop + (target.getBoundingClientRect().top - containerTop) - offset));
       const moving = Math.abs(top - root.scrollTop) > 1;
-      window.scrollTo({ top, behavior: moving ? preferredScrollBehavior() : "instant" });
+      scrollShellTo({ top, behavior: moving ? preferredScrollBehavior() : "instant" });
       if (moving) return;
     }
     setCurrentLocation(location);
@@ -137,14 +148,34 @@ export function MobileTechniquesPage({
     browse(menuId) {
       const entry = menuId ? entries.find(item => item.id === menuId) : undefined;
       searchMotion.cancel();
+      setActiveScene(null);
       setSearchQuery(entry?.label ?? "");
       openOverview();
     },
   }), [entries, openOverview, searchMotion.cancel]);
-  const matches = useMemo(() => entries.filter(entry =>
-    !needle || matchesUserQuery(`${entry.label} ${entry.keywords}`, needle)
-      || entry.menu?.subtabs?.some(tab => matchesTechniqueSubtab(tab, needle) || matchingTechniqueViews(tab, needle).length > 0),
-  ), [entries, needle]);
+  useEffect(() => {
+    const handleShortcut = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) {
+        return;
+      }
+      if (!searchRef.current) return;
+      event.preventDefault();
+      searchRef.current.focus();
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
+  const activeSceneFilter = useMemo(
+    () => (activeScene ? WANXIANG_SCENE_FILTERS.find(item => item.id === activeScene) ?? null : null),
+    [activeScene],
+  );
+  const matches = useMemo(() => entries.filter(entry => {
+    if (activeSceneFilter && !activeSceneFilter.entryIds.includes(entry.id)) return false;
+    return !needle || matchesUserQuery(`${entry.label} ${entry.keywords}`, needle)
+      || entry.menu?.subtabs?.some(tab => matchesTechniqueSubtab(tab, needle) || matchingTechniqueViews(tab, needle).length > 0);
+  }), [activeSceneFilter, entries, needle]);
   const chapters = useMemo(() => TECHNIQUE_DIRECTORY_GROUPS.map(group => ({
     ...group,
     entries: matches.filter(entry => entry.group === group.id),
@@ -161,19 +192,25 @@ export function MobileTechniquesPage({
     let frame: number | undefined;
     const measure = () => {
       frame = undefined;
-      const root = document.scrollingElement;
+      const container = getShellScrollContainer();
+      const root = container ?? document.scrollingElement;
       if (!root || !nav.offsetHeight) return;
+      const containerTop = container ? container.getBoundingClientRect().top : 0;
       let location: DirectoryLocation = "all";
       if (root.scrollTop > 0) {
         const line = chapterOffset(nav, desktop);
         const atBottom = root.scrollHeight - root.clientHeight - root.scrollTop <= 1;
         for (const { id, node } of sections) {
-          const { top } = node.getBoundingClientRect();
+          const top = node.getBoundingClientRect().top - containerTop;
           // A short final chapter can reach the viewport without reaching the reading line.
           if (top <= line + 1 || (atBottom && top < root.clientHeight)) location = id;
         }
       }
       setCurrentLocation(location);
+      setNavCondensed((prev) => {
+        const next = !desktop && root.scrollTop > 120;
+        return prev === next ? prev : next;
+      });
     };
     const schedule = () => {
       frame ??= requestAnimationFrame(measure);
@@ -182,16 +219,29 @@ export function MobileTechniquesPage({
     resize?.observe(nav);
     resize?.observe(library);
     for (const { node } of sections) resize?.observe(node);
-    window.addEventListener("scroll", schedule, { passive: true });
+    const unsubscribeScroll = subscribeShellScroll(schedule, { passive: true });
     window.addEventListener("resize", schedule);
     schedule();
     return () => {
       if (frame !== undefined) cancelAnimationFrame(frame);
       resize?.disconnect();
-      window.removeEventListener("scroll", schedule);
+      unsubscribeScroll();
       window.removeEventListener("resize", schedule);
     };
   }, [chapters, desktop]);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav || desktop) return;
+    const activePill = nav.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!activePill || nav.scrollWidth <= nav.clientWidth) return;
+    const targetLeft = activePill.offsetLeft - (nav.clientWidth - activePill.offsetWidth) / 2;
+    const maxLeft = nav.scrollWidth - nav.clientWidth;
+    const clamped = Math.max(0, Math.min(maxLeft, targetLeft));
+    if (Math.abs(nav.scrollLeft - clamped) > 2) {
+      nav.scrollTo?.({ left: clamped, behavior: preferredScrollBehavior() });
+    }
+  }, [currentLocation, desktop, navCondensed, matches.length]);
 
   function jumpToChapter(id: DirectoryChapter) {
     const chapter = chapterRefs.current[id];
@@ -224,12 +274,18 @@ export function MobileTechniquesPage({
     setCurrentLocation("all");
   }
 
+  function toggleScene(id: string) {
+    searchMotion.capture();
+    setActiveScene(prev => prev === id ? null : id);
+    setCurrentLocation("all");
+  }
+
   function renderCard(entry: TechniqueDirectoryEntry) {
     const current = entry.menu ? entry.id === menuId : entry.kind === kind;
     const selectedTab = current ? activeSubtabFor(entry.menu, { tabId: subtabId, kind })?.id : undefined;
     const childQuery = scriptTextEquals(entry.label, needle) ? "" : needle;
     return <TechniqueCard key={entry.id} entry={entry} current={current} subtabId={selectedTab} query={childQuery}
-      theme={theme} onSelectTechnique={onSelectTechnique} onSelectTarget={onSelectTarget} />;
+      onSelectTechnique={onSelectTechnique} onSelectTarget={onSelectTarget} />;
   }
 
   return (
@@ -252,7 +308,7 @@ export function MobileTechniquesPage({
                 composing.current = false;
                 if (event.currentTarget.value !== searchQuery) updateSearch(event.currentTarget.value);
               }}
-              placeholder="搜索技法、子页或别称"
+              placeholder="搜索技法、子页或日常问题"
               aria-label="搜索排盘技法"
             />
             {searchQuery && (
@@ -263,11 +319,31 @@ export function MobileTechniquesPage({
             )}
           </div>
         </div>
+        <div className="xy-ts-scene-row xy-wx-scene-filters" role="group" aria-label="按生活场景快筛">
+          {WANXIANG_SCENE_FILTERS.map((scene) => {
+            const pressed = activeScene === scene.id;
+            return (
+              <button
+                key={scene.id}
+                type="button"
+                className="xy-ts-scene-pill xy-wx-scene-pill"
+                aria-pressed={pressed}
+                onClick={() => toggleScene(scene.id)}
+              >
+                <Icon name={scene.icon} size={13} aria-hidden="true" />
+                <span>{scene.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </header>
 
       <div className="mobile-realm-directory">
         <nav ref={navRef} className="mobile-realms-tab-strip xy-shared-tab-list xy-has-tab-indicator"
-          aria-label="术数境界分类" data-orientation={desktop ? "vertical" : "horizontal"} onKeyDown={handleRealmKeyDown}>
+          aria-label="术数境界分类" data-orientation={desktop ? "vertical" : "horizontal"}
+          data-condensed={!desktop && navCondensed ? "true" : undefined}
+          data-edge-swipe-ignore={!desktop ? "true" : undefined}
+          onKeyDown={handleRealmKeyDown}>
           {DIRECTORY_LOCATIONS.map(({ id, label, icon }) => {
             const count = id === "all" ? matches.length : chapters.find(chapter => chapter.id === id)?.entries.length ?? 0;
             const disabled = id !== "all" && count === 0;
@@ -287,7 +363,7 @@ export function MobileTechniquesPage({
         </nav>
 
         <div className="mobile-realm-panel">
-          {needle ? <p className="catalog-search-summary" role="status">找到 {matches.length} 个入口</p> : null}
+          {(needle || activeScene) ? <p className="catalog-search-summary" role="status">找到 {matches.length} 个入口</p> : null}
           <div ref={searchMotion.listRef} className="mobile-technique-cards-stream" role="group" aria-label="术数技法列表"
             onPointerDownCapture={(event) => searchMotion.holdCard(event.target, event.pointerId)}
             onFocusCapture={(event) => { if (event.target.matches(":focus-visible")) searchMotion.cancel(); }}>
@@ -296,25 +372,19 @@ export function MobileTechniquesPage({
               const id = `${libraryId}-${group.id}`;
               const direct = group.entries.filter(entry => entry.menu && !entry.menu.subtabs?.length);
               const families = group.entries.filter(entry => entry.menu?.subtabs?.length);
-              const independent = group.entries.filter(entry => !entry.menu);
               return (
                 <section key={group.id} id={id} aria-labelledby={`${id}-title`}
                   ref={node => { chapterRefs.current[group.id] = node; }} className="mobile-page-realm-section">
                   <div className="mobile-realm-fixed-heading-bar">
                     <div className="heading-badge-wrap">
-                      <span className="heading-badge"><Icon name={group.icon} size={15} /></span>
+                      <span className="xy-wx-chapter-bar" aria-hidden="true" />
                       <h3 id={`${id}-title`} className="heading-name" tabIndex={-1}>{group.label}</h3>
                     </div>
+                    <span className="xy-wx-chapter-line" aria-hidden="true" />
                     <span className="heading-count">{group.entries.length} 项</span>
                   </div>
                   {direct.length > 0 && <div className="mobile-realm-tiles-grid">{direct.map(renderCard)}</div>}
                   {families.length > 0 && <div className="mobile-realm-tiles-grid catalog-group-grid">{families.map(renderCard)}</div>}
-                  {independent.length > 0 && (
-                    <div className="catalog-independent">
-                      <h4>专项计算</h4>
-                      <div className="mobile-realm-tiles-grid">{independent.map(renderCard)}</div>
-                    </div>
-                  )}
                 </section>
               );
             })}
@@ -322,6 +392,7 @@ export function MobileTechniquesPage({
               <div className="mobile-no-results">
                 <p>未发现符合搜索条件的术数技法。</p>
                 <Button variant="outline" type="button" onClick={() => {
+                  setActiveScene(null);
                   updateSearch("");
                   searchRef.current?.focus();
                 }}>清除筛选</Button>

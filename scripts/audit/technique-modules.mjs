@@ -6,8 +6,8 @@
 //   node scripts/audit/technique-modules.mjs --check    # 门禁：新增 kind 未登记 / 模块文件消失 / 行数漂移>20%
 //
 // 数据来源（全部实测，不凭记忆）：
-//   1) rust/horosa-contract/src/lib.rs  has_legacy() 的 kind 全集 + calculate_legacy_at() 分派（只做一致性校验）
-//   2) rust/horosa-contract/src/*.rs     行数 / 每 kind 入口函数行号 / 多技法文件的 legacy() 内部 arm
+//   1) rust/xuanyu-contract/src/lib.rs  has_legacy() 的 kind 全集 + calculate_legacy_at() 分派（只做一致性校验）
+//   2) rust/xuanyu-contract/src/*.rs     行数 / 每 kind 入口函数行号 / 多技法文件的 legacy() 内部 arm
 //   3) rust/server-rs/tests/goldens/SUMMARY.json  每 kind 金标例数
 //   4) 参考工程（REF_BASE）里的实现入口行号，登记在 REG 表
 import fs from 'node:fs';
@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = path.join(ROOT, '.artifacts', 'technique-modules.json');
-const LIB = 'rust/horosa-contract/src/lib.rs';
+const LIB = 'rust/xuanyu-contract/src/lib.rs';
 const SUMMARY = 'rust/server-rs/tests/goldens/SUMMARY.json';
 const REF_BASE = 'C:/Users/mi/Desktop/Horosa/Horosa-Web-App-comprehensively-improved-Windows/local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c';
 
@@ -24,7 +24,7 @@ const REF_BASE = 'C:/Users/mi/Desktop/Horosa/Horosa-Web-App-comprehensively-impr
 const TYPE_DIR = { A: 'a-java-native', B: 'b-vendor-python', C: 'c-python-core', D: 'd-frontend-js' };
 
 // kind 底账：type / 分派模块 / 分派函数 / 本仓入口符号 / 参考实现入口 / 单技法测试函数名（'' = 无）
-// ref 路径相对 REF_BASE；module 为 horosa-contract 内文件名（不含 .rs）或 'horosa-qimen/lingqi_engine'
+// ref 路径相对 REF_BASE；module 为 xuanyu-contract 内文件名（不含 .rs）或 'xuanyu-qimen/lingqi_engine'
 const REG = [
   { kind: 'bazi',            type: 'A', module: 'bazi_ziwei',       fn: 'legacy',  entry: 'bazi',            ref: 'astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/model/BaZi.java:347', test: '' },
   { kind: 'ziwei',           type: 'A', module: 'bazi_ziwei',       fn: 'legacy',  entry: 'ziwei',           ref: 'astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/model/ZiWeiChart.java:70', test: '' },
@@ -68,7 +68,7 @@ const REG = [
   { kind: 'zodiacalrelease', type: 'C', module: 'astro_predictive', fn: 'legacy',  entry: 'zodiacalrelease', ref: 'astropy/astrostudy/perpredict.py:2357', test: 'zodiacalrelease_golden' },
   { kind: 'chart3d',         type: 'C', module: 'chart3d',          fn: 'legacy',  entry: 'legacy',          ref: 'astropy/astrostudy/chart3d.py:333', test: '' },
 
-  { kind: 'lingqijing',      type: 'D', module: 'horosa-qimen/lingqi_engine', fn: 'compute_lingqi', entry: 'compute_lingqi', ref: 'astrostudyui/src/components/lingqi/LingQiMain.js:196', test: '' }
+  { kind: 'lingqijing',      type: 'D', module: 'xuanyu-qimen/lingqi_engine', fn: 'compute_lingqi', entry: 'compute_lingqi', ref: 'astrostudyui/src/components/lingqi/LingQiMain.js:196', test: '' }
 ];
 
 function readText(p) { return fs.readFileSync(path.join(ROOT, p), 'utf8'); }
@@ -77,12 +77,12 @@ function exists(p) { return fs.existsSync(path.join(ROOT, p)); }
 function stripComments(t) { return t.split('\n').map(function (l) { const i = l.indexOf('//'); return i >= 0 ? l.slice(0, i) : l; }).join('\n'); }
 
 function modulePath(mod) {
-  if (mod === 'horosa-qimen/lingqi_engine') return 'rust/horosa-qimen/src/lingqi_engine.rs';
-  const p = 'rust/horosa-contract/src/' + mod + '.rs';
+  if (mod === 'xuanyu-qimen/lingqi_engine') return 'rust/xuanyu-qimen/src/lingqi_engine.rs';
+  const p = 'rust/xuanyu-contract/src/' + mod + '.rs';
   if (exists(p)) return p;
-  const sub = 'rust/horosa-contract/src/' + mod + '.rs';
+  const sub = 'rust/xuanyu-contract/src/' + mod + '.rs';
   if (exists(sub)) return sub;
-  return 'rust/horosa-contract/src/' + mod.split('/')[0] + '/' + mod.split('/')[1] + '.rs';
+  return 'rust/xuanyu-contract/src/' + mod.split('/')[0] + '/' + mod.split('/')[1] + '.rs';
 }
 
 function detectHasLegacy() {
@@ -207,7 +207,7 @@ function listRsFiles(dir, acc) {
 
 function scanGoldenTests() {
   const map = {};
-  const roots = ['rust/horosa-contract/src', 'rust/horosa-qimen/src'];
+  const roots = ['rust/xuanyu-contract/src', 'rust/xuanyu-qimen/src'];
   for (const root of roots) {
     for (const f of listRsFiles(root)) {
       const text = readText(f);
@@ -285,16 +285,16 @@ for (const r of REG) {
   }
   const callees = info && entry ? calleesOf(text, entry.line, info.defs) : [];
   for (const helper of ['java_args', 'engine_params', 'calculate_engine_error']) {
-    if (text.indexOf(helper + '(') >= 0) sharedNames.push('rust/horosa-contract/src/lib.rs:' + helper);
+    if (text.indexOf(helper + '(') >= 0) sharedNames.push('rust/xuanyu-contract/src/lib.rs:' + helper);
   }
-  sharedNames.push('rust/horosa-contract/src/goldens.rs');
+  sharedNames.push('rust/xuanyu-contract/src/goldens.rs');
   const testFn = r.test || '';
   const testHit = testFn ? goldenTests[testFn] : null;
   rows.push({
     kind: r.kind,
     type: r.type,
     referenceImpl: r.ref,
-    crate: r.module === 'horosa-qimen/lingqi_engine' ? 'horosa-qimen' : 'horosa-contract',
+    crate: r.module === 'xuanyu-qimen/lingqi_engine' ? 'xuanyu-qimen' : 'xuanyu-contract',
     moduleFile: mp,
     moduleLines: info ? info.moduleLines : (exists(mp) ? lineCount(mp) : 0),
     entrySymbol: r.entry,
@@ -307,9 +307,9 @@ for (const r of REG) {
     hasDedicatedTest: !!testHit,
     testFile: testHit ? testHit.file + ':' + testHit.line : null,
     testCommand: testHit
-      ? 'cargo test -p horosa-contract --lib ' + testFn
-      : 'cargo test --manifest-path rust/server-rs/Cargo.toml --test bff_goldens # HOROSA_GOLDEN_KINDS=' + r.kind,
-    splitTarget: 'rust/horosa-contract/src/kinds/' + TYPE_DIR[r.type] + '/' + (r.kind === 'liureng-gods' ? 'liureng' : r.kind) + '.rs'
+      ? 'cargo test -p xuanyu-contract --lib ' + testFn
+      : 'cargo test --manifest-path rust/server-rs/Cargo.toml --test bff_goldens # XUANYU_GOLDEN_KINDS=' + r.kind,
+    splitTarget: 'rust/xuanyu-contract/src/kinds/' + TYPE_DIR[r.type] + '/' + (r.kind === 'liureng-gods' ? 'liureng' : r.kind) + '.rs'
   });
 }
 
@@ -364,13 +364,13 @@ for (const mod of Object.keys(moduleInfo)) {
     sharedHelpers: info.shared,
     testStart: info.testStart || 0,
     dataAnchors: info.dataAnchors,
-    splitTargets: byModule[mod].map(function (r) { return r.kind + ' -> ' + 'rust/horosa-contract/src/kinds/' + TYPE_DIR[r.type] + '/' + (r.kind === 'liureng-gods' ? 'liureng' : r.kind) + '.rs'; })
+    splitTargets: byModule[mod].map(function (r) { return r.kind + ' -> ' + 'rust/xuanyu-contract/src/kinds/' + TYPE_DIR[r.type] + '/' + (r.kind === 'liureng-gods' ? 'liureng' : r.kind) + '.rs'; })
   });
 }
 
 const totalGoldens = rows.reduce(function (a, r) { return a + r.goldenCases; }, 0);
 const payload = {
-  schema: 'horosa.technique-modules/1',
+  schema: 'xuanyu.technique-modules/1',
   generatedAt: new Date().toISOString(),
   tool: 'scripts/audit/technique-modules.mjs',
   definitions: {
@@ -379,7 +379,7 @@ const payload = {
     entryLine: '该 kind 在 moduleFile 内的实现入口函数行号（分组模块为该 kind 的私有实现函数行号）',
     dispatchFn: 'lib.rs calculate_legacy_at 指向的函数（legacy/legacy_at = 分组入口，kind 在模块内部再分派）',
     sharedFiles: '该 kind 依赖的跨技法共享件（文件:函数）；goldens.rs 为金标比对辅助',
-    hasDedicatedTest: 'rust/horosa-contract/src 或 rust/horosa-qimen/src 内是否存在 #[test] fn <kind>_golden（testFile 给文件:行）',
+    hasDedicatedTest: 'rust/xuanyu-contract/src 或 rust/xuanyu-qimen/src 内是否存在 #[test] fn <kind>_golden（testFile 给文件:行）',
     splitTarget: '按类型迁移纲领 §3 的目标一技法一文件路径'
   },
   referenceBase: REF_BASE,

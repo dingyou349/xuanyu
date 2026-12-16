@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { sha256, occurrences, undoNormalizations, bodyOf } from "./helpers/vendoredSourceParity";
 import { restoreProjectDisplaySource } from "./helpers/restoreProjectDisplaySource";
-import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import oracle from "./fixtures/mundane-original-source-oracle.json";
@@ -30,42 +30,7 @@ const SHIMS = (META.shims || {}) as Record<string, any>;
 const CASES = oracle.cases as Case[];
 const ROOT = path.resolve(process.cwd(), "src/platform/mundane");
 
-const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
-
-function occurrences(text: string, needle: string): number {
-  if (!needle) return 0;
-  let n = 0;
-  let at = text.indexOf(needle);
-  while (at >= 0) {
-    n += 1;
-    at = text.indexOf(needle, at + needle.length);
-  }
-  return n;
-}
-
-/** 逆向回放声明变更：从 vendored 正文还原原版正文。任何计数不符即抛断言失败。 */
-function undoNormalizations(vendoredBody: string, ops: Op[], label: string): string {
-  let text = vendoredBody;
-  for (let i = ops.length - 1; i >= 0; i -= 1) {
-    const op = ops[i];
-    if (op.op === "sub") {
-      expect(occurrences(text, op.to), `${label} 逆向(${i}) 期望 ${op.count} 处 ${JSON.stringify(op.to)}`).toBe(op.count);
-      text = text.split(op.to).join(op.from);
-    } else {
-      expect(occurrences(text, op.anchor), `${label} 逆向(${i}) 锚点 ${JSON.stringify(op.anchor)}`).toBe(op.count);
-      expect(occurrences(text, op.text + op.anchor), `${label} 逆向(${i}) 注入文本`).toBe(op.count);
-      text = text.split(op.text + op.anchor).join(op.anchor);
-    }
-  }
-  return text;
-}
-
 /** 从 vendored 文件取正文（头 + 正文分隔标记之后的全部字节）。 */
-function bodyOf(vendoredText: string, bodyMark: string, label: string): string {
-  const at = vendoredText.indexOf(bodyMark);
-  expect(at, `${label} 缺正文开始标记`).toBeGreaterThanOrEqual(0);
-  return vendoredText.slice(at + bodyMark.length);
-}
 
 describe("世俗占星 vendored 文件 · 原版 sha256 逐文件核对", () => {
   it("每个 vendored 文件去除来源头、逆向声明变更后与原版字节一致", async () => {

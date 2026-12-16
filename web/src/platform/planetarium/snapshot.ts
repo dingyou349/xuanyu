@@ -8,8 +8,8 @@ import { registerAiSnapshot, type AiSnapshot } from "../../ai/snapshotRegistry";
 import { sevenLayerStatuses, type SevenLayerCounts } from "./sevenLayers";
 import { nodeTypeLabel, planetariumBeidou, planetariumNodes, type PlanetariumState } from "./planetariumState";
 
-export const PLANETARIUM_SNAPSHOT_ID = "planetarium.sky";
-export const PLANETARIUM_SNAPSHOT_TITLE = "天文馆天象";
+const PLANETARIUM_SNAPSHOT_ID = "planetarium.sky";
+const PLANETARIUM_SNAPSHOT_TITLE = "天文馆天象";
 
 export interface PlanetariumSnapshotInput {
 	state: PlanetariumState;
@@ -42,13 +42,13 @@ export function buildPlanetariumSnapshot(input: PlanetariumSnapshotInput): AiSna
 		? `未取数（${nodes.reason}）`
 		: `北交点 ${deg(nodes.north!.lon)}° / 南交点 ${deg(nodes.south!.lon)}°（互差 ${deg(nodes.gap)}°）· ${nodeTypeLabel(nodes.north!.nodeType)}${nodes.status === "unlabeled" ? `（${nodes.reason}）` : ""}`}`);
 	lines.push(`天象：太阳视高度 ${state.sky.sunAltitude === null ? "--" : deg(state.sky.sunAltitude)}°（${state.sky.mode}）`);
-	lines.push(`二十八宿：${state.sources.su28.ok ? `${state.traditions.su28.length} 真实距星（${state.traditions.su28.slice(0, 3).map((star: any) => star.name).join("、")}…）` : "未取数"}`);
+	lines.push(`二十八宿：${state.sources.su28.ok ? `${state.traditions.su28.length} 真实距星（${state.traditions.su28.slice(0, 3).map((star) => star.name).join("、")}…）` : "未取数"}`);
 	lines.push(`宫位：${state.sources.houses.ok ? `${state.overlays.houses.length} 宫真实宫头` : "未取数"}`);
 	// 北斗：真实值来自 chart3d beidou 段（Swiss fixstar_ut，原版 LIST_BEIDOU 七星）；
 	// 缺段/星数不足 → 显式未取数并写出真实原因（不再写「Rust 无生产者」这类过期表述）。
 	const beidou = planetariumBeidou(state.traditions.beidou, state.sources.beidou.ok, state.sources.beidou.error);
 	lines.push(`北斗：${beidou.status === "ready"
-		? `${beidou.stars.length} 星真实恒星位置（Swiss swe_fixstar_ut，LIST_BEIDOU 序：${beidou.stars.slice(0, 3).map((star: any) => star.nameZh || star.id).join("、")}…）`
+		? `${beidou.stars.length} 星真实恒星位置（Swiss swe_fixstar_ut，LIST_BEIDOU 序：${beidou.stars.slice(0, 3).map((star) => (star as { nameZh?: string; id?: string }).nameZh || star.id).join("、")}…）`
 		: `未取数（getBeiDou 口径；${beidou.reason}）`}`);
 	const statuses = sevenLayerStatuses(input.layers, input.counts);
 	lines.push(`七图层：${statuses.map((layer) => `${layer.key}${layer.on ? "开" : "关"}/${layer.status === "ready" ? layer.count : "未取数"}`).join(" · ")}`);

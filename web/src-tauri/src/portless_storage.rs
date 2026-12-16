@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use horosa_service::{
+use xuanyu_service::{
     portless::{LocalResponse, PortlessLocalApi},
     storage::Storage,
 };
@@ -42,7 +42,7 @@ pub async fn local_storage_request(
 #[tauri::command]
 pub async fn predict_pd_native(body: Value) -> Result<LocalResponse, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let (status, data) = horosa_service::predict_pd(&body);
+        let (status, data) = xuanyu_service::predict_pd(&body);
         LocalResponse { status, data }
     }).await.map_err(|error| format!("本机主限计算失败：{error}"))
 }

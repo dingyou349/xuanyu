@@ -4,7 +4,8 @@ import { render, screen, within } from "@testing-library/react";
 import { Solar } from "lunar-javascript";
 import { buildDunJiaSnapshotText, calcDunJia, panAnGan, resolveJiGong } from "../src/platform/qimen/DunJiaCalc";
 import { computeTrueSolarTime } from "../src/utils/lunarSolarUtils";
-import { QiMenNinePalaceBoard } from "../src/renderers/QiMenNinePalaceBoard";
+import { QiMenStudio } from "../src/renderers/qimen/QiMenStudio";
+import { resetStudioPreferencesForTest } from "../src/hooks/useStudioPreferences";
 import { computeQimenFull } from "../src/platform/qimen/qimenAdapter";
 
 describe("星阙 v3.15 奇门排盘", () => {
@@ -20,7 +21,7 @@ describe("星阙 v3.15 奇门排盘", () => {
     expect(kun.zhiFu).toBe("天内");
     expect(kun.cells.map((cell: any) => cell.tianGan)).toEqual(kun.cells.map((cell: any) => cell.diGan));
     expect(gen.zhiFu).toBe("天任");
-    const genHost = gen.cells.find((cell: any) => cell.palaceNum === 7);
+    const genHost = gen.cells.find((cell: any) => cell.palaceNum === 7)!;
     expect(gen.cells.find((cell: any) => cell.palaceNum === 3)).toMatchObject({ tianGan: genHost.diGan, tianXing: "任" });
     expect(resolveJiGong("yang_kun_yin_gen", "阳遁", "冬至")).toBe("坤");
     expect(resolveJiGong("yang_kun_yin_gen", "阴遁", "夏至")).toBe("艮");
@@ -151,19 +152,21 @@ describe("Test calcDunJia with 2003-11-28 16:30", () => {
       },
     });
 
-    expect(chart.result.ju).toBe("阴遁二局下元");
-    expect(chart.result.selected["干支"]).toContain("癸未年 癸亥月 乙巳日 甲申时");
-    expect(chart.result.selected["值符值使"]["值符星宫"][0]).toContain("英");
-    expect(chart.result.selected["值符值使"]["值使门宫"][0]).toContain("景");
-    expect(chart.result.realSunTime).toBe("2003-11-28 16:47:12");
-    expect(chart.result.selected["天盘"]["离"]).toBe("庚");
-    expect(chart.result.selected["地盘"]["离"]).toBe("庚");
-    expect(chart.result.selected["神"]["离"]).toBe("符");
-    expect(chart.result.selected["門"]["离"]).toBe("景门");
-    expect(chart.result.selected["星"]["离"]).toBe("天英");
+    const res = chart.result as any;
+    expect(res.ju).toBe("阴遁二局下元");
+    expect(res.selected["干支"]).toContain("癸未年 癸亥月 乙巳日 甲申时");
+    expect(res.selected["值符值使"]["值符星宫"][0]).toContain("英");
+    expect(res.selected["值符值使"]["值使门宫"][0]).toContain("景");
+    expect(res.realSunTime).toBe("2003-11-28 16:47:12");
+    expect(res.selected["天盘"]["离"]).toBe("庚");
+    expect(res.selected["地盘"]["离"]).toBe("庚");
+    expect(res.selected["神"]["离"]).toBe("符");
+    expect(res.selected["門"]["离"]).toBe("景门");
+    expect(res.selected["星"]["离"]).toBe("天英");
   });
 
-  it("should render QiMenNinePalaceBoard with 2003-11-28 16:30 chart matching XingQue screenshot 1:1", async () => {
+  it("should render QiMenStudio with 2003-11-28 16:30 chart matching XingQue screenshot 1:1", async () => {
+    resetStudioPreferencesForTest({ qimen: { mode: "pro" } });
     const { calculateChartOffline } = await import("../src/platform/offlineCalculationEngine");
     const chart = calculateChartOffline({
       kind: "qimen",
@@ -181,30 +184,25 @@ describe("Test calcDunJia with 2003-11-28 16:30", () => {
       },
     });
 
-    const { container } = render(React.createElement(QiMenNinePalaceBoard, { chart: chart as any }));
+    const { container } = render(React.createElement(QiMenStudio, { chart: chart as any }));
+    const header = screen.getByRole("region", { name: "奇门核心指标与表头" });
 
     // 1. 表头信息
-    expect(screen.getByText("2003年11月28日")).toBeInTheDocument();
-    expect(screen.getByText(/真太阳时:\s*16:47/)).toBeInTheDocument();
-    expect(screen.getByText("年")).toBeInTheDocument();
-    expect(screen.getByText("月")).toBeInTheDocument();
-    expect(screen.getByText("日")).toBeInTheDocument();
-    expect(screen.getByText("时")).toBeInTheDocument();
-    expect(container.querySelector(".dunjia-pillars-row")?.textContent).toContain("癸未");
-    expect(container.querySelector(".dunjia-pillars-row")?.textContent).toContain("癸亥");
-    expect(container.querySelector(".dunjia-pillars-row")?.textContent).toContain("乙巳");
-    expect(container.querySelector(".dunjia-pillars-row")?.textContent).toContain("甲申");
-    expect(within(screen.getByRole("region", { name: "奇门核心指标与表头" })).getByText("阴遁二局下元")).toBeInTheDocument();
-    expect(screen.getByText(/值符:天英\s*值使:景门/)).toBeInTheDocument();
-    expect(screen.getByText(/日空-寅卯/)).toBeInTheDocument();
+    expect(header).toHaveTextContent("2003年11月28日");
+    expect(header).toHaveTextContent(/真太阳时:\s*16:47/);
+    expect(container.querySelector(".qimen-pillars")?.textContent).toContain("癸未");
+    expect(container.querySelector(".qimen-pillars")?.textContent).toContain("癸亥");
+    expect(container.querySelector(".qimen-pillars")?.textContent).toContain("乙巳");
+    expect(container.querySelector(".qimen-pillars")?.textContent).toContain("甲申");
+    expect(within(header).getByText("阴遁二局下元")).toBeInTheDocument();
+    expect(header).toHaveTextContent(/值符\s*天英\s*·\s*值使\s*景门/);
+    expect(header).toHaveTextContent(/日空-寅卯/);
 
-    // 2. 左侧遁甲设置面板
-    expect(screen.getByText("遁甲设置")).toBeInTheDocument();
-    expect(screen.getByText("时间、地点与起盘选项")).toBeInTheDocument();
-    expect(screen.getByText("起盘")).toBeInTheDocument();
+    // 2. 参数抽屉入口可达
+    expect(screen.getByRole("button", { name: "参数" })).toBeInTheDocument();
 
-    // 3. 右侧透镜信息面板
-    expect(screen.getByText("遁甲信息")).toBeInTheDocument();
+    // 3. 右侧专业五舱面板
     expect(screen.getByText("全局速览")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "总览格局" })).toBeInTheDocument();
   });
 });

@@ -1,7 +1,7 @@
 export interface PersonalStyleLayers { bySubject: Record<string, string>; byTechnique: Record<string, string> }
 export interface PersonalStyleLayersRead { layers: PersonalStyleLayers; valid: boolean }
-export const PERSONAL_STYLE_LAYERS_KEY = 'horosa.ai.personalStyle.layers.v1';
-export const PERSONAL_STYLE_LAYERS_EVENT = 'horosa:ai-personal-style-layers-changed';
+export const PERSONAL_STYLE_LAYERS_KEY = 'xuanyu.ai.personalStyle.layers.v1';
+export const PERSONAL_STYLE_LAYERS_EVENT = 'xuanyu:ai-personal-style-layers-changed';
 export const PERSONAL_LAYER_LIMIT = 2000;
 export const PERSONAL_SESSION_LIMIT = 1000;
 const COMPOSED_LIMIT = 6000;

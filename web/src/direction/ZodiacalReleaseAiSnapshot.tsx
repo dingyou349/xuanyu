@@ -27,6 +27,16 @@ import {
 	buildZodialReleaseSnapshotText,
 	ZR_DEFAULT_OPTS,
 } from "../ai/original/predictive/zrSnapshot";
+import { asRecord, asUnknownArray, type AstroChartBody, type AstroPointObject, type DirectionChartLike, type UnknownRecord } from "./directionTypes";
+
+export interface ZrChartObj {
+	params: UnknownRecord;
+	chart: AstroChartBody & {
+		objects: AstroPointObject[];
+		date: { jd?: number; [key: string]: unknown };
+	};
+	lots: AstroPointObject[];
+}
 
 /**
  * 本仓命盘 `Chart` → `chartObj` 形状（`{ params, chart, lots }`）。
@@ -36,14 +46,15 @@ import {
  * 键搬运来源：原生盘结果 `r = chart.result.result ?? chart.result`（`r.chart` / `r.lots`），
  * 与 `components/result/WesternTimeLordsPanel.tsx:120-128` 取 jd/zone 的来源同一处。
  */
-export function zrChartObjFrom(chart: any): { params: any; chart: any; lots: any[] } {
-	const payload = chart && chart.result !== undefined ? chart.result : chart;
-	const r = (payload && payload.result) || payload || {};
-	const c = r.chart || (chart && chart.chart) || {};
+export function zrChartObjFrom(chart: DirectionChartLike): ZrChartObj {
+	const chartRec = asRecord(chart);
+	const payload = chartRec.result !== undefined ? asRecord(chartRec.result) : chartRec;
+	const r = payload.result !== undefined ? asRecord(payload.result) : payload;
+	const c = (r.chart !== undefined ? asRecord(r.chart) : asRecord(chartRec.chart)) as ZrChartObj["chart"];
 	// The computed chart carries the reference-formatted coordinates and actual
 	// calculation settings. Preserve input-only fields while preferring that reply.
-	const params = { ...((chart && chart.params) || {}), ...((payload && payload.params) || {}), ...(r.params || {}) };
-	const lots = Array.isArray(r.lots) ? r.lots : Array.isArray(c.lots) ? c.lots : [];
+	const params: UnknownRecord = { ...asRecord(chartRec.params), ...asRecord(payload.params), ...asRecord(r.params) };
+	const lots = (Array.isArray(r.lots) ? r.lots : asUnknownArray(c.lots)) as AstroPointObject[];
 	return { params, chart: c, lots };
 }
 
@@ -77,4 +88,3 @@ export function ZodiacalReleaseAiSnapshot({ chart }: { chart?: Chart | null }) {
 	return null;
 }
 
-export default ZodiacalReleaseAiSnapshot;

@@ -1,19 +1,24 @@
 import React from 'react';
-import {cleanup, render} from '@testing-library/react';
-import {afterEach, describe, expect, it} from 'vitest';
-import {AstroWheel} from '../src/renderers/AstroWheel';
-import {AstroDualWheel} from '../src/renderers/AstroDualWheel';
+import { render } from '@testing-library/react';
+import { beforeEach, describe, expect, it } from 'vitest';
+import {AstroWheel} from '../src/renderers/astro/AstroWheel';
+import {writeAstroWheelVisualStyle} from '../src/renderers/astro/astroWheelVisualStore';
+import {AstroDualWheel} from '../src/renderers/astro/AstroDualWheel';
 import {AstroDoubleWheel} from '../src/direction/components/AstroDoubleWheel';
 import {AstroReturnComparisonWheel} from '../src/direction/AstroReturnComparisonWheel';
 import {applyThemeCssVariables, getThemeTokens} from '../src/theme';
 import {astroWheelHouseNumber} from '../src/renderers/astro/astroWheelPresentation';
+import {resolveThemeCssToken} from './helpers/cssThemeTokens';
 
 const houses = Array.from({length:12}, (_, i) => ({id:`House${i + 1}`, lon:i * 30}));
 const objects = [{id:'Sun', lon:10}, {id:'Moon', lon:130}];
 const aspects = {normalAsp:{Sun:{Exact:[{id:'Moon', asp:120}]}}};
 const chart = {result:{chart:{objects, houses}, aspects}};
 
-afterEach(cleanup);
+beforeEach(() => {
+  localStorage.clear();
+  writeAstroWheelVisualStyle('classical');
+});
 
 describe('shared Western wheel presentation', () => {
   it('uses only a supplied house or a complete, valid set of real cusps', () => {
@@ -31,7 +36,10 @@ describe('shared Western wheel presentation', () => {
     const rim = natalSvg.querySelector('circle')!.getAttribute('stroke');
     const glyph = natalSvg.querySelector('[data-natal-glyph="Sun"]')!;
     const signColor = glyph.getAttribute('fill');
-    const font = glyph.getAttribute('font-family');
+    const vectorId = glyph.getAttribute('data-vector-planet');
+    const pathCount = glyph.querySelectorAll('path').length;
+    expect(vectorId).toBe('Sun');
+    expect(pathCount).toBeGreaterThan(0);
 
     const single = render(<AstroWheel chartData={chart} settings={{referencePalette:true,
       referenceAspects:{enabled:['Asp120'], includeOuter:true}, referenceAngleLines:false,
@@ -43,26 +51,26 @@ describe('shared Western wheel presentation', () => {
     const dual = render(<AstroDualWheel innerPoints={objects} outerPoints={objects} innerHouses={houses}/>);
     const dualSvg = dual.container.querySelector('svg')!;
     expect(dualSvg.querySelector('circle')!.getAttribute('stroke')).toBe(rim);
-    const dualGlyph = dualSvg.querySelector('.planet-node-inner text')!;
-    expect([dualGlyph.textContent, dualGlyph.getAttribute('fill'), dualGlyph.getAttribute('font-family')])
-      .toEqual([glyph.textContent, signColor, font]);
-    expect(dualSvg.querySelector('.planet-node-outer text')!.getAttribute('fill')).toBe(signColor);
+    const dualGlyph = dualSvg.querySelector('.planet-node-inner [data-vector-planet="Sun"]')!;
+    expect([dualGlyph.getAttribute('data-vector-planet'), dualGlyph.getAttribute('fill'), dualGlyph.querySelectorAll('path').length])
+      .toEqual([vectorId, signColor, pathCount]);
+    expect(dualSvg.querySelector('.planet-node-outer [data-vector-planet="Sun"]')!.getAttribute('fill')).toBe(signColor);
 
     const directed = render(<AstroDoubleWheel natalChart={chart} dirChart={chart} mode="tropical"/>);
     const directedSvg = directed.container.querySelector('svg')!;
     expect(directedSvg.querySelector('circle')!.getAttribute('stroke')).toBe(rim);
-    const directedGlyph = directedSvg.querySelector('[data-chart="natal"][data-body="Sun"] text')!;
-    expect([directedGlyph.textContent, directedGlyph.getAttribute('fill'), directedGlyph.getAttribute('font-family')])
-      .toEqual([glyph.textContent, signColor, font]);
+    const directedGlyph = directedSvg.querySelector('[data-chart="natal"][data-body="Sun"] [data-vector-planet="Sun"]')!;
+    expect([directedGlyph.getAttribute('data-vector-planet'), directedGlyph.getAttribute('fill'), directedGlyph.querySelectorAll('path').length])
+      .toEqual([vectorId, signColor, pathCount]);
 
     for (const referenceLayout of [false, true]) {
       const comparison = render(<AstroReturnComparisonWheel natal={chart} returned={chart}
         referenceLayout={referenceLayout} chartFlags={[1,16]} />);
       const comparisonSvg = comparison.container.querySelector('svg')!;
       expect(comparisonSvg.querySelector('circle')!.getAttribute('stroke')).toBe(rim);
-      const comparisonGlyph = comparisonSvg.querySelector('[data-chart="返照"][data-body="Sun"] text')!;
-      expect([comparisonGlyph.textContent, comparisonGlyph.getAttribute('fill'), comparisonGlyph.getAttribute('font-family')])
-        .toEqual([glyph.textContent, signColor, font]);
+      const comparisonGlyph = comparisonSvg.querySelector('[data-chart="返照"][data-body="Sun"] [data-vector-planet="Sun"]')!;
+      expect([comparisonGlyph.getAttribute('data-vector-planet'), comparisonGlyph.getAttribute('fill'), comparisonGlyph.querySelectorAll('path').length])
+        .toEqual([vectorId, signColor, pathCount]);
     }
   });
 
@@ -86,9 +94,13 @@ describe('shared Western wheel presentation', () => {
       const inherited=render(<AstroReturnComparisonWheel natal={chart} returned={chart}/>,{container:host});
       const rim=inherited.container.querySelector('svg circle')!;
       expect(rim.getAttribute('stroke')).toContain('--theme-ring-stroke');
-      expect(host.style.getPropertyValue('--theme-ring-stroke')).toBe(getThemeTokens('ink').chart.ringStroke);
+      expect(host.getAttribute('data-theme')).toBe('ink');
+      expect(host.getAttribute('data-horosa-appearance')).toBe('dark');
+      expect(resolveThemeCssToken(host,'--theme-ring-stroke')).toBe(getThemeTokens('ink').chart.ringStroke);
       applyThemeCssVariables('paper',host);
-      expect(host.style.getPropertyValue('--theme-ring-stroke')).toBe(getThemeTokens('paper').chart.ringStroke);
+      expect(host.getAttribute('data-theme')).toBe('paper');
+      expect(host.getAttribute('data-horosa-appearance')).toBe('light');
+      expect(resolveThemeCssToken(host,'--theme-ring-stroke')).toBe(getThemeTokens('paper').chart.ringStroke);
       expect(rim.getAttribute('stroke')).toContain('--theme-ring-stroke');
 
       const explicit=render(<AstroWheel chartData={chart} theme="ink"/>);

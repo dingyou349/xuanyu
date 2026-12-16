@@ -102,7 +102,7 @@ export const STORAGE_KEY_REGISTRY = [
 	// ── 设置/偏好(raw 整值直通,恢复=整值替换) ─────────────────────────────────────
 	{ key: 'horosa.ai.export.settings.v1', kind: 'settings', backup: true, format: 'json', label: 'AI 导出设置' },
 	{ key: 'horosa.ai.mount.techniqueDefaults.v1', kind: 'settings', backup: true, format: 'json', label: 'AI 挂载每技法默认' },
-	{ key: 'horosa.ai.analysis.ui.v3', kind: 'settings', backup: true, format: 'json', label: 'AI 分析界面偏好(当前模型、挂载勾选、会话提示等;接口密钥只在本机有效,换机需重填)' },
+	{ key: 'horosa.ai.analysis.ui.v3', kind: 'settings', backup: true, format: 'json', label: 'AI 分析界面偏好(当前模型、挂载勾选、会话提示等;访问密钥只在本机有效,换机需重填)' },
 	{ key: 'horosa.ai.agent.enabled', kind: 'settings', backup: true, format: 'text', label: 'AI 助手行动能力(默认关)' },
 	{ key: 'horosa.ai.chat.contextPolicy.v1', kind: 'settings', backup: true, format: 'json', label: 'AI 对话上下文策略' },
 	{ key: 'horosa.tz.cnUnified', kind: 'settings', backup: true, format: 'text', label: '中国大陆统一用北京时间(默认开;关掉后按各地地理时区,如新疆回到东六区)' },
@@ -281,7 +281,7 @@ export const STORAGE_KEY_REGISTRY = [
 	{ key: 'horosa.report.debugLog', kind: 'device-local', backup: false, label: '调试日志开关' },
 	{ key: 'horosa.test.third.v1', kind: 'device-local', backup: false, label: '存储自检用的临时键' },
 	{ key: 'horosaUpdateUiV2', kind: 'device-local', backup: false, label: '更新提示 UI 状态(绑定已装版本,跨机带走会骗新机)' },
-	{ key: 'Token', kind: 'device-local', backup: false, label: '登录凭据(不随备份迁移)' },
+	{ key: 'Token', kind: 'device-local', backup: false, label: '登录状态(不随备份迁移)' },
 	// 本地网页版的后端服务地址(桌面会按地址栏参数覆盖;换机带走会指错服务)
 	{ key: 'horosaLocalServerRoot', kind: 'device-local', backup: false, label: '本地网页版的后端服务地址(本机)' },
 	{ key: 'horosaLocalServerRootMode', kind: 'device-local', backup: false, label: '本地网页版的后端服务地址取法(本机)' },

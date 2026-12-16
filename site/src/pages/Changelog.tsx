@@ -1,7 +1,7 @@
-import { CHANGELOG } from "../content";
+import { CHANGELOG } from "../content/data";
 import type { Locale, SiteCopy } from "../content/types";
 import { PageHero } from "../components/PageHero";
-import { RuleMark } from "../components/Ornaments";
+import "./Changelog.css";
 
 interface Props {
   locale: Locale;
@@ -12,12 +12,21 @@ export function Changelog({ locale, copy }: Props) {
   const page = copy.changelog;
   return (
     <div className="page page--changelog">
-      <PageHero eyebrow={page.eyebrow} title={page.title} lead={page.lead} index="02" />
+      <PageHero
+        eyebrow={page.eyebrow}
+        title={page.title}
+        lead={page.lead}
+        index={`v${CHANGELOG.currentVersion}`}
+      />
 
-      <section className="release-note">
-        <p className="eyebrow">{page.releaseNoteTitle}</p>
-        <p>{page.releaseNoteText}</p>
-        <span className="release-note__version">{CHANGELOG.currentVersion}</span>
+      <section className="release-note-wrap" aria-label={page.releaseNoteTitle}>
+        <div className="release-note">
+          <div className="release-note__copy">
+            <strong>{page.releaseNoteTitle}</strong>
+            <p>{page.releaseNoteText}</p>
+          </div>
+          <span className="release-note__version">v{CHANGELOG.currentVersion}</span>
+        </div>
       </section>
 
       <div className="timeline">
@@ -25,8 +34,8 @@ export function Changelog({ locale, copy }: Props) {
           const isCurrent = entry.version === CHANGELOG.currentVersion;
           return (
             <article className="timeline-entry" key={entry.version} id={`v${entry.version.replaceAll(".", "-")}`}>
-              <div className="timeline-entry__rail">
-                <span className="timeline-entry__dot" />
+              <div className="timeline-entry__rail" aria-hidden="true">
+                <span className={`timeline-entry__dot${isCurrent ? " is-current" : ""}`} />
                 {entryIndex < CHANGELOG.entries.length - 1 ? <span className="timeline-entry__line" /> : null}
               </div>
               <div className="timeline-entry__content">
@@ -34,14 +43,16 @@ export function Changelog({ locale, copy }: Props) {
                   <div>
                     <p className="timeline-entry__version">
                       v{entry.version}
-                      {isCurrent ? <span>{page.currentLabel}</span> : null}
+                      {isCurrent ? <span className="timeline-entry__current">{page.currentLabel}</span> : null}
                     </p>
                     <h2>{locale === "zh" ? entry.titleZh : entry.titleEn}</h2>
                   </div>
                   <div className="timeline-entry__meta">
-                    <span className={`status-badge ${entry.state === "published" ? "status-badge--ready" : "status-badge--needs-backend"}`}>
+                    <span
+                      className={`status-badge ${entry.state === "published" ? "status-badge--ready" : "status-badge--upcoming"}`}
+                    >
                       <span className="status-badge__dot" aria-hidden="true" />
-                      {entry.state === "published" ? page.publishedLabel : page.unpublishedLabel}
+                      <span>{entry.state === "published" ? page.publishedLabel : page.unpublishedLabel}</span>
                     </span>
                     {entry.date ? (
                       <time dateTime={entry.date}>
@@ -57,17 +68,19 @@ export function Changelog({ locale, copy }: Props) {
 
                 <div className="timeline-sections">
                   {entry.sections.map((section) => (
-                    <section className={`timeline-section timeline-section--${section.kind}`} key={`${entry.version}-${section.kind}`}>
+                    <div
+                      key={`${entry.version}-${section.kind}`}
+                      className={`timeline-section timeline-section--${section.kind}`}
+                    >
                       <h3>{locale === "zh" ? section.titleZh : section.titleEn}</h3>
                       <ul>
                         {(locale === "zh" ? section.itemsZh : section.itemsEn).map((item) => (
                           <li key={item}>{item}</li>
                         ))}
                       </ul>
-                    </section>
+                    </div>
                   ))}
                 </div>
-                <RuleMark />
               </div>
             </article>
           );

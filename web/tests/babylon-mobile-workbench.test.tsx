@@ -12,11 +12,11 @@ const chart = { result: { params: { date: "1989/12/31", siderealAyanamsa: "aldeb
 
 beforeEach(() => {
   localStorage.removeItem("horosa.babylon.settings.v1");
-  sessionStorage.removeItem("horosa.babylon.tab.v1");
+  sessionStorage.removeItem("xuanyu.babylon.tab.v1");
   vi.stubGlobal("matchMedia", (query: string) => ({ media: query, matches: query === "(max-width: 767px)",
     addEventListener: vi.fn(), removeEventListener: vi.fn(), addListener: vi.fn(), removeListener: vi.fn(), dispatchEvent: vi.fn() }));
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); localStorage.removeItem("horosa.babylon.settings.v1"); sessionStorage.removeItem("horosa.babylon.tab.v1"); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); localStorage.removeItem("horosa.babylon.settings.v1"); sessionStorage.removeItem("xuanyu.babylon.tab.v1"); });
 
 it("手机先显示盘面，参数和判读使用同一份数据并保留选择", async () => {
   const view = render(<BabylonPanel chart={chart} referenceLayout />);

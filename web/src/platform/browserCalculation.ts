@@ -1,6 +1,11 @@
 import type { BrowserAssetGroup, BrowserCalculationAssets } from "./browserCalculationAssets";
 import type { BrowserAssetDownloadPlan, BrowserAssetProgress } from "./browserCalculationCache";
-import { browserDownloadPromptKey, reportBrowserDownload, requestBrowserDownloadConsent } from "./browserCalculationDownloads";
+import {
+  browserDownloadPromptKey,
+  reportBrowserCacheWarning,
+  reportBrowserDownload,
+  requestBrowserDownloadConsent,
+} from "./browserCalculationDownloads";
 
 export { browserCalculationAssets } from "./browserCalculationAssets";
 export type { BrowserCalculationAssets } from "./browserCalculationAssets";
@@ -13,6 +18,7 @@ export interface BrowserCalculationRequest {
   root: string;
   assets: BrowserCalculationAssets;
   bundledAssets?: boolean;
+  compiledWasm?: WebAssembly.Module;
 }
 
 export type BrowserDownloadDecision = {
@@ -28,17 +34,36 @@ type DownloadRequest = {
   plan: BrowserAssetDownloadPlan;
 };
 
+type CompiledModuleMessage = {
+  type: "wasm-module-compiled";
+  sha256: string;
+  module: WebAssembly.Module;
+};
+
+type PersistWarningMessage = {
+  id: number;
+  type: "persist-warning";
+  message: string;
+};
+
 type Reply = { id: number; status: number; json: string };
-type WorkerMessage = Reply | DownloadRequest | {
+type WorkerMessage = Reply | DownloadRequest | CompiledModuleMessage | PersistWarningMessage | {
   id: number;
   type: "asset-progress";
   group: BrowserAssetGroup;
   progress: BrowserAssetProgress | null;
 };
+
 type PendingCalculation = {
   request: BrowserCalculationRequest;
   finish: (response: Response) => void;
   consent?: AbortController;
+  slot?: ChartWorkerSlot;
+};
+
+type ChartWorkerSlot = {
+  worker: Worker;
+  pendingIds: Set<number>;
 };
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -85,11 +110,25 @@ const downloadDecisions = new Map<BrowserAssetGroup, { key: string; throughId: n
 const CHART_DOWNLOAD_KEY = "calculation:chart";
 const SEARCH_DOWNLOAD_KEY = "calculation:search";
 const SEARCH_WORKER_IDLE_MS = 10_000;
-let chartWorker: Worker | undefined;
+const chartSlots: ChartWorkerSlot[] = [];
+let compiledWasm: { sha256: string; module: WebAssembly.Module } | undefined;
 let searchWorker: Worker | undefined;
 let activeSearch: number | undefined;
 let searchIdleTimer: ReturnType<typeof setTimeout> | undefined;
 let nextId = 0;
+
+/**
+ * 桌面多核且内存充裕（>= 4 核且 >= 4 GiB）允许扩展至 2 个并行排盘 Worker；
+ * 移动或低配设备保持 1 个排盘 Worker，避免并行实例化占用双倍线性内存。
+ */
+function maxChartWorkers(): number {
+  if (typeof navigator === "undefined") return 1;
+  const cores = typeof navigator.hardwareConcurrency === "number" ? navigator.hardwareConcurrency : 2;
+  const memory = typeof (navigator as { deviceMemory?: number }).deviceMemory === "number"
+    ? (navigator as { deviceMemory?: number }).deviceMemory!
+    : 4;
+  return cores >= 4 && memory >= 4 ? 2 : 1;
+}
 
 function createWorker(): Worker {
   return new Worker(new URL("./browserCalculation.worker.ts", import.meta.url), { type: "module" });
@@ -106,8 +145,9 @@ function requestDownloadConsent(worker: Worker, pending: Map<number, PendingCalc
     }
   };
   if (!calculation) { send(false); return; }
-  // Installed Android and Harmony assets are served from the app bundle.
-  if (calculation.request.bundledAssets) { send(true); return; }
+  // 核心排盘引擎（WASM + 现代星历）免弹窗静默下载并仅在顶栏显示进度；
+  // 仅超远历史星历（>100MB，group === "history"）保留用户显式确认弹窗。
+  if (calculation.request.bundledAssets || group === "core") { send(true); return; }
 
   const key = browserDownloadPromptKey(group, plan);
   const previous = downloadDecisions.get(group);
@@ -130,6 +170,14 @@ function requestDownloadConsent(worker: Worker, pending: Map<number, PendingCalc
 }
 
 function finishReply(worker: Worker, pending: Map<number, PendingCalculation>, reply: WorkerMessage, downloadKey: string): void {
+  if ("type" in reply && reply.type === "wasm-module-compiled") {
+    compiledWasm = { sha256: reply.sha256, module: reply.module };
+    return;
+  }
+  if ("type" in reply && reply.type === "persist-warning") {
+    reportBrowserCacheWarning(reply.message);
+    return;
+  }
   if ("type" in reply && reply.type === "asset-download-request") {
     requestDownloadConsent(worker, pending, reply);
     return;
@@ -145,23 +193,44 @@ function finishReply(worker: Worker, pending: Map<number, PendingCalculation>, r
   calculation.finish(new Response(body, { status: reply.status, headers: { "Content-Type": "application/json" } }));
 }
 
-function getChartWorker(): Worker {
-  if (chartWorker) return chartWorker;
+function spawnChartSlot(): ChartWorkerSlot {
   const instance = createWorker();
+  const slot: ChartWorkerSlot = { worker: instance, pendingIds: new Set() };
   instance.onmessage = (event: MessageEvent<WorkerMessage>) => {
-    if (chartWorker === instance) finishReply(instance, charts, event.data, CHART_DOWNLOAD_KEY);
+    if (chartSlots.includes(slot)) finishReply(instance, charts, event.data, CHART_DOWNLOAD_KEY);
   };
   const failed = (event: Event) => {
     event.preventDefault();
-    if (chartWorker !== instance) return;
+    const index = chartSlots.indexOf(slot);
+    if (index === -1) return;
+    chartSlots.splice(index, 1);
     instance.terminate();
-    chartWorker = undefined;
-    for (const calculation of charts.values()) calculation.finish(browserCalculationUnavailable());
+    for (const id of [...slot.pendingIds]) {
+      charts.get(id)?.finish(browserCalculationUnavailable());
+    }
   };
   instance.onerror = failed;
   instance.onmessageerror = failed;
-  chartWorker = instance;
-  return instance;
+  chartSlots.push(slot);
+  return slot;
+}
+
+function selectChartSlot(assets: BrowserCalculationAssets): ChartWorkerSlot {
+  if (chartSlots.length === 0) return spawnChartSlot();
+  let leastLoaded = chartSlots[0];
+  for (const slot of chartSlots) {
+    if (slot.pendingIds.size < leastLoaded.pendingIds.size) leastLoaded = slot;
+  }
+  // 仅当首份 WebAssembly.Module 已编译就绪且当前 Worker 繁忙时，才懒启动第 2 个并行排盘 Worker，
+  // 杜绝冷启动阶段重复下载或重复编译 44MB WASM。
+  const canScaleOut =
+    leastLoaded.pendingIds.size > 0 &&
+    chartSlots.length < maxChartWorkers() &&
+    compiledWasm?.sha256 === assets.wasm.sha256;
+  if (canScaleOut) {
+    return spawnChartSlot();
+  }
+  return leastLoaded;
 }
 
 function clearSearchIdleTimer(): void {
@@ -179,7 +248,14 @@ function getSearchWorker(): Worker {
   if (searchWorker) return searchWorker;
   const instance = createWorker();
   instance.onmessage = (event: MessageEvent<WorkerMessage>) => {
-    if (searchWorker === instance && event.data.id === activeSearch) finishReply(instance, searches, event.data, SEARCH_DOWNLOAD_KEY);
+    if (searchWorker !== instance) return;
+    if ("type" in event.data && event.data.type === "wasm-module-compiled") {
+      finishReply(instance, searches, event.data, SEARCH_DOWNLOAD_KEY);
+      return;
+    }
+    if ("id" in event.data && event.data.id === activeSearch) {
+      finishReply(instance, searches, event.data, SEARCH_DOWNLOAD_KEY);
+    }
   };
   const failed = (event: Event) => {
     event.preventDefault();
@@ -207,7 +283,11 @@ function runNextSearch(): void {
   clearSearchIdleTimer();
   activeSearch = next.request.id;
   try {
-    getSearchWorker().postMessage(next.request);
+    const payload =
+      compiledWasm?.sha256 === next.request.assets.wasm.sha256 && !next.request.compiledWasm
+        ? { ...next.request, compiledWasm: compiledWasm.module }
+        : next.request;
+    getSearchWorker().postMessage(payload);
   } catch {
     stopSearchWorker();
     next.finish(browserCalculationUnavailable());
@@ -234,13 +314,17 @@ export function calculateInBrowser(
   return new Promise((resolve, reject) => {
     const id = ++nextId;
     const query = url.search ? Object.fromEntries(url.searchParams) : undefined;
-    const request = {
+    const sharedModule = compiledWasm?.sha256 === assets.wasm.sha256 ? compiledWasm.module : undefined;
+    const request: BrowserCalculationRequest = {
       id, path: url.pathname, body, query, assets,
       root: new URL(".", bundledAssets ? window.location.href : document.baseURI).href,
       ...(bundledAssets ? { bundledAssets } : {}),
+      ...(sharedModule ? { compiledWasm: sharedModule } : {}),
     };
     const cleanup = () => {
-      pending.get(id)?.consent?.abort();
+      const entry = pending.get(id);
+      entry?.consent?.abort();
+      entry?.slot?.pendingIds.delete(id);
       pending.delete(id);
       if (search ? activeSearch === id : pending.size === 0) {
         reportBrowserDownload(search ? SEARCH_DOWNLOAD_KEY : CHART_DOWNLOAD_KEY, "core", "calculation", null);
@@ -258,11 +342,18 @@ export function calculateInBrowser(
       reject(abortError());
     };
     const finish = (response: Response) => { cleanup(); resolve(response); };
-    pending.set(id, { request, finish });
+    const entry: PendingCalculation = { request, finish };
+    pending.set(id, entry);
     signal?.addEventListener("abort", abort, { once: true });
     try {
-      if (search) runNextSearch();
-      else getChartWorker().postMessage(request);
+      if (search) {
+        runNextSearch();
+      } else {
+        const slot = selectChartSlot(assets);
+        entry.slot = slot;
+        slot.pendingIds.add(id);
+        slot.worker.postMessage(request);
+      }
     } catch {
       finish(browserCalculationUnavailable());
     }

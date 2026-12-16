@@ -1,9 +1,10 @@
-import {afterEach,beforeEach,expect,it,vi} from 'vitest';
-import {act,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
-import {AIPanel} from '../src/AIPanel';
-import {setSession} from '../src/api';
-import {streamChatCompletion,type ChatSession} from '../src/aiModelService';
-import type {Session} from '../src/types';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { AIPanel } from '../src/AIPanel';
+import { setSession } from '../src/api';
+import { streamChatCompletion, type ChatSession } from '../src/aiModelService';
+import { openAiHistory } from './helpers/aiWorkspaceNavigation';
+import type { Session } from '../src/types';
 
 vi.mock('../src/aiModelService',async original=>({...await original<typeof import('../src/aiModelService')>(),
   streamChatCompletion:vi.fn(async()=>'服务端草稿')}));
@@ -18,7 +19,7 @@ afterEach(()=>{setSession(null);vi.unstubAllGlobals();});
 
 it('登录且服务端模型可用时，口径草稿和压缩使用服务端并保留原对话',async()=>{
   let remote={revision:1,session:history};
-  localStorage.setItem('horosa.ai.mode','server');setSession(account);
+  localStorage.setItem('xuanyu.ai.mode','server');setSession(account);
   vi.stubGlobal('fetch',vi.fn(async(url:string,init:RequestInit)=>{
     if(url.includes('/ai/status?includeModels=1'))return Response.json({configured:true,model:'server-model',models:['server-model']});
     if(url.endsWith('/ai/status'))return Response.json({configured:true,model:'server-model'});
@@ -28,7 +29,7 @@ it('登录且服务端模型可用时，口径草稿和压缩使用服务端并�
     return Response.json([]);
   }));
   render(<AIPanel session={account} currentChart={null}/>);
-  fireEvent.click(screen.getByRole('button',{name:'打开对话历史'}));
+  await openAiHistory();
   fireEvent.click(await screen.findByRole('button',{name:'原对话'}));
   await screen.findByText('旧对话3');
   const send=async(value:string)=>{
@@ -43,10 +44,9 @@ it('登录且服务端模型可用时，口径草稿和压缩使用服务端并�
   expect(screen.getByText(/短调用使用服务端配置的当前模型/)).toBeVisible();
   expect(screen.queryByLabelText('辅助模型')).toBeNull();
   fireEvent.click(screen.getByRole('button',{name:'丢弃草稿'}));
-  fireEvent.click(within(screen.getByRole('dialog',{name:'AI 设置'})).getByRole('button',{name:'关闭'}));
   vi.mocked(streamChatCompletion).mockResolvedValueOnce('服务端摘要');
   await send('/compact');
-  await screen.findByText('服务端摘要');
+  await screen.findByText('已压缩对话摘要');
   expect(vi.mocked(streamChatCompletion).mock.calls[1][0]).toMatchObject({mode:'server',task:'utility'});
   await waitFor(()=>expect(remote.session.compact).toMatchObject({summary:'服务端摘要',model:'server-model'}));
   expect(remote.session.messages).toEqual(history.messages);

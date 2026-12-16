@@ -1,94 +1,97 @@
 #![recursion_limit = "256"]
 
+mod dianji_runtime;
 mod xuanshi_runtime;
 mod native_commands;
 mod oauth_return;
+#[cfg(all(target_os = "windows", target_arch = "x86_64"))]
+mod windows_updater;
 
-// M1 迁移：以下模块已搬入 horosa-core；壳保留同名别名，既有 `crate::<module>` 路径不变。
-pub use horosa_core::{
+// M1 迁移：以下模块已搬入 xuanyu-core；壳保留同名别名，既有 `crate::<module>` 路径不变。
+pub use xuanyu_core::{
     qimen_bagong_tables, taiyi_duanfa, taiyi_engine, taiyi_geju, taiyi_nayin, taiyi_school,
     taiyi_shuli, taiyi_tables, xuanshi, ziwei_engine,
 };
 
-/// Western natal foundation now lives in `horosa-western` (M1); legacy paths
-/// `crate::astro_engine` / `horosa_lib::western_lots` stay valid.
-pub use horosa_western::{
+/// Western natal foundation now lives in `xuanyu-western` (M1); legacy paths
+/// `crate::astro_engine` / `xuanyu_lib::western_lots` stay valid.
+pub use xuanyu_western::{
     acg_engine, astro_direction_swiss_original, astro_engine, astro_predictive_original,
     astroextra_engine, chart3d_legacy, qizheng_election_mansion, western_lots, western_objects,
     western_time_lords,
 };
-/// Qizheng natal/election now lives in `horosa-qizheng` (M1).
-pub use horosa_qizheng::{
+/// Qizheng natal/election now lives in `xuanyu-qizheng` (M1).
+pub use xuanyu_qizheng::{
     qizheng_election_dynamic, qizheng_election_explain, qizheng_election_interval,
     qizheng_election_rows, qizheng_election_snapshot, qizheng_natal,
 };
-/// Bazi foundation now lives in `horosa-bazi` (M1); legacy paths stay valid.
-pub use horosa_bazi::{
+/// Bazi foundation now lives in `xuanyu-bazi` (M1); legacy paths stay valid.
+pub use xuanyu_bazi::{
     auxiliary_gong12, calendar_engine, bazi_analysis, bazi_calendar, bazi_columns, bazi_interpretation,
     bazi_lunar, bazi_ui, traditional_solar_terms,
 };
-pub use horosa_western::{
+pub use xuanyu_western::{
     astro_primary_direction_original, astro_primary_event_chart, astro_primary_sky_geometry,
     astro_primary_poles_original,
     astro_term_distributions_original,
 };
-/// Swiss Ephemeris now lives in `horosa-ephe` (L0b). Keep the legacy
-/// `crate::ephemeris::*` / `horosa_lib::ephemeris::*` surface as a re-export.
+/// Swiss Ephemeris now lives in `xuanyu-ephe` (L0b). Keep the legacy
+/// `crate::ephemeris::*` / `xuanyu_lib::ephemeris::*` surface as a re-export.
 pub mod ephemeris {
-    pub use horosa_ephe::*;
+    pub use xuanyu_ephe::*;
 }
-/// Chart parameter identities now live in `horosa-ephe`; keep the legacy path.
+/// Chart parameter identities now live in `xuanyu-ephe`; keep the legacy path.
 pub mod chart_parameters {
-    pub use horosa_ephe::chart_parameters::*;
+    pub use xuanyu_ephe::chart_parameters::*;
 }
-/// 天星择日扫描与西洋古典/派生技法已搬入 horosa-western（M1）；壳保留同名别名，
+/// 天星择日扫描与西洋古典/派生技法已搬入 xuanyu-western（M1）；壳保留同名别名，
 /// 既有 `crate::election_scan_*` / `crate::western_*` 路径不变。
-pub use horosa_western::{
+pub use xuanyu_western::{
     election_scan_engine, election_scan_ext_leaves, election_scan_leaves, election_scan_support,
     western_classical_degrees, western_six_techniques,
 };
-/// 七政古法（Guolao）已搬入 horosa-qizheng（M1）；壳保留同名别名。
-pub use horosa_qizheng::qizheng_guolao_ancient;
+/// 七政古法（Guolao）已搬入 xuanyu-qizheng（M1）；壳保留同名别名。
+pub use xuanyu_qizheng::qizheng_guolao_ancient;
 /// 原版次级源码核（太乙/风水/奇门）与天文馆 astrodata 源码核已搬入
-/// horosa-secondary；壳保留 `crate::<module>` 旧路径。
-pub use horosa_secondary::{planetarium_astrodata_original, secondary_source_kernels};
-/// 策天/飞宫/皇极/节气卜术已搬入 horosa-cnyibu（M1）；壳保留同名别名，
+/// xuanyu-secondary；壳保留 `crate::<module>` 旧路径。
+pub use xuanyu_secondary::{planetarium_astrodata_original, secondary_source_kernels};
+/// 策天/飞宫/皇极/节气卜术已搬入 xuanyu-cnyibu（M1）；壳保留同名别名，
 /// 既有 `crate::<module>` 路径不变。
-pub use horosa_cnyibu::{
+pub use xuanyu_cnyibu::{
     cetian_full_chart, cetian_natal, cetian_yiyu, feigong_original_native, feigong_snapshot_native,
     guice_full_remainder, guice_full_snapshot, guice_source_engine, guice_source_qigua,
     guice_xiaoliuren_source, jieqi_cnyibu_original,
 };
-/// Qimen native engine now lives in `horosa-qimen` (M1).
-pub use horosa_qimen::{
+/// Qimen native engine now lives in `xuanyu-qimen` (M1).
+pub use xuanyu_qimen::{
     qimen_bagong_native, qimen_core_contract, qimen_fa_p1_original, qimen_fa_p3_original,
     qimen_jinhan_native, qimen_native_birth, qimen_native_exegesis, qimen_native_options,
     qimen_native_pan, qimen_native_planes, qimen_native_shensha, qimen_native_shike,
     qimen_native_snapshot, qimen_native_yuanju, qimen_settings_source, qimen_standard_snapshot,
 };
 
-/// Indian astrology kernels now live in `horosa-india` (M1).
-pub use horosa_india::{
+/// Indian astrology kernels now live in `xuanyu-india` (M1).
+pub use xuanyu_india::{
     india_annual, india_ayurdaya, india_basics, india_dasha, india_engine, india_extended_dasha,
     india_graha_dasha, india_kernel, india_kp_muhurta, india_natal, india_prashna,
     india_prashna_rules, india_primitives, india_rasi_dasha, india_rectification_event,
     india_rectification_rules, india_rectification_scan, india_strengths, india_tajaka_pure,
     india_transit, india_varga, india_virtual_points, india_yogas,
 };
-// 数算六派已搬入 horosa-shusuan；壳保留同名别名，既有 `crate::shusuan_*` 路径不变。
-pub use horosa_shusuan::{
+// 数算六派已搬入 xuanyu-shusuan；壳保留同名别名，既有 `crate::shusuan_*` 路径不变。
+pub use xuanyu_shusuan::{
     shusuan_canping, shusuan_heluo, shusuan_heluo_birth, shusuan_heluo_judgement,
     shusuan_heluo_solar_term, shusuan_shaozi_foundations, shusuan_shaozi_natal,
     shusuan_zhengchuan_dading, shusuan_zhengchuan_liuqin,
 };
 #[cfg(test)]
 mod bazi_ui_command_parity_tests;
-pub use horosa_western::chart3d_state;
+pub use xuanyu_western::chart3d_state;
+mod asset_bundle;
 pub mod metaphysics_engine;
 mod portless_storage;
 // 太乙神数（原版前端 `web/src/platform/taiyi/*` 的 Rust 逐字移植，金标驱动）：
-// tables/geju/engine/shuli/duanfa/school/nayin 已搬入 horosa-core；其余仍按原版 1 文件 1 模块。
-pub mod taiyi_snapshot;
+// tables/geju/engine/shuli/duanfa/school/nayin 已搬入 xuanyu-core；其余仍按原版 1 文件 1 模块。
 pub mod taiyi_nongli;
 #[cfg(test)]
 pub mod fixtures_engine;
@@ -198,20 +201,13 @@ const INTERNAL_TAROT_ENDPOINTS: &[&str] = &[
     "tarot/spread-draw",
 ];
 
-// Synchronous compatibility helper; IPC registers native_commands::xuanshi_rpc.
-#[allow(dead_code)]
-fn xuanshi_rpc(action: String, payload: Option<Value>) -> Result<Value, String> {
-    let p = payload.unwrap_or(Value::Null);
-    xuanshi::handle_xuanshi_rpc(&action, &p)
-}
-
 #[tauri::command]
 fn chart_rpc(action: String, payload: Option<Value>) -> Result<Value, String> {
     let p = payload.unwrap_or(Value::Null);
-    // 数算六派与 bazi/flow-gods 的单一路由在 horosa-shusuan；桌面壳只做委托，
+    // 数算六派与 bazi/flow-gods 的单一路由在 xuanyu-shusuan；桌面壳只做委托，
     // HTTP `/api/v1/chart-rpc` 调同一函数，避免两套分支漂移。
-    if horosa_shusuan::supports_chart_rpc(&action) {
-        return horosa_shusuan::chart_rpc(&action, Some(p));
+    if xuanyu_shusuan::supports_chart_rpc(&action) {
+        return xuanyu_shusuan::chart_rpc(&action, Some(p));
     }
     match action.as_str() {
         "allowedcharts" => {
@@ -234,7 +230,7 @@ fn chart_rpc(action: String, payload: Option<Value>) -> Result<Value, String> {
             }))
         },
         // 星运时间主星（黄道释放/法达/小限等）在 chart_rpc 与 universal_backend_rpc
-        // 两条历史调用口都要可达；同一 horosa_western 实现，不复制算法。
+        // 两条历史调用口都要可达；同一 xuanyu_western 实现，不复制算法。
         "western/timing/compute" => {
             let method = p["method"].as_str().ok_or("Western time lord technique method missing")?;
             let value = western_time_lords::compute_western_time_lord(method, &p)?;
@@ -285,7 +281,8 @@ fn chart_rpc(action: String, payload: Option<Value>) -> Result<Value, String> {
             let res = match kind {
                 "bazi" => metaphysics_engine::compute_bazi(&params)?,
                 "ziwei" => metaphysics_engine::compute_ziwei(&params)?,
-                "astrology" | "natal" | "pc-astro-natal" => astro_engine::compute_western_chart(&params)?,
+                "astrology" => astro_engine::compute_western_chart(&params)?,
+                "natal" | "pc-astro-natal" => legacy_natal_chart(chart_parameters::flatten_options(&params)?)?,
                 "india" => india_engine::compute_india_chart(&params)?,
                 "canping" => shusuan_canping::calculate_chart(&params)?,
                 "qimen" => {
@@ -335,54 +332,18 @@ mod electionscan_goldens;
 #[tauri::command]
 fn astro_predictive_native(method: String, params: Value) -> Result<Value, String> {
     match method.as_str() {
-        "ephemeris" | "ephemeris_events" | "ephemeris_observations" | "transit_window"
-        | "progressions" | "jaynesprog" | "agepoint" | "michon" | "neroman" | "bezzafigure" | "jayprofection" | "timelords" | "chartdetails"
-        | "great_conjunctions" | "planet_cycles"
-        | "barbault" | "eclipse_detail" | "harmonic" | "draconic" | "chart13" | "chart12"
-        | "relocation" | "relative_score" | "relative_score_auto" | "relative_compare"
-        | "transformchart" | "zodiacsystems" | "zhufang" | "babylontables" | "mundanecycles" =>
-            astro_direction_swiss_original::calculate(&method, &params),
-        "planetary_arc" => horosa_contract::astro_predictive::arc_native(&params,true)
-            .map_err(|e|format!("{e:?}")),
-        "solar_arc" => horosa_contract::astro_predictive::arc_native(&params,false)
-            .map_err(|e|format!("{e:?}")),
-        "transits" => horosa_contract::astro_predictive::givenyear(&params)
-            .map_err(|e|format!("{e:?}")),
-        "profection" => horosa_contract::astro_predictive::profection_native(&params)
-            .map_err(|e|format!("{e:?}")),
-        "persianchart" => horosa_contract::astro_predictive::persianchart(&params)
-            .map_err(|e|format!("{e:?}")),
-        "term_distributions" => astro_term_distributions_original::compute(&params),
-        "returns" => horosa_contract::astro_predictive::return_timeline(&params)
-            .map_err(|e| format!("{e:?}")),
-        "solar_lunar_return" => horosa_contract::astro_predictive::return_native(&params)
-            .map_err(|e| format!("{e:?}")),
-        "pd_sky_geometry" => astro_primary_sky_geometry::compute(&params),
-        "pd_poles" => astro_primary_poles_original::compute(&params),
-        "primary_directed_chart" => {
-            if params.get("eventArc").is_none() && params.get("datetime").is_some() {
-                horosa_contract::astro_predictive::primary_directed_chart(&params)
-                    .map_err(|e| format!("{e:?}"))
-            } else {
-                astro_primary_event_chart::compute(&params)
-            }
-        },
+        // Tauri keeps direct swiss dispatch for babylontables/mundanecycles, raw pdlist+metadata
+        // for primary_direction, and legacy fallback for solar_return/lunar_return.
+        "babylontables" | "mundanecycles" => {
+            astro_direction_swiss_original::calculate(&method, &params)
+        }
         "primary_direction" => astro_primary_direction_original::compute(&params),
-        _ => astro_predictive_original::calculate(&method, &params),
-    }
-}
-
-/// 供 horosa-engine / server-rs 复用（tauri command 本身保持私有，避免宏命名冲突）。
-pub fn calculate_chart_public(kind: String, name: String, params: Value) -> Result<Value, String> {
-    calculate_chart(kind, name, params)
-}
-
-/// `calculate_chart` 实际路由覆盖的 kind 集合（BFF 501 NOT_MIGRATED 判定的单一真值）。
-/// 与下方 `calculate_chart` 的 match 保持同步：显式分支 + `compute_traditional` 已实现者。
-pub fn is_native_chart_kind(kind: &str) -> bool {
-    match kind {
-        "bazi" | "ziwei" | "astrology" | "natal" | "pc-astro-natal" | "india" | "canping" | "shaozi" | "tieban" | "shusuan" => true,
-        other => metaphysics_engine::traditional_kind_supported(other),
+        "solar_return" | "lunar_return" => astro_predictive_original::calculate(&method, &params),
+        other => xuanyu_contract::western_calculation_endpoints::predict_method(
+            other,
+            &params,
+            xuanyu_contract::local_today_pub,
+        ),
     }
 }
 
@@ -394,11 +355,11 @@ fn calculate_contract_chart(kind: String, name: String, params: Value) -> Result
         return Err("unsupported contract workbench kind".into());
     }
     let request = json!({"kind": kind, "name": name, "params": params});
-    let validated = horosa_contract::validate(&request).map_err(|e| format!("{e:?}"))?;
-    let result = horosa_contract::calculate_legacy(&validated).map_err(|e| format!("{e:?}"))?;
+    let validated = xuanyu_contract::validate(&request).map_err(|e| format!("{e:?}"))?;
+    let result = xuanyu_contract::calculate_legacy(&validated).map_err(|e| format!("{e:?}"))?;
     Ok(json!({
         "kind": kind, "name": name, "params": params,
-        "coreVersion": "horosa-rust-contract", "result": result,
+        "coreVersion": "xuanyu-rust-contract", "result": result,
         "calculatedAt": chrono::Utc::now().to_rfc3339()
     }))
 }
@@ -412,7 +373,8 @@ fn calculate_chart(kind: String, name: String, params: Value) -> Result<Value, S
     let final_res = match kind.as_str() {
                 "bazi" => metaphysics_engine::compute_bazi(&normalized)?,
                 "ziwei" => metaphysics_engine::compute_ziwei(&normalized)?,
-                "astrology" | "natal" | "pc-astro-natal" => astro_engine::compute_western_chart(&normalized)?,
+                "astrology" => astro_engine::compute_western_chart(&normalized)?,
+                "natal" | "pc-astro-natal" => legacy_natal_chart(normalized)?,
                 "india" => india_engine::compute_india_chart(&normalized)?,
                 "canping" => shusuan_canping::calculate_chart(&normalized)?,
                 "shaozi" | "tieban" | "fendjing" | "beiji" | "nanji" | "chunzi"
@@ -425,9 +387,9 @@ fn calculate_chart(kind: String, name: String, params: Value) -> Result<Value, S
                         "name": name,
                         "params": params,
                     });
-                    let validated = horosa_contract::validate(&request)
+                    let validated = xuanyu_contract::validate(&request)
                         .map_err(|error| format!("{error:?}"))?;
-                    horosa_contract::calculate_legacy(&validated)
+                    xuanyu_contract::calculate_legacy(&validated)
                         .map_err(|error| format!("{error:?}"))?
                 }
                 other => metaphysics_engine::compute_traditional(other, &normalized)?
@@ -450,10 +412,27 @@ fn calculate_chart(kind: String, name: String, params: Value) -> Result<Value, S
         "kind": kind,
         "name": name,
         "params": clean_params,
-        "coreVersion": "horosa-rust-core-0.3",
+        "coreVersion": "xuanyu-rust-core-0.3",
         "result": final_res,
         "calculatedAt": now_iso
     }))
+}
+
+fn legacy_natal_chart(mut params: Value) -> Result<Value, String> {
+    let input = params.as_object_mut().ok_or("Chart params must be an object")?;
+    for (short, long) in [("lat", "latitude"), ("lon", "longitude")] {
+        if let Some(value) = input.get(long).cloned() {
+            input.entry(short).or_insert(value);
+        }
+    }
+    input.entry("hsys").or_insert(json!(0));
+    let mut response = xuanyu_contract::reference_techniques::dispatch("reference/python/chart", &params)
+        .expect("the original Python chart route is registered")?;
+    let result = response.get_mut("Result").ok_or("Original chart response is missing")?.take();
+    if let Some(error) = result.get("err") {
+        return Err(error.as_str().map(str::to_owned).unwrap_or_else(|| error.to_string()));
+    }
+    Ok(result)
 }
 
 #[tauri::command]
@@ -461,85 +440,25 @@ fn pc_operation(request: Value) -> Result<Value, String> {
     let operation = request.get("operation").and_then(|v| v.as_str()).unwrap_or("astro.chart");
     let params = request.get("params").cloned().unwrap_or(json!({}));
     let now_str = chrono::Utc::now().to_rfc3339();
-
-    // 原生引擎实时推算
-    match operation {
-        "astro.chart" => {
-            // Match the local service's PC channel: this preserves the full
-            // classical chart and selected sidereal parameters on every host.
-            let mut res = horosa_contract::kinds::c_python_core::astrology::astrology_flat(&params)
-                .map_err(|error| format!("{error:?}"))?;
-            horosa_ephe::java_json::chart_result(&mut res);
-            Ok(json!({
-                "version": 1,
-                "operation": operation,
-                "input": params,
-                "response": {
-                    "ResultCode": 0,
-                    "Result": res
-                },
-                "coreVersion": "horosa-rust-pc-0.3",
-                "receivedAt": now_str
-            }))
-        },
-        "astro.analysis" => {
-            let res = horosa_western::astroextra_java::analyze_chart(&params)?;
-            Ok(json!({
-                "version": 1, "operation": operation, "input": params,
-                "response": {"ResultCode": 0, "Result": res},
-                "coreVersion": "horosa-rust-pc-0.3", "receivedAt": now_str
-            }))
-        },
-        "astro.germany" => {
-            let res = horosa_contract::kinds::c_python_core::germany::germany_flat(&params)
-                .map_err(|error| format!("{error:?}"))?;
-            Ok(json!({
-                "version": 1, "operation": operation, "input": params,
-                "response": {"ResultCode": 0, "Result": res},
-                "coreVersion": "horosa-rust-pc-0.3", "receivedAt": now_str
-            }))
-        },
-        "astro.relative.chart" => {
-            let res = horosa_contract::astro_relative::relative_chart_flat(&params)
-                .map_err(|error| format!("{error:?}"))?;
-            Ok(json!({
-                "version": 1, "operation": operation, "input": params,
-                "response": {"ResultCode": 0, "Result": res},
-                "coreVersion": "horosa-rust-pc-0.3", "receivedAt": now_str
-            }))
-        },
-        "astro.relative" => {
-            let res = match params.get("relative").and_then(Value::as_i64) {
-                Some(1) => horosa_contract::kinds::c_python_core::composite::composite_flat(&params),
-                Some(2) => horosa_contract::kinds::c_python_core::synastry::synastry_flat(&params),
-                _ => return Err("只支持组合盘或影响盘".into()),
-            }.map_err(|error| format!("{error:?}"))?;
-            Ok(json!({
-                "version": 1, "operation": operation, "input": params,
-                "response": {"ResultCode": 0, "Result": res},
-                "coreVersion": "horosa-rust-pc-0.3", "receivedAt": now_str
-            }))
-        },
-        "calendar.jdn-date" | "calendar.jdn-num" => {
-            let result = if operation == "calendar.jdn-date" {
-                calendar_engine::compute_jdn_date_pc(&params)?
-            } else {
-                calendar_engine::compute_jdn_num(&params)?
-            };
-            Ok(json!({
-                "version": 1,
-                "operation": operation,
-                "input": params,
-                "response": {
-                    "ResultCode": 0,
-                    "Result": result
-                },
-                "coreVersion": "horosa-rust-pc-0.3",
-                "receivedAt": now_str
-            }))
-        },
-        _ => Err(format!("Unsupported native PC operation: {operation}"))
-    }
+    let res = match operation {
+        "astro.chart" => xuanyu_contract::calculation_endpoints::pc_astrology_chart(&params)?,
+        "astro.analysis" => xuanyu_contract::calculation_endpoints::pc_analysis(&params)?,
+        "astro.germany" => xuanyu_contract::calculation_endpoints::pc_germany(&params)?,
+        "astro.relative.chart" => xuanyu_contract::astro_relative::relative_chart_flat(&params)
+            .map_err(|error| format!("{error:?}"))?,
+        "astro.relative" => xuanyu_contract::calculation_endpoints::pc_relative(&params)?,
+        "calendar.jdn-date" => calendar_engine::compute_jdn_date_pc(&params)?,
+        "calendar.jdn-num" => xuanyu_contract::calculation_endpoints::pc_jdn_num(&params)?,
+        _ => return Err(format!("Unsupported native PC operation: {operation}")),
+    };
+    Ok(json!({
+        "version": 1,
+        "operation": operation,
+        "input": params,
+        "response": { "ResultCode": 0, "Result": res },
+        "coreVersion": "xuanyu-rust-pc-0.3",
+        "receivedAt": now_str
+    }))
 }
 
 #[tauri::command]
@@ -613,12 +532,12 @@ fn get_backend_info() -> Result<Value, String> {
 fn universal_backend_rpc(endpoint: String, payload: Option<Value>) -> Result<Value, String> {
     let p = payload.unwrap_or(Value::Null);
     let clean = endpoint.trim_start_matches('/');
-    if let Some(result) = horosa_service::reference_techniques::dispatch(clean, &p) {
-        let (status, result) = horosa_service::reference_techniques::envelope(clean, result);
+    if let Some(result) = xuanyu_service::reference_techniques::dispatch(clean, &p) {
+        let (status, result) = xuanyu_service::reference_techniques::envelope(clean, result);
         return if status < 400 { Ok(result) } else if clean.starts_with("reference/") {
             Err(json!({"httpStatus":status,"body":result}).to_string())
         } else {
-            let error = if matches!(clean, "jdn/date" | "jdn/num") {
+            let error = if matches!(clean, "jdn/date" | "jdn/num" | "location/acgevent") {
                 result.get("Result").or_else(|| result.get("message"))
             } else {
                 result.get("message")
@@ -627,451 +546,113 @@ fn universal_backend_rpc(endpoint: String, payload: Option<Value>) -> Result<Val
         };
     }
 
-    // ── 塔罗端点归属（2026-10-18 T7 定案） ──
-    // 报告入口见 starqueNativeContract；细粒度入口见 nativeFineGrained。
-    // 未被界面消费的端点在 INTERNAL_TAROT_ENDPOINTS 中登记。
-    if clean == "mingother/cetian/ai-mount" {
-        let result = horosa_contract::cetian_mount::compute(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result}))
-    } else if clean == "mingother/xianqin/main" {
-        let result = horosa_contract::kinds::b_vendor_python::xianqin::xianqin_native(&p)
-            .map_err(|error| match error {
-                horosa_contract::ContractError::InvalidInput => "演禽主命盘需要有效的日期、时间、时区和性别".to_string(),
-                horosa_contract::ContractError::Engine(message) => message,
-            })?;
-        Ok(json!({"ResultCode":0,"Result":result}))
-    } else if clean == "mingother/tieban/main" {
-        let result = horosa_contract::kinds::b_vendor_python::tieban::tieban_native(&p)
-            .map_err(|error| match error {
-                horosa_contract::ContractError::InvalidInput => "铁板主盘的出生资料、四柱或亲属年份无效".to_string(),
-                horosa_contract::ContractError::Engine(message) => message,
-            })?;
-        Ok(json!({"ResultCode":0,"Result":result}))
-    } else if clean == "tarot/oracle52-full-report" {
-        let result=horosa_tarot::tarot_oracle52_report::native_oracle52_full_report(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-            "fullReadingAvailable":false}))
-    } else if clean == "tarot/oracle36-full-report" {
-        let result=horosa_tarot::tarot_oracle36_report::native_oracle36_full_report(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-            "fullReadingAvailable":false}))
-    } else if clean == "tarot/complete-core-reading" {
-        let result=horosa_tarot::tarot_reading_envelope::native_full_envelope(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-            "fullReadingAvailable":false}))
-    } else if clean == "tarot/bota-full-report" {
-        // BOTA is CORE78 + nameKey rws in the original, so it uses the full
-        // buildReading/reportText path rather than a reading-only endpoint.
-        let result=horosa_tarot::tarot_bota_report::native_bota_full_report(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-            "fullReadingAvailable":true}))
-    } else if clean == "tarot/historical-full-report" {
-        let result=horosa_tarot::tarot_historical_report::native_historical_full_report(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"fullReadingAvailable":true}))
-    } else if clean == "tarot/historical-reading" {
-        let result=horosa_tarot::tarot_historical_engine::historical_reading(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-            "fullReadingAvailable":false}))
-    } else if clean == "tarot/etteilla-full-report" {
-        let result=horosa_tarot::tarot_etteilla_report::native_etteilla_full_report(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"fullReadingAvailable":false}))
-    } else if clean == "tarot/etteilla-reading" {
-        // internal：无前端消费者（埃特拉页签只走 etteilla-full-report）。
-        let result=horosa_tarot::tarot_etteilla_engine::etteilla_reading(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-            "fullReadingAvailable":false}))
-    } else if clean == "tarot/continental-reading" {
-        let result=horosa_tarot::tarot_continental_engine::continental_reading(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-            "fullReadingAvailable":false}))
-    } else if clean == "tarot/oracle52-reading" {
-        // internal：无前端消费者（西比拉/扑克只走 oracle52-full-report）。
-        let result=horosa_tarot::tarot_oracle52_engine::compute_oracle52_reading(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-            "fullReadingAvailable":false}))
-    } else if clean == "tarot/oracle36-reading" {
-        // internal：无前端消费者（雷诺曼/基普只走 oracle36-full-report）。
-        let result=horosa_tarot::tarot_oracle36_engine::compute_oracle36_reading(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-            "fullReadingAvailable":false}))
-    } else if clean == "tarot/marseille-pairs" {
-        // internal：「对读」页签由 full-report 内含，无独立取数。
-        let result=horosa_tarot::tarot_pair_engine::compute_native_pair_reading(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-           "fullReadingAvailable":false}))
-    } else if clean == "tarot/timing" {
-        // internal：timing 页签由 full-report 内含，无独立取数。
-        let result=horosa_tarot::tarot_timing_engine::compute_native_timing(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"fullReadingAvailable":false}))
-    } else if clean == "tarot/opening-of-key" {
-        // internal：「开钥」页签由 complete-core-reading 随报告产出，无独立消费者。
-        let result=horosa_tarot::tarot_opening_engine::compute_opening_of_key(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-            "fullReadingAvailable":false}))
-    } else if clean == "tarot/card-meaning" {
-        // internal：单卡释义由 complete-core-reading 的 cardMeanings 提供。
-        let result = horosa_tarot::tarot_meaning_engine::compute_card_meaning(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"fullReadingAvailable":false}))
-    } else if clean == "tarot/verdict" {
-        // internal：定局由 complete-core-reading 的 verdicts 段提供（本端点供金标对照）。
-        horosa_tarot::tarot_verdict_engine::compute_tarot_verdict(&p)
-    } else if clean == "tarot/reading-core" {
-        // internal：单卡读取全链未接前端（前端只用 full-report/complete-core-reading）。
-        let result = horosa_tarot::tarot_draw_engine::compute_tarot_reading_core(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-            "fullReadingAvailable":false}))
-    } else if clean == "tarot/spread-draw" {
-        // internal：抽牌层由 complete-core-reading 的 draws 提供。
-        let result = horosa_tarot::tarot_draw_engine::compute_tarot_spread_draw(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-            "fullReadingAvailable":false}))
-    } else if clean.starts_with("xuanshi") {
-        let action = clean.trim_start_matches("xuanshi/").to_string();
-        xuanshi::handle_xuanshi_rpc(&action, &p)
-    } else if clean == "mingother/cetian/full-chart" {
-        let result=cetian_full_chart::compute(&p)?;
-        let complete=result.get("completeCetianAvailable").and_then(Value::as_bool).unwrap_or(false);
-        Ok(json!({"ResultCode":0,"Result":result,"completeCetianAvailable":complete}))
-    } else if clean == "mingother/cetian/lunar-core" {
-        let result=cetian_natal::lunar_core(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeCetianAvailable":false}))
-    } else if clean == "mingother/cetian/natal-core" {
-        let method=p["sourceMethod"].as_str().or_else(||p["method"].as_str()).ok_or("Original Cetian natal method missing")?;
-        let result=cetian_natal::compute(method,&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeCetianAvailable":false}))
-    } else if clean == "mingother/cetian/yiyu" {
-        let method=p["method"].as_str().ok_or("Original Cetian method missing")?;
-        let result=cetian_yiyu::compute(method,&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeCetianAvailable":false}))
-    } else if clean == "jieqi/24-real-swiss" {
-        let result=traditional_solar_terms::compute_solar_terms(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeOriginalJieqiAvailable":false}))
-    } else if clean == "lingqijing/pan" {
-        // 灵棋经 seed/counts/faces 为前端投掷参数，独立端点原样透传。
-        let result=horosa_qimen::lingqi_engine::compute_lingqi(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeLingqiAvailable":false}))
-    } else if clean == "jieqi/season-real-swiss" {
-        let (status, result) = horosa_service::fenzhi_season::calculate(&p);
-        if status == 200 { Ok(result) } else {
-            Err(result["message"].as_str().unwrap_or("分至星盘计算失败").to_owned())
+    // ── Tauri-only / envelope-divergent branches; remaining ~49 endpoints delegate to predictive_rpc ──
+    match clean {
+        c if c.starts_with("xuanshi") => {
+            xuanshi::handle_xuanshi_rpc(c.trim_start_matches("xuanshi/"), &p)
         }
-    } else if clean == "dunjia/native-five-families-from-birth" {
-        // 真正从公历日期与瑞士/原历法Rust数据取节气/四柱；绝不代表全部判读已齐。
-        let result=qimen_native_birth::calculate_birth(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"nativeFiveFamiliesBirthToJuAndNinePalaces":true,
-            "fullQimenModuleAvailable":false}))
-    } else if clean == "dunjia/native-five-families-composed" {
-        let result=qimen_native_planes::from_source_calendar(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-          "nativeFivePublicFamiliesYuanJuAndNinePalacesAvailable":true,
-          "fullQimenModuleAvailable":false}))
-    } else if clean == "dunjia/native-nine-planes" {
-        // 真 Rust 逐宫演算：必须有已经校验的原版阴阳定局/主柱输入；
-        // 不返回整套出生日历及格局，不能冒充奇门一级模块已交付。
-        let result=qimen_native_planes::calculate(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"nativeNinePalaceCoreAvailable":true,
-          "fullQimenModuleAvailable":false}))
-    } else if clean == "dunjia/settings-source-native" {
-        let result=qimen_settings_source::rpc(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"fullQimenModuleAvailable":false}))
-    } else if clean == "dunjia/fa-p1-original-native" {
-        let result=qimen_fa_p1_original::compute(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"fullQimenModuleAvailable":false}))
-    } else if clean == "fengshui/three-original-native" {
-        let result=horosa_western::fengshui_three_native::compute(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeFengshuiModuleAvailable":false}))
-    } else if clean == "cnyibu/feigong-original-native" {
-        let result=feigong_original_native::compute(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeModuleAvailable":false}))
-    } else if clean == "cnyibu/guice-full-pan-native" {
-        let result=guice_full_remainder::calculate(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeModuleAvailable":false}))
-    } else if clean == "cnyibu/guice-complete-native" {
-        let result=guice_source_engine::calculate(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeModuleAvailable":false}))
-    } else if clean == "cnyibu/interpretation-history" {
-        let result=guice_xiaoliuren_source::calculate(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeModuleAvailable":false}))
-    } else if clean == "trad/source-multi" {
-        let result=jieqi_cnyibu_original::calculate(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeModuleAvailable":false}))
-    } else if clean == "astroextra/analysis" {
-        // 原版路由 /astroextra/analysis → AstroExtraController → astroextra.analyze_chart
-        // （detect_patterns / almuten / 恒星命中 / 古典格局 / 行星时 / 埃及天狼偕日升 / 巴比伦距星）。
-        let result = astroextra_engine::analyze_chart(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeModuleAvailable":false}))
-    } else if clean == "astroextra/ephemeris" {
-        // 原版路由 /astroextra/ephemeris → astroextra.build_ephemeris
-        // （逐日行 / 入座 / 留驻 / 朔望 / 日月食 / 行运触发 / 升落 / 现象 / 偕日）。
-        let result = astroextra_engine::build_ephemeris(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeModuleAvailable":false}))
-    } else if clean.starts_with("indiaelectionscan/") {
-        // 原版 /indiaelectionscan/{scan,explain,conditiontypes}（horosa-india 逐函数移植）。
-        let result = match clean {
-            "indiaelectionscan/scan" => horosa_india::india_election_scan::scan(&p),
-            "indiaelectionscan/explain" => horosa_india::india_election_scan::explain_at(&p),
-            _ => horosa_india::india_election_scan::conditiontypes(),
-        };
-        if result.get("err").is_some() {
-            return Ok(json!({"ResultCode":-1,"Result":result}));
+        "jieqi/24-real-swiss" => Ok(json!({
+            "ResultCode": 0,
+            "Result": xuanyu_contract::calendar_reference_api::fenzhi_year(&p)?,
+            "completeOriginalJieqiAvailable": false
+        })),
+        "astroextra/analysis" => Ok(json!({
+            "ResultCode": 0,
+            "Result": astroextra_engine::analyze_chart(&p)?,
+            "completeModuleAvailable": false
+        })),
+        "astroextra/ephemeris" => Ok(json!({
+            "ResultCode": 0,
+            "Result": astroextra_engine::build_ephemeris(&p)?,
+            "completeModuleAvailable": false
+        })),
+        c if c.starts_with("indiaelectionscan/") => {
+            let result = match c {
+                "indiaelectionscan/scan" => xuanyu_india::india_election_scan::scan(&p),
+                "indiaelectionscan/explain" => xuanyu_india::india_election_scan::explain_at(&p),
+                _ => xuanyu_india::india_election_scan::conditiontypes(),
+            };
+            if result.get("err").is_some() {
+                return Ok(json!({"ResultCode": -1, "Result": result}));
+            }
+            Ok(json!({"ResultCode": 0, "Result": result, "completeIndiaElectionScanAvailable": false}))
         }
-        Ok(json!({"ResultCode":0,"Result":result,"completeIndiaElectionScanAvailable":false}))
-    } else if clean == "location/acg" {
-        // 原版路由 /location/acg → AcgController.chart() → AstroHelper.getAcg →
-        // astropy/astrostudy/acg/ACGraph.py（flatlib + Swiss Ephemeris）。参数即原版
-        // ACGraph(data) 的请求包；返回其 compute() 原样结果（线几何全部真算）。
-        let result = acg_engine::compute(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeAcgAvailable":false}))
-    } else if clean == "location/acgpoint" {
-        // 原版 AcgSrv.acgpoint：ACGraph(data).pointReport(float(clickLat), float(clickLon),
-        // orb 默认 2.0, hsys 默认 'whole')。
-        let click_lat = acg_engine::float_arg(&p, "clickLat").ok_or("acgpoint 需要 clickLat")?;
-        let click_lon = acg_engine::float_arg(&p, "clickLon").ok_or("acgpoint 需要 clickLon")?;
-        let orb = acg_engine::float_arg(&p, "orb").unwrap_or(2.0);
-        let hsys = p.get("hsys").and_then(Value::as_str).unwrap_or("whole").to_string();
-        let result = acg_engine::point_report(&p, click_lat, click_lon, orb, &hsys)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeAcgAvailable":false}))
-    } else if clean == "location/acgevent" {
-        // 原版 AcgSrv.acgevent：kind/direction/fromDate(→julday(date,12:00 UT)，缺省
-        // 2026/01/01 0h)/zone；findMundaneEvent 后 revjul(jd+zone_hours/24) 回本命时区钟面(T-49)。
-        let kind = p.get("kind").and_then(Value::as_str).unwrap_or("solar_eclipse");
-        let direction = p.get("direction").and_then(Value::as_str).unwrap_or("next");
-        let from_date = p
-            .get("fromDate")
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .replace('-', "/");
-        let parts: Vec<i64> = from_date.split('/').filter_map(|s| s.trim().parse().ok()).collect();
-        let jd0 = if parts.len() == 3 {
-            crate::ephemeris::julian_day(parts[0] as i32, parts[1] as u32, parts[2] as u32, 12.0, true)
-        } else {
-            crate::ephemeris::julian_day(2026, 1, 1, 0.0, true)
-        };
-        let session = crate::ephemeris::EphemerisSession::new(None)?;
-        let Some(jd) = acg_engine::find_mundane_event(&session, kind, jd0, direction) else {
-            return Ok(json!({"ResultCode":0,"Result":{"err":"not found"},"completeAcgAvailable":false}));
-        };
-        let zone_hours = acg_engine::zone_to_hours(p.get("zone"));
-        let (y, m, d, h) = crate::ephemeris::reverse_julian_day(jd + zone_hours / 24.0, true);
-        let mut hh = h as i64;
-        let mut mi = ((h - hh as f64) * 60.0) as i64;
-        let mut ss = (((h - hh as f64) * 60.0 - mi as f64) * 60.0).round() as i64;
-        if ss >= 60 { ss -= 60; mi += 1; }
-        if mi >= 60 { mi -= 60; hh += 1; }
-        let zone_out = if zone_hours != 0.0 {
-            p.get("zone").cloned().unwrap_or(json!("+00:00"))
-        } else {
-            json!("+00:00")
-        };
-        Ok(json!({"ResultCode":0,"Result":{
-            "kind": kind,
-            "jd": (jd * 1e6).round() / 1e6,
-            "date": format!("{}/{:02}/{:02}", y, m, d),
-            "time": format!("{:02}:{:02}:{:02}", hh, mi, ss),
-            "zone": zone_out,
-        },"completeAcgAvailable":false}))
-    } else if clean == "astro/secondary-source" {
-        let result=planetarium_astrodata_original::from_request(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeModuleAvailable":false}))
-    } else if clean == "secondary/source-kernels" {
-        let result=secondary_source_kernels::from_request(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeTechniqueAvailable":false}))
-    } else if clean == "qizheng/election/minute-rows" {
-        let result=qizheng_election_rows::compute(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeQizhengElectionScanAvailable":false}))
-    } else if clean == "qizheng/election/mansion-kernel" {
-        let op=p["op"].as_str().ok_or("Original qizheng mansion op missing")?;
-        let result=qizheng_election_mansion::compute(op,&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeQizhengElectionScanAvailable":false}))
-    } else if clean == "qizheng/election/explain-at" {
-        let result=qizheng_election_dynamic::explain_at(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeQizhengElectionScanAvailable":false}))
-    } else if clean == "qizheng/election/scan-partial" {
-        let result=qizheng_election_dynamic::scan(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeQizhengElectionScanAvailable":false}))
-    } else if clean == "qizheng/election/interval-kernel" {
-        let method=p["method"].as_str().ok_or("Election interval method missing")?;
-        let result=qizheng_election_interval::compute(method,&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeQizhengElectionScanAvailable":false}))
-    } else if clean == "qizheng/election/snapshot" {
-        let method=p["method"].as_str().ok_or("Seven-body election leaf method missing")?;
-        let result=qizheng_election_snapshot::compute(method,&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completeQizhengElectionScanAvailable":false}))
-    } else if clean == "qizheng/natal" {
-        // 七政本命（Moira）step1：原版 kinastro `astro/qizheng/calculator.py::compute_chart`
-        // 的真实黄经/黄纬/逆行 + 三套原版宿界 + 十二宫 + 立命，回包自报 source/ayanamsa/
-        // houseSystem/jd/mansionSystem。神煞与四柱已按原版算法真实交付；庙旺/化曜/格局/大限
-        // 仍属未交付段，故完整标志由引擎自报（当前为 false），前端对其余字段显式「未取数」。
-        let result = qizheng_natal::compute(&p)?;
-        let complete = result
-            .get("completeQizhengNatalAvailable")
-            .and_then(Value::as_bool)
-            .unwrap_or(false);
-        Ok(json!({"ResultCode":0,"Result":result,
-            "completeQizhengNatalAvailable":complete}))
-    } else if clean == "electionscan/scan" {
-        // 原版路由 POST /electionscan/scan → ElectionScanSrv.scan → astrostudy.election_scan.scan。
-        // 结构化错误按原版语义以 ResultCode=-1 + Result={'err','detail'} 回包。
-        match election_scan_engine::scan(&p) {
-            Ok(result) => Ok(json!({"ResultCode":0,"Result":result,
-                "completeElectionScanAvailable":false})),
-            Err(payload) => Ok(json!({"ResultCode":-1,"Result":payload,
-                "completeElectionScanAvailable":false})),
+        "astro/secondary-source" => Ok(json!({
+            "ResultCode": 0,
+            "Result": planetarium_astrodata_original::from_request(&p)?,
+            "completeModuleAvailable": false
+        })),
+        "electionscan/scan" => match election_scan_engine::scan(&p) {
+            Ok(result) => Ok(json!({"ResultCode": 0, "Result": result, "completeElectionScanAvailable": false})),
+            Err(payload) => Ok(json!({"ResultCode": -1, "Result": payload, "completeElectionScanAvailable": false})),
+        },
+        "electionscan/conditiontypes" => Ok(json!({
+            "ResultCode": 0,
+            "Result": election_scan_engine::conditiontypes(),
+            "completeElectionScanAvailable": false
+        })),
+        "electionscan/explain" => match election_scan_engine::explain(&p) {
+            Ok(result) => Ok(json!({"ResultCode": 0, "Result": result, "completeElectionScanAvailable": false})),
+            Err(payload) => Ok(json!({"ResultCode": -1, "Result": payload, "completeElectionScanAvailable": false})),
+        },
+        "india/prashna/full" => {
+            let natal_owned = p.get("natal").is_none().then(|| india_kernel::compute_india_kernel(&p).ok()).flatten();
+            let natal = p.get("natal").or(natal_owned.as_ref()).unwrap_or(&Value::Null);
+            let result = india_prashna::compute_india_prashna(&p, natal, "");
+            Ok(json!({"ResultCode": 0, "Result": result, "completePrashnaAvailable": result.is_some()}))
         }
-    } else if clean == "electionscan/conditiontypes" {
-        // 原版 GET /electionscan/conditiontypes → 已实现条件类型集合（哨兵的运行时孪生）。
-        Ok(json!({"ResultCode":0,"Result":election_scan_engine::conditiontypes(),
-            "completeElectionScanAvailable":false}))
-    } else if clean == "electionscan/explain" {
-        // 原版 POST /electionscan/explain → election_scan.explain（单时刻逐叶判读）。
-        match election_scan_engine::explain(&p) {
-            Ok(result) => Ok(json!({"ResultCode":0,"Result":result,
-                "completeElectionScanAvailable":false})),
-            Err(payload) => Ok(json!({"ResultCode":-1,"Result":payload,
-                "completeElectionScanAvailable":false})),
+        "india/chart" => Ok(json!({"ResultCode": 0, "Result": india_engine::compute_india_chart(&p)?})),
+        "common/gong12gods" => {
+            let catalog = auxiliary_gong12::gong12_catalog()?;
+            Ok(json!({"ResultCode": 0, "Result": {
+                "stars": catalog["stars"].clone(),
+                "starSu": catalog["starSu"].clone(),
+                "starTypeSu": catalog["starTypeSu"].clone(),
+            }}))
         }
-    } else if clean == "qizheng/guolao/compute" {
-        let method=p["method"].as_str().ok_or("Guolao method missing")?;
-        let value=qizheng_guolao_ancient::compute(method,&p)?;
-        Ok(json!({"ResultCode":0,"Result":value,"completeQizhengAvailable":false}))
-    } else if clean == "western/classical/compute" {
-        let method=p["method"].as_str().ok_or("Western classical method missing")?;
-        let result=if method=="all"{
-            western_classical_degrees::compute_all(&p)?
-        }else{
-            western_classical_degrees::compute(method,&p)?
-        };
-        Ok(json!({"ResultCode":0,"Result":result,
-            "completeWesternClassicalAvailable":false}))
-    } else if clean == "western/derived/compute" {
-        let method=p["method"].as_str().ok_or("Western derived method missing")?;
-        let result=western_six_techniques::compute(method,&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-            "completeWesternDerivedAvailable":false}))
-    } else if clean == "western/timing/compute" {
-        let method=p["method"].as_str().ok_or("Western time lord technique method missing")?;
-        let value=western_time_lords::compute_western_time_lord(method,&p)?;
-        Ok(json!({"ResultCode":0,"Result":value,
-            "completeWesternTimingAvailable":false}))
-    } else if clean == "india/rectification/scan" {
-        let result=india_rectification_scan::rectify_scan(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-            "completeRectificationAvailable":true}))
-    } else if clean == "india/rectification/rule" {
-        let method=p["method"].as_str().ok_or("校时纯判据需要 method")?;
-        let result=india_rectification_rules::compute_india_rectification_rule(method,&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,
-            "completeRectificationAvailable":false}))
-    } else if clean == "india/prashna/full" {
-        let natal_owned=if p.get("natal").is_none() {
-            india_kernel::compute_india_kernel(&p).ok()
-        }else{None};
-        let natal=p.get("natal").or(natal_owned.as_ref()).unwrap_or(&Value::Null);
-        let result=india_prashna::compute_india_prashna(&p,natal,"");
-        Ok(json!({"ResultCode":0,"Result":result,"completePrashnaAvailable":result.is_some()}))
-    } else if clean == "india/prashna/parashari-page" {
-        // Explicit natal=null means no birth chart; otherwise use a
-        // supplied D1 or compute real natal ephemeris from the birth date.
-        // Never substitute the question-time Moon for the natal Moon.
-        let natal_owned=if p["withNatalMoon"]==false||p.get("natal").is_some(){None}
-            else {india_kernel::compute_india_kernel(&p).ok()};
-        let natal=if p["withNatalMoon"]==false {None}
-            else {p.get("natal").filter(|v|!v.is_null()).or(natal_owned.as_ref())};
-        let result=india_prashna_rules::parashari_horary_block(&p,natal)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completePrashnaAvailable":false}))
-    } else if clean == "india/prashna/tajika-page" {
-        let result=india_prashna_rules::tajika_horary_block(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completePrashnaAvailable":false}))
-    } else if clean == "india/prashna/kp-cusps" {
-        let result=india_prashna_rules::kp_horary_cusps(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result,"completePrashnaAvailable":false}))
-    } else if clean == "india/prashna/segment" {
-        let number = p.get("number").or_else(||p.get("prashnaNumber")).unwrap_or(&Value::Null);
-        let segment = india_prashna_rules::horary_segment(number);
-        let target_lon = india_prashna_rules::horary_target_lon(number);
-        Ok(json!({"ResultCode":0,"Result":{"available":!segment.is_null(),
-            "segment":segment,"targetLon":target_lon}}))
-    } else if clean == "india/prashna/judge" {
-        let matter = p.get("matter").and_then(Value::as_str).unwrap_or("general");
-        let sig = p.get("primaryCslHouses").or_else(||p.get("primary_csl_houses")).unwrap_or(&Value::Null);
-        let primary = p.get("primaryHouse").and_then(Value::as_i64);
-        let result = india_prashna_rules::judge_matter(matter, sig, primary);
-        Ok(json!({"ResultCode":0,"Result":result}))
-    } else if clean == "india/prashna/timing" {
-        let question_dt = p.get("questionTime").and_then(Value::as_str);
-        let moon = p.get("moonLon").and_then(Value::as_f64);
-        let year_days = p.get("yearDays").and_then(Value::as_f64).unwrap_or(365.25);
-        let depth = p.get("depth").and_then(Value::as_u64).unwrap_or(5).min(5) as usize;
-        let path = india_prashna_rules::horary_vimshottari_path(moon,question_dt,year_days,depth)?;
-        let windows = india_prashna_rules::timing_windows(
-            &path["levels"],&p["rulingPlanets"],&p["matterHouses"],&p["housesByPlanet"],
-            p.get("topK").and_then(Value::as_u64).unwrap_or(8).min(100) as usize
-        );
-        Ok(json!({"ResultCode":0,"Result":{"path":path,"timingWindows":windows}}))
-    } else if clean == "india/tajaka" {
-        let chart = india_engine::compute_india_chart(&p)?;
-        let annual = chart["jyotish"]["tajaka"].clone();
-        if annual.is_null() {
-            Err(chart["jyotish"]["tajakaError"].as_str()
-                .unwrap_or("Native Tajaka is unavailable for this request").into())
-        } else {
-            Ok(json!({"ResultCode":0,"Result":annual}))
+        "charts/calculate" => {
+            let kind = p.get("kind").and_then(|v| v.as_str()).unwrap_or("astrology").to_string();
+            let name = p.get("name").and_then(|v| v.as_str()).unwrap_or("命盘").to_string();
+            let params = p.get("params").cloned().unwrap_or(json!({}));
+            calculate_chart(kind, name, params)
         }
-    } else if clean == "astroextra/mundanecycles" {
-        let result = astro_direction_swiss_original::calculate("mundanecycles", &p)?;
-        Ok(json!({"ResultCode":0,"Result":result}))
-    } else if clean == "astroextra/babylontables" {
-        let result = horosa_western::astro_babylon_tables_v314::calculate(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result}))
-    } else if clean == "astroextra/transitevents" {
-        let result = horosa_india::india_transit_events_v314::compute_transit_events(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result}))
-    } else if clean == "india/chart" {
-        let result = india_engine::compute_india_chart(&p)?;
-        Ok(json!({"ResultCode":0, "Result":result}))
-    } else if clean == "common/gong12" {
-        // 原版 CommController./common/gong12 → Gong12Helper.getGong12（辅助菜单·十二串宫查询）
-        let gz = p["干支"]
-            .as_str()
-            .or_else(|| p["gz"].as_str())
-            .ok_or("十二串宫查询需要「干支」参数")?;
-        let gong12 = auxiliary_gong12::gong12_query(gz)?;
-        Ok(json!({"ResultCode":0,"Result":{"gong12":gong12}}))
-    } else if clean == "common/gong12gods" {
-        // 原版 CommController./common/gong12gods → stars / starSu / starTypeSu
-        let catalog = auxiliary_gong12::gong12_catalog()?;
-        Ok(json!({"ResultCode":0,"Result":{
-            "stars":catalog["stars"].clone(),
-            "starSu":catalog["starSu"].clone(),
-            "starTypeSu":catalog["starTypeSu"].clone(),
-        }}))
-    } else if clean == "charts/calculate" {
-        let kind = p.get("kind").and_then(|v| v.as_str()).unwrap_or("astrology").to_string();
-        let name = p.get("name").and_then(|v| v.as_str()).unwrap_or("命盘").to_string();
-        let params = p.get("params").cloned().unwrap_or(json!({}));
-        calculate_chart(kind, name, params)
-    } else if clean == "predict/dice" {
-        // 原版 /predict/dice：本命盘 + getDiceChart 整盘重定位（真实星历，禁止示例盘）。
-        let result = horosa_western::dice_chart::compute(&p)?;
-        Ok(json!({"ResultCode":0,"Result":result}))
-    } else if clean == "pc/operations" {
-        pc_operation(p)
-    } else if clean == "chart3d" {
-        // 3D 星盘与天文馆共用的真实星历天体（Swiss Ephemeris）。此前 chart3d 只在
-        // calculate_chart(kind=chart3d) 通路可算，而 universal_backend_rpc("chart3d")
-        // 会落到下面 starts_with("chart") 的 chart_rpc 兜底分支报「未实现该 action」，
-        // 天文馆行星层因此恒为未取数。此处补上端点分支（信封口径与其他端点一致）。
-        if p.get("options").is_some_and(Value::is_object) {
-            let result = crate::chart3d_state::compute(&p)?;
-            Ok(json!({"ResultCode":0,"Result":result,"completeModuleAvailable":false}))
-        } else {
-            let result = horosa_western::chart3d_legacy::compute_java(&p)?;
-            Ok(json!({"ResultCode":0,"Result":result}))
+        "predict/dice" => Ok(json!({"ResultCode": 0, "Result": xuanyu_western::dice_chart::compute(&p)?})),
+        "pc/operations" => pc_operation(p),
+        c if c != "chart3d" && (c.starts_with("chart") || c == "allowedcharts") => {
+            chart_rpc(clean.to_string(), Some(p))
         }
-    } else if clean.starts_with("chart") || clean == "allowedcharts" {
-        chart_rpc(clean.to_string(), Some(p))
-    } else {
-        Err(format!("Unsupported native endpoint: {clean}"))
+        "liuyao/pan"
+        | "liuren/full"
+        | "fengshui/xuankong"
+        | "fengshui/name-position"
+        | "sanshi/united"
+        | "astro_predictive_native"
+        | "astroextra/progressions"
+        | "predict/persianchart"
+        | "persianchart"
+        | "liureng/runyear"
+        | "liureng_runyear"
+        | "qizheng/moira"
+        | "qizheng_moira" => Err(format!("Unsupported native endpoint: {clean}")),
+        _ => {
+            let (status, body) = xuanyu_contract::predictive_rpc::calculate(
+                &json!({"endpoint": clean, "params": p}),
+                xuanyu_contract::local_today_pub,
+                || chrono::Utc::now().naive_utc(),
+            );
+            if status < 400 {
+                Ok(body)
+            } else if status == 403 {
+                Err(format!("Unsupported native endpoint: {clean}"))
+            } else {
+                let fallback = if clean == "jieqi/season-real-swiss" {
+                    "分至星盘计算失败"
+                } else {
+                    "原生计算失败"
+                };
+                Err(body["message"].as_str().unwrap_or(fallback).to_owned())
+            }
+        }
     }
 }
 
@@ -1089,16 +670,25 @@ pub fn run() {
             let resource_directory = app.path().resource_dir()?;
             ephemeris::set_data_path(resource_directory.join("ephe"))?;
             // An explicit override is authoritative, including an empty value.
-            if std::env::var_os("HOROSA_XUANSHI_DATA_DIR").is_none() {
+            if std::env::var_os("XUANYU_XUANSHI_DATA_DIR").is_none() {
                 match xuanshi_runtime::prepare_resources(&resource_directory, &app.path().app_data_dir()?) {
-                    Ok(directory) => std::env::set_var("HOROSA_XUANSHI_DATA_DIR", directory),
+                    Ok(directory) => std::env::set_var("XUANYU_XUANSHI_DATA_DIR", directory),
                     Err(message) => {
                         eprintln!("{message}");
                         native_commands::record_resource_error(message);
                     }
                 }
             }
-            let configured = std::env::var_os("HOROSA_DATA_DIR").filter(|value| !value.is_empty());
+            if std::env::var_os("XUANYU_DIANJI_DATA_DIR").is_none() {
+                match dianji_runtime::prepare_resources(&resource_directory, &app.path().app_data_dir()?) {
+                    Ok(directory) => std::env::set_var("XUANYU_DIANJI_DATA_DIR", directory),
+                    Err(message) => {
+                        eprintln!("{message}");
+                        native_commands::record_dianji_resource_error(message);
+                    }
+                }
+            }
+            let configured = std::env::var_os("XUANYU_DATA_DIR").filter(|value| !value.is_empty());
             #[cfg(any(target_os = "android", target_os = "ios"))]
             let directory = match configured {
                 Some(path) => std::path::PathBuf::from(path),
@@ -1106,8 +696,11 @@ pub fn run() {
             };
             #[cfg(not(any(target_os = "android", target_os = "ios")))]
             let directory = configured.map(std::path::PathBuf::from)
-                .unwrap_or_else(horosa_service::storage::default_data_dir);
-            app.manage(portless_storage::NativeStorage::new(directory.join(horosa_service::storage::DB_FILE)));
+                .unwrap_or_else(xuanyu_service::storage::default_data_dir);
+            #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
+            let directory = windows_updater::test_storage_directory(app)?.unwrap_or(directory);
+            app.manage(portless_storage::NativeStorage::new(directory.join(xuanyu_service::storage::DB_FILE)));
+            dianji_runtime::set_data_root(directory);
 
             // Older native releases accidentally installed the browser offline worker.
             // Its shell cache ignores query-bearing URLs, so use a fresh local startup
@@ -1138,10 +731,13 @@ pub fn run() {
                     }
                 })
                 .build()?;
+            #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
+            windows_updater::start(app);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             native_commands::xuanshi_rpc,
+            native_commands::dianji_rpc,
             chart_rpc,
             calculate_chart,
             calculate_contract_chart,
@@ -1327,7 +923,7 @@ mod capability_registry_tests {
         }
     }
 
-    /// 数算路由（从 horosa-shusuan 迁移过来的壳级断言）：四派契约建盘真实成功，
+    /// 数算路由（从 xuanyu-shusuan 迁移过来的壳级断言）：四派契约建盘真实成功，
     /// 尚未建盘的 kind 明确拒绝；allowedcharts 与能力表一致。
     #[test]
     fn shusuan_main_contracts_build_real_results_and_panel_kinds_fail_closed() {

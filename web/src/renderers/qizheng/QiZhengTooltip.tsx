@@ -11,7 +11,7 @@ export function QiZhengTooltip({ info }: { info: TooltipInfo }) {
 
   if (typeof document === "undefined" || !document.body) return null;
   return createPortal(
-    <div ref={element} className="horosa-guolao-moira-tooltip" role="tooltip"
+    <div ref={element} className="xuanyu-guolao-moira-tooltip" role="tooltip"
       style={{ position: "fixed", left: position.left, top: position.top, zIndex: "var(--xy-z-tooltip)", pointerEvents: "none" }}>
       {info.text}
     </div>, document.body,

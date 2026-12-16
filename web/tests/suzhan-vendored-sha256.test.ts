@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createHash } from "node:crypto";
+import { sha256, occurrences, undoNormalizations, bodyOf, extractFunction, extractConst } from "./helpers/vendoredSourceParity";
 import { readFileSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -25,77 +25,6 @@ const META = oracle.meta as any;
 const FILES = META.files as Record<string, any>;
 const EXTRACTED = META.extracted as Record<string, any>;
 const ROOT = path.resolve(process.cwd(), "src/platform/suzhan");
-
-const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
-
-function occurrences(text: string, needle: string): number {
-  if (!needle) return 0;
-  let n = 0;
-  let at = text.indexOf(needle);
-  while (at >= 0) {
-    n += 1;
-    at = text.indexOf(needle, at + needle.length);
-  }
-  return n;
-}
-
-/** 逆向回放声明变更：从 vendored 正文还原原版正文。 */
-function undoNormalizations(vendoredBody: string, ops: Op[], label: string): string {
-  let text = vendoredBody;
-  for (let i = ops.length - 1; i >= 0; i -= 1) {
-    const op = ops[i];
-    expect(op.op, `${label} 只登记 sub 归一化`).toBe("sub");
-    expect(occurrences(text, op.to), `${label} 逆向(${i}) 期望 ${op.count} 处 ${JSON.stringify(op.to)}`).toBe(op.count);
-    text = text.split(op.to).join(op.from);
-  }
-  return text;
-}
-
-function bodyOf(vendoredText: string, bodyMark: string, label: string): string {
-  const at = vendoredText.indexOf(bodyMark);
-  expect(at, `${label} 缺正文开始标记`).toBeGreaterThanOrEqual(0);
-  return vendoredText.slice(at + bodyMark.length);
-}
-
-/** 与生成脚本同式的函数体抠取（括号配平，含结尾 `}` 行，按列 0 收）。 */
-function extractFunction(text: string, name: string): string {
-  const lines = text.split(/\r?\n/);
-  let start = -1;
-  for (let i = 0; i < lines.length; i += 1) {
-    if (new RegExp(`^(export )?function ${name}\\s*\\(`).test(lines[i])) { start = i; break; }
-  }
-  expect(start, `${name} 在 vendored 文件中必须存在`).toBeGreaterThanOrEqual(0);
-  let depth = 0;
-  for (let i = start; i < lines.length; i += 1) {
-    for (const ch of lines[i]) {
-      if (ch === "{") depth += 1;
-      else if (ch === "}") depth -= 1;
-    }
-    if (depth === 0 && i > start) {
-      return lines.slice(start, i + 1).join("\r\n").replace(/^export /, "");
-    }
-  }
-  throw new Error(`${name} 未闭合`);
-}
-
-/** 与生成脚本同式的常量抠取（`const NAME = {...};` 括号配平）。 */
-function extractConst(text: string, name: string): string {
-  const lines = text.split(/\r?\n/);
-  let start = -1;
-  for (let i = 0; i < lines.length; i += 1) {
-    if (new RegExp(`^(export )?const ${name}\\s*=`).test(lines[i])) { start = i; break; }
-  }
-  expect(start, `${name} 在 vendored 文件中必须存在`).toBeGreaterThanOrEqual(0);
-  let depth = 0;
-  for (let i = start; i < lines.length; i += 1) {
-    for (const ch of lines[i]) {
-      if (/[{([]/.test(ch)) depth += 1;
-      else if (/[})\]]/.test(ch)) depth -= 1;
-    }
-    if (depth === 0 && i > start) return lines.slice(start, i + 1).join("\r\n").replace(/^export /, "");
-  }
-  throw new Error(`${name} 未闭合`);
-}
 
 describe("宿占 vendored 文件 · 原版 sha256 逐文件核对", () => {
   it("每个整文件副本：头记录来源 + 原版 sha256，正文逆向归一化后与原版逐字节一致", async () => {

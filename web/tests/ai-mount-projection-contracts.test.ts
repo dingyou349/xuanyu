@@ -126,7 +126,8 @@ it('行星可能性遵循参考 Java HashMap 的扩容与碰撞次序，不依�
     chart: { objects: insertion.map(id => ({ id })) },
     predict: { PlanetSign: Object.fromEntries([...insertion].reverse().map(id => [id, [id]])) },
   } };
-  expect(Object.keys(astroChartObjectOf(chart).predict.PlanetSign)).toEqual(javaOrder);
+  const predict = astroChartObjectOf(chart)?.predict as { PlanetSign?: Record<string, unknown> } | undefined;
+  expect(Object.keys(predict?.PlanetSign ?? {})).toEqual(javaOrder);
 });
 
 it('反平行星体按参考遍历顺序展示并保留未知返回键', () => {
@@ -134,7 +135,8 @@ it('反平行星体按参考遍历顺序展示并保留未知返回键', () => {
     chart: { objects: [{ id: 'Sun' }] },
     declParallel: { contraParallel: { Other: ['Sun'], Mars: ['Sun'], Venus: ['Moon'], Moon: ['Other'] } },
   } };
-  expect(Object.keys(astroChartObjectOf(chart).declParallel.contraParallel)).toEqual(['Moon', 'Venus', 'Mars', 'Other']);
+  const declParallel = astroChartObjectOf(chart)?.declParallel as { contraParallel?: Record<string, unknown> } | undefined;
+  expect(Object.keys(declParallel?.contraParallel ?? {})).toEqual(['Moon', 'Venus', 'Mars', 'Other']);
 });
 
 it('仅在原始经纬字符串与实际计算坐标严格一致时保留其显示格式', () => {

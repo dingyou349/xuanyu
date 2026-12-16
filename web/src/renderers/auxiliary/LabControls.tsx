@@ -1,7 +1,5 @@
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
-import { InspectorSection } from "@/components/workbench/InspectorSection";
-import { Table as SharedTable } from "@/components/ui/table";
-import { useId, type ReactNode } from "react";
+import { ResultFeedback } from "@/components/ui/feedback";
+import { useId } from "react";
 import { Field, FieldLabel } from "../../components/ui/field";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger } from "../../components/ui/select";
 import { Button } from "../../components/ui/button";
@@ -32,15 +30,4 @@ export function LabNotice({title,hasBirth,reason,natalLoading,natalError,onRetry
   const retryAction=(natalError && onRetryNatal || error) ? <Button type="button" onClick={natalError ? onRetryNatal : retry}>重试</Button> : undefined;
   return <div className="grid min-h-48 min-w-0 place-items-center p-4 text-center wrap-anywhere"><ResultFeedback compact loading={pending} loadingText={message}
     error={failed ? message : undefined} empty={!pending && !failed ? message : undefined} action={retryAction}/></div>;
-}
-
-export function LabTable({title,note,headers,children,empty=false,fitToPane=false}:{
-  title:string;note?:string;headers:string[];children:ReactNode;empty?:boolean;fitToPane?:boolean;
-}) {
-  return <InspectorSection title={title} description={note}>
-      <SharedTable density="compact" fitToPane={fitToPane} aria-label={title}>
-        <thead><tr>{headers.map(header=><th scope="col" key={header}>{header}</th>)}</tr></thead>
-        <tbody>{empty ? <tr><td colSpan={headers.length}>搜索范围内无结果</td></tr> : children}</tbody>
-      </SharedTable>
-  </InspectorSection>;
 }

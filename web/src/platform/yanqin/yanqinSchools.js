@@ -95,3 +95,35 @@ export const YANQIN_OPTION_META = [
 		{ value: 'std', label: '常规七政' }, { value: 'wangfu', label: '汪绂重配(亢火牛木·余待校)' },
 	] },
 ];
+
+export const YANQIN_SWITCH_KEYS = YANQIN_OPTION_META.map((o) => o.key);
+export function yanqinSwitchValues(key) {
+	const m = YANQIN_OPTION_META.find((o) => o.key === key);
+	return m ? m.options.map((o) => o.value) : [];
+}
+
+export const SANSUO_NOTE = {
+	both: '断法重心:三传四课 + 翻禽倒将 + 锁泊 并用。',
+	suobo: '断法重心:广东派 —— 重三传锁泊(飞伏得地失位为主)。',
+	fanqin: '断法重心:江西派 —— 重翻禽倒将(我彼禽胜负为主)。',
+};
+
+export function resolveYanqinSettings(base, override) {
+	const o = override && typeof override === 'object' ? override : {};
+	let s = { ...DEFAULT_YANQIN_SETTINGS, ...(base || {}) };
+	if (o.school && YANQIN_PRESETS[o.school]) { s = applyPreset(o.school); }
+	YANQIN_SWITCH_KEYS.forEach((k) => {
+		if (o[k] === undefined || o[k] === null || o[k] === '') { return; }
+		if (yanqinSwitchValues(k).indexOf(o[k]) >= 0) { s = setOption(s, k, o[k]); }
+	});
+	return s;
+}
+
+export function yanqinSchoolLabel(s) {
+	const v = s || DEFAULT_YANQIN_SETTINGS;
+	if (v.school === 'custom') {
+		const b = YANQIN_PRESETS[v.schoolBase];
+		return b ? `自定义(由${b.label}改动)` : '自定义';
+	}
+	return (YANQIN_PRESETS[v.school] || {}).label || v.school;
+}

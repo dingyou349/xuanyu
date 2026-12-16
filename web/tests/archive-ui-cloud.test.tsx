@@ -24,6 +24,57 @@ import type { ArchiveRecord } from "../src/archive/types";
 import completePc from "../../pc-contract/fixtures/complete-natal.json";
 import { a, b, calculate, chart, delayRouteRead, resultAnchor, server, uploads } from "./helpers/archiveUiHarness";
 import { isCloudSummaries } from "./helpers/cloudArchiveResponses";
+import { listScheduledSources } from "../src/ai/scheduledSource";
+import { loadAllCloudSummaries } from "../src/archive/cloudPagination";
+
+it("continues at the cloud cursor after another device deletes the first page anchor", async () => {
+  setSession(a);
+  const first = Array.from({ length: 25 }, (_, i) => ({
+    id: `cloud-${i}`, name: `档案 ${i}`, kind: "astrology", ...(i === 24 ? { nextCursor: "legacy_1" } : {}),
+  }));
+  vi.stubGlobal("fetch", async (url: string) => {
+    const query = new URL(url, window.location.href).searchParams;
+    if (query.get("offset") === "0") return Response.json(first);
+    if (query.get("cursor") === "legacy_1" && !query.has("offset")) {
+      return Response.json([{ id: "tail", name: "最后一条云端档案", kind: "astrology" }]);
+    }
+    return Response.json([]);
+  });
+  render(<ArchivePanel session={a} generation={getSessionGeneration()} onLogin={vi.fn()} onOpen={vi.fn()} onSave={vi.fn()} />);
+  fireEvent.click(screen.getByRole("tab", { name: "云端" }));
+  fireEvent.click(await screen.findByRole("button", { name: "加载更多云端档案" }));
+  expect(await screen.findByText("最后一条云端档案")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "加载更多云端档案" })).toBeNull();
+});
+
+it("includes older cloud archives beyond 100 in scheduled source choices", async () => {
+  setSession(a);
+  vi.stubGlobal("fetch", async (url: string) => {
+    const query = new URL(url, window.location.href).searchParams;
+    const offset = query.get("cursor") === "older" ? 100 : 0;
+    return Response.json(Array.from({ length: offset ? 1 : 100 }, (_, i) => ({
+      id: `source-${offset + i}`, name: `档案 ${offset + i}`, kind: "astrology", ...(i === 99 ? { nextCursor: "older" } : {}),
+    })));
+  });
+  const { options } = await listScheduledSources(true);
+  expect(options.some(option => option.key === "cloud:source-100")).toBe(true);
+});
+
+it("discards all cloud source pages when the account changes during continuation", async () => {
+  setSession(a);
+  const originalGeneration = getSessionGeneration();
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (new URL(url, window.location.href).searchParams.get("cursor") === "older") {
+      setSession(b);
+      return Response.json([{ id: "tail", name: "旧账号的档案", kind: "astrology" }]);
+    }
+    return Response.json(Array.from({ length: 100 }, (_, i) => ({
+      id: `source-${i}`, name: `档案 ${i}`, kind: "astrology", ...(i === 99 ? { nextCursor: "older" } : {}),
+    })));
+  });
+  await expect(loadAllCloudSummaries()).rejects.toThrow();
+  expect(getSessionGeneration()).toBeGreaterThan(originalGeneration);
+});
 
 it("returns from login to the cloud archive tab without uploading local records", async () => {
   server();
@@ -243,13 +294,13 @@ it("JSON import reports PC preservation and duplicates, opens original fields of
     ],
   });
   const file = new File([backup], "pc.json", { type: "application/json" });
-  fireEvent.change(screen.getByLabelText("导入 JSON"), {
+  fireEvent.change(screen.getByLabelText("导入备份"), {
     target: { files: [file] },
   });
   await screen.findByText(/导入 1，跳过 0/);
   expect(await archiveRepository.listLocal()).toHaveLength(1);
-  expect(screen.getAllByText(/待适配 PC 档案/).length).toBeGreaterThan(0);
-  fireEvent.change(screen.getByLabelText("导入 JSON"), {
+  expect(screen.getAllByText(/旧版桌面档案/).length).toBeGreaterThan(0);
+  fireEvent.change(screen.getByLabelText("导入备份"), {
     target: { files: [file] },
   });
   await screen.findByText(/导入 0，跳过 1/);
@@ -269,7 +320,7 @@ it("import transaction failure rolls back and export storage failure never annou
   vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
     throw new DOMException("full", "QuotaExceededError");
   });
-  fireEvent.change(screen.getByLabelText("导入 JSON"), {
+  fireEvent.change(screen.getByLabelText("导入备份"), {
     target: { files: [new File([JSON.stringify(backup)], "backup.json")] },
   });
   await screen.findByText(/空间不足/);
@@ -279,8 +330,8 @@ it("import transaction failure rolls back and export storage failure never annou
   vi.spyOn(IDBObjectStore.prototype, "getAll").mockImplementation(() => {
     throw new Error("database unreadable");
   });
-  fireEvent.click(screen.getByRole("button", { name: "下载 JSON 备份" }));
-  await screen.findByText(/本地存储不可用/);
+  fireEvent.click(screen.getByRole("button", { name: "导出备份" }));
+  await screen.findByText(/本地保存空间暂不可用/);
   expect(screen.queryByText(/下载已发起/)).toBeNull();
 });
 it("export rejects a library exceeding the supported count without emitting a download", async () => {
@@ -295,7 +346,7 @@ it("export rejects a library exceeding the supported count without emitting a do
   );
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "命盘" }));
-  fireEvent.click(await screen.findByRole("button", { name: "下载 JSON 备份" }));
+  fireEvent.click(await screen.findByRole("button", { name: "导出备份" }));
   await screen.findByText(/备份超过/);
   expect(screen.queryByText(/下载已发起/)).toBeNull();
   expect(await archiveRepository.listLocal()).toHaveLength(1001);

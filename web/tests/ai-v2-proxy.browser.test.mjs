@@ -11,8 +11,8 @@ import { createGateway } from '../../backend/gateway/gateway.mjs';
 const webRoot = path.resolve(fileURLToPath(new URL('../', import.meta.url)));
 const configFile = path.join(webRoot, 'vite.config.ts');
 const envNames = [
-  'HOROSA_GATEWAY_TARGET', 'HOROSA_API_TARGET', 'HOROSA_ACCOUNT_API_TARGET',
-  'HOROSA_PREDICT_TARGET', 'HOROSA_ACCOUNT_HTTPS_PROXY',
+  'XUANYU_GATEWAY_TARGET', 'XUANYU_API_TARGET', 'XUANYU_ACCOUNT_API_TARGET',
+  'XUANYU_PREDICT_TARGET', 'XUANYU_ACCOUNT_HTTPS_PROXY',
 ];
 
 async function loadActualProxy(targets, surface) {
@@ -83,8 +83,13 @@ async function fixture(t, surface, split) {
     console.log('PROXY_TEST_RELEASED pid=' + process.pid + ' ports=' + ports.join(','));
   });
   const seen = [];
+  let streamClosed = Promise.resolve();
   let streamClose;
-  const streamClosed = new Promise(resolve => { streamClose = resolve; });
+  const resetStreamClosed = () => {
+    streamClosed = new Promise(resolve => { streamClose = resolve; });
+    return streamClosed;
+  };
+  resetStreamClosed();
   function echo(service) {
     return (req, res) => {
       const chunks = [];
@@ -92,7 +97,7 @@ async function fixture(t, surface, split) {
       req.on('end', () => {
         seen.push({ service, method: req.method, path: req.url,
           authorization: req.headers.authorization, body: Buffer.concat(chunks).toString() });
-        if (service === 'cloud' && req.method === 'POST' && req.url === '/api/v1/ai/chat/stream') {
+        if (service === 'cloud' && req.method === 'POST' && (req.url === '/api/v1/ai/chat/stream' || req.url === '/api/v2/ai/agent/turn')) {
           res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
           res.write('data: first\n\n');
           res.on('close', streamClose);
@@ -118,9 +123,9 @@ async function fixture(t, surface, split) {
   ports.push(await listen(gateway));
   const gatewayOrigin = 'http://127.0.0.1:' + gateway.address().port;
   const targets = split
-    ? { HOROSA_GATEWAY_TARGET: gatewayOrigin, HOROSA_API_TARGET: rustOrigin,
-        HOROSA_ACCOUNT_API_TARGET: cloudOrigin, HOROSA_PREDICT_TARGET: predictOrigin }
-    : { HOROSA_GATEWAY_TARGET: gatewayOrigin };
+    ? { XUANYU_GATEWAY_TARGET: gatewayOrigin, XUANYU_API_TARGET: rustOrigin,
+        XUANYU_ACCOUNT_API_TARGET: cloudOrigin, XUANYU_PREDICT_TARGET: predictOrigin }
+    : { XUANYU_GATEWAY_TARGET: gatewayOrigin };
   const proxy = await loadActualProxy(targets, surface);
   const common = { configFile: false, root: webRoot, logLevel: 'silent', appType: 'custom' };
   if (surface === 'server') {
@@ -140,11 +145,12 @@ async function fixture(t, surface, split) {
   ports.push(vite.httpServer.address().port);
   console.log('PROXY_TEST_LISTEN pid=' + process.pid + ' surface=' + surface +
     ' split=' + split + ' ports=' + ports.join(','));
-  return { origin: 'http://127.0.0.1:' + vite.httpServer.address().port, cloud, seen, streamClosed };
+  return { origin: 'http://127.0.0.1:' + vite.httpServer.address().port, cloud, seen, get streamClosed() { return streamClosed; }, resetStreamClosed };
 }
 
-async function checkStream(f) {
-  const req = http.request(f.origin, { path: '/api/v1/ai/chat/stream', method: 'POST', agent: false,
+async function checkStream(f, streamPath = '/api/v1/ai/chat/stream') {
+  const closedPromise = f.resetStreamClosed();
+  const req = http.request(f.origin, { path: streamPath, method: 'POST', agent: false,
     headers: { 'Content-Type': 'application/json' } });
   req.end('{}');
   const [res] = await once(req, 'response');
@@ -155,7 +161,7 @@ async function checkStream(f) {
   res.destroy();
   let timeout;
   try {
-    await Promise.race([f.streamClosed, new Promise((_, reject) => {
+    await Promise.race([closedPromise, new Promise((_, reject) => {
       timeout = setTimeout(() => reject(new Error('upstream stream did not close after downstream disconnect')), 5000);
     })]);
   } finally {
@@ -174,7 +180,7 @@ for (const surface of ['server', 'preview']) {
           ['GET', '/api/v2/me/ai-benefits'], ['GET', '/api/v2/me/ai-usage?from=2026-11-01'],
           ['GET', '/api/v2/ai/models'], ['GET', '/api/v2/ai/mode'], ['POST', '/api/v2/orders'],
           ['POST', '/api/v2/orders/order_1-2/pay'], ['POST', '/api/v2/orders/order_1-2/sync'],
-          ['POST', '/api/v2/ai/consent'],
+          ['POST', '/api/v2/ai/consent'], ['POST', '/api/v2/ai/agent/plan'],
         ];
         for (const [method, requestPath] of routes) {
           const body = method === 'POST' ? '{"idempotencyKey":"synthetic-key"}' : undefined;
@@ -194,6 +200,7 @@ for (const surface of ['server', 'preview']) {
           ['GET', '/api/v2'], ['GET', '/api/v2/admin/users'], ['GET', '/api/v2/ai/chat/stream'],
           ['GET', '/api/v2/products/extra'], ['GET', '/api/v2/orders/id/pay'],
           ['GET', '/api/v2/orders/' + 'a'.repeat(129)], ['POST', '/api/v2/ai/models'],
+          ['GET', '/api/v2/ai/agent/plan'], ['GET', '/api/v2/ai/agent/turn'],
           ['PUT', '/api/v2/orders'], ['DELETE', '/api/v2/orders/id'], ['HEAD', '/api/v2/products'],
           ['GET', '/api/v2/orders/id%2fpay'],
         ];
@@ -210,7 +217,8 @@ for (const surface of ['server', 'preview']) {
           assert.equal(JSON.parse(result.body).service, service, requestPath);
           assert.equal(JSON.parse(result.body).path, requestPath);
         }
-        await checkStream(f);
+        await checkStream(f, '/api/v1/ai/chat/stream');
+        await checkStream(f, '/api/v2/ai/agent/turn');
         await closeServer(f.cloud);
         const unavailable = await request(f.origin, '/api/v2/products');
         assert.ok(unavailable.status >= 500 && unavailable.status < 600);

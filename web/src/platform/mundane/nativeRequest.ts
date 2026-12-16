@@ -26,7 +26,84 @@ export class MundaneBackendUnavailableError extends Error {
   }
 }
 
-function predictive(method: string, params: Record<string, unknown>): Promise<any> {
+export interface NativeRequestInit {
+  body?: string | Record<string, unknown> | null;
+  timeoutMs?: number;
+  silent?: boolean;
+}
+
+export interface BarbaultPoint {
+  year: number;
+  month: number;
+  index: number;
+  [key: string]: unknown;
+}
+
+export interface NativeRequestResult {
+  conjunctions?: unknown[];
+  events?: unknown[];
+  points?: BarbaultPoint[];
+  maxIndex?: number;
+  harm?: number;
+  rows?: unknown[];
+  methods?: unknown[];
+  patterns?: unknown[];
+  chart?: Record<string, unknown>;
+  durationHours?: number;
+  err?: unknown;
+  [key: string]: unknown;
+}
+
+export interface NativeRequestResponse {
+  ResultCode: number;
+  Result: NativeRequestResult;
+}
+
+export interface JieqiSeedEntry {
+  term: string;
+  time: string;
+  solarLongitude?: number;
+  [key: string]: unknown;
+}
+
+export type PreciseJieqiSeed = Record<string, JieqiSeedEntry>;
+
+export interface PreciseJieqiSeedParams {
+  year?: number | string;
+  zone?: string;
+  jieqis?: string[];
+  [key: string]: unknown;
+}
+
+interface RpcEnvelope<T = Record<string, unknown>> {
+  ResultCode?: number;
+  Result?: T;
+}
+
+interface EphemerisRpcResult {
+  lunarPhases?: unknown[];
+  ingresses?: unknown[];
+  stations?: unknown[];
+  eclipses?: unknown[];
+  dailyPositions?: unknown[];
+  transitAspects?: unknown[];
+  riseSet?: unknown[];
+  phenomena?: unknown[];
+  heliacal?: unknown[];
+  params?: { limits?: unknown } | null;
+}
+
+interface JieqiTermRow {
+  jieqi?: string;
+  time?: string;
+  solarLongitude?: number;
+}
+
+interface JieqiRpcResult {
+  fenzhi?: { terms?: JieqiTermRow[] } | null;
+}
+
+function predictive(method: string, params: Record<string, unknown>): Promise<unknown> {
   // 桌面走专用命令；网页解包 /predict/native 信封并保留后端错误。
   return invokeAstroPredictiveNative("astro_predictive_native", { method, params });
 }
@@ -40,18 +117,20 @@ function endpointPathOf(url: string): string {
   return jieqi >= 0 ? raw.slice(jieqi) : raw;
 }
 
-function parseBody(init: any): Record<string, any> {
-  const body = init && init.body;
+function parseBody(init: NativeRequestInit | unknown): Record<string, unknown> {
+  const body = init && typeof init === "object" && "body" in init
+    ? (init as { body?: unknown }).body
+    : undefined;
   if (body == null) return {};
   if (typeof body === "string") {
     try {
-      const parsed = JSON.parse(body);
-      return parsed && typeof parsed === "object" ? parsed : {};
+      const parsed: unknown = JSON.parse(body);
+      return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
     } catch {
       return {};
     }
   }
-  return typeof body === "object" ? body : {};
+  return typeof body === "object" ? (body as Record<string, unknown>) : {};
 }
 
 /**
@@ -59,8 +138,8 @@ function parseBody(init: any): Record<string, any> {
  * 升落/现象/偕日。本仓 `universal_backend_rpc("astroextra/ephemeris")` 即该端点原版逐函数移植
  * （build_ephemeris），请求包形状与 momentPipeline 发出的完全一致，直接透传，不做本地近似。
  */
-async function fetchEphemerisEvents(p: Record<string, any>) {
-  const res = await invokeUniversalBackendRpc<any>("astroextra/ephemeris", p);
+async function fetchEphemerisEvents(p: Record<string, unknown>) {
+  const res = await invokeUniversalBackendRpc<RpcEnvelope<EphemerisRpcResult>>("astroextra/ephemeris", p);
   if (!res || res.ResultCode !== 0 || !res.Result) {
     throw new MundaneBackendUnavailableError("/astroextra/ephemeris", "原生星历端点返回错误");
   }
@@ -86,10 +165,15 @@ async function fetchEphemerisEvents(p: Record<string, any>) {
  * 这里按原版请求包口径折算回 0/1，其余键随盘透传（orbs/orbScale/界系/宗派缓冲…）。
  */
 export function chartParamsForAnalysis(
-  result: any,
+  result: unknown,
   fallback?: { zone?: string; lat?: number | string; lon?: number | string },
-): Record<string, any> | null {
-  const params = (result && result.params) || {};
+): Record<string, unknown> | null {
+  const rawParams = result && typeof result === "object" && "params" in result
+    ? (result as { params?: unknown }).params
+    : null;
+  const params: Record<string, unknown> = rawParams && typeof rawParams === "object"
+    ? (rawParams as Record<string, unknown>)
+    : {};
   const birth = String(params.birth || "").trim();
   const parts = birth.split(/\s+/);
   const date = String(params.date || parts[0] || "").trim();
@@ -101,7 +185,7 @@ export function chartParamsForAnalysis(
   if (lat == null || lon == null) return null;
   const sidereal = params.zodiacal === 1 || params.zodiacal === "1"
     || String(params.zodiacal || "").toLowerCase() === "sidereal";
-  const out: Record<string, any> = {
+  const out: Record<string, unknown> = {
     date,
     time,
     ad: params.ad !== undefined ? params.ad : 1,
@@ -125,8 +209,8 @@ export function chartParamsForAnalysis(
 }
 
 /** 原版 /astroextra/analysis（analyze_chart 全量：patterns/almutem/恒星命中/古典格局/行星时/埃及历…）。 */
-async function fetchAnalysis(p: Record<string, any>) {
-  const res = await invokeUniversalBackendRpc<any>("astroextra/analysis", p);
+async function fetchAnalysis(p: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const res = await invokeUniversalBackendRpc<RpcEnvelope>("astroextra/analysis", p);
   if (!res || res.ResultCode !== 0 || !res.Result) {
     throw new MundaneBackendUnavailableError("/astroextra/analysis", "原生分析端点返回错误");
   }
@@ -134,25 +218,32 @@ async function fetchAnalysis(p: Record<string, any>) {
 }
 
 /** 契约层返照时刻：date 是 "YYYY-MM-DD HH:mm:ss"，date/time 另见 dirParams；解析不了返回 null。 */
-function returnMomentOf(res: any): { datetime: string; date: string; time: string } | null {
-  const stamp = typeof res?.date === "string" ? res.date.trim() : "";
+function returnMomentOf(res: unknown): { datetime: string; date: string; time: string } | null {
+  const rec = res && typeof res === "object"
+    ? (res as { date?: unknown; dirParams?: { date?: unknown; time?: unknown } | null })
+    : null;
+  const stamp = typeof rec?.date === "string" ? rec.date.trim() : "";
   if (!stamp) return null;
   const [d, t = ""] = stamp.split(" ");
   return {
     datetime: stamp,
-    date: typeof res?.dirParams?.date === "string" && res.dirParams.date ? res.dirParams.date : d,
-    time: typeof res?.dirParams?.time === "string" && res.dirParams.time ? res.dirParams.time : t,
+    date: typeof rec?.dirParams?.date === "string" && rec.dirParams.date ? rec.dirParams.date : d,
+    time: typeof rec?.dirParams?.time === "string" && rec.dirParams.time ? rec.dirParams.time : t,
   };
 }
 /** 契约层返照盘上升：dirChart.chart.objects 里 id==="Asc" 的 lon（新形状无 asc / jd / returnParams）。 */
-function returnAscOf(res: any): number | null {
-  const objects = res?.dirChart?.chart?.objects;
+function returnAscOf(res: unknown): number | null {
+  const rec = res && typeof res === "object"
+    ? (res as { dirChart?: { chart?: { objects?: unknown } | null } | null })
+    : null;
+  const objects = rec?.dirChart?.chart?.objects;
   if (!Array.isArray(objects)) return null;
-  const asc = objects.find((o: any) => o && o.id === "Asc");
+  const asc = objects.find((o): o is { id: string; lon: number } =>
+    Boolean(o && typeof o === "object" && (o as { id?: unknown }).id === "Asc"));
   return asc && typeof asc.lon === "number" && Number.isFinite(asc.lon) ? asc.lon : null;
 }
 /** 太阳返照：原版 /astroextra/returns 逐行回 { solarReturn, solarAsc, lunarReturn }；契约层回单次返照对象，此处如实换算。 */
-async function fetchReturns(p: Record<string, any>) {
+async function fetchReturns(p: Record<string, unknown>) {
   const startYear = Number(p.startYear);
   if (!Number.isFinite(startYear)) throw new MundaneBackendUnavailableError("/astroextra/returns", "缺少 startYear");
   const targetDate = `${startYear}/01/01`;
@@ -181,12 +272,12 @@ async function fetchReturns(p: Record<string, any>) {
  * @param url 形如 `${ServerRoot}/astroextra/...`
  * @param init `{ body: string|object, timeoutMs?, silent? }`
  */
-export default async function request(url: string, init?: any): Promise<any> {
+export default async function request(url: string, init?: NativeRequestInit): Promise<NativeRequestResponse> {
   const endpoint = endpointPathOf(url);
   const mapped = MUNDANE_ENDPOINT_MAP[endpoint];
   if (!mapped) throw new MundaneBackendUnavailableError(endpoint || String(url), "未登记的端点");
   const p = parseBody(init);
-  let result: any;
+  let result: unknown;
   switch (endpoint) {
     case "/astroextra/ephemeris":
       result = await fetchEphemerisEvents(p);
@@ -226,26 +317,27 @@ export default async function request(url: string, init?: any): Promise<any> {
     default:
       throw new MundaneBackendUnavailableError(endpoint, "适配层未实现");
   }
-  return { ResultCode: 0, Result: result };
+  return { ResultCode: 0, Result: result as NativeRequestResult };
 }
 
 /** 原版 `/jieqi` 精确节气种子（MundaneMain 入宫盘/四季盘用）；回 `{ [term]: { term, time } }`。 */
-export async function fetchPreciseJieqiSeed(params: Record<string, any>): Promise<Record<string, any> | null> {
+export async function fetchPreciseJieqiSeed(params: PreciseJieqiSeedParams): Promise<PreciseJieqiSeed | null> {
   const year = Number(params && params.year);
   if (!Number.isFinite(year)) throw new MundaneBackendUnavailableError("/jieqi", "缺少年份");
   const zone = (params && params.zone) || "+08:00";
-  const wanted: string[] = Array.isArray(params && params.jieqis) && params.jieqis.length
-    ? params.jieqis
+  const jieqis = params?.jieqis;
+  const wanted: string[] = Array.isArray(jieqis) && jieqis.length
+    ? jieqis
     : ["春分", "夏至", "秋分", "冬至"];
-  const res = await invokeUniversalBackendRpc<any>("jieqi/24-real-swiss", { year, zone });
+  const res = await invokeUniversalBackendRpc<RpcEnvelope<JieqiRpcResult>>("jieqi/24-real-swiss", { year, zone });
   if (res?.ResultCode !== 0) throw new MundaneBackendUnavailableError("/jieqi", "原生节气端点返回错误");
   const rows = res?.Result?.fenzhi?.terms;
   if (!Array.isArray(rows) || rows.length !== 24) throw new MundaneBackendUnavailableError("/jieqi", "原生节气数据不完整");
-  const seed: Record<string, any> = {};
-  rows.forEach((row: any) => {
+  const seed: PreciseJieqiSeed = {};
+  rows.forEach((row) => {
     const term = row?.jieqi;
     if (!term) return;
-    seed[term] = { term, time: row.time, solarLongitude: row.solarLongitude };
+    seed[term] = { term, time: row.time ?? "", solarLongitude: row.solarLongitude };
   });
   if (!wanted.every((t) => seed[t] && seed[t].time)) return null;
   return seed;

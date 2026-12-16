@@ -1,11 +1,11 @@
 import {sourceSignature} from "./sourceIdentity";
-import {artsSettingsFingerprint,artsSourceParams,type ArtsModule} from "../platform/eastasia/artsFingerprint";
+import {artsSettingsFingerprint,artsSourceParams,type ArtsModule} from "../renderers/arts/artsFingerprint";
 import {eastAsiaSettingsStore,zhufangSettingsStore,readArtsFlowYear} from "../platform/eastasia/settings";
 import {buildEastAsiaModel,eastAsiaSnapshotLines} from "../platform/eastasia/model";
 import {localZhufangModel,zhufangSnapshotLines,type ZhufangRemote} from "../platform/zhufang/model";
 import {loadEastAsiaNatal,loadZhufang} from "../renderers/arts/artsCalculation";
 
-export async function computeArtsMount(source:Record<string,any>,module:ArtsModule,options:{signal?:AbortSignal}={}):Promise<string>{
+export async function computeArtsMount(source:Record<string,unknown>,module:ArtsModule,options:{signal?:AbortSignal}={}):Promise<string>{
   if(options.signal?.aborted)throw Error("计算已取消");
   const sourceKey=sourceSignature(source),params=artsSourceParams(source),now=Date.now();
   const fingerprint=JSON.stringify(artsSettingsFingerprint(source,[module],now));
@@ -16,8 +16,8 @@ export async function computeArtsMount(source:Record<string,any>,module:ArtsModu
   };
   if(module==="dongya"){
     const settings={...eastAsiaSettingsStore.read(),flowYear:readArtsFlowYear(sourceKey)};
-    let chart:Record<string,any>|null=null;
-    try{chart=await loadEastAsiaNatal(params);}catch{/* Five independently computed calendars remain truthful. */}
+    let chart:Record<string,unknown>|null=null;
+    try{chart=(await loadEastAsiaNatal(params)) as Record<string,unknown>;}catch{/* Five independently computed calendars remain truthful. */}
     unchanged();
     const model=buildEastAsiaModel(params,chart,settings,now);
     if(!model)throw Error("出生资料无法计算东亚诸术");

@@ -15,8 +15,8 @@ describe("public references in the read-only assistant", () => {
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
   function request(name: string, args: unknown) {
-    return parseReadOnlyToolResponse(`\`\`\`horosa-action\n${JSON.stringify({
-      __horosaType: "action", __schema: 1, calls: [{ id: "public", name, args }],
+    return parseReadOnlyToolResponse(`\`\`\`xuanyu-action\n${JSON.stringify({
+      __xuanyuType: "action", __schema: 1, calls: [{ id: "public", name, args }],
     })}\n\`\`\``);
   }
 
@@ -94,7 +94,7 @@ describe("public references in the read-only assistant", () => {
   it("uses the page query for filtered Xuanshi views and marks a bounded excerpt", async () => {
     const load = vi.spyOn(xuanshiService, "fetchMicrochronology").mockResolvedValue({
       count: 200, history: "宋史", items: [{ citation: "宋史·天文志", body_html: "<p>duplicate</p>", body_md: "天象" + "星".repeat(800) }],
-    });
+    } as unknown as Awaited<ReturnType<typeof xuanshiService.fetchMicrochronology>>);
     const answer = await read("browse_xuanshi", { view: "microchronology", history: "宋史", decade: 1080, limit: 3, maxChars: 500 });
     expect(load).toHaveBeenCalledWith({ history: "宋史", decade: 1080, limit: 3 });
     expect(answer).toMatchObject({ view: "microchronology", truncated: true });
@@ -117,8 +117,8 @@ describe("public references in the read-only assistant", () => {
 });
 
 describe("ai-material-read-tools", () => {
-const block = (query: string, extra: Record<string, unknown> = {}) => `\`\`\`horosa-action\n${JSON.stringify({
-  __horosaType: 'action', __schema: 1, calls: [{ id: 's1', name: 'search_materials', args: { query, ...extra } }],
+const block = (query: string, extra: Record<string, unknown> = {}) => `\`\`\`xuanyu-action\n${JSON.stringify({
+  __xuanyuType: 'action', __schema: 1, calls: [{ id: 's1', name: 'search_materials', args: { query, ...extra } }],
 })}\n\`\`\``;
 const calls = (query: string, extra?: Record<string, unknown>) => {
   const result = parseReadOnlyToolResponse(block(query, extra));
@@ -232,8 +232,8 @@ it('拒绝工具不匹配或超预算的工作线程结果', async () => {
 });
 
 describe("ai-xuanshi-read-tools", () => {
-const action = (name: string, args: unknown) => '```horosa-action\n' + JSON.stringify({
-  __horosaType: 'action', __schema: 1, calls: [{ id: 'x1', name, args }],
+const action = (name: string, args: unknown) => '```xuanyu-action\n' + JSON.stringify({
+  __xuanyuType: 'action', __schema: 1, calls: [{ id: 'x1', name, args }],
 }) + '\n```';
 const events = [
   { event_id: 'e-1', title: '周公占梦', citation: '史记·示例', modern_text: '周公问梦。', tradition: '正史' },
@@ -319,8 +319,8 @@ describe('玄史只读工具', () => {
 
 describe("ai-zeri-read-tools", () => {
 const weekend = { type: 'week_day', params: { values: ['六', '日'] } };
-const action = (name: string, args: unknown) => '```horosa-action\n' + JSON.stringify({
-  __horosaType: 'action', __schema: 1, calls: [{ id: 'z1', name, args }],
+const action = (name: string, args: unknown) => '```xuanyu-action\n' + JSON.stringify({
+  __xuanyuType: 'action', __schema: 1, calls: [{ id: 'z1', name, args }],
 }) + '\n```';
 const call = (name: string, args: unknown) => ({ id: 'z1', name, args }) as ReadOnlyToolCall;
 
@@ -341,6 +341,26 @@ describe('AI 黄历择日只读工具', () => {
     expect(directory.content).toContain('week_day');
     const [options] = await readZeriToolData([call('list_zeri_conditions', { school: 'huangli', type: 'week_day', field: 'values', limit: 2 })]);
     expect(JSON.parse(options.content)).toMatchObject({ type: 'week_day', field: 'values', total: 7, nextOffset: 2 });
+  });
+
+  it('按原版奇门条件目录返回简表和指定条件的完整取值', async () => {
+    const args = { school: 'qimen', type: 'tian_gan', fields: 'brief' };
+    const brief = parseReadOnlyToolResponse(action('list_zeri_conditions', { school: 'qimen' }));
+    const full = parseReadOnlyToolResponse(action('list_zeri_conditions', args));
+    if (brief.kind !== 'calls' || full.kind !== 'calls') throw Error('未取得择日目录调用');
+    const [list] = await readZeriToolData(brief.calls);
+    const [detail] = await readZeriToolData(full.calls);
+    const values = ['乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+    expect(JSON.parse(list.content)).toMatchObject({
+      school: 'qimen', label: '奇门择日', granularity: 'hour', maxSpanDays: 366, view: 'brief',
+      types: expect.arrayContaining([{ type: 'tian_gan', label: '天盘干', category: '盘面', params: ['values', 'palaces', 'matchMode'] }]),
+    });
+    expect(JSON.parse(detail.content)).toMatchObject({
+      school: 'qimen', view: 'full',
+      types: [{ type: 'tian_gan', defaults: { values: ['丙'], palaces: [], matchMode: 'any' },
+        fields: expect.arrayContaining([{ key: 'values', kind: 'multiselect', label: '天盘', values, labels: values }]) }],
+    });
+    expect(() => parseReadOnlyToolResponse(action('list_zeri_conditions', { ...args, school: 'constructor' }))).toThrow();
   });
 
   it('使用真实日历引擎搜索周末并解释命中和未命中', async () => {

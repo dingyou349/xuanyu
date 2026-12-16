@@ -1,9 +1,11 @@
-// web/eslint.config.js — 前端 UI 统一化的编辑期护栏（ESLint 10 flat config）。
+// web/eslint.config.js — 前端 UI 与 React Hooks 护栏（ESLint 10 flat config）。
 //
-// 这不是硬门：硬门是 scripts/audit/ui-unification.mjs 的棘轮（CI 里跑）。
-// 本配置只在编辑器/本地给出定向告警，帮新代码落到唯一标准上：
-//   组件 API → web/src/components/xq-ui/
-// 规则故意只开两条定向限制（不启用全量 recommended），避免在 800+ 文件上刷满无关告警。
+// 职责分工：
+// - 硬错误：react-hooks/rules-of-hooks（禁止条件/循环内误调 Hook 造成运行时白屏），
+//   以及已重构切片的 react-hooks/exhaustive-deps 提示；
+// - 架构与体积棘轮：scripts/audit/check-architecture.mjs（pnpm check:arch）与
+//   scripts/audit/check-ui-sharing.mjs（pnpm check:sharing）；
+// - 编辑期告警：提醒新代码统一使用 web/src/components/ui 基础组件。
 import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
 
@@ -11,7 +13,7 @@ const NATIVE_TAGS = ["button", "input", "select", "textarea"];
 
 const restrictedSyntax = NATIVE_TAGS.map((tag) => ({
   selector: `JSXOpeningElement[name.name='${tag}']`,
-  message: `原生 <${tag}> 不统一：请优先使用 web/src/components/ui 的基础组件或 xq-ui 兼容组件。`,
+  message: `原生 <${tag}> 不统一：请优先使用 web/src/components/ui 的基础组件或共享控制原语。`,
 }));
 
 export default [
@@ -21,10 +23,8 @@ export default [
     languageOptions: { parser: tseslint.parser, ecmaVersion: "latest", sourceType: "module" },
     plugins: { "react-hooks": reactHooks, "@typescript-eslint": tseslint.plugin },
     rules: {
-      // 既有源码里已有 react-hooks/exhaustive-deps 的 inline disable 注释，规则必须先被定义，
-      // 否则 ESLint 报 "Definition for rule ... was not found"。本次只做定向 UI 限制，故设为 off。
+      "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "off",
-      "react-hooks/rules-of-hooks": "off",
       "@typescript-eslint/no-var-requires": "off",
       "no-restricted-syntax": ["warn", ...restrictedSyntax],
       "no-restricted-imports": [
@@ -33,15 +33,27 @@ export default [
           patterns: [
             {
               group: ["**/design/components", "**/design/components/**"],
-              message: "web/src/design/components 已退役，请改用 web/src/components/xq-ui。",
+              message: "web/src/design/components 已退役，请改用 web/src/components/ui 或 web/src/components/shared。",
             },
             {
               group: ["**/ui/apple", "**/ui/apple/**"],
-              message: "web/src/components/ui/apple 已退役，请改用 web/src/components/xq-ui。",
+              message: "web/src/components/ui/apple 已退役，请改用 web/src/components/ui。",
             },
           ],
         },
       ],
+    },
+  },
+  {
+    // 已重构的现代切片与共享 Hooks：启用 Hook 依赖完整性提示
+    files: [
+      "src/hooks/**/*.{ts,tsx}",
+      "src/dianji/reader/**/*.{ts,tsx}",
+      "src/archive/panel/**/*.{ts,tsx}",
+      "src/components/workbench/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "react-hooks/exhaustive-deps": "warn",
     },
   },
   {

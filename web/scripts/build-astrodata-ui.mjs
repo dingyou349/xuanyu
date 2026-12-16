@@ -35,7 +35,7 @@ export function buildAstrodataUi({ write = true } = {}) {
 
 export function astrodataProduction() {
   return {
-    name: "horosa-astrodata-production",
+    name: "xuanyu-astrodata-production",
     apply: "build",
     async buildStart() {
       const [compiled, template] = await Promise.all([

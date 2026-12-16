@@ -11,14 +11,14 @@ export const STATE_LABELS: Record<string, string> = {
   CANCELLED: "已取消",
 };
 
-export const PROMPT_INSPIRATIONS: string[] = [
+const PROMPT_INSPIRATIONS = [
   "一生格局核心与大运起伏走势",
   "近期事业官禄与财富机运推演",
   "正缘特征、婚恋时机与相处启示",
   "五行元气生克与身心调理趋避",
-];
+] as const;
 
-export const MODEL_ECOSYSTEM_BADGES: string[] = [
+const MODEL_ECOSYSTEM_BADGES: string[] = [
   "DeepSeek R1 / V3",
   "Claude 3.7 Sonnet",
   "GPT-4o",

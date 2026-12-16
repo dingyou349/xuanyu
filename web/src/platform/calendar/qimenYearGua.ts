@@ -5,7 +5,7 @@
  *   · 年→卦名：`astrostudy/src/main/resources/qimeng/奇门年卦.xlsx` 的 **qimeng 工作表**
  *     （QiMengHelper 显式 `workbook.getSheet("qimeng")`，并只收 year > 0 的行）。
  *     `web/src/data/qimenYearGua.json` 即该表 1–10230 年的逐行导出。
- *     注意：`rust/horosa-contract/src/data/ziwei/qimeng_yeargua.json` 提取的是同文件
+ *     注意：`rust/xuanyu-contract/src/data/ziwei/qimeng_yeargua.json` 提取的是同文件
  *     Sheet1（1631 行、仅 32 个卦名、键为 60/61 步长的另一序列），不是 QiMengHelper
  *     读取的年表，不能按公历年直接查。
  *   · 卦名→释文：`astrostudycn/src/main/resources/gua/*.json`（GuaHelper 按 name /

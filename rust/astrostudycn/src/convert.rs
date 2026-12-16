@@ -1,4 +1,4 @@
-//! 旧 Spring BFF 入参整形：与 `rust/horosa-engine/src/contract/mod.rs::java_args` 同一口径。
+//! 旧 Spring BFF 入参整形：与 `rust/xuanyu-engine/src/contract/mod.rs::java_args` 同一口径。
 //!
 //! 旧 Java 端的经纬度参数是 `"39n54"` / `"116e24"`（度+方向+分）字符串，不是十进制度；
 //! 直接把 JSON 浮点传给 `bazi_calendar` 会得到不同的真太阳时（分钟取整不同）。

@@ -4,11 +4,15 @@ import {useCallback,useContext,useEffect,useId,useLayoutEffect,useRef,useState,t
 import {createPortal} from 'react-dom';
 import {TechniqueVisibility} from '../../pages/technique/TechniqueVisibility';
 import {useAstroMeaning} from '../astroSettings/astroMeaningStore';
-import {PLANET_ZH,ZODIAC_SIGNS,splitReferenceDegree} from './astroConstants';
-// @ts-expect-error reference JavaScript data module
-import {appendAstroMeaningTips,buildAspectMeaningTip,buildMeaningTipByCategory,buildSignMeaningTip} from '../astroClassical/astroMeaningData';
-// @ts-expect-error reference JavaScript label maps
-import {AstroMsgCN} from '../astroClassical/astroText';
+import { PLANET_ZH, ZODIAC_SIGNS } from "./astroConstants";
+import { formatDms, normalizeDeg, splitLongitudeDms } from "../shared/angleFormat";
+import {
+  AstroMsgCN,
+  appendAstroMeaningTips,
+  buildAspectMeaningTip,
+  buildMeaningTipByCategory,
+  buildSignMeaningTip,
+} from "./astroClassicalBridge";
 
 export type AstroMeaningTip={title?:string;tips?:string[]};
 type Tip=AstroMeaningTip;
@@ -17,9 +21,9 @@ const textName=(id:string)=>PLANET_ZH[id]||AstroMsgCN[id]||id;
 
 export function planetMeaning(id:string,lon:number):Tip|null{
  if(!buildMeaningTipByCategory('planet',id)||!Number.isFinite(lon))return null;
- const value=((lon%360)+360)%360,sign=ZODIAC_SIGNS[Math.floor(value/30)];
- const [deg,min]=splitReferenceDegree(value%30),[whole,wholeMin]=splitReferenceDegree(value);
- return appendAstroMeaningTips({title:`${textName(id)}：${sign.zh}${deg}º${min}'`,tips:[`黄经：${whole}º${wholeMin}'； ${Math.round(value*10000)/10000}º`]},'planet',id);
+ const value=normalizeDeg(lon),dms=splitLongitudeDms(value),sign=ZODIAC_SIGNS[dms.signIndex];
+ const pad2=(n:number)=>String(n).padStart(2,'0');
+ return appendAstroMeaningTips({title:`${textName(id)}：${sign.zh}${dms.deg}°${pad2(dms.min)}′${pad2(dms.sec)}″`,tips:[`黄经：${formatDms(value)}（${value.toFixed(4)}°）`]},'planet',id);
 }
 export function signMeaning(id:string):Tip|null{return buildSignMeaningTip(id);}
 export function houseMeaning(id:string):Tip|null{return buildMeaningTipByCategory('house',id);}

@@ -7,7 +7,8 @@ import {AstroSolarLunarReturnOriginalPanel} from '../src/direction/AstroSolarLun
 import { TestDirectionBoard as AstroDirectBoard } from './support/directionRadixFixture';
 import {referenceCenterExtras} from '../src/renderers/astro/referenceCenterExtras';
 import {referenceAngularTriads} from '../src/renderers/astro/referenceAngularTriads';
-import {AstroWheel} from '../src/renderers/AstroWheel';
+import {AstroWheel} from '../src/renderers/astro/AstroWheel';
+import {writeAstroWheelVisualStyle} from '../src/renderers/astro/astroWheelVisualStore';
 import {referenceSu28Text} from '../src/renderers/astro/referenceSu28';
 import {referenceSingleWheelGeometry} from '../src/renderers/astro/astroWheelMath';
 import {chooseSelectOption} from './helpers/select';
@@ -23,12 +24,13 @@ const chart:any={params:{date:'1990/01/01',time:'12:00:00',zone:'+08:00',lat:'30
 const result={date:'2026-01-01 12:00:00',chart:{aspects:[]},dirParams:{date:'2026-01-01',time:'12:00:00',zone:'+08:00'},dirChart:{chart:{objects,houses},aspects,lots:[]}};
 const checked=(label:string)=>screen.getByRole('checkbox',{name:label}).getAttribute('aria-checked')==='true';
 const toggle=(label:string)=>fireEvent.click(screen.getByRole('checkbox',{name:label}));
-const flags=()=>JSON.parse(localStorage.getItem('horosa.astro.chartDisplay')||'[]') as number[];
+const flags=()=>JSON.parse(localStorage.getItem('xuanyu.astro.chartDisplay')||'[]') as number[];
 const readyReturn=()=>screen.findByText('精确返照：');
 
 beforeEach(()=>{
  localStorage.clear();sessionStorage.clear();
- localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(objects.map(x=>x.id)));
+ writeAstroWheelVisualStyle('classical');
+ localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(objects.map(x=>x.id)));
  localStorage.setItem('aspects',JSON.stringify(['Asp60','Asp90']));
  rpc.mockReset().mockResolvedValue(result);
 });
@@ -51,7 +53,7 @@ describe('星运共享盘面设置的实际入口',()=>{
   toggle('界限环');expect(count('[data-single-term-sign]')).toBe(60);
   const glyph=()=>document.querySelector('[data-natal-point="Sun"] [data-natal-glyph]')!;
   expect(glyph().getAttribute('fill')).toBe('#ff6f58');
-  toggle('行星与落座同色');expect(glyph().getAttribute('fill')).toBe('var(--theme-deg-text, #F1EDE3)');
+  toggle('行星与落座同色');expect(glyph().getAttribute('fill')).toBe('var(--theme-deg-text, #EDE6DA)');
   toggle('行星文本正向');expect(glyph().getAttribute('transform')).toContain('rotate(');
   expect(count('[data-natal-point="Sun"] [data-natal-planet-degree]')).toBe(1);
   toggle('符号盘(隐度数)');expect(count('[data-natal-point="Sun"] [data-natal-planet-degree]')).toBe(0);
@@ -67,7 +69,7 @@ describe('星运共享盘面设置的实际入口',()=>{
   const view=render(<><AstroDisplayStyleSection settings={DEFAULT_ASTRO_SETTINGS} updateSetting={vi.fn()}/><AstroSolarLunarReturnOriginalPanel type="solar" chart={chart}/></>);
   await readyReturn();chooseSelectOption('返照显示','对比盘');
   fireEvent.click(screen.getByTitle('切换显示与样式'));
-  const labels=()=>document.querySelectorAll('[data-reference-zodiac="Aries"] text').length;
+  const labels=()=>document.querySelectorAll('[data-reference-zodiac="Aries"] [data-zodiac-sign], [data-reference-zodiac="Aries"] [data-planet-id], [data-reference-zodiac="Aries"] text').length;
   expect(labels()).toBe(1);
   toggle('星座入垣擢升星（仅经典）');expect(labels()).toBe(3);
   toggle('三分主星（仅经典）');expect(labels()).toBe(7);
@@ -87,13 +89,13 @@ describe('星运共享盘面设置的实际入口',()=>{
   expect(flags()).toContain(1024);expect(update).toHaveBeenCalledWith('showBounds',true);
   fireEvent.click(screen.getByTitle('切换显示与样式'));
   expect(checked('行星')).toBe(false);expect(checked('界限环')).toBe(true);
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,8192]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,8192]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   expect(checked('行星')).toBe(true);expect(checked('界限环')).toBe(false);
  });
 
  it('返照盘挂载期间切换显示项不会丢失更新',async()=>{
   function DuringMount(){
-   React.useLayoutEffect(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([2,16,32,128,8192,256]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));},[]);
+   React.useLayoutEffect(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([2,16,32,128,8192,256]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));},[]);
    return <AstroSolarLunarReturnOriginalPanel type="solar" chart={chart}/>;
   }
   render(<DuringMount/>);
@@ -139,7 +141,7 @@ describe('星运共享盘面设置的实际入口',()=>{
  });
 
  it('恒星黄道不显示伪赤经；资料缺失时不补造盘心信息',async()=>{
-  localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,8192,8388608,16777216]));
+  localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,8192,8388608,16777216]));
   const sidereal={...chart,params:{...chart.params,zodiacal:1},result:{...chart.result,chart:{...chart.result.chart,houses:houses.map(h=>h.id==='House10'?{...h,ra:123}:h)}}};
   render(<AstroSolarLunarReturnOriginalPanel type="solar" chart={sidereal}/>);
   await readyReturn();chooseSelectOption('返照显示','原命盘');
@@ -192,7 +194,7 @@ describe('星运共享盘面设置的实际入口',()=>{
   const natal={...chart,params:{...chart.params,triplicity:'Dorothean'},result:{...chart.result,chart:{...chart.result.chart,houses:ownHouses,isDiurnal:true}}};
   const first={...result,dirChart:{...result.dirChart,params:{triplicity:'PtolemaicWaterVariant'},chart:{objects,houses:ownHouses,isDiurnal:false}}};
   const second={...result,date:'2026-01-28 12:00:00',dirChart:{...result.dirChart,params:{triplicity:'Ptolemaic'},chart:{objects,houses:ownHouses,isDiurnal:true}}};
-  localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,8192,4194304]));
+  localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,8192,4194304]));
   rpc.mockResolvedValue({...first,secLuneReturn:second});
   try{
    render(<AstroSolarLunarReturnOriginalPanel type="lunar" chart={natal}/>);
@@ -269,7 +271,7 @@ describe('星运共享盘面设置的实际入口',()=>{
   const p=[{id:'Sun',lon:10,ra:15,su28:'角',lonspeed:1},{id:'Asc',lon:0}];
   const first={...result,dirChart:{...result.dirChart,chart:{objects:p,houses,fixedStarSu28:[{name:'角',ra:10}]}}};
   const second={...result,date:'2026-01-28 12:00:00',dirChart:{...result.dirChart,chart:{objects:p,houses,fixedStarSu28:[{name:'角',ra:14}]}}};
-  localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,8192,32768]));
+  localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,8192,32768]));
   rpc.mockResolvedValue({...first,secLuneReturn:second});
   render(<AstroSolarLunarReturnOriginalPanel type="lunar" chart={chart}/>);
   await readyReturn();

@@ -24,14 +24,14 @@ pub(super) fn source(kind: &str) -> &'static Value {
         "astrology" | "synastry" => (
             &BASE,
             include_bytes!(
-                "../../../horosa-contract/test-data/backend-base-current-source-overlays.json.gz"
+                "../../../xuanyu-contract/test-data/backend-base-current-source-overlays.json.gz"
             ),
             BASE_SHA,
         ),
         "profection" | "solararc" => (
             &ARC,
             include_bytes!(
-                "../../../horosa-contract/test-data/backend-arcs-current-source.json.gz"
+                "../../../xuanyu-contract/test-data/backend-arcs-current-source.json.gz"
             ),
             ARC_SHA,
         ),
@@ -52,8 +52,90 @@ pub(super) fn source(kind: &str) -> &'static Value {
     })
 }
 
+#[allow(dead_code)]
+pub(super) fn golden_cases(kind: &str) -> Vec<Value> {
+    load(kind)["cases"].as_array().expect("cases").clone()
+}
+
+#[allow(dead_code)]
+pub(super) fn request_args_of(case: &Value) -> Value {
+    let p = &case["request"]["params"];
+    serde_json::json!({
+        "date": p["date"], "time": p["time"], "zone": p["zone"],
+        "lat": p["latitude"], "lon": p["longitude"],
+        "hsys": p["hsys"], "zodiacal": p["zodiacal"],
+    })
+}
+
+#[allow(dead_code)]
+pub(super) fn direction(value: f64, lat: bool) -> String {
+    let minutes = (value.abs() * 60.0).round() as i64;
+    let suffix = if lat {
+        if value < 0.0 { "s" } else { "n" }
+    } else if value < 0.0 {
+        "w"
+    } else {
+        "e"
+    };
+    format!("{}{}{:02}", minutes / 60, suffix, minutes % 60)
+}
+
+#[allow(dead_code)]
+pub(super) fn java_args_of(params: &Value) -> Value {
+    let lat = params["latitude"].as_f64().unwrap_or(0.0);
+    let lon = params["longitude"].as_f64().unwrap_or(0.0);
+    serde_json::json!({
+        "date": params["date"].clone(),
+        "time": params["time"].clone(),
+        "zone": params["zone"].clone(),
+        "lat": direction(lat, true),
+        "lon": direction(lon, false),
+        "gender": params["gender"].as_str() == Some("male"),
+        "hsys": params["hsys"].as_i64().unwrap_or(0),
+        "zodiacal": params["zodiacal"].as_i64().unwrap_or(0),
+        "ad": 1,
+    })
+}
+
+#[allow(dead_code)]
+pub(super) fn compare(expected: &Value, actual: &Value, path: &str, out: &mut Vec<String>) {
+    if out.len() >= 40 {
+        return;
+    }
+    match (expected, actual) {
+        (Value::Object(e), Value::Object(a)) => {
+            for (key, value) in e {
+                match a.get(key) {
+                    Some(found) => compare(value, found, &format!("{path}/{key}"), out),
+                    None => out.push(format!("{path}/{key}: 缺失")),
+                }
+            }
+            for key in a.keys().filter(|k| !e.contains_key(*k)) {
+                out.push(format!("{path}/{key}: 多余"));
+            }
+        }
+        (Value::Array(e), Value::Array(a)) => {
+            if e.len() != a.len() {
+                out.push(format!("{path}: 长度 {} != 金标 {}", a.len(), e.len()));
+            }
+            for (index, (left, right)) in e.iter().zip(a.iter()).enumerate() {
+                compare(left, right, &format!("{path}/{index}"), out);
+            }
+        }
+        (Value::Number(e), Value::Number(a)) => {
+            let same = matches!((e.as_f64(), a.as_f64()), (Some(x), Some(y)) if x == y);
+            if !same {
+                out.push(format!("{path}: {actual} != 金标 {expected}"));
+            }
+        }
+        _ if expected == actual => {}
+        _ => out.push(format!("{path}: {actual} != 金标 {expected}")),
+    }
+}
+
 // Match the tests' exact numeric comparison, including equivalent signed zero.
-fn same(a: &Value, b: &Value) -> bool {
+#[allow(dead_code)]
+pub(super) fn same(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Number(x), Value::Number(y)) => {
             let (x, y) = (x.as_f64(), y.as_f64());

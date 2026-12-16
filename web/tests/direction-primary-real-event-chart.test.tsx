@@ -12,7 +12,7 @@ import {AstroOriginalPrimaryEventSky} from
 import {primaryNatalKey,writePrimaryEvent,readPrimaryEvent,clearPrimaryEvent}
  from "../src/direction/primaryEventSelection";
 import {PD_SYNC_REV} from "../src/ai/original/astro/primaryDirectionSync";
-import {buildVerifiedAstroRadix} from '../src/renderers/astroOriginalRadixParams';
+import {buildVerifiedAstroRadix} from '../src/renderers/astro/astroOriginalRadixParams';
 import {__resetTechniqueSnapshots,loadTechniqueSnapshot,resolveTechniqueSnapshotForChart}
  from "../src/ai/techniqueSnapshots";
 import {sourceSignature} from "../src/ai/sourceIdentity";
@@ -231,7 +231,7 @@ describe("主限事件表 → Swiss ARM C 原生主限法盘完整联动",()=>{
     natal:{lon:216,lat:-5,ra:241,decl:-18,raZ:244,declZ:-14},
     directed:{lon:228,lat:-5,ra:253.5,decl:-18,raZ:256.5,declZ:-14,lonZ:228}}]});
   render(<AstroPrimaryDirectedEventPanel chart={natal} showEventSky/>);
-  expect(await screen.findByLabelText('主限位置圈类型')).toHaveTextContent('位置圈采用原版点池黄纬');
+  expect(await screen.findByLabelText('主限位置圈类型')).toHaveTextContent('位置圈采用古典星点集黄纬');
   expect(screen.getByLabelText('主限选中事件迫星应星真实坐标')).toHaveTextContent('-5.000000');
  });
  it("真实真/平均黄赤交角流向三维框架及事件位置圈，二维仍使用原生推进RA",async()=>{
@@ -341,14 +341,14 @@ describe("主限事件表 → Swiss ARM C 原生主限法盘完整联动",()=>{
  });
  it('不把旧算法保存的事件弧送入事件法盘，新选事件仍可使用',async()=>{
   for(const stale of [event(),event({revision:'pd_method_sync_v32'}),event({revision:'pd_method_sync_v33'})]){
-   sessionStorage.setItem('horosa.primary.original.event.v1',JSON.stringify(stale));
+   sessionStorage.setItem('xuanyu.primary.original.event.v1',JSON.stringify(stale));
    expect(readPrimaryEvent(natalParams)).toBeNull();
   }
   const view=render(<AstroPrimaryDirectedEventPanel chart={natal}/>);
   expect(screen.getByText(/请先在「主限法」真实计算的事件列表中点击/)).toBeTruthy();
   expect(invokeUniversalBackendRpc).not.toHaveBeenCalled();
   act(()=>writePrimaryEvent(event({degree:13.5,date:'2003-01-02 08:00:00'})));
-  expect(JSON.parse(sessionStorage.getItem('horosa.primary.original.event.v1')!).revision).toBe(PD_SYNC_REV);
+  expect(JSON.parse(sessionStorage.getItem('xuanyu.primary.original.event.v1')!).revision).toBe(PD_SYNC_REV);
   await waitFor(()=>expect(invokeUniversalBackendRpc).toHaveBeenCalledWith(
    'astro_predictive_native',expect.objectContaining({params:expect.objectContaining({eventArc:13.5})})));
   view.unmount();
@@ -520,7 +520,7 @@ describe("主限事件表 → Swiss ARM C 原生主限法盘完整联动",()=>{
    "astro_predictive_native",expect.objectContaining({params:expect.objectContaining({
     spherePointIds:ids})})));
   expect(await screen.findByLabelText("主限三维点位来源说明"))
-   .toHaveTextContent("3 个真实点位");
+   .toHaveTextContent("3 个天球点位");
   expect(screen.getByLabelText("主限三维点池缺失"))
    .toHaveTextContent("1 个");
   chooseSelectValue('主限三维从真实星点选应期','N_Moon_0');

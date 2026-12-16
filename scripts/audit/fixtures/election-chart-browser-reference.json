@@ -27,12 +27,12 @@
     "bazizeri": {
       "root": ".bazi-studio-root[data-bazi-layout]",
       "fields": [
-        { "selector": "[aria-label='四柱盘面'] .horosa-bazi-fine-stem-row .horosa-bazi-fine-glyph", "read": "text-sequence", "expected": "丙\n己\n戊\n戊" },
-        { "selector": "[aria-label='四柱盘面'] .horosa-bazi-fine-branch-row .horosa-bazi-fine-glyph", "read": "text-sequence", "expected": "午\n亥\n戌\n午" }
+        { "selector": "[aria-label='四柱盘面'] .xuanyu-bazi-fine-stem-row .xuanyu-bazi-fine-glyph", "read": "text-sequence", "expected": "丙\n己\n戊\n戊" },
+        { "selector": "[aria-label='四柱盘面'] .xuanyu-bazi-fine-branch-row .xuanyu-bazi-fine-glyph", "read": "text-sequence", "expected": "午\n亥\n戌\n午" }
       ]
     },
     "taiyizeri": {
-      "root": ".horosa-taiyi-board-svg",
+      "root": ".xuanyu-taiyi-board-svg",
       "fields": [
         { "selector": ":scope > text[dominant-baseline='hanging'][text-anchor='end'] > tspan:nth-child(n+3):nth-child(-n+6)", "read": "text-sequence", "expected": "局:陰遁五十五局\n定算:18\n主算:16\n客算:18" }
       ]
@@ -64,18 +64,18 @@
     },
     "qizhengzeri": {
       "scope": "document",
-      "root": ".horosa-guolao-moira-panel",
+      "root": ".xuanyu-guolao-moira-panel",
       "setup": [{ "selector": "button[aria-label='七政判读']", "mobileOnly": true }],
       "fields": [
-        { "selector": ".horosa-guolao-moira-anchor-grid:not(.horosa-guolao-moira-su-anchor-grid) strong", "read": "text-sequence", "expected": "水瓶 17度56分\n双鱼 28度57分" }
+        { "selector": ".xuanyu-guolao-moira-anchor-grid:not(.xuanyu-guolao-moira-su-anchor-grid) strong", "read": "text-sequence", "expected": "水瓶 17度56分\n双鱼 28度57分" }
       ]
     },
     "indiazeri": {
-      "root": ".horosa-india-square-board",
+      "root": ".xuanyu-india-square-board",
       "fields": [
-        { "selector": "[title='摩羯座 · 第 1 宫'] .horosa-india-square-object[title^='上升 '] .horosa-india-square-object-degree", "expected": "23°" },
-        { "selector": "[title='双鱼座 · 第 3 宫'] .horosa-india-square-object[title^='月亮 '] .horosa-india-square-object-degree", "expected": "4°" },
-        { "selector": "[title='天蝎座 · 第 11 宫'] .horosa-india-square-object[title^='太阳 '] .horosa-india-square-object-degree", "expected": "3°" }
+        { "selector": "[title='摩羯座 · 第 1 宫'] .xuanyu-india-square-object[title^='上升 '] .xuanyu-india-square-object-degree", "expected": "23°" },
+        { "selector": "[title='双鱼座 · 第 3 宫'] .xuanyu-india-square-object[title^='月亮 '] .xuanyu-india-square-object-degree", "expected": "4°" },
+        { "selector": "[title='天蝎座 · 第 11 宫'] .xuanyu-india-square-object[title^='太阳 '] .xuanyu-india-square-object-degree", "expected": "3°" }
       ]
     }
   }

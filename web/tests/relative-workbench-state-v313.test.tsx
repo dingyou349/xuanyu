@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import App from "../src/App";
-import { COMPLETE_MODULE_DIRECTORY } from "../src/components/moduleForm/completeModuleDirectory";
+import { COMPLETE_MODULE_DIRECTORY } from "../src/components/module-form/completeModuleDirectory";
 import { DEFAULT_PROFILES, getActiveProfileId, saveStoredProfiles, setActiveProfileId } from "../src/profile/profileManager";
 import { readRoute } from "../src/routes/appRoute";
 import { chooseSelectOption } from "./helpers/select";
@@ -19,8 +19,6 @@ vi.mock("../src/ResultPanel", () => ({
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  localStorage.clear();
-  sessionStorage.clear();
   window.history.replaceState(null, "", "/");
 });
 
@@ -103,11 +101,11 @@ describe("合盘工作台子页保留同一对资料", () => {
     fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
     expect(await screen.findByTestId("calculated-pair")).toHaveTextContent("1987-03-15 · composite");
     expect(requests[0].params.options.secondGender).toBe("female");
-    const firstView = window.history.state.horosa.viewId;
+    const firstView = window.history.state.xuanyu.viewId;
     expect(firstView).toBeTruthy();
     fireEvent.click(within(tabs).getByRole("tab", { name: "关系量化" }));
     expect(readRoute()).toMatchObject({ step: "result", menu: "relativechart", subtab: "Score" });
-    expect(window.history.state.horosa.viewId).toBe(firstView);
+    expect(window.history.state.xuanyu.viewId).toBe(firstView);
     expect(screen.getByTestId("calculated-pair")).toHaveTextContent("1987-03-15 · scoring");
     expect(calls).toBe(1);
 

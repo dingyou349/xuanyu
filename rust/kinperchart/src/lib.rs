@@ -15,7 +15,7 @@
 //!     / `getFixedStarSu28` @3358 / `getAntiscia` / `getReceptions` / `getMutuals`
 //!     / `getParallel` / `getPars` / `getAspects` / `getImmediateAspects` / `getSignAspects`
 //!     / `orientalOccidental` / `relocate` / `reinit`
-//! - 本 crate 暂以 `horosa_western::astro_engine::compute_western_chart` 作为「本命盘真实星历/宫位/
+//! - 本 crate 暂以 `xuanyu_western::astro_engine::compute_western_chart` 作为「本命盘真实星历/宫位/
 //!   相位/尊贵/赤纬」的底座（该函数本身是 Python `PerChart` 生命周期的 Rust 端口），
 //!   未移植的 `PerChart` 私有缓存字段一律返回 `Err`（带 Python 行号 + 缺失字段清单），
 //!   **绝不使用 `null`/`[]` 占位**（契约批次规范第 1 条）。
@@ -67,7 +67,7 @@ pub mod fixed_stars;
 pub mod stars;
 pub mod su28;
 pub mod su28_virtual;
-pub use horosa_western::realsuntime;
+pub use xuanyu_western::realsuntime;
 pub mod rise_set;
 pub mod enriched;
 pub mod dignities;
@@ -147,6 +147,8 @@ pub fn su28_mode(params: &Value) -> i64 {
 pub struct PerChart {
     /// 旧核心看到的入参（date/time/zone/lat/lon/hsys/zodiacal + options 平铺）。
     params: Value,
+    /// Zheng's implicit calculation mode does not set the source display label.
+    implicit_zheng_ayanamsa: bool,
     /// `compute_western_chart` 的真实本命盘（Python `PerChart.chart` 的 Rust 端口）。
     chart: Value,
     jd: f64,
@@ -155,7 +157,7 @@ pub struct PerChart {
     relocated: bool,
     /// Construction-time source heliacal results. Geometry is checked again
     /// at use so object transformations cannot reuse stale events.
-    source_phasis: Option<horosa_western::source_phasis::SourcePhasisCache>,
+    source_phasis: Option<xuanyu_western::source_phasis::SourcePhasisCache>,
     /// 构造时 objects 的 id→lon 快照（Python `setupSpecial` 在构造期置的 `isViaCombust` 等
     /// 只增不清，reinit 后仍需与构造期并集；见 `PerChart::initial_lons`）。
     initial_lons: Vec<(String, f64)>,
@@ -169,10 +171,27 @@ impl PerChart {
     /// Python `PerChart.__init__`（本命盘生命周期）：传入旧核心入参字典（含 date/time/zone/
     /// lat/lon `39n54` 或十进制度皆可、hsys、zodiacal、options）。
     pub fn new(params: &Value) -> Result<PerChart, String> {
+        Self::with_geometry(params, xuanyu_western::astro_engine::compute_western_chart_with_phasis)
+    }
+
+    /// Reuse the chart object order and lots for a raw return without running
+    /// the extended PerChart visibility searches on the generated chart.
+    pub fn new_flatlib_return(params: &Value) -> Result<Self, String> {
+        Self::with_geometry(params, |construction| {
+            xuanyu_western::astro_engine::compute_flatlib_chart(construction)
+                .map(|chart| (chart, None))
+        })
+    }
+
+    fn with_geometry(
+        params: &Value,
+        compute: impl FnOnce(&Value) -> Result<(Value, Option<xuanyu_western::source_phasis::SourcePhasisCache>), String>,
+    ) -> Result<Self, String> {
         // Java BFF 的 `/chart` 引擎字典总是显式传 `strongRecption`（缺省 false）：
         // `.data/pc-core-build-spike/source/astrostudycn/.../ChartController.java:459`。
         // Python `PerChart` 类默认 True，但线上永远被 Java 覆盖 → 契约层按 Java 缺省补齐。
         let mut params = params.clone();
+        let mut implicit_zheng_ayanamsa = false;
         if let Some(obj) = params.as_object_mut() {
             if !obj.contains_key("strongRecption") {
                 obj.insert("strongRecption".into(), Value::Bool(false));
@@ -184,9 +203,14 @@ impl PerChart {
                 v.as_i64() == Some(1) || v.as_bool() == Some(true) || v.as_str() == Some("1"));
             if mode == 4 || zheng {
                 obj.insert("zodiacal".into(), json!(1));
-                let chosen = obj.get("siderealAyanamsa").and_then(Value::as_str).filter(|s| !s.is_empty())
-                    .or_else(|| obj.get("ayanamsa").and_then(Value::as_str).filter(|s| !s.is_empty()));
-                if chosen.is_none() {
+                let has_explicit = |v: Option<&Value>| match v {
+                    Some(Value::String(s)) => !s.is_empty(),
+                    Some(Value::Number(n)) => n.as_f64().is_some_and(|x| x != 0.0),
+                    Some(Value::Bool(b)) => *b,
+                    _ => false,
+                };
+                if !has_explicit(obj.get("siderealAyanamsa")) && !has_explicit(obj.get("ayanamsa")) {
+                    implicit_zheng_ayanamsa = true;
                     obj.insert("siderealAyanamsa".into(), json!("user"));
                     obj.insert("userAyanT0".into(), json!(2195875.5));
                     obj.insert("userAyanDeg".into(), json!(4.0));
@@ -210,8 +234,21 @@ impl PerChart {
             }
         }
         let params = &params;
-        let (mut chart, source_phasis) =
-            horosa_western::astro_engine::compute_western_chart_with_phasis(params)?;
+        // PerChart keeps both luminaries through setupPlanets/reinit even
+        // when getChartObj later omits one from the requested public roster.
+        let mut construction = params.clone();
+        if let Some(ids) = construction.get_mut("objlists").and_then(Value::as_array_mut) {
+            for id in ["Moon", "Sun"] {
+                if !ids.iter().any(|value| value == id) { ids.push(json!(id)); }
+            }
+        }
+        let (mut chart, source_phasis) = compute(&construction)?;
+        let dignity_objects = chart["chart"]["objects"].as_array().cloned().unwrap_or_default();
+        let asc_lon = dignity_objects.iter().find(|object| object["id"] == "Asc")
+            .and_then(|object| object["lon"].as_f64()).unwrap_or(0.0);
+        if let Some(houses) = chart["chart"]["houses"].as_array_mut() {
+            chart_obj::apply_present_house_dignities(houses, asc_lon, &dignity_objects, true);
+        }
         // PerChart.applyOrbOverrides attaches request values before reinit;
         // these attributes are both serialized and consumed by all aspect paths.
         let py_float = |value: &Value| value.as_f64().or_else(|| value.as_str().and_then(|s| s.parse::<f64>().ok()));
@@ -245,6 +282,7 @@ impl PerChart {
             .unwrap_or_default();
         Ok(PerChart {
             params: params.clone(),
+            implicit_zheng_ayanamsa,
             chart,
             jd,
             lat,
@@ -265,6 +303,23 @@ impl PerChart {
     /// 构造入参（契约层 `map_arguments` 后的旧核心字典；含 `strongRecption` 等 Java 缺省）。
     pub fn params(&self) -> &Value {
         &self.params
+    }
+
+    /// PerChart.siderealAyanamsa records an explicit selection, independently
+    /// of the calculation mode used by the Zheng default.
+    pub fn sidereal_ayanamsa_label(&self) -> String {
+        let has_explicit = |v: Option<&Value>| match v {
+            Some(Value::String(s)) => !s.is_empty(),
+            Some(Value::Number(n)) => n.as_f64().is_some_and(|x| x != 0.0),
+            Some(Value::Bool(b)) => *b,
+            _ => false,
+        };
+        let requested = has_explicit(self.params.get("siderealAyanamsa"))
+            || has_explicit(self.params.get("ayanamsa"));
+        if self.implicit_zheng_ayanamsa || !requested
+            || !xuanyu_ephe::chart_parameters::is_sidereal(&self.params) {
+            String::new()
+        } else { xuanyu_ephe::chart_parameters::ayanamsa(&self.params).0 }
     }
 
     /// `perchart.py:938-939`：`simpleAsp` 请求开关（影响相位 `inOrb` 判据，默认 false）。
@@ -302,7 +357,7 @@ impl PerChart {
     /// Python `PerChart.getAspects()` @2374 —— 按 body 分组的相位 dict：
     /// `{body: {Applicative:[{id,asp,orb}], Separative:[…], Exact:[…], None:[…], Obvious:[…]}}`。
     ///
-    /// 候选 body = `objlists`（`PerChart::objlists()`），`virtualPointReceiveAsp=false` 时跳过虚拟点；
+    /// 候选包括 `objlists`、四轴和实际存在的中点，`virtualPointReceiveAsp=false` 时跳过虚拟点；
     /// `asplist = MAJOR_ASPECTS + [45]`；`Obvious = Exact ∪ {Applicative/Separative/None 中 orb≤3}`。
     pub fn aspects(&self) -> Result<Value, String> {
         let objs = aspects::objects_of(&self.chart);
@@ -311,9 +366,16 @@ impl PerChart {
         }
         // `perchart.py:936-937` 原样存值，Python 用其真值（0/1 数字也要认）。
         let virtual_receive = dignities::truthy(self.params.get("virtualPointReceiveAsp"));
+        let mut candidates = self.objlists();
+        candidates.extend(["Asc", "Desc", "MC", "IC"].iter().map(|id| id.to_string()));
+        for id in ["MoonSun", "SaturnMars", "JupiterVenus"] {
+            if !candidates.iter().any(|candidate| candidate == id) {
+                candidates.push(id.to_owned());
+            }
+        }
         Ok(aspects::get_aspects(
             &objs,
-            &self.objlists(),
+            &candidates,
             virtual_receive,
             &aspects::OrbPolicy::from_params(&self.params),
             self.simple_asp(),
@@ -337,14 +399,14 @@ impl PerChart {
         ))
     }
 
-    /// Python `PerChart.getSignAspects()` @3001 —— 键**恒为 10**（七政 + 非传统盘三王），
-    /// 即使某星无相位也输出空数组。
+    /// Python `PerChart.getSignAspects()` —— 为盘中实际存在的行星保留相位表，
+    /// 没有相位时输出空数组。
     pub fn sign_aspects(&self) -> Result<Value, String> {
         let objs = aspects::objects_of(&self.chart);
         if objs.is_empty() {
             return Err("PerChart::sign_aspects: 本命盘无星体列表".into());
         }
-        let tradition = self.params.get("tradition").and_then(Value::as_bool).unwrap_or(false);
+        let tradition = dignities::truthy(self.params.get("tradition"));
         Ok(aspects::get_sign_aspects(&objs, tradition))
     }
 
@@ -369,9 +431,25 @@ impl PerChart {
             "Purple Clouds", "Pholus", "Ceres", "Pallas", "Juno", "Vesta", "Intp_Apog", "Intp_Perg",
         ];
         const MIDDLE: [&str; 3] = ["MoonSun", "SaturnMars", "JupiterVenus"];
-        let mut out: Vec<String> = LIST_OBJECTS.iter().map(|s| s.to_string()).collect();
-        out.extend(MIDDLE.iter().map(|s| s.to_string()));
+        let mut out: Vec<String> = if let Some(ids) = self.params.get("objlists").and_then(Value::as_array) {
+            ids.iter().filter_map(Value::as_str).map(str::to_string).collect()
+        } else {
+            LIST_OBJECTS.iter().filter(|id| self.objects().iter().any(|object| object["id"] == **id))
+                .map(|s| s.to_string()).collect()
+        };
+        for id in ["Moon", "Sun"] {
+            if !out.iter().any(|value| value == id) { out.push(id.into()); }
+        }
+        if ["Saturn", "Mars", "Jupiter", "Venus"].iter().all(|id| out.iter().any(|value| value == id)) {
+            out.extend(MIDDLE.iter().map(|s| s.to_string()));
+        }
         out
+    }
+
+    pub(crate) fn public_object(&self, id: &str) -> bool {
+        if !["Sun", "Moon"].contains(&id) { return true; }
+        self.params.get("objlists").and_then(Value::as_array)
+            .is_none_or(|values| values.iter().any(|value| value == id))
     }
 
     /// Python `PerChart.getReceptions()` @2202-2241（**现算**，不读构造期缓存）：
@@ -389,12 +467,8 @@ impl PerChart {
         if objs.is_empty() {
             return Err("PerChart::receptions: 本命盘无星体列表".into());
         }
-        let tradition = self.params.get("tradition").and_then(Value::as_bool).unwrap_or(false);
-        let strong_reception = self
-            .params
-            .get("strongRecption")
-            .and_then(Value::as_bool)
-            .unwrap_or(false);
+        let tradition = dignities::truthy(self.params.get("tradition"));
+        let strong_reception = dignities::truthy(self.params.get("strongRecption"));
         let mut planets: Vec<&str> = vec!["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"];
         if !tradition {
             planets.extend(["Uranus", "Neptune", "Pluto"]);
@@ -455,16 +529,8 @@ impl PerChart {
     ///
     /// 依赖 [`crate::dignities`] 的 flatlib 尊贵表（埃及界，`termsVariant` 缺省 0）。
     pub fn mutuals(&self) -> Result<Value, String> {
-        let tradition = self.params.get("tradition").and_then(Value::as_bool).unwrap_or(false);
-        let strong_reception = self
-            .params
-            .get("strongRecption")
-            .and_then(Value::as_bool)
-            // Java BFF 的 `/chart` 引擎字典总是显式传 `strongRecption`（缺省 false）：
-            // `.data/pc-core-build-spike/source/astrostudycn/.../ChartController.java:459`
-            // `params.put("strongRecption", TransData.getValueAsBool("strongRecption", false))`。
-            // Python `PerChart` 类默认 True，但线上永远被 Java 覆盖为 false → 契约层以 Java 缺省为准。
-            .unwrap_or(false);
+        let tradition = dignities::truthy(self.params.get("tradition"));
+        let strong_reception = dignities::truthy(self.params.get("strongRecption"));
         let mut planets: Vec<&str> = vec!["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"];
         if !tradition {
             planets.extend(["Uranus", "Neptune", "Pluto"]);
@@ -589,7 +655,7 @@ impl PerChart {
             obj.insert("lon".into(), json!(lon));
         }
         let (chart, source_phasis) =
-            horosa_western::astro_engine::compute_western_chart_with_phasis(&params)?;
+            xuanyu_western::astro_engine::compute_western_chart_with_phasis(&params)?;
         let jd = chart["chart"]["date"]["jd"]
             .as_f64()
             .ok_or_else(|| "PerChart::relocate: 星盘缺少儒略日".to_string())?;
@@ -649,6 +715,36 @@ impl PerChart {
         self.relocate_object(id, lon);
     }
 
+    /// `getDiceChart` recomputes equatorial coordinates for its moved body
+    /// and four axes before reinit. Other relocation callers keep their
+    /// existing snapshot semantics.
+    pub fn relocate_dice_point(&mut self, id: &str, lon: f64) -> Result<(), String> {
+        let sidereal = xuanyu_ephe::chart_parameters::is_sidereal(&self.params);
+        let mode = xuanyu_ephe::chart_parameters::ayanamsa(&self.params).1;
+        let session = xuanyu_ephe::EphemerisSession::new(if sidereal { Some(mode) } else { None })?;
+        let eps = session.planet(self.jd, -1, 0)?[0];
+        let offset = if sidereal {
+            session.apparent_ayanamsa(self.jd, xuanyu_ephe::SWIEPH | xuanyu_ephe::SPEED)?
+        } else { 0.0 };
+        let turn = if self.lat < 0.0
+            && xuanyu_western::western_objects::source_truthy(self.params.get("southchart")) {
+            180.0
+        } else { 0.0 };
+        if let Some(object) = self.chart["chart"]["objects"].as_array_mut()
+            .and_then(|objects| objects.iter_mut().find(|object| object["id"] == id)) {
+            relocate_in_place(object, lon);
+            let lat = if ["Asc", "Desc", "MC", "IC"].contains(&id) { 0.0 }
+                else { object["lat"].as_f64().unwrap_or(0.0) };
+            let moved_lon = object["lon"].as_f64().unwrap();
+            let physical_lon = norm360(norm360(moved_lon + turn) + offset);
+            let equatorial = session.transform_coordinates(physical_lon, lat, -eps);
+            object["ra"] = json!(equatorial[0]);
+            object["decl"] = json!(equatorial[1]);
+        }
+        self.relocated = true;
+        Ok(())
+    }
+
     /// 逐宫头改黄经（chart.houses[i]）：同样只改 lon/sign/signlon。
     pub fn relocate_house(&mut self, id: &str, lon: f64) {
         if let Some(list) = self.chart["chart"]["houses"].as_array_mut() {
@@ -704,16 +800,12 @@ impl PerChart {
     ///   非传统时的天/海/冥）。
     pub fn reinit(&mut self) -> Result<(), String> {
         let houses = self.chart["chart"]["houses"].as_array().cloned().unwrap_or_default();
-        let tradition = self
-            .params
-            .get("tradition")
-            .and_then(Value::as_bool)
-            .unwrap_or(false);
+        let tradition = dignities::truthy(self.params.get("tradition"));
         if let Some(objects) = self.chart["chart"]["objects"].as_array_mut() {
             for obj in objects.iter_mut() {
                 let Some(lon) = obj["lon"].as_f64() else { continue };
                 relocate_in_place(obj, lon);
-                let (anti, canti) = horosa_western::astro_engine::calc_antiscia(norm360(lon));
+                let (anti, canti) = xuanyu_western::astro_engine::calc_antiscia(norm360(lon));
                 obj["antisciaPoint"] = anti;
                 obj["cantisciaPoint"] = canti;
                 if let Some(house_id) = house_id_by_lon(&houses, lon, &self.params) {
@@ -738,6 +830,11 @@ impl PerChart {
                     .collect();
                 house["planets"] = json!(planets);
             }
+        }
+        let dignity_objects = self.objects().to_vec();
+        let asc_lon = self.object_lon("Asc").unwrap_or(0.0);
+        if let Some(houses) = self.chart["chart"]["houses"].as_array_mut() {
+            chart_obj::apply_present_house_dignities(houses, asc_lon, &dignity_objects, false);
         }
         // Python `reinit() -> setupPlanets()` 会重算 `self.isDiurnal`（`perchart.py:1838`）：
         // 用**当前 objects 的 Sun lon/lat** 与**当前 MC**（synastry 换轴前=原 MC）现算。
@@ -876,11 +973,7 @@ impl PerChart {
     ///
     /// 实现在 `src/guostar.rs`（`guostarsect/guostarsect.py` 逐字移植；27 宿原版表内嵌随包）。
     pub fn guo_star_sect(&self) -> Result<Value, String> {
-        let tradition = self
-            .params
-            .get("tradition")
-            .and_then(Value::as_bool)
-            .unwrap_or(false);
+        let tradition = dignities::truthy(self.params.get("tradition"));
         Ok(json!({ "houses": guostar::all_term(&self.chart, tradition)? }))
     }
 }
@@ -890,7 +983,7 @@ impl PerChart {
 /// `getChartObj` 里 `objs.sort(key=takeLon)`（`perchart.py:2105`）是 Python 的**稳定排序**：
 /// 黄经完全相等时保留 `chart.objects.content` 的插入序，而插入序就是 `LIST_OBJECTS` 的顺序
 /// （四轴最后追加，`perchart.py:2101-2102`）。稳定排序不能用「输入数组顺序」当 tie-break ——
-/// 本端口存进 `chart.objects` 的数组是 horosa_lib 产出的**黄经序**，与 Python 的构造序不同：
+/// 本端口存进 `chart.objects` 的数组是 xuanyu_lib 产出的**黄经序**，与 Python 的构造序不同：
 /// 调波盘 `harmonic=12` 时南北交点变换后黄经**完全相等**（`(N+180)*12 % 360 == N*12 % 360`，
 /// 金标实测两值都是 `221.43163372031722`），Python 稳定排序保留构造序 → North 在前；
 /// 若按输入数组序 tie-break 会得到 South 在前，与金标相反（harmonic b01-n12 实测）。
@@ -1085,15 +1178,7 @@ fn diurnal_arc(decl: f64, lat: f64) -> f64 {
     180.0 + 2.0 * asc_diff(decl, lat)
 }
 
-/// flatlib `angle.closestdistance`：有符号最短弧（-180,180]）。
-fn closest_distance(angle1: f64, angle2: f64) -> f64 {
-    let distance = (angle2 - angle1).rem_euclid(360.0);
-    if distance > 180.0 {
-        distance - 360.0
-    } else {
-        distance
-    }
-}
+use crate::aspects::closest_distance;
 
 /// `flatlib/chart.py::isDiurnal()`：Sun 的赤道坐标是否在地平上（相对 MC 赤经的半昼弧）。
 fn chart_is_diurnal(objects: &[Value], lat: f64, jd: f64, params: &Value) -> Result<bool, String> {
@@ -1105,14 +1190,14 @@ fn chart_is_diurnal(objects: &[Value], lat: f64, jd: f64, params: &Value) -> Res
     let sun_lon = sun["lon"].as_f64().unwrap_or(0.0);
     let sun_lat = sun["lat"].as_f64().unwrap_or(0.0);
     let mc_lon = mc["lon"].as_f64().unwrap_or(0.0);
-    let sidereal = horosa_ephe::chart_parameters::is_sidereal(params);
-    let mode = horosa_ephe::chart_parameters::ayanamsa(params).1;
-    let session = horosa_ephe::EphemerisSession::new(if sidereal { Some(mode) } else { None })?;
+    let sidereal = xuanyu_ephe::chart_parameters::is_sidereal(params);
+    let mode = xuanyu_ephe::chart_parameters::ayanamsa(params).1;
+    let session = xuanyu_ephe::EphemerisSession::new(if sidereal { Some(mode) } else { None })?;
     let eps = session.planet(jd, -1, 0)?[0];
-    let flags = horosa_ephe::SWIEPH | horosa_ephe::SPEED | if sidereal { horosa_ephe::SIDEREAL } else { 0 };
+    let flags = xuanyu_ephe::SWIEPH | xuanyu_ephe::SPEED | if sidereal { xuanyu_ephe::SIDEREAL } else { 0 };
     let offset = if sidereal { session.apparent_ayanamsa(jd, flags)? } else { 0.0 };
     // The southern chart rotates labels by 180 degrees, without moving the sky.
-    let turn = if lat < 0.0 && horosa_western::western_objects::source_truthy(params.get("southchart")) { 180.0 } else { 0.0 };
+    let turn = if lat < 0.0 && xuanyu_western::western_objects::source_truthy(params.get("southchart")) { 180.0 } else { 0.0 };
     let sun_eq = session.transform_coordinates(norm360(sun_lon + turn + offset), sun_lat, -eps);
     let mc_eq = session.transform_coordinates(norm360(mc_lon + turn + offset), 0.0, -eps);
     let arc = diurnal_arc(sun_eq[1], lat);
@@ -1132,7 +1217,7 @@ fn diurnal_with_sect_buffer(
     let sect_buffer = params.get("sectBuffer").and_then(Value::as_str).unwrap_or("");
     Ok(match sect_buffer {
         "apparent" => {
-            if let Ok(session) = horosa_ephe::EphemerisSession::new(None) {
+            if let Ok(session) = xuanyu_ephe::EphemerisSession::new(None) {
                 let geo = [geo_lon, lat, 0.0];
                 let rise = session.rise_set_transit(jd, 0, 1, geo);
                 let set = session.rise_set_transit(jd, 0, 2, geo);
@@ -1256,9 +1341,21 @@ pub(crate) fn house_planets_map(
     } else {
         &HOUSE_PLANETS[..]
     };
+    // setupPlanets iterates objlists before testing membership in planets.
+    // Custom Dice rosters also append the internally required Moon and Sun.
+    let mut selected: Vec<String> = if !tradition {
+        params.get("objlists").and_then(Value::as_array)
+            .map(|ids| ids.iter().filter_map(Value::as_str).map(str::to_string).collect())
+            .unwrap_or_else(|| roster.iter().map(|id| (*id).to_string()).collect())
+    } else { roster.iter().map(|id| (*id).to_string()).collect() };
+    if !tradition && params.get("objlists").is_some() {
+        for id in ["Moon", "Sun"] {
+            if !selected.iter().any(|other| other == id) { selected.push(id.into()); }
+        }
+    }
     let mut out = Vec::new();
-    for id in roster {
-        let Some(object) = objects.iter().find(|object| object["id"].as_str() == Some(*id)) else {
+    for id in selected.iter().filter(|id| roster.contains(&id.as_str())) {
+        let Some(object) = objects.iter().find(|object| object["id"].as_str() == Some(id.as_str())) else {
             continue;
         };
         let Some(lon) = object["lon"].as_f64() else {
@@ -1285,4 +1382,40 @@ fn angles_of(chart: &Value) -> Value {
         })
         .collect();
     Value::Array(list)
+}
+
+#[cfg(test)]
+mod flag_truthiness_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn integer_tradition_and_strong_reception_match_boolean_flags() {
+        let base = json!({
+            "date": "2026/06/15",
+            "time": "12:00:00",
+            "zone": "+08:00",
+            "lat": "39n54",
+            "lon": "116e24",
+            "hsys": 0,
+            "zodiacal": 0,
+        });
+        let mut p_int = base.clone();
+        p_int["tradition"] = json!(1);
+        p_int["strongRecption"] = json!(1);
+        p_int["simpleAsp"] = json!(1);
+
+        let mut p_bool = base;
+        p_bool["tradition"] = json!(true);
+        p_bool["strongRecption"] = json!(true);
+        p_bool["simpleAsp"] = json!(true);
+
+        let c_int = PerChart::new(&p_int).expect("chart with integer flags");
+        let c_bool = PerChart::new(&p_bool).expect("chart with boolean flags");
+
+        assert_eq!(c_int.mutuals().unwrap(), c_bool.mutuals().unwrap());
+        assert_eq!(c_int.receptions().unwrap(), c_bool.receptions().unwrap());
+        assert_eq!(c_int.sign_aspects().unwrap(), c_bool.sign_aspects().unwrap());
+        assert_eq!(c_int.guo_star_sect().unwrap(), c_bool.guo_star_sect().unwrap());
+    }
 }

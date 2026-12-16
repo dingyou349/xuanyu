@@ -35,11 +35,12 @@ describe("Horosa 移动端离线环境契约 (Offline Mobile Parity Suite)", () 
 
     const matched = matchFixture("astro.chart", factoryDefault.result.input);
     expect(matched).toBeDefined();
-    expect(matched.response.Result.chart.date.date.jdn).toBe(2451545);
-    expect(matched.response.Result.chart.houses).toHaveLength(12);
+    const chartData = (matched!.response!.Result as { chart: { date: { date: { jdn: number } }; houses: unknown[]; objects: any[] } }).chart;
+    expect(chartData.date.date.jdn).toBe(2451545);
+    expect(chartData.houses).toHaveLength(12);
 
     // 验证 Jupiter 的宿位与映点
-    const jupiter = matched.response.Result.chart.objects.find((o: any) => o.id === "Jupiter")!;
+    const jupiter = chartData.objects.find((o: any) => o.id === "Jupiter")!;
     expect(jupiter).toBeDefined();
     expect(jupiter.su).toBe("胃");
     expect(jupiter.antisciaPoint.sign).toBe("Virgo");
@@ -52,7 +53,7 @@ describe("Horosa 移动端离线环境契约 (Offline Mobile Parity Suite)", () 
       params: { jdn: 2451545 },
     });
     expect(jdnRes.operation).toBe("calendar.jdn-date");
-    expect(jdnRes.response.Result.date).toBe("2000/01/01");
+    expect((jdnRes.response.Result as { date: string }).date).toBe("2000/01/01");
 
     // 无同输入录制结果时不得用近似公式冒充本命盘
     expect(() =>
@@ -105,7 +106,7 @@ describe("Horosa 移动端离线环境契约 (Offline Mobile Parity Suite)", () 
           lon: "116e23",
         },
       })
-    ).rejects.toThrowError(/暂不支持|尚未移植|not yet ported/i);
+    ).rejects.toThrowError(/暂不支持|尚未移植|not yet ported|本地计算服务未启动/i);
   });
 
   it("传统术数未移植技法在离线引擎一律拒绝，不再返回夹具或硬编码盘面", () => {

@@ -1,8 +1,19 @@
+@layer tokens {
 :root {
   --xy-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --xy-ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --xy-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --xy-ease-press: cubic-bezier(0.22, 1, 0.36, 1);
+  --xy-ease-liquid-x: cubic-bezier(0.22, 1, 0.36, 1);
+  --xy-ease-liquid-y: cubic-bezier(0.22, 1, 0.36, 1);
   --xy-fast: 160ms;
   --xy-base: 240ms;
   --xy-slow: 320ms;
+  /* Strict three-tier Apple control heights & anti-adhesion minimum gap. */
+  --xy-control-h-sm: 32px;
+  --xy-control-h-md: 40px;
+  --xy-control-h-lg: 48px;
+  --xy-control-gap-min: 8px;
   /* Keep the selected tab's travel independent from modal and page timing. */
   --xy-tab-motion: 200ms;
   --xy-tab-ease: cubic-bezier(0.2, 0, 0, 1);
@@ -12,4 +23,19 @@
   --xy-primary-nav-compact-motion: 400ms;
   --xy-search-compact-motion: 200ms;
   --xy-reduced-fade: 150ms;
+}
+
+/* Exact analytical damped-harmonic-oscillator springs (m=1) with cubic-bezier fallbacks above:
+ *   --xy-ease-press    : ω=16, ζ=0.60 (stiffness=256, damping=19.2)
+ *   --xy-ease-liquid-x : ω=17, ζ=0.42 (stiffness=289, damping=14.28)
+ *   --xy-ease-liquid-y : ω=12, ζ=0.34 (stiffness=144, damping=8.16)
+ */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --xy-ease-spring: linear(0, 0.1559 8.3%, 0.4616 16.7%, 0.7521 25%, 0.9555 33.3%, 1.0621 41.7%, 1.0944 50%, 1.0833 58.3%, 1.0551 66.7%, 1.0268 75%, 1.0063 83.3%, 0.995 91.7%, 1);
+    --xy-ease-press: linear(0, 0.1559 8.3%, 0.4616 16.7%, 0.7521 25%, 0.9555 33.3%, 1.0621 41.7%, 1.0944 50%, 1.0833 58.3%, 1.0551 66.7%, 1.0268 75%, 1.0063 83.3%, 0.995 91.7%, 1);
+    --xy-ease-liquid-x: linear(0, 0.2217 7.1%, 0.6514 14.3%, 1.0194 21.4%, 1.2071 28.6%, 1.2239 35.7%, 1.1431 42.9%, 1.0428 50%, 0.9724 57.1%, 0.946 64.3%, 0.9537 71.4%, 0.9763 78.6%, 0.9978 85.7%, 1.0101 92.9%, 1);
+    --xy-ease-liquid-y: linear(0, 0.2493 7.1%, 0.7381 14.3%, 1.1438 21.4%, 1.3154 28.6%, 1.2716 35.7%, 1.1219 42.9%, 0.9786 50%, 0.9046 57.1%, 0.9049 64.3%, 0.9485 71.4%, 0.9976 78.6%, 1.0274 85.7%, 1.0323 92.9%, 1);
+  }
+}
 }

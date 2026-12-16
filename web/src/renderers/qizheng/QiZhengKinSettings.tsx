@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { IsoDateTimeField } from '../../components/time/IsoDateTimeField';
-import { XQField, XQSelect } from '../../components/xq-ui';
-import { parseAstroCivilTime } from '../astroSettings/astroCivilStep';
+import { FormField, FieldSelect } from '../../components/shared';
+import { parseAstroCivilTime } from "../shared/civilTime";
 
 type Settings = Record<string, unknown>;
 type TransitMode = 'none' | 'same' | 'now' | 'custom';
@@ -133,8 +133,8 @@ export function QiZhengKinSettings({ values, birthDate, zone = '+08:00', now, on
     } catch (error) { setDateError(error instanceof Error ? error.message : '日期或时间无效'); }
   };
 
-  return <div className="horosa-guolao-select-grid horosa-guolao-kinastro-options">
-    <XQSelect label="流时" value={resolved.qizhengKinTransitMode} options={transitModes} onChange={mode => {
+  return <div className="qizheng-method-fields qizheng-set-single-col xuanyu-guolao-kinastro-options">
+    <FieldSelect label="流时" value={resolved.qizhengKinTransitMode} options={transitModes} onChange={mode => {
       if (mode === 'custom') {
         try {
           const next = moment(resolved.qizhengKinTransitDate, resolved.qizhengKinTransitTime);
@@ -143,28 +143,28 @@ export function QiZhengKinSettings({ values, birthDate, zone = '+08:00', now, on
         } catch (error) { setDateError(error instanceof Error ? error.message : '日期或时间无效'); }
       } else onChange({ qizhengKinTransitMode: mode });
     }} />
-    <XQField label="推运年份" name="qizhengKinCurrentYear" type="number" min={1} max={9999} step={1}
+    <FormField label="推运年份" name="qizhengKinCurrentYear" type="number" min={1} max={9999} step={1}
       value={year} error={yearError} onChange={event => setYear(event.target.value)}
       onBlur={() => commitInteger(year, 'qizhengKinCurrentYear', startedAt.getFullYear(), 9999, setYear, setYearError)} />
-    {resolved.qizhengKinTransitMode === 'custom' && <div className="horosa-guolao-select-field full-span-field">
+    {resolved.qizhengKinTransitMode === 'custom' && <div className="xuanyu-guolao-select-field full-span-field">
       <span>流时日期时间</span>
       <IsoDateTimeField label="流时日期时间" date={resolved.qizhengKinTransitDate} time={resolved.qizhengKinTransitTime} zone={zone}
         onChange={next => commitMoment(next.date, next.time, true)} />
     </div>}
-    <div className="horosa-guolao-select-field full-span-field">
+    <div className="xuanyu-guolao-select-field full-span-field">
       <span>择日起日</span>
       <IsoDateTimeField label="择日起日" date={resolved.qizhengKinElectionalStartDate} zone={zone} showTime={false}
         placeholder="空 = 出生日" onChange={next => commitMoment(next.date, '00:00:00', false)} />
     </div>
     {dateError && <div className="full-span-field" role="alert">{dateError}</div>}
-    <XQSelect label="择日用途" value={resolved.qizhengKinElectionalCriteria} options={criteriaOptions}
+    <FieldSelect label="择日用途" value={resolved.qizhengKinElectionalCriteria} options={criteriaOptions}
       onChange={criteria => onChange({ qizhengKinElectionalCriteria: criteria })} />
-    <XQField label="择日天数" name="qizhengKinElectionalDays" type="number" min={1} max={60} step={1}
+    <FormField label="择日天数" name="qizhengKinElectionalDays" type="number" min={1} max={60} step={1}
       value={days} error={daysError} onChange={event => setDays(event.target.value)}
       onBlur={() => commitInteger(days, 'qizhengKinElectionalDays', 30, 60, setDays, setDaysError)} />
     {([
       ['古籍断语', 'showZhangguo'], ['神煞', 'showShensha'], ['命宫解读', 'showMingGong'],
-    ] as const).map(([label, key]) => <XQSelect key={key} label={label} value={resolved[key] ? 'on' : 'off'}
+    ] as const).map(([label, key]) => <FieldSelect key={key} label={label} value={resolved[key] ? 'on' : 'off'}
       options={visibilityOptions} onChange={value => onChange({ [key]: value === 'on' })} />)}
   </div>;
 }

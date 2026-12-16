@@ -1,4 +1,4 @@
-import type { ThemeDefinition, ThemeAppleHigTokens } from "./types";
+import type { ThemeDefinition, ThemeAppleHigTokens, ThemeTextTokens } from "./types";
 
 /**
  * 校验并规范化主题色彩与排版层级（Theme Typography & Contrast Normalizer）
@@ -16,7 +16,7 @@ export function normalizeThemeTokens(def: ThemeDefinition): ThemeDefinition {
   const fallbackTertiary = isDark ? "#94a3b8" : "#8c93a0";
   const fallbackMuted = isDark ? "#64748b" : "#8c93a0";
 
-  const rawText = def.text || ({} as any);
+  const rawText: Partial<ThemeTextTokens> = def.text ?? {};
 
   // 检测暗色模式下是否错误配置了高饱和刺眼荧光色作为次级文本
   const isFluorescent = (hex?: string) => {

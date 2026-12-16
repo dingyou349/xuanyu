@@ -1,7 +1,26 @@
 import { SIGN_EN_NAMES } from './vedicConstants';
 import { normalizeDegree } from './vedicDashaHelper';
-// @ts-expect-error shared reference glyph map is JavaScript
-import { AstroMsg } from '../astroClassical/astroText';
+import { AstroMsg } from '../astroClassical/astroText.js';
+import {
+  asChartObject,
+  asRecord,
+  asRecordArray,
+  extractVedicChartHouses,
+  isVedicRecord,
+  type VedicChartPoint,
+  type VedicRecord,
+} from './vedicTypes';
+
+const ASTRO_GLYPHS = AstroMsg as Record<string, string | undefined>;
+
+export function parseIndiaVariantObject(raw: unknown): VedicRecord {
+  try {
+    const value: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return isVedicRecord(value) ? { ...value } : {};
+  } catch {
+    return {};
+  }
+}
 
 export interface IndiaOverlayPoint {
   signNumber: number;
@@ -9,7 +28,7 @@ export interface IndiaOverlayPoint {
   title: string;
 }
 
-function signNumber(point: any): number | null {
+function signNumber(point: VedicChartPoint | null | undefined): number | null {
   if (!point) return null;
   const namedSign = Object.entries(SIGN_EN_NAMES).find(([, name]) => name === point.sign);
   if (namedSign) return Number(namedSign[0]);
@@ -19,8 +38,8 @@ function signNumber(point: any): number | null {
 }
 
 /** Re-reference the displayed houses without changing the underlying longitudes. */
-export function resolveIndiaLagnaSign(objects: any[], houses: any[], lagnaRef = 'asc'): number {
-  const asc = objects.find(point => ['Asc', 'Ascendant', 'ASC'].includes(point?.id));
+export function resolveIndiaLagnaSign(objects: VedicChartPoint[], houses: VedicChartPoint[], lagnaRef = 'asc'): number {
+  const asc = objects.find(point => ['Asc', 'Ascendant', 'ASC'].includes(String(point?.id ?? '')));
   const firstHouse = houses.find(house => house?.id === 'House1' || house?.id === 'house1') || houses[0];
   const ascSign = signNumber(asc) ?? signNumber(firstHouse) ?? 1;
   const houseMatch = /^house(\d+)$/.exec(lagnaRef);
@@ -44,7 +63,7 @@ export function formatIndiaDegree(value: unknown, mode: 'degree' | 'full'): stri
   return `${Math.floor(seconds / 3600)}°${String(Math.floor((seconds % 3600) / 60)).padStart(2, '0')}′`;
 }
 
-export function indiaHouseCusp(houses: any[], houseNumber: number, displayedSign: number, mode: 'degree' | 'full'): string {
+export function indiaHouseCusp(houses: VedicChartPoint[], houseNumber: number, displayedSign: number, mode: 'degree' | 'full'): string {
   const house = houses.find(item => item?.id === `House${houseNumber}`);
   if (!house) return '';
   if (house.lon !== undefined && house.lon !== null && house.lon !== '') {
@@ -58,13 +77,14 @@ export function indiaHouseCusp(houses: any[], houseNumber: number, displayedSign
 }
 
 export function indiaObjectGlyph(id: string): string {
-  return AstroMsg[id] || '';
+  return ASTRO_GLYPHS[id] || '';
 }
 
 /** Resolve the same school-specific highlighted signs as the reference chart. */
-export function indiaAspectedSigns(chartObj: any, objects: any[], source: string | null, paradigm = 'graha'): Set<number> {
+export function indiaAspectedSigns(chartObj: unknown, objects: VedicChartPoint[], source: string | null, paradigm = 'graha'): Set<number> {
   const signs = new Set<number>();
-  const jyotish = chartObj?.jyotish;
+  const root = asChartObject(chartObj);
+  const jyotish = asRecord(root.jyotish);
   if (!jyotish || !source) return signs;
   const addSign = (name: unknown) => {
     const match = Object.entries(SIGN_EN_NAMES).find(([, value]) => value === name);
@@ -74,7 +94,8 @@ export function indiaAspectedSigns(chartObj: any, objects: any[], source: string
   if (paradigm === 'rasi') {
     const srcSign = signNumber(src);
     if (!srcSign) return signs;
-    const row = (jyotish.jaimini?.rasiDrishti || []).find((item: any) => item?.sign === SIGN_EN_NAMES[srcSign]);
+    const jaimini = asRecord(jyotish.jaimini);
+    const row = asRecordArray(jaimini?.rasiDrishti).find(item => item.sign === SIGN_EN_NAMES[srcSign]);
     if (Array.isArray(row?.aspects) && row.aspects.length) {
       row.aspects.forEach(addSign);
       return signs;
@@ -100,32 +121,52 @@ export function indiaAspectedSigns(chartObj: any, objects: any[], source: string
       }
     });
   } else if (paradigm === 'kp') {
-    const kp = jyotish.kp || {};
-    const ranked = kp.significators?.[source]?.ranked;
-    const houses = chartObj?.chart?.houses || chartObj?.houses || [];
+    const kp = asRecord(jyotish.kp) ?? {};
+    const significators = asRecord(kp.significators);
+    const sourceSig = asRecord(significators?.[source]);
+    const ranked = sourceSig?.ranked;
+    const houses = extractVedicChartHouses(root);
+    const engine = asRecord(jyotish.engine);
+    const cuspalSubLords = asRecordArray(kp.cuspalSubLords);
     if (!Array.isArray(ranked)) return signs;
-    ranked.forEach((number: number) => {
-      const cusp = Number(jyotish.engine?.chartnum || 1) === 1
-        ? (kp.cuspalSubLords || []).find((item: any) => item?.house === number) : null;
+    ranked.forEach((rawNumber: unknown) => {
+      const number = Number(rawNumber);
+      if (!Number.isInteger(number)) return;
+      const cusp = Number(engine?.chartnum || 1) === 1
+        ? cuspalSubLords.find(item => item.house === number) : null;
       if (typeof cusp?.cuspLon === 'number' && Number.isFinite(cusp.cuspLon)) {
         signs.add(Math.floor(normalizeDegree(cusp.cuspLon) / 30) + 1);
       } else {
-        const sign = signNumber(houses.find((house: any) => house?.id === `House${number}`));
+        const sign = signNumber(houses.find(house => house?.id === `House${number}`));
         if (sign) signs.add(sign);
       }
     });
   } else if (paradigm === 'nadi') {
     if (!src) return signs;
-    (jyotish.nadi?.combinations || []).forEach((item: any) => {
-      if (item?.planets?.includes(source)) addSign(item.sign);
+    const nadi = asRecord(jyotish.nadi);
+    asRecordArray(nadi?.combinations).forEach(item => {
+      if (Array.isArray(item.planets) && item.planets.includes(source)) addSign(item.sign);
     });
-    (jyotish.nadi?.exchanges || []).forEach((item: any) => {
-      if (item?.a === source || item?.b === source) { addSign(item.aSign); addSign(item.bSign); }
+    asRecordArray(nadi?.exchanges).forEach(item => {
+      if (item.a === source || item.b === source) { addSign(item.aSign); addSign(item.bSign); }
     });
   } else {
-    (jyotish.grahaDrishti || []).forEach((item: any) => {
-      if (item?.giver === source) addSign(item.targetSign);
+    asRecordArray(jyotish.grahaDrishti).forEach(item => {
+      if (item.giver === source) addSign(item.targetSign);
     });
   }
   return signs;
 }
+
+export const INDIA_MISSING_TEXT = '暂无数据';
+
+export const hasIndiaValue = (value: unknown): boolean =>
+  value !== undefined && value !== null && value !== '';
+
+export const indiaText = (value: unknown): string =>
+  hasIndiaValue(value) ? String(value) : INDIA_MISSING_TEXT;
+
+export const indiaJoin = (parts: Array<string | null | undefined>): string => {
+  const kept = parts.filter((part): part is string => typeof part === 'string' && part.length > 0);
+  return kept.length > 0 ? kept.join(' · ') : INDIA_MISSING_TEXT;
+};

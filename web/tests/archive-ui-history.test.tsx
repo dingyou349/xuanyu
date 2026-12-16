@@ -45,7 +45,7 @@ it("explicit backup download contains all committed metadata and calculation fie
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "命盘" }));
-  fireEvent.click(await screen.findByRole("button", { name: "下载 JSON 备份" }));
+  fireEvent.click(await screen.findByRole("button", { name: "导出备份" }));
   await screen.findByText(/下载已发起/);
   const text = await new Promise<string>((resolve) => {
     const reader = new FileReader();
@@ -53,7 +53,7 @@ it("explicit backup download contains all committed metadata and calculation fie
     reader.readAsText(downloaded);
   });
   expect(JSON.parse(text)).toMatchObject({
-    format: "horosa-archive",
+    format: "xuanyu-archive",
     version: 2,
     records: [saved],
   });
@@ -77,7 +77,7 @@ it("late anonymous result survives account changes but input rerun invalidates i
   await waitForResultAnchor();
   expect(await archiveRepository.listLocal()).toHaveLength(0);
   act(() => {
-    window.history.pushState({ horosa: { page: "chart", step: "input" } }, "", "#chart/input");
+    window.history.pushState({ xuanyu: { page: "chart", step: "input" } }, "", "#chart/input");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
@@ -289,8 +289,8 @@ it("browser history stores small routes and restores input and unknown-kind loca
   await act(async () => initialRestore.release());
   await waitFor(
     () => {
-      expect(screen.getByLabelText("出生日期")).toHaveValue("1986-07-08");
-      expect(screen.getByLabelText("出生时间")).toHaveValue("09:10:11");
+      expect(screen.getByLabelText("起课日期")).toHaveValue("1986-07-08");
+      expect(screen.getByLabelText("起课时间")).toHaveValue("09:10:11");
     },
     { timeout: 15000 },
   );
@@ -299,14 +299,14 @@ it("browser history stores small routes and restores input and unknown-kind loca
   );
   // 在输入路由编辑草稿，而不是修改结果页后方仍挂载的隐藏表单。
   act(() => {
-    window.history.pushState({ horosa: { page: "chart", step: "input" } }, "", "#chart/input");
+    window.history.pushState({ xuanyu: { page: "chart", step: "input" } }, "", "#chart/input");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
-  fireEvent.change(screen.getByLabelText("出生日期"), {
+  fireEvent.change(screen.getByLabelText("起课日期"), {
     target: { value: "2002-03-04" },
   });
   const prior = history.length;
-  fireEvent.change(screen.getByLabelText("出生时间"), {
+  fireEvent.change(screen.getByLabelText("起课时间"), {
     target: { value: "15:40" },
   });
   expect(history.length).toBe(prior);
@@ -315,8 +315,8 @@ it("browser history stores small routes and restores input and unknown-kind loca
   await waitFor(
     () => {
       expect(location.hash).toBe("#chart/input");
-      expect(screen.getByLabelText("出生日期")).toHaveValue("2002-03-04");
-      expect(screen.getByLabelText("出生时间")).toHaveValue("15:40");
+      expect(screen.getByLabelText("起课日期")).toHaveValue("2002-03-04");
+      expect(screen.getByLabelText("起课时间")).toHaveValue("15:40");
     },
     { timeout: 15000 },
   );
@@ -354,7 +354,7 @@ it.each([
     expect(local[0].chart?.result).toEqual(result);
     expect(local[0].settings).toEqual(chart.settings);
     expect(await screen.findByText(/云端保存失败/)).toHaveTextContent(
-      /非空 JSON 对象/,
+      /数据格式暂不支持同步/,
     );
     expect(uploads).toHaveLength(0);
     expect(screen.queryByRole("dialog", { name: "欢迎回来" })).toBeNull();
@@ -378,12 +378,12 @@ it("delayed local route restoration cannot replace a newly calculated anonymous 
   render(<App />);
   await delayed.completed;
   act(() => {
-    window.history.pushState({ horosa: { page: "chart", step: "input" } }, "", "#chart/input");
+    window.history.pushState({ xuanyu: { page: "chart", step: "input" } }, "", "#chart/input");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
   await waitForResultAnchor();
-  const newerRoute = history.state.horosa;
+  const newerRoute = history.state.xuanyu;
   expect(newerRoute.localId).toBeUndefined();
   expect(newerRoute.viewId).toEqual(expect.any(String));
   await act(async () => {
@@ -392,7 +392,7 @@ it("delayed local route restoration cannot replace a newly calculated anonymous 
   expect(resultAnchorEl()).toBeVisible();
   expect(screen.queryByText("旧路由本地记录")).toBeNull();
   expect(screen.getByText(/匿名排盘/)).toBeVisible();
-  expect(history.state.horosa).toEqual(newerRoute);
+  expect(history.state.xuanyu).toEqual(newerRoute);
 });
 it("delayed local route restoration cannot change the result behind a newer page navigation", async () => {
   const saved = await archiveRepository.saveLocal({
@@ -406,17 +406,18 @@ it("delayed local route restoration cannot change the result behind a newer page
   await delayed.completed;
   fireEvent.click(screen.getByRole("button", { name: "命盘" }));
   await screen.findByRole("heading", { name: "命盘档案" });
-  const archiveRoute = history.state.horosa;
+  const archiveRoute = history.state.xuanyu;
   await act(async () => {
     delayed.release();
   });
-  expect(history.state.horosa).toEqual(archiveRoute);
+  expect(history.state.xuanyu).toEqual(archiveRoute);
   expect(document.querySelector(".deck-provenance-tag")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "排盘" }));
   expect(document.querySelector(".deck-provenance-tag")).toBeNull();
-  expect(
-    screen.getByRole("heading", { name: "尚未生成盘面" }),
-  ).toBeVisible();
+  for (const el of screen.queryAllByText("旧路由本地记录")) {
+    expect(el.closest('[data-retained-active="false"]')).not.toBeNull();
+  }
+  expect(window.location.hash).toBe("#techniques");
 });
 it.each(["cloud", "both"] as const)(
   "nested source settings changes create a new %s UUID while preserving the old attempted snapshot",
@@ -499,14 +500,14 @@ it.each(["logout", "account switch"] as const)(
     const delayed = delayRouteRead();
     act(() => {
       history.pushState(
-        { horosa: { page: "chart", step: "result", localId: saved.id } },
+        { xuanyu: { page: "chart", step: "result", localId: saved.id } },
         "",
         `#chart/local/${saved.id}`,
       );
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
     await delayed.completed;
-    const localRoute = history.state.horosa;
+    const localRoute = history.state.xuanyu;
     await act(async () => {
       if (transition === "logout") await logout();
       else setSession(b);
@@ -519,6 +520,6 @@ it.each(["logout", "account switch"] as const)(
     expect((await screen.findAllByText("当前路由本地记录"))[0]).toBeVisible();
     await waitFor(() => expect(document.querySelector(".deck-provenance-tag")).toHaveTextContent(/本地档案/));
     expect(location.hash).toBe(`#chart/local/${saved.id}`);
-    expect(history.state.horosa).toEqual(localRoute);
+    expect(history.state.xuanyu).toEqual(localRoute);
   },
 );

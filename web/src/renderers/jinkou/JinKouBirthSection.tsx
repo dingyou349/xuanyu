@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { XQSelect, XQSideSection } from "../../components/xq-ui";
+import { FieldSelect, SidebarSection } from "../../components/shared";
 import { civilYmdExists } from "../../platform/calendar/civilCalendar";
-import { chartZoneCurrentCivil } from "../astroOriginalRadixParams";
-import { LiuYaoTimePlace, liuyaoCoordinate, type LiuYaoTimePlaceValue } from "../liuyao/LiuYaoTimePlace";
+import { chartZoneCurrentCivil } from "../shared/civilTime";
+import { TimePlaceControls, parseCoordinateDegrees, type TimePlaceValue } from "../../components/time/TimePlaceControls";
 import { type JinKouBirth } from "../../platform/jinkou/birth";
 export { readJinKouBirth } from "../../platform/jinkou/birth";
 export type { JinKouBirth } from "../../platform/jinkou/birth";
@@ -12,7 +12,7 @@ type BirthDraft = Omit<JinKouBirth, "latitude" | "longitude"> & { latitude: stri
 
 export function JinKouBirthSection({ value, defaultPlace, defaultBoundary, onConfirm, title = "问测人出生时间", label = "问测人出生" }: {
   value: JinKouBirth | null;
-  defaultPlace: Partial<LiuYaoTimePlaceValue>;
+  defaultPlace: Partial<TimePlaceValue>;
   defaultBoundary?: { after23NewDay: boolean; lateZiHourUseNextDay: boolean };
   onConfirm: (birth: JinKouBirth | null) => void;
   title?: string; label?: string;
@@ -31,10 +31,10 @@ export function JinKouBirthSection({ value, defaultPlace, defaultBoundary, onCon
   const [draft, setDraft] = useState<BirthDraft>(() => value || newDraft());
   const [error, setError] = useState("");
   const update = (patch: Partial<BirthDraft>) => { setDraft(current => ({ ...current, ...patch })); setError(""); };
-  const confirm = (place: LiuYaoTimePlaceValue) => {
+  const confirm = (place: TimePlaceValue) => {
     const date = /^(-?\d{1,6})[-/](\d{1,2})[-/](\d{1,2})$/.exec(place.date.trim());
     const time = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(place.time.trim());
-    const latitude = liuyaoCoordinate(place.latitude, "latitude"), longitude = liuyaoCoordinate(place.longitude, "longitude");
+    const latitude = parseCoordinateDegrees(place.latitude, "latitude"), longitude = parseCoordinateDegrees(place.longitude, "longitude");
     if (!date || !civilYmdExists(Number(date[1]), Number(date[2]), Number(date[3])) || !time ||
         Number(time[1]) > 23 || Number(time[2]) > 59 || Number(time[3] || 0) > 59 || latitude === undefined || longitude === undefined) {
       setError("请填写有效的出生日期、时间和地点。"); return;
@@ -47,10 +47,10 @@ export function JinKouBirthSection({ value, defaultPlace, defaultBoundary, onCon
     setDraft(next); onConfirm(next); setError("");
   };
   const dirty = JSON.stringify(draft) !== JSON.stringify(value);
-  return <XQSideSection title={title} storageKey={title === "问测人出生时间" ? "jinkou.birth" : "liureng.birth"} className="jinkou-birth-section">
-    <LiuYaoTimePlace label={label} className="jinkou-birth-time" value={draft} referenceView heading={null} onApply={confirm}
+  return <SidebarSection title={title} storageKey={title === "问测人出生时间" ? "jinkou.birth" : "liureng.birth"} className="jinkou-birth-section">
+    <TimePlaceControls label={label} className="jinkou-birth-time" value={draft} referenceView heading={null} onApply={confirm}
       onChange={place => update(place)} />
-    <XQSelect label="性别" value={draft.gender} onChange={gender => {
+    <FieldSelect label="性别" value={draft.gender} onChange={gender => {
       if (gender === "unknown" || gender === "female" || gender === "male") {
         update({ gender });
         if (value) onConfirm({ ...value, gender });
@@ -62,5 +62,5 @@ export function JinKouBirthSection({ value, defaultPlace, defaultBoundary, onCon
     {dirty && <p className="jinkou-draft-note">出生资料需确认后才用于专题和行年。</p>}
     {error && <p role="alert">{error}</p>}
     {value && <div className="jinkou-birth-actions"><Button size="sm" onClick={() => { onConfirm(null); setDraft(newDraft()); }} variant="outline" type="button">清除出生资料</Button></div>}
-  </XQSideSection>;
+  </SidebarSection>;
 }

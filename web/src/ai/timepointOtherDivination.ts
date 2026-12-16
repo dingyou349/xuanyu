@@ -1,28 +1,31 @@
-import { placeFrom, validPlace } from '../renderers/liureng/liurenSource';
 import { defaultAfter23NewDay, defaultLateZiHourUseNextDay } from '../platform/yizhangjing/dayBoundary.js';
-
-import type { CaseTechniqueOutcome as Outcome } from './caseTechniqueComputation';
+import {
+  assertTimepointActive as cancelled,
+  requireTimepointPlace,
+  timepointMissing,
+  timepointOrigin,
+  type CaseTechniqueOutcome as Outcome,
+} from './caseTechniqueComputation';
 type Technique = 'xiaoliuren' | 'xiaochengtu' | 'feigong';
 const branches = '子丑寅卯辰巳午未申酉戌亥';
-const cancelled = (signal?: AbortSignal) => { if (signal?.aborted) throw Error('计算已取消'); };
 
-/** The reference uses its local Bazi calendar for these time-derived casts. */
-export async function timepointLocalDivinationCalendar(chart: any, signal?: AbortSignal) {
-  cancelled(signal);
-  const params = chart?.params;
-  const place = params && placeFrom(params);
-  if (chart?.recordType !== 'case' || !place || !validPlace(place)) throw Error('缺少有效的起课时间、时区或地点');
+type DataRecord = Record<string, unknown>;
+const asRec = (value: unknown): DataRecord => value && typeof value === 'object' && !Array.isArray(value) ? (value as DataRecord) : {};
+
+export function parseTimepointCivilBasis(chart: unknown, signal: AbortSignal | undefined, rangeError: string) {
+  const params = asRec(asRec(chart).params);
+  const place = requireTimepointPlace(chart, signal);
   const date = /^(\d{1,4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(place.date);
   const year = Number(date?.[1]);
   // The local calendar follows the proleptic Gregorian calendar and applies
   // solar-time corrections, so don't claim historical-calendar parity outside it.
-  if (!date || year < 1583 || year > 9998) throw Error('时间起课暂支持公历 1583 至 9998 年');
+  if (!date || year < 1583 || year > 9998) throw Error(rangeError);
   const time = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(place.time)!;
   const pad = (value: string) => value.padStart(2, '0');
   const normalizedDate = `${date[1].padStart(4, '0')}-${pad(date[2])}-${pad(date[3])}`;
   const normalizedTime = `${pad(time[1])}:${time[2]}:${time[3] || '00'}`;
   const zone = place.zone.trim().replace(/^([+-]\d{2})(\d{2})$/, '$1:$2');
-  const sourceOptions = params.options && typeof params.options === 'object' && !Array.isArray(params.options) ? params.options : {};
+  const sourceOptions = asRec(params.options);
   const pick = (key: string) => sourceOptions[key] !== undefined ? sourceOptions[key] : params[key];
   const rawAlg = pick('timeAlg');
   const timeAlg = rawAlg === undefined || rawAlg === null || rawAlg === '' ? 0
@@ -37,6 +40,17 @@ export async function timepointLocalDivinationCalendar(chart: any, signal?: Abor
   };
   const after23NewDay = rule('after23NewDay', defaultAfter23NewDay);
   const lateZiHourUseNextDay = rule('lateZiHourUseNextDay', defaultLateZiHourUseNextDay);
+  const basis = ['真太阳时', '直接时间', '直接时间（春分定卯时）', '平太阳时'][timeAlg];
+  return {
+    params, place, year, normalizedDate, normalizedTime, zone,
+    timeAlg, after23NewDay, lateZiHourUseNextDay, origin: timepointOrigin(chart), basis,
+  };
+}
+
+/** The reference uses its local Bazi calendar for these time-derived casts. */
+export async function timepointLocalDivinationCalendar(chart: unknown, signal?: AbortSignal) {
+  const { place, year, normalizedDate, normalizedTime, zone, timeAlg, after23NewDay, lateZiHourUseNextDay, origin, basis } =
+    parseTimepointCivilBasis(chart, signal, '时间起课暂支持公历 1583 至 9998 年');
   const { buildLocalNongliLite } = await import('../platform/zeri/baziLunarLocal.js');
   cancelled(signal);
   const value = buildLocalNongliLite({ date: normalizedDate, time: normalizedTime, zone,
@@ -50,13 +64,11 @@ export async function timepointLocalDivinationCalendar(chart: any, signal?: Abor
   const hour = branches.indexOf(hourBranch) + 1, lunarYear = branches.indexOf(yearBranch) + 1;
   if (!Number.isInteger(month) || month < 1 || month > 12 || !Number.isInteger(day) || day < 1 || day > 30 || !hour || !lunarYear)
     throw Error('未取得完整的同课农历月日、年支或时支');
-  const origin = chart?.aiSource?.namespace === 'quick' ? '即时起课' : '按事盘时间补算';
-  const basis = ['真太阳时', '直接时间', '直接时间（春分定卯时）', '平太阳时'][timeAlg];
   return { year, month, day, hour, lunarYear, hourBranch, dayGanzi, pillars, origin, basis, date: normalizedDate, time: normalizedTime, zone };
 }
 
 /** A new time-derived result is always labelled separately from a saved cast. */
-export async function buildTimepointOtherDivination(chart: any, key: Technique, signal?: AbortSignal): Promise<Outcome> {
+export async function buildTimepointOtherDivination(chart: unknown, key: Technique, signal?: AbortSignal): Promise<Outcome> {
   try {
     const calendar = await timepointLocalDivinationCalendar(chart, signal);
     let text = '';
@@ -97,6 +109,6 @@ export async function buildTimepointOtherDivination(chart: any, key: Technique, 
     cancelled(signal);
     return { status: 'ready', content: text, sourceNote: `${calendar.origin}（${calendar.basis}；${calendar.date} ${calendar.time} ${calendar.zone}；农历${calendar.month}月${calendar.day}日 ${calendar.hourBranch}时${extraBasis}）` };
   } catch (error) {
-    return { status: 'missing', content: `未提供：${error instanceof Error ? error.message : String(error)}` };
+    return timepointMissing(error);
   }
 }

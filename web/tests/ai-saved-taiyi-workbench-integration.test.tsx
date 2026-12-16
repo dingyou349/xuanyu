@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { beforeEach, expect, it, vi } from 'vitest';
 import { AIPanel } from '../src/AIPanel';
 import { TaiYiNativeBoard } from '../src/renderers/taiyi/TaiYiNativeBoard';
+import { closeAiTechniqueDetails, openAiContextPreview, openAiTechniqueDetails } from './helpers/aiWorkspaceNavigation';
 import fixture from './fixtures/taiyi-historical-v312.json';
 import { __resetAiSnapshots } from '../src/ai/snapshotRegistry';
 import { __resetTechniqueSnapshots } from '../src/ai/techniqueSnapshots';
@@ -9,7 +10,7 @@ import { __resetTechniqueSnapshots } from '../src/ai/techniqueSnapshots';
 const { api, saveLocal, listLocal, getLocal } = vi.hoisted(() => ({ api: vi.fn(), saveLocal: vi.fn(), listLocal: vi.fn(), getLocal: vi.fn() }));
 vi.mock('../src/api', async original => ({ ...await original<typeof import('../src/api')>(), publicApi: api }));
 vi.mock('../src/archive/repository', () => ({ archiveRepository: { saveLocal, listLocal, getLocal } }));
-vi.mock('../src/renderers/TaiYiSourceDerivedPanel', () => ({ TaiYiSourceDerivedPanel: () => null }));
+vi.mock('../src/renderers/taiyi/TaiYiSourceDerivedPanel', () => ({ TaiYiSourceDerivedPanel: () => null }));
 
 beforeEach(() => { localStorage.clear(); __resetAiSnapshots(); __resetTechniqueSnapshots(); vi.resetAllMocks(); });
 
@@ -29,12 +30,14 @@ it('实际工作台保存后按同一记录的快照和盘面生成预览', asyn
   const record = { id: 'taiyi-id', name: '合成太乙事盘', recordType: 'case', chart, settings: metadata.settings };
   listLocal.mockResolvedValue([record]); getLocal.mockResolvedValue(record);
   render(<AIPanel />);
-  await within(screen.getByLabelText('本人命盘')).findByRole('option', { name: /合成太乙事盘/ });
-  fireEvent.change(screen.getByLabelText('本人命盘'), { target: { value: 'local:taiyi-id' } });
-  await waitFor(() => expect(screen.getByLabelText('本人命盘')).toHaveValue('local:taiyi-id'));
+  const d1 = await openAiTechniqueDetails(false);
+  await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /合成太乙事盘/ });
+  fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:taiyi-id' } });
+  await waitFor(() => expect(within(d1).getByLabelText('本人命盘')).toHaveValue('local:taiyi-id'));
+  await closeAiTechniqueDetails();
   fireEvent.change(screen.getByRole('textbox', { name: '输入研判问题' }), { target: { value: '分析事盘' } });
-  fireEvent.click(within(screen.getByTestId('ai-send-context-preview')).getByRole('button', { name: '详情' }));
-  await waitFor(() => expect(screen.getByTestId('ai-send-system-preview')).toHaveTextContent('积数：8494376659'));
-  expect(screen.getByTestId('ai-send-system-preview')).toHaveTextContent('博弈分析：关闭');
-  expect(screen.getByTestId('ai-send-system-preview')).toHaveTextContent('十六宫标记');
+  const preview = openAiContextPreview();
+  await waitFor(() => expect(preview).toHaveTextContent('积数：8494376659'));
+  expect(preview).toHaveTextContent('博弈分析：关闭');
+  expect(preview).toHaveTextContent('十六宫标记');
 });

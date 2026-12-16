@@ -21,7 +21,7 @@
  *   timeline 引擎: utils/decennials.js 全文（原文件 sha256 raw 1EA57773…F5EEF / LF 7900F8CA…E5D0）
  *   timeline 原文件落库处: AstroDecennials.js:471-491 `saveAISnapshot()` →
  *     `saveModuleAISnapshot('decennials', content, {tab,startMode,orderType,dayMethod,calendarType,l1,l2,l3,mode})`；
- *     以及 :493-523 `handleSnapshotRefreshRequest`（注释 :493-495；`horosa:refresh-module-snapshot` → 即时重建并回填）。
+ *     以及 :493-523 `handleSnapshotRefreshRequest`（注释 :493-495；`xuanyu:refresh-module-snapshot` → 即时重建并回填）。
  *   共享 helper: utils/astroAiSnapshot.js:1956-2146（buildCurrentMomentLines / buildMethodNoteLines）
  *   原文件 sha256（raw）: FA6C91296A4740BFD65A6BF8EA7C0816900ED2CB537E6D6D1674E79067B282EA
  *
@@ -40,7 +40,7 @@
  *   **面板取到真实 timeline 后调用** `saveTechniqueSnapshot('decennials', text, meta)`
  *   （web/src/ai/techniqueSnapshots.ts：latest-wins + 空文本不覆盖 + localStorage 持久化，对齐原版
  *   saveModuleAISnapshot 语义）。面板在结果、四项口径或 AI 输出选择变化时重建快照，
- *   并响应 `horosa:refresh-module-snapshot`，回填当前选项对应的文本。
+ *   并响应 `xuanyu:refresh-module-snapshot`，回填当前选项对应的文本。
  *   本文件只做纯函数组装，不读写存储、不发事件。
  *
  * 数据源：原版 chartObj（{params, chart}，chart.objects 为七行星黄经、chart.isDiurnal 定得时光体）

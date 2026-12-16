@@ -1,4 +1,4 @@
-function Wait-HorosaRustReady {
+function Wait-XuanyuRustReady {
     param(
         [Parameter(Mandatory=$true)]$Process,
         [Parameter(Mandatory=$true)][string]$Url,

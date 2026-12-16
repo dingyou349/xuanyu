@@ -26,10 +26,10 @@ export interface LiuyaoNongliParams {
 }
 
 /** Java `RealSunTimeOffset.equationOfTimeMinutes` 的逐字移植（含参考式 y²/y⁴ 项）。 */
-export const equationOfTimeMinutes = referenceEquationOfTimeMinutes;
+const equationOfTimeMinutes = referenceEquationOfTimeMinutes;
 
 /** Java `RealSunTimeOffset.getBaseLonByZone`：±HH:MM（或数值时区）→ 基准经度。 */
-export function baseLonByZone(zone: string | number | undefined): number {
+function baseLonByZone(zone: string | number | undefined): number {
   if (typeof zone === "number") return zone * 15;
   const text = String(zone ?? "");
   if (text.length < 2) return 0;
@@ -42,7 +42,7 @@ export function baseLonByZone(zone: string | number | undefined): number {
 }
 
 /** Java `PositionUtility.convertLonStrToDegree`：116e24 / 116w24 / 116.4。 */
-export function lonToDegree(lon: string | number | undefined): number {
+function lonToDegree(lon: string | number | undefined): number {
   if (typeof lon === "number") return lon;
   const text = String(lon ?? "").trim();
   const m = text.match(/^(-?\d+(?:\.\d+)?)\s*([ewEW])?\s*(\d+(?:\.\d+)?)?$/);
@@ -55,7 +55,7 @@ export function lonToDegree(lon: string | number | undefined): number {
 }
 
 /** Java `DateTimeUtility.getDateNum` 的 JD 等价式（本地钟面时刻 → JD）。 */
-export function julianDay(date: string, time: string, zone: string): number {
+function julianDay(date: string, time: string, zone: string): number {
   const [y, m, d] = String(date || "").split("-").map(Number);
   const [hh, mm, ss] = String(time || "00:00:00").split(":").map(Number);
   const base = baseLonByZone(zone) / 15; // 时区小时（含分钟）
@@ -63,7 +63,7 @@ export function julianDay(date: string, time: string, zone: string): number {
   return utc / 86400000 + 2440587.5;
 }
 
-export function realSunOffsetSeconds(date: string, time: string, zone: string, lon: string | number): number {
+function realSunOffsetSeconds(date: string, time: string, zone: string, lon: string | number): number {
   const jd = julianDay(date, time, zone);
   const lonDeg = lonToDegree(lon);
   const lonDeltaSeconds = (lonDeg - baseLonByZone(zone)) * 240;
@@ -71,7 +71,7 @@ export function realSunOffsetSeconds(date: string, time: string, zone: string, l
 }
 
 /** 参考端平太阳时只按时区中央经线与所在地经度之差修正。 */
-export function meanSunOffsetSeconds(zone: string, lon: string | number): number {
+function meanSunOffsetSeconds(zone: string, lon: string | number): number {
   return Math.round((lonToDegree(lon) - baseLonByZone(zone)) * 240);
 }
 

@@ -1,12 +1,11 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import App from "../src/App";
-import { generate24SolarTerms } from "../src/renderers/fenZhiEngine";
-import { FenZhiJieQiBoard } from "../src/renderers/FenZhiJieQiBoard";
-import { TarotSpreadBoard } from "../src/renderers/TarotSpread";
-import { LuoPanDial } from "../src/renderers/LuoPanDial";
-import { AstroInfoDeck } from "../src/renderers/AstroInfoDeck";
-import { chooseSelectValue } from "./helpers/select";
+import { generate24SolarTerms } from "../src/renderers/fenzhi/fenZhiEngine";
+import { FenZhiJieQiBoard } from "../src/renderers/fenzhi/FenZhiJieQiBoard";
+import { TarotSpreadBoard } from "../src/renderers/tarot/TarotSpread";
+import { LuoPanDial } from "../src/renderers/luopan/LuoPanDial";
+import { AstroInfoDeck } from "../src/renderers/astro/AstroInfoDeck";
 
 describe("FenZhi / 24 Solar Terms Engine & Board", () => {
   it("旧近似节气引擎已停用：不再生成任何节气时刻（真值必须来自瑞士星历）", () => {
@@ -18,13 +17,13 @@ describe("FenZhi / 24 Solar Terms Engine & Board", () => {
 
     // Check title/header elements
     expect(screen.getByRole("tab", { name: "总览" })).toBeVisible();
-    expect(screen.getByText(/119e19 · 26n04/)).toBeDefined();
+    expect(screen.getByText(/119°19′E · 26°04′N/)).toBeDefined();
 
     // 旧近似节气仍被禁用；网页不再硬拒绝，而是请求白名单代理，失败原因如实上屏。
     expect(screen.queryByText("2026-01-05 16:23:09")).toBeNull();
     expect(screen.queryByText(/需要原生Swiss星历/)).toBeNull();
     await waitFor(() =>
-      expect(screen.getByRole("alert").textContent).toMatch(/本地预测服务不可达|Not running under Tauri/),
+      expect(screen.getByRole("alert").textContent).toMatch(/本机排盘引擎暂未响应|Not running under Tauri/),
     );
 
     // Switch to ChunFen celestial chart: 网页也走 /predict/native 四季盘端点；
@@ -33,33 +32,36 @@ describe("FenZhi / 24 Solar Terms Engine & Board", () => {
     fireEvent.click(chunFenBtn);
     expect(chunFenBtn.getAttribute("aria-selected")).toBe("true");
     await waitFor(() =>
-      expect(screen.getByRole("alert").textContent).toMatch(/不可达|Not running under Tauri|季节盘/),
+      expect(screen.getByRole("alert").textContent).toMatch(/暂未响应|不可达|Not running under Tauri|季节盘/),
     );
 
     // Switch to ChunFen SuZhan (宿盘)
     const suZhanBtn = screen.getByRole("tab", { name: "宿盘" });
     fireEvent.click(suZhanBtn);
     expect(suZhanBtn.getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByRole("alert").textContent).toMatch(/不可达|Not running under Tauri|季节盘/);
+    expect(screen.getByRole("alert").textContent).toMatch(/暂未响应|不可达|Not running under Tauri|季节盘/);
   });
 });
 
 describe("Tarot Spread Board (Source-functional Alignment)", () => {
-  it("renders one original-project layout with all source decks, no static three-card fake",()=>{
+  it("renders unified studio workbench with all 14 source decks, no static three-card fake",()=>{
     render(<TarotSpreadBoard/>);
-    expect(screen.getByRole("complementary",{name:"塔罗起卦与盘面设置"})).toBeDefined();
     const stage = screen.getByRole("main",{name:"牌阵视窗"});
     expect(within(stage).getByRole("heading",{name:/三张/})).toBeVisible();
-    expect(screen.getByRole("combobox",{name:"流派 / 牌组"})).toHaveTextContent(/Rider/);
     expect(screen.getByRole("complementary",{name:"牌阵研算透镜"})).toBeDefined();
+    // Open parameter drawer to verify all 14 decks in source selector
+    fireEvent.click(screen.getByRole("button",{name:"打开塔罗抽牌与牌阵设置"}));
+    expect(screen.getByRole("complementary",{name:"塔罗抽牌与牌阵设置"})).toBeDefined();
+    expect(screen.getByRole("combobox",{name:"流派 / 牌组"})).toHaveTextContent(/Rider/);
     fireEvent.click(screen.getByRole("combobox",{name:"流派 / 牌组"}));
     expect(screen.getAllByRole("option")).toHaveLength(14);
     expect(screen.queryByText("宝剑王后")).toBeNull();
     expect(screen.queryByRole("button",{name:/全系塔罗/})).toBeNull();
   });
 
-  it("keeps existing source Tarot tabs and controls in the original page",()=>{
+  it("keeps existing source Tarot tabs and controls in pro mode without fabricated settings",()=>{
     render(<TarotSpreadBoard/>);
+    fireEvent.click(screen.getByRole("radio",{name:"专业研阵"}));
     fireEvent.click(screen.getByRole("tab",{name:"综合"}));
     expect(screen.getByRole("tab",{name:"综合"}).getAttribute("aria-selected")).toBe("true");
     fireEvent.click(screen.getByRole("tab",{name:"牌位"}));
@@ -86,15 +88,15 @@ describe("LuoPan & FengShui Board (PC Benchmark Alignment)", () => {
     expect(document.querySelectorAll(".floorplan-marker-badge")).toHaveLength(0);
     expect(screen.getByText("未上传户型图")).toBeDefined();
 
-    // 默认分区是纳气盘工作台，不再以简化几何报告作首屏
-    expect(screen.getByRole("combobox", { name: "风水工作台" })).toHaveAttribute("data-value", "engine");
+    // 默认模式是户型纳气画布，不再以简化几何报告作首屏
+    expect(screen.getByRole("radio", { name: "户型纳气画布" })).toHaveAttribute("aria-checked", "true");
 
-    // 切到简化几何分区，再查看判定页：只呈现真实几何，不得伪造吉凶判词与评级
-    chooseSelectValue("风水工作台", "geometry");
+    // 切到轻量方位标注，再查看判定页：只呈现真实几何，不得伪造吉凶判词与评级
+    fireEvent.click(screen.getByRole("button", { name: "轻量方位标注" }));
     fireEvent.click(screen.getByText("判定"));
     expect(screen.getByText("简化几何画布 · 标记方位与输入状态")).toBeDefined();
     expect(screen.getByText(/简化判定 · 不提供吉凶评级/)).toBeDefined();
-    expect(screen.getAllByText(/未取数：需要先完成纳气盘\/门向/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/暂无数据：需要先完成纳气盘或门向/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/综合评级: A\+ 旺财旺丁/)).toBeNull();
     // 未放置任何标记前，报告不得给出任何方位/宫位结论（方位只在真实放置后按坐标计算）
     expect(screen.getByText("当前还没有放置任何标记。")).toBeDefined();
@@ -177,7 +179,7 @@ describe("Standalone Client Modules Integration (Tarot, FengShui, GuaZhan, FenZh
 
     fireEvent.click(screen.getByRole("button", { name: "导航：切换技法与页面" }));
     const dialog = await screen.findByRole("dialog", { name: "切换技法" });
-    const search = within(dialog).getByPlaceholderText(/搜索技法或子页/);
+    const search = within(dialog).getByPlaceholderText(/搜索技法/);
     fireEvent.change(search, { target: { value: "塔罗" } });
     fireEvent.click(within(dialog).getByRole("button", { name: /塔罗/ }));
 
@@ -204,7 +206,7 @@ describe("Standalone Client Modules Integration (Tarot, FengShui, GuaZhan, FenZh
 
     fireEvent.click(screen.getByRole("button", { name: "导航：切换技法与页面" }));
     const dialog = await screen.findByRole("dialog", { name: "切换技法" });
-    const search = within(dialog).getByPlaceholderText(/搜索技法或子页/);
+    const search = within(dialog).getByPlaceholderText(/搜索技法/);
     fireEvent.change(search, { target: { value: "风水" } });
     fireEvent.click(within(dialog).getByRole("button", { name: /风水/ }));
 

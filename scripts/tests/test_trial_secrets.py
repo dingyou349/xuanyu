@@ -4,12 +4,10 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from _loader import load_script_module
 
 SCRIPT = Path(__file__).resolve().parents[2] / "deploy" / "cloud-account" / "enter-trial-secret.py"
-spec = importlib.util.spec_from_file_location("trial_secret_helper", SCRIPT)
-helper = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(helper)
-
+helper = load_script_module("trial_secret_helper", SCRIPT)
 
 class TrialSecretsTest(unittest.TestCase):
     def test_rotation_keeps_the_quota_key_and_replaces_only_verification_secret(self):
@@ -34,7 +32,6 @@ class TrialSecretsTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 helper.save_secrets(directory, "synthetic-key")
             self.assertFalse((Path(directory) / "turnstile").exists())
-
 
 if __name__ == "__main__":
     unittest.main()

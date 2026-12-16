@@ -1,5 +1,5 @@
 /** Decimal degrees or the reference's 116e24 / 39n54 notation. */
-export function liuyaoCoordinate(value: unknown, axis: "latitude" | "longitude"): number | undefined {
+export function parseCoordinateDegrees(value: unknown, axis: "latitude" | "longitude"): number | undefined {
   if (typeof value !== "number" && typeof value !== "string") return undefined;
   const match = String(value).trim().match(/^([+-]?\d+(?:\.\d+)?)(?:\s*([nsew])\s*(\d+(?:\.\d+)?)?)?$/i);
   if (!match) return undefined;

@@ -1,7 +1,10 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { createRef } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { TechniqueQuickFunctionsProvider } from "../src/components/result/TechniqueQuickFunctions";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); stubLiuyaoDesktop(); });
+import { TechniqueQuickFunctionsProvider } from "../src/components/workbench/TechniqueQuickFunctions";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { LiuYaoRandomCastPad, type LiuYaoRandomCastHandle } from "../src/renderers/liuyao/LiuYaoRandomCastPad";
 import { readLiuyaoCaseSettings, writeLiuyaoCaseSettings } from "../src/platform/liuyao/caseSettings";
@@ -17,6 +20,18 @@ const chart = { kind: "guazhan", params: {
 } };
 
 describe("六爻随机起卦", () => {
+  it("整卦停摇抽到零轮时保留眼前的六爻", () => {
+    const onCast = vi.fn();
+    rolls.coins.mockReturnValue({ value: 1, change: true });
+    render(<LiuYaoRandomCastPad {...base} cast={null} onCast={onCast} />);
+    fireEvent.click(screen.getByRole("button", { name: "整卦随机" }));
+    rolls.coins.mockReturnValue({ value: 0, change: false });
+    vi.stubGlobal("crypto", { getRandomValues: (words: Uint32Array) => words.fill(0) });
+    fireEvent.click(screen.getByRole("button", { name: "停止随机" }));
+    expect(onCast).toHaveBeenCalledWith({ lines: [1, 1, 1, 1, 1, 1], moving: [1, 2, 3, 4, 5, 6] });
+    expect(rolls.coins).toHaveBeenCalledTimes(6);
+  });
+
   it("四盘与右侧判读使用同一随机帧，停卦时沿用同一爻线并只提交一次", () => {
     vi.useFakeTimers();
     const save = vi.fn(), update = vi.fn();
@@ -52,6 +67,7 @@ describe("六爻随机起卦", () => {
       expect(firstLine()).toBe(originalGlyph);
       expect(update).not.toHaveBeenCalled();
       // Force a different last draw so the landing has a real shape change.
+      vi.stubGlobal("crypto", { getRandomValues: (words: Uint32Array) => words.fill(1) });
       rolls.coins.mockReturnValue({ value: 0, change: true });
       fireEvent.click(actions.getByRole("button", { name: "停止随机" }));
       expect(update).toHaveBeenCalledTimes(1);

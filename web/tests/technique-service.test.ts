@@ -8,8 +8,10 @@ import { enrichBaziChart } from '../src/platform/bazi/baziChartEnrich';
 import { invokeAstroPredictiveNative } from '../src/direction/astroPredictiveNativeRpc';
 import { preparePairTechniqueResults } from '../src/ai/pairComputation';
 import { buildAiExportDocument } from '../src/platform/aiExport';
+import { techniqueContentStore } from '../src/ai/techniqueContentSettings';
 import { saveTechniqueSnapshot, resolveTechniqueSnapshot } from '../src/ai/techniqueSnapshots';
 import { PILOT_ENGINE_PIN } from '../src/techniques/protocol';
+import type { Chart } from '../src/types';
 
 const input = { date: '1990-01-01', time: '12:00:00', zone: '+08:00', lat: '30n00', lon: '120e00', gender: 1 };
 function response(request: any, patch: any = {}) {
@@ -146,6 +148,32 @@ describe('existing consumers use the skill result', () => {
     expect(sent.input).toMatchObject({ datetime: '2026-01-01 12:00:00', dirZone: '+05:30', dirLat: '28n36', dirLon: '77e12' });
     expect(result.techniqueResult.export.text).toContain('太阳');
   });
+  it('projects the selected BaZi sections at export while preserving the Skill source text', async () => {
+    const sections = [
+      { id: 'birth', title: '起盘信息', body: '八字出生时刻' },
+      { id: 'luck', title: '大运', body: '八字推运正文' },
+    ];
+    const text = '[起盘信息]\n八字出生时刻\n\n[大运]\n八字推运正文';
+    vi.spyOn(window, 'fetch').mockImplementation(async (_url, init) => {
+      const req = JSON.parse(String(init?.body));
+      const fourColumns = Object.fromEntries(['year', 'month', 'day', 'time'].map(key => [key, { ganzi: '庚午' }]));
+      return new Response(JSON.stringify(response(req, {
+        data: { bazi: { fourColumns } },
+        export: { text, sections, missingSections: [] },
+      })));
+    });
+    const chart = await calculateChartNative<Chart>({ kind: 'bazi', name: '试点', params: input } as any);
+    try {
+      techniqueContentStore.save({ 'bazi:大运': false });
+      const document = buildAiExportDocument({ kind: 'bazi', chart });
+      expect(document.text).toContain('八字出生时刻');
+      expect(document.text).not.toContain('八字推运正文');
+      expect(chart.techniqueResult?.export.text).toBe(text);
+    } finally {
+      techniqueContentStore.reset();
+    }
+  });
+
   it('normalizes gender from the ordinary chart form before the Skill request', async () => {
     const fetcher = vi.spyOn(window, 'fetch').mockImplementation(async (_url, init) => {
       const req = JSON.parse(String(init?.body));

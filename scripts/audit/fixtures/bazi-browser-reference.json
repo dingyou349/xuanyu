@@ -20,10 +20,10 @@
       "root": "body",
       "setup": [{ "selector": "button[aria-label='八字判读']", "mobileOnly": true }],
       "fields": [
-        { "selector": "[aria-label='四柱盘面'] .horosa-bazi-fine-stem-row .horosa-bazi-fine-glyph", "read": "text-sequence", "expected": "庚\n辛\n癸\n庚" },
-        { "selector": "[aria-label='四柱盘面'] .horosa-bazi-fine-branch-row .horosa-bazi-fine-glyph", "read": "text-sequence", "expected": "午\n巳\n未\n申" },
-        { "selector": "#bazi-card-hero .horosa-bazi-info-pair:nth-child(5) > strong", "expected": "1990-05-18 15:19:38" },
-        { "selector": "#bazi-card-hero .horosa-bazi-info-pair:last-child > strong", "expected": "1996-08-07 15:19:38" }
+        { "selector": "[aria-label='四柱盘面'] .xuanyu-bazi-fine-stem-row .xuanyu-bazi-fine-glyph", "read": "text-sequence", "expected": "庚\n辛\n癸\n庚" },
+        { "selector": "[aria-label='四柱盘面'] .xuanyu-bazi-fine-branch-row .xuanyu-bazi-fine-glyph", "read": "text-sequence", "expected": "午\n巳\n未\n申" },
+        { "selector": "#bazi-card-hero .xuanyu-bazi-info-pair:nth-child(5) > strong", "expected": "1990-05-18 15:19:38" },
+        { "selector": "#bazi-card-hero .xuanyu-bazi-info-pair:last-child > strong", "expected": "1996-08-07 15:19:38" }
       ]
     }
   }

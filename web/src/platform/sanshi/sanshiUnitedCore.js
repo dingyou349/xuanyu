@@ -30,6 +30,7 @@ import {
 	ZHISHI_OPTIONS,
 	YUEJIA_QIJU_OPTIONS,
 	QIJU_METHOD_OPTIONS,
+	QIJU_METHOD_SHIJIA_OPTIONS,
 	KONG_MODE_OPTIONS,
 	MA_MODE_OPTIONS,
 	SCHOOL_OPTIONS,
@@ -54,7 +55,7 @@ import { appendPlanetHouseInfo } from './planetHouseInfo.js';
 import { buildSanShiZiweiSihuaSnapshotLines } from './sanShiZiWeiSihuaSlice.js';
 import { definePageSettings } from '../acg/pageSettingsStore.js';
 import { ascRaModeSnapshotLine, normalizeAscRaMode, withAscRaMode } from '../suzhan/ascRaMode';
-import { jiGanLines, tuiYanLines } from '../qimen/qimenOverlays.js';
+import { jiGanLines, tuiYanLines, anGanLines } from '../qimen/qimenOverlays.js';
 import { formatJianChuLines } from '../calendar/jianChu';
 // ── vendored-body-begin ──
 const BRANCH_ORDER = '子丑寅卯辰巳午未申酉戌亥'.split('');
@@ -334,7 +335,7 @@ export const SANSHI_PAGE_SETTINGS = definePageSettings('horosa.sanshi.settings.v
 	paiPanType: { def: 3, oneOf: optVals(PAIPAN_OPTIONS) },
 	zhiShiType: { def: 0, oneOf: optVals(ZHISHI_OPTIONS) },
 	yueJiaQiJuType: { def: 0, oneOf: optVals(YUEJIA_QIJU_OPTIONS) },
-	qijuMethod: { def: 'zhirun', oneOf: optVals(QIJU_METHOD_OPTIONS) },   // 候选随排盘体例增减(时家 / 刻家 5 档,其余 2 档),全集固定
+	qijuMethod: { def: 'zhirun', oneOf: optVals(QIJU_METHOD_SHIJIA_OPTIONS) },   // 候选随排盘体例增减(时家 6 档 / 刻家 5 档,其余 2 档),全集固定
 	school: { def: '转盘', oneOf: optVals(SCHOOL_OPTIONS) },
 	kongMode: { def: 'day', oneOf: optVals(KONG_MODE_OPTIONS) },
 	yimaMode: { def: 'day', oneOf: optVals(MA_MODE_OPTIONS) },
@@ -554,37 +555,8 @@ function timeoutResolve(ms, value = null){
 	});
 }
 
-const TIANJIANG_SHORT_MAP = {
-	贵人: '贵',
-	螣蛇: '蛇',
-	腾蛇: '蛇',
-	朱雀: '朱',
-	六合: '合',
-	勾陈: '勾',
-	青龙: '龙',
-	天空: '空',
-	白虎: '虎',
-	太常: '常',
-	玄武: '玄',
-	太阴: '阴',
-	天后: '后',
-};
-
 export function shortTianJiang(name){
-	const text = `${safe(name, '')}`.trim();
-	if(!text){
-		return '—';
-	}
-	if(TIANJIANG_SHORT_MAP[text]){
-		return TIANJIANG_SHORT_MAP[text];
-	}
-	if(text.length === 1){
-		return text;
-	}
-	if(text.startsWith('天') || text.startsWith('太')){
-		return text.substring(text.length - 1);
-	}
-	return text.substring(0, 1);
+	return LRConst.shortTianJiang(name) || '—';
 }
 
 export function splitGanZhi(gz){
@@ -1402,6 +1374,7 @@ export function buildSanShiUnitedSnapshotText(data){
 		liureng,
 		dunjia,
 		taiyi,
+		taiyiUnavailable,
 		keData,
 		sanChuan,
 		lrLayout,
@@ -1463,6 +1436,7 @@ export function buildSanShiUnitedSnapshotText(data){
 		`月将：${yuejiang}`,
 		// [Q-160/T-78] 封局 / 四柱空亡随开关入快照(缺省关=不产行,字节不变)
 		...(dunjia.fengJu ? ['奇门封局：已封局'] : []),
+		...anGanLines(dunjia.anGan, dunjia.anZhi, dunjia.options && dunjia.options.anGanModeLabel),
 		...jiGanLines(dunjia.jiGan),
 		...tuiYanLines(dunjia.tuiYan),
 		...formatJianChuLines(dunjia.jianChu),
@@ -1483,6 +1457,8 @@ export function buildSanShiUnitedSnapshotText(data){
 			const txt = item.items && item.items.length ? item.items.join('、') : '—';
 			return `${item.palace}：${txt}`;
 		}));
+	} else if(taiyiUnavailable){
+		appendSection(lines, '太乙', [`未排：${taiyiUnavailable}`]);
 	}
 	const keRaw = keData && Array.isArray(keData.raw) ? keData.raw : [];
 	const formatKe = (idx)=>{ 

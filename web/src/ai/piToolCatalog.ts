@@ -10,10 +10,11 @@ import { buildPairTechniqueContext, buildSingleTechniqueContext, pairComputation
 import { encodedToolContentLength, limitEncodedToolContent, validateReadOnlyToolCalls, type ReadOnlyToolData, type ReadOnlyToolName } from "./readOnlyTools";
 import { prepareReadOnlyToolPreview, readOnlyToolDefinitions, type ReadOnlyToolPreviewOptions } from "./readOnlyToolExecutor";
 import { sourceSignature } from "./sourceIdentity";
+import { createV316PiTools, type V316ToolRuntimeOptions } from "./v316AgentTools";
 
 const scopes = {
-  analysis: ["get_current_context", "read_enabled_materials", "search_materials", "list_techniques", "resolve_place", "get_reference", "get_lunar_month", "list_help", "get_help"],
-  reference: ["list_zeri_conditions", "search_zeri", "explain_zeri", "get_lunar_month", "get_reference", "resolve_place", "search_xuanshi", "get_xuanshi_item", "browse_xuanshi", "search_celebrities", "list_celebrity_categories", "get_celebrity"],
+  analysis: ["get_current_context", "read_enabled_materials", "search_materials", "list_techniques", "resolve_place", "get_reference", "get_lunar_month", "list_help", "get_help", "list_classics", "search_classics", "read_classic"],
+  reference: ["list_election_conditions", "search_election", "explain_election", "list_zeri_conditions", "search_zeri", "explain_zeri", "get_lunar_month", "get_reference", "resolve_place", "search_xuanshi", "get_xuanshi_item", "browse_xuanshi", "search_celebrities", "list_celebrity_categories", "get_celebrity", "list_classics", "search_classics", "read_classic"],
   archives: ["list_records", "get_record_detail", "list_tasks", "get_task", "get_current_context", "search_materials", "read_enabled_materials"],
 } satisfies Record<Exclude<AskMode, "chat">, ReadOnlyToolName[]>;
 
@@ -21,9 +22,12 @@ const labels: Record<ReadOnlyToolName, string> = {
   get_current_context: "读取当前命盘与技法", read_enabled_materials: "读取已启用资料", search_materials: "检索本机资料",
   list_techniques: "查看技法目录", resolve_place: "查询地点与时区", get_reference: "查询参考表",
   get_lunar_month: "查询农历月表", list_help: "查询使用手册目录", get_help: "读取使用手册",
-  list_zeri_conditions: "查询黄历择日条件", search_zeri: "查找符合条件的日子", explain_zeri: "解释黄历日课",
+  search_election: "搜索天星择日时段", explain_election: "判读天星择日条件",
+  list_election_conditions: "查询天星择日条件",
+  list_zeri_conditions: "查询择日条件", search_zeri: "查找符合条件的日子", explain_zeri: "解释黄历日课",
   search_xuanshi: "检索玄学史", get_xuanshi_item: "读取玄学史条目", browse_xuanshi: "浏览玄学史",
   search_celebrities: "检索名人档案", list_celebrity_categories: "查看名人分类", get_celebrity: "读取名人资料",
+  list_classics: "查典籍书目与卷目", search_classics: "全文检索典籍", read_classic: "读取典籍正文",
   list_records: "列出档案摘要", get_record_detail: "读取档案详情", list_tasks: "列出问策任务", get_task: "读取任务详情",
 };
 
@@ -82,7 +86,9 @@ async function calculateTechnique({ self, partner, requiredSourceSignature }: Te
 
 export function createPiTools(
   scope: Exclude<AskMode, "chat">,
-  options: Omit<ReadOnlyToolPreviewOptions, "signal" | "approved" | "recordIds" | "taskIds"> & { chartBudgetChars: number },
+  options: Omit<ReadOnlyToolPreviewOptions, "signal" | "approved" | "recordIds" | "taskIds">
+    & { chartBudgetChars: number }
+    & V316ToolRuntimeOptions,
   technique: TechniqueScope | null,
 ): PiTool[] {
   const names = new Set<ReadOnlyToolName>(scopes[scope]);
@@ -104,6 +110,8 @@ export function createPiTools(
     .map(definition => ({
       ...definition,
       label: labels[definition.name],
+      ...(definition.name === "search_election" ? { timeoutMs: 180_000 } : {}),
+      ...(definition.name === "explain_election" ? { timeoutMs: 60_000 } : {}),
       async prepare(args, signal, _callId, round) {
         const [call] = validateReadOnlyToolCalls([{ id: `p${++requested}`, name: definition.name, args }]);
         const unlocked = (ids: Map<string, number>) => [...ids].flatMap(([id, approvedRound]) => approvedRound < round ? [id] : []);
@@ -140,5 +148,6 @@ export function createPiTools(
       },
     });
   }
+  tools.push(...createV316PiTools(scope, options));
   return tools;
 }

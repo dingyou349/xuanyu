@@ -7,7 +7,7 @@
 //! （繁体，`jieqi_name[k]` 对应太阳黄经 λ = k*15°，春分 = 0°）。
 //!
 //! 这里不重算星历：复用全仓唯一星历口径
-//! `horosa_bazi::traditional_solar_terms::compute_solar_terms`（Swiss 2.10.03），
+//! `xuanyu_bazi::traditional_solar_terms::compute_solar_terms`（Swiss 2.10.03），
 //! 其 24 名表为简体、按 `小寒…冬至` 排列（`target = (285 + i*15) % 360`）。
 //! 二者只是「名字表」差异，交节瞬时同源；切换顺序按「本地墙钟 ≤ 交节时刻」的
 //! 最近一次交节判定，与旧 `jq` 的语义一致。
@@ -18,7 +18,7 @@ pub const JIEQI_NAME: [&str; 24] = [
     "秋分", "寒露", "霜降", "立冬", "小雪", "大雪", "冬至", "小寒", "大寒", "立春", "雨水", "驚蟄",
 ];
 
-/// `horosa_bazi::traditional_solar_terms` 的简体名表（`traditional_solar_terms.rs:NAMES`）。
+/// `xuanyu_bazi::traditional_solar_terms` 的简体名表（`traditional_solar_terms.rs:NAMES`）。
 const NAMES_SIMPLE: [&str; 24] = [
     "小寒", "大寒", "立春", "雨水", "惊蛰", "春分", "清明", "谷雨", "立夏", "小满", "芒种", "夏至",
     "小暑", "大暑", "立秋", "处暑", "白露", "秋分", "寒露", "霜降", "立冬", "小雪", "大雪", "冬至",
@@ -69,9 +69,9 @@ fn pad_time(time: &str) -> String {
 /// 属于上一年 12 月的冬至，`jieqi.py` 用迭代求的是「已过的交节」）。
 pub fn jq(date: &str, time: &str, zone: &str) -> Result<String, String> {
     let params=serde_json::json!({"date":date,"time":time,"zone":"+08:00"});
-    let(year,_,_,_,_,_)=horosa_bazi::kin_civil_calendar::date_time_parts(&params)?;
+    let(year,_,_,_,_,_)=xuanyu_bazi::kin_civil_calendar::date_time_parts(&params)?;
     if !(1801..=2398).contains(&year){
-        return horosa_bazi::kin_civil_calendar::solar_term_name(&params);
+        return xuanyu_bazi::kin_civil_calendar::solar_term_name(&params);
     }
     // 请求墙钟只截到分钟（`jieqi.py:120-122` 用 "%Y/%m/%d %H:%M:00" 构造 current，
     // 秒被丢弃）；C2 规格 §0.3：两侧都截到分钟再比较，不是四舍五入。
@@ -85,7 +85,7 @@ pub fn jq(date: &str, time: &str, zone: &str) -> Result<String, String> {
     // 金标 b08 2024-06-21 05:51 +10:00 → 夏至，用的就是 04:50 北京时间）。
     let _ = zone;
     for y in [year - 1, year, year + 1] {
-        let v = horosa_bazi::traditional_solar_terms::compute_solar_terms(
+        let v = xuanyu_bazi::traditional_solar_terms::compute_solar_terms(
             &serde_json::json!({ "year": y, "zone": "+08:00" }),
         )?;
         let terms = v["fenzhi"]["terms"]

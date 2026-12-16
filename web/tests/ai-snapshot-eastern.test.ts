@@ -51,7 +51,7 @@ function sha256(text: string): string {
 }
 
 describe("东方族快照 · 逐字移植可追溯（来源 + sha256）", () => {
-  it("每个构建器文件头记录的源文件 sha256 与原版固定历史提交一致", () => {
+  it("每个构建器文件头记录的源文件 sha256 与对应原版固定提交一致", () => {
     const missing: string[] = [];
     const drifted: string[] = [];
     for (const entry of EASTERN_SNAPSHOT_SOURCES) {
@@ -60,7 +60,7 @@ describe("东方族快照 · 逐字移植可追溯（来源 + sha256）", () => 
       expect(generated, `${entry.file} 头部 sha256 与汇总表不一致`).toContain(entry.sha256);
       let source: string;
       try {
-        source = execFileSync("git", ["show", ORIGINAL_REVISION + ":" + ORIGINAL_SRC + "/" + entry.source], {
+        source = execFileSync("git", ["show", (entry.referenceRevision ?? ORIGINAL_REVISION) + ":" + ORIGINAL_SRC + "/" + entry.source], {
           cwd: ORIGINAL_REPO, encoding: "utf8", maxBuffer: 8 * 1024 * 1024,
         });
         // 生成清单记的是当时 Windows 工作区 CRLF 文件的字节。
@@ -358,8 +358,11 @@ describe("ziwei · 字段对齐版快照（非原版逐字，真实 core result�
     );
 
     const lines = text.split("\n");
+    const houseStart = lines.findIndex((line) => line === "[宫位总览]" || line === "[十二宫]");
+    const nextSection = houseStart >= 0 ? lines.findIndex((line, i) => i > houseStart && /^\[.+\]$/.test(line.trim())) : -1;
+    const houseScope = houseStart >= 0 ? lines.slice(houseStart, nextSection > houseStart ? nextSection : undefined) : lines;
     // 十二宫表行：`| 宫位（命） | 干支 | 主星 | … |`
-    const houseRows = lines.filter(
+    const houseRows = houseScope.filter(
       (line) =>
         line.startsWith("| ") &&
         line.includes("宫") &&

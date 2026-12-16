@@ -29,7 +29,7 @@ export function toCloudSave(value: ArchiveRecord | SavedCalculation, metadata: A
   return cloneJson(dto);
 }
 
-export function readCloudSummaries(value: unknown): CalculationSummary[] {
+export function readCloudSummaries(value: unknown): (CalculationSummary & { id: string })[] {
   if (!Array.isArray(value) || value.some((row) => !isObject(row) ||
     typeof row.id !== "string" || !row.id || typeof row.name !== "string" || typeof row.kind !== "string" ||
     (row.notes != null && typeof row.notes !== "string"))) {

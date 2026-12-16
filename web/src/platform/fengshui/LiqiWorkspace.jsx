@@ -32,6 +32,7 @@ import { SHAN_ORDER, YUN_YEARS, TIXING_VARIANTS, SANHE_XIANGFA_LIST, XUANKONG_SC
 import { implOf } from './liqi/registry.js';
 import { saveModuleAISnapshot } from './moduleAiSnapshot.js';
 import { liqiDefaultState, computeLiqi, buildSnapshot, SCHOOL_CN, FROM_OPTS, NUM_GUA } from './liqiWorkspaceState.js';
+import { liqiDisplayResult } from './liqiDisplay.js';
 export { buildSnapshot, luopanReading, zuoShanYearCheck, SCHOOL_CN } from './liqiWorkspaceState.js';
 import { renderInlineBold, deepInlineBold } from './fengshuiRichText.js';   // 条文 `**要点**` 行内加粗
 
@@ -143,11 +144,12 @@ export default function LiqiWorkspace({ school, geo = null, active = true, rende
 	const regP = impl ? { ...impl.defaults, ...(regStates[school] || {}) } : null;
 	const regPatch = (patch)=>setRegStates((prev)=>({ ...prev, [school]: { ...(prev[school] || {}), ...patch } }));
 
-	const result = useMemo(()=>computeLiqi(school, {
+	const pan = useMemo(()=>computeLiqi(school, {
 		regStates, xiangShan, yun, year, month, jian, tiVariant, zuoGua, ming, shuiKou, waterFlow, sectors, waters, zhaiMode,
 		sanheDeep, sands, bazhaiDeep, xkDeep, zbDate, fx, fxWaters, jy, dg, xs, zr, jsDeep, jsShans, jsXings, lf, ml, lp,
 	}, { geo }), [school, regStates, xiangShan, yun, year, month, jian, tiVariant, zuoGua, ming, shuiKou, waterFlow, sectors, waters, zhaiMode, sanheDeep, sands, bazhaiDeep, xkDeep, zbDate, fx, fxWaters, jy, dg, xs, zr, jsDeep, jsShans, jsXings, lf, ml, lp, geo]);
 
+	const result = useMemo(()=>liqiDisplayResult(pan), [pan]);
 	useEffect(()=>{
 		if (active === false) { return; }   // [Q-221/T-182·FT-16] 隐藏保活期间不写快照(画布派快照为准);切回时按 active 依赖重存
 		if (!result || !result.available) { return; }

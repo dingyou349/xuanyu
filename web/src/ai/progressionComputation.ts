@@ -1,11 +1,12 @@
 import { invokeAstroPredictiveNative } from '../direction/astroPredictiveNativeRpc';
 import { hasCompleteProgressionResult } from '../direction/progressionResult';
 import { astroYear, civilJdnOfYmd, civilYmdExists, civilYmdOfJdn, formatCivilDate, parseCivilInputDate } from '../platform/calendar/civilCalendar';
-import { buildVerifiedAstroRadix, chartZoneCurrentCivil } from '../renderers/astroOriginalRadixParams';
+import { buildVerifiedAstroRadix, chartZoneCurrentCivil } from '../renderers/astro/astroOriginalRadixParams';
 import { buildMinorSnapshotText, minorChartObjectOf } from './original/astro/minorSnapshotPersist';
 import { buildProgSnapshotText } from './original/astro/progSnapshot';
 
-type Data = Record<string, any>;
+type Data = Record<string, unknown>;
+const asRec = (value: unknown): Data => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Data) : {});
 type Key = 'prog' | 'vedicprog' | 'jaynesprog';
 const SCAN_CAP = 30;
 const clockPattern = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/;
@@ -70,12 +71,12 @@ export async function computeProgressionSnapshot(key: Key, natal: Data, settings
         || !['secondary', 'tertiary', 'minor'].every(name => {
           const method = methods.find(item => item.method === name);
           return method?.progressedDate && Array.isArray(method.declinations) && method.declinations.length && Array.isArray(method.parallels);
-        }) || !secondary?.parallels?.length) throw Error('赤纬推运结果不完整');
-    } else if (!hasCompleteProgressionResult(result) || !secondary?.positions?.length) throw Error('推运结果不完整');
+        }) || !Array.isArray(secondary?.parallels) || !secondary.parallels.length) throw Error('赤纬推运结果不完整');
+    } else if (!hasCompleteProgressionResult(result) || !Array.isArray(secondary?.positions) || !secondary.positions.length) throw Error('推运结果不完整');
     // The native response may expose date/time separately while the reference
     // formatter reads datetime; both describe the same returned instant.
     const adapted = { ...result, methods: methods.map((method: Data) => {
-      const value = method.progressedDate;
+      const value = asRec(method.progressedDate);
       return { ...method, progressedDate: { ...value, datetime: value.datetime || `${value.date} ${value.timeFull || value.time}` } };
     }) };
     const opts = { targetDate: date, targetTime, minorVariant };

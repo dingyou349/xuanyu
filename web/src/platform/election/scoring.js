@@ -30,6 +30,7 @@ const DUP_FACTOR_RATE = 0.3;
 // [重标定] 软封顶:总罚分过饱和曲线,上限 35——罚分恒单调(扫描排序语义不变),
 // 但「病灶清单长」不再把一切砸到地板(旧制线性累加动辄 −40 以上)。
 const PENALTY_CAP = 35;
+export const VETO_CODE_ALIAS = { moon_voc: 'moon_void_of_course' };
 function saturate(p){ return p <= 0 ? 0 : PENALTY_CAP * (1 - Math.exp(-p / PENALTY_CAP)); }
 
 function dedupedPenalty(flags){
@@ -45,6 +46,11 @@ function dedupedPenalty(flags){
 		list.forEach((f, i) => { total += PENALTY[f.severity] * (i === 0 ? 1 : DUP_FACTOR_RATE); });
 	});
 	return total;
+}
+
+export function vetoedByTopic(flags, topic){
+	const mustAvoid = ((topic && topic.must_avoid) || []).map((c) => VETO_CODE_ALIAS[c] || c);
+	return (flags || []).some((f) => f.severity === 'critical' && mustAvoid.indexOf(f.id) >= 0);
 }
 
 // school:西方子流派档(可缺省)。三个真消费面:
@@ -76,8 +82,7 @@ export function scoreReport(sections, flags, school, topic){
 	const score = Math.max(0, Math.min(100, Math.round(base - penalty)));
 	// critical 分流:仅当前用事 must_avoid 命中的 critical 才否决(topicMaster 已为重大缔结型
 	// 用事登记 moon_void_of_course);其余 critical 已按最重罚分计入,不再无差别否决。
-	const mustAvoid = (topic && topic.must_avoid) || [];
-	const hasVetoCritical = (flags || []).some((f) => f.severity === 'critical' && mustAvoid.indexOf(f.id) >= 0);
+	const hasVetoCritical = vetoedByTopic(flags, topic);
 	// [重标定·校准⑤定版] 档位线按 84 时刻(2026-09 上旬×每 2h)实测分布分位数定(峰 50s/中枢 57):
 	// 极佳 ≥70(P97)/不错 ≥66(P76)/及格 ≥57(P48)/不宜 <44(P8)。实测落带:及格 52.4%/
 	// 不错+ 23.8%/极佳 2.4%/不宜 8.3%(旧线 85/70/55/40 在旧罚分体系下及格率≈0=用户实报根因)。

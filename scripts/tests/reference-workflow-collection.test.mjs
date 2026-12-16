@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 function fixture(t) {
-  const root = mkdtempSync(join(tmpdir(), 'horosa-reference-collection-'));
+  const root = mkdtempSync(join(tmpdir(), 'xuanyu-reference-collection-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   execFileSync('git', ['-c', 'init.defaultBranch=master', 'init', '-q'], { cwd: root });
   return {

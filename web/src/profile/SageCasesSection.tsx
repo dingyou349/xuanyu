@@ -1,11 +1,11 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Search } from "lucide-react";
 import React, { useState, useMemo } from "react";
 import {
   type SageCase,
-  SAGE_CASES,
-  sageToUserProfile,
+  filterSageCases,
 } from "./sageCaseData";
 import { triggerHaptic } from "../platform/tauriBridge";
 import { ZodiacGlyph } from "../renderers/astro/ZodiacGlyph";
@@ -50,48 +50,7 @@ export function SageCasesSection({
   const [searchQuery, setSearchQuery] = useState("");
   const [importedIds, setImportedIds] = useState<Set<string>>(new Set());
 
-  const filteredCases = useMemo(() => {
-    return SAGE_CASES.filter((c) => {
-      // 1. 分类匹配
-      let matchCategory = true;
-      if (selectedFilter === "eastern") {
-        matchCategory = c.school === "eastern";
-      } else if (selectedFilter === "western") {
-        matchCategory = c.school === "western";
-      } else if (selectedFilter === "emperor") {
-        matchCategory = c.category === "emperor";
-      } else if (selectedFilter === "sage") {
-        matchCategory = c.category === "sage";
-      } else if (selectedFilter === "science") {
-        matchCategory = c.category === "science";
-      } else if (selectedFilter === "art") {
-        matchCategory = c.category === "art" || c.category === "scholar";
-      }
-
-      // 2. 搜索词匹配（匹配名字、尊号、八字、典籍出处、朝代、城市等）
-      const query = searchQuery.trim().toLowerCase();
-      let matchSearch = true;
-      if (query) {
-        const text = [
-          c.nameZh,
-          c.nameEn,
-          c.title,
-          c.era,
-          c.bazi || "",
-          c.classicSource,
-          c.cityName,
-          c.solarSign,
-          c.categoryLabel,
-          c.desc,
-        ]
-          .join(" ")
-          .toLowerCase();
-        matchSearch = text.includes(query);
-      }
-
-      return matchCategory && matchSearch;
-    });
-  }, [selectedFilter, searchQuery]);
+  const filteredCases = useMemo(() => filterSageCases(selectedFilter, searchQuery), [selectedFilter, searchQuery]);
 
   const handleImport = (sage: SageCase) => {
     triggerHaptic("selection");
@@ -166,7 +125,7 @@ export function SageCasesSection({
       {/* 2. 筛选胶囊栏与搜索栏 */}
       <div className="sage-cases-toolbar">
         <RadioGroup
-          className="sage-category-pills"
+          className="sage-category-pills flex! flex-wrap items-center gap-1.5 max-md:flex-nowrap"
           aria-label="先贤案例分类筛选"
           value={selectedFilter}
           onValueChange={(value) => {
@@ -192,7 +151,9 @@ export function SageCasesSection({
         </RadioGroup>
 
         <div className="sage-search-box">
-          <span className="sage-search-icon" aria-hidden="true"></span>
+          <span className="sage-search-icon" aria-hidden="true">
+            <Search size={14} />
+          </span>
           <ShadcnInput unstyled
             type="search"
             className="sage-search-input"
@@ -340,7 +301,7 @@ export function SageCasesSection({
                 <div className="sage-actions-toolbar">
                   <ShadcnButton unstyled
                     type="button"
-                    className="sage-act-btn primary use-chart-btn"
+                    className="sage-act-btn is-primary use-chart-btn"
                     onClick={() => {
                       triggerHaptic("selection");
                       onSelectForChart(sage);

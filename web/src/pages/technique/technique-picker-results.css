@@ -1,0 +1,373 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ---------- 4. Spotlight Search Results ---------- */
+.xy-picker-results {
+  @apply flex flex-col gap-2;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.xy-picker-results-count {
+  margin: 0 0 2px;
+  padding: 0 2px;
+  font-size: 12px;
+  color: var(--xy-text-muted);
+}
+
+.xy-picker-result {
+  @apply flex w-full min-w-0 cursor-pointer items-center justify-start gap-3 text-left outline-none select-none;
+  min-height: 54px;
+  padding: 9px 14px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: 14px;
+  background: var(--xy-surface);
+  color: var(--xy-text);
+  transition:
+    border-color var(--xy-fast) var(--xy-ease-spring),
+    background-color var(--xy-fast) var(--xy-ease-spring),
+    transform 110ms var(--xy-ease-snap);
+}
+
+.xy-picker-result:active {
+  transform: scale(0.99);
+}
+
+.xy-picker-result:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 1px;
+}
+
+.xy-picker-result[aria-current="page"] {
+  border-color: color-mix(in oklab, var(--xy-accent) 48%, var(--xy-hairline));
+  background: color-mix(in oklab, var(--xy-accent-soft) 40%, var(--xy-surface-raised));
+}
+
+.xy-picker-result-title {
+  @apply block truncate;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  color: var(--xy-text);
+}
+
+.xy-picker-result-meta {
+  @apply block truncate;
+  margin-top: 1px;
+  font-size: 12px;
+  color: var(--xy-text-secondary);
+}
+
+.xy-picker-hit-mark {
+  border-radius: 4px;
+  padding: 0 2px;
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+.xy-picker-empty {
+  @apply flex flex-col items-center justify-center gap-3;
+  margin: 16px 0;
+  padding: 40px 16px;
+  border: 1px dashed var(--xy-hairline-strong);
+  border-radius: 16px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--xy-text-muted);
+}
+
+/* ---------- 5. Floating Grouped Sub-Technique Sheet & Mobile Drill-Down ---------- */
+.xy-picker-drawer-scrim {
+  background: color-mix(in oklab, var(--xy-bg-deep) 44%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.xy-picker-drawer {
+  @apply flex min-h-0 min-w-0 flex-col;
+  background: var(--xy-surface-raised);
+  overscroll-behavior: contain;
+}
+
+.xy-picker-compact-detail,
+.xy-picker-compact-detail .xy-picker-detail-scroll {
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: contain;
+}
+
+.xy-picker-drawer-floating {
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 0 var(--xy-specular-top),
+    var(--xy-shadow-floating);
+  animation: xy-picker-panel-in 190ms var(--xy-ease-spring);
+}
+
+@keyframes xy-picker-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.xy-picker-drawer-head {
+  @apply flex shrink-0 items-center gap-3;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--xy-hairline);
+  background: var(--xy-surface-raised);
+}
+
+.xy-picker-drawer-title {
+  margin: 0;
+  font-family: var(--xy-font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.016em;
+  line-height: 1.25;
+  color: var(--xy-text);
+}
+
+.xy-picker-drawer-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--xy-text-muted);
+}
+
+.xy-picker-drawer-foot {
+  @apply mt-auto shrink-0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--xy-hairline);
+  background: var(--xy-surface);
+}
+
+/* ---------- 6. Desktop Keyboard Hint Footer ---------- */
+.xy-picker-kbd-bar {
+  @apply flex shrink-0 items-center gap-4;
+  height: 36px;
+  padding: 0 20px;
+  border-top: 1px solid var(--xy-hairline);
+  background: var(--xy-surface);
+  color: var(--xy-text-muted);
+  font-size: 11.5px;
+}
+
+.xy-picker-kbd-item {
+  @apply inline-flex items-center gap-1.5;
+}
+
+.xy-picker-kbd-end {
+  @apply inline-flex items-center gap-3;
+  margin-inline-start: auto;
+}
+
+.xy-picker-kbd-bar kbd {
+  @apply inline-flex items-center justify-center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border: 1px solid var(--xy-hairline-strong);
+  border-radius: var(--xy-radius-sm);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text-secondary);
+  font-family: var(--xy-font-mono);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.xy-picker-cmd-bridge {
+  @apply inline-flex cursor-pointer items-center gap-1.5 outline-none select-none;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  transition: border-color var(--xy-fast) var(--xy-ease), color var(--xy-fast) var(--xy-ease);
+}
+
+.xy-picker-cmd-bridge:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 1px;
+}
+
+/* ---------- 7. Back-Swipe Motion Layer ---------- */
+[data-picker-browse-covered] {
+  @apply opacity-0;
+}
+
+[data-picker-swipe-preview] [data-picker-browse-covered] {
+  @apply opacity-100;
+}
+
+[data-picker-swipe-preview] .xy-picker-compact-detail:not([inert]) {
+  @apply opacity-0;
+}
+
+.xy-picker-motion-layer {
+  @apply pointer-events-none absolute inset-0 overflow-hidden;
+}
+
+.xy-picker-motion-frame {
+  @apply z-1;
+}
+
+.xy-picker-motion-leaving {
+  @apply z-2 overflow-hidden border-transparent bg-transparent;
+}
+
+.xy-technique-picker-overlay [data-picker-motion-surface] {
+  @apply bg-transparent;
+}
+
+.xy-technique-picker-overlay [data-picker-motion-surface] > * {
+  @apply relative z-2;
+}
+
+/* ---------- 8. Pointer-Fine Hover Guard ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .xy-picker-cat-btn:hover:not([aria-pressed="true"]) {
+    color: var(--xy-text);
+  }
+
+  .xy-picker-result:hover {
+    border-color: color-mix(in oklab, var(--xy-accent) 44%, var(--xy-hairline-strong));
+    background: var(--xy-surface-raised);
+  }
+
+  .xy-picker-cmd-bridge:hover {
+    border-color: color-mix(in oklab, var(--xy-accent) 44%, var(--xy-hairline));
+    color: var(--xy-accent);
+  }
+}
+
+/* ---------- 9. Responsive Breakpoints ---------- */
+@media (max-width: 767px) {
+  .xy-picker-stage {
+    position: static;
+  }
+
+  .xy-picker-cat-nav {
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  @supports not (scrollbar-width: none) {
+    .xy-picker-cat-nav::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .xy-picker-cat-track {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .xy-picker-cat-track > .xy-tab-indicator,
+  .xy-picker-cat-track > .xy-tab-indicator:not([hidden]) {
+    display: none;
+  }
+
+  .xy-picker-cat-track:has(> .xy-tab-indicator:not([hidden])) .xy-picker-cat-btn[aria-pressed="true"] {
+    border-color: var(--xy-border-strong);
+    background: var(--xy-surface-raised);
+    box-shadow: inset 0 1px 0 var(--xy-specular-top), var(--xy-tab-thumb-shadow, var(--xy-control-shadow-raised));
+  }
+
+  .xy-picker-cat-btn {
+    flex: 1;
+    justify-content: center;
+    height: 34px;
+    padding: 0 8px;
+  }
+
+  .xy-picker-drawer-foot {
+    padding-bottom: calc(12px + var(--xy-safe-bottom, 0px));
+  }
+
+  .xy-picker-close-btn {
+    width: var(--xy-touch, 44px);
+    height: var(--xy-touch, 44px);
+    min-width: var(--xy-touch, 44px);
+    min-height: var(--xy-touch, 44px);
+  }
+}
+
+@media (min-width: 768px) {
+  .xy-technique-picker-overlay.xy-overlay-sheet {
+    align-items: center;
+    padding: clamp(16px, 2.4vw, 28px);
+  }
+
+  .xy-technique-picker-overlay .xy-sheet {
+    width: min(94vw, 1080px);
+    height: min(84dvh, 760px);
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-radius: 24px;
+    border: 1px solid var(--xy-border-strong);
+    box-shadow:
+      inset 0 1px 0 var(--xy-specular-top),
+      var(--xy-shadow-floating);
+  }
+
+  .xy-picker-cmd-header {
+    padding: 16px 24px 12px;
+    gap: 12px;
+  }
+
+  .xy-picker-search-wrap {
+    height: 38px;
+    max-width: 28rem;
+  }
+
+  .xy-technique-picker-overlay .xy-picker-search-wrap input.xy-picker-search-input {
+    font-size: 13.5px;
+  }
+
+  .xy-picker-list {
+    padding: 18px 24px 24px;
+  }
+
+  .xy-picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .xy-picker-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-picker-search-wrap,
+  .xy-picker-search-icon,
+  .xy-picker-cat-btn,
+  .xy-picker-cat-icon,
+  .xy-picker-result,
+  .xy-picker-cmd-bridge {
+    transition: none;
+  }
+
+  .xy-picker-drawer-floating {
+    animation: none;
+  }
+
+  .xy-picker-cat-btn:active,
+  .xy-picker-result:active {
+    transform: none;
+  }
+}
+}

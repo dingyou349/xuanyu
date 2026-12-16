@@ -16,7 +16,7 @@ function setup() {
 }
 async function readStores(indexedDB: IDBFactory) {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open("horosa.archives", 1);
+    const request = indexedDB.open("xuanyu.archives", 1);
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
@@ -91,7 +91,7 @@ describe("durable anonymous local archive", () => {
     expect(await getLocal(saved.id)).toEqual(saved);
     expect(await listLocal()).toHaveLength(1);
     await new Promise<void>((resolve, reject) => {
-      const request = indexedDB.deleteDatabase("horosa.archives");
+      const request = indexedDB.deleteDatabase("xuanyu.archives");
       request.onsuccess = () => resolve();
       request.onerror = () => reject(request.error);
       request.onblocked = () => reject(new Error("completed archive connection was left open"));
@@ -134,7 +134,7 @@ describe("durable anonymous local archive", () => {
   it("rejects a real request ConstraintError and rolls back the records and summaries", async () => {
     const indexedDB = new IDBFactory();
     const db = await new Promise<IDBDatabase>((resolve) => {
-      const request = indexedDB.open("horosa.archives", 1);
+      const request = indexedDB.open("xuanyu.archives", 1);
       request.onupgradeneeded = () => {
         request.result.createObjectStore("records", { keyPath: "id" });
         const summaries = request.result.createObjectStore("summaries", { keyPath: "id" });
@@ -266,7 +266,7 @@ describe("durable anonymous local archive", () => {
   it("reports open failures and never degrades to memory", async () => {
     const indexedDB = new IDBFactory();
     const newer = await new Promise<IDBDatabase>((resolve) => {
-      const request = indexedDB.open("horosa.archives", 2);
+      const request = indexedDB.open("xuanyu.archives", 2);
       request.onsuccess = () => resolve(request.result);
     });
     newer.close();
@@ -288,7 +288,7 @@ describe("durable anonymous local archive", () => {
     block.mockRestore();
     expect(await readStores(indexedDB)).toEqual({ records: [], summaries: [] });
     await new Promise<void>((resolve, reject) => {
-      const request = indexedDB.deleteDatabase("horosa.archives");
+      const request = indexedDB.deleteDatabase("xuanyu.archives");
       request.onsuccess = () => resolve();
       request.onblocked = () => reject(new Error("late connection was not closed"));
       request.onerror = () => reject(request.error);

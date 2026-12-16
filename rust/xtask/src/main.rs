@@ -1,4 +1,4 @@
-//! Horosa workspace tasks (M0).
+//! Xuanyu workspace tasks (M0).
 //!
 //! Commands:
 //! - `check-layers`   dependency direction guard for the Rust workspace
@@ -54,9 +54,9 @@ fn workspace_root() -> PathBuf {
 }
 
 /// Dependency direction guard (design D11):
-/// - `horosa-core` is L0 and must not depend on service/contract/shell or the
+/// - `xuanyu-core` is L0 and must not depend on service/contract/shell or the
 ///   un-migrated leaf crates that still link Tauri.
-/// - `horosa-server` must not depend on the Tauri shell.
+/// - `xuanyu-server` must not depend on the Tauri shell.
 /// - Everything else is reported for visibility; migration-era edges are warnings.
 fn check_layers() -> ExitCode {
     let root = workspace_root();
@@ -92,7 +92,7 @@ fn check_layers() -> ExitCode {
         .cloned()
         .unwrap_or_default();
     let mut violations: Vec<String> = Vec::new();
-    let mut warnings: Vec<String> = Vec::new();
+    let warnings: Vec<String> = Vec::new();
 
     for package in &packages {
         let name = package
@@ -109,58 +109,50 @@ fn check_layers() -> ExitCode {
             .filter_map(|dep| dep.get("name").and_then(Value::as_str))
             .collect();
 
-        if name == "horosa-core" {
+        if name == "xuanyu-core" {
             for forbidden in [
-                "horosa-ephe",
-                "horosa-engine",
-                "horosa-server",
-                "horosa",
+                "xuanyu-ephe",
+                "xuanyu-server",
+                "xuanyu",
                 "astrostudycn",
                 "kinperchart",
                 "kinwuzhao",
             ] {
                 if dep_names.contains(&forbidden) {
                     violations.push(format!(
-                        "horosa-core must stay L0 but depends on {forbidden}"
+                        "xuanyu-core must stay L0 but depends on {forbidden}"
                     ));
                 }
             }
         }
 
-        if name == "horosa-ephe" {
-            for forbidden in ["horosa-engine", "horosa-server", "horosa"] {
+        if name == "xuanyu-ephe" {
+            for forbidden in ["xuanyu-server", "xuanyu"] {
                 if dep_names.contains(&forbidden) {
                     violations.push(format!(
-                        "horosa-ephe must stay L0b but depends on {forbidden}"
+                        "xuanyu-ephe must stay L0b but depends on {forbidden}"
                     ));
                 }
             }
         }
 
-        if matches!(name, "horosa-server" | "horosa-service") && dep_names.contains(&"horosa") {
-            violations.push(format!("{name} must not depend on the Tauri shell (horosa)"));
-        }
-        if name == "horosa-service" && dep_names.contains(&"horosa-engine") {
-            violations.push("horosa-service must not depend on horosa-engine".into());
+        if matches!(name, "xuanyu-server" | "xuanyu-service") && dep_names.contains(&"xuanyu") {
+            violations.push(format!("{name} must not depend on the Tauri shell (xuanyu)"));
         }
 
         // Cut from the shell in M1; keep these leaf crates shell-free.
         if matches!(name, "kinperchart" | "astrostudycn" | "kinwuzhao")
-            && dep_names.contains(&"horosa")
+            && dep_names.contains(&"xuanyu")
         {
-            violations.push(format!("{name} must not depend on the Tauri shell (horosa)"));
+            violations.push(format!("{name} must not depend on the Tauri shell (xuanyu)"));
         }
 
-        if name == "horosa-contract" {
-            for forbidden in ["horosa-engine", "horosa-server", "horosa"] {
+        if name == "xuanyu-contract" {
+            for forbidden in ["xuanyu-server", "xuanyu"] {
                 if dep_names.contains(&forbidden) {
-                    violations.push(format!("horosa-contract must not depend on {forbidden}"));
+                    violations.push(format!("xuanyu-contract must not depend on {forbidden}"));
                 }
             }
-        }
-
-        if name == "horosa-engine" && dep_names.contains(&"horosa") {
-            warnings.push("migration-era edge horosa-engine -> horosa (cut in M1)".into());
         }
     }
 
@@ -287,7 +279,7 @@ fn verify_goldens(args: Vec<String>) -> ExitCode {
             if NO_BFF_GOLDEN.contains(&kind.as_str()) {
                 println!(
                     "verify-goldens: SKIP {kind}（无 BFF 金标；真值来自 \
-web/src-tauri/test-data/lingqi-original-oracle.json + rust/horosa-qimen/src/lingqi_engine.rs）"
+web/src-tauri/test-data/lingqi-original-oracle.json + rust/xuanyu-qimen/src/lingqi_engine.rs）"
                 );
             } else {
                 out.push(kind.clone());
@@ -324,10 +316,10 @@ web/src-tauri/test-data/lingqi-original-oracle.json + rust/horosa-qimen/src/ling
     if let Some(kinds) = &replayable {
         // bff_goldens 只回放这些 kind，并写入独立的 filtered 报告。
         // replayable 已剔除无 BFF 金标的 kind（全被剔除时上面已提前 SKIP 返回）。
-        command.env("HOROSA_GOLDEN_KINDS", kinds.join(","));
+        command.env("XUANYU_GOLDEN_KINDS", kinds.join(","));
     } else {
         // 全量入口不能继承调用者遗留的单技法过滤器。
-        command.env_remove("HOROSA_GOLDEN_KINDS");
+        command.env_remove("XUANYU_GOLDEN_KINDS");
     }
     let test_ok = match command.status() {
         Ok(status) => {
@@ -423,8 +415,8 @@ fn print_versions() {
     println!("apiVersion      v1");
     println!("contractVersion 1");
     println!("engineVersion   {}+{git_sha}", env!("CARGO_PKG_VERSION"));
-    // 真实值取 rust/horosa-service/src/version.rs 的 SCHEMA_VERSION；它是服务契约常量，
-    // 不是 SQLite 迁移号。M3 已落地 SQLite 存储（rust/horosa-service/migrations/0001_core.sql），
+    // 真实值取 rust/xuanyu-service/src/version.rs 的 SCHEMA_VERSION；它是服务契约常量，
+    // 不是 SQLite 迁移号。M3 已落地 SQLite 存储（rust/xuanyu-service/migrations/0001_core.sql），
     // 旧注释 "no SQLite in M0" 不再成立。
     println!("schemaVersion   0 (version.rs 契约常量仍为 0；非 SQLite 迁移号，迁移见 0001_core.sql)");
 }

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { afterEach, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { expect, it } from "vitest";
+import { writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { AstroDisplayStyleSection } from "../src/renderers/astroSettings/AstroDisplayStyleSection";
 import { DEFAULT_ASTRO_SETTINGS } from "../src/renderers/astroSettings/astroSettingsConstants";
 import { LuoPanSidebar } from "../src/renderers/luopan/LuoPanSidebar";
@@ -11,8 +12,6 @@ import { PdFilterStrip } from "../src/direction/components/PdFilterStrip";
 import { ZiWeiLuckPanel } from "../src/renderers/ziwei/ZiWeiLuckPanel";
 import { emptyLuckSel } from "../src/renderers/ziwei/ziweiLuck";
 import moduleResults from "./fixtures/module-results.json";
-
-afterEach(cleanup);
 
 it("星盘显示快捷项公布开关状态并跟随真实设置", () => {
   function Fixture() {
@@ -28,12 +27,14 @@ it("星盘显示快捷项公布开关状态并跟随真实设置", () => {
 });
 
 it("七政相位和星曜筛选公布各自状态", () => {
+  writeStudioViewMode("qizheng", "pro");
   function Fixture() {
     const [display, setDisplay] = useState<Record<string, any>>({});
     return <QiZhengSettingsSidebar fields={{}} display={display} onFieldsChange={() => {}}
       onDisplayChange={patch => setDisplay(old => ({ ...old, ...patch }))} />;
   }
   render(<Fixture />);
+  fireEvent.click(screen.getByRole("tab", { name: "显示" }));
   const planet = screen.getByTitle("隐藏太阴");
   expect(planet).toHaveAttribute("aria-pressed", "true");
   fireEvent.click(planet);

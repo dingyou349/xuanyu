@@ -3,8 +3,10 @@ import { Input as ShadcnInput } from "@/components/ui/input";
 import { NativeSelect as ShadcnNativeSelect } from "@/components/ui/native-select";
 import { Textarea as ShadcnTextarea } from "@/components/ui/textarea";
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/design/icons";
+import { resolveTechniqueCapabilities } from "../design/techniqueCapabilities";
 import { GlassFormDialog } from "../components/GlassFormDialog";
-import { XQToastNotice } from "../components/xq-ui";
+import { ToastNotice } from "../components/shared";
 import {
   api,
   ApiError,
@@ -16,6 +18,7 @@ import type { SavedCalculation, ResultProvenance } from "../types";
 import { archiveRepository } from "./repository";
 import { readCloudArchive, toCloudSave, type CloudSaveDto } from "./cloudDto";
 import { cloudArchivesEnabled } from "../cloudCapabilities";
+import "./archive-modals.css";
 import "./archive-redesign.css";
 import {
   calculationFields,
@@ -40,29 +43,44 @@ export function archiveError(error: unknown): string {
     return "设备空间不足，请导出备份并清理空间后重试。";
   if (/blocked/i.test(message))
     return "本地档案被其他页面占用，请关闭其他玄语页面后重试。";
-  if (/1000|50 MiB/.test(message))
-    return "备份超过 1,000 条或 50 MiB 的支持范围，请保留原文件并减少记录后重试。";
+  if (/1000|50 M[i]?B/.test(message))
+    return "备份超过 1,000 条或 50 MB 的支持范围，请保留原文件并减少记录后重试。";
   if (/Local archive|IndexedDB/i.test(message))
-    return "本地存储不可用，请检查浏览器存储权限后重试。";
+    return "本地保存空间暂不可用，请检查权限或存储空间后重试。";
   if (/notes.*Unicode/.test(message))
     return "备注最多 20,000 个字符，请缩短后重试。";
   if (/name.*Unicode/.test(message))
     return "名称最多 80 个字符，请缩短后重试。";
   if (/settings/.test(message))
-    return "设置必须是有效 JSON 对象且不超过 256 KiB。";
+    return "设置格式无效或超过大小上限。";
   if (error instanceof ApiError && error.code === "SAVE_CONFLICT")
     return "此保存操作与云端记录冲突，请修改内容后另存一份。";
   if (/Cloud result must be a nonempty object/.test(message))
-    return "结果不符合云端格式（需要非空 JSON 对象），请保留本地档案并下载 JSON 备份。";
+    return "数据格式暂不支持同步，请先保留本地档案并导出备份。";
   if (
     /chart\.|formatVersion|records|archive must|JSON|timestamp|UUID|recordType/i.test(
       message,
     )
   )
-    return "档案数据无效，请检查文件格式和记录字段后重试。";
+    return "档案数据无效，请检查文件格式与记录内容后重试。";
   return /[\u3400-\u9fff]/.test(message)
     ? message
-    : "档案操作失败，请检查数据格式、字段和网络后重试。";
+    : "档案操作失败，请检查内容格式与网络后重试。";
+}
+
+const NATAL_QUICK_SAVE_TAGS = ["本人", "亲友", "案例", "合盘"] as const;
+const EVENT_QUICK_SAVE_TAGS = ["问事", "应期", "复盘", "案例"] as const;
+
+function hasQuickTag(notes: string, tag: string): boolean {
+  return new RegExp(`(^|\\s)#${tag}(?=\\s|$)`).test(notes);
+}
+
+function toggleQuickTag(notes: string, tag: string): string {
+  const pattern = new RegExp(`(?:^|\\s)#${tag}(?=\\s|$)`, "g");
+  if (pattern.test(notes)) {
+    return notes.replace(pattern, " ").replace(/\s+/g, " ").trim();
+  }
+  return notes.trim() ? `${notes.trim()} #${tag}` : `#${tag}`;
 }
 export interface SaveOperation {
   dto: CloudSaveDto;
@@ -78,6 +96,7 @@ export function SavePanel({
   provenance,
   onLogin,
   onClose,
+  onViewArchive,
 }: {
   chart: SavedCalculation;
   generation: number;
@@ -85,13 +104,17 @@ export function SavePanel({
   provenance: ResultProvenance;
   onLogin: () => void;
   onClose: () => void;
+  onViewArchive?: () => void;
 }) {
+  const defaultRecordType: RecordType =
+    chart.recordType ??
+    (resolveTechniqueCapabilities({ kind: chart.kind }).saveRecordType === "case" ? "case" : "chart");
   const [name, setName] = useState(chart.name);
-  const [recordType, setRecordType] = useState<RecordType>(
-    chart.recordType ?? "chart",
-  );
+  const [recordType, setRecordType] = useState<RecordType>(defaultRecordType);
+  const quickTags = recordType === "case" ? EVENT_QUICK_SAVE_TAGS : NATAL_QUICK_SAVE_TAGS;
   const [notes, setNotes] = useState(chart.notes ?? "");
   const [busy, setBusy] = useState(false);
+  const [savedSuccess, setSavedSuccess] = useState(false);
   const [localNotice, setLocalNotice] = useState("");
   const [cloudNotice, setCloudNotice] = useState("");
   const [error, setError] = useState("");
@@ -166,11 +189,10 @@ export function SavePanel({
     try {
       if (target !== "cloud") {
         try {
-          const retained =
-            target === "both" && op.localId
-              ? await archiveRepository.getLocal(op.localId)
-              : undefined;
-          if (target === "local" || !retained) {
+          const retained = op.localId
+            ? await archiveRepository.getLocal(op.localId)
+            : undefined;
+          if (!retained) {
             const record = await archiveRepository.saveLocal(op.dto, {
               name: op.dto.name,
               recordType: op.dto.recordType,
@@ -179,8 +201,10 @@ export function SavePanel({
             });
             op.localId = record.id;
           }
-          if (alive.current)
+          if (alive.current) {
+            setSavedSuccess(true);
             setLocalNotice(`本地已保存：${op.dto.name}（仅在此设备）`);
+          }
         } catch (failure) {
           if (alive.current)
             setLocalNotice(`本地保存失败：${archiveError(failure)}`);
@@ -216,8 +240,10 @@ export function SavePanel({
             alive.current &&
             isSessionCurrent(origin) &&
             getSession()?.user.id === identity
-          )
+          ) {
+            setSavedSuccess(true);
             setCloudNotice(`云端已保存：${op.dto.name}`);
+          }
         } catch (failure) {
           if (
             alive.current &&
@@ -235,24 +261,24 @@ export function SavePanel({
   }
   return (
     <GlassFormDialog className="auth-modal save-modal xy-save-dialog" titleId="save-title" onClose={onClose}>
-        <ShadcnButton unstyled type="button" className="close quiet" aria-label="关闭保存" onClick={onClose}>
-          ×
+        <ShadcnButton type="button" variant="ghost" size="icon-sm" className="close quiet" aria-label="关闭保存" onClick={onClose}>
+          <Icon name="close" size={16} />
         </ShadcnButton>
         <h2 id="save-title">保存档案</h2>
         <p className="help">
           {cloudArchivesEnabled() ? "本地保存只留在此设备；云端保存为可选操作，需要登录和网络。" : "本地保存只留在此设备；云端档案尚未启用。"}
         </p>
-        <label>
+        <label className="grid gap-1.5 text-xs font-medium text-xy-text-secondary">
           保存名称
-          <ShadcnInput unstyled
+          <ShadcnInput
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={busy}
           />
         </label>
-        <label>
+        <label className="grid gap-1.5 text-xs font-medium text-xy-text-secondary">
           记录类型
-          <ShadcnNativeSelect unstyled
+          <ShadcnNativeSelect
             value={recordType}
             onChange={(e) => setRecordType(e.target.value as RecordType)}
             disabled={busy}
@@ -261,33 +287,72 @@ export function SavePanel({
             <option value="case">案例</option>
           </ShadcnNativeSelect>
         </label>
-        <label>
+        <div className="grid gap-1.5" role="group" aria-label="快捷标签">
+          <span className="text-xs font-medium text-xy-text-secondary">快捷标签</span>
+          <div className="flex flex-wrap gap-1.5">
+            {quickTags.map((tag) => {
+              const active = hasQuickTag(notes, tag);
+              return (
+                <ShadcnButton
+                  key={tag}
+                  type="button"
+                  size="sm"
+                  variant={active ? "secondary" : "outline"}
+                  aria-pressed={active}
+                  disabled={busy}
+                  className="min-h-8 rounded-full px-3 text-xs"
+                  onClick={() => setNotes((prev) => toggleQuickTag(prev, tag))}
+                >
+                  #{tag}
+                </ShadcnButton>
+              );
+            })}
+          </div>
+        </div>
+        <label className="grid gap-1.5 text-xs font-medium text-xy-text-secondary">
           保存备注
-          <ShadcnTextarea unstyled
+          <ShadcnTextarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             disabled={busy}
           />
         </label>
-        <small>名称最多 80 字；备注最多 20,000 字（含表情）。</small>
+        <small className="text-xs text-xy-text-muted">名称最多 80 字；备注最多 20,000 字（含表情）。</small>
         {error && (
           <p role="alert" className="danger">
             {error}
           </p>
         )}
-        <XQToastNotice message={[localNotice, cloudNotice].filter(Boolean).join("；")}
+        <ToastNotice message={[localNotice, cloudNotice].filter(Boolean).join("；")}
           tone={/失败|未上传/.test(`${localNotice}${cloudNotice}`) ? "danger" : "info"}
           onConsumed={() => { setLocalNotice(""); setCloudNotice(""); }} />
-        <div className="actions">
-          <ShadcnButton unstyled type="button" disabled={busy} onClick={() => save("local")}>
+        <div className="actions flex flex-wrap items-center gap-2">
+          <ShadcnButton type="button" variant="outline" size="sm" disabled={busy} onClick={() => save("local")}>
             保存到本地
           </ShadcnButton>
-          {cloudArchivesEnabled() && <ShadcnButton unstyled type="button" disabled={busy} onClick={() => save("cloud")}>
+          {cloudArchivesEnabled() && <ShadcnButton type="button" variant="outline" size="sm" disabled={busy} onClick={() => save("cloud")}>
             保存到云端
           </ShadcnButton>}
-          {cloudArchivesEnabled() && <ShadcnButton unstyled type="button" disabled={busy} onClick={() => save("both")}>
+          {cloudArchivesEnabled() && <ShadcnButton type="button" variant="default" size="sm" disabled={busy} onClick={() => save("both")}>
             同时保存
           </ShadcnButton>}
+          {savedSuccess && (
+            <ShadcnButton
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                if (onViewArchive) {
+                  onViewArchive();
+                } else {
+                  onClose();
+                  if (typeof window !== "undefined") window.location.hash = "#history";
+                }
+              }}
+            >
+              查看档案
+            </ShadcnButton>
+          )}
         </div>
     </GlassFormDialog>
   );

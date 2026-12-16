@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Button as ShadcnButton } from "@/components/ui/button";
+import { cn } from "@/design/cn";
 
 /**
  * 结果页三态（加载 / 空 / 错误）的唯一出口。
@@ -23,6 +25,10 @@ export interface ResultStatesProps {
   /** 取到响应但缺少可渲染数据。 */
   empty?: boolean;
   emptyText?: ReactNode;
+  /** 失败后的快捷重试回调。 */
+  onRetry?: () => void;
+  /** 重试按钮文案（默认「重试」）。 */
+  retryLabel?: string;
   /** 三类状态共用的类名（调用方既有 class 原样透传）。 */
   className?: string;
   statusClassName?: string;
@@ -31,8 +37,8 @@ export interface ResultStatesProps {
 }
 
 export const RESULT_STATE_TEXT = {
-  loading: "正在取数…",
-  empty: "未取数：该盘结果没有可渲染的数据段。",
+  loading: "正在排盘计算…",
+  empty: "暂无数据：当前暂无可展示的数据。",
 } as const;
 
 export function ResultStates({
@@ -42,6 +48,8 @@ export function ResultStates({
   errorText,
   empty,
   emptyText,
+  onRetry,
+  retryLabel = "重试",
   className,
   statusClassName,
   alertClassName,
@@ -49,15 +57,30 @@ export function ResultStates({
 }: ResultStatesProps) {
   if (loading) {
     return (
-      <p role="status" className={statusClassName ?? className} data-testid={testId}>
+      <p
+        role="status"
+        aria-live="polite"
+        className={cn("inline-flex items-center gap-2", statusClassName ?? className)}
+        data-testid={testId}
+      >
+        <span className="xy-spinner" aria-hidden="true" />
         {loadingText ?? RESULT_STATE_TEXT.loading}
       </p>
     );
   }
   if (error) {
     return (
-      <p role="alert" className={alertClassName ?? className} data-testid={testId}>
-        {errorText ?? error}
+      <p
+        role="alert"
+        className={onRetry ? cn("flex flex-wrap items-center gap-2", alertClassName ?? className) : (alertClassName ?? className)}
+        data-testid={testId}
+      >
+        {onRetry ? <span className="min-w-0 flex-1">{errorText ?? error}</span> : (errorText ?? error)}
+        {onRetry ? (
+          <ShadcnButton type="button" size="sm" variant="outline" onClick={onRetry}>
+            {retryLabel}
+          </ShadcnButton>
+        ) : null}
       </p>
     );
   }

@@ -1,0 +1,30 @@
+{
+  "stats": {
+    "channels": 6,
+    "stories_published": 30,
+    "figures_published": 156,
+    "figures_total": 3450,
+    "techniques_published": 12,
+    "celestial_terms": 14,
+    "dynasty_terms": 22,
+    "translations_published": 26697,
+    "daily_picks": 6
+  },
+  "provenance": {
+    "source": "astropy/astrostudy/xuanshi/data/editorial.sqlite",
+    "sourceSha256": "19fa6d960efdf7ebec19350f6740446bd05d8637c2d8d2ef7453ab68a0fdcf94",
+    "queries": {
+      "channels": "SELECT COUNT(*) AS n FROM channel WHERE is_published=1",
+      "stories_published": "SELECT COUNT(*) AS n FROM story WHERE status='published'",
+      "figures_published": "SELECT COUNT(*) AS n FROM figure WHERE status='published'",
+      "figures_total": "SELECT COUNT(*) AS n FROM figure WHERE status IN ('published','auto')",
+      "techniques_published": "SELECT COUNT(*) AS n FROM technique WHERE status='published'",
+      "celestial_terms": "SELECT COUNT(*) AS n FROM celestial_term WHERE status='published'",
+      "dynasty_terms": "SELECT COUNT(*) AS n FROM dynasty_term WHERE status='published'",
+      "translations_published": "SELECT COUNT(*) AS n FROM translation WHERE status IN ('published','published-partial')",
+      "daily_picks": "SELECT COUNT(*) AS n FROM daily_pick",
+      "list_channels": "SELECT c.*,\n  (SELECT COUNT(*) FROM story s WHERE s.channel_id=c.id AND s.status='published') AS story_count\nFROM channel c WHERE c.is_published=1 ORDER BY c.sort_order, c.id"
+    },
+    "extractedBy": "scripts/extract-xuanshi-editorial.cjs（node:sqlite 只读）"
+  }
+}

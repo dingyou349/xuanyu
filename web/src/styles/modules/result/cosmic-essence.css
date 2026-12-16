@@ -1,54 +1,37 @@
-/* ==========================================================================
-   HOROSA · 核心格局与天象印记速览条 (Cosmic Essence Ribbon)
-   Inspired by Co-Star & WenZhen BaZi Best Practices
-   ========================================================================== */
-
+@layer components {
 .cosmic-essence-ribbon {
-  margin: 14px 0 18px 0;
+  margin: 14px 0 18px;
   padding: 16px 18px;
-  background: var(--bg-surface-elevated, rgba(13, 21, 34, 0.75));
-  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.22));
-  border-radius: var(--radius-lg, 16px);
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--xy-radius-lg, 16px);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+  box-shadow: var(--xy-shadow-floating);
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-
-.cosmic-essence-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
+.cosmic-essence-header { display: flex; align-items: center; gap: 10px; }
 .cosmic-essence-badge-eyebrow {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--gold-primary);
+  color: var(--xy-accent);
   background: var(--xy-accent-soft);
   padding: 2px 7px;
   border-radius: 9999px;
   border: 1px solid var(--xy-border-strong);
 }
-
 .cosmic-essence-title {
   margin: 0;
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--xy-text);
   letter-spacing: 0.02em;
 }
-
-.cosmic-essence-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 10px;
-}
-
+.cosmic-essence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
 .essence-card {
   display: flex;
   align-items: center;
@@ -57,16 +40,15 @@
   background: var(--xy-surface-sunken);
   border: 1px solid var(--xy-border-strong);
   border-radius: 12px;
-  transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    background-color 0.24s var(--xy-ease-spring, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color 0.24s var(--xy-ease-spring, cubic-bezier(0.16, 1, 0.3, 1)),
+    transform 0.24s var(--xy-ease-spring, cubic-bezier(0.16, 1, 0.3, 1));
   box-sizing: border-box;
 }
-
-.essence-card:hover {
-  background: var(--xy-accent-soft);
-  border-color: var(--xy-accent);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .essence-card:hover { background: var(--xy-accent-soft); border-color: var(--xy-accent); transform: translateY(-1px); }
 }
-
 .essence-icon {
   font-size: 20px;
   flex-shrink: 0;
@@ -77,133 +59,49 @@
   border-radius: 8px;
   background: var(--xy-surface-sunken);
 }
-
-.essence-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
+.essence-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .essence-label {
-  font-size: 10.5px;
-  color: var(--text-tertiary, rgba(255, 255, 255, 0.55));
+  font-size: 11px;
+  color: var(--xy-text-muted);
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .essence-val {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--xy-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-/* 占星专色微光 */
-.essence-card.sun .essence-icon {
-  background: var(--xy-accent-soft);
-  color: #ffb300;
+.essence-card.sun .essence-icon { background: color-mix(in srgb, var(--xy-gold) 14%, transparent); color: var(--xy-gold); }
+.essence-card.moon .essence-icon { background: color-mix(in srgb, var(--xy-info) 14%, transparent); color: var(--xy-info); }
+.essence-card.asc .essence-icon { background: color-mix(in srgb, var(--xy-success) 14%, transparent); color: var(--xy-success); }
+.essence-card.ruler .essence-icon { background: color-mix(in srgb, var(--xy-accent) 14%, transparent); color: var(--xy-accent); }
+.essence-card.day-master .essence-icon { background: color-mix(in srgb, var(--xy-danger) 14%, transparent); color: var(--xy-danger); }
+.essence-card.geju .essence-icon { background: color-mix(in srgb, var(--xy-warning) 14%, transparent); color: var(--xy-warning); }
+.essence-card.yongshen .essence-icon { background: color-mix(in srgb, var(--xy-success) 14%, transparent); color: var(--xy-success); }
+.essence-card.nobles .essence-icon { background: color-mix(in srgb, var(--xy-accent) 14%, transparent); color: var(--xy-accent); }
+@media (max-width: 767px) {
+  .cosmic-essence-ribbon { margin: 10px 0 14px; padding: 12px 14px; gap: 10px; }
+  .cosmic-essence-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .essence-card { padding: 8px 10px; gap: 8px; }
+  .essence-icon { width: 28px; height: 28px; font-size: 16px; }
+  .essence-label { font-size: 11px; }
+  .essence-val { font-size: 12px; }
 }
-.essence-card.moon .essence-icon {
-  background: rgba(147, 197, 253, 0.12);
-  color: #93c5fd;
+@media (max-width: 639px) {
+  .cosmic-essence-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .cosmic-essence-header { flex-wrap: wrap; gap: 4px 8px; }
+  .cosmic-essence-ribbon { padding: 10px; }
+  .essence-card { min-width: 0; padding: 8px; align-items: flex-start; gap: 6px; }
+  .essence-icon { width: 24px; height: 24px; font-size: 14px; }
+  .essence-label, .essence-val { white-space: normal; overflow-wrap: anywhere; }
+  .essence-meta { flex: 1 1 0; }
 }
-.essence-card.asc .essence-icon {
-  background: rgba(52, 211, 153, 0.12);
-  color: var(--aurora-teal);
+@media (prefers-reduced-motion: reduce) {
+  .essence-card { transition: none; transform: none; }
 }
-.essence-card.ruler .essence-icon {
-  background: rgba(192, 132, 252, 0.12);
-  color: var(--nebula-violet);
-}
-
-/* 八字专色微光 */
-.essence-card.day-master .essence-icon {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
-}
-.essence-card.geju .essence-icon {
-  background: var(--xy-accent-soft);
-  color: #f59e0b;
-}
-.essence-card.yongshen .essence-icon {
-  background: rgba(16, 185, 129, 0.12);
-  color: var(--aurora-teal);
-}
-.essence-card.nobles .essence-icon {
-  background: rgba(168, 85, 247, 0.12);
-  color: var(--nebula-violet);
-}
-
-/* 4 套主题自适应微调 */
-
-/* 移动端紧凑排布 */
-@media (max-width: 768px) {
-  .cosmic-essence-ribbon {
-    margin: 10px 0 14px 0;
-    padding: 12px 14px;
-    gap: 10px;
-  }
-  .cosmic-essence-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .essence-card {
-    padding: 8px 10px;
-    gap: 8px;
-  }
-  .essence-icon {
-    width: 28px;
-    height: 28px;
-    font-size: 16px;
-  }
-  .essence-label {
-    font-size: 9.5px;
-  }
-  .essence-val {
-    font-size: 11.5px;
-  }
-}
-
-@media (max-width: 480px) {
-  .cosmic-essence-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .cosmic-essence-header {
-    flex-wrap: wrap;
-    gap: 4px 8px;
-  }
-
-  .cosmic-essence-ribbon {
-    padding: 10px;
-  }
-
-  .essence-card {
-    min-width: 0;
-    padding: 8px;
-    align-items: flex-start;
-    gap: 6px;
-  }
-
-  .essence-icon {
-    width: 22px;
-    height: 22px;
-    font-size: 14px;
-  }
-
-  .essence-label,
-  .essence-val {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  .essence-meta {
-    flex: 1 1 0;
-  }
 }

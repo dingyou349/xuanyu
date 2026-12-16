@@ -151,7 +151,7 @@ describe("十二串宫（辅助菜单）接线", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: "查询" }));
     chooseSelectOption("太岁基点", "子");
-    await waitFor(() => expect(screen.getByText(/十二串宫查询失败/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/十二串宫查询暂未完成/)).toBeTruthy());
     expect(screen.queryByText("紫微")).toBeNull();
   });
 });

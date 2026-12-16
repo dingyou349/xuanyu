@@ -1,4 +1,4 @@
-import type { ArchiveSummary } from "../../archive/types";
+import type { ArchiveSummary } from "../../types/archiveTypes";
 import { astroYear, parseCivilInputDate } from "../calendar/civilCalendar.js";
 import { birthToYearGan } from "./DunJiaCalc";
 
@@ -31,12 +31,13 @@ export function normalizeQimenRelatedPeople(value: unknown): QimenRelatedPerson[
 /** Reuse the reference Li-Chun year-stem calculator; an absent time is not invented. */
 export function relatedPersonFromArchive(row: ArchiveSummary): QimenRelatedPerson | null {
   if (row.recordType !== "chart" || !row.chart) return null;
-  const params = (row.chart.params || {}) as Record<string, any>;
+  const params = (row.chart.params || {}) as Record<string, unknown>;
+  const options = params.options && typeof params.options === "object" ? (params.options as Record<string, unknown>) : undefined;
   const rawBirth = typeof params.birth === "string" ? params.birth.trim() : "";
   const match = /^([+-]?\d{1,6}[-/]\d{1,2}[-/]\d{1,2})[ T](\d{1,2}:\d{2}(?::\d{2})?)/.exec(rawBirth);
   const rawDate = String(params.date || match?.[1] || "").trim();
   const rawTime = String(params.time || match?.[2] || "").trim();
-  const era = Number(params.ad ?? params.options?.ad);
+  const era = Number(params.ad ?? options?.ad);
   const effectiveDate = era < 0 && rawDate && !rawDate.startsWith("-") ? `-${rawDate.replace(/^\+/, "")}` : rawDate;
   const date = parseCivilInputDate(effectiveDate);
   const time = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(rawTime);

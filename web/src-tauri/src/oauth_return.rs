@@ -8,7 +8,8 @@ mod tests {
     const TOKEN: &str = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
     const OTHER_TOKEN: &str = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA";
     const ATTEMPT: &str = "b52f5afa-5e03-4b40-a5f9-af398a1bcb49";
-    const CODE: &str = "23456789ABCD";
+    const TICKET: &str = "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA";
+    const LEGACY_CODE: &str = "23456789ABCD";
 
     fn request(port: u16, host: &str, path: &str) -> String {
         let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
@@ -30,19 +31,21 @@ mod tests {
         let receiver = DesktopOAuthReturn::default();
         let port = receiver.reserve(TOKEN.to_owned()).unwrap();
         let host = format!("127.0.0.1:{port}");
-        let route = format!("/oauth/return/{TOKEN}/{ATTEMPT}/{CODE}");
-        let unrelated = format!("/oauth/return/{OTHER_TOKEN}/{ATTEMPT}/{CODE}");
+        let route = format!("/oauth/return/{TOKEN}/{ATTEMPT}/{TICKET}");
+        let unrelated = format!("/oauth/return/{OTHER_TOKEN}/{ATTEMPT}/{TICKET}");
+        let legacy = format!("/oauth/return/{TOKEN}/{ATTEMPT}/{LEGACY_CODE}");
         assert!(request(port, &host, &unrelated).starts_with("HTTP/1.1 404"));
+        assert!(request(port, &host, &legacy).starts_with("HTTP/1.1 404"));
         assert!(request(port, "known.example.test", &route).starts_with("HTTP/1.1 404"));
         assert_eq!(receiver.take(TOKEN).unwrap(), None);
 
         let response = request(port, &host, &route);
         assert!(response.starts_with("HTTP/1.1 200"));
-        assert!(!response.contains(CODE));
+        assert!(!response.contains(TICKET));
         assert_eq!(receiver.take(OTHER_TOKEN).unwrap(), None);
         assert_eq!(
             receiver.take(TOKEN).unwrap(),
-            Some([ATTEMPT.into(), CODE.into()])
+            Some([ATTEMPT.into(), TICKET.into()])
         );
         assert_eq!(receiver.take(TOKEN).unwrap(), None);
     }
@@ -218,7 +221,7 @@ fn parse_receipt(head: &str, host: &str, prefix: &str) -> Option<Receipt> {
         .next()?
         .strip_prefix("GET ")?
         .strip_suffix(" HTTP/1.1")?;
-    let (id, code) = path.strip_prefix(prefix)?.split_once('/')?;
+    let (id, ticket) = path.strip_prefix(prefix)?.split_once('/')?;
     let mut hosts = lines
         .filter_map(|line| line.split_once(':'))
         .filter(|(key, _)| key.eq_ignore_ascii_case("host"))
@@ -226,14 +229,18 @@ fn parse_receipt(head: &str, host: &str, prefix: &str) -> Option<Receipt> {
     if hosts.next() != Some(host)
         || hosts.next().is_some()
         || !valid_attempt_id(id)
-        || code.len() != 12
-        || !code
-            .bytes()
-            .all(|byte| b"23456789ABCDEFGHJKLMNPQRSTUVWXYZ".contains(&byte))
+        || !valid_proof_token(ticket)
     {
         return None;
     }
-    Some([id.to_owned(), code.to_owned()])
+    Some([id.to_owned(), ticket.to_owned()])
+}
+
+fn valid_proof_token(value: &str) -> bool {
+    value.len() == 43
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
 }
 
 fn valid_attempt_id(id: &str) -> bool {

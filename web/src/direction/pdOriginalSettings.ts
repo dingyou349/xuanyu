@@ -5,13 +5,14 @@ import {
   PD_SIGNIFICATOR_OPTIONS, PD_PROMISSOR_TYPE_OPTIONS,
 } from './directionConstants';
 import {readPdSession} from './pdSettingsSession';
-import {buildVerifiedAstroRadix} from '../renderers/astroOriginalRadixParams';
+import {buildVerifiedAstroRadix} from '../renderers/astro/astroOriginalRadixParams';
 import {SUPPORTED_PD_METHODS,pdPairOfMethod} from '../ai/original/astro/primaryDirectionSync';
 import {normalizePdAspectSide,type PdAspectSide} from './pdAspectSide';
 import {readPdPointOptions,type PdPointOptions} from './pdPointOptions';
 import {readPdTradConverse} from './pdTradConverse';
 import {normalizePdAspectLatitude,type PdAspectLatitude} from './pdAspectLatitude';
 import {normalizePdYears} from './pdYears';
+import {asOptionalRecord, asRecord, type DirectionChartLike, type DirectionParamsLike, type UnknownRecord} from './directionTypes';
 
 export type PdOriginalSettings = {
   pdMethod:string;
@@ -26,16 +27,18 @@ export type PdOriginalSettings = {
   pdSignificators:string[]; pdPromissorTypes:string[]; termsVariant:number;
   pdPreset:string;
 };
-export function readOriginalPdSettings(chart:any, chartParams:any, includeSession=true):PdOriginalSettings {
-  // Saved natal params are authoritative; transient caller drafts cannot
-  // silently override a real chart's predictive options.
-  const p={...(chartParams?.options||{}),...(chartParams||{}),
-    ...(chart?.result?.params?.options||{}),...(chart?.result?.params||{}),
-    ...(chart?.params?.options||{}),...(chart?.params||{}),
-    ...(includeSession?readPdSession(buildVerifiedAstroRadix(chart,chartParams).params):{})};
+export function readOriginalPdSettings(chart:DirectionChartLike, chartParams:DirectionParamsLike, includeSession=true):PdOriginalSettings {
+  const chartRec = asRecord(chart);
+  const resParams = asRecord(asRecord(chartRec.result).params);
+  const ownParams = asRecord(chartRec.params);
+  const cpRec = asRecord(chartParams);
+  const p={...asRecord(cpRec.options),...cpRec,
+    ...asRecord(resParams.options),...resParams,
+    ...asRecord(ownParams.options),...ownParams,
+    ...(includeSession?readPdSession(buildVerifiedAstroRadix(chart,asOptionalRecord(chartParams)).params):{})};
   return normalizeOriginalPdSettings(p);
 }
-export function normalizeOriginalPdSettings(p:Record<string,any>):PdOriginalSettings {
+export function normalizeOriginalPdSettings(p:UnknownRecord):PdOriginalSettings {
   const choice=(key:string,values:readonly string[],fallback:string)=>{
     const x=p[key];return typeof x==='string'&&values.includes(x)?x:fallback;
   };

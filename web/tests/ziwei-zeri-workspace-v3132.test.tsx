@@ -4,7 +4,7 @@ import { ZeriBoard } from "../src/renderers/zeri/ZeriBoard";
 import { archiveRepository } from "../src/archive/repository";
 import { computeZiweiScanPan } from "../src/platform/zeri/ziweiZeriScanEngine.js";
 
-vi.mock("../src/components/result/ZiWeiStudio", () => ({
+vi.mock("../src/renderers/ziwei/ZiWeiStudio", () => ({
   ZiWeiStudio: ({ chart, sidebarExtra, onSchoolOptionsChange, onRecalculate }: any) => <div>
     <output data-testid="ziwei-board">{JSON.stringify(chart)}</output>{sidebarExtra}
     <button onClick={() => onSchoolOptionsChange({ lateZi: "zi_zheng" })}>更换日界</button>

@@ -20,17 +20,17 @@ export { GROUP_TYPES, JOINER_CN };
 // 十六宫环(太乙盘位序;千年常量)。
 export const GONG16 = ['子', '丑', '艮', '寅', '卯', '辰', '巽', '巳', '午', '未', '坤', '申', '酉', '戌', '乾', '亥'];
 const GONG9 = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
-// 格局 kind→中文(computeGeju 的 kind 集;名文本同源自其 name 字段,此表只作 UI 选项)。
+// 格局 kind→中文(computeGeju 的 kind 集,判法依《太乙局》;名文本同源自其 name 字段,此表只作 UI 选项)。
 export const TAIYI_GEJU_KINDS = [
-	{ value: 'yan', label: '掩(掩太乙)' },
-	{ value: 'po', label: '迫(迫太乙)' },
-	{ value: 'guan', label: '关(算长而和)' },
-	{ value: 'qiu', label: '囚(主将同太乙)' },
-	{ value: 'ge', label: '格(主将对太乙)' },
-	{ value: 'dui', label: '对(始击相对)' },
-	{ value: 'ti', label: '提(二目提太乙)' },
-	{ value: 'xie', label: '挟(二目夹太乙)' },
-	{ value: 'ji', label: '击(始击犯主/客大将)' },   // [Q-471/T-433] 档名勘误:computeGeju 的 ji 判的是「始击与主/客大将同宫或对宫」,与太乙无关
+	{ value: 'yan', label: '掩(客方与太乙同宫)' },
+	{ value: 'po', label: '迫(主方在太乙前后一宫)' },
+	{ value: 'guan', label: '关(主客之将同宫)' },
+	{ value: 'qiu', label: '囚(主方与太乙同宫)' },
+	{ value: 'ge', label: '格(客方冲太乙)' },
+	{ value: 'dui', label: '对(主方冲太乙)' },
+	{ value: 'ti', label: '提(挟者落正宫)' },
+	{ value: 'xie', label: '挟(挟者落间辰)' },
+	{ value: 'ji', label: '击(客方在太乙前后一宫)' },
 ];
 
 const opt = (arr)=>arr.map((v)=>({ value: v, label: v }));
@@ -191,7 +191,7 @@ export const TAIYI_CONDITION_TYPES = {
 		label: '格局(掩迫关囚格对提挟击)',
 		defaults: { values: ['yan'], mode: 'with' },
 		fields: [
-			{ key: 'values', kind: 'multiselect', label: '格局类', options: TAIYI_GEJU_KINDS, hint: '判定=太乙页断法面 computeGeju 同函数' },
+			{ key: 'values', kind: 'multiselect', label: '格局类', options: TAIYI_GEJU_KINDS, hint: '按太乙神数格局名称匹配' },
 			{ key: 'mode', kind: 'select', label: '判法', options: [{ value: 'with', label: '出现任一' }, { value: 'without', label: '全不出现(净局)' }] },
 		],
 		validate: needValues,
@@ -290,7 +290,7 @@ export const TAIYI_CONDITION_TYPES = {
 		label: '宫内布神',
 		defaults: { board: 'gong16', gong: '子', names: [] },
 		fields: [
-			{ key: 'board', kind: 'select', label: '盘面', options: [{ value: 'gong16', label: '十六宫' }, { value: 'branch12', label: '十二支位' }], hint: 'buildPalaceMarks 同产两套布神,原仅暴露十六宫' },	// [W1] branch12 档
+			{ key: 'board', kind: 'select', label: '盘面', options: [{ value: 'gong16', label: '十六宫' }, { value: 'branch12', label: '十二支位' }], hint: '选择在十六宫或十二地支位上匹配' },	// [W1] branch12 档
 			{ key: 'gong', kind: 'select', label: '宫', options: opt(GONG16).map((o)=>({ ...o })) },
 			{ key: 'names', kind: 'multiselect', label: '神名(空=宫内有任一神)', options: opt(['太乙', '文昌', '太岁', '合神', '计神', '始击', '定目', '君基', '臣基', '民基', '四神', '天乙', '地乙', '直符', '飞符', '主大', '主参', '客大', '客参', '五福', '帝符', '太尊', '飞鸟', '三风', '五风', '八风', '大游', '小游']) },	// buildPalaceMarks 28 神全集同源
 		],
@@ -340,7 +340,7 @@ export const TAIYI_CONDITION_TYPES = {
 		defaults: { who: 'skyeyes', rel: 'same' },
 		fields: [
 			{ key: 'who', kind: 'select', label: '谁', options: [{ value: 'skyeyes', label: '文昌' }, { value: 'sf', label: '始击' }] },
-			{ key: 'rel', kind: 'select', label: '关系', options: [{ value: 'same', label: '同宫' }, { value: 'opposite', label: '对宫(环对冲)' }, { value: 'adjacent', label: '邻宫(迫象)' }   /* [Q-471/T-433] 掩=同宫、迫=前后一位:邻宫只对应迫 */] },
+			{ key: 'rel', kind: 'select', label: '关系', options: [{ value: 'same', label: '同宫' }, { value: 'opposite', label: '对宫(环对冲)' }, { value: 'adjacent', label: '前后一宫(迫 / 击)' }] },
 		],
 		summary(p){ return `${p.who === 'sf' ? '始击' : '文昌'}${({ same: '同', opposite: '对', adjacent: '邻' })[p.rel] || ''}太乙`; },
 		evaluate(pan, p){
@@ -352,7 +352,7 @@ export const TAIYI_CONDITION_TYPES = {
 			if(i1 >= 0 && i2 >= 0){
 				if(p.rel === 'same'){ pass = i1 === i2; }
 				else if(p.rel === 'opposite'){ pass = Math.abs(i1 - i2) === 8; }
-				else{ pass = Math.abs(i1 - i2) === 1 || Math.abs(i1 - i2) === 15; }
+				else{ const d = ((i1 - i2) % 16 + 16) % 16; pass = d === 1 || d === 2 || d === 14 || d === 15; }
 			}
 			return { pass, actual: `${p.who === 'sf' ? '始击' : '文昌'}${who || '?'}·太乙${ty || '?'}` };
 		},
@@ -365,7 +365,7 @@ export const TAIYI_CONDITION_TYPES = {
 		defaults: { suan: 'home', kinds: ['重阳数'] },
 		fields: [
 			{ key: 'suan', kind: 'select', label: '算', options: [{ value: 'home', label: '主算' }, { value: 'away', label: '客算' }, { value: 'set', label: '定算' }] },
-			{ key: 'kinds', kind: 'multiselect', label: '数理类(任一命中)', options: opt(['重阳数', '重阴数', '上和数', '次和数', '下和数', '无门', '无天', '长数', '无人', '无地', '阴中重阳', '阳中重阴', '不和']), hint: '判定=太乙页断法面 computeTaiyiShuli 同函数;前缀匹配(「重阳数」不误中「阴中重阳」)' },
+			{ key: 'kinds', kind: 'multiselect', label: '数理类(任一命中)', options: opt(['重阳数', '重阴数', '上和数', '次和数', '下和数', '无门', '无天', '长数', '无人', '无地', '阴中重阳', '阳中重阴', '不和']), hint: '按太乙主客算及总和数理吉凶分类匹配' },
 		],
 		validate: (p)=>(!p.kinds || !p.kinds.length) ? '至少选择一项' : '',
 		summary(p){ return `${({ home: '主算', away: '客算', set: '定算' })[p.suan] || '主算'}:${(p.kinds || []).join('/')}`; },
@@ -384,7 +384,7 @@ export const TAIYI_CONDITION_TYPES = {
 		defaults: { suan: 'any', kinds: ['重阳厄', '重阴厄', '无门厄'] },
 		fields: [
 			{ key: 'suan', kind: 'select', label: '限定算', options: [{ value: 'any', label: '任一算' }, { value: '主算', label: '主算' }, { value: '客算', label: '客算' }, { value: '定算', label: '定算' }] },
-			{ key: 'kinds', kind: 'multiselect', label: '厄种(任一命中;配取反=避厄)', options: opt(['重阳厄', '重阴厄', '无门厄']), hint: '判定=断法面 computeEhui 同函数;择日避厄=本叶配「取反 NOT」' },
+			{ key: 'kinds', kind: 'multiselect', label: '厄种(任一命中;配取反=避厄)', options: opt(['重阳厄', '重阴厄', '无门厄']), hint: '按太乙重阳、重阴、无门三厄匹配（配合「取反」即可避厄）' },
 		],
 		validate: (p)=>(!p.kinds || !p.kinds.length) ? '至少选择一项' : '',
 		summary(p){ return `厄会:${p.suan === 'any' ? '' : `${p.suan}·`}${(p.kinds || []).join('/')}`; },
@@ -440,7 +440,7 @@ export const TAIYI_CONDITION_TYPES = {
 		fields: [
 			{ key: 'who', kind: 'select', label: '主体', options: [{ value: 'taiyi', label: '太乙' }, { value: 'shiji', label: '始击(正宫时)' }] },
 			{ key: 'dim', kind: 'select', label: '判面', options: [{ value: 'gua', label: '卦' }, { value: 'men', label: '门' }, { value: 'zhou', label: '州' }, { value: 'qi', label: '气' }] },
-			{ key: 'values', kind: 'multiselect', label: '取值(任一)', options: opt(['乾', '离', '艮', '震', '中', '兑', '坤', '坎', '巽', '天门', '火门', '鬼门', '日门', '中枢', '月门', '人门', '水门', '风门', '冀州', '荆州', '青州', '徐州', '中原', '雍州', '益州', '兖州', '扬州', '绝阳', '易气', '和', '绝气', '枢纽', '绝阴']), hint: '值域=TAIYI_GONG_INFO 九宫全表(卦8+中/门9/州9/气6);跨面选值不命中即判否' },
+			{ key: 'values', kind: 'multiselect', label: '取值(任一)', options: opt(['乾', '离', '艮', '震', '中', '兑', '坤', '坎', '巽', '天门', '火门', '鬼门', '日门', '中枢', '月门', '人门', '水门', '风门', '冀州', '荆州', '青州', '徐州', '中原', '雍州', '益州', '兖州', '扬州', '绝阳', '易气', '和', '绝气', '枢纽', '绝阴']), hint: '按太乙九宫所主卦位、九门、九州或六气匹配' },
 		],
 		validate: needValues,
 		summary(p){ return `${p.who === 'shiji' ? '始击' : '太乙'}分野·${({ gua: '卦', men: '门', zhou: '州', qi: '气' })[p.dim] || '卦'}:${(p.values || []).join('/')}`; },
@@ -480,7 +480,7 @@ export const TAIYI_CONDITION_TYPES = {
 		label: '主柱纳音五行',
 		defaults: { values: ['金'] },
 		fields: [
-			{ key: 'values', kind: 'multiselect', label: '纳音五行(任一)', options: opt(['金', '木', '水', '火', '土']), hint: '主柱随计法(时计=时柱…);判定=概览面 computeTaiyiNayin 同函数' },
+			{ key: 'values', kind: 'multiselect', label: '纳音五行(任一)', options: opt(['金', '木', '水', '火', '土']), hint: '按太乙主柱（时计取时柱、日计取日柱等）纳音五行匹配' },
 		],
 		validate: needValues,
 		summary(p){ return `纳音:${(p.values || []).join('/')}`; },

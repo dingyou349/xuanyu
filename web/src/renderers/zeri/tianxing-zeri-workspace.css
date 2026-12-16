@@ -1,0 +1,89 @@
+@reference "tailwindcss";
+@layer components {
+
+.tianxing-workspace { display: grid; grid-template-columns: minmax(225px, 255px) minmax(340px, 1fr) minmax(300px, 390px); gap: 10px; align-items: start; min-width: 0; padding: 10px; color: var(--xy-text); }
+.tianxing-settings, .tianxing-wheel, .tianxing-inspector { min-width: 0; }
+.tianxing-settings h2 { margin: 0 0 12px; font-size: 15px; }
+.tianxing-settings details { border-top: 1px solid var(--xy-border); padding: 9px 0; }
+.tianxing-settings summary { cursor: pointer; font-weight: 600; font-size: 13px; margin-bottom: 9px; }
+.tianxing-settings p { color: var(--xy-text-secondary); font-size: 12px; line-height: 1.5; margin: 8px 0 0; }
+.tianxing-field { display: grid; gap: 5px; margin: 9px 0; font-size: 12px; }
+.tianxing-field > span { color: var(--xy-text-secondary); }
+.tianxing-actions { @apply flex items-center flex-wrap; gap: 4px; }
+.tianxing-wheel { position: sticky; top: 8px; }
+@media (min-width: 1024px) {
+  .tianxing-wheel .reference-single-wheel { max-width: min(100%, calc(100dvh - 180px), var(--xy-wheel-max-size, 760px)); }
+  .tianxing-wheel .wheel-svg-viewport { max-width: min(100%, calc(100dvh - 210px), var(--xy-wheel-max-size, 760px)); }
+}
+.tianxing-inspector { overflow: auto; }
+.tianxing-search-modal .xy-dialog { width: min(1200px, 96vw); }
+.tianxing-search-modal .xy-overlay-body { max-height: calc(100dvh - 110px); overflow: auto; }
+.tianxing-search-grid { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(300px, 1fr); gap: 12px; align-items: start; }
+.tianxing-search-options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.tianxing-search-options > div { min-width: 155px; }
+.qimen-zeri-params { margin: 0 0 12px; }
+.qimen-zeri-params summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.qimen-zeri-param-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.qimen-zeri-param-grid label { display: grid; gap: 4px; min-width: 0; font-size: 12px; }
+@media (max-width: 1023px) { .tianxing-workspace { grid-template-columns: minmax(215px, 250px) minmax(300px, 1fr); } .tianxing-inspector { grid-column: 1 / -1; } }
+@media (max-width: 639px) { .tianxing-workspace { grid-template-columns: minmax(0, 1fr); } .tianxing-wheel { position: static; } .tianxing-inspector { grid-column: auto; } .tianxing-search-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) {
+  .tianxing-workspace.xy-mobile-workbench {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 0 calc(76px + var(--xy-safe-bottom));
+    gap: 6px;
+  }
+  .tianxing-workspace.xy-mobile-workbench .tianxing-wheel {
+    position: static;
+    padding: 4px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface);
+  }
+  .tianxing-mobile-overlay .tianxing-settings { padding: 0; }
+  .tianxing-mobile-overlay .tianxing-inspector { overflow: visible; }
+  .tianxing-mobile-overlay .tianxing-field :where(button) { min-height: 36px; }
+}
+
+.qimen-zeri-workspace { min-width: 0; min-height: 100%; }
+.qimen-zeri-sidebar-extra { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--xy-border); }
+.qimen-zeri-sidebar-extra p { margin: 0; color: var(--xy-text-secondary); font-size: 12px; line-height: 1.5; }
+.qimen-zeri-unavailable { padding: 16px; }
+.bazi-zeri-workspace { min-width: 0; min-height: 100%; }
+.ziwei-zeri-workspace { min-width: 0; min-height: 0; height: 100%; }
+@media (min-width: 1024px) {
+  .ziwei-zeri-workspace .ziwei-square-matrix { width: min(100%, 750px); height: auto; aspect-ratio: 1 / 1; }
+}
+@media (max-width: 1023px) { .ziwei-zeri-workspace { height: auto; min-height: 100%; } }
+
+.liureng-zeri-workspace.xy-liuren.technique-sub-panel { --horosa-liureng-stem-metal: var(--xy-text); --horosa-liureng-stem-water: var(--xy-text-secondary); @apply block min-w-0 pb-0; }
+.liureng-zeri-layout { display: grid; grid-template-columns: minmax(225px, 255px) minmax(340px, 1fr) minmax(300px, 390px); gap: 10px; align-items: start; padding: 10px; min-width: 0; }
+.liureng-zeri-sidebar, .liureng-zeri-chart, .liureng-zeri-deck { min-width: 0; }
+.liureng-zeri-sidebar { display: grid; gap: 8px; }
+.liureng-zeri-sidebar h2 { margin: 0; font-size: 15px; }
+.liureng-zeri-sidebar p { font-size: 12px; color: var(--xy-text-secondary); }
+.liureng-zeri-options { display: grid; gap: 8px; }
+.zeri-natal { display: grid; gap: 6px; padding: 8px 0; min-width: 0; }
+.zeri-natal-fields { @apply flex flex-wrap items-center; gap: 6px; }
+.zeri-natal p { margin: 0; color: var(--xy-text-secondary); font-size: 12px; }
+.qizheng-zeri-workspace .xy-liuyao-time-place { display: grid; gap: 5px; }
+.qizheng-zeri-workspace .xy-liuyao-time-place h4 { margin: 0; font-size: 13px; }
+.liureng-zeri-caption { font-size: 12px; color: var(--xy-text-secondary); }
+.liureng-zeri-scroll-hint { display: none; }
+.liureng-zeri-workspace .xy-liuren-square-grid { background: var(--xy-surface); box-shadow: none; aspect-ratio: auto; grid-template-rows: repeat(4, minmax(190px, 1fr)); }
+.liureng-zeri-workspace .xy-liuren-center-stage { background: var(--xy-surface-sunken); }
+.liureng-zeri-workspace .xy-liuren-cell.is-time-cell { box-shadow: none; }
+@media (max-width: 1023px) { .liureng-zeri-layout { grid-template-columns: minmax(215px, 250px) minmax(300px, 1fr); } .liureng-zeri-deck { grid-column: 1 / -1; } }
+@media (max-width: 767px) {
+  .liureng-zeri-layout.xy-mobile-workbench { grid-template-columns: minmax(0, 1fr); padding: 8px 0 60px; }
+  .liureng-zeri-scroll-hint { display: none; }
+  .liureng-zeri-board-scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
+  .liureng-zeri-board-scroll .xy-liuren-square-wrapper { justify-content: stretch; width: 100%; }
+  .liureng-zeri-board-scroll .xy-liuren-square-grid { width: 100%; min-width: 0; grid-template-rows: repeat(4, minmax(112px, auto)); }
+  .liureng-zeri-overlay .liureng-zeri-deck { min-width: 0; }
+}
+
+/* 印度择日复用独立时地控件：步进按钮在侧栏保持一行。 */
+.india-zeri-workspace .xy-liuyao-time-place { display: grid; gap: 5px; min-width: 0; }
+.india-zeri-workspace .xy-liuyao-time-place h4 { margin: 0; font-size: 13px; }
+}

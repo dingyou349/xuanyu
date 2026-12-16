@@ -31,9 +31,11 @@ import { purePredictiveSettingsFingerprint } from './purePredictiveMountSettings
 import { buildDerivedMountAggregate, DERIVED_MOUNT_PARTS, withDerivedMountDependencies, type DerivedMountPart } from './derivedMountKeys';
 import { techniqueProviderFingerprint } from '../techniques/settings';
 import { auxiliaryLabMountFingerprint, projectAuxiliaryLabMountText } from './auxiliaryLabMountComputation';
-import {artsSettingsFingerprint} from '../platform/eastasia/artsFingerprint';
+import {artsSettingsFingerprint} from '../renderers/arts/artsFingerprint';
 import {indiaTableCalculationFingerprint} from './indiaTablesMount';
 import { ashtakootaPreferenceForSources } from '../platform/relative/ashtakoota';
+import { pairSourceChart } from "./pairSourceChart";
+export { pairSourceChart };
 export { sourceSignature } from "./sourceIdentity";
 
 export interface PairContextLayer {
@@ -80,60 +82,76 @@ export interface PairComputedResults {
   relationships: PairContextLayer[];
 }
 
-/** A saved PC result has a complete primary response, not a chart summary. */
-export function pairSourceChart(input: any): Chart {
-  if (input?.calculationFormat !== "pc-v1") return input;
-  validatePcChart(input);
-  const { calculationFormat: _format, ...metadata } = input;
-  // PC parameters retain source coordinate spelling here; the calculator normalizes it.
-  return { ...metadata, kind: "astrology", params: { ...input.result.primary.input, ...input.params }, result: input.result.primary.response.Result } as unknown as Chart;
+type PairDataRecord = Record<string, unknown>;
+type PairSourceInput = object | null | undefined;
+
+function asRec(value: unknown): PairDataRecord {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as PairDataRecord) : {};
 }
 
-export function pairComputationSignature(self: any, partner: any, keys: string[]): string {
+function asAshtakootaSource(rec: PairDataRecord) {
+  const result = rec.result && typeof rec.result === "object" ? asRec(rec.result) : undefined;
+  return {
+    params: rec.params && typeof rec.params === "object" ? asRec(rec.params) : undefined,
+    settings: rec.settings && typeof rec.settings === "object" ? asRec(rec.settings) : undefined,
+    result: result && result.params && typeof result.params === "object" ? { params: asRec(result.params) } : undefined,
+  };
+}
+
+export function pairComputationSignature(self: PairSourceInput, partner: PairSourceInput, keys: string[]): string {
+  const selfRec = asRec(self);
+  const partnerRec = asRec(partner);
   const derivedKeys = withDerivedMountDependencies(keys);
   // A saved case is reconstructed from its immutable result as well as its
   // inputs. Refreshing that result must invalidate the old reconstruction.
-  return canonicalSourceValue([techniqueProviderFingerprint(), sourceSignature(self), self?.name, self?.recordType === 'case'
-    ? { result: self.result, namespace: self?.aiSource?.namespace } : null,
-    sourceSignature(partner), partner?.name, [...new Set(keys)].sort(), directedFigureSettingsFingerprint(keys), natalTimingSettingsFingerprint(keys),
-    progressionDateFingerprint(self, keys), progressionDateFingerprint(partner, keys), baziMountDayBoundaryFingerprint(keys), kinastroSettingsFingerprint(keys), xianqinSettingsFingerprint(keys), cetianSettingsFingerprint(keys),
-    qizhengkinSettingsFingerprint(self, keys), qizhengkinSettingsFingerprint(partner, keys),
-    suzhanMountSettingsFingerprint(self, keys), suzhanMountSettingsFingerprint(partner, keys),
-    babylonSettingsFingerprint(self, keys), babylonSettingsFingerprint(partner, keys),
-    mundaneSettingsFingerprint(self,keys),
-    germanySettingsFingerprint(self, keys), germanySettingsFingerprint(partner, keys),
-    primaryMountSettingsFingerprint(self, keys), primaryMountSettingsFingerprint(partner, keys),
+  return canonicalSourceValue([techniqueProviderFingerprint(), sourceSignature(self), selfRec.name, selfRec.recordType === 'case'
+    ? { result: selfRec.result, namespace: asRec(selfRec.aiSource).namespace } : null,
+    sourceSignature(partner), partnerRec.name, [...new Set(keys)].sort(), directedFigureSettingsFingerprint(keys), natalTimingSettingsFingerprint(keys),
+    progressionDateFingerprint(selfRec, keys), progressionDateFingerprint(partnerRec, keys), baziMountDayBoundaryFingerprint(keys), kinastroSettingsFingerprint(keys), xianqinSettingsFingerprint(keys), cetianSettingsFingerprint(keys),
+    qizhengkinSettingsFingerprint(selfRec, keys), qizhengkinSettingsFingerprint(partnerRec, keys),
+    suzhanMountSettingsFingerprint(selfRec, keys), suzhanMountSettingsFingerprint(partnerRec, keys),
+    babylonSettingsFingerprint(selfRec, keys), babylonSettingsFingerprint(partnerRec, keys),
+    mundaneSettingsFingerprint(selfRec, keys),
+    germanySettingsFingerprint(selfRec, keys), germanySettingsFingerprint(partnerRec, keys),
+    primaryMountSettingsFingerprint(selfRec, keys), primaryMountSettingsFingerprint(partnerRec, keys),
     divisionalSettingsFingerprint(derivedKeys),
-    relocationMountSettingsFingerprint(self, derivedKeys), relocationMountSettingsFingerprint(partner, derivedKeys),
+    relocationMountSettingsFingerprint(selfRec, derivedKeys), relocationMountSettingsFingerprint(partnerRec, derivedKeys),
     transformedMountSettingsFingerprint(derivedKeys), guolaoMountClockFingerprint(keys), astroMountSettingsFingerprint(keys),
     auxiliaryLabMountFingerprint(derivedKeys),
-    artsSettingsFingerprint(self,keys),artsSettingsFingerprint(partner,keys),
+    artsSettingsFingerprint(selfRec, keys), artsSettingsFingerprint(partnerRec, keys),
     indiaTableCalculationFingerprint(keys),
-    keys.includes('relative') && self && partner ? ashtakootaPreferenceForSources(self, partner) : null,
+    keys.includes('relative') && self && partner ? ashtakootaPreferenceForSources(asAshtakootaSource(selfRec), asAshtakootaSource(partnerRec)) : null,
     predictiveMountClockFingerprint(keys), indiaMountClockFingerprint(keys), ziweiCustomSettingsFingerprint(keys),
-    huangjiSettingsFingerprint(keys, self), huangjiSettingsFingerprint(keys, partner), purePredictiveSettingsFingerprint(keys),
-    keys.includes('germany') && [self, partner].some(germanyUsesExternalPartner) ? archiveRevision() : null]);
+    huangjiSettingsFingerprint(keys, selfRec), huangjiSettingsFingerprint(keys, partnerRec), purePredictiveSettingsFingerprint(keys),
+    keys.includes('germany') && [selfRec, partnerRec].some(germanyUsesExternalPartner) ? archiveRevision() : null]);
 }
 
-function normalizeChart(chart: any) {
-  const raw = chart?.result || {};
-  const result = raw.chart || raw.bazi || raw.ziwei || raw;
+function normalizeChart(chart: PairSourceInput): PairDataRecord {
+  const chartRec = asRec(chart);
+  const raw = asRec(chartRec.result);
+  const result = asRec(raw.chart || raw.bazi || raw.ziwei || raw);
   const bodies = result.objects || result.planets;
   const objects = Array.isArray(bodies)
-    ? Object.fromEntries(bodies.filter((body: any) => body && (body.id || body.name)).map((body: any) => [body.id || body.name, body]))
+    ? Object.fromEntries(
+        bodies
+          .filter((body): body is PairDataRecord => Boolean(body && typeof body === "object" && (asRec(body).id || asRec(body).name)))
+          .map((body) => [String(body.id || body.name), body]),
+      )
     : bodies;
-  return { ...chart, result: { ...result, ...(objects ? { objects } : {}) } };
+  return { ...chartRec, result: { ...result, ...(objects ? { objects } : {}) } };
 }
 
-function hasDirectResult(chart: any, key: string): boolean {
-  const result = chart.result || {};
-  if (["natal", "astrochart", "astro"].includes(key)) return chart.kind === "astrology" && Boolean(result.objects && Object.keys(result.objects).length);
-  if (key === "hellenastro") return chart.kind === "hellenastro" && Boolean(result.objects && Object.keys(result.objects).length);
+function hasDirectResult(chart: PairDataRecord, key: string): boolean {
+  const result = asRec(chart.result);
+  const objs = asRec(result.objects);
+  if (["natal", "astrochart", "astro"].includes(key)) return chart.kind === "astrology" && Boolean(result.objects && Object.keys(objs).length);
+  if (key === "hellenastro") return chart.kind === "hellenastro" && Boolean(result.objects && Object.keys(objs).length);
   if (key === "aspects") return chart.kind === "astrology" && Array.isArray(result.aspects) && result.aspects.length > 0;
   if (key === "bazi") return chart.kind === "bazi" && Boolean(result.fourColumns || result.fourPillars || result.pillars || result.ganzhi);
   if (["ziwei", "sihua"].includes(key)) return chart.kind === "ziwei" && Array.isArray(result.houses) && result.houses.length === 12;
-  if (key === "dayun") return chart.kind === "bazi" && Array.isArray(result.dayun || result.direction) && (result.dayun || result.direction).length > 0;
-  if (["liuyao", "sixyao"].includes(key)) return ["liuyao", "sixyao", "guazhan"].includes(chart.kind) && Array.isArray(result.yaos) && result.yaos.length > 0;
+  const dayunArr = result.dayun || result.direction;
+  if (key === "dayun") return chart.kind === "bazi" && Array.isArray(dayunArr) && dayunArr.length > 0;
+  if (["liuyao", "sixyao"].includes(key)) return ["liuyao", "sixyao", "guazhan"].includes(String(chart.kind || "")) && Array.isArray(result.yaos) && result.yaos.length > 0;
   return false;
 }
 
@@ -164,7 +182,7 @@ function mergeDerivedAggregate(
 }
 
 /** Single-chart calculations stay local to the selected source; old global snapshots never substitute for them. */
-export function buildSingleTechniqueContext(self: any, selectedKeys: string[], options: {
+export function buildSingleTechniqueContext(self: PairSourceInput, selectedKeys: string[], options: {
   computed?: PairComputedResults | null;
   snapshots?: import('./techniqueSnapshots').TechniqueSnapshotRecord[];
   requiredSourceSignature?: string;
@@ -172,6 +190,7 @@ export function buildSingleTechniqueContext(self: any, selectedKeys: string[], o
   fallbackToSavedResult?: boolean;
 } = {}) {
   if (!self) return { ...extractChartTechniqueContext(null, selectedKeys), layers: [] as PairContextLayer[], budgetSource: undefined };
+  const selfRec = asRec(self);
   const signature = sourceSignature(self);
   const required = options.requiredSourceSignature ?? signature;
   const sourceMatches = required === signature;
@@ -184,6 +203,14 @@ export function buildSingleTechniqueContext(self: any, selectedKeys: string[], o
   const layers: PairContextLayer[] = [];
   const techniquesUsed: string[] = [];
   const missingTechniques: string[] = [];
+  const extractDirect = (key: string, label: string) => {
+    const direct = extractChartTechniqueContext(self, [key], directOptions);
+    if (!direct.techniquesUsed.length) return false;
+    const content = direct.fullText.startsWith(base.fullText) ? direct.fullText.slice(base.fullText.length).trim() : direct.fullText;
+    layers.push({ key, title: label, content, status: 'ready' });
+    techniquesUsed.push(label);
+    return true;
+  };
   for (const key of [...new Set(selectedKeys)]) {
     const definition = SUPPORTED_TECHNIQUES.find(item => item.key === key);
     const label = definition?.name || key;
@@ -198,13 +225,7 @@ export function buildSingleTechniqueContext(self: any, selectedKeys: string[], o
       }
       // The reference aggregate reads explicitly generated, source-matched
       // page snapshots first; automatic calculations are a fallback.
-      const direct = extractChartTechniqueContext(self, [key], directOptions);
-      if (direct.techniquesUsed.length) {
-        const content = direct.fullText.startsWith(base.fullText) ? direct.fullText.slice(base.fullText.length).trim() : direct.fullText;
-        layers.push({ key, title: label, content, status: 'ready' });
-        techniquesUsed.push(label);
-        continue;
-      }
+      if (extractDirect(key, label)) continue;
     }
     if (rebuilt?.status === 'ready') {
       layers.push({ key, title: label, content: filterTechniqueContent(key, rebuilt.content).trim(), status: 'ready',
@@ -230,32 +251,29 @@ export function buildSingleTechniqueContext(self: any, selectedKeys: string[], o
       if (partial) missingTechniques.push(label);
       continue;
     }
-    const direct = extractChartTechniqueContext(self, [key], directOptions);
-    if (direct.techniquesUsed.length) {
-      const content = direct.fullText.startsWith(base.fullText) ? direct.fullText.slice(base.fullText.length).trim() : direct.fullText;
-      layers.push({ key, title: label, content, status: 'ready' });
-      techniquesUsed.push(label);
-    } else {
+    if (!extractDirect(key, label)) {
       missingTechniques.push(label);
       layers.push({ key, title: label, content: rebuilt?.content || '未取得可确认属于此案例的计算结果，请勿推测。', status: 'missing' });
     }
   }
-  const summary = `已载入【${self.name || '未命名盘面'}】的 ${techniquesUsed.length} 项技法。${missingTechniques.length ? `${missingTechniques.length} 项有缺失，请勿推测缺失内容。` : ''}`;
+  const summary = `已载入【${String(selfRec.name || '未命名盘面')}】的 ${techniquesUsed.length} 项技法。${missingTechniques.length ? `${missingTechniques.length} 项有缺失，请勿推测缺失内容。` : ''}`;
   const requestLayers = layersWithAvailability(layers).map(({ key, title, content }) => ({ key, title, content }));
   return { title: base.title, summary, sourceText: base.fullText, fullText: [base.fullText, ...requestLayers.map(layer => `【${layer.title}】\n${layer.content}`)].join('\n\n'), techniquesUsed, missingTechniques, layers,
     budgetSource: { prefix: base.fullText, layers: requestLayers } };
 }
 
 /** v3.12: same technique next to its partner layer, explicit ownership and fair clipping. */
-export function buildPairTechniqueContext(self: any, partner: any, selectedKeys: string[], options: { budgetChars?: number; computed?: PairComputedResults | null; requiredSourceSignature?: string; snapshots?:import('./techniqueSnapshots').TechniqueSnapshotRecord[] } = {}) {
+export function buildPairTechniqueContext(self: PairSourceInput, partner: PairSourceInput, selectedKeys: string[], options: { budgetChars?: number; computed?: PairComputedResults | null; requiredSourceSignature?: string; snapshots?:import('./techniqueSnapshots').TechniqueSnapshotRecord[] } = {}) {
   if (!partner || !self) return buildSingleTechniqueContext(self, selectedKeys, options);
   if (options.requiredSourceSignature !== undefined) {
     return { ...buildSingleTechniqueContext(self, selectedKeys, options), layers: [] as PairContextLayer[] };
   }
-  if (self.recordType === "case" || partner.recordType === "case") throw new Error("双盘挂载仅支持两张命盘；事盘不能作为合盘对方");
-  if (self === partner || (self.id && self.id === partner.id)) throw new Error("本人和对方不能是同一张命盘");
-  const selfName = String(self.name || "本人").trim();
-  const partnerName = String(partner.name || "对方").trim();
+  const selfRec = asRec(self);
+  const partnerRec = asRec(partner);
+  if (selfRec.recordType === "case" || partnerRec.recordType === "case") throw new Error("双盘挂载仅支持两张命盘；事盘不能作为合盘对方");
+  if (self === partner || (selfRec.id && selfRec.id === partnerRec.id)) throw new Error("本人和对方不能是同一张命盘");
+  const selfName = String(selfRec.name || "本人").trim();
+  const partnerName = String(partnerRec.name || "对方").trim();
   const computed = options.computed?.signature === pairComputationSignature(self, partner, selectedKeys) ? options.computed : null;
   const rule = `【双盘挂载】本人「${selfName}」与对方「${partnerName}」。每段只属于标注的命主，不得互换星位、四柱或推运结果。未提供的技法不得臆测。以下为各自真实结果${computed?.relationships.some((layer) => layer.status === "ready") ? "及标注的关系盘事实" : "；未附比较盘、组合盘或关系评分"}。`;
   const layers: PairContextLayer[] = [];
@@ -265,9 +283,9 @@ export function buildPairTechniqueContext(self: any, partner: any, selectedKeys:
   const sources = [self, partner].map(normalizeChart);
   sources.forEach((chart, index) => {
     const role = index ? "对方" : "本人";
-    const settings = { ...(chart.params?.options || {}), ...(chart.settings || {}) };
+    const settings = { ...asRec(asRec(chart.params).options), ...asRec(chart.settings) };
     const settingsText = Object.keys(settings).length ? `\n计算设置（本盘已存口径）：${JSON.stringify(settings)}` : "";
-    layers.push({ key: index ? "partner-source" : "source", title: `案例前提（${role}）：${chart.name || role}`, content: extractChartTechniqueContext(chart, [], { snapshots: [], includeMountedSnapshots: false }).fullText + settingsText, status: "ready" });
+    layers.push({ key: index ? "partner-source" : "source", title: `案例前提（${role}）：${String(chart.name || role)}`, content: extractChartTechniqueContext(chart, [], { snapshots: [], includeMountedSnapshots: false }).fullText + settingsText, status: "ready" });
   });
   [...new Set(selectedKeys)].forEach((key) => {
     if (["relative", "synastry", "composite"].includes(key) && computed?.relationships.some((layer) => layer.key === `relationship:${key}`)) return;

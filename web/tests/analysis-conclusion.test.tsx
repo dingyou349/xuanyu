@@ -28,7 +28,7 @@ describe("分析盘 · 结论字段", () => {
   it("无分析结果时显式未取数，不靠通用字段块兜底冒充", async () => {
     await renderWorkspace(<ModuleResults chart={chart({})} />);
     expect(screen.getByTestId("analysis-conclusion")).toBeTruthy();
-    expect(screen.getByText(/分析盘结果未取数/)).toBeTruthy();
+    expect(screen.getByText(/分析盘暂无数据/)).toBeTruthy();
     cleanup();
   });
 });

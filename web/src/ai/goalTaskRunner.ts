@@ -1,48 +1,28 @@
 import { createAiWorkspaceId } from './aiWorkspaceStore';
-import { GOAL_TASK_CHANNEL, GOAL_TASK_EVENT, GoalTaskStore, type GoalTask, type GoalVerdict } from './goalTaskStore';
+import { GOAL_TASK_CHANNEL_SPEC, GoalTaskStore, type GoalTask, type GoalVerdict } from './goalTaskStore';
+import { createTaskLeaseMonitor, requestBrowserLock, subscribeTaskChannels } from './taskStoreBase';
 
 export type GoalLock = (owner: string, work: () => Promise<void>, slot?: number) => Promise<boolean>;
-export const browserGoalLock: GoalLock = async (owner, work, slot = 0) => {
-  if (typeof navigator === 'undefined' || !navigator.locks?.request) return false;
-  let acquired = false;
-  await navigator.locks.request(`horosa-ai-goal:${JSON.stringify([owner, slot])}`, { ifAvailable: true }, async lock => {
-    if (!lock) return;
-    acquired = true; await work();
-  });
-  return acquired;
-};
+const browserGoalLock: GoalLock = (owner, work, slot = 0) => requestBrowserLock(`xuanyu-ai-goal:${JSON.stringify([owner, slot])}`, work);
 
 /** Only locally constructed errors can be persisted without exposing provider responses. */
 export class GoalExecutionError extends Error {}
 interface Options {
-  store: GoalTaskStore;
-  owner: string;
-  work: (task: GoalTask, signal: AbortSignal) => Promise<string>;
-  judge: (task: GoalTask, signal: AbortSignal) => Promise<GoalVerdict>;
-  withLock?: GoalLock;
-  now?: () => number;
-  newRunId?: () => string;
-  heartbeatMs?: number;
-  onError?: () => void;
-  onFinished?: (task: GoalTask) => void;
+  store: GoalTaskStore; owner: string;
+  work: (task: GoalTask, signal: AbortSignal) => Promise<string>; judge: (task: GoalTask, signal: AbortSignal) => Promise<GoalVerdict>;
+  withLock?: GoalLock; now?: () => number; newRunId?: () => string; heartbeatMs?: number;
+  onError?: () => void; onFinished?: (task: GoalTask) => void;
 }
 
 /** Runs while the app is open. Completed answers are checkpointed before self-review. */
 export class GoalTaskRunner {
-  private started = false;
-  private stopped = false;
-  private slots = new Map<number, Promise<boolean>>();
-  private changes = 0;
-  private timer: ReturnType<typeof setInterval> | null = null;
-  private channel: BroadcastChannel | null = null;
-  private active = new Set<AbortController>();
-  private readonly now: () => number;
-  private readonly withLock: GoalLock;
-  private readonly newRunId: () => string;
+  private started = false; private stopped = false; private slots = new Map<number, Promise<boolean>>();
+  private changes = 0; private timer: ReturnType<typeof setInterval> | null = null;
+  private unsubscribe: (() => void) | null = null; private active = new Set<AbortController>();
+  private readonly now: () => number; private readonly withLock: GoalLock; private readonly newRunId: () => string;
 
   constructor(private readonly options: Options) {
-    this.now = options.now || Date.now;
-    this.withLock = options.withLock || browserGoalLock;
+    this.now = options.now || Date.now; this.withLock = options.withLock || browserGoalLock;
     this.newRunId = options.newRunId || (() => createAiWorkspaceId('goal-run'));
   }
 
@@ -51,18 +31,14 @@ export class GoalTaskRunner {
   start(): void {
     if (this.started || this.stopped) return;
     this.started = true;
-    if (typeof window !== 'undefined') window.addEventListener(GOAL_TASK_EVENT, this.changed);
-    if (typeof BroadcastChannel !== 'undefined') {
-      this.channel = new BroadcastChannel(GOAL_TASK_CHANNEL); this.channel.onmessage = this.changed;
-    }
+    this.unsubscribe = subscribeTaskChannels([GOAL_TASK_CHANNEL_SPEC], this.changed);
     this.timer = setInterval(this.changed, 30_000); this.changed();
   }
   stop(): void {
     if (this.stopped) return;
     this.stopped = true;
     if (this.timer) clearInterval(this.timer); this.timer = null;
-    if (typeof window !== 'undefined') window.removeEventListener(GOAL_TASK_EVENT, this.changed);
-    this.channel?.close(); this.channel = null;
+    this.unsubscribe?.(); this.unsubscribe = null;
     for (const controller of this.active) controller.abort();
   }
 
@@ -99,26 +75,12 @@ export class GoalTaskRunner {
         let task = await this.options.store.claimNext(this.options.owner, this.now(), runId);
         if (!task) return;
         if (this.stopped) { await this.options.store.interrupt(this.options.owner, task.id, runId, '应用已关闭，任务中断。', this.now()); return; }
-        const controller = new AbortController(); this.active.add(controller);
-        let checking = false;
-        const check = async () => {
-          if (checking || controller.signal.aborted) return;
-          checking = true;
-          try { if (!await this.options.store.heartbeat(this.options.owner, task!.id, runId, this.now())) controller.abort(); }
-          catch { controller.abort(); }
-          finally { checking = false; }
-        };
-        const changed = () => { void check(); };
-        if (typeof window !== 'undefined') window.addEventListener(GOAL_TASK_EVENT, changed);
-        const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(GOAL_TASK_CHANNEL);
-        if (channel) channel.onmessage = changed;
-        const heartbeat = setInterval(changed, this.options.heartbeatMs || 30_000);
-        const timeout = setTimeout(() => controller.abort(), Math.max(1, task.maxMinutes * 60_000 - task.elapsedMs));
-        let onAbort: (() => void) | undefined;
-        const aborted = new Promise<never>((_, reject) => {
-          onAbort = () => reject(new DOMException('任务已中断', 'AbortError'));
-          if (controller.signal.aborted) onAbort(); else controller.signal.addEventListener('abort', onAbort, { once: true });
+        const monitor = createTaskLeaseMonitor({
+          spec: GOAL_TASK_CHANNEL_SPEC, heartbeatMs: this.options.heartbeatMs || 30_000,
+          timeoutMs: Math.max(1, task.maxMinutes * 60_000 - task.elapsedMs),
+          heartbeat: () => this.options.store.heartbeat(this.options.owner, task!.id, runId, this.now()),
         });
+        const { controller, aborted } = monitor; this.active.add(controller);
         try {
           while (!controller.signal.aborted && task.status === 'running') {
             if (!task.rounds.length || task.rounds.at(-1)?.verdict) {
@@ -147,10 +109,7 @@ export class GoalTaskRunner {
             : error instanceof GoalExecutionError ? error.message : '模型请求未完成，请检查配置与网络后继续。';
           await this.options.store.interrupt(this.options.owner, task.id, runId, reason, this.now());
         } finally {
-          clearInterval(heartbeat); clearTimeout(timeout);
-          if (onAbort) controller.signal.removeEventListener('abort', onAbort);
-          if (typeof window !== 'undefined') window.removeEventListener(GOAL_TASK_EVENT, changed);
-          channel?.close(); this.active.delete(controller);
+          monitor.dispose(); this.active.delete(controller);
         }
       }, slot);
   }

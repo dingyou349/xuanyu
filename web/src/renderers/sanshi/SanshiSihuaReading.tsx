@@ -1,6 +1,6 @@
 import { KeyValueRow } from "@/components/shared/KeyValueRow";
 import { InspectorSection } from "@/components/workbench/InspectorSection";
-import { XQSelect } from "@/components/xq-ui";
+import { FieldSelect } from "@/components/shared";
 import { buildDaxianItems, buildLiunianItems } from "../ziwei/ziweiLuck";
 
 export interface SanshiSihuaSelection {
@@ -23,10 +23,10 @@ export function SanshiSihuaReading({ body, chart, selection, onChange }: {
       const match = /^◆ (生年四化|大运四化|流年四化)（(.*?)）：(.+)$/.exec(line);
       if (!match) return <p className="sanshi-reading-text text-xy-text-secondary" key={index}>{line}</p>;
       const [, title, period, fields] = match;
-      const control = title === "大运四化" ? <XQSelect ariaLabel="三式四化大运" value={selection.daxianIdx}
+      const control = title === "大运四化" ? <FieldSelect ariaLabel="三式四化大运" value={selection.daxianIdx}
         options={daxianOptions.map((item, value) => ({ value, label: `${item.top}　${item.sub}` }))}
         onChange={daxianIdx => onChange({ daxianIdx, liunianIdx: 0 })} />
-        : title === "流年四化" ? <XQSelect ariaLabel="三式四化流年" value={selection.liunianIdx}
+        : title === "流年四化" ? <FieldSelect ariaLabel="三式四化流年" value={selection.liunianIdx}
           options={liunianOptions.map((item, value) => ({ value, label: `${item.top}　${item.sub}` }))}
           onChange={liunianIdx => onChange({ ...selection, liunianIdx })} /> : null;
       return <InspectorSection title={title} description={control ? undefined : period} key={title}>

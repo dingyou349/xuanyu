@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const webDir = fileURLToPath(new URL('..', import.meta.url));
 const nativePackage = createRequire(import.meta.url).resolve('@typescript/native/package.json');
 const compiler = path.join(path.dirname(nativePackage), 'bin', 'tsc');
-const cache = path.join(webDir, 'node_modules', '.cache', 'horosa-typecheck.tsbuildinfo');
+const cache = path.join(webDir, 'node_modules', '.cache', 'xuanyu-typecheck.tsbuildinfo');
 const nodeOptions = process.env.NODE_OPTIONS ?? '';
 const hasHeapLimit = /(?:^|\s)--max[-_]old[-_]space[-_]size(?:=|\s|$)/i.test(nodeOptions);
 const result = spawnSync(process.execPath, [

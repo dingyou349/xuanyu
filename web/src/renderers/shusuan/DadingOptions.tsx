@@ -1,10 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { XQInput } from "../../components/xq-ui";
+import { TextInput } from "../../components/shared";
 import { dadingYearBounds, type DadingSettings } from "../../platform/shusuan/zhengchuanValidation";
 
 export type { DadingSettings } from "../../platform/shusuan/zhengchuanValidation";
-export function readDadingSettings(options: Record<string, any>): DadingSettings {
+export function readDadingSettings(options: Record<string, unknown>): DadingSettings {
   return {
     year: String(options.zhengchuanDadingYear ?? ""), age: String(options.zhengchuanDadingAge ?? ""),
     dayun: String(options.zhengchuanDadingDayun ?? ""), xiaoyun: String(options.zhengchuanDadingXiaoyun ?? ""),
@@ -17,7 +17,7 @@ export function DadingOptions({ settings, setSettings, birthDate = "" }: {
   const [open, setOpen] = useState(false);
   const yearBounds = dadingYearBounds(birthDate);
   const field = (key: keyof DadingSettings, label: string, numeric = false) => <label className="nanji-number-field" key={key}>
-    <span className="shusuan-field-label">{label}</span><XQInput aria-label={label} type={numeric ? "number" : "text"}
+    <span className="shusuan-field-label">{label}</span><TextInput aria-label={label} type={numeric ? "number" : "text"}
       value={settings[key]} {...(numeric ? { min: key === "year" ? yearBounds?.min ?? 1 : 1,
         max: key === "year" ? yearBounds?.max : 120, step: 1 } : { maxLength: 2 })}
       onChange={(event) => setSettings((old) => ({ ...old, [key]: event.target.value }))} />

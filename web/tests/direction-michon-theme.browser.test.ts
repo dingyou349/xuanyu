@@ -12,7 +12,7 @@ const exec=promisify(execFile);
 
 async function capture(){
  const tokens=readFileSync('src/styles/v2/tokens.css','utf8');
- const css=readFileSync('src/direction/michon.css','utf8');
+ const css=readFileSync('src/styles/modules/direction/direction.css','utf8');
  const rows='<tr><td>数据</td></tr>'.repeat(80);
  const html=`<!doctype html><html data-theme="ink"><head><meta charset="utf-8"><style>${tokens}
 ${css}</style></head><body>

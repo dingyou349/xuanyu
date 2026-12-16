@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { FieldRow } from "@/components/shared/FieldLayout";
 import { KeyValueRow } from "@/components/shared/KeyValueRow";
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -9,24 +9,10 @@ import { InspectorSection } from "@/components/workbench/InspectorSection";
 import { computeShuziYongShenGong } from "../../platform/qimen/DunJiaCalc";
 import { computeCareer, computeGuGua, computeRomance, computeWealth, computeYongShen } from "../../platform/qimen/DunJiaFaCalc";
 import { NORMALIZE_PALACE, PALACES_LUOSHU, QIMEN_YONGSHEN_BASIC, QIMEN_YONGSHEN_LOOKUP, QIMEN_YONGSHEN_SHENGKE } from "./qimenConstants";
+import { asQimenPan, asRecord, readPanGanZhi, type QimenPanData, type QimenPanInput } from "./qimenTypes";
 
-const TOPICS = [
-  { value: "shexin", label: "识破人心" },
-  { value: "wealth", label: "财富" },
-  { value: "career", label: "事业" },
-  { value: "romance", label: "婚恋" },
-] as const;
-export type QimenReadingTopic = (typeof TOPICS)[number]["value"];
-const TOPIC_PREFERENCE = "qimenFaAskTopic";
-
-export function readQimenReadingTopic(): QimenReadingTopic {
-  try {
-    const saved = window.localStorage.getItem(TOPIC_PREFERENCE);
-    return TOPICS.find(({ value }) => value === saved)?.value ?? "shexin";
-  } catch {
-    return "shexin";
-  }
-}
+import { QIMEN_READING_TOPICS as TOPICS, writeQimenReadingTopic, type QimenReadingTopic } from "../../platform/qimen/readingPreferences";
+export { readQimenReadingTopic, type QimenReadingTopic } from "../../platform/qimen/readingPreferences";
 
 type Position = { palaceNum: number; palaceName: string; direction: string; symbol?: string; hazards?: string[] };
 type PositionItem = Position & { name: string; note?: string };
@@ -57,14 +43,14 @@ function ReadingRows({ rows }: { rows: ReadonlyArray<readonly [string, ReactNode
   )}</dl>;
 }
 
-type Pan = Parameters<typeof computeYongShen>[0];
 type YongShen = NonNullable<ReturnType<typeof computeYongShen>>;
 
-function TopicReading({ topic, pan, yong }: { topic: QimenReadingTopic; pan: Pan; yong: YongShen }) {
+function TopicReading({ topic, pan, yong }: { topic: QimenReadingTopic; pan: QimenPanData; yong: YongShen }) {
+  const panRecord = asRecord(pan);
   switch (topic) {
     case "shexin": {
       const symbols = (position: Position) => {
-        const cell = pan.cells.find((entry: { palaceNum: number }) => entry.palaceNum === position.palaceNum);
+        const cell = pan.cells?.find((entry) => entry.palaceNum === position.palaceNum);
         return cell ? [cell.tianGan, cell.god, cell.door && `${cell.door.replace(/门$/, "")}门`, cell.tianXing, cell.diGan && `${cell.diGan}（地）`].filter(Boolean).join(" · ") : "局中未现";
       };
       return <InspectorSection title="识破人心" description={`日干${yong.dayRole} · 时干${yong.timeRole}`}>
@@ -72,7 +58,7 @@ function TopicReading({ topic, pan, yong }: { topic: QimenReadingTopic; pan: Pan
       </InspectorSection>;
     }
     case "wealth": {
-      const result = computeWealth(pan);
+      const result = computeWealth(panRecord);
       if (!result) return null;
       return <InspectorSection title="财富七要">
         <Locations items={result.items} />
@@ -84,7 +70,7 @@ function TopicReading({ topic, pan, yong }: { topic: QimenReadingTopic; pan: Pan
       </InspectorSection>;
     }
     case "career": {
-      const result = computeCareer(pan);
+      const result = computeCareer(panRecord);
       if (!result) return null;
       return <InspectorSection title="事业七要">
         <Locations items={[...result.items, ...[...result.fuShi, ...result.zhuGan].map(item => ({ ...item, name: item.rel }))]} />
@@ -92,7 +78,7 @@ function TopicReading({ topic, pan, yong }: { topic: QimenReadingTopic; pan: Pan
       </InspectorSection>;
     }
     case "romance": {
-      const result = computeRomance(pan);
+      const result = computeRomance(panRecord);
       if (!result) return null;
       return <InspectorSection title="恋爱姻缘">
         <Locations items={result.zhengYuan} />
@@ -108,7 +94,7 @@ function TopicReading({ topic, pan, yong }: { topic: QimenReadingTopic; pan: Pan
 }
 
 export function QiMenYongShenPanel({ pan, chartCategory, digits, onDigitsChange, topic, onTopicChange }: {
-  pan: Pan;
+  pan: QimenPanInput;
   chartCategory: unknown;
   digits: string;
   onDigitsChange: (value: string) => void;
@@ -116,13 +102,16 @@ export function QiMenYongShenPanel({ pan, chartCategory, digits, onDigitsChange,
   onTopicChange: (topic: QimenReadingTopic) => void;
 }) {
   const numberId = useId();
-  const hasPan = !pan?.isJinhan && Array.isArray(pan?.cells) && pan.cells.length === 9 && Boolean(pan.ganzhi?.day && pan.ganzhi?.time);
-  const yong = hasPan ? computeYongShen(pan, { faceToFace: true, chartCategory }) : null;
+  const panData = asQimenPan(pan);
+  const gz = readPanGanZhi(panData);
+  const hasPan = Boolean(panData && !panData.isJinhan && Array.isArray(panData.cells) && panData.cells.length === 9 && gz?.day && gz?.time);
+  const panRecord = hasPan && panData ? asRecord(panData) : null;
+  const yong = panRecord ? computeYongShen(panRecord, { faceToFace: true, chartCategory }) : null;
   const report = computeShuziYongShenGong(digits);
-  const guGua = hasPan ? computeGuGua(pan) : [];
+  const guGua = panRecord ? computeGuGua(panRecord) : [];
   const selectTopic = (value: QimenReadingTopic) => {
     onTopicChange(value);
-    try { window.localStorage.setItem(TOPIC_PREFERENCE, value); } catch { /* The choice remains usable in memory. */ }
+    writeQimenReadingTopic(value);
   };
   return <div className="grid min-w-0 gap-2.5">
     <RadioGroup<QimenReadingTopic> className="grid-cols-2" aria-label="用神专题" value={topic} onValueChange={selectTopic}>
@@ -140,7 +129,7 @@ export function QiMenYongShenPanel({ pan, chartCategory, digits, onDigitsChange,
         <span className="ms-2 text-xs text-xy-text-secondary">数字和 {report.sum}</span>
       </p>}
     </InspectorSection>
-    {yong ? <>
+    {yong && panData ? <>
       <InspectorSection title="用神定位">
         <p className="m-0 text-xy-text">{yong.yongShenText}</p>
         <Locations items={[
@@ -151,11 +140,11 @@ export function QiMenYongShenPanel({ pan, chartCategory, digits, onDigitsChange,
         ]} />
         <ReadingRows rows={[["六亲", yong.liuQin.map(item => `${item.rel}（${item.symbol} · ${positionLabel(item)}）`).join("、")]]} />
       </InspectorSection>
-      <TopicReading topic={topic} pan={pan} yong={yong} />
+      <TopicReading topic={topic} pan={panData} yong={yong} />
       {!!guGua.length && <InspectorSection title="解孤辰寡宿">
         <ReadingRows rows={guGua.map(item => [item.name, `${item.zhi} · ${item.jie}`] as const)} />
       </InspectorSection>}
-    </> : <ResultFeedback compact empty={pan?.isJinhan ? "金函日家无本组用神定位所需的三盘数据。" : "本盘四柱或九宫资料不全，暂无本盘用神定位。"} />}
+    </> : <ResultFeedback compact empty={panData?.isJinhan ? "金函日家无本组用神定位所需的三盘数据。" : "本盘四柱或九宫资料不全，暂无本盘用神定位。"} />}
     <InspectorSection title="核心基本用神"><ReadingRows rows={QIMEN_YONGSHEN_BASIC} /></InspectorSection>
     <InspectorSection title="分类取用速查">
       <Table aria-label="分类取用速查" density="compact" wrap className="min-w-64">

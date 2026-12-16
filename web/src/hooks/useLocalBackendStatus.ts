@@ -11,38 +11,53 @@ export function useLocalBackendStatus() {
     let timer: number | undefined;
     let request: AbortController | undefined;
     let closed = false;
-    async function refresh() {
-      if (request || closed || document.hidden) return;
+    async function refresh(forceWake = false) {
+      if (closed || (document.hidden && !forceWake)) return;
+      if (request) {
+        if (!forceWake) return;
+        request.abort();
+      }
       window.clearTimeout(timer);
-      request = new AbortController();
-      const timeout = window.setTimeout(() => request?.abort(), 3500);
+      if (forceWake) {
+        current = "starting";
+        setStatus("starting");
+      }
+      const controller = new AbortController();
+      request = controller;
+      const timeout = window.setTimeout(() => controller.abort(), forceWake ? 38000 : 3500);
       try {
-        const next = await readLocalBackendStatus(request.signal);
-        if (closed) return;
+        const next = await readLocalBackendStatus(controller.signal, forceWake, forceWake);
+        if (closed || request !== controller) return;
         if (next === "ready" && current && current !== "ready") setReadyCount(count => count + 1);
         current = next;
         setStatus(next);
       } catch {
-        if (!closed && current) {
+        if (!closed && request === controller && current) {
           current = "unavailable";
           setStatus(current);
         }
       } finally {
         window.clearTimeout(timeout);
-        request = undefined;
-        if (current && !closed) timer = window.setTimeout(refresh, current === "starting" ? 600 : 10000);
+        if (request === controller) {
+          request = undefined;
+          if (current && !closed) {
+            const delayMs = current === "starting" ? 600 : current === "unavailable" ? 3000 : 10000;
+            timer = window.setTimeout(() => void refresh(false), delayMs);
+          }
+        }
       }
     }
-    retryRef.current = refresh;
-    void refresh();
-    window.addEventListener("online", refresh);
-    document.addEventListener("visibilitychange", refresh);
+    retryRef.current = () => void refresh(true);
+    void refresh(false);
+    const onResume = () => void refresh(false);
+    window.addEventListener("online", onResume);
+    document.addEventListener("visibilitychange", onResume);
     return () => {
       closed = true;
       request?.abort();
       window.clearTimeout(timer);
-      window.removeEventListener("online", refresh);
-      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("online", onResume);
+      document.removeEventListener("visibilitychange", onResume);
     };
   }, []);
 

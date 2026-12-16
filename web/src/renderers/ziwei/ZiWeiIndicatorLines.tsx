@@ -46,64 +46,210 @@ function arrowPoints(arrow: OppositeHua, arrows: OppositeHua[]): { start: Point;
   };
 }
 
+export interface ZiWeiFlightLine {
+  from: number;
+  to: number;
+  hua: string;
+  star: string;
+}
+
+function flightPoints(
+  flight: ZiWeiFlightLine,
+  allFlights: ZiWeiFlightLine[],
+): { start: Point; end: Point } {
+  const samePair = allFlights.filter((item) => item.from === flight.from && item.to === flight.to);
+  const lane = samePair.indexOf(flight) - (samePair.length - 1) / 2;
+  const from = innerPoint(flight.from);
+  const to = innerPoint(flight.to);
+  const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+  const dx = (-(to.y - from.y) / length) * lane * 2.2;
+  const dy = ((to.x - from.x) / length) * lane * 2.2;
+  const inset = (value: number) => Math.max(2, Math.min(98, value));
+  return {
+    start: { x: inset(from.x + dx), y: inset(from.y + dy) },
+    end: { x: inset(to.x + dx), y: inset(to.y + dy) },
+  };
+}
+
 export function ZiWeiIndicatorLines({
-  houses, selectedZi, relations, chartType, showOpposite, sihuaMap = SI_HUA_MAP, houseNameByZi,
+  houses,
+  selectedZi,
+  hoveredZi = null,
+  relations,
+  chartType,
+  showOpposite,
+  sihuaMap = SI_HUA_MAP,
+  houseNameByZi,
+  flightTargets = [],
+  plainMode = false,
 }: {
   houses: Map<number, ZiWeiHouseData>;
   selectedZi: number;
+  hoveredZi?: number | null;
   relations: { dui: number; san1: number; san2: number };
   chartType: 0 | 1;
   showOpposite: boolean;
   sihuaMap?: SiHuaTable;
   houseNameByZi?: Map<number, string>;
+  flightTargets?: ZiWeiFlightLine[];
+  plainMode?: boolean;
 }) {
   const id = useId().replace(/:/g, "");
-  const selected = houses.get(selectedZi);
-  const san1 = houses.get(relations.san1);
-  const san2 = houses.get(relations.san2);
-  const opposite = houses.get(relations.dui);
+  const focusZi = hoveredZi ?? selectedZi;
+  const activeRel =
+    hoveredZi !== null && hoveredZi !== undefined
+      ? {
+          dui: (hoveredZi + 6) % 12,
+          san1: (hoveredZi + 4) % 12,
+          san2: (hoveredZi + 8) % 12,
+        }
+      : relations;
+  const selected = houses.get(focusZi);
+  const san1 = houses.get(activeRel.san1);
+  const san2 = houses.get(activeRel.san2);
+  const opposite = houses.get(activeRel.dui);
   const name = (index: number) => houseNameByZi?.get(index) || houses.get(index)?.name || DI_ZI[index];
-  const trinePoints = [selectedZi, relations.san1, relations.san2].map(innerPoint);
+  const trinePoints = [focusZi, activeRel.san1, activeRel.san2].map(innerPoint);
   const transformations = oppositeHuas(houses, sihuaMap);
   const description = transformations.map(({ from, to, hua, star }) =>
     `${houses.get(from)?.ganzi}化${hua}入${houses.get(to)?.ganzi}（${star}）`).join("；");
-  const from = innerPoint(selectedZi);
-  const to = innerPoint(relations.dui);
+  const from = innerPoint(focusZi);
+  const to = innerPoint(activeRel.dui);
+  const externalFlights = flightTargets.filter((f) => f.from !== f.to);
 
   return (
     <div className="ziwei-lines-layer">
       {selected && san1 && san2 && (
         <svg className="ziwei-trine-lines-svg" viewBox="0 0 100 100" preserveAspectRatio="none"
-          role="img" aria-label={`三合会照：${name(selectedZi)}、${name(relations.san1)}、${name(relations.san2)}`}>
-          <polygon points={trinePoints.map(({ x, y }) => `${x},${y}`).join(" ")}
-            fill="none" stroke="var(--xy-accent)" strokeOpacity="0.65" strokeWidth="1.25"
-            strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+          role="img" aria-label={`三合会照：${name(focusZi)}、${name(activeRel.san1)}、${name(activeRel.san2)}`}>
+          <polygon
+            points={trinePoints.map(({ x, y }) => `${x},${y}`).join(" ")}
+            fill="var(--xy-accent)"
+            fillOpacity="0.03"
+            stroke="var(--xy-accent)"
+            strokeOpacity="0.52"
+            strokeWidth="1.15"
+            strokeDasharray="3.5 3"
+            vectorEffect="non-scaling-stroke"
+          />
+          {chartType === 1 && showOpposite && opposite && (
+            <line
+              className="ziwei-focus-opposite-line"
+              x1={from.x}
+              y1={from.y}
+              x2={to.x}
+              y2={to.y}
+              stroke="var(--xy-seal)"
+              strokeOpacity="0.46"
+              strokeWidth="1.15"
+              strokeDasharray="3 3"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+          {/* Horological reticle anchor nodes at 三方四正 vertices */}
+          <circle
+            className="ziwei-anchor-halo"
+            cx={trinePoints[0].x}
+            cy={trinePoints[0].y}
+            r="2.6"
+            fill="none"
+            stroke="var(--xy-accent)"
+            strokeOpacity="0.72"
+            strokeWidth="1.1"
+            vectorEffect="non-scaling-stroke"
+          />
+          <circle
+            className="ziwei-anchor-core"
+            cx={trinePoints[0].x}
+            cy={trinePoints[0].y}
+            r="1.2"
+            fill="var(--xy-seal)"
+          />
+          {trinePoints.slice(1).map((pt, idx) => (
+            <circle
+              key={`trine-node-${idx}`}
+              className="ziwei-trine-node"
+              cx={pt.x}
+              cy={pt.y}
+              r="1.2"
+              fill="var(--xy-accent)"
+              fillOpacity="0.88"
+            />
+          ))}
+          {showOpposite && opposite && (
+            <circle
+              className="ziwei-opposite-node"
+              cx={to.x}
+              cy={to.y}
+              r="1.3"
+              fill="var(--xy-seal)"
+              fillOpacity="0.85"
+            />
+          )}
         </svg>
       )}
       {chartType === 0 && showOpposite && selected && opposite && (
         <svg className="ziwei-aspect-lines-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke="var(--xy-accent)"
-            strokeOpacity="0.45" strokeWidth="1.25" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+          <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke="var(--xy-seal)"
+            strokeOpacity="0.50" strokeWidth="1.15" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+          <circle cx={to.x} cy={to.y} r="1.3" fill="var(--xy-seal)" fillOpacity="0.88" />
         </svg>
       )}
-      {transformations.length > 0 && (
+      {!plainMode && externalFlights.length > 0 && (
+        <svg className="ziwei-sihua-flight-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            {SI_HUA_NAMES.map((hua) => (
+              <marker key={`fl-${hua}`} id={`${id}-fl-${hua}`} viewBox="0 0 10 10" refX="8.5" refY="5"
+                markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke={SI_HUA_COLORS[hua].bg} strokeWidth="1.5" />
+              </marker>
+            ))}
+          </defs>
+          {externalFlights.map((flight, idx) => {
+            const { start, end } = flightPoints(flight, externalFlights);
+            const color = SI_HUA_COLORS[flight.hua]?.bg || "var(--xy-accent)";
+            return (
+              <line
+                key={`flight-${flight.from}-${flight.to}-${flight.hua}-${idx}`}
+                data-ziwei-flight-hua=""
+                data-hua={flight.hua}
+                data-star={flight.star}
+                x1={start.x}
+                y1={start.y}
+                x2={end.x}
+                y2={end.y}
+                stroke={color}
+                strokeOpacity="0.62"
+                strokeWidth="1.25"
+                vectorEffect="non-scaling-stroke"
+                markerEnd={`url(#${id}-fl-${flight.hua})`}
+              />
+            );
+          })}
+        </svg>
+      )}
+      {!plainMode && transformations.length > 0 && (
         <svg className="ziwei-opposite-hua-svg" viewBox="0 0 100 100" preserveAspectRatio="none"
           role="img" aria-label={`对宫四化：${description}`}>
           <defs>
             {SI_HUA_NAMES.map((hua) => (
               <marker key={hua} id={`${id}-${hua}`} viewBox="0 0 10 10" refX="9" refY="5"
-                markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke={SI_HUA_COLORS[hua].bg} strokeWidth="1.5" />
+                markerWidth="5.5" markerHeight="5.5" orient="auto">
+                <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke={SI_HUA_COLORS[hua].bg} strokeWidth="1.4" />
               </marker>
             ))}
           </defs>
           {transformations.map((arrow, index) => {
             const { start, end } = arrowPoints(arrow, transformations);
+            const touchesFocus = arrow.from === focusZi || arrow.to === focusZi;
             return <line key={`${arrow.from}-${arrow.to}-${arrow.hua}-${arrow.star}-${index}`}
               data-ziwei-opposite-hua="" data-from={DI_ZI[arrow.from]} data-to={DI_ZI[arrow.to]}
               data-hua={arrow.hua} data-star={arrow.star}
               x1={start.x} y1={start.y} x2={end.x} y2={end.y}
-              stroke={SI_HUA_COLORS[arrow.hua].bg} strokeWidth="1.6" vectorEffect="non-scaling-stroke"
+              stroke={SI_HUA_COLORS[arrow.hua].bg}
+              strokeOpacity={touchesFocus ? "0.68" : "0.18"}
+              strokeWidth={touchesFocus ? "1.25" : "0.9"}
+              vectorEffect="non-scaling-stroke"
               markerEnd={`url(#${id}-${arrow.hua})`} />;
           })}
         </svg>

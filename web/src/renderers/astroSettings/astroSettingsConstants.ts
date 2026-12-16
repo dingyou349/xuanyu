@@ -26,15 +26,15 @@ export const ASTRO_STAR_CATALOG: StarOption[] = [
   // 3. 虚点与交点 (Nodes & Arabic Parts)
   { id: "North Node", name: "北交点", symbol: "☊", category: "points", color: "#f472b6" },
   { id: "South Node", name: "南交点", symbol: "☋", category: "points", color: "#fb7185" },
-  { id: "Pars Fortuna", name: "福点", symbol: "⨁", category: "points", color: "var(--gold-primary)" },
+  { id: "Pars Fortuna", name: "福点", symbol: "⨁", category: "points", color: "var(--xy-accent)" },
 
   // 4. 小行星与虚星 (Asteroids & Lilith)
   { id: "Chiron", name: "凯龙星", symbol: "⚷", category: "asteroids", color: "#a3e635" },
   { id: "Dark Moon", name: "莉莉丝", symbol: "⚸", category: "asteroids", color: "#e879f9" },
 
   // 5. 四轴角点 (Angles)
-  { id: "Asc", name: "上升点", symbol: "ASC", category: "angles", color: "var(--gold-primary)" },
-  { id: "MC", name: "天顶", symbol: "MC", category: "angles", color: "var(--gold-primary)" },
+  { id: "Asc", name: "上升点", symbol: "ASC", category: "angles", color: "var(--xy-accent)" },
+  { id: "MC", name: "天顶", symbol: "MC", category: "angles", color: "var(--xy-accent)" },
   { id: "Desc", name: "下降点", symbol: "DSC", category: "angles", color: "#94a3b8" },
   { id: "IC", name: "天底", symbol: "IC", category: "angles", color: "#94a3b8" },
 ];
@@ -72,7 +72,7 @@ export function getInitialVisibleStars(): string[] {
   try {
     const raw =
       typeof window !== "undefined"
-        ? localStorage.getItem("horosa.astro.visibleStars")
+        ? localStorage.getItem("xuanyu.astro.visibleStars")
         : null;
     if (raw) {
       const parsed = JSON.parse(raw);
@@ -160,15 +160,62 @@ export const DEFAULT_ASTRO_SETTINGS: AstroSettings = {
   visibleStars: getInitialVisibleStars(),
 };
 
+export type AstroSidebarChartOptions = {
+  userAyanT0?: number;
+  userAyanDeg?: number;
+  orbs?: Record<string, number> | null;
+  orbScale?: number | null;
+  customTermsDay?: unknown[];
+  customTermsNight?: unknown[] | null;
+  solarReturnVariant?: string;
+  returnLatitudeMode?: string;
+  [key: string]: unknown;
+};
+
+export type AstroSidebarChartParams = {
+  date?: string;
+  time?: string;
+  zone?: string;
+  ad?: number;
+  cityName?: string;
+  place?: string;
+  latitude?: number;
+  longitude?: number;
+  lat?: number;
+  lon?: number;
+  hsys?: number;
+  zodiacal?: number;
+  siderealAyanamsa?: string;
+  userAyanT0?: number;
+  userAyanDeg?: number;
+  orbs?: Record<string, number> | null;
+  orbScale?: number | null;
+  customTermsDay?: unknown[];
+  customTermsNight?: unknown[] | null;
+  solarReturnVariant?: string;
+  returnLatitudeMode?: string;
+  options?: AstroSidebarChartOptions;
+};
+
+export type AstroSidebarChartData = {
+  id?: string;
+  name?: string;
+  kind?: string;
+  params?: AstroSidebarChartParams;
+  result?: unknown;
+};
+
 export interface AstroSettingsSidebarProps {
-  chartData: any;
+  chartData?: AstroSidebarChartData | null;
   onRecalculate?: (
-    updatedParams: Record<string, any>,
+    updatedParams: Record<string, unknown>,
     updatedName?: string,
   ) => void;
   settings?: AstroSettings;
   onUpdateSettings?: (settings: AstroSettings) => void;
   isDrawerMode?: boolean;
+  /** Keep accordion sections collapsed initially (true on small phones, false in roomy desktop drawer). */
+  compactSections?: boolean;
   onCloseDrawer?: () => void;
   onOpenChartSettings?: OpenAstroChartSettings;
 }

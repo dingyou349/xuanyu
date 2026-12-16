@@ -85,6 +85,9 @@ export const UNICODE_FALLBACK = {
     Desc: "DSC",
     MC: "MC",
     IC: "IC",
+    MoonSun: "日月",
+    SaturnMars: "土火",
+    JupiterVenus: "木金",
   } as Record<string, string>,
   signs: Object.fromEntries(ZODIAC_SIGNS.map(sign => [sign.id, sign.sym])),
   aspects: {
@@ -156,16 +159,19 @@ export const DIGNITY_ZH: Record<string, string> = {
   fall: "沦陷(落)",
 };
 
-export function formatRulership(val: any): string {
+export function formatRulership(val: unknown): string {
   if (!val) return "";
   const arr = Array.isArray(val) ? val : [val];
   return arr
-    .map((item) => DIGNITY_ZH[item] || String(item))
+    .map((item) => {
+      const key = String(item);
+      return DIGNITY_ZH[key] || key;
+    })
     .filter(Boolean)
     .join(" · ");
 }
 
-export function getPlanetHouse(pLon: number, houses: any[]): number {
+export function getPlanetHouse(pLon: number, houses: ReadonlyArray<{ lon: number }>): number {
   if (!houses || houses.length < 12) return 1;
   const lon = ((pLon % 360) + 360) % 360;
   for (let i = 0; i < 12; i++) {
@@ -196,9 +202,8 @@ export const ASP_COLORS: Record<number, string> = {
 
 export function splitDeg(deg: number): [number, number] {
   const normalized = ((deg % 360) + 360) % 360;
-  const d = Math.floor(normalized);
-  const m = Math.round((normalized - d) * 60);
-  return [d, m === 60 ? 0 : m];
+  const totalMinutes = Math.round(normalized * 60) % (360 * 60);
+  return [Math.floor(totalMinutes / 60), totalMinutes % 60];
 }
 
 /** The reference rounds seconds first, then displays the resulting degree and minute. */

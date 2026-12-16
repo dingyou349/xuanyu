@@ -8,6 +8,20 @@ import { buildQuickMountSource } from './quickMount';
 import { pairSourceChart } from './pairContext';
 import { canonicalSourceValue, sourceSignature } from './sourceIdentity';
 
+export interface AiSourceMeta {
+  namespace?: string;
+  id?: string;
+  dstNeedsCheck?: boolean;
+}
+
+export type ChartWithAiSource = Chart & {
+  aiSource?: AiSourceMeta;
+};
+
+export function getChartAiSource(chart: Chart | null | undefined): AiSourceMeta | undefined {
+  return chart && 'aiSource' in chart ? (chart as ChartWithAiSource).aiSource : undefined;
+}
+
 export interface PairSourceOption {
   key: string;
   id: string;
@@ -19,17 +33,17 @@ export interface PairSourceOption {
 
 /** Parent renders may recreate the same current chart without changing its source. */
 export function currentSourceIdentity(chart: Chart | null | undefined): string {
-  return chart ? canonicalSourceValue([chart.id, chart.name, chart.recordType, chart.calculatedAt, (chart as any).aiSource, sourceSignature(chart)]) : '';
+  return chart ? canonicalSourceValue([chart.id, chart.name, chart.recordType, chart.calculatedAt, getChartAiSource(chart), sourceSignature(chart)]) : '';
 }
 
 /** Summaries are used only to select a source; facts always come from the full record. */
 export function pairSourceOptions(current: Chart | null | undefined, local: ArchiveSummary[], cloud: CalculationSummary[], profiles: UserProfile[] = []): PairSourceOption[] {
   const active = current
     ? [{ key: 'current', id: current.id || '', name: current.name || '当前排盘', label: '当前', birth: current.params?.date || '', recordType: current.recordType === 'case' ? 'case' as const : 'chart' as const }] : [];
-  const locals = local.filter(row => row.chart && !row.deletedAt).map(row => ({
+  const locals = local.filter(row => row.chart && !row.deletedAt && (row.chart as { calculationFormat?: string }).calculationFormat !== 'pc-v1').map(row => ({
     key: `local:${row.id}`, id: row.id, name: row.name, label: '本机', birth: typeof row.chart?.params?.date === 'string' ? row.chart.params.date : '', recordType: row.recordType,
   }));
-  const clouds = cloud.filter(row => row.id).map(row => ({
+  const clouds = cloud.filter(row => row.id && (row as { calculationFormat?: string }).calculationFormat !== 'pc-v1').map(row => ({
     key: `cloud:${row.id}`, id: row.id!, name: row.name, label: '云端', birth: typeof row.params?.date === 'string' ? row.params.date : '', recordType: row.recordType === 'case' ? 'case' as const : 'chart' as const,
   }));
   const births = profiles.filter(row => typeof row.id === 'string' && row.id && typeof row.name === 'string').map(row => ({
@@ -56,7 +70,7 @@ function profileSource(profile: UserProfile): Chart {
 export function pairOptionIsSelf(option: PairSourceOption, self: Chart | null | undefined, current: Chart | null | undefined): boolean {
   if (!self) return false;
   if (option.key === 'current' && self === current) return true;
-  const source = (self as any).aiSource;
+  const source = getChartAiSource(self);
   if (source?.namespace && source?.id && option.key === `${source.namespace}:${source.id}`) return true;
   return Boolean(option.id && self.id && option.id === self.id);
 }
@@ -64,7 +78,7 @@ export function pairOptionIsSelf(option: PairSourceOption, self: Chart | null | 
 export function pairSourceKey(chart: Chart | null | undefined, current: Chart | null | undefined): string {
   if (!chart) return '';
   if (chart === current) return 'current';
-  const source = (chart as any).aiSource;
+  const source = getChartAiSource(chart);
   return source?.namespace && source?.id ? `${source.namespace}:${source.id}` : '';
 }
 
@@ -89,8 +103,9 @@ export async function loadMountedSource(key: string, current: Chart | null | und
     if (!id) throw Error('命盘来源无效，请重新选择');
     const record = await archiveRepository.getLocal(id);
     if (!record || record.id !== id || record.deletedAt || !record.chart) throw Error('该存档没有可确认的完整盘面结果，请重新选择');
+    const legacyRaw = record.legacy?.raw && typeof record.legacy.raw === 'object' ? (record.legacy.raw as Record<string, unknown>) : undefined;
     chart = pairSourceChart({ ...record.chart, id: record.id, name: record.name, notes: record.notes, settings: record.settings, recordType: record.recordType,
-      aiSource: { namespace: 'local', id: record.id }, subjectFactsJournal: (record.legacy?.raw as any)?.journal, subjectFactsLegacyId: (record.legacy?.raw as any)?.cid });
+      aiSource: { namespace: 'local', id: record.id }, subjectFactsJournal: legacyRaw?.journal, subjectFactsLegacyId: legacyRaw?.cid });
   } else if (key.startsWith('cloud:')) {
     const id = key.slice(6);
     if (!id) throw Error('命盘来源无效，请重新选择');

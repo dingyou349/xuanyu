@@ -1,0 +1,23 @@
+# Xuanyu Open-Source Community Edition — One-Command Self-Hosting
+#
+# Quick Start:
+#   docker compose up --build -d
+#   Open http://localhost:8080/app/ (or http://localhost:8080/ for the brand site)
+#
+# All chart calculations run locally in your browser (WebAssembly) and birth profiles
+# stay in local browser storage. Bring your own OpenAI / Anthropic / Gemini / Ollama
+# API key inside the AI settings dialog to enable AI synthesis.
+
+services:
+  xuanyu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${XUANYU_PORT:-8080}:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp

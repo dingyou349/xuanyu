@@ -43,42 +43,42 @@ describe("渲染层降级文案（E4a 防回潮）", () => {
     expect(source("renderers/vedic/VedicStudio.tsx")).toContain("export const VedicStudio");
   });
 
-  it("七政原生接口失败一律报「取数失败」并保留端点，不再冒充「未取数」", () => {
+  it("七政原生接口失败一律报「计算暂未完成」且不回落，不再冒充「未取数」", () => {
     const rpc = source("renderers/qizheng/qizhengElectionRpc.ts");
     expect(rpc).not.toContain("未取数：七政原生接口");
-    expect(rpc).toContain("取数失败：七政原生接口 ${endpoint}");
+    expect(rpc).toContain("计算暂未完成：七政排盘服务调用失败");
     const panels = ["QiZhengElectionDynamicPanel.tsx", "QiZhengElectionSnapshotPanel.tsx"]
       .map((file) => source(`renderers/qizheng/${file}`))
       .join("\n");
     expect(panels).not.toMatch(/未取数：原生(扫描|逐叶|判据)/);
-    expect(panels).toContain("取数失败：");
+    expect(panels).toContain("计算暂未完成：");
   });
 
   it("七政含糊措辞「未接线（未取数）」与裸「未取数。」清零，诚实缺省仍保留", () => {
     const joined = sourcesUnder("renderers/qizheng").join("\n");
     expect(joined).not.toContain("未接线（未取数）");
     expect(joined).not.toContain(">未取数。<");
-    // 拣星盘后端未返回动星时仍如实标注未取数（不绘夹具六星）
-    expect(joined).toContain("择日动星：未取数");
+    // 拣星盘后端未返回动星时仍如实标注暂无数据（不绘夹具六星）
+    expect(joined).toContain("择日动星：暂无数据");
     // 旧契约只有今制/古制；恒星制不能回退到任一契约系统。
-    // 面板的未取数与完整盘宿表行为由 qizheng-mansion-transit-pan 等测试覆盖。
+    // 面板的暂无数据与完整盘宿表行为由 qizheng-mansion-transit-pan 等测试覆盖。
     expect(contractMansionSystemLabel(2)).toBe("今制");
     expect(contractMansionSystemLabel(3)).toBe("古制");
     expect(contractMansionSystemLabel(4)).toBeNull();
   });
 
-  it("india/* 原生调用失败用「取数失败」，缺输入前提仍用「未取数：缺 …」", () => {
+  it("india/* 原生调用失败用「计算暂未完成」，缺输入前提仍用「暂无数据」", () => {
     const joined = sourcesUnder("renderers/vedic").join("\n");
     expect(joined).not.toContain("未取数：原生端点 india/");
-    expect(joined).toMatch(/取数失败：原生端点 india\/(tajaka|prashna)/);
-    expect(joined).toMatch(/未取数：(缺|应期打分需)/);
+    expect(joined).toContain('fetchFailed("问事分段计算未返回有效结果")');
+    expect(joined).toContain('notFetched("应期打分需先完成判词事项宫组推算")');
   });
 });
 describe("E4a 第二批：三分法唯一出口 + 死文案防回潮", () => {
   it("degradeCopy 是唯一文案出口，三个标签口径固定", () => {
     expect(existsSync(join(src, "renderers/degradeCopy.ts"))).toBe(true);
     const dc = source("renderers/degradeCopy.ts");
-    for (const label of ["未取数", "取数失败", "该功能本版未提供"]) expect(dc).toContain(label);
+    for (const label of ["暂无数据", "计算暂未完成", "当前版本暂不支持"]) expect(dc).toContain(label);
     for (const fn of ["export function notFetched", "export function notProvided", "export function fetchFailed"]) {
       expect(dc).toContain(fn);
     }
@@ -101,7 +101,7 @@ describe("E4a 第二批：三分法唯一出口 + 死文案防回潮", () => {
   it("ModuleResults 对被专用面板接管的 kind 不再静默 return null，而是可见降级", () => {
     const text2 = source("ModuleResults.tsx");
     expect(text2).not.toContain("includes(chart.kind)) return null;");
-    expect(text2).toContain("ModuleResults 只承接其余 kind");
+    expect(text2).toContain("该技法结果请在对应主排盘面板中查看，当前视图暂无可显示内容。");
   });
 
   it("宿盘不再将网页端一律判为不可用", () => {
@@ -112,8 +112,8 @@ describe("E4a 第二批：三分法唯一出口 + 死文案防回潮", () => {
   });
 
   it("骰子说明与辅助盘说明不再宣称 /predict/dice 未接入（已直连真值）", () => {
-    expect(source("renderers/AuxiliaryChartBoard.tsx")).not.toContain("需后端 /predict/dice");
-    const aux = source("renderers/AuxiliaryChartBoard.tsx");
+    expect(source("renderers/auxiliary/AuxiliaryChartBoard.tsx")).not.toContain("需后端 /predict/dice");
+    const aux = sourcesUnder("renderers/auxiliary").join("\n");
     expect(aux).not.toContain("/api/v1/predict/dice");
     expect(aux).toContain("骰子盘请在「骰子」面板查看");
   });
@@ -137,35 +137,33 @@ describe("「未接线」逐处收口（E4a 第三批防回潮，docs/parity/202
     expect(result.snapshot).toContain("◆ 生年四化");
     expect(result.snapshot).not.toContain("◆ 大运四化");
     expect(result.ziweiSihua?.chart.houses).toHaveLength(12);
-    expect(result.ziweiSihua?.chart.houses.every((house: any) => house.direction === null)).toBe(true);
+    expect(result.ziweiSihua?.chart.houses?.every((house: any) => house.direction === null)).toBe(true);
     expect(result.unavailable).toContain("紫微大运/流年四化（缺性别：大运顺逆需性别，已仅出生年四化）");
     // 面板透传缺项的可见行为由 sanshi-ziwei-sihua-wiring 测试覆盖。
   });
 
-  it("简化几何画布：不提供的盘法/样式/吸附均禁用并指向真实工作台，不再写「未接线」", () => {
-    const dial = source("renderers/LuoPanDial.tsx");
-    expect(dial).toContain("八宅盘法（用完整技法页签）");
-    expect(dial).toContain("玄空飞星盘法（用引擎工作台）");
-    expect(dial).toContain("综合廿四山罗盘（用源码工作台）");
+  it("简化几何画布：移除伪禁用占位按钮，仅保留真实方位标注并指向纳气主画布，不再写「未接线」", () => {
+    const dial = source("renderers/luopan/LuoPanDial.tsx");
+    expect(dial).toContain("户型方位标注（轻量几何）");
+    expect(dial).toContain("不提供吉凶评级与判词");
+    expect(dial).toContain("返回纳气主画布");
+    expect(dial).not.toContain("未接线");
     const sidebar = source("renderers/luopan/LuoPanSidebar.tsx");
-    expect(sidebar).toContain("请在引擎画布使用");
-    expect(sidebar).toContain("盘面样式（用引擎画布）");
-    expect(sidebar).toContain("吸附 / 拖拽标记（用引擎画布）");
+    expect(sidebar).toContain("本视图仅作快速方位标注");
+    expect(sidebar).toContain("返回纳气主画布");
+    expect(sidebar).not.toContain("未接线");
   });
 
   it("铁板刻制与本门大运：无算法/无端点时如实写缺什么，不写「未接线」也不静默映射", () => {
-    expect(source("renderers/shusuan/TiebanFrameworkPanel.tsx")).toContain("本版不提供（无真实算法）");
+    expect(source("renderers/shusuan/TiebanFrameworkPanel.tsx")).toContain("当前暂不支持「${requestedKeSystemLabel}」");
     expect(source("renderers/shusuan/ShuSuanOptionsPanel.tsx")).toContain("明初刻（本版不提供）");
     expect(source("renderers/shusuan/ShuSuanOptionsPanel.tsx")).toContain("宋九刻（本版不提供）");
-    const center = source("renderers/shusuan/ShuSuanCenterBoard.tsx");
-    expect(center).toContain("该门派没有 Rust 实算输出（本仓引擎只提供邵子参评数）");
-    expect(source("renderers/shusuan/ShuSuanInfoDeck.tsx")).toContain("后端未提供该门大运端点");
   });
 
   it("紫微、印度和择日显示当前功能状态与缺少的输入", () => {
     expect(source("renderers/ziwei/ZiWeiSettingsSidebar.tsx")).toContain("本版不提供 · {text}");
     expect(source("renderers/zeri/ZeriBoard.tsx")).toContain("{tab.label}：尚未支持");
-    expect(source("renderers/zeri/TianxingZeriPanel.tsx")).toContain("未取数：请先填写搜索的起止时间和地点");
+    expect(source("renderers/zeri/TianxingZeriPanel.tsx")).toContain("暂无数据：请先填写搜索的起止时间和地点");
     expect(source("renderers/vedic/VedicExtraPanels.tsx")).toContain("data.d150Note");
   });
 });

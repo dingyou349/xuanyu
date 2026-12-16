@@ -15,54 +15,39 @@ import { checkReleaseEntrypoints, verifyPublicRelease, verifyReleaseFiles, write
 import { INDEXABLE_PAGES, PAGE_PATHS } from "../../site/src/routes.ts";
 import { webReleaseStamp } from "../../web/src/platform/webRelease.ts";
 
-const source = "source/horosa-0123456789ab-source.tar.gz";
-const formalSource = "source/horosa-" + "a".repeat(40) + "-source.tar.gz";
+const source = "source/xuanyu-0123456789ab-source.tar.gz";
+const formalSource = "source/xuanyu-" + "a".repeat(40) + "-source.tar.gz";
 const colorCss = ":root{--xy-control-primary:#175b4d}";
 const script = "globalThis.astrodataReady = true;";
 const cssName = "controls-" + describeReleaseFile(colorCss).sha256.slice(0, 24) + ".css";
 const jsName = "controls-" + describeReleaseFile(script).sha256.slice(0, 24) + ".js";
 const databaseHtml = '<link rel="stylesheet" href="' + cssName + '"><script src="' + jsName + '"></script>';
 
-test("initializes the settings catalogue and preserves cancellation on an older Android WebView", () => {
+test("boots directly on the Baseline 2024+ runtime without legacy core-js shims and preserves cancellation semantics", () => {
   const result = spawnSync(process.execPath, ["--input-type=module", "--eval", String.raw`
     import assert from "node:assert/strict";
     import { readFileSync } from "node:fs";
     const entry = new URL("./web/src/main.tsx", import.meta.url);
     const entrySource = readFileSync(entry, "utf8");
-    const bootstrap = /^import "(\.\/platform\/webViewCompatibility\.js)";/.exec(entrySource);
 
-    delete String.prototype.replaceAll;
-    delete Array.prototype.at;
-    delete Object.hasOwn;
-    delete globalThis.structuredClone;
-    const reasonProperty = Object.getOwnPropertyDescriptor(AbortSignal.prototype, "reason");
-    delete AbortSignal.prototype.reason;
-    delete AbortSignal.prototype.throwIfAborted;
-    if (bootstrap) await import(new URL(bootstrap[1], entry));
+    assert.doesNotMatch(entrySource, /webViewCompatibility|core-js/,
+      "Baseline 2024+ entry must not ship legacy Chromium 83 core-js shims");
+    assert.match(entrySource, /^\s*import "\.\/startApplication";\s*$/m,
+      "application entry should load ./startApplication directly without a dynamic waterfall");
+
     const { ASTRO_SIDEREAL_AYANAMSA_OPTIONS: options } =
       await import(new URL("./renderers/astroSettings/astroOriginalSettingsOptions.ts", entry));
     assert.deepEqual(options[0], { value: "fagan_bradley", label: "fagan bradley" });
-    assert.equal("a_a".replaceAll("_", "$&$&"), "a__a");
-    assert.equal([1, 2].at(-1), 2);
-    assert.equal(Object.hasOwn(Object.create({ inherited: true }), "inherited"), false);
-    const source = { values: [1, 2] };
-    const clone = structuredClone(source);
-    assert.deepEqual(clone, source);
-    assert.notEqual(clone.values, source.values);
 
     const { throwIfAborted } = await import(new URL("./platform/abort.ts", entry));
-    const legacyAbort = new AbortController();
-    throwIfAborted(legacyAbort.signal);
-    legacyAbort.abort();
-    assert.throws(() => throwIfAborted(legacyAbort.signal), { name: "AbortError" });
-    Object.defineProperty(AbortSignal.prototype, "reason", reasonProperty);
-    const partialAbort = new AbortController();
+    const basicAbort = new AbortController();
+    throwIfAborted(basicAbort.signal);
+    basicAbort.abort();
+    assert.throws(() => throwIfAborted(basicAbort.signal), { name: "AbortError" });
+    const customAbort = new AbortController();
     const customReason = new Error("Cancelled");
-    partialAbort.abort(customReason);
-    assert.throws(() => throwIfAborted(partialAbort.signal), reason => reason === customReason);
-    assert.match(entrySource, /\bimport\("\.\/startApplication"\)/,
-      "application evaluation must wait for the compatibility bootstrap");
-    assert.equal(entrySource.match(/^import\s/gm)?.length, 1, "the bootstrap has no other static imports");
+    customAbort.abort(customReason);
+    assert.throws(() => throwIfAborted(customAbort.signal), reason => reason === customReason);
   `], { cwd: new URL("../../", import.meta.url), encoding: "utf8", timeout: 15000 });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
@@ -89,8 +74,8 @@ test("formal build does not take its calculation inputs from machine-local overr
   const { formalReleaseEnvironment } = await import("../../deploy/public-web/build-release.mjs");
   const env = {
     PATH: "tools", EMSDK: "toolchain", cargo_home: "cache",
-    VITE_API_BASE_URL: "local", HOROSA_BROWSER_SOURCE_URL: "local", CARGO_TARGET_DIR: "local",
-    HOROSA_EPHE_DIR: "local", horosa_ephe_path: "local",
+    VITE_API_BASE_URL: "local", XUANYU_BROWSER_SOURCE_URL: "local", CARGO_TARGET_DIR: "local",
+    XUANYU_EPHE_DIR: "local", xuanyu_ephe_path: "local",
   };
   assert.deepEqual(formalReleaseEnvironment(env), { PATH: "tools", EMSDK: "toolchain", cargo_home: "cache" });
 });
@@ -99,14 +84,14 @@ test("release engine comparison checks the built WASM and every packaged ephemer
   const { readPackagedCalculation } = await import("../../web/scripts/browser-calculation.mjs");
   const { root: workspace } = await webFixture(t);
   const web = JSON.parse(await readFile(path.join(workspace, "release-manifest.json")));
-  const placeholder = "engine/" + "0".repeat(24) + "-horosa.wasm";
+  const placeholder = "engine/" + "0".repeat(24) + "-xuanyu.wasm";
   delete web.files[placeholder];
   await unlink(path.join(workspace, placeholder));
   const wasm = Buffer.from("linked wasm");
   const basic = Buffer.from("core ephemeris");
   const historical = Buffer.from("old moons and planets");
   const checksum = data => describeReleaseFile(data).sha256;
-  const wasmUrl = "engine/" + checksum(wasm).slice(0, 24) + "-horosa.wasm";
+  const wasmUrl = "engine/" + checksum(wasm).slice(0, 24) + "-xuanyu.wasm";
   const epheUrl = "engine/" + checksum(basic).slice(0, 24) + "-semo_18.se1";
   const histUrl = "engine/" + checksum(historical).slice(0, 24) + "-extended-ephemeris-0.bin";
   Object.assign(web.files, {
@@ -127,7 +112,7 @@ test("release engine comparison checks the built WASM and every packaged ephemer
   assert.deepEqual(actual.wasm, wasm);
   assert.deepEqual(actual.ephemeris, [{ name: "semo_18.se1", bytes: basic }]);
   assert.deepEqual(actual.historical, new Map([["semo_00.se1", historical.subarray(4, 9)]]));
-  await assert.rejects(readPackagedCalculation(workspace, { ...assets, wasm: { ...assets.wasm, sha256: "0".repeat(64) } }), /horosa\.wasm/);
+  await assert.rejects(readPackagedCalculation(workspace, { ...assets, wasm: { ...assets.wasm, sha256: "0".repeat(64) } }), /xuanyu\.wasm/);
   await writeFile(path.join(workspace, histUrl), "changed historical data");
   await assert.rejects(readPackagedCalculation(workspace, assets), /extended-ephemeris/);
   delete web.files[histUrl];
@@ -135,9 +120,51 @@ test("release engine comparison checks the built WASM and every packaged ephemer
   await assert.rejects(readPackagedCalculation(workspace, assets), /extended-ephemeris/);
 });
 
+test("validates and packages incremental WASM binary deltas with round-trip verification", async t => {
+  const { readPackagedCalculation } = await import("../../web/scripts/browser-calculation.mjs");
+  const { createWasmDeltaSync } = await import("../../scripts/abi/wasm-delta.mjs");
+  const { root: workspace } = await webFixture(t);
+  const web = JSON.parse(await readFile(path.join(workspace, "release-manifest.json")));
+  const placeholder = "engine/" + "0".repeat(24) + "-xuanyu.wasm";
+  delete web.files[placeholder];
+  await unlink(path.join(workspace, placeholder));
+
+  const oldWasm = Buffer.alloc(65536);
+  for (let i = 0; i < oldWasm.length; i++) oldWasm[i] = (i * 73 + (i >> 5)) & 0xff;
+  const newWasm = Buffer.concat([oldWasm.subarray(0, 32000), Buffer.from("DELTA_INSERT_SEGMENT"), oldWasm.subarray(32000)]);
+  const delta = createWasmDeltaSync(oldWasm, newWasm);
+  assert.ok(delta && delta.size < 2000);
+
+  const checksum = value => describeReleaseFile(value).sha256;
+  const wasmUrl = "engine/" + checksum(newWasm).slice(0, 24) + "-xuanyu.wasm";
+  const basic = Buffer.from("core ephemeris");
+  const epheUrl = "engine/" + checksum(basic).slice(0, 24) + "-semo_18.se1";
+  const { bytes: deltaBytes, ...deltaMeta } = delta;
+  Object.assign(web.files, {
+    [wasmUrl]: describeReleaseFile(newWasm),
+    [deltaMeta.url]: describeReleaseFile(deltaBytes),
+    [epheUrl]: describeReleaseFile(basic),
+  });
+  const assets = {
+    wasm: { url: wasmUrl, ...web.files[wasmUrl], deltas: [deltaMeta] },
+    ephemeris: [{ url: epheUrl, name: "semo_18.se1", ...web.files[epheUrl] }],
+  };
+  await writeFiles(workspace, {
+    [wasmUrl]: newWasm,
+    [deltaMeta.url]: deltaBytes,
+    [epheUrl]: basic,
+    "release-manifest.json": JSON.stringify(web),
+  });
+  const packed = await readPackagedCalculation(workspace, assets);
+  assert.deepEqual(packed.wasm, newWasm);
+
+  await writeFile(path.join(workspace, deltaMeta.url), "corrupted delta bytes");
+  await assert.rejects(readPackagedCalculation(workspace, assets), /xydelta/);
+});
+
 test("promotes only a valid WebAssembly candidate after linking or the known Binaryen rejection", async t => {
   const { linkStandaloneWasm } = await import("../../scripts/abi/build-wasm.mjs");
-  const workspace = await mkdtemp(path.join(tmpdir(), "horosa-wasm-link-"));
+  const workspace = await mkdtemp(path.join(tmpdir(), "xuanyu-wasm-link-"));
   t.after(() => rm(workspace, { recursive: true, force: true }));
   const compiler = path.join(workspace, "SDK with spaces", "emcc.bat");
   const script = path.join(path.dirname(compiler), "emcc.py");
@@ -192,28 +219,34 @@ test("publishes only explicit public Web settings and omits rejected values from
 const apiWebOrigin = "https://xuanyu.app";
 const apiClientOrigins = [
   apiWebOrigin, "tauri://localhost", "http://tauri.localhost", "https://tauri.localhost",
-  "https://appassets.androidplatform.net", "https://horosa.local",
+  "https://appassets.androidplatform.net", "https://xuanyu.local",
+];
+
+const rejectedPreflights = [
+  ["/api/v1/admin/users", "GET"],
+  ["/api/v2/admin/console/users", "GET"],
+  ["/api/v2/ai/mode", "POST"],
+  ["/api/v1/auth/oauth/github/start", "GET"],
 ];
 
 function apiResponseFixture(url, options) {
   const origin = options.headers.Origin;
   const preflight = options.method === "OPTIONS";
+  const requestedMethod = options.headers["Access-Control-Request-Method"];
+  const blocked = preflight && rejectedPreflights.some(([route, method]) => url.pathname === route && requestedMethod === method);
   const headers = new Headers({
     "cache-control": "no-store",
     "x-content-type-options": "nosniff",
     "referrer-policy": "no-referrer",
   });
-  if (apiClientOrigins.includes(origin)) {
+  if (!blocked && apiClientOrigins.includes(origin)) {
     headers.set("access-control-allow-origin", origin);
     if (preflight) {
-      headers.set("access-control-allow-methods", "GET,POST,PATCH,DELETE,OPTIONS");
+      headers.set("access-control-allow-methods", requestedMethod);
       headers.set("access-control-allow-headers", "Authorization, Content-Type");
     }
-    if (origin === apiWebOrigin && /^\/api\/v1\/auth\/oauth\/github\/(start|finish)$/.test(url.pathname)) {
-      headers.set("access-control-allow-credentials", "true");
-    }
   }
-  const status = preflight ? 204 : {
+  const status = blocked ? 404 : preflight ? 204 : {
     "/api/v1/health": 200,
     "/api/v1/auth/oauth/providers": 200,
     "/api/v1/me": 401,
@@ -225,7 +258,7 @@ function apiResponseFixture(url, options) {
 
 test("the live API verifier reads supported origins, private data boundaries and credentialed OAuth without writes", async () => {
   const compose = await readFile(new URL("../../deploy/cloud-account/compose.yaml", import.meta.url), "utf8");
-  const configuredOrigins = /^\s*HOROSA_CORS_ALLOWED_ORIGINS: "([^"]+)"\s*$/m.exec(compose)?.[1];
+  const configuredOrigins = /^\s*XUANYU_CORS_ALLOWED_ORIGINS: "([^"]+)"\s*$/m.exec(compose)?.[1];
   assert.deepEqual(configuredOrigins?.split(",").sort(), [...apiClientOrigins].sort());
   const readScopes = [];
   const count = await verifyPublicApi(async (url, options) => {
@@ -235,16 +268,19 @@ test("the live API verifier reads supported origins, private data boundaries and
     assert.equal(options.body, undefined);
     assert.ok(["GET", "OPTIONS"].includes(options.method));
     assert.ok(Object.keys(options.headers).every(header => header === "Origin" || header.startsWith("Access-Control-Request-")));
-    readScopes.push([options.method, url.pathname, options.headers.Origin]);
+    readScopes.push([options.method, url.pathname, options.headers.Origin, options.headers["Access-Control-Request-Method"]]);
     return new Response(null, apiResponseFixture(url, options));
   });
   const expectedScopes = [
-    ...[...apiClientOrigins, "null", "https://untrusted.example"].map(origin => ["OPTIONS", "/api/v1/auth/login", origin]),
-    ...["start", "finish"].map(action => ["OPTIONS", `/api/v1/auth/oauth/github/${action}`, apiWebOrigin]),
-    ["OPTIONS", "/api/v1/auth/oauth/github/start", "http://tauri.localhost"],
+    ...[...apiClientOrigins, "null", "https://untrusted.example"].map(origin => ["OPTIONS", "/api/v1/auth/login", origin, "POST"]),
+    ...["start", "approve", "finish"].map(action => ["OPTIONS", "/api/v1/auth/oauth/github/" + action, apiWebOrigin, "POST"]),
+    ["OPTIONS", "/api/v1/auth/oauth/github/start", "http://tauri.localhost", "POST"],
+    ...["/api/v1/charts/summaries", "/api/v2/ai/mode"].map(route => ["OPTIONS", route, apiWebOrigin, "GET"]),
+    ...rejectedPreflights.map(([route, method]) => ["OPTIONS", route, apiWebOrigin, method]),
+    ["GET", "/api/v1/auth/oauth/github/start", apiWebOrigin, undefined],
     ...["/api/v1/health", "/api/v1/auth/oauth/providers", "/api/v1/me", "/api/v1/charts/summaries", "/api/v1/ai/conversations"]
-      .map(route => ["GET", route, apiWebOrigin]),
-    ...["/api/v1/admin/users", "/api/v2/admin/console/users", "/healthz"].map(route => ["GET", route, undefined]),
+      .map(route => ["GET", route, apiWebOrigin, undefined]),
+    ...["/api/v1/admin/users", "/api/v2/admin/console/users", "/healthz"].map(route => ["GET", route, undefined, undefined]),
   ];
   assert.equal(count, expectedScopes.length);
   assert.deepEqual(readScopes.map(scope => JSON.stringify(scope)).sort(), expectedScopes.map(scope => JSON.stringify(scope)).sort());
@@ -254,17 +290,27 @@ test("the live API verifier reports missing privacy, incorrect CORS and anonymou
   await assert.rejects(verifyPublicApi(async (url, options) => {
     const response = apiResponseFixture(url, options);
     if (url.pathname === "/healthz") response.headers.delete("referrer-policy");
+    if (url.pathname === "/api/v1/health") response.headers.set("cache-control", "no-store=false");
     if (url.pathname === "/api/v1/charts/summaries") response.status = 200;
     if (options.headers.Origin === "null") response.headers.set("access-control-allow-origin", "null");
-    if (options.headers.Origin === "https://horosa.local") response.headers.set("access-control-allow-methods", "GET");
-    if (url.pathname.endsWith("/finish")) response.headers.delete("access-control-allow-credentials");
+    if (options.headers.Origin === "https://xuanyu.local") response.headers.set("access-control-allow-methods", "GET");
+    if (url.pathname === "/api/v2/ai/mode" && options.headers["Access-Control-Request-Method"] === "GET") {
+      response.headers.set("access-control-allow-methods", "GET, POST");
+    }
+    if (url.pathname.endsWith("/finish")) response.headers.set("access-control-allow-credentials", "true");
     if (url.pathname.endsWith("/start") && options.headers.Origin === "http://tauri.localhost") {
       response.headers.set("access-control-allow-credentials", "true");
+    }
+    if (url.pathname === "/api/v2/admin/console/users" && options.method === "OPTIONS") {
+      response.status = 204;
+      response.headers.set("access-control-allow-origin", apiWebOrigin);
     }
     return new Response(null, response);
   }), error => [
     /内部探针.*隐私/, /云档案.*HTTP 200/, /不透明来源.*来源/, /鸿蒙.*POST/,
     /网页 OAuth.*凭据/, /安装版 OAuth.*凭据/,
+    /V2 模型模式读取预检.*额外方法/,
+    /公开健康接口.*禁止缓存/, /V2 管理入口预检.*HTTP 204.*来源/,
   ].every(pattern => pattern.test(error.message)));
 });
 
@@ -292,15 +338,15 @@ test("the runtime scan uses distinct Compose digests and keeps scan findings dis
   assert.throws(() => verifyRuntimeImages("linux/amd64", () => ({ status: 0, stdout: "nginx:latest\n" })), /摘要/);
 });
 
-test("the published API and console share a pinned runtime within the cloud package's Node range", async () => {
-  const [api, console, cloudPackage, web] = await Promise.all([
+test("the published API and console share a pinned runtime within the workspace Node range", async () => {
+  const [api, console, rootPackage, web] = await Promise.all([
     "../../deploy/cloud-account/compose.yaml",
     "../../deploy/cloud-account/compose.admin.yaml",
-    "../../backend/cloud-node/package.json",
+    "../../package.json",
     "../../deploy/public-web/compose.yaml",
   ].map(relative => readFile(new URL(relative, import.meta.url), "utf8")));
   const nodeImages = [...(api + "\n" + console).matchAll(/^\s*image: (node:([\d.]+)-alpine@sha256:[a-f0-9]{64})\s*$/gm)];
-  const [min, upperMajor] = JSON.parse(cloudPackage).engines.node.match(/[\d.]+/g);
+  const [min, upperMajor] = JSON.parse(rootPackage).engines.node.match(/[\d.]+/g);
   assert.equal(nodeImages.length, 2);
   assert.equal(nodeImages[0][1], nodeImages[1][1]);
   const version = nodeImages[0][2];
@@ -330,7 +376,7 @@ test("detects a published file that kept the same URL with stale bytes", async (
 
 test("binds a formal release version to the corresponding source archive digest", () => {
   const names = ["index.html", "sw.js", "version.json", "astrodata/index.html", "astrodata/vendor/sql-wasm.wasm",
-    "engine/" + "0".repeat(24) + "-horosa.wasm", "assets/main.js", "assets/main.css"];
+    "engine/" + "0".repeat(24) + "-xuanyu.wasm", "assets/main.js", "assets/main.css"];
   const files = Object.fromEntries(names.map(name => [name, describeReleaseFile(name)]));
   const sourceFile = describeReleaseFile("source archive");
   const version = releaseVersion(files, { url: formalSource, file: sourceFile }, "worker");
@@ -368,7 +414,7 @@ async function writeFiles(root, files) {
 }
 
 async function webFixture(t) {
-  const workspace = await mkdtemp(path.join(tmpdir(), "horosa-release-"));
+  const workspace = await mkdtemp(path.join(tmpdir(), "xuanyu-release-"));
   t.after(() => rm(workspace, { recursive: true, force: true }));
   const root = path.join(workspace, "app");
   const version = "0123456789abcdef01234567";
@@ -385,7 +431,7 @@ async function webFixture(t) {
     "astrodata/astrodata-zh-vocab.json": "{}",
     ["astrodata/" + cssName]: colorCss,
     ["astrodata/" + jsName]: script,
-    ["engine/" + "0".repeat(24) + "-horosa.wasm"]: "small wasm fixture",
+    ["engine/" + "0".repeat(24) + "-xuanyu.wasm"]: "small wasm fixture",
   };
   const manifest = {
     schema: 1, version, source,
@@ -485,7 +531,7 @@ async function deployedResponse(options, url, { cacheControl = "no-store, max-ag
   const mime = { html: "text/html", js: "application/javascript", css: "text/css", json: "application/json",
     wasm: "application/wasm", svg: "image/svg+xml", png: "image/png", txt: "text/plain", xml: "application/xml" };
   const isApp = url.pathname.startsWith("/app/");
-  const isMissing = url.pathname === "/__horosa_release_missing__";
+  const isMissing = url.pathname === "/__xuanyu_release_missing__";
   const relative = url.pathname.slice(isApp ? "/app/".length : 1);
   const name = isMissing ? "404.html" : url.pathname.endsWith("/") ? relative + "index.html" : relative;
   const content = await readFile(path.join(isApp ? options.root : options.siteRoot, name));
@@ -519,7 +565,7 @@ test("checks deployed website directory routes, real 404, and uncached metadata 
     site: describeReleaseFile(await readFile(path.join(options.siteRoot, SITE_RELEASE_MANIFEST))).sha256,
   });
   assert.ok(visited.has("/en/download/"));
-  assert.ok(visited.has("/__horosa_release_missing__"));
+  assert.ok(visited.has("/__xuanyu_release_missing__"));
   assert.equal(visited.has("/en/download/index.html"), false);
 
   cacheControl = "public, max-age=300";
@@ -533,7 +579,7 @@ test("checks deployed website directory routes, real 404, and uncached metadata 
 
 test("rejects a version or entrypoint that changes after its first read while asset checks are running", async t => {
   const { options } = await deployedFixture(t);
-  const engine = "/app/engine/" + "0".repeat(24) + "-horosa.wasm";
+  const engine = "/app/engine/" + "0".repeat(24) + "-xuanyu.wasm";
   let switchPath;
   let changed;
   t.mock.method(globalThis, "fetch", async url => {

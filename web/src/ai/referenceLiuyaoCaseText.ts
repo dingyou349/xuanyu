@@ -11,7 +11,7 @@ import { JIANYAO_ROLE, JIANYAO_DONG_NOTE, jianYaoSpanText } from '../platform/li
 import { LIUYAO_PRESETS } from '../platform/liuyao/liuyaoSchools.js';
 import { guaLoreOf } from '../platform/liuyao/data/tianjiGuaLore.js';
 import { doctrineSummaryFor } from '../platform/liuyao/data/liuyaoDoctrineCache.js';
-import { liuyaoCoordinate, coordinateToNearestMinute } from '../platform/coordinateDegrees';
+import { parseCoordinateDegrees, coordinateToNearestMinute } from '../platform/coordinateDegrees';
 import { liuyaoGender, LIUYAO_GENDER_LABELS } from '../platform/liuyao/castFields';
 import type { GuaScripture } from '../platform/liuyao/guaScripture';
 import { buildLiuYaoSnapshotText, pushReferenceJue, type LiuYaoSnapshotInput } from '../renderers/liuyao/liuyaoSnapshotText';
@@ -32,11 +32,11 @@ function pushMdRows(lines, header, rows){
   rows.forEach(cells => lines.push(`| ${cells.map(c => c === undefined || c === null || c === '' ? '—' : `${c}`).join(' | ')} |`));
 }
 function coordinate(value, axis){
-  const n = liuyaoCoordinate(value, axis);
+  const n = parseCoordinateDegrees(value, axis);
   if(n === undefined) return '';
   const rounded = coordinateToNearestMinute(n, axis === 'longitude' ? 'e' : 'n', axis === 'longitude' ? 'w' : 's');
   // Do not round the recorded coordinates to a different calculation source.
-  return Math.abs(liuyaoCoordinate(rounded, axis) - n) < 1e-9 ? rounded : String(value);
+  return Math.abs(parseCoordinateDegrees(rounded, axis) - n) < 1e-9 ? rounded : String(value);
 }
 function fieldTime(params){
   const date = String(params.date || '').replace(/\//g, '-');
@@ -232,7 +232,7 @@ export function buildReferenceLiuyaoCaseText(input: LiuYaoSnapshotInput, scriptu
   const huGua = guaFromValues([values[1], values[2], values[3], values[2], values[3], values[4]]);
   const bianGua = guaFromValues(values.map((v, i) => cast.moving.includes(i + 1) ? 1 - v : v));
   const cuoGua = guaFromValues(values.map(v => 1 - v));
-  const zongGua = guaFromValues([...values].reverse());
+  const zongGua = guaFromValues(values.toReversed());
   lines.push('', '[卦象]', `本卦：${guaText(nowGua)}`);
   if(huGua) lines.push(`互卦：${guaText(huGua)}`);
   if(hasMoving && bianGua) lines.push(`之卦(变卦)：${guaText(bianGua)}`);
@@ -275,6 +275,5 @@ export function buildReferenceLiuyaoCaseText(input: LiuYaoSnapshotInput, scriptu
   }
   pushReferenceJue(lines, false);
   lines.push('', ...duanJueLines(a), '', ...zhanleiLines(a, nowGua.name, input.doctrine));
-  if(!input.doctrine) lines.push('断易天机占类断语：未取数（断语库未加载）');
   return lines.join('\n');
 }

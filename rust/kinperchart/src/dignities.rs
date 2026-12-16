@@ -3,7 +3,7 @@
 //! provenance（源码逐条对照）：
 //! - `flatlib-ctrad2/flatlib/dignities/tables.py`：`SIGN_LIST` / `CHALDEAN_FACES` /
 //!   `EGYPTIAN_TERMS` / `TETRABIBLOS_TERMS` / `LILLY_TERMS` / `ESSENTIAL_DIGNITIES` 原样转录
-//!   （后两张表由 `rust/horosa-western/resources/western-essential-original-tables.json` 取证）。
+//!   （后两张表由 `rust/xuanyu-western/resources/western-essential-original-tables.json` 取证）。
 //! - `flatlib/dignities/essential.py`：`getInfo` 九键、`SCORES`、`score`、`isPeregrine`；
 //!   `TABLE` / `TERMS` / `FACES` / `SCORES` 四个模块级全局就是请求级开关（push/pop 换符号）。
 //! - `astrostudy/perchart.py:445-473 push_request_terms`、`:530-545 push_request_trip`、
@@ -19,6 +19,9 @@
 pub const SIGN_LIST: [&str; 12] = [
     "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio",
     "Sagittarius", "Capricorn", "Aquarius", "Pisces",
+];
+pub const SEVEN_PLANETS: [&str; 7] = [
+    "Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn",
 ];
 
 /// 一座的界表（五段 `[星, 起度, 止度)`）。
@@ -501,7 +504,7 @@ fn score_of(dignity: &str) -> i32 {
     }
 }
 
-fn sign_index(sign: &str) -> Option<usize> {
+pub(crate) fn sign_index(sign: &str) -> Option<usize> {
     SIGN_LIST.iter().position(|s| *s == sign)
 }
 

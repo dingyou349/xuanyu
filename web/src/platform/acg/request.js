@@ -5,8 +5,7 @@
  */
 export class AcgBackendUnavailableError extends Error {
 	constructor(url) {
-		super('占星地图需要后端 /location/acg（原版 Python ACGraph.py + Swiss Ephemeris）计算线数据；'
-			+ '本仓未接入该通道 → 未取数，拒绝以近似算法冒充。请求地址: ' + url);
+		super('当前环境暂不支持在线加载占星地图数据，请稍后重试。');
 		this.name = 'AcgBackendUnavailableError';
 		this.url = url;
 	}

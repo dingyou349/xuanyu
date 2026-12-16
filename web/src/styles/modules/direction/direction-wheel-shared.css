@@ -1,0 +1,222 @@
+@layer components {
+/* Shared direction wheel palette tokens (ink/paper/snow), reference-wheelart framing, return coordinates & shared section dividers */
+.return-mobile-positions { display: none; }
+@media (max-width: 767px) {
+  .return-mobile-positions {
+    display: block;
+    margin: 8px 0 14px;
+    padding: 12px;
+    border: 1px solid var(--xy-border);
+    border-radius: 8px;
+    background: var(--xy-surface-raised);
+  }
+  .return-mobile-positions summary {
+    cursor: pointer;
+    min-height: 32px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--xy-text);
+  }
+  .return-mobile-positions h4 { margin: 12px 0 4px; font-size: 14px; color: var(--xy-accent); }
+  .return-mobile-positions ul { list-style: none; padding: 0; margin: 0; }
+  .return-mobile-positions li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--xy-border);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .return-mobile-positions li span:last-child { text-align: right; } }
+.return-location-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.return-location-actions button { width: 100%; min-width: 0; }
+.return-coordinate-fields { display: grid; gap: 8px; margin: 8px 0; }
+.return-coordinate-row {
+  display: grid;
+  grid-template-columns: 2.2em minmax(72px, 1.15fr) minmax(54px, 0.8fr) auto minmax(68px, 0.9fr) auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.return-coordinate-row select, .return-coordinate-row input { min-width: 0; width: 100%; padding-inline: 6px; font-variant-numeric: tabular-nums; }
+.return-coordinate-row input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+.return-coordinate-row input[type="number"]::-webkit-inner-spin-button, .return-coordinate-row input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.return-coordinate-fields > button { justify-self: start; }
+:root[data-theme="paper"] :is(.planetary-ages-chart,.prenatal-chart,.direction-return-wheel,.zr-chart) {
+  --ref-wheel-stroke: var(--xy-chart-stroke);
+  --ref-wheel-minute: var(--xy-chart-text-muted);
+  --ref-wheel-retro: var(--xy-chart-retro);
+  --ref-wheel-planet: var(--xy-chart-text);
+  --ref-wheel-su27-highlight: var(--xy-gold);
+  --ref-wheel-sign-Aries: var(--xy-chart-element-fire);
+  --ref-wheel-sign-Leo: var(--xy-chart-element-fire);
+  --ref-wheel-sign-Sagittarius: var(--xy-chart-element-fire);
+  --ref-wheel-sign-Taurus: var(--xy-chart-element-earth);
+  --ref-wheel-sign-Virgo: var(--xy-chart-element-earth);
+  --ref-wheel-sign-Capricorn: var(--xy-chart-element-earth);
+  --ref-wheel-sign-Gemini: var(--xy-chart-element-air);
+  --ref-wheel-sign-Libra: var(--xy-chart-element-air);
+  --ref-wheel-sign-Aquarius: var(--xy-chart-element-air);
+  --ref-wheel-sign-Cancer: var(--xy-chart-element-water);
+  --ref-wheel-sign-Scorpio: var(--xy-chart-element-water);
+  --ref-wheel-sign-Pisces: var(--xy-chart-element-water);
+  --ref-wheel-aspect-0: var(--xy-chart-aspect-0);
+  --ref-wheel-aspect-60: var(--xy-chart-aspect-60);
+  --ref-wheel-aspect-90: var(--xy-chart-aspect-90);
+  --ref-wheel-aspect-120: var(--xy-chart-aspect-120);
+  --ref-wheel-aspect-180: var(--xy-chart-aspect-180);
+}
+@media (max-width: 767px) {
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel):has(.reference-wheelart) { aspect-ratio: auto; }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel):has(.reference-wheelart) .pc-astro-wheel-container { padding: 6px; }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel):has(.reference-wheelart) .wheel-aspect-legend, :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel):has(.reference-wheelart) .wheel-toolbar [aria-label="日夜盘切换"], :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel):has(.reference-wheelart) .wheel-toolbar [aria-label="相位线切换"] {
+    display: none;
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel):has(.reference-wheelart) .wheel-art-badge-btn { min-height: 44px; }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart { padding: 0; }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .wheelart-board {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    container-type: inline-size;
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .wheelart-house-label { min-width: 0; }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .wheelart-roman-num, :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .south-house-roman {
+    font-size: clamp(7px,4cqw,18px);
+    line-height: 1.05;
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .wheelart-sign-badge {
+    width: auto;
+    height: auto;
+    gap: 1px;
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .wheelart-sign-badge.is-boxed {
+    padding: 1px 2px;
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .wheelart-sign-sym {
+    min-width: 0;
+    font-size: clamp(7px,3.8cqw,18px);
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .wheelart-cusp-text {
+    font-size: clamp(5px,2.25cqw,10px);
+    line-height: 1;
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .wheelart-anchor-box { min-height: 0; }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .wheelart-objects-grid { gap: 0; }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .wheelart-objects-grid.is-very-dense {
+    transform: none;
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .wheelart-obj-item {
+    gap: 1px;
+    line-height: 1.05;
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .wheelart-obj-glyph {
+    font-size: clamp(7px,3.2cqw,15px);
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .wheelart-obj-degree, :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .wheelart-obj-retro {
+    font-size: clamp(5px,2.25cqw,10px);
+    line-height: 1.05;
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .south-cell-header {
+    top: 3px;
+    left: 4px;
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .south-cusp-deg {
+    margin: 0;
+    font-size: clamp(6px,2cqw,12px);
+    line-height: 1.15;
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .south-sign-sym {
+    top: 2px;
+    right: 3px;
+    bottom: auto;
+    width: auto;
+    height: auto;
+    font-size: clamp(8px,3cqw,20px);
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .south-cell-objects {
+    inset: clamp(12px,calc(5px + 3.1625cqw),26px) 3px 2px;
+    gap: 1px 4px;
+    align-content: safe center;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  @supports not (scrollbar-width: none) {
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .south-cell-objects::-webkit-scrollbar {
+    display: none;
+  } }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .south-cell-objects .wheelart-obj-glyph {
+    font-size: clamp(7px,3.125cqw,19px);
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .south-cell-objects .wheelart-obj-degree, :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .south-cell-objects .wheelart-obj-retro {
+    font-size: clamp(5.5px,2cqw,12px);
+  }
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .south-center-box {
+    font-size: 12px;
+    line-height: 15px;
+  } }
+@media (min-width: 768px) and (max-width: 1023px) {
+  :is(.planetary-ages-chart,.decennials-chart,.prenatal-chart,.direction-return-wheel) .reference-wheelart .south-cell-objects {
+    inset: 26px 4px 2px;
+    gap: 1px 4px;
+    align-content: safe center;
+    overflow: auto;
+  } }
+.return-comparison-mobile-info { margin: 8px 0 0; border: 1px solid var(--xy-border); border-radius: 8px; }
+.return-comparison-mobile-info > summary { box-sizing: border-box; min-height: 44px; padding: 10px 12px; cursor: pointer; }
+.return-comparison-mobile-info-rows { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 0 12px 12px; }
+.timed-predictive-caption, .planetary-arc-caption, .planetary-ages-v3132 .planetary-ages-caption, .progression-control-caption, .decennials-v3132 .decennials-settings h3, .zr-v3132 .zr-settings h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.timed-predictive-caption::before, .timed-predictive-caption::after, .planetary-arc-caption::before, .planetary-arc-caption::after, .planetary-ages-v3132 .planetary-ages-caption::before, .planetary-ages-v3132 .planetary-ages-caption::after, .progression-control-caption::before, .progression-control-caption::after, .decennials-v3132 .decennials-settings h3::before, .decennials-v3132 .decennials-settings h3::after {
+  content: '';
+  height: 1px;
+  background: var(--xy-border);
+}
+.timed-predictive-caption::before, .planetary-arc-caption::before, .planetary-ages-v3132 .planetary-ages-caption::before, .progression-control-caption::before, .decennials-v3132 .decennials-settings h3::before {
+  width: 16px;
+}
+.timed-predictive-caption::after, .planetary-arc-caption::after, .planetary-ages-v3132 .planetary-ages-caption::after, .progression-control-caption::after, .decennials-v3132 .decennials-settings h3::after {
+  flex: 1;
+}
+@media (max-width: 767px) {
+  .return-comparison-mobile-info { margin: 6px 0 0; border-color: var(--xy-hairline); border-radius: var(--xy-radius-md); background: var(--xy-surface); }
+  .return-comparison-mobile-info > summary {
+    min-height: 34px;
+    padding: 6px 10px;
+    color: var(--xy-text-secondary);
+    font-size: 12.5px;
+    font-weight: 600;
+  } }
+.direction-long-table-scroll {
+  max-height: clamp(240px, 34vh, 360px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.direction-long-table-scroll:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: -2px;
+}
+@media (min-width: 1024px) {
+  .direction-long-table-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--prog-surface, var(--decl-surface, var(--xy-surface)));
+  }
+  :is(.zr-chart, .prenatal-chart, .decennials-chart, .planetary-ages-chart) .wheel-svg-viewport {
+    max-width: min(100%, var(--xy-wheel-max-size, 760px));
+    max-height: min(100%, var(--xy-wheel-max-size, 760px));
+  }
+}
+}

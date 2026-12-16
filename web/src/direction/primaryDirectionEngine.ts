@@ -68,6 +68,7 @@ export interface PdQueryParams {
   pdConverse?: number;
   pdAntiscia?: number;
   pdTerms?: number;
+  [key: string]: unknown;
   pdParallel?: number;
   pdRaptParallel?: number;
   pdTimeKeyCustom?: number | null;
@@ -339,20 +340,22 @@ export async function fetchPrimaryDirections(params: PdQueryParams): Promise<{
   // 桌面与网页统一走 astro_predictive_native（网页由 invokeAstroPredictiveNative 代理
   // POST /api/v1/predict/native）；失败则 fail-closed，不伪造事件。
   try{
-    const raw=await invokeAstroPredictiveNative<NativePdRows>('astro_predictive_native',{
+    const raw=await invokeAstroPredictiveNative<Partial<NativePdRows>&{pd?:[number,string,string,string,string][]}>('astro_predictive_native',{
       method:'primary_direction',params
     });
     // 端点层把引擎的 `pdlist` 改名为 `pd`，并按金标裁掉诊断键；两种形状都要吃。
-    const pdList=Array.isArray((raw as any)?.pdlist)?(raw as any).pdlist
-      :Array.isArray((raw as any)?.pd)?(raw as any).pd:null;
+    const pdList=Array.isArray(raw?.pdlist)?raw.pdlist
+      :Array.isArray(raw?.pd)?raw.pd:null;
     if(!raw||!pdList)throw Error('原生主限返回格式不完整');
     // 诊断键缺失时用请求参数回填（仅用于区间说明文案，不参与数值计算）。
     const res: NativePdRows = {
-      ...(raw as any),
+      count: raw.count ?? pdList.length,
+      limitations: raw.limitations ?? [],
+      ...raw,
       pdlist: pdList,
-      projection: (raw as any).projection ?? String((params as any).pdProjection||'ptolemy'),
-      pdFramework: (raw as any).pdFramework ?? String((params as any).pdFramework||'aspect'),
-      zodiacal: (raw as any).zodiacal ?? (Number((params as any).zodiacal)===1?'Sidereal':'Tropical'),
+      projection: raw.projection ?? String(params.pdProjection||'ptolemy'),
+      pdFramework: raw.pdFramework ?? String(params.pdFramework||'aspect'),
+      zodiacal: raw.zodiacal ?? (Number(params.zodiacal)===1?'Sidereal':'Tropical'),
     };
     const birthDateMs=civilInputMomentWallMs(`${params.date} ${params.time}`);
     const birthValid=Number.isFinite(birthDateMs)?birthDateMs:null;

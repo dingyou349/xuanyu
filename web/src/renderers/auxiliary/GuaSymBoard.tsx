@@ -1,10 +1,17 @@
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ExternalLink, Grid3X3 } from "lucide-react";
+import { FieldSelect } from "@/components/shared/FieldSelect";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { NativeSelect } from "@/components/ui/native-select";
 import { useEffect, useMemo, useState } from "react";
-import { safeLocalStorageGet, safeLocalStorageSet } from "../astroClassical/safeStorage.js";
+import { safeLocalStorageGet, safeLocalStorageSet } from "../shared/rendererStorage";
 import { auxiliaryReading } from "./AuxiliaryReading";
+import { DualPersonaStudioFrame } from "../../components/workbench/DualPersonaStudioFrame";
+import { StudioPlainInsightDeck } from "../../components/workbench/StudioPlainInsightDeck";
+import { buildCnTraditionPlainModel } from "./cntraditionPlainInsights";
+import { haptic } from "../../mobile/mobileHaptics";
+import { GuaHexagramMatrix } from "./GuaSymBoardMatrix";
 import {
   GUA8,
   GUA_TYPES,
@@ -70,8 +77,9 @@ function GuaPanel({ gua, label, empty }: { gua: Gua64 | undefined; label: string
                 <span className="text-sm font-normal text-xy-text-secondary">{gua.guaname ? `${gua.guaname} · ` : ""}{gua.abrname}</span>
               </h2>
               {gua.url ? (
-                <a href={gua.url} target="_blank" rel="noreferrer" className="group inline-block rounded-sm text-sm text-xy-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-xy-focus">
+                <a href={gua.url} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1 rounded-sm text-sm text-xy-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-xy-focus">
                   <span className="underline decoration-xy-accent/50 underline-offset-4 group-hover:decoration-xy-accent">{gua.desc}</span>
+                  <ExternalLink className="size-3.5 shrink-0 opacity-75 transition-opacity group-hover:opacity-100 motion-reduce:transition-none" aria-hidden="true" />
                 </a>
               ) : (
                 <p className="text-sm text-xy-text-secondary">{gua.desc}</p>
@@ -121,7 +129,7 @@ function loadGuaPreferences(): GuaPreferences {
   } catch { return empty; }
 }
 
-export function GuaSymBoard({ chart }: { chart?: any }) {
+export function GuaSymBoard({ chart }: { chart?: unknown }) {
   void chart;
   const [guaCatalog, setGuaCatalog] = useState<GuaCatalog | null>(null);
   const [meiyiCatalog, setMeiyiCatalog] = useState<MeiyiCatalog | null>(null);
@@ -130,6 +138,16 @@ export function GuaSymBoard({ chart }: { chart?: any }) {
   const [upName, setUpName] = useState(preferences.upName);
   const [downName, setDownName] = useState(preferences.downName);
   const [guaType, setGuaType] = useState(preferences.guaType);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showMatrix, setShowMatrix] = useState(!preferences.upName || !preferences.downName);
+
+  const selectHexPair = (nextUp: string, nextDown: string) => {
+    haptic("selection");
+    setUpName(nextUp);
+    setDownName(nextDown);
+    setGuaType(0);
+    setShowMatrix(false);
+  };
 
   useEffect(() => {
     try { safeLocalStorageSet(GUA_PREFERENCES_KEY, JSON.stringify({ upName, downName, guaType })); } catch { /* Selection stays usable when storage is unavailable. */ }
@@ -171,69 +189,127 @@ export function GuaSymBoard({ chart }: { chart?: any }) {
   const huUpGua = derived && meiyiCatalog ? meiyiCatalog.byYao[derived.hu.huUp] : undefined;
   const huDownGua = derived && meiyiCatalog ? meiyiCatalog.byYao[derived.hu.huDown] : undefined;
 
+  const plainBundle = useMemo(
+    () =>
+      buildCnTraditionPlainModel({
+        kind: "guasym",
+        guaSummary: currentGua
+          ? {
+              name: currentGua.name,
+              inverseName: currentInverse?.name,
+              huText: huUpGua && huDownGua ? `${huUpGua.name} / ${huDownGua.name}` : undefined,
+            }
+          : null,
+      }),
+    [currentGua, currentInverse, huUpGua, huDownGua],
+  );
+
   if (error) return <div className="p-2 sm:p-4"><ResultFeedback error={error} /></div>;
 
   return (
+    <DualPersonaStudioFrame
+      studio="cntradition"
+      title="八卦类象速查"
+      testId="cntradition-guasym-dual-studio"
+      guideSummary={plainBundle.model.guideLine}
+      commandCenter={<span className="text-xs text-xy-text-secondary">{plainBundle.model.headline}</span>}
+      getSummaryText={() => plainBundle.summaryText}
+      aiPrompt={plainBundle.model.aiPrompts[0]?.prompt}
+      plainDeck={({ setViewMode }) => (
+        <StudioPlainInsightDeck
+          model={plainBundle.model}
+          onSwitchToPro={() => setViewMode("pro")}
+          testId="cntradition-guasym-plain-deck"
+        />
+      )}
+    >
     <div className={auxiliaryReading.page}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <label className="inline-flex items-center gap-2 text-sm text-xy-text-secondary">
-          上卦
-          <NativeSelect
-            aria-label="上卦"
+        <div className="inline-flex items-center gap-2 text-sm text-xy-text-secondary">
+          <span>上卦</span>
+          <FieldSelect
+            ariaLabel="上卦"
+            density="compact"
             value={upName}
-            onChange={(event) => setUpName(event.target.value)}
-          >
-            <option value="">请选择</option>
-            {GUA8.map((gua) => (
-              <option key={`up-${gua.name}`} value={gua.name}>
-                {gua.name} -- {gua.abrname}
-              </option>
-            ))}
-          </NativeSelect>
-        </label>
-        <label className="inline-flex items-center gap-2 text-sm text-xy-text-secondary">
-          下卦
-          <NativeSelect
-            aria-label="下卦"
+            onChange={(next) => setUpName(next)}
+            options={[
+              { value: "", label: "请选择" },
+              ...GUA8.map((gua) => ({ value: gua.name, label: `${gua.name} -- ${gua.abrname}` })),
+            ]}
+          />
+        </div>
+        <div className="inline-flex items-center gap-2 text-sm text-xy-text-secondary">
+          <span>下卦</span>
+          <FieldSelect
+            ariaLabel="下卦"
+            density="compact"
             value={downName}
-            onChange={(event) => setDownName(event.target.value)}
-          >
-            <option value="">请选择</option>
-            {GUA8.map((gua) => (
-              <option key={`down-${gua.name}`} value={gua.name}>
-                {gua.name} -- {gua.abrname}
-              </option>
-            ))}
-          </NativeSelect>
-        </label>
+            onChange={(next) => setDownName(next)}
+            options={[
+              { value: "", label: "请选择" },
+              ...GUA8.map((gua) => ({ value: gua.name, label: `${gua.name} -- ${gua.abrname}` })),
+            ]}
+          />
+        </div>
         {upName && downName && (
-          <label className="inline-flex items-center gap-2 text-sm text-xy-text-secondary">
-            卦型
-            <NativeSelect
-              aria-label="卦型"
+          <div className="inline-flex items-center gap-2 text-sm text-xy-text-secondary">
+            <span>卦型</span>
+            <FieldSelect
+              ariaLabel="卦型"
+              density="compact"
               value={guaType}
-              onChange={(event) => setGuaType(Number(event.target.value))}
-            >
-              {GUA_TYPES.map((type) => (
-                <option key={type.value} value={type.value}>
-                  {type.label(upName, downName)}
-                </option>
-              ))}
-            </NativeSelect>
-          </label>
+              onChange={(next) => setGuaType(Number(next))}
+              options={GUA_TYPES.map((type) => ({ value: type.value, label: type.label(upName, downName) }))}
+            />
+          </div>
         )}
         <p className="flex flex-wrap gap-x-3 text-sm leading-relaxed text-xy-text-secondary">
           <span>上互卦 {huUpGua ? `${huUpGua.name} · ${huUpGua.abrname}` : "—"}</span>
           <span>下互卦 {huDownGua ? `${huDownGua.name} · ${huDownGua.abrname}` : "—"}</span>
         </p>
+        {derived && guaCatalog ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="min-h-11 sm:min-h-8 gap-1.5 text-xs"
+            aria-expanded={showMatrix}
+            onClick={() => setShowMatrix((open) => !open)}
+          >
+            <Grid3X3 className="size-3.5" aria-hidden="true" />
+            <span>{showMatrix ? "收起 8×8 速选网格" : "展开 8×8 速选网格"}</span>
+          </Button>
+        ) : null}
       </div>
 
       {!guaCatalog || !meiyiCatalog ? (
         <ResultFeedback loading loadingText="正在读取卦象数据…" className={auxiliaryReading.feedback} />
       ) : !derived ? (
-        <ResultFeedback status="分别选择上卦与下卦，查看所选卦与对照卦的取象。" className={auxiliaryReading.feedback} />
+        <>
+          <p role="status" className="text-sm text-xy-text-secondary">
+            分别选择上卦与下卦，或直接点选下方 8×8 六十四卦网格查阅正反卦与梅易类象。
+          </p>
+          <GuaHexagramMatrix
+            catalog={guaCatalog}
+            upName={upName}
+            downName={downName}
+            query={searchQuery}
+            onQueryChange={setSearchQuery}
+            onSelectPair={selectHexPair}
+          />
+        </>
       ) : (
         <>
+          {showMatrix ? (
+            <GuaHexagramMatrix
+              catalog={guaCatalog}
+              upName={upName}
+              downName={downName}
+              query={searchQuery}
+              onQueryChange={setSearchQuery}
+              onSelectPair={selectHexPair}
+            />
+          ) : null}
           <div className={auxiliaryReading.columns}>
             <GuaPanel gua={currentGua} label="所选卦" empty="本卦型在数据中没有对应卦。" />
             <GuaPanel gua={currentInverse} label="对照卦" empty="反卦列没有对应卦。" />
@@ -245,5 +321,6 @@ export function GuaSymBoard({ chart }: { chart?: any }) {
         </>
       )}
     </div>
+    </DualPersonaStudioFrame>
   );
 }

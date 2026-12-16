@@ -1,4 +1,4 @@
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { NativeSelect as ShadcnNativeSelect } from "@/components/ui/native-select";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import { Button as ShadcnButton } from "@/components/ui/button";
@@ -74,13 +74,13 @@ export function VedicRectificationRulesPanel(){
             typeof data.score==="number"&&data.fromLagna!==undefined:
           typeof data.score==="number"&&data.hits!==undefined
         );
-      if(!validShape){throw new Error("原生校时判据返回字段缺失，拒绝展示模拟结果。");}
+      if(!validShape){throw new Error("校时判据计算结果不完整，请稍后重试。");}
       setResult(data);
     }catch(e){setError(e instanceof Error?e.message:String(e));}
     finally{setLoading(false);}
   }
-  return <section aria-label="印度校时判据原生诊断" className="horosa-india-data-list"
-    style={{padding:12,borderTop:"1px solid var(--border-gold)",display:"grid",gap:8}}>
+  return <section aria-label="印度校时判据诊断" className="xuanyu-india-data-list"
+    style={{padding:12,borderTop:"1px solid var(--xy-border-strong)",display:"grid",gap:8}}>
     <h3 style={{fontSize:13,margin:0}}>出生时间校正 · 判据试算</h3>
     <p style={{fontSize:11,margin:0}}>这是校时算法的独立判据检验，
       并非完整的候选出生时间扫描和自动校时。请自行输入实测参数。</p>
@@ -138,10 +138,10 @@ export function VedicRectificationRulesPanel(){
       </label>
     </>}
     <ShadcnButton unstyled type="button" disabled={!valid||loading} onClick={()=>{void run();}}>
-      {loading?"Rust 判据计算中…":"计算校时判据"}
+      {loading?"正在计算校时判据…":"计算校时判据"}
     </ShadcnButton>
     {error&&<ResultFeedback  error={<>{error}</>} />}
-    {result&&<article aria-label="校时判据 Rust 结果">
+    {result&&<article aria-label="校时判据结果">
       {mode==="resolution_diagnostics"&&<p>
         步长{result.adequate?"充分":"可能跳过 KP 子主区间"}；
         最大上升位移：{String(result.maxLagnaDeltaDeg)}°；

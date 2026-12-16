@@ -1,16 +1,12 @@
-import { placeFrom, validPlace } from '../renderers/liureng/liurenSource';
 import { loadTongshuSettings } from '../platform/calendar/tongshuSettings';
+import { assertTimepointActive as cancelled, requireTimepointPlace, timepointMissing, timepointOrigin, type CaseTechniqueOutcome as Outcome } from './caseTechniqueComputation';
 
 type Technique = 'huangli' | 'tongshu';
-import type { CaseTechniqueOutcome as Outcome } from './caseTechniqueComputation';
-const cancelled = (signal?: AbortSignal) => { if (signal?.aborted) throw Error('计算已取消'); };
 
 /** Civil-date almanacs use the same local builders and settings as the calendar page. */
-export async function buildTimepointCalendar(chart: any, key: Technique, signal?: AbortSignal): Promise<Outcome> {
+export async function buildTimepointCalendar(chart: unknown, key: Technique, signal?: AbortSignal): Promise<Outcome> {
   try {
-    cancelled(signal);
-    const place = chart?.params && placeFrom(chart.params);
-    if (chart?.recordType !== 'case' || !place || !validPlace(place)) throw Error('缺少有效的起课时间、时区或地点');
+    const place = requireTimepointPlace(chart, signal);
     const date = /^(\d{1,4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(place.date);
     const year = Number(date?.[1]);
     if (!date || year < 1583 || year > 9998) throw Error('时间日课暂支持公历 1583 至 9998 年');
@@ -32,7 +28,6 @@ export async function buildTimepointCalendar(chart: any, key: Technique, signal?
     }
     if (/\bundefined\b|\bNaN\b/.test(text)) throw Error('日课包含无效数据');
     cancelled(signal);
-    const origin = chart?.aiSource?.namespace === 'quick' ? '即时起课' : '按事盘时间补算';
-    return { status: 'ready', content: text, sourceNote: `${origin}（民用日期${ymd}，时辰 ${place.time}）` };
-  } catch (error) { return { status: 'missing', content: `未提供：${error instanceof Error ? error.message : String(error)}` }; }
+    return { status: 'ready', content: text, sourceNote: `${timepointOrigin(chart)}（民用日期${ymd}，时辰 ${place.time}）` };
+  } catch (error) { return timepointMissing(error); }
 }

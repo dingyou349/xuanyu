@@ -1,7 +1,7 @@
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
-import { AstroWheel } from "../src/renderers/AstroWheel";
+import { AstroWheel } from "../src/renderers/astro/AstroWheel";
 
 const houses = Array.from({ length: 12 }, (_, i) => ({ id: `House${i + 1}`, lon: i * 30, size: 30 }));
 const wheel = (point: Record<string, unknown>) => ({ result: { chart: {

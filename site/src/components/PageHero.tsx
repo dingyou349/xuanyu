@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { RuleMark } from "./Ornaments";
 
 interface Props {
   eyebrow: string;
@@ -12,26 +11,13 @@ interface Props {
 
 export function PageHero({ eyebrow, title, lead, index, children, compact = false }: Props) {
   return (
-    <header className={`page-hero${compact ? " page-hero--compact" : ""}`}>
-      <div className="page-hero__meta">
-        <span className="eyebrow">{eyebrow}</span>
+    <header className={`page-hero${compact ? " page-hero--compact" : ""}`} aria-label={eyebrow}>
+      <div className="page-hero__heading">
+        <h1>{title}</h1>
         {index ? <span className="page-hero__index">{index}</span> : null}
       </div>
-      <div className="page-hero__grid">
-        <h1>
-          {title.split("，").map((part, index, parts) => (
-            <span className="page-hero__title-line" key={`${part}-${index}`}>
-              {part}
-              {index < parts.length - 1 ? "，" : ""}
-            </span>
-          ))}
-        </h1>
-        <div className="page-hero__support">
-          <p>{lead}</p>
-          {children}
-        </div>
-      </div>
-      <RuleMark />
+      <p className="page-hero__lead">{lead}</p>
+      {children ? <div className="page-hero__meta-slot">{children}</div> : null}
     </header>
   );
 }

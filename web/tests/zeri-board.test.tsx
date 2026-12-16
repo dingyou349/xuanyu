@@ -62,23 +62,23 @@ describe("择日外壳（ZeriBoard）", () => {
     fireEvent.click(screen.getByText("三式择日"));
     expect(await screen.findByText("三式合一（本时刻三盘）")).toBeVisible();
     fireEvent.click(screen.getByText("七政择日"));
-    expect(await screen.findByText("七政择日（原生 Swiss 星历）")).toBeVisible();
+    expect(await screen.findByText("七政择日")).toBeVisible();
     fireEvent.click(screen.getByText("印度择日"));
-    expect(await screen.findByText("印度择日（原生 Rust Jyotish）")).toBeVisible();
+    expect(await screen.findByText("印度择日")).toBeVisible();
   });
 
   it("缺参数（无 dateStr/timeStr）显式「未取数」：十个分册如实标注缺什么", async () => {
     const view = render(<ZeriBoard />);
     // 天星：条件保持可编辑，缺时间时提供输入提示。
     await screen.findByText("征象搜索");
-    expect(view.container.textContent).toContain("未取数");
+    expect(view.container.textContent).toContain("暂无数据");
     const snaps = collectMountedAiSnapshots();
-    expect(snaps.some((s) => s.id === "zeri.scan" && s.text.includes("未取数"))).toBe(true);
+    expect(snaps.some((s) => s.id === "zeri.scan" && s.text.includes("暂无数据"))).toBe(true);
     for (const tab of ["奇门择日", "八字择日", "太乙择日", "黄历择日", "紫微择日", "六壬择日", "三式择日", "七政择日", "印度择日"]) {
       __resetAiSnapshots();
       fireEvent.click(screen.getByText(tab));
-      await within(screen.getByRole("tabpanel", { name: tab })).findAllByText(/未取数/);
-      expect(view.container.textContent, `${tab} 未取数`).toContain("未取数");
+      await within(screen.getByRole("tabpanel", { name: tab })).findAllByText(/暂无数据/);
+      expect(view.container.textContent, `${tab} 暂无数据`).toContain("暂无数据");
       // 缺参数不注册快照（契约：无结果不注册）
       expect(collectMountedAiSnapshots(), `${tab} 缺参数不得注册快照`).toHaveLength(0);
     }
@@ -227,7 +227,7 @@ describe("五个分册面板：真实值 / AI 快照 / 未取数", () => {
     expect(screen.getByText("找局工作台（逐月分段扫描）与命中区间")).toBeTruthy();
     const snaps = collectMountedAiSnapshots();
     expect(snaps[0].id).toBe("zeri.scan");
-    expect(snaps[0].text).toContain("未取数");
+    expect(snaps[0].text).toContain("暂无数据");
     expect(snaps[0].text).toContain("compileTree");
   });
 });

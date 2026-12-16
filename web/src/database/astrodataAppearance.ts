@@ -7,4 +7,4 @@ const snowDeclarations = Object.entries(getPaperToneColors("snow")).map(([role, 
   return `--xy-${token}: ${color};`;
 }).join("\n");
 
-export const astrodataSnowCss = `:root[data-theme="paper"][data-horosa-tone="snow"] {\n${snowDeclarations}\n}`;
+export const astrodataSnowCss = `:root[data-theme="paper"][data-xuanyu-tone="snow"] {\n${snowDeclarations}\n}`;

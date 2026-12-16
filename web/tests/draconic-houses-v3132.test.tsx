@@ -1,24 +1,24 @@
 import React from "react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const { invoke, save, invalidate } = vi.hoisted(() => ({ invoke: vi.fn(), save: vi.fn(), invalidate: vi.fn() }));
 vi.mock("../src/direction/astroPredictiveNativeRpc", () => ({ invokeAstroPredictiveNative: invoke }));
 vi.mock("../src/ai/original/astro/derivedAstroSnapshot", () => ({ saveDerivedAstroSnapshot: save }));
 vi.mock("../src/ai/techniqueSnapshots", () => ({ invalidateTechniqueSnapshot: invalidate }));
-vi.mock("../src/renderers/AstroWheel", () => ({ AstroWheel: ({ chartData }: any) => <div aria-label="龙盘轮盘">{chartData.result.chart.objects[0].lon}</div> }));
-vi.mock("../src/renderers/AstroInfoDeck", () => ({ AstroInfoDeck: () => null }));
+vi.mock("../src/renderers/astro/AstroWheel", () => ({ AstroWheel: ({ chartData }: any) => <div aria-label="龙盘轮盘">{chartData.result.chart.objects[0].lon}</div> }));
+vi.mock("../src/renderers/astro/AstroInfoDeck", () => ({ AstroInfoDeck: () => null }));
 import { AuxiliaryDerivedLabs } from "../src/renderers/auxiliary/AuxiliaryDerivedLabs";
 import { AstroOriginalDerivedPanel } from "../src/direction/AstroOriginalDerivedPanel";
 import { classifyStorageKey } from "../src/renderers/astroClassical/storageKeyRegistry.js";
+import { writeStudioPinnedSidebar } from "../src/hooks/useStudioPreferences";
 import { chooseSelectOption } from "./helpers/select";
 
 const params = { date: "1990-01-01", time: "12:00:00", zone: "+08:00", lat: "39n54", lon: "116e24", hsys: 1, zodiacal: 0 };
 const chart = { kind: "astrology", name: "测试盘", params, result: { chart: { objects: [{ id: "Sun", lon: 280 }], houses: [{ id: "House1", lon: 10 }] } } };
 const response = (lon: number) => ({ nodeLon: 318.45, positions: [], conjunctions: [], chart: { params, chart: { objects: [{ id: "Sun", lon }], houses: [{ id: "House1", lon }] } } });
 const renderLab = () => render(<AuxiliaryDerivedLabs method="draconic" chart={chart} chartParams={params} sourceChart={chart} />);
-beforeEach(() => { localStorage.clear(); invoke.mockReset(); save.mockReset(); invalidate.mockReset(); });
-afterEach(() => cleanup());
+beforeEach(() => { localStorage.clear(); writeStudioPinnedSidebar("auxiliary", true); invoke.mockReset(); save.mockReset(); invalidate.mockReset(); });
 
 it("默认整宫，切换平移口径后重算并持久化与记录快照", async () => {
   invoke.mockImplementation(async (_name, { params }) => response(params.draconicHouses === "shift" ? 42 : 20));

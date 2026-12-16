@@ -2,14 +2,14 @@ import { LIUYAO_LINE_NAMES } from "./LiuYaoCastControls";
 import { InspectorSection } from "@/components/workbench/InspectorSection";
 
 type Yao = { zhi: string; wuxing: string; liuqin: string };
-type Move = { pos: number; ben: Yao; bian: Yao; huiTou?: Record<string, boolean> } & Record<string, unknown>;
+type Move = { pos: number; ben: Yao; bian: Yao; huiTou?: Record<string, boolean | undefined> } & Record<string, unknown>;
 type OverviewAnalysis = {
   shiYingRel?: { shiPos: number; yingPos: number; shiYao: Yao; yingYao: Yao; rel: string; note: string } | null;
   guaBianDuan?: { ben: string; bian: string; duan: string } | null;
   dongTai?: { tai: string; count: number; note: string };
   jianYao?: Array<Yao & { pos: number; moving: boolean; tags: string[] }>;
   dongBian?: { bianGua?: { name: string }; moves: Move[]; guaFuYin?: boolean; guaFanYin?: boolean;
-    blindEffects?: Array<{ from: number; to: number; rel: string; toLiuqin: string }> };
+    blindEffects?: Array<{ from: number; to: number; rel: string; toLiuqin: string }> } | null;
   shenSha?: { shaMap: Record<string, string[]>; perYao: Array<{ pos: number; shensha: string[] }> } | null;
 };
 

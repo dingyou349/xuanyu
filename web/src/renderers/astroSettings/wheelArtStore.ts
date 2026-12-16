@@ -20,7 +20,7 @@ export function writeWheelArt(value:SharedWheelArt){
  try{localStorage.setItem(GLOBAL_SETUP_STORAGE_KEY,JSON.stringify({...readRawGlobalSetup(),wheelArt}));}catch{/* storage may be unavailable */}
  if(typeof window!=='undefined')window.dispatchEvent(new Event(GLOBAL_SETTINGS_EVENT));
 }
-export function readRingStyle():SharedRingStyle{
+function readRingStyle():SharedRingStyle{
  return readRawGlobalSetup().chartStyle==='original'?'original':'current';
 }
 export function writeRingStyle(value:SharedRingStyle){

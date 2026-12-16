@@ -1,4 +1,8 @@
-import { beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
+afterEach(() => { vi.unstubAllGlobals(); });
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { LiuYaoNativeBoard } from '../src/renderers/liuyao/LiuYaoNativeBoard';
 import { __resetAiSnapshots, collectMountedAiSnapshots } from '../src/ai/snapshotRegistry';

@@ -1,0 +1,363 @@
+@layer components {
+  .xy-mobile-drawer {
+    --xy-drawer-width: min(316px, 84dvw);
+    --xy-drawer-backdrop: 0;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--xy-text);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    z-index: var(--xy-z-modal, 60);
+  }
+
+  .xy-mobile-drawer:not([open]) {
+    display: none;
+  }
+
+  .xy-mobile-drawer::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: color-mix(in oklab, var(--xy-bg-deep, var(--xy-text)) 42%, transparent);
+    opacity: var(--xy-drawer-backdrop);
+    transition: opacity 220ms var(--xy-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .xy-mobile-drawer.is-dragging::backdrop {
+    transition: none;
+  }
+
+  .xy-mobile-drawer-sheet {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: var(--xy-drawer-width);
+    height: 100svh;
+    max-height: 100dvh;
+    padding-top: max(10px, var(--xy-safe-top, 0px));
+    padding-left: env(safe-area-inset-left, 0px);
+    background: var(--xy-surface-sunken);
+    border-right: 1px solid var(--xy-hairline);
+    box-shadow: var(--xy-shadow-floating);
+    transform: translate3d(0, 0, 0);
+    transition: transform 240ms var(--xy-ease, cubic-bezier(0.22, 1, 0.36, 1));
+    overscroll-behavior: contain;
+  }
+
+  .xy-mobile-drawer.is-dragging .xy-mobile-drawer-sheet {
+    transition: none;
+  }
+
+  .xy-mobile-drawer-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 10px 8px 16px;
+  }
+
+  .xy-mobile-drawer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .xy-mobile-drawer-wordmark {
+    font-family: var(--xy-font-display);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--xy-text);
+  }
+
+  .xy-mobile-drawer-head-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .xy-mobile-drawer-icon-btn {
+    width: var(--xy-touch, 44px);
+    height: var(--xy-touch, 44px);
+    min-width: var(--xy-touch, 44px);
+    min-height: var(--xy-touch, 44px);
+    border-radius: var(--xy-radius-full);
+    color: var(--xy-text-secondary);
+  }
+
+  .xy-mobile-drawer-search-wrap {
+    flex: none;
+    padding: 0 14px 10px;
+  }
+
+  .xy-mobile-drawer-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-surface-raised);
+    color: var(--xy-text-muted);
+    font-family: var(--xy-font-ui);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .xy-mobile-drawer-scroll {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 10px 14px;
+    scrollbar-width: none;
+  }
+
+  .xy-mobile-drawer-spaces {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .xy-mobile-drawer-space-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--xy-radius-md);
+    background: transparent;
+    color: var(--xy-text);
+    font-family: var(--xy-font-ui);
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 140ms var(--xy-ease), color 140ms var(--xy-ease);
+  }
+
+  .xy-mobile-drawer-space-item.is-active {
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+    font-weight: 600;
+  }
+
+  .xy-mobile-drawer-history {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--xy-hairline);
+  }
+
+  .xy-mobile-drawer-history-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .xy-mobile-drawer-group-label {
+    padding: 2px 12px 4px;
+    font-family: var(--xy-font-ui);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--xy-text-muted);
+  }
+
+  .xy-mobile-drawer-chat-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 42px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: var(--xy-radius-md);
+    background: transparent;
+    color: var(--xy-text-secondary);
+    font-family: var(--xy-font-prose);
+    font-size: 14.5px;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .xy-mobile-drawer-chat-row:active {
+    background: var(--xy-surface);
+    color: var(--xy-text);
+  }
+
+  .xy-mobile-drawer-chat-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .xy-mobile-drawer-utils {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--xy-hairline);
+  }
+
+  .xy-mobile-drawer-util-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--xy-radius-md);
+    background: transparent;
+    color: var(--xy-text-secondary);
+    font-family: var(--xy-font-ui);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .xy-mobile-drawer-foot {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px max(14px, var(--xy-safe-bottom, 0px));
+    border-top: 1px solid var(--xy-hairline);
+    background: var(--xy-surface-sunken);
+  }
+
+  .xy-mobile-drawer-profile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 12px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface);
+    color: var(--xy-text);
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .xy-mobile-drawer-profile-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .xy-mobile-drawer-profile-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--xy-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .xy-mobile-drawer-profile-meta {
+    font-size: 12px;
+    color: var(--xy-text-muted);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .xy-mobile-drawer-profile-cta {
+    flex: none;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--xy-accent);
+  }
+
+  .xy-mobile-drawer-theme {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 2px;
+  }
+
+  .xy-mobile-drawer-theme-label {
+    font-size: 12.5px;
+    color: var(--xy-text-muted);
+  }
+
+  .xy-mobile-drawer-theme-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .xy-mobile-drawer-theme-btn {
+    min-width: 48px;
+    min-height: 36px;
+    padding: 0 11px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-full);
+    background: transparent;
+    color: var(--xy-text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .xy-mobile-drawer-theme-btn.is-active {
+    border-color: var(--xy-accent);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+    font-weight: 600;
+  }
+
+  .xy-mobile-drawer-account {
+    display: flex;
+    align-items: center;
+  }
+
+  .xy-mobile-drawer-sheet :focus-visible {
+    outline: 2px solid var(--xy-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-mobile-drawer::backdrop,
+    .xy-mobile-drawer-sheet {
+      transition: none;
+    }
+  }
+  @starting-style {
+    .xy-mobile-drawer[open] .xy-mobile-drawer-sheet {
+      transform: translate3d(-100%, 0, 0);
+    }
+    .xy-mobile-drawer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}

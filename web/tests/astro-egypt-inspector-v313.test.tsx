@@ -1,7 +1,7 @@
 import React from "react";
 import { beforeEach, expect, it } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { AstroInfoDeck } from "../src/renderers/AstroInfoDeck";
+import { AstroInfoDeck } from "../src/renderers/astro/AstroInfoDeck";
 
 const chart = { result: { chart: { objects: [
   { id: "Asc", lon: 93.46 }, { id: "Sun", lon: 354.04 }, { id: "Moon", lon: 169.49 },
@@ -33,13 +33,13 @@ it("参考埃及页从上升旬开始，七项口径在设置页可修改并持�
   expect(selects).toHaveLength(7);
   for (const select of selects) {
     expect(select).toHaveAttribute("data-native-dropdown");
-    expect(select).toHaveClass("m-0", "min-h-[34px]", "min-w-0", "flex-1");
+    expect(select.closest('[data-slot="native-select-wrapper"]')).toHaveClass("m-0", "min-h-[34px]", "min-w-0", "flex-1");
   }
   fireEvent.change(within(controls).getByLabelText("埃及星钟法"), { target: { value: "transit" } });
   fireEvent.change(within(controls).getByLabelText("埃及历法锚点"), { target: { value: "nabonassar" } });
   fireEvent.change(within(controls).getByLabelText("埃及Petosiris 模数"), { target: { value: "30" } });
   fireEvent.click(within(panel).getByRole("tab", { name: "星钟" }));
-  expect(within(panel).getByText(/星钟\(E4\)·过中天星钟/)).toBeInTheDocument();
+  expect(within(panel).getByText(/星钟.*过中天星钟/)).toBeInTheDocument();
   fireEvent.click(within(panel).getByRole("tab", { name: "数字占" }));
   expect(within(panel).getByText(/模:mod 30/)).toBeInTheDocument();
   unmount();
@@ -59,7 +59,7 @@ it("参考旬环使用占星符号和短名，名录按三种传统分列", () =
   const ring = within(panel).getByLabelText("三十六旬环");
   const first = within(ring).getByTitle("白羊1 0–10° · Khent-kheru · 主星火");
   expect(first.querySelector('.astro-zodiac-glyph[data-zodiac-sign="Aries"]')).toBeInTheDocument();
-  expect(first.querySelector('span[style*="font-family"]')).toBeInTheDocument();
+  expect(first.querySelector('[data-planet-id="Mars"]')).toBeInTheDocument();
   expect(first.textContent).not.toContain("♈");
   const table = within(panel).getByRole("table", { name: "埃及36旬全名录" });
   expect(within(table).getAllByRole("columnheader").map(header => header.textContent)).toEqual(
@@ -88,7 +88,7 @@ it("旬塔罗在参考信息栏显示符号与本盘短名，表格可独立横�
   const table = within(panel).getByRole("table", { name: "埃及旬星塔罗表" });
   const rows = within(table).getAllByRole("row");
   expect(rows).toHaveLength(37);
-  expect(within(rows[1]).getAllByRole("cell")[2].querySelector('span[style*="font-family"]')).not.toBeNull();
+  expect(within(rows[1]).getAllByRole("cell")[2].querySelector('[data-planet-id="Mars"]')).not.toBeNull();
   expect(rows[1]).not.toHaveTextContent("Mars");
   expect(rows[25]).toHaveTextContent("射手1");
   expect(rows[31]).toHaveTextContent("水瓶1");
@@ -124,14 +124,14 @@ it("参考星名和占星地理使用原版名称，并保留本盘星体所在�
   render(<AstroInfoDeck chartData={chart} initialTab="egypt" referenceTabsOnly persistNatalSnapshot={false} />);
   const panel = screen.getByLabelText("埃及占星三十六旬");
   fireEvent.click(within(panel).getByRole("tab", { name: "星名" }));
-  expect(within(panel).getByRole("heading", { name: "五星与恒星埃及名(E9)" })).toBeInTheDocument();
+  expect(within(panel).getByRole("heading", { name: "五星与恒星埃及名" })).toBeInTheDocument();
   const planets = within(panel).getByRole("table", { name: "埃及五星埃及名" });
   const mercury = within(planets).getAllByRole("row")[1];
   expect(mercury).toHaveTextContent("水星");
-  expect(within(mercury).getAllByRole("cell")[0].querySelector('span[style*="font-family"]')).not.toBeNull();
+  expect(within(mercury).getAllByRole("cell")[0].querySelector('[data-planet-id="Mercury"]')).not.toBeNull();
 
   fireEvent.click(within(panel).getByRole("tab", { name: "占星地理" }));
-  expect(within(panel).getByRole("heading", { name: "占星地理(E3)" })).toBeInTheDocument();
+  expect(within(panel).getByRole("heading", { name: "占星地理" })).toBeInTheDocument();
   const table = within(panel).getByRole("table", { name: "埃及占星地理表" });
   const rows = within(table).getAllByRole("row");
   expect(rows).toHaveLength(13);
@@ -150,7 +150,7 @@ it("参考护符页呈现可判定的上升、月亮旬及其择时说明", () =
   render(<AstroInfoDeck chartData={otherChart} initialTab="egypt" referenceTabsOnly persistNatalSnapshot={false} />);
   const panel = screen.getByLabelText("埃及占星三十六旬");
   fireEvent.click(within(panel).getByRole("tab", { name: "护符" }));
-  expect(within(panel).getByRole("heading", { name: "赫尔墨斯护符(E6)" })).toBeInTheDocument();
+  expect(within(panel).getByRole("heading", { name: "赫尔墨斯护符" })).toBeInTheDocument();
   const timing = within(panel).getByLabelText("埃及护符择时");
   expect(timing).toHaveTextContent("上升正当第 2 旬（白羊2）");
   expect(timing).toHaveTextContent("月行第 33 旬（水瓶3）");

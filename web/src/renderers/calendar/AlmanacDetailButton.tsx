@@ -8,12 +8,16 @@ export function AlmanacDetailButton({ target, children, desktop = false }: {
   children: ReactNode;
   desktop?: boolean;
 }) {
-  return <Button type="button" variant="ghost" size="sm" className="calendar-detail-link" data-all-sizes={desktop || undefined} onClick={() => {
-    const panel = target.current;
-    if (!panel) return;
-    panel.scrollIntoView?.({ block: "start", behavior: preferredScrollBehavior() });
-    panel.focus({ preventScroll: true });
-  }}>
-    {children}<ArrowDown aria-hidden="true" data-icon="inline-end" />
-  </Button>;
+  return (
+    <div className="calendar-detail-link-wrap" data-all-sizes={desktop || undefined}>
+      <Button type="button" variant="ghost" size="sm" className="calendar-detail-link" data-all-sizes={desktop || undefined} onClick={() => {
+        const panel = target.current;
+        if (!panel) return;
+        panel.scrollIntoView?.({ block: "start", behavior: preferredScrollBehavior() });
+        panel.focus({ preventScroll: true });
+      }}>
+        {children}<ArrowDown aria-hidden="true" data-icon="inline-end" />
+      </Button>
+    </div>
+  );
 }

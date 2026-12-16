@@ -1,8 +1,8 @@
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { BaZiLuckFlowPanel } from "../src/renderers/BaZiLuckFlowPanel";
-import { fetchBaziNativeFlow } from "../src/renderers/baziNativeFlowBridge";
+import { BaZiLuckFlowPanel } from "../src/renderers/bazi/BaZiLuckFlowPanel";
+import { fetchBaziNativeFlow } from "../src/renderers/bazi/baziNativeFlowBridge";
 
 const renders = vi.hoisted(() => ({ groups: {} as Record<string, number> }));
 
@@ -20,8 +20,8 @@ vi.mock("@/components/ui/radio-group", async (importOriginal) => {
   };
 });
 
-vi.mock("../src/renderers/baziNativeFlowBridge", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/renderers/baziNativeFlowBridge")>()),
+vi.mock("../src/renderers/bazi/baziNativeFlowBridge", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../src/renderers/bazi/baziNativeFlowBridge")>()),
   fetchBaziNativeFlow: vi.fn(async (kind: string, params: any) => {
     if (kind === "days") return Array.from({ length: 28 }, (_, i) => ({
       year: params.year, month: params.month, day: i + 1, ganzi: "甲子",
@@ -109,10 +109,10 @@ describe("八字流盘切换性能", () => {
     render(<BaZiLuckFlowPanel baziResult={baziResult} />);
     await screen.findByRole("radiogroup", { name: "流时" });
     fireEvent.click(screen.getByRole("radio", { name: /^2021 / }));
-    await waitFor(() => expect(screen.getByText("2021年 辛丑")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/2021年 辛丑/)).toBeTruthy());
     await screen.findByRole("radiogroup", { name: "流时" });
     fireEvent.click(within(screen.getByRole("radiogroup", { name: "流年" })).getByRole("radio", { name: /^2020 / }));
-    await waitFor(() => expect(screen.getByText("2020年 庚子")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/2020年 庚子/)).toBeTruthy());
     await screen.findByRole("radiogroup", { name: "流时" });
 
     const days = screen.getByRole("radiogroup", { name: "流日" });

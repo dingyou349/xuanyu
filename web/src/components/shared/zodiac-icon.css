@@ -1,0 +1,45 @@
+@layer components {
+/* ==========================================================================
+   十二星座高定精雕矢量图标系统 — 三态容器样式（四元素色值由 v2/wuxing-tokens.css 提供）
+   遵循 web/DESIGN.md 硬规则 #1：正文与表格默认 inherit（素雅文字色），
+   星盘与核心锚点徽章显式启用 tone="element"。
+   ========================================================================== */
+
+.xy-zodiac-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.14em;
+  line-height: 1;
+  color: inherit;
+  shape-rendering: geometricPrecision;
+}
+
+.xy-zodiac-icon--medallion,
+.xy-zodiac-icon--seal {
+  vertical-align: middle;
+}
+
+.xy-zodiac-icon--accent {
+  color: var(--xy-accent);
+}
+
+.xy-zodiac-icon--muted {
+  color: var(--xy-text-muted);
+}
+
+.xy-zodiac-icon--element[data-zodiac-element="fire"] {
+  color: var(--xy-zodiac-fire);
+}
+
+.xy-zodiac-icon--element[data-zodiac-element="earth"] {
+  color: var(--xy-zodiac-earth);
+}
+
+.xy-zodiac-icon--element[data-zodiac-element="air"] {
+  color: var(--xy-zodiac-air);
+}
+
+.xy-zodiac-icon--element[data-zodiac-element="water"] {
+  color: var(--xy-zodiac-water);
+}
+}

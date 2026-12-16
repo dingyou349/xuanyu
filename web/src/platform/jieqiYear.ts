@@ -1,4 +1,4 @@
-import type { SolarTermItem } from "../renderers/fenZhiEngine";
+import type { SolarTermItem } from "./fenzhi/fenZhiEngine";
 import { createNativeTableCache } from "./nativeTableCache";
 
 export const SOLAR_TERMS_24 = [

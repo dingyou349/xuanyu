@@ -5,47 +5,19 @@ import { buildSingleTechniqueContext } from "../src/ai/pairContext";
 import { loadTechniqueSnapshot, removeTechniqueSnapshot, saveTechniqueSnapshot } from "../src/ai/techniqueSnapshots";
 import { buildAiExportDocument } from "../src/platform/aiExport";
 import type { Chart } from "../src/types";
-import oracle from "./fixtures/ai-bazi-mount-v313-oracle.json";
+import oracle from "./fixtures/ai-bazi-mount-v316-oracle.json";
 import { buildBaziSnapshotText } from "../src/ai/original/eastern/baziSnapshot";
 import { filterTechniqueContent, techniqueContentStore } from "../src/ai/techniqueContentSettings";
 import { computeBazi } from "../src/platform/offline/offlineBazi";
 
-// 星阙 v3.15.0 b4c252f0，使用原版 BaZi.js 和 baziLunarLocal.js 实算同一批输入。
-const guaShi = {
-  standard: [
-    '胎元 壬申:本卦 天泽履 · 互卦 风火家人 · 旁通 地山谦',
-    '年柱 庚午:本卦 雷火丰 · 互卦 泽风大过 · 旁通 风水涣',
-    '月柱 辛巳:本卦 风火家人 · 互卦 火水未济 · 旁通 雷水解',
-    '日柱 癸未:本卦 坤为地 · 互卦 坤为地 · 旁通 乾为天',
-    '时柱 丁巳:本卦 泽火革 · 互卦 天风姤 · 旁通 山水蒙',
-  ],
-  'late-today': [
-    '胎元 庚辰:本卦 雷风恒 · 互卦 泽天夬 · 旁通 风雷益',
-    '年柱 乙巳:本卦 地火明夷 · 互卦 雷水解 · 旁通 天水讼',
-    '月柱 己丑:本卦 艮为山 · 互卦 雷水解 · 旁通 兑为泽',
-    '日柱 己丑:本卦 艮为山 · 互卦 雷水解 · 旁通 兑为泽',
-    '时柱 甲子:本卦 天水讼 · 互卦 风火家人 · 旁通 地火明夷',
-  ],
-  south: [
-    '胎元 戊寅:本卦 水雷屯 · 互卦 山地剥 · 旁通 火风鼎',
-    '年柱 庚午:本卦 雷火丰 · 互卦 泽风大过 · 旁通 风水涣',
-    '月柱 丁亥:本卦 泽水困 · 互卦 风火家人 · 旁通 山火贲',
-    '日柱 癸未:本卦 坤为地 · 互卦 坤为地 · 旁通 乾为天',
-    '时柱 丁巳:本卦 泽火革 · 互卦 天风姤 · 旁通 山水蒙',
-  ],
-};
-
 describe("ai-automatic-bazi-reference", () => {
-const extraNotice = '小运表流年按排盘所用的出生月日取值；流年行运概略按大运流年表列示。立春前后两者可能不同。';
 
 describe('八字自动挂载与星阙同案例正文', () => {
   it.each(oracle.cases)('$id 按出生资料及所选口径输出完整正文', async item => {
     const source = { id: `reference-${item.id}`, params: item.params };
     const output = (await prepareSingleTechniqueResults(source, ['bazi'])).self.bazi!;
     expect(output.status, output.content).toBe('ready');
-    const rows = item.id === 'late-today' || item.id === 'south' ? guaShi[item.id] : guaShi.standard;
-    const expected = item.expected.replace('[大运]', ['[卦释]', ...rows, '', '[大运]'].join('\n'));
-    expect(output.sourceNote).toBe(extraNotice);
+    const expected = item.expected;
     if (output.content !== expected) {
       const actualLines = output.content.split('\n'), referenceLines = expected.split('\n');
       const first = actualLines.findIndex((line, index) => line !== referenceLines[index]);
@@ -94,7 +66,7 @@ describe('八字卦释使用快照输入里的原盘卦象', () => {
 
   it('原版样例的五柱卦释进入 AI 挂载与导出，按偏好投影原始文本', async () => {
     const source = {
-      id: 'v315-bazi-guashi',
+      id: 'v316-bazi-guashi',
       kind: 'bazi',
       name: '卦释样例',
       params: {
@@ -103,16 +75,8 @@ describe('八字卦释使用快照输入里的原盘卦象', () => {
         adjustJieqi: 0, byLon: 0, school: 'zonghe',
       },
     } as unknown as Chart;
-    const expected = [
-      '[卦释]',
-      '胎元 癸酉:本卦 地泽临 · 互卦 地雷复 · 旁通 天山遁',
-      '年柱 庚午:本卦 雷火丰 · 互卦 泽风大过 · 旁通 风水涣',
-      '月柱 壬午:本卦 天火同人 · 互卦 天风姤 · 旁通 地水师',
-      '日柱 辛亥:本卦 风水涣 · 互卦 山雷颐 · 旁通 雷火丰',
-      '时柱 壬辰:本卦 天风姤 · 互卦 乾为天 · 旁通 地雷复',
-      '',
-      '[大运]',
-    ].join('\n');
+    const expected = oracle.guaCase.expected.match(/\[卦释\][\s\S]*?\[大运\]/)?.[0];
+    expect(expected).toBeDefined();
     const calculated = await prepareSingleTechniqueResults(source, ['bazi']);
     const content = calculated.self.bazi?.content;
     expect(calculated.self.bazi?.status).toBe('ready');

@@ -224,7 +224,7 @@ describe("埃及页行为金标回放（原版模块冻结 → 移动端逐字�
 
   it("原版随包件（众神/恒星表）声明的原版 sha256 与 fixture 冻结一致", async () => {
     const gods = await readFile(path.resolve(process.cwd(), "src/platform/zeri/egyptianGods.js"), "utf8");
-    const fixedStars = await readFile(path.resolve(process.cwd(), "src/platform/election/fixedStars.js"), "utf8");
+    const fixedStars = await readFile(path.resolve(process.cwd(), "src/platform/horary/fixedStars.js"), "utf8");
     const fixtGods = (oracle.cases as any[]).find((c) => c.fn === "shaZeriGods");
     const fixtFs = (oracle.cases as any[]).find((c) => c.fn === "sha");
     expect(gods).toContain(fixtGods.expected);

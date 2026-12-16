@@ -4,7 +4,8 @@ import {buildIndiaTransitRequest,indiaTransitRequestKey} from '../platform/india
 import {getIndiaTransitEntry,loadIndiaTransit} from '../platform/india/indiaTransitStore';
 import {readIndiaTableSettings,resolveIndiaTransitSelection} from '../platform/india/indiaTableSettings';
 
-type Data=Record<string,any>;
+type Data=Record<string,unknown>;
+const asRec=(v:unknown):Data=>v&&typeof v==='object'&&!Array.isArray(v)?(v as Data):{};
 export const INDIA_SNAPSHOT_MODULES=['indiachart','indiachart_current','vedic','nakshatra','dasha','indiazeri'];
 export function indiaTableCalculationFingerprint(keys:readonly string[]){
   if(!keys.some(key=>INDIA_SNAPSHOT_MODULES.includes(key)))return null;
@@ -28,7 +29,8 @@ export function indiaSnapshotFields(params:Data):Data{
 /** India calculation forces sidereal/India houses, while the reference's
  * duplicated generic information uses the original record's western fields. */
 export function indiaReferenceSnapshotFields(params:Data,source:Data):Data{
-  const record={...source?.params?.options,...source?.params,...source?.settings,...source?.settings?.india};
+  const srcParams=asRec(source?.params),srcSettings=asRec(source?.settings);
+  const record={...asRec(srcParams.options),...srcParams,...srcSettings,...asRec(srcSettings.india)};
   return {...indiaSnapshotFields(params),hsys:{value:record.hsys??1},zodiacal:{value:record.zodiacal??0}};
 }
 

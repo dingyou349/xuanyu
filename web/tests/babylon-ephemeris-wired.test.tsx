@@ -1,6 +1,6 @@
 import React from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, waitFor } from "@testing-library/react";
 
 /**
  * 巴比伦「实算历象」（朔望/邻近食/NA·KUR）接线：
@@ -88,9 +88,6 @@ beforeEach(() => {
     throw new Error(`unexpected endpoint ${endpoint}`);
   });
 });
-afterEach(() => {
-  cleanup();
-});
 
 describe("巴比伦实算历象 · shim 取数适配", () => {
   it("原生环境：/astroextra/ephemeris 走 Rust 端点并回 {Result} 形；请求体同原版键", async () => {
@@ -154,6 +151,6 @@ describe("巴比伦快照 · 取数失败 fail-closed", () => {
     }, { timeout: 8000 });
     const snap = collectAiSnapshots().find((s: any) => s.id === "babylon.chart")!;
     expect(snap.text).not.toContain("出生前最近满月");
-    expect(snap.text).toMatch(/实算历象[\s\S]*未取数|未取数[\s\S]*实算历象/);
+    expect(snap.text).toMatch(/实算历象[\s\S]*暂无数据|暂无数据[\s\S]*实算历象/);
   });
 });

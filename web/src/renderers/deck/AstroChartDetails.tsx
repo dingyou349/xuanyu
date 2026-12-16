@@ -1,17 +1,17 @@
 import { Table } from "@/components/ui/table";
 import {Fragment,useEffect,useMemo,useRef,useState} from 'react';
 import {Button} from '@/components/ui/button';
-import {XQSelect} from '../../components/xq-ui/XQSelect';
+import {FieldSelect} from '../../components/shared/FieldSelect';
 import {invokeAstroPredictiveNative} from '../../direction/astroPredictiveNativeRpc';
 import {sourceSignature} from '../../ai/sourceIdentity';
 import {detailSettings,options,variants,facesOptions,lunarOptions,midpointOptions,mundoOptions,notifyChartDetailSettingsChanged,type DetailSettings,type Variant,type Faces,type LunarMethod,type MidpointCoord,type MundoSystem} from './astroChartDetailSettings';
-import {buildVerifiedAstroRadix} from '../astroOriginalRadixParams';
+import {buildVerifiedAstroRadix} from '../astro/astroOriginalRadixParams';
 import './astro-chart-details.css';
 
 import {type PerfectionRow,type AstroDynes,type Details,signs,aspectNames,dyneAspectNames,point,starName,sevenOrder,motionNames,sacredNames,beamsNames,lonLabel,signed,signedFixed,degreeHeaders,degreeValues,sectColumns,persianColumns,accidentalColumns,statGroups,validPerfections,validDetails} from './astroChartDetailsCore';
 
 /** Tables are computed from a verified natal source; stale or partial responses are never shown. */
-export function AstroChartDetails({chartData}:{chartData:any}) {
+export function AstroChartDetails({chartData}:{chartData:unknown}) {
  const {params,hasBirth,reason}=useMemo(()=>buildVerifiedAstroRadix(chartData),[chartData]);
  const [settings,setSettings]=useState<DetailSettings>(()=>detailSettings.load() as DetailSettings);
  const {detailTable:table,detailVariant:variant,detailFaces:faces,detailMidpoint:midpointCoord,detailMundo:mundoSystem,detailLunar:lunarMethod}=settings;
@@ -60,12 +60,12 @@ export function AstroChartDetails({chartData}:{chartData:any}) {
  },[perfectionKey,hasBirth,table]);
  return <section className="astro-chart-details" aria-label="盘面细节">
   <div className="astro-chart-details-controls" role="group" aria-label="细节表与计算口径">
-  <div className="astro-chart-details-primary"><XQSelect ariaLabel="盘面细节表" value={table} options={options} onChange={value=>selectSetting('detailTable',value)}/></div>
-  {(table==='topics'||table==='accidental'||table==='hyleg'||table==='perfections'||table==='temperament'||table==='bindhu'||table==='stats'||table==='cuspAspects'||table==='starAspects'||table==='degrees'||table==='midpoints'||table==='hourAspects'||table==='inMundo'||table==='sect')&&<XQSelect ariaLabel="细节计算版本" value={variant} options={variants} onChange={value=>selectSetting('detailVariant',value)}/>}
-  {(table==='topics'||table==='accidental'||table==='hyleg'||table==='temperament'||table==='degrees'||table==='slavery'||table==='persian'||table==='receptions'||table==='relations')&&<XQSelect ariaLabel="细节面的算法" value={faces} options={facesOptions} onChange={value=>selectSetting('detailFaces',value)}/>}
-  {table==='midpoints'&&<XQSelect ariaLabel="中点坐标" value={midpointCoord} options={midpointOptions} onChange={value=>selectSetting('detailMidpoint',value)}/>}
-  {table==='inMundo'&&<XQSelect ariaLabel="世俗位置算法" value={mundoSystem} options={mundoOptions} onChange={value=>selectSetting('detailMundo',value)}/>}
-  {table==='lunarDays'&&<XQSelect ariaLabel="月亮日算法" value={lunarMethod} options={lunarOptions} onChange={value=>selectSetting('detailLunar',value)}/>}
+  <div className="astro-chart-details-primary"><FieldSelect ariaLabel="盘面细节表" value={table} options={options} onChange={value=>selectSetting('detailTable',value)}/></div>
+  {(table==='topics'||table==='accidental'||table==='hyleg'||table==='perfections'||table==='temperament'||table==='bindhu'||table==='stats'||table==='cuspAspects'||table==='starAspects'||table==='degrees'||table==='midpoints'||table==='hourAspects'||table==='inMundo'||table==='sect')&&<FieldSelect ariaLabel="细节计算版本" value={variant} options={variants} onChange={value=>selectSetting('detailVariant',value)}/>}
+  {(table==='topics'||table==='accidental'||table==='hyleg'||table==='temperament'||table==='degrees'||table==='slavery'||table==='persian'||table==='receptions'||table==='relations')&&<FieldSelect ariaLabel="细节面的算法" value={faces} options={facesOptions} onChange={value=>selectSetting('detailFaces',value)}/>}
+  {table==='midpoints'&&<FieldSelect ariaLabel="中点坐标" value={midpointCoord} options={midpointOptions} onChange={value=>selectSetting('detailMidpoint',value)}/>}
+  {table==='inMundo'&&<FieldSelect ariaLabel="世俗位置算法" value={mundoSystem} options={mundoOptions} onChange={value=>selectSetting('detailMundo',value)}/>}
+  {table==='lunarDays'&&<FieldSelect ariaLabel="月亮日算法" value={lunarMethod} options={lunarOptions} onChange={value=>selectSetting('detailLunar',value)}/>}
   </div>
   <p className="astro-chart-details-note">{table==='topics'?'灵魂、子女、职业等十九个专题按尊贵计分，最高分为该题主星。':
    table==='accidental'?'按宫位、行速、日下状态、相位和尊贵等分项计分；同分按星序取命主星。':

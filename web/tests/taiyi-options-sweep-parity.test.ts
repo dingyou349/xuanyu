@@ -117,12 +117,17 @@ describe("太乙显示盘装配 · 与参考端同序（后端盘为底 + 流派
   });
 
   it("流派非默认：覆盖层盖在**后端盘**上，不是本地盘", () => {
+    const basePalaceSnapshot = structuredClone(backendPan.palace16);
     const r = resolveTaiyiDisplayPan({ backendPan, localPan, school: { wenchang: "重留" } });
     expect(r.source).toBe("backend");
     expect(r.schoolApplied).toBe(true);
-    // applyTaiyiSchool 返回浅拷贝：_origin 保留 = 底盘确实是后端盘
-    expect(r.pan._origin).toBe("backend");
-    expect(r.pan.palace16).toBe(backendPan.palace16);
+    // v3.16.1 applyTaiyiSchool 基于后端底盘重建 palace16 且不篡改原对象
+    expect(r.pan!._origin).toBe("backend");
+    expect(r.pan!.taiyiPalace).toBe("艮");
+    expect(r.pan!.palace16).toHaveLength(17);
+    expect((r.pan!.palace16 as Row[]).find((row: Row) => row.palace === "艮")?.items).toContain("太乙");
+    expect((r.pan!.palace16 as Row[]).find((row: Row) => row.palace === "酉")?.items ?? []).not.toContain("太乙");
+    expect(backendPan.palace16).toEqual(basePalaceSnapshot);
   });
 
   it("流派全默认：等价空操作，盘面引用不变（原版语义）", () => {
@@ -160,11 +165,11 @@ describe("太乙显示盘装配 · 与参考端同序（后端盘为底 + 流派
       });
       expect(r.source).toBe("backend");
       expect(r.degraded).toBe(false);
-      const shown = new Map((r.pan.palace16 as Row[]).map((row) => [String(row.palace), sorted(new Set(row.items ?? []))]));
+      const shown = new Map((r.pan!.palace16 as Row[]).map((row) => [String(row.palace), sorted(new Set(row.items ?? []))]));
       const want = new Map(c.reference.palace16.map((row) => [String(row.palace), sorted(new Set(row.items ?? []))]));
       expect([...shown.keys()].sort()).toEqual([...want.keys()].sort());
       for (const [palace, items] of want) expect(shown.get(palace), `${c.id} 第「${palace}」宫`).toEqual(items);
-      expect(r.pan.palaceMarks).toEqual(c.reference.palaceMarks);
+      expect(r.pan!.palaceMarks).toEqual(c.reference.palaceMarks);
     });
   }
 });
@@ -172,7 +177,7 @@ describe("太乙显示盘装配 · 与参考端同序（后端盘为底 + 流派
 describe("太乙后端请求体 · 契约形状回归", () => {
   // 这个请求体写错过两次，且错法都是「静默退化」：契约判 INVALID_INPUT → 恒 400 →
   // 调用侧 catch 吞掉 → 界面退回本地装配盘，看着有盘、其实已经不是参考端那张。
-  // 契约见 rust/horosa-contract/src/lib.rs::validate 与 TAIYI_FIELDS。
+  // 契约见 rust/xuanyu-contract/src/lib.rs::validate 与 TAIYI_FIELDS。
   const req = buildTaiyiBackendRequest({
     params: {
       date: "1990-01-01",

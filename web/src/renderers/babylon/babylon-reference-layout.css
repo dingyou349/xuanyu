@@ -1,9 +1,10 @@
+@layer components {
 .babylon-reference .babylon-reference-nav {
   flex: 0 0 auto;
 }
 
 @media (min-width: 1024px) {
-  .aux-subchart-stage--babylon > .babylon-reference {
+  .aux-subchart-stage--babylon .babylon-reference {
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
@@ -57,7 +58,7 @@
   }
 
   .babylon-reference .babylon-horoscope-layout > .babylon-reference-wheel > div {
-    max-inline-size: min(100cqi, 100cqb);
+    max-inline-size: min(100cqi, 100cqb, var(--xy-wheel-max-size, 760px));
   }
 
   .babylon-reference .babylon-horoscope-layout > .babylon-reference-readout {
@@ -70,4 +71,5 @@
   .babylon-reference-canvas .babylon-reference-wheel {
     border: 0;
   }
+}
 }

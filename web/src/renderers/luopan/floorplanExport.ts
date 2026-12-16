@@ -1,4 +1,4 @@
-import type { MarkerItem } from "./luopanConstants";
+import { calculatePalaceDirection, type MarkerItem } from "./luopanConstants";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MARKER_COLOR: Record<MarkerItem["status"], string> = {
@@ -52,4 +52,108 @@ export function serializeFloorPlan(svg: SVGSVGElement, markers: MarkerItem[]): s
   }
   copy.appendChild(layer);
   return new XMLSerializer().serializeToString(copy);
+}
+
+export function resolveExportThemeBackground(): string {
+  if (typeof window === "undefined" || typeof document === "undefined") return "#181512";
+  const styles = window.getComputedStyle(document.documentElement);
+  const surface = styles.getPropertyValue("--xy-surface").trim() || styles.getPropertyValue("--xy-bg").trim();
+  if (surface) return surface;
+  return document.documentElement.dataset.theme === "paper" ? "#FCF9F2" : "#181512";
+}
+
+export function buildFloorplanMarker(
+  id: string,
+  markerKind: string,
+  x: number,
+  y: number,
+  center: number,
+  isDoor = false,
+): MarkerItem {
+  const typeLabel = isDoor
+    ? "入户门 (气)"
+    : markerKind === "door_qi"
+      ? "入户门 (气)"
+      : markerKind === "bedroom"
+        ? "主卧 (纳气)"
+        : markerKind === "kitchen"
+          ? "厨房 (火位)"
+          : markerKind === "toilet"
+            ? "卫生间 (水位)"
+            : markerKind === "balcony"
+              ? "阳台 (纳气口)"
+              : "客厅 (聚气)";
+  const calc = calculatePalaceDirection(x, y, center, center);
+  const isShui = markerKind === "toilet" || (!isDoor && calc.status === "shui");
+  const isQi = isDoor || markerKind === "door_qi" || markerKind === "bedroom" || calc.status === "qi";
+  return {
+    id,
+    type: typeLabel,
+    x,
+    y,
+    direction: `${calc.dir} ${calc.palace}`,
+    status: isShui ? "shui" : isQi ? "qi" : "neutral",
+  };
+}
+
+export function exportFloorPlanPng(
+  svg: SVGSVGElement,
+  markers: MarkerItem[],
+  onResult: (msg: { text: string; tone: "success" | "danger" }) => void,
+): void {
+  try {
+    const svgData = serializeFloorPlan(svg, markers);
+    const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 680;
+      canvas.height = 680;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = resolveExportThemeBackground();
+        ctx.fillRect(0, 0, 680, 680);
+        ctx.drawImage(img, 0, 0, 680, 680);
+        const pngUrl = canvas.toDataURL("image/png");
+        const a = document.createElement("a");
+        a.download = `fengshui-plan-${Date.now()}.png`;
+        a.href = pngUrl;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        onResult({ text: "PNG 标注图已导出。", tone: "success" });
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      onResult({ text: "PNG 导出失败，请稍后重试。", tone: "danger" });
+    };
+    img.src = url;
+  } catch {
+    onResult({ text: "PNG 导出异常，请检查浏览器下载权限。", tone: "danger" });
+  }
+}
+
+export function exportFloorPlanSvg(
+  svg: SVGSVGElement,
+  markers: MarkerItem[],
+  onResult: (msg: { text: string; tone: "success" | "danger" }) => void,
+): void {
+  try {
+    const svgData = serializeFloorPlan(svg, markers);
+    const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+    const a = document.createElement("a");
+    a.download = `fengshui-plan-${Date.now()}.svg`;
+    a.href = url;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    onResult({ text: "SVG 标注图已导出。", tone: "success" });
+  } catch {
+    onResult({ text: "SVG 导出异常，请检查浏览器下载权限。", tone: "danger" });
+  }
 }

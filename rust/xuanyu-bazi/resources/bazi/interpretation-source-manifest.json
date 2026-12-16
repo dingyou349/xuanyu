@@ -1,0 +1,29 @@
+{
+  "method": "Static data constants evaluated from unchanged original UI modules. Calculation results live only in the test oracle.",
+  "sources": [
+    {
+      "file": "astrostudyui/src/utils/baziTiaoHou.js",
+      "sha256": "87d64d4fcafcf08be7b6c12d094532abe8fc10bb54bdfa5a47a8aa12e05925cb"
+    },
+    {
+      "file": "astrostudyui/src/utils/baziZaGe.js",
+      "sha256": "95dd6663cc3298ada257e649031932d3eb02f182b54befd4eaacaf6f2dd25ed4"
+    },
+    {
+      "file": "astrostudyui/src/utils/baziWuxing.js",
+      "sha256": "23848191de8b9fad06decdd7cd2a6425f5092d016e8c330e582e6fb6121b465b"
+    },
+    {
+      "file": "astrostudyui/src/utils/baziGejuYongShen.js",
+      "sha256": "c76c05b15c6a1b3d57b89f8ada622a45cee62731afcc17b8ff6082a94d0e8048"
+    },
+    {
+      "file": "astrostudyui/src/utils/baziFenYe.js",
+      "sha256": "073b774713c39e1af68d6e0a9a97fca3b07cebe2ceaf37365b975c92a6819aa8"
+    }
+  ],
+  "tables": {
+    "file": "interpretation-source-tables.json",
+    "sha256": "e465f4ca975b4a89a805a2c9d0d6553e02ee8ffd91cc7b1964414ff25d169342"
+  }
+}

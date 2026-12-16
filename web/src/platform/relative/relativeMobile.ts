@@ -165,10 +165,14 @@ export function partnerToOriginalParams(birth: RelativePartnerBirth, gender?: un
 }
 
 /** 原生响应 → 盘体（与既有合盘面板同键：result.chart / Result.chart / chart）。 */
-export function nativeChartBody(response: unknown): Record<string, any> | null {
-  const root = response as any;
-  const chart = root?.result?.chart ?? root?.Result?.chart ?? root?.chart;
-  return chart && typeof chart === "object" ? chart : null;
+export function nativeChartBody(response: unknown): Record<string, unknown> | null {
+  const asObj = (v: unknown): Record<string, unknown> | null =>
+    v && typeof v === "object" ? (v as Record<string, unknown>) : null;
+  const root = asObj(response);
+  const result = asObj(root?.result);
+  const Result = asObj(root?.Result);
+  const chart = result?.chart ?? Result?.chart ?? root?.chart;
+  return chart && typeof chart === "object" ? (chart as Record<string, unknown>) : null;
 }
 
 /** 原生本命盘响应 → 真实星位表（objects 数组；缺日月拒绝，与既有合盘面板同律）。 */
@@ -176,8 +180,10 @@ export function chartPointsFromNative(response: unknown): ChartPoint[] {
   const objects = nativeChartBody(response)?.objects;
   if (!Array.isArray(objects)) return [];
   return objects
-    .filter((o: any) => o && typeof o.id === "string" && typeof o.lon === "number" && Number.isFinite(o.lon))
-    .map((o: any) => ({ id: o.id as string, lon: o.lon as number }));
+    .filter((o): o is { id: string; lon: number } =>
+      Boolean(o && typeof o === "object" && typeof (o as { id?: unknown }).id === "string"
+        && typeof (o as { lon?: unknown }).lon === "number" && Number.isFinite((o as { lon: number }).lon)))
+    .map((o) => ({ id: o.id, lon: o.lon }));
 }
 
 /** 原生本命盘响应 → 四轴/宫头黄经（时空中点盘盘体摘录用；缺则空，不补造）。 */
@@ -187,13 +193,15 @@ export function chartAxisPoints(response: unknown): ChartPoint[] {
   const angles = chart?.angles;
   if (Array.isArray(angles)) {
     for (const angle of angles) {
-      if (angle && typeof angle.id === "string" && typeof angle.lon === "number") out.push({ id: angle.id, lon: angle.lon });
+      const rec = angle && typeof angle === "object" ? (angle as { id?: unknown; lon?: unknown }) : null;
+      if (rec && typeof rec.id === "string" && typeof rec.lon === "number") out.push({ id: rec.id, lon: rec.lon });
     }
   }
   const houses = chart?.houses;
   if (Array.isArray(houses)) {
     for (const house of houses) {
-      if (house && typeof house.id === "string" && typeof house.lon === "number") out.push({ id: house.id, lon: house.lon });
+      const rec = house && typeof house === "object" ? (house as { id?: unknown; lon?: unknown }) : null;
+      if (rec && typeof rec.id === "string" && typeof rec.lon === "number") out.push({ id: rec.id, lon: rec.lon });
     }
   }
   return out;

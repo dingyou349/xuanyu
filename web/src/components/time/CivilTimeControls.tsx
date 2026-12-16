@@ -1,13 +1,21 @@
 import { useId, type ComponentProps, type ReactNode, type RefObject } from "react";
-import { MapPin, Minus, Plus } from "lucide-react";
+import { ChevronRight, MapPin, Minus, Plus } from "lucide-react";
+import { cn } from "@/design/cn";
 import { Button, buttonVariants } from "../ui/button";
 import { Input } from "../ui/input";
-import { XQSelect } from "../xq-ui";
+import { FieldSelect } from "../shared";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import type { AstroCivilStep } from "../../renderers/astroSettings/astroCivilStep";
-import { coordinateToNearestMinute, liuyaoCoordinate } from "../../platform/coordinateDegrees";
+import { parseCoordinateDegrees } from "../../platform/coordinateDegrees";
 import { civilStepOptions, GENDER_OPTIONS, numericTimeBasisOptions } from "./civilTimeOptions";
-import "./CivilTimeControls.css";
+import "./civil-time-controls.css";
+
+function formatDegreeMinute(value: number, positive: string, negative: string): string {
+  const totalMinutes = Math.round(Math.abs(value) * 60);
+  const degrees = Math.floor(totalMinutes / 60);
+  const minutes = String(totalMinutes % 60).padStart(2, "0");
+  return `${degrees}°${minutes}′${value < 0 ? negative : positive}`;
+}
 
 type StepperProps = {
   label?: string;
@@ -26,23 +34,24 @@ type StepperProps = {
   nowLabel?: string;
   nowAriaLabel?: string;
   applyAriaLabel?: string;
+  applyVariant?: "default" | "outline" | "secondary";
   portalContainer?: RefObject<HTMLElement | null>;
 };
 
 /** Presentation only: staged and immediate callers keep their own commit semantics. */
 export function CivilTimeStepper({label = "", step, onStepChange, onShift, onNow, onApply, disabled = false,
   nowDisabled = disabled, applyDisabled = disabled, stepOptions, backwardLabel, forwardLabel, stepLabel,
-  nowLabel = "此刻", nowAriaLabel, applyAriaLabel, portalContainer}: StepperProps) {
+  nowLabel = "此刻", nowAriaLabel, applyAriaLabel, applyVariant = "default", portalContainer}: StepperProps) {
   return <div className="civil-time-stepper" role="group" aria-label={`${label}时间微调`} data-civil-time-action>
     <Button size="sm" variant="outline" type="button" className="civil-time-shift" title="倒退"
       aria-label={backwardLabel ?? `${label}时间向前`} disabled={disabled} onClick={() => onShift(-1)}><Minus aria-hidden="true" size={14} /></Button>
-    <XQSelect ariaLabel={stepLabel ?? `${label}时间步长`} value={step} onChange={onStepChange} disabled={disabled}
+    <FieldSelect ariaLabel={stepLabel ?? `${label}时间步长`} value={step} onChange={onStepChange} disabled={disabled}
       options={civilStepOptions(stepOptions, step)} portalContainer={portalContainer} />
     <Button size="sm" variant="outline" type="button" className="civil-time-shift" title="前进"
       aria-label={forwardLabel ?? `${label}时间向后`} disabled={disabled} onClick={() => onShift(1)}><Plus aria-hidden="true" size={14} /></Button>
     {(onNow || onApply) && <span className="civil-time-step-actions">
       {onNow && <Button size="sm" variant="outline" type="button" aria-label={nowAriaLabel} disabled={nowDisabled} onClick={onNow}>{nowLabel}</Button>}
-      {onApply && <Button size="sm" type="button" className="civil-time-apply" aria-label={applyAriaLabel} disabled={applyDisabled} onClick={onApply}>确定</Button>}
+      {onApply && <Button size="sm" variant={applyVariant} type="button" className={cn("civil-time-apply", applyVariant === "default" && "border-[color-mix(in_srgb,var(--xy-accent)_46%,transparent)] bg-xy-accent-soft text-xy-accent shadow-none hover:border-xy-accent hover:bg-xy-accent hover:text-xy-accent-contrast")} aria-label={applyAriaLabel} disabled={applyDisabled} onClick={onApply}>确定</Button>}
     </span>}
   </div>;
 }
@@ -73,29 +82,30 @@ export function CivilPlaceField({ label = "地点", cityName, latitude, longitud
     longitude?: string | number;
     coordinateLabel?: string;
   }) {
-  const lat = liuyaoCoordinate(latitude, "latitude");
-  const lon = liuyaoCoordinate(longitude, "longitude");
+  const lat = parseCoordinateDegrees(latitude, "latitude");
+  const lon = parseCoordinateDegrees(longitude, "longitude");
   const coordinates = lat !== undefined && lon !== undefined
-    ? `${coordinateToNearestMinute(lon, "e", "w")} · ${coordinateToNearestMinute(lat, "n", "s")}`
+    ? `${formatDegreeMinute(lon, "E", "W")} · ${formatDegreeMinute(lat, "N", "S")}`
     : "坐标未设置";
   return <div className="civil-place-field">
     {label && <span className="civil-time-label">{label}</span>}
     <Button type="button" variant="outline" size="sm" aria-haspopup="dialog"
       className={["civil-place-trigger", className].filter(Boolean).join(" ")} {...props}>
-      <MapPin size={14} aria-hidden="true" />
+      <span className="civil-place-pin" aria-hidden="true"><MapPin size={14} /></span>
       <span className="civil-place-copy">
         <strong title={cityName}>{cityName || "未命名地点"}</strong>
         <small>{coordinateLabel ?? coordinates}</small>
       </span>
+      <ChevronRight className="civil-place-chevron" size={15} aria-hidden="true" />
     </Button>
   </div>;
 }
 
 export function NumericTimeBasisSelect({value, onChange, meanSolar = true, legacy = true, hasLongitude = true,
-  ...props}: Omit<ComponentProps<typeof XQSelect<number>>, "value" | "options" | "onChange"> & {
+  ...props}: Omit<ComponentProps<typeof FieldSelect<number>>, "value" | "options" | "onChange"> & {
   value: number | string; onChange: (value:number) => void; meanSolar?: boolean; legacy?: boolean; hasLongitude?: boolean;
 }) {
-  return <XQSelect {...props} value={Number(value)} onChange={onChange} options={numericTimeBasisOptions({meanSolar,legacy,hasLongitude})} />;
+  return <FieldSelect {...props} value={Number(value)} onChange={onChange} options={numericTimeBasisOptions({meanSolar,legacy,hasLongitude})} />;
 }
 
 /** A controlled timestamp also accepts an incomplete draft; the owner validates on apply. */

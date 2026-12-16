@@ -23,10 +23,12 @@ import type { PcChart } from "../src/pc/contract";
 import type { ArchiveRecord } from "../src/archive/types";
 import completePc from "../../pc-contract/fixtures/complete-natal.json";
 import { a, b, calculate, chart, delayRouteRead, resultAnchor, resultAnchorEl, server, uploads, waitForResultAnchor } from "./helpers/archiveUiHarness";
+import { deliverOAuthReturnToOpener } from "../src/auth/oauthReturnChannel";
 
-const openOAuthAuthorization = vi.hoisted(() => vi.fn(async (_provider: string, _url: string) => true));
+const fakeTab = () => ({ closed: false, location: { href: "about:blank", replace: vi.fn() }, close: vi.fn() } as unknown as Window);
+const openOAuthAuthorization = vi.hoisted(() => vi.fn(async (_provider: string, _url: string, _tab?: Window) => true));
 vi.mock("../src/auth/openOAuthAuthorization", async (original) => ({
-  ...await original<object>(), openOAuthAuthorization, reserveOAuthAuthorizationTab: () => null,
+  ...await original<object>(), openOAuthAuthorization, reserveOAuthAuthorizationTab: () => fakeTab(),
 }));
 
 it("local save commits, survives logout and reopens offline after component reload", async () => {
@@ -82,6 +84,8 @@ it("GitHub login resumes the pending save only after an explicit new upload clic
   vi.stubGlobal("crypto", webcrypto);
   server();
   const fallback = window.fetch;
+  const attemptId = "11111111-1111-4111-8111-111111111111";
+  const returnTicket = "G".repeat(43);
   const authorizationUrl = "https://github.com/login/oauth/authorize?client_id=synthetic&state=state-only";
   let challenge = "";
   let finishes = 0;
@@ -92,17 +96,23 @@ it("GitHub login resumes the pending save only after an explicit new upload clic
     if (input.endsWith("/start")) {
       const body = JSON.parse(String(init.body));
       challenge = body.challenge;
-      expect(body).toEqual({ intent: "login", challenge: expect.stringMatching(/^[\w-]{43}$/) });
-      return Response.json({ attemptId: "synthetic-attempt", authorizationUrl, expiresIn: 300 });
+      expect(body).toEqual({
+        intent: "login",
+        challenge: expect.stringMatching(/^[\w-]{43}$/),
+        webReturnUrl: `${window.location.origin}/`,
+      });
+      return Response.json({ attemptId, authorizationUrl, expiresIn: 300 });
     }
     finishes++;
     const body = JSON.parse(String(init.body));
-    expect(body).toEqual({ attemptId: "synthetic-attempt", verifier: expect.stringMatching(/^[\w-]{43}$/),
-      ...(finishes === 1 ? {} : { completionCode: finishes === 2 ? "ABCDEFGHJK24" : "ABCDEFGHJK23" }) });
+    expect(body).toEqual({
+      attemptId,
+      verifier: expect.stringMatching(/^[\w-]{43}$/),
+      ...(body.returnTicket ? { returnTicket } : {}),
+    });
     expect(createHash("sha256").update(body.verifier).digest("base64url")).toBe(challenge);
     expect(authorizationUrl).not.toContain(body.verifier);
-    if (finishes === 1) return Response.json({ status: "confirmation-required" });
-    if (finishes === 2) return Response.json({ code: "OAUTH_CONFIRMATION_INVALID" }, { status: 403 });
+    if (!body.returnTicket) return Response.json({ status: "pending" });
     return Response.json({ status: "signed-in", session: a });
   });
 
@@ -111,25 +121,17 @@ it("GitHub login resumes the pending save only after an explicit new upload clic
   fireEvent.click(screen.getByRole("button", { name: "保存到云端" }));
   const auth = within(await screen.findByRole("dialog", { name: "欢迎回来" }));
   fireEvent.click(await auth.findByRole("button", { name: "使用 GitHub 登录" }));
-  const code = await auth.findByLabelText("GitHub 授权确认码");
-  expect(code).toHaveFocus();
+  await auth.findByText(/请在新打开的 GitHub 页面完成确认/);
+  expect(auth.queryByLabelText(/确认码/)).toBeNull();
   expect(finishes).toBe(1);
-  expect(openOAuthAuthorization).toHaveBeenCalledExactlyOnceWith("github", authorizationUrl);
+  expect(openOAuthAuthorization).toHaveBeenCalledOnce();
   expect(getSession()).toBeNull();
   expect(uploads).toHaveLength(0);
-  fireEvent.change(code, { target: { value: "abcd-efgh-jk" } });
-  fireEvent.click(auth.getByRole("button", { name: "确认授权" }));
-  expect(await auth.findByRole("alert")).toHaveTextContent("请输入 12 位确认码");
-  expect(finishes).toBe(1);
-  fireEvent.change(code, { target: { value: "abcd-efgh-jk24" } });
-  fireEvent.click(auth.getByRole("button", { name: "确认授权" }));
-  expect(await auth.findByRole("alert")).toHaveTextContent("确认码不正确");
-  expect(getSession()).toBeNull();
-  expect(uploads).toHaveLength(0);
-  fireEvent.change(code, { target: { value: "abcd - efgh jk23" } });
-  fireEvent.click(auth.getByRole("button", { name: "确认授权" }));
+
+  const acked = await deliverOAuthReturnToOpener({ provider: "github", attemptId, returnTicket });
+  expect(acked).toBe(true);
   await screen.findByText("登录成功");
-  expect(finishes).toBe(3);
+  expect(finishes).toBe(2);
   expect(getSession()).toEqual(a);
   expect(uploads).toHaveLength(0);
   fireEvent.click(await screen.findByRole("button", { name: "保存到云端" }));
@@ -195,9 +197,9 @@ it("validates the password confirmation before registration and retains the emai
   const login = within(await screen.findByRole("dialog", { name: "欢迎回来" }));
   fireEvent.change(login.getByLabelText("邮箱"), { target: { value: "REGISTER@EXAMPLE.TEST" } });
   fireEvent.click(login.getByRole("button", { name: /立即注册/ }));
-  const form = within(await screen.findByRole("dialog", { name: "创建你的账号" }));
+  const form = within(await screen.findByRole("dialog", { name: "邮箱注册" }));
   expect(form.getByLabelText("邮箱")).toHaveValue("REGISTER@EXAMPLE.TEST");
-  fireEvent.change(form.getByLabelText("昵称"), { target: { value: " 合成新账号 " } });
+  fireEvent.change(form.getByLabelText(/昵称/), { target: { value: " 合成新账号 " } });
   fireEvent.change(form.getByLabelText("密码"), { target: { value: "password123" } });
   fireEvent.change(form.getByLabelText("确认密码"), { target: { value: "different123" } });
   fireEvent.click(form.getByRole("button", { name: "注册并登录" }));

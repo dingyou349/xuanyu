@@ -1,9 +1,11 @@
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { Table as SharedTable } from "@/components/ui/table";
 import { Card as SharedCard } from "@/components/ui/card";
 import { INFO_CARD } from "@/components/shared/surfaces";
 import { SectionHeader as SharedSectionHeader } from "@/components/shared/SectionHeader";
 import React from 'react';
+import { hasIndiaValue, INDIA_MISSING_TEXT, indiaJoin, indiaText } from './vedicChartDisplay';
+import { asRecord, asString } from './vedicTypes';
 
 /**
  * 五支 Panchanga 面板 —— 只渲染原生 Rust jyotish.panchanga 的真值
@@ -16,38 +18,33 @@ import React from 'react';
  */
 
 export interface VedicPanchangaPanelProps {
-  jyotish?: any;
+  jyotish?: unknown;
   nakshatraCount?: number;
 }
 
-const MISSING = '未取数';
-
-const hasValue = (value: any): boolean => value !== undefined && value !== null && value !== '';
-
-const text = (value: any): string => (hasValue(value) ? String(value) : MISSING);
-
-const join = (parts: Array<string | null | undefined>): string => {
-  const kept = parts.filter((part): part is string => typeof part === 'string' && part.length > 0);
-  return kept.length > 0 ? kept.join(' · ') : MISSING;
-};
+const MISSING = INDIA_MISSING_TEXT;
+const hasValue = hasIndiaValue;
+const text = indiaText;
+const join = indiaJoin;
 
 /** Rust 输出的 Shukla/Krishna 为真实取值，此处仅补中文读数。 */
 const PAKSHA_CN: Record<string, string> = { Shukla: '白分', Krishna: '黑分' };
 
-const pakshaText = (paksha: any): string | null => {
+const pakshaText = (paksha: unknown): string | null => {
   if (!hasValue(paksha)) return null;
   const key = String(paksha);
   return PAKSHA_CN[key] ? `${key} ${PAKSHA_CN[key]}` : key;
 };
 
-const progressText = (progress: any): string | null =>
+const progressText = (progress: unknown): string | null =>
   typeof progress === 'number' && Number.isFinite(progress)
     ? `进度 ${(progress * 100).toFixed(1)}%`
     : null;
 
-const namedText = (entry: any): string => {
-  if (!entry || typeof entry !== 'object' || !hasValue(entry.name)) return MISSING;
-  return hasValue(entry.index) ? `${entry.index}. ${entry.name}` : String(entry.name);
+const namedText = (entry: unknown): string => {
+  const rec = asRecord(entry);
+  if (!rec || !hasValue(rec.name)) return MISSING;
+  return hasValue(rec.index) ? `${rec.index}. ${rec.name}` : String(rec.name);
 };
 
 /** 原生 NAKSHATRA_RICH 静态表的属性键 → 中文读数；键缺省时该行显示未取数。 */
@@ -73,21 +70,25 @@ const NAK_DETAIL_ROWS: Array<[string, string]> = [
 ];
 
 export const VedicPanchangaPanel: React.FC<VedicPanchangaPanelProps> = ({ jyotish, nakshatraCount = 27 }) => {
-  const pan = jyotish?.panchanga;
-  if (!pan || typeof pan !== 'object') {
+  const pan = asRecord(asRecord(jyotish)?.panchanga);
+  if (!pan) {
     return (
-      <SharedCard as="div" size="sm" className={`${INFO_CARD} horosa-info-card`} data-testid="vedic-panchanga-panel">
-        <SharedSectionHeader title={<>Panchanga 五支 · Tithi / Vara / Nakshatra / Yoga / Karana</>} titleAs="h3" titleClassName="horosa-info-card-title" />
-        <ResultFeedback className="horosa-india-card-note" status={<>
-          本次排盘未返回原生 Panchanga 五支数据（jyotish.panchanga 缺失），未取数。
+      <SharedCard as="div" size="sm" className={`${INFO_CARD} xuanyu-info-card`} data-testid="vedic-panchanga-panel">
+        <SharedSectionHeader title={<>Panchanga 五支 · Tithi / Vara / Nakshatra / Yoga / Karana</>} titleAs="h3" titleClassName="xuanyu-info-card-title" />
+        <ResultFeedback className="xuanyu-india-card-note" status={<>
+          当前盘面暂未生成五支（Panchanga）数据，请重新排盘。
         </>} />
       </SharedCard>
     );
   }
 
-  const { tithi, vara, nakshatra, yoga, karana } = pan;
-  const detail =
-    nakshatra?.detail && typeof nakshatra.detail === 'object' ? nakshatra.detail : null;
+  const tithi = asRecord(pan.tithi);
+  const vara = asRecord(pan.vara);
+  const varaLord = asRecord(vara?.lord);
+  const nakshatra = asRecord(pan.nakshatra);
+  const yoga = asRecord(pan.yoga);
+  const karana = asRecord(pan.karana);
+  const detail = asRecord(nakshatra?.detail);
 
   const rows: Array<{ id: string; label: string; name: string; detail: string; extra?: string }> = [
     {
@@ -99,9 +100,9 @@ export const VedicPanchangaPanel: React.FC<VedicPanchangaPanelProps> = ({ jyotis
     {
       id: 'panchanga-vara',
       label: '星期 Vara',
-      name: join([vara?.label, vara?.name]),
-      detail: vara?.lord
-        ? `值日主 ${text(vara.lord.label ?? vara.lord.key ?? vara.lord.id)}`
+      name: join([asString(vara?.label), asString(vara?.name)]),
+      detail: varaLord
+        ? `值日主 ${text(varaLord.label ?? varaLord.key ?? varaLord.id)}`
         : MISSING,
     },
     {
@@ -114,14 +115,14 @@ export const VedicPanchangaPanel: React.FC<VedicPanchangaPanelProps> = ({ jyotis
                 ? `${nakshatra.index}. ${nakshatra.name}`
                 : String(nakshatra.name)
               : null,
-            nakshatra.label,
+            asString(nakshatra.label),
           ])
         : MISSING,
       detail: nakshatra
         ? join([
             hasValue(nakshatra.pada) ? `第 ${nakshatra.pada} pada` : null,
             hasValue(nakshatra.lord) ? `宿主 ${nakshatra.lord}` : null,
-            nakshatra.detail?.deity ? `神格 ${nakshatra.detail.deity}` : null,
+            asString(detail?.deity) ? `神格 ${asString(detail?.deity)}` : null,
           ])
         : MISSING,
     },
@@ -140,28 +141,28 @@ export const VedicPanchangaPanel: React.FC<VedicPanchangaPanelProps> = ({ jyotis
   ];
 
   return (
-    <div className="horosa-india-stack" data-testid="vedic-panchanga-panel">
-      <SharedCard as="section" size="sm" className={`${INFO_CARD} horosa-info-card`}>
-        <SharedSectionHeader title={<>Panchanga 五支</>} titleAs="h3" titleClassName="horosa-info-card-title" />
-        <div className="horosa-india-data-list">
-          {rows.map((row) => <div key={row.id} className="horosa-india-reference-row" data-testid={row.id}>
-            <span className="horosa-india-reference-label">{row.label}</span>
-            <span className="horosa-india-reference-value"><strong>{row.name}</strong>{row.detail && <small>{row.detail}</small>}</span>
+    <div className="xuanyu-india-stack" data-testid="vedic-panchanga-panel">
+      <SharedCard as="section" size="sm" className={`${INFO_CARD} xuanyu-info-card`}>
+        <SharedSectionHeader title={<>Panchanga 五支</>} titleAs="h3" titleClassName="xuanyu-info-card-title" />
+        <div className="xuanyu-india-data-list">
+          {rows.map((row) => <div key={row.id} className="xuanyu-india-reference-row" data-testid={row.id}>
+            <span className="xuanyu-india-reference-label">{row.label}</span>
+            <span className="xuanyu-india-reference-value"><strong>{row.name}</strong>{row.detail && <small>{row.detail}</small>}</span>
           </div>)}
-          <div className="horosa-india-reference-row" data-testid="panchanga-sunrise">
-            <span className="horosa-india-reference-label">日出 Sunrise</span><span className="horosa-india-reference-value"><strong>{text(pan.sunrise)}</strong></span>
+          <div className="xuanyu-india-reference-row" data-testid="panchanga-sunrise">
+            <span className="xuanyu-india-reference-label">日出 Sunrise</span><span className="xuanyu-india-reference-value"><strong>{text(pan.sunrise)}</strong></span>
           </div>
         </div>
       </SharedCard>
 
-      <SharedCard as="section" size="sm" className={`${INFO_CARD} horosa-info-card`}>
-      <SharedSectionHeader title={<>月宿详情 · {text(nakshatra?.name)} {nakshatra?.label ?? ''}</>} titleAs="h3" titleClassName="horosa-info-card-title" />
-      {!detail || typeof detail !== 'object' ? (
-        <p role="status" className="horosa-india-card-note" data-testid="nak-detail-status">
-          本次排盘未返回原生月宿属性（panchanga.nakshatra.detail 缺失），未取数。
+      <SharedCard as="section" size="sm" className={`${INFO_CARD} xuanyu-info-card`}>
+      <SharedSectionHeader title={<>月宿详情 · {text(nakshatra?.name)} {asString(nakshatra?.label) ?? ''}</>} titleAs="h3" titleClassName="xuanyu-info-card-title" />
+      {!detail ? (
+        <p role="status" className="xuanyu-india-card-note" data-testid="nak-detail-status">
+          当前盘面暂未生成月宿属性详情，请重新排盘。
         </p>
       ) : (
-        <SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="horosa-india-shad-table" data-testid="panchanga-nakshatra-detail">
+        <SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="xuanyu-india-shad-table" data-testid="panchanga-nakshatra-detail">
           <tbody>
             {nakshatraCount === 28 && nakshatra && <tr>
               <td>28 宿口径</td>
@@ -172,15 +173,15 @@ export const VedicPanchangaPanel: React.FC<VedicPanchangaPanelProps> = ({ jyotis
             {NAK_DETAIL_ROWS.map(([key, label]) => (
               <tr key={key} data-testid={`nak-detail-${key}`}>
                 <td>{label}</td>
-                <td>{text((detail as any)[key])}</td>
+                <td>{text(detail[key])}</td>
               </tr>
             ))}
           </tbody>
         </SharedTable>
       )}
 
-      <div className="horosa-india-card-note">
-        Tithi / Yoga / Karana 由原生 D1 太阳月亮黄经与儒略日直接推得；月宿含 pada 与宿主，取自 Rust 原生月宿表。
+      <div className="xuanyu-india-card-note">
+        Tithi / Yoga / Karana 由 D1 太阳月亮黄经与儒略日直接推得；月宿含 pada 与宿主，取自精确月宿表。
       </div>
       </SharedCard>
     </div>

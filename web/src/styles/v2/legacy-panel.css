@@ -1,39 +1,35 @@
-/* P1 compatibility layer for result panels not yet rewritten (P2–P4 removes this). */
-.xy-legacy-panel {
-  min-width: 0;
-  color: var(--xy-text);
-  background: var(--xy-bg);
-}
-
-.xy-legacy-panel * {
-  box-sizing: border-box;
-}
-
-.xy-legacy-panel .card,
-.xy-legacy-panel .result,
-.xy-legacy-panel .is-studio-card {
+@layer components {
+/* Legacy panel & bridge styles (consolidated) */
+.xy-legacy-panel { min-width: 0; color: var(--xy-text); background: var(--xy-bg); }
+.xy-legacy-panel * { box-sizing: border-box; }
+.xy-legacy-panel .card, .xy-legacy-panel .result, .xy-legacy-panel .is-studio-card {
   background: var(--xy-surface);
   border-color: var(--xy-border);
   box-shadow: none;
 }
-
-.xy-legacy-panel .card.result {
+.xy-legacy-panel .card.result,
+.xy-technique-body[data-step="result"] > .xy-panel-frame > .xy-panel-frame-body > .card.result {
   margin: 0;
   padding: 0;
 }
-
-/* Keep one non-interactive glass edge around the whole result workspace. */
-html body .xy-technique-body[data-step="result"] > .xy-panel-frame,
-html body .xy-technique-body[data-step="result"] > .xy-panel-frame:hover {
+html body .xy-technique-body[data-step="result"] > .xy-panel-frame {
   position: relative;
   border: 0;
   background: transparent;
   box-shadow: none;
   transform: none;
-  -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-
+@media (hover: hover) and (pointer: fine) {
+  html body .xy-technique-body[data-step="result"] > .xy-panel-frame:hover {
+    position: relative;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    backdrop-filter: none;
+  }
+}
 html body .xy-technique-body[data-step="result"] > .xy-panel-frame::after {
   content: "";
   position: absolute;
@@ -44,164 +40,35 @@ html body .xy-technique-body[data-step="result"] > .xy-panel-frame::after {
   border-radius: var(--xy-radius-lg);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--xy-text) 10%, transparent);
 }
-
-html body .xy-technique-body[data-step="result"] .xy-legacy-panel > .card.result,
-html body .xy-technique-body[data-step="result"] .xy-legacy-panel > .card.result:hover {
+html body .xy-technique-body[data-step="result"] > .xy-panel-frame:has(.xy-studio-shell, .xy-dual-frame)::after {
+  display: none;
+  content: none;
+}
+html body .xy-technique-body[data-step="result"] :is(.xy-legacy-panel, .xy-panel-frame-body) > .card.result {
+  margin: 0;
+  padding: 0;
   border: 0;
+  border-radius: 0;
   background: transparent;
   box-shadow: none;
   transform: none;
-  -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-
-.xy-technique-body[data-step="result"] > .xy-panel-frame > .xy-panel-frame-body {
-  padding: var(--xy-space-2);
-}
-
-/* A generic legacy card hover must not move panels inside a technique. */
-.xy-technique-body .xy-legacy-panel .card:hover {
-  transform: none;
-}
-
-.xy-legacy-panel .page-foot,
-.xy-legacy-panel .cosmic-essence-bar {
-  display: none !important;
-}
-
-.xy-legacy-panel .table-scroll,
-.xy-legacy-panel .result-table-wrap {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.xy-legacy-panel button,
-.xy-legacy-panel .btn {
-  min-height: 36px;
-}
-
-@media (max-width: 767px) {
-  .xy-legacy-panel {
-    padding-bottom: var(--xy-space-4);
+.xy-technique-body[data-step="result"] > .xy-panel-frame > .xy-panel-frame-body { padding: 0; }
+.xy-legacy-panel .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.xy-legacy-panel button, .xy-legacy-panel .btn { min-height: 36px; }
+@media (hover: hover) and (pointer: fine) {
+  html body .xy-technique-body[data-step="result"] :is(.xy-legacy-panel, .xy-panel-frame-body) > .card.result:hover {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    backdrop-filter: none;
   }
-  .xy-legacy-panel table:not([data-slot="table"]) {
-    font-size: var(--xy-text-xs);
-  }
-  .xy-legacy-panel .desktop-only {
-    display: none !important;
-  }
+  .xy-technique-body .xy-legacy-panel .card:hover { transform: none; }
 }
-
-/* --------------------------------------------------------------------------
-   Astro studio shell — pull the legacy rails onto the v2 palette
-   -------------------------------------------------------------------------- */
-
-.xy-legacy-panel .pc-astro-container {
-  gap: var(--xy-space-4);
-}
-
-.xy-legacy-panel .astro-technique-rail {
-  gap: var(--xy-space-1);
-  padding: 6px;
-  background: var(--xy-surface);
-  border: 1px solid var(--xy-border);
-  border-radius: var(--xy-radius-md);
-  box-shadow: none;
-}
-
-.xy-legacy-panel .technique-rail-pill {
-  min-height: 34px;
-  padding: 6px 12px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--xy-text-secondary);
-  font-size: var(--xy-text-sm);
-  font-weight: 500;
-}
-
-.xy-legacy-panel .technique-rail-pill:hover {
-  background: var(--xy-surface-raised);
-  border-color: var(--xy-border);
-  color: var(--xy-text);
-}
-
-.xy-legacy-panel .technique-rail-pill.active {
-  background: var(--xy-accent-soft);
-  border-color: transparent;
-  color: var(--xy-accent);
-  box-shadow: none;
-  font-weight: 600;
-}
-
-.xy-legacy-panel .dynamic-time-stepping-bar,
-.xy-legacy-panel .synastry-dual-partner-bar {
-  background: var(--xy-surface);
-  border: 1px solid var(--xy-border);
-  border-radius: var(--xy-radius-md);
-  box-shadow: none;
-}
-
-.xy-legacy-panel .stepper-mode-tag,
-.xy-legacy-panel .partner-chip.partner-a .p-tag {
-  color: var(--xy-accent);
-}
-
-.xy-legacy-panel .partner-chip.partner-b .p-tag {
-  color: var(--xy-gold);
-}
-
-.xy-legacy-panel .current-target-time-chip,
-.xy-legacy-panel .stepper-center-display {
-  background: var(--xy-surface-sunken);
-  border-color: var(--xy-border);
-  color: var(--xy-text);
-}
-
-.xy-legacy-panel .stepper-date-num,
-.xy-legacy-panel .stepper-time-num {
-  color: var(--xy-text);
-}
-
-.xy-legacy-panel .partner-select-btn {
-  background: var(--xy-surface-raised);
-  border-color: var(--xy-border);
-  color: var(--xy-text);
-}
-
-.xy-legacy-panel .partner-swap-btn {
-  background: var(--xy-accent-soft);
-  border-color: transparent;
-  color: var(--xy-accent);
-  box-shadow: none;
-}
-
-.xy-legacy-panel .horosa-mobile-seg-btn {
-  border-radius: var(--xy-radius-sm);
-}
-
-.xy-legacy-panel .planet-telemetry-ribbon {
-  gap: var(--xy-space-2);
-}
-
-.xy-legacy-panel .planet-row-card {
-  border-radius: var(--xy-radius-sm);
-  border-color: var(--xy-border);
-  background: var(--xy-surface);
-}
-
-.xy-legacy-panel .planet-row-card.is-selected-planet {
-  border-color: var(--xy-accent);
-  background: var(--xy-accent-soft);
-}
-
-/* Astro info deck — tab header aligned with the v2 tab language. */
-.xy-legacy-panel .pc-astro-info-deck .info-deck-tabs {
-  gap: 2px;
-  padding: 0 4px;
-  background: transparent;
-  border-bottom: 1px solid var(--xy-border);
-}
-
+.xy-legacy-panel .xuanyu-mobile-seg-btn { border-radius: var(--xy-radius-sm); }
+.xy-legacy-panel .pc-astro-info-deck .info-deck-tabs { gap: 2px; padding: 0 4px; background: transparent; border-bottom: 1px solid var(--xy-border); }
 .xy-legacy-panel .pc-astro-info-deck .deck-tab-btn {
   min-height: 38px;
   padding: 8px 10px;
@@ -213,12 +80,9 @@ html body .xy-technique-body[data-step="result"] .xy-legacy-panel > .card.result
   font-size: var(--xy-text-sm);
   font-weight: 500;
 }
-
-.xy-legacy-panel .pc-astro-info-deck .deck-tab-btn:hover {
-  background: transparent;
-  color: var(--xy-text);
+@media (hover: hover) and (pointer: fine) {
+  .xy-legacy-panel .pc-astro-info-deck .deck-tab-btn:hover { background: transparent; color: var(--xy-text); }
 }
-
 .xy-legacy-panel .pc-astro-info-deck .deck-tab-btn.active {
   background: transparent;
   border-color: transparent;
@@ -226,17 +90,7 @@ html body .xy-technique-body[data-step="result"] .xy-legacy-panel > .card.result
   color: var(--xy-accent);
   font-weight: 600;
 }
-
-.xy-legacy-panel .pc-astro-info-deck .deck-tab-btn.active small {
-  background: var(--xy-accent-soft);
-  color: var(--xy-accent);
-}
-
-/* --------------------------------------------------------------------------
-   Result unified header — previously styled by the removed portal sheet.
-   Rebuilt here on v2 tokens with a mobile-first stack.
-   -------------------------------------------------------------------------- */
-
+.xy-legacy-panel .pc-astro-info-deck .deck-tab-btn.active small { background: var(--xy-accent-soft); color: var(--xy-accent); }
 .xy-legacy-panel .result-unified-deck {
   display: flex;
   flex-direction: column;
@@ -245,18 +99,8 @@ html body .xy-technique-body[data-step="result"] .xy-legacy-panel > .card.result
   border-bottom: 1px solid var(--xy-border);
   background: var(--xy-surface);
 }
-
-.xy-legacy-panel .result-deck-main-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--xy-space-3);
-  min-width: 0;
-}
-
-.xy-legacy-panel .result-deck-title-col {
-  min-width: 0;
-}
-
+.xy-legacy-panel .result-deck-main-row { display: flex; flex-direction: column; gap: var(--xy-space-3); min-width: 0; }
+.xy-legacy-panel .result-deck-title-col { min-width: 0; }
 .xy-legacy-panel .result-deck-eyebrow-line {
   display: flex;
   flex-wrap: wrap;
@@ -264,14 +108,7 @@ html body .xy-technique-body[data-step="result"] .xy-legacy-panel > .card.result
   gap: var(--xy-space-2);
   margin-bottom: 2px;
 }
-
-.xy-legacy-panel .result-deck-eyebrow-line .eyebrow {
-  color: var(--xy-accent);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-}
-
+.xy-legacy-panel .result-deck-eyebrow-line .eyebrow { color: var(--xy-accent); font-size: 11px; font-weight: 600; letter-spacing: 0.14em; }
 .xy-legacy-panel .deck-provenance-tag {
   padding: 2px 8px;
   border: 1px solid var(--xy-border);
@@ -280,43 +117,7 @@ html body .xy-technique-body[data-step="result"] .xy-legacy-panel > .card.result
   color: var(--xy-text-muted);
   font-size: 10px;
 }
-
-.xy-legacy-panel .result-deck-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--xy-space-2);
-}
-
-.xy-legacy-panel .result-deck-title {
-  margin: 0;
-  min-width: 0;
-  color: var(--xy-text);
-  font-family: var(--xy-font-display);
-  font-size: clamp(22px, 2.6vw, 32px);
-  font-weight: 500;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.xy-legacy-panel .deck-profile-switch-btn {
-  flex: none;
-  min-height: 30px;
-  padding: 0 10px;
-  border: 1px solid var(--xy-border);
-  border-radius: var(--xy-radius-full);
-  background: var(--xy-surface-raised);
-  color: var(--xy-text-secondary);
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.xy-legacy-panel .deck-profile-switch-btn:hover {
-  border-color: var(--xy-accent);
-  color: var(--xy-accent);
-}
-
-/* AI mentor capsule */
+.xy-legacy-panel .result-deck-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--xy-space-2); }
 .xy-legacy-panel .deck-ai-mentor-capsule {
   display: flex;
   flex-wrap: wrap;
@@ -330,119 +131,10 @@ html body .xy-technique-body[data-step="result"] .xy-legacy-panel > .card.result
   cursor: pointer;
   transition: border-color var(--xy-fast) var(--xy-ease);
 }
-
-.xy-legacy-panel .deck-ai-mentor-capsule:hover {
-  border-color: var(--xy-accent);
+@media (hover: hover) and (pointer: fine) {
+  .xy-legacy-panel .deck-ai-mentor-capsule:hover { border-color: var(--xy-accent); }
 }
-
-.xy-legacy-panel .deck-ai-orb {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--xy-accent-soft);
-  color: var(--xy-accent);
-  font-size: 15px;
-}
-
-.xy-legacy-panel .deck-ai-text {
-  flex: 1 1 160px;
-  min-width: 0;
-}
-
-.xy-legacy-panel .deck-ai-title-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.xy-legacy-panel .deck-ai-title {
-  color: var(--xy-text);
-  font-size: var(--xy-text-sm);
-  font-weight: 600;
-}
-
-.xy-legacy-panel .deck-ai-sparkle-pill {
-  padding: 1px 7px;
-  border-radius: var(--xy-radius-full);
-  background: var(--xy-accent-soft);
-  color: var(--xy-accent);
-  font-size: 10px;
-}
-
-.xy-legacy-panel .deck-ai-desc {
-  display: block;
-  margin-top: 2px;
-  color: var(--xy-text-muted);
-  font-size: 11.5px;
-  line-height: 1.5;
-}
-
-.xy-legacy-panel .deck-ai-jump-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex: none;
-  min-height: 30px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: var(--xy-radius-full);
-  background: var(--xy-accent-fill);
-  color: var(--xy-accent-contrast);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.xy-legacy-panel .deck-ai-jump-btn:hover {
-  background: var(--xy-accent);
-}
-
-/* Header action buttons */
-.xy-legacy-panel .result-header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--xy-space-2);
-}
-
-.xy-legacy-panel .wide-canvas-toggle-btn,
-.xy-legacy-panel .save-chart-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 34px;
-  padding: 0 14px;
-  border: 1px solid var(--xy-border-strong);
-  border-radius: var(--xy-radius-full);
-  background: var(--xy-surface-raised);
-  color: var(--xy-text);
-  font-size: var(--xy-text-sm);
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.xy-legacy-panel .wide-canvas-toggle-btn:hover {
-  border-color: var(--xy-accent);
-  color: var(--xy-accent);
-}
-
-.xy-legacy-panel .save-chart-btn {
-  border-color: transparent;
-  background: var(--xy-accent-fill);
-  color: var(--xy-accent-contrast);
-}
-
-.xy-legacy-panel .save-chart-btn:hover {
-  background: var(--xy-accent);
-}
-
-/* Telemetry + actions strip */
+.xy-legacy-panel .result-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--xy-space-2); }
 .xy-legacy-panel .result-deck-meta-bar {
   display: flex;
   flex-wrap: wrap;
@@ -452,7 +144,6 @@ html body .xy-technique-body[data-step="result"] .xy-legacy-panel > .card.result
   padding-top: var(--xy-space-3);
   border-top: 1px solid var(--xy-border);
 }
-
 .xy-legacy-panel .deck-meta-group {
   display: flex;
   flex-wrap: wrap;
@@ -460,17 +151,9 @@ html body .xy-technique-body[data-step="result"] .xy-legacy-panel > .card.result
   gap: 6px;
   min-width: 0;
 }
-
-.xy-legacy-panel .deck-meta-group.telemetry-group {
-  flex: 1 1 260px;
-}
-
-.xy-legacy-panel .deck-meta-group.actions-group {
-  flex: 0 1 auto;
-}
-
-.xy-legacy-panel .meta-pill,
-.xy-legacy-panel .deck-action-pill-btn {
+.xy-legacy-panel .deck-meta-group.telemetry-group { flex: 1 1 260px; }
+.xy-legacy-panel .deck-meta-group.actions-group { flex: 0 1 auto; }
+.xy-legacy-panel .meta-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -484,169 +167,55 @@ html body .xy-technique-body[data-step="result"] .xy-legacy-panel > .card.result
   line-height: 1.3;
   white-space: nowrap;
 }
-
-.xy-legacy-panel .version-pill {
-  font-family: var(--xy-font-mono);
-  font-size: 10px;
-  color: var(--xy-text-muted);
-}
-
-.xy-legacy-panel .deck-action-pill-btn {
-  cursor: pointer;
-}
-
-.xy-legacy-panel .deck-action-pill-btn:hover {
-  border-color: var(--xy-accent);
-  color: var(--xy-accent);
-}
-
-.xy-legacy-panel .deck-action-pill-btn.active {
-  border-color: var(--xy-accent);
-  background: var(--xy-accent-soft);
-  color: var(--xy-accent);
-}
-
 @media (min-width: 900px) {
-  .xy-legacy-panel .result-deck-main-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--xy-space-4);
-  }
-
-  .xy-legacy-panel .result-deck-title-col {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .xy-legacy-panel .result-header-actions {
-    grid-column: 2;
-    grid-row: 1;
-    justify-content: flex-end;
-  }
-
-  .xy-legacy-panel .deck-ai-mentor-capsule {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
+  .xy-legacy-panel .result-deck-main-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--xy-space-4); }
+  .xy-legacy-panel .result-deck-title-col { grid-column: 1; grid-row: 1; }
+  .xy-legacy-panel .result-header-actions { grid-column: 2; grid-row: 1; justify-content: flex-end; }
+  .xy-legacy-panel .deck-ai-mentor-capsule { grid-column: 1 / -1; grid-row: 2; }
 }
-
 @media (min-width: 1280px) {
-  .xy-legacy-panel .result-deck-main-row {
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px) auto;
-  }
-
-  .xy-legacy-panel .deck-ai-mentor-capsule {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .xy-legacy-panel .result-header-actions {
-    grid-column: 3;
-  }
+  .xy-legacy-panel .result-deck-main-row { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px) auto; }
+  .xy-legacy-panel .deck-ai-mentor-capsule { grid-column: 2; grid-row: 1; }
+  .xy-legacy-panel .result-header-actions { grid-column: 3; }
 }
-
 @media (max-width: 767px) {
-  .xy-legacy-panel .result-unified-deck {
-    padding: var(--xy-space-3);
-  }
-
-  .xy-legacy-panel .deck-ai-jump-btn,
-  .xy-legacy-panel .wide-canvas-toggle-btn,
-  .xy-legacy-panel .save-chart-btn,
-  .xy-legacy-panel .deck-profile-switch-btn {
-    min-height: var(--xy-touch);
-  }
-
-  .xy-legacy-panel .deck-meta-group.actions-group {
-    flex: 1 1 100%;
-  }
-
-  .xy-legacy-panel .deck-action-pill-btn {
-    flex: 1 1 auto;
-    justify-content: center;
-    min-height: 36px;
-  }
+  .xy-legacy-panel table:not([data-slot="table"]) { font-size: var(--xy-text-xs); }
+  .xy-shell .xy-legacy-panel .desktop-only, .xy-legacy-panel .desktop-only { display: none; }
+  .xy-legacy-panel .deck-meta-group.actions-group { flex: 1 1 100%; }
 }
-
-/* ==========================================================================
-   Responsive result workbench
-   Mobile  <768px : single column, secondary field groups behind an explicit
-                    "更多" disclosure, tables scroll horizontally with a
-                    sticky first column, sticky AI action above the tab bar.
-   Tablet  768-1199: two-column field cards and wrapping deck tools.
-   Desktop >=1200px: dense auto-fit grid, table cards span the full row.
-   All colours below come from the v2 --xy-* token set.
-   ========================================================================== */
-
-.xy-legacy-panel,
-.xy-legacy-panel .result-structured-stage,
-.xy-legacy-panel .result-sections,
-.xy-legacy-panel .xy-result-grid,
-.xy-legacy-panel .xy-result-grid-extra {
+.xy-legacy-panel, .xy-legacy-panel .result-structured-stage, .xy-legacy-panel .result-sections, .xy-legacy-panel .xy-result-grid, .xy-legacy-panel .xy-result-grid-extra {
   min-width: 0;
   max-width: 100%;
 }
-
-.xy-legacy-panel .result-unified-deck,
-.xy-legacy-panel .result-deck-main-row,
-.xy-legacy-panel .deck-ai-text {
-  min-width: 0;
-}
-
+.xy-legacy-panel .result-unified-deck, .xy-legacy-panel .result-deck-main-row { min-width: 0; }
 .xy-legacy-panel .result-deck-title {
+  margin: 0;
+  min-width: 0;
+  color: var(--xy-text);
+  font-family: var(--xy-font-display);
+  font-size: clamp(22px, 2.6vw, 32px);
+  font-weight: 500;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
-
-/* ---------- Field block grid + mobile disclosure ---------- */
-
-.xy-legacy-panel .xy-result-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--xy-space-4);
-  margin: var(--xy-space-4) 0;
-}
-
-.xy-legacy-panel .xy-result-grid > .result-block,
-.xy-legacy-panel .xy-result-grid-extra > .result-block {
+.xy-legacy-panel .xy-result-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--xy-space-4); margin: var(--xy-space-4) 0; }
+.xy-legacy-panel .xy-result-grid > .result-block, .xy-legacy-panel .xy-result-grid-extra > .result-block {
   margin: 0;
   padding: var(--xy-space-4);
   border: 1px solid var(--xy-border);
   border-radius: var(--xy-radius-md);
   background: var(--xy-surface-sunken);
 }
-
-.xy-legacy-panel .xy-result-grid > .result-block > h3,
-.xy-legacy-panel .xy-result-grid-extra > .result-block > h3 {
+.xy-legacy-panel .xy-result-grid > .result-block > h3, .xy-legacy-panel .xy-result-grid-extra > .result-block > h3 {
   margin: 0 0 var(--xy-space-3);
   padding-bottom: var(--xy-space-2);
   border-bottom: 1px solid var(--xy-border);
   font-size: var(--xy-text-base);
 }
-
-.xy-legacy-panel .xy-result-grid .xy-table-scroll {
-  margin: 0;
-  border-color: var(--xy-border);
-  background: var(--xy-surface);
-}
-
-.xy-legacy-panel .xy-result-grid-extra {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--xy-space-4);
-}
-
-.xy-legacy-panel .xy-result-grid-extra[hidden] {
-  display: none;
-}
-
-.xy-legacy-panel .xy-result-more-row {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: center;
-}
-
+.xy-legacy-panel .xy-result-grid .xy-table-scroll { margin: 0; border-color: var(--xy-border); background: var(--xy-surface); }
+.xy-legacy-panel .xy-result-grid-extra { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--xy-space-4); }
+.xy-legacy-panel .xy-result-grid-extra[hidden] { display: none; }
+.xy-legacy-panel .xy-result-more-row { grid-column: 1 / -1; display: flex; justify-content: center; }
 .xy-legacy-panel .xy-result-more-toggle {
   min-height: var(--xy-touch);
   padding: 0 var(--xy-space-5);
@@ -660,19 +229,10 @@ html body .xy-technique-body[data-step="result"] .xy-legacy-panel > .card.result
   cursor: pointer;
   transition: border-color var(--xy-fast) var(--xy-ease), color var(--xy-fast) var(--xy-ease);
 }
-
-.xy-legacy-panel .xy-result-more-toggle:hover {
-  border-color: var(--xy-accent);
-  color: var(--xy-accent);
+@media (hover: hover) and (pointer: fine) {
+  .xy-legacy-panel .xy-result-more-toggle:hover { border-color: var(--xy-accent); color: var(--xy-accent); }
 }
-
-.xy-legacy-panel .xy-result-more-toggle:focus-visible {
-  outline: 2px solid var(--xy-focus);
-  outline-offset: 2px;
-}
-
-/* ---------- Collapsible sections rendered by DataView/LazyData ---------- */
-
+.xy-legacy-panel .xy-result-more-toggle:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
 .xy-legacy-panel .xy-result-details {
   margin: var(--xy-space-4) 0;
   padding: var(--xy-space-3) var(--xy-space-4);
@@ -680,7 +240,6 @@ html body .xy-technique-body[data-step="result"] .xy-legacy-panel > .card.result
   border-radius: var(--xy-radius-md);
   background: var(--xy-surface-sunken);
 }
-
 .xy-legacy-panel .xy-result-details > summary {
   display: flex;
   align-items: center;
@@ -690,225 +249,55 @@ html body .xy-technique-body[data-step="result"] .xy-legacy-panel > .card.result
   font-size: var(--xy-text-sm);
   font-weight: 600;
 }
-
-.xy-legacy-panel .xy-result-details[open] > summary {
-  margin-bottom: var(--xy-space-3);
-}
-
-.xy-legacy-panel .xy-result-details .xy-table-scroll {
-  margin: 0;
-}
-
-/* ---------- Tables: v2 palette + horizontal containment ---------- */
-
-.xy-legacy-panel .xy-table-scroll {
-  max-width: 100%;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-.xy-legacy-panel .xy-table-scroll:focus-visible {
-  outline: 2px solid var(--xy-focus);
-  outline-offset: 2px;
-}
-
-.xy-legacy-panel .xy-table-scroll th {
-  background: var(--xy-surface-raised);
-  color: var(--xy-text-secondary);
-}
-
-.xy-legacy-panel .xy-table-scroll td {
-  border-bottom-color: var(--xy-border);
-  color: var(--xy-text-secondary);
-}
-
+.xy-legacy-panel .xy-result-details[open] > summary { margin-bottom: var(--xy-space-3); }
+.xy-legacy-panel .xy-result-details .xy-table-scroll { margin: 0; }
+.xy-legacy-panel .xy-table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.xy-legacy-panel .xy-table-scroll:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
+.xy-legacy-panel .xy-table-scroll th { background: var(--xy-surface-raised); color: var(--xy-text-secondary); }
+.xy-legacy-panel .xy-table-scroll td { border-bottom-color: var(--xy-border); color: var(--xy-text-secondary); }
 .xy-legacy-panel .xy-table-scroll .field-table:not([data-slot="table"]) > tbody > tr > th {
   background: var(--xy-surface-sunken);
   color: var(--xy-accent);
 }
-
-/* Nested record tables (e.g. an object field inside a key/value table) get
-   their own scroll window instead of stretching the outer table to thousands
-   of pixels and burying the key column. */
-.xy-legacy-panel .xy-table-scroll td .xy-table-scroll {
-  max-width: min(72vw, 720px);
-  margin: var(--xy-space-1) 0;
-}
-
-/* ---------- Tablet: two-column cards, wrapping toolbar ---------- */
-
+.xy-legacy-panel .xy-table-scroll td .xy-table-scroll { max-width: min(72vw, 720px); margin: var(--xy-space-1) 0; }
 @media (min-width: 768px) and (max-width: 1199px) {
-  .xy-legacy-panel .xy-result-grid,
-  .xy-legacy-panel .xy-result-grid-extra {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .xy-legacy-panel .xy-result-grid > .result-block:has(.xy-table-scroll table:not(.field-table)),
-  .xy-legacy-panel .xy-result-grid-extra > .result-block:has(.xy-table-scroll table:not(.field-table)) {
+  .xy-legacy-panel .xy-result-grid, .xy-legacy-panel .xy-result-grid-extra { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .xy-legacy-panel .xy-result-grid > .result-block:has(.xy-table-scroll table:not(.field-table)), .xy-legacy-panel .xy-result-grid-extra > .result-block:has(.xy-table-scroll table:not(.field-table)) {
     grid-column: 1 / -1;
   }
-
-  .xy-legacy-panel .result-deck-main-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: var(--xy-space-4);
-  }
-
-  .xy-legacy-panel .deck-ai-mentor-capsule {
-    grid-column: 1 / -1;
-  }
-
-  .xy-legacy-panel .deck-meta-group.telemetry-group {
-    flex: 1 1 100%;
-  }
-
-  .xy-legacy-panel .result-sections {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--xy-space-4);
-  }
-
-  .xy-legacy-panel .result-sections > * {
-    margin-top: 0;
-    margin-bottom: 0;
-  }
-
-  .xy-legacy-panel .data-list,
-  .xy-legacy-panel .figure-grid,
-  .xy-legacy-panel .palace-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .xy-legacy-panel .result-deck-main-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--xy-space-4); }
+  .xy-legacy-panel .deck-ai-mentor-capsule { grid-column: 1 / -1; }
+  .xy-legacy-panel .deck-meta-group.telemetry-group { flex: 1 1 100%; }
+  .xy-legacy-panel .result-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--xy-space-4); }
+  .xy-legacy-panel .result-sections > * { margin-top: 0; margin-bottom: 0; }
+  .xy-legacy-panel .data-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-/* ---------- Desktop: dense multi-column result grid ---------- */
-
 @media (min-width: 1200px) {
-  .xy-legacy-panel .xy-result-grid,
-  .xy-legacy-panel .xy-result-grid-extra {
+  .xy-legacy-panel .xy-result-grid, .xy-legacy-panel .xy-result-grid-extra {
     grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
     gap: var(--xy-space-5);
   }
-
-  .xy-legacy-panel .xy-result-grid > .result-block:has(.xy-table-scroll table:not(.field-table)),
-  .xy-legacy-panel .xy-result-grid-extra > .result-block:has(.xy-table-scroll table:not(.field-table)) {
+  .xy-legacy-panel .xy-result-grid > .result-block:has(.xy-table-scroll table:not(.field-table)), .xy-legacy-panel .xy-result-grid-extra > .result-block:has(.xy-table-scroll table:not(.field-table)) {
     grid-column: 1 / -1;
   }
-
-  .xy-legacy-panel .result-unified-deck {
-    padding: var(--xy-space-4) var(--xy-space-5);
-  }
-
-  .xy-legacy-panel .result-block {
-    margin: var(--xy-space-4) 0;
-  }
-
-  .xy-legacy-panel .result-block h3 {
-    font-size: var(--xy-text-base);
-  }
-
-  .xy-legacy-panel .result-sections {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-    gap: var(--xy-space-5);
-  }
-
-  .xy-legacy-panel .result-sections > * {
-    margin-top: 0;
-    margin-bottom: 0;
-  }
-
-  .xy-legacy-panel .data-list,
-  .xy-legacy-panel .figure-grid {
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  }
-
-  .xy-legacy-panel .palace-grid {
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  }
+  .xy-legacy-panel .result-unified-deck { padding: var(--xy-space-4) var(--xy-space-5); }
+  .xy-legacy-panel .result-block { margin: var(--xy-space-4) 0; }
+  .xy-legacy-panel .result-block h3 { font-size: var(--xy-text-base); }
+  .xy-legacy-panel .result-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: var(--xy-space-5); }
+  .xy-legacy-panel .result-sections > * { margin-top: 0; margin-bottom: 0; }
+  .xy-legacy-panel .data-list { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 }
-
-/* ---------- Phone: compact deck, single column, touch targets ---------- */
-
 @media (max-width: 767px) {
-  .xy-legacy-panel {
-    padding-bottom: var(--xy-space-4);
-  }
-
-  /* `.card` uses backdrop-filter, which makes the card the containing block
-     for position:fixed descendants in Chromium. Phones do not need the blur
-     (and pay for it on every scroll), so drop it here and let the sticky AI
-     action anchor to the viewport above the tab bar. */
-  .xy-legacy-panel .card.result {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  .xy-legacy-panel .result-unified-deck {
-    gap: var(--xy-space-3);
-    padding: var(--xy-space-3);
-  }
-
-  .xy-legacy-panel .result-deck-main-row {
-    gap: var(--xy-space-3);
-  }
-
-  .xy-legacy-panel .result-deck-title {
-    font-size: clamp(21px, 6.2vw, 26px);
-  }
-
-  .xy-legacy-panel .result-deck-title-row {
-    gap: var(--xy-space-2);
-  }
-
-  .xy-legacy-panel .deck-profile-switch-btn {
-    min-height: var(--xy-touch);
-  }
-
-  /* Keep the AI entry, but drop decorative copy so the deck stays short. */
-  .xy-legacy-panel .deck-ai-mentor-capsule {
-    padding: 8px 10px;
-    gap: var(--xy-space-2);
-  }
-
-  .xy-legacy-panel .deck-ai-orb,
-  .xy-legacy-panel .deck-ai-desc,
-  .xy-legacy-panel .deck-ai-sparkle-pill {
-    display: none;
-  }
-
-  .xy-legacy-panel .deck-ai-text {
-    flex: 1 1 auto;
-  }
-
-  .xy-legacy-panel .deck-ai-title {
-    font-size: var(--xy-text-sm);
-  }
-
-  .xy-legacy-panel .deck-ai-jump-btn {
-    min-height: var(--xy-touch);
-  }
-
-  .xy-legacy-panel .result-header-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    gap: var(--xy-space-2);
-  }
-
-  .xy-legacy-panel .result-header-actions > * {
-    width: 100%;
-    min-height: var(--xy-touch);
-  }
-
-  .xy-legacy-panel .result-deck-meta-bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--xy-space-2);
-    padding-top: var(--xy-space-2);
-  }
-
+  .xy-legacy-panel { padding-bottom: var(--xy-space-4); }
+  .xy-legacy-panel .card.result { backdrop-filter: none; }
+  .xy-legacy-panel .result-unified-deck { gap: var(--xy-space-3); padding: var(--xy-space-3); }
+  .xy-legacy-panel .result-deck-main-row { gap: var(--xy-space-3); }
+  .xy-legacy-panel .result-deck-title { font-size: clamp(21px, 6.2vw, 26px); }
+  .xy-legacy-panel .result-deck-title-row { gap: var(--xy-space-2); }
+  .xy-legacy-panel .deck-ai-mentor-capsule { padding: 8px 10px; gap: var(--xy-space-2); }
+  .xy-legacy-panel .result-header-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: var(--xy-space-2); }
+  .xy-legacy-panel .result-header-actions > * { width: 100%; min-height: var(--xy-touch); }
+  .xy-legacy-panel .result-deck-meta-bar { flex-direction: column; align-items: stretch; gap: var(--xy-space-2); padding-top: var(--xy-space-2); }
   .xy-legacy-panel .deck-meta-group.telemetry-group {
     flex: 1 1 auto;
     width: 100%;
@@ -918,147 +307,76 @@ html body .xy-technique-body[data-step="result"] .xy-legacy-panel > .card.result
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
-
-  .xy-legacy-panel .deck-meta-group.telemetry-group::-webkit-scrollbar {
-    display: none;
-  }
-
-  .xy-legacy-panel .deck-meta-group.telemetry-group .meta-pill {
-    flex: 0 0 auto;
-    min-height: 32px;
-  }
-
-  .xy-legacy-panel .deck-meta-group.actions-group {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--xy-space-2);
-  }
-
-  .xy-legacy-panel .deck-meta-group.actions-group .deck-action-pill-btn {
-    width: 100%;
-    min-height: var(--xy-touch);
-    justify-content: center;
-    white-space: normal;
-    text-align: center;
-  }
-
-  .xy-legacy-panel .xy-result-grid {
-    gap: var(--xy-space-3);
-    margin: var(--xy-space-3) 0;
-  }
-
-  .xy-legacy-panel .xy-result-grid > .result-block,
-  .xy-legacy-panel .xy-result-grid-extra > .result-block {
-    padding: var(--xy-space-3);
-  }
-
-  .xy-legacy-panel .xy-result-more-toggle {
-    width: 100%;
-  }
-
-  .xy-legacy-panel .xy-result-details {
-    margin: var(--xy-space-3) 0;
-    padding: var(--xy-space-2) var(--xy-space-3);
-  }
-
-  .xy-legacy-panel .xy-result-details > summary {
-    min-height: var(--xy-touch);
-  }
-
-  .xy-legacy-panel .result-block {
-    margin: var(--xy-space-4) 0;
-  }
-
-  .xy-legacy-panel .result-block h3 {
-    margin-bottom: var(--xy-space-2);
-    padding-bottom: var(--xy-space-2);
-    font-size: var(--xy-text-base);
-  }
-
-  .xy-legacy-panel .result-block svg,
-  .xy-legacy-panel .xy-result-grid svg {
-    max-width: 100%;
-    height: auto;
-  }
-
-  /* Cards stack vertically on phones. */
-  .xy-legacy-panel .data-list,
-  .xy-legacy-panel .figure-grid,
-  .xy-legacy-panel .palace-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* Tables keep their real columns, scroll horizontally and pin the first column. */
-  .xy-legacy-panel .xy-table-scroll table {
-    width: max-content;
-    min-width: 100%;
-  }
-
-  .xy-legacy-panel .xy-table-scroll th,
-  .xy-legacy-panel .xy-table-scroll td {
-    padding: 8px 10px;
-    min-width: 76px;
-    vertical-align: top;
-  }
-
-  .xy-legacy-panel .xy-table-scroll th:first-child,
-  .xy-legacy-panel .xy-table-scroll td:first-child {
+  @supports not (scrollbar-width: none) {
+  .xy-legacy-panel .deck-meta-group.telemetry-group::-webkit-scrollbar { display: none; } }
+  .xy-legacy-panel .deck-meta-group.telemetry-group .meta-pill { flex: 0 0 auto; min-height: 32px; }
+  .xy-legacy-panel .deck-meta-group.actions-group { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--xy-space-2); }
+  .xy-legacy-panel .xy-result-grid { gap: var(--xy-space-3); margin: var(--xy-space-3) 0; }
+  .xy-legacy-panel .xy-result-grid > .result-block, .xy-legacy-panel .xy-result-grid-extra > .result-block { padding: var(--xy-space-3); }
+  .xy-legacy-panel .xy-result-more-toggle { width: 100%; }
+  .xy-legacy-panel .xy-result-details { margin: var(--xy-space-3) 0; padding: var(--xy-space-2) var(--xy-space-3); }
+  .xy-legacy-panel .xy-result-details > summary { min-height: var(--xy-touch); }
+  .xy-legacy-panel .result-block { margin: var(--xy-space-4) 0; }
+  .xy-legacy-panel .result-block h3 { margin-bottom: var(--xy-space-2); padding-bottom: var(--xy-space-2); font-size: var(--xy-text-base); }
+  .xy-legacy-panel .result-block svg, .xy-legacy-panel .xy-result-grid svg { max-width: 100%; height: auto; }
+  .xy-legacy-panel .data-list, .xy-legacy-panel .palace-grid { grid-template-columns: minmax(0, 1fr); }
+  .xy-legacy-panel .xy-table-scroll table { width: max-content; min-width: 100%; }
+  .xy-legacy-panel .xy-table-scroll th, .xy-legacy-panel .xy-table-scroll td { padding: 8px 10px; min-width: 76px; vertical-align: top; }
+  .xy-legacy-panel .xy-table-scroll th:first-child, .xy-legacy-panel .xy-table-scroll td:first-child {
     position: sticky;
     left: 0;
     z-index: 2;
     background: var(--xy-surface-raised);
     box-shadow: 1px 0 0 var(--xy-border);
   }
-
-  .xy-legacy-panel .xy-table-scroll thead th:first-child {
-    z-index: 3;
-  }
-
+  .xy-legacy-panel .xy-table-scroll thead th:first-child { z-index: 3; }
   .xy-legacy-panel .xy-table-scroll .field-table:not([data-slot="table"]) > tbody > tr > th:first-child {
     background: var(--xy-surface-sunken);
     color: var(--xy-accent);
   }
-
-  /* Touch-sized controls in the result deck, workbench tabs and editor. */
-  .xy-legacy-panel .result-unified-deck button,
-  .xy-legacy-panel .result-integrated-coords-dock button,
-  .xy-legacy-panel .result-block button,
-  .xy-legacy-panel .technique-rail-pill,
-  .xy-legacy-panel .horosa-mobile-seg-btn,
-  .xy-legacy-panel .step-btn,
-  .xy-legacy-panel .partner-select-btn,
-  .xy-legacy-panel .partner-swap-btn {
+  .xy-legacy-panel .result-unified-deck button, .xy-legacy-panel .result-integrated-coords-dock button, .xy-legacy-panel .result-block button, .xy-legacy-panel .technique-rail-pill, .xy-legacy-panel .xuanyu-mobile-seg-btn {
     min-height: var(--xy-touch);
   }
-
-  .xy-legacy-panel .result-integrated-coords-dock {
-    margin-bottom: var(--xy-space-4);
-    padding: var(--xy-space-3);
+  .xy-legacy-panel .result-integrated-coords-dock { margin-bottom: var(--xy-space-4); padding: var(--xy-space-3); }
+  .xy-legacy-panel .coords-form-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--xy-space-2); }
+  .xy-legacy-panel .coords-form-grid input, .xy-legacy-panel .coords-form-grid select { min-height: var(--xy-touch); font-size: 16px; }
+  .xy-legacy-panel .coords-stepper-bar .stepper-btn { min-height: var(--xy-touch); }
+  .xy-legacy-panel .coords-form-actions { flex-direction: column-reverse; align-items: stretch; }
+  .xy-legacy-panel .coords-form-actions > * { width: 100%; min-height: var(--xy-touch); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xy-legacy-panel .deck-ai-mentor-capsule,
+  .xy-legacy-panel .xy-result-more-toggle {
+    transition: none;
   }
-
-  .xy-legacy-panel .coords-form-grid {
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: var(--xy-space-2);
-  }
-
-  .xy-legacy-panel .coords-form-grid input,
-  .xy-legacy-panel .coords-form-grid select {
-    min-height: var(--xy-touch);
-    font-size: 16px;
-  }
-
-  .xy-legacy-panel .coords-stepper-bar .stepper-btn {
-    min-height: var(--xy-touch);
-  }
-
-  .xy-legacy-panel .coords-form-actions {
-    flex-direction: column-reverse;
-    align-items: stretch;
-  }
-
-  .xy-legacy-panel .coords-form-actions > * {
-    width: 100%;
-    min-height: var(--xy-touch);
-  }
+}
+.header-actions, .sage-cases-header-action, .xy-aw-batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.xuanyu-pd-result-frame, .jinkou-pan-tables { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.filter-pills-row, .age-jumper-row, .vedic-pro-subtab-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.persian-settings, .timed-predictive-settings, .givenyear-settings, .return-v3132-settings,
+.michon-settings, .vedic-big-four-grid, .vedic-current-dasha-row, .jinkou-topic-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.xy-aw-cat-confirm-btns, .tarot-card-detail-scales { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.xy-aw-mobile-cat-list, .xy-aw-mobile-cat-item, .xuanyu-india-dasha-drill-list, .vedic-progress-wrap,
+.setting-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.xy-aw-mobile-cat-ops, .astro-wheel-style-swatches { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.xuanyu-info-card-title, .relative-score-card-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--xy-gold);
+  border-bottom: 1px solid var(--xy-border);
+  padding-bottom: 4px;
+}
 }

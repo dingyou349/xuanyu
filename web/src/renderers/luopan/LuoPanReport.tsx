@@ -47,7 +47,7 @@ export function LuoPanReport({
         </p>
         {missing.length ? (
           <p role="status" className="fengshui-report-warning">
-            未取数：需要先完成纳气盘/门向——尚缺 {missing.join("、")}。
+            暂无数据：需要先完成纳气盘或门向设置——尚缺 {missing.join("、")}。
             本简化画布不会用默认角度或通用判词代替真实输入。
           </p>
         ) : (
@@ -56,12 +56,11 @@ export function LuoPanReport({
           </p>
         )}
         <p className="fengshui-report-note">
-          纳气盘法的真实评分、吉凶评级、龙虎灶台、破局危害与缓解建议，均在
-          「纳气盘法（本地引擎）」工作台实算。
+          纳气盘法的完整评分、吉凶评级、龙虎灶台、破局危害与缓解建议，均在「户型纳气画布」主盘实算。
         </p>
         {onOpenEngine ? (
           <ShadcnButton unstyled type="button" className="fengshui-pill-btn highlight" style={{ marginTop: 8 }} onClick={onOpenEngine}>
-            打开纳气盘工作台
+            返回纳气主画布
           </ShadcnButton>
         ) : null}
       </div>

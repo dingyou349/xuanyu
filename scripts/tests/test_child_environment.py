@@ -28,11 +28,11 @@ class ChildEnvironmentTests(unittest.TestCase):
             shutil.copyfile(SCRIPT.parent / "run-owned.py", workspace / "scripts/run-owned.py")
             child = workspace / "child.py"
             child.write_text("""import json, os, pathlib, sys, time
-keys = ('HOROSA_CORE_SIGNATURE_KEY', 'HOROSA_ADMIN_PASSWORD', 'HOROSA_AI_API_KEY', 'HOROSA_AI_BASE_URL', 'HOROSA_AI_MODEL', 'HOROSA_AI_PROVIDER_LABEL', 'HOROSA_AI_ALLOW_LOOPBACK_HTTP', 'HOROSA_AI_ALLOWED_HTTP_BASE_URL', 'HOROSA_AI_TOKEN_LIMIT_FIELD', 'HOROSA_AI_HISTORY_JDBC_URL', 'HOROSA_AI_HISTORY_USERNAME', 'HOROSA_AI_HISTORY_PASSWORD', 'HOROSA_AI_DATABASE_URL', 'HOROSA_AI_DATABASE_USER', 'HOROSA_AI_DATABASE_PASSWORD', 'HOROSA_JWT_SECRET', 'HOROSA_AI_INTERNAL_PORT', 'HOROSA_AI_INTERNAL_SECRET', 'HOROSA_AI_POLICY_HMAC_SECRET')
+keys = ('XUANYU_CORE_SIGNATURE_KEY', 'XUANYU_ADMIN_PASSWORD', 'XUANYU_AI_API_KEY', 'XUANYU_AI_BASE_URL', 'XUANYU_AI_MODEL', 'XUANYU_AI_PROVIDER_LABEL', 'XUANYU_AI_ALLOW_LOOPBACK_HTTP', 'XUANYU_AI_ALLOWED_HTTP_BASE_URL', 'XUANYU_AI_TOKEN_LIMIT_FIELD', 'XUANYU_AI_HISTORY_JDBC_URL', 'XUANYU_AI_HISTORY_USERNAME', 'XUANYU_AI_HISTORY_PASSWORD', 'XUANYU_AI_DATABASE_URL', 'XUANYU_AI_DATABASE_USER', 'XUANYU_AI_DATABASE_PASSWORD', 'XUANYU_JWT_SECRET', 'XUANYU_AI_INTERNAL_PORT', 'XUANYU_AI_INTERNAL_SECRET', 'XUANYU_AI_POLICY_HMAC_SECRET')
 expected = ('api-core-fixture', 'api-admin-fixture', 'api-ai-fixture', 'https://api.example.test/v1', 'api-model-fixture', 'API fixture', 'false', 'http://api.example.test/v1', 'max_completion_tokens', 'jdbc:postgresql://fixture/chat', 'fixture-user', 'fixture-password', 'postgresql://fixture/chat', 'fixture-user', 'fixture-password', 'api-jwt-fixture', '18097', 'api-channel-fixture', 'api-policy-fixture')
 result = {'hasPrivate': [k in os.environ for k in keys],
           'apiValues': [os.environ.get(k) == v for k, v in zip(keys, expected)],
-          'unrelated': os.environ.get('HOROSA_ENV_TEST_OTHER') == 'keep-fixture'}
+          'unrelated': os.environ.get('XUANYU_ENV_TEST_OTHER') == 'keep-fixture'}
 pathlib.Path(sys.argv[1]).write_text(json.dumps(result))
 print('child-' + sys.argv[2], flush=True)
 print('stderr-' + sys.argv[2], file=sys.stderr, flush=True)
@@ -42,42 +42,42 @@ time.sleep(1)
             self.run_shell(f"""
                 $ErrorActionPreference = 'Stop'
                 . {quote(SCRIPT)}
-                $env:HOROSA_CORE_SIGNATURE_KEY = 'parent-core-fixture'
-                $env:HOROSA_ADMIN_PASSWORD = 'parent-admin-fixture'
-                $env:HOROSA_AI_API_KEY = 'parent-ai-fixture'
-                $env:HOROSA_AI_BASE_URL = 'https://parent.example.test/v1'
-                $env:HOROSA_AI_MODEL = 'parent-model-fixture'
-                $env:HOROSA_AI_PROVIDER_LABEL = 'Parent fixture'
-                $env:HOROSA_AI_ALLOW_LOOPBACK_HTTP = 'true'
-                $env:HOROSA_AI_ALLOWED_HTTP_BASE_URL = 'http://parent.example.test/v1'
-                $env:HOROSA_AI_TOKEN_LIMIT_FIELD = 'max_tokens'
-                $env:HOROSA_AI_HISTORY_JDBC_URL = 'jdbc:postgresql://parent/chat'
-                $env:HOROSA_AI_HISTORY_USERNAME = 'parent-user'
-                $env:HOROSA_AI_HISTORY_PASSWORD = 'parent-password'
-                $env:HOROSA_AI_DATABASE_URL = 'postgresql://parent/chat'
-                $env:HOROSA_AI_DATABASE_USER = 'parent-user'
-                $env:HOROSA_AI_DATABASE_PASSWORD = 'parent-password'
-                $env:HOROSA_JWT_SECRET = 'parent-jwt-fixture'
-                $env:HOROSA_AI_INTERNAL_PORT = '18098'
-                $env:HOROSA_AI_INTERNAL_SECRET = 'parent-channel-fixture'
-                $env:HOROSA_AI_POLICY_HMAC_SECRET = 'parent-policy-fixture'
-                $env:HOROSA_ENV_TEST_OTHER = 'keep-fixture'
-                $apiEnv = @{{HOROSA_CORE_SIGNATURE_KEY='api-core-fixture'; HOROSA_ADMIN_PASSWORD='api-admin-fixture'; HOROSA_AI_API_KEY='api-ai-fixture'; HOROSA_AI_BASE_URL='https://api.example.test/v1'; HOROSA_AI_MODEL='api-model-fixture'; HOROSA_AI_PROVIDER_LABEL='API fixture'; HOROSA_AI_ALLOW_LOOPBACK_HTTP='false'; HOROSA_AI_TOKEN_LIMIT_FIELD='max_completion_tokens'}}
-                $apiEnv.HOROSA_AI_ALLOWED_HTTP_BASE_URL='http://api.example.test/v1'
-                $apiEnv.HOROSA_AI_HISTORY_JDBC_URL='jdbc:postgresql://fixture/chat'; $apiEnv.HOROSA_AI_HISTORY_USERNAME='fixture-user'; $apiEnv.HOROSA_AI_HISTORY_PASSWORD='fixture-password'
-                $apiEnv.HOROSA_AI_DATABASE_URL='postgresql://fixture/chat'; $apiEnv.HOROSA_AI_DATABASE_USER='fixture-user'; $apiEnv.HOROSA_AI_DATABASE_PASSWORD='fixture-password'; $apiEnv.HOROSA_JWT_SECRET='api-jwt-fixture'
-                $apiEnv.HOROSA_AI_INTERNAL_PORT='18097'; $apiEnv.HOROSA_AI_INTERNAL_SECRET='api-channel-fixture'; $apiEnv.HOROSA_AI_POLICY_HMAC_SECRET='api-policy-fixture'
+                $env:XUANYU_CORE_SIGNATURE_KEY = 'parent-core-fixture'
+                $env:XUANYU_ADMIN_PASSWORD = 'parent-admin-fixture'
+                $env:XUANYU_AI_API_KEY = 'parent-ai-fixture'
+                $env:XUANYU_AI_BASE_URL = 'https://parent.example.test/v1'
+                $env:XUANYU_AI_MODEL = 'parent-model-fixture'
+                $env:XUANYU_AI_PROVIDER_LABEL = 'Parent fixture'
+                $env:XUANYU_AI_ALLOW_LOOPBACK_HTTP = 'true'
+                $env:XUANYU_AI_ALLOWED_HTTP_BASE_URL = 'http://parent.example.test/v1'
+                $env:XUANYU_AI_TOKEN_LIMIT_FIELD = 'max_tokens'
+                $env:XUANYU_AI_HISTORY_JDBC_URL = 'jdbc:postgresql://parent/chat'
+                $env:XUANYU_AI_HISTORY_USERNAME = 'parent-user'
+                $env:XUANYU_AI_HISTORY_PASSWORD = 'parent-password'
+                $env:XUANYU_AI_DATABASE_URL = 'postgresql://parent/chat'
+                $env:XUANYU_AI_DATABASE_USER = 'parent-user'
+                $env:XUANYU_AI_DATABASE_PASSWORD = 'parent-password'
+                $env:XUANYU_JWT_SECRET = 'parent-jwt-fixture'
+                $env:XUANYU_AI_INTERNAL_PORT = '18098'
+                $env:XUANYU_AI_INTERNAL_SECRET = 'parent-channel-fixture'
+                $env:XUANYU_AI_POLICY_HMAC_SECRET = 'parent-policy-fixture'
+                $env:XUANYU_ENV_TEST_OTHER = 'keep-fixture'
+                $apiEnv = @{{XUANYU_CORE_SIGNATURE_KEY='api-core-fixture'; XUANYU_ADMIN_PASSWORD='api-admin-fixture'; XUANYU_AI_API_KEY='api-ai-fixture'; XUANYU_AI_BASE_URL='https://api.example.test/v1'; XUANYU_AI_MODEL='api-model-fixture'; XUANYU_AI_PROVIDER_LABEL='API fixture'; XUANYU_AI_ALLOW_LOOPBACK_HTTP='false'; XUANYU_AI_TOKEN_LIMIT_FIELD='max_completion_tokens'}}
+                $apiEnv.XUANYU_AI_ALLOWED_HTTP_BASE_URL='http://api.example.test/v1'
+                $apiEnv.XUANYU_AI_HISTORY_JDBC_URL='jdbc:postgresql://fixture/chat'; $apiEnv.XUANYU_AI_HISTORY_USERNAME='fixture-user'; $apiEnv.XUANYU_AI_HISTORY_PASSWORD='fixture-password'
+                $apiEnv.XUANYU_AI_DATABASE_URL='postgresql://fixture/chat'; $apiEnv.XUANYU_AI_DATABASE_USER='fixture-user'; $apiEnv.XUANYU_AI_DATABASE_PASSWORD='fixture-password'; $apiEnv.XUANYU_JWT_SECRET='api-jwt-fixture'
+                $apiEnv.XUANYU_AI_INTERNAL_PORT='18097'; $apiEnv.XUANYU_AI_INTERNAL_SECRET='api-channel-fixture'; $apiEnv.XUANYU_AI_POLICY_HMAC_SECRET='api-policy-fixture'
                 $aiBefore = @{{}}
-                foreach ($aiName in @('HOROSA_AI_API_KEY','HOROSA_AI_BASE_URL','HOROSA_AI_MODEL','HOROSA_AI_PROVIDER_LABEL','HOROSA_AI_ALLOW_LOOPBACK_HTTP','HOROSA_AI_ALLOWED_HTTP_BASE_URL','HOROSA_AI_TOKEN_LIMIT_FIELD')) {{ $aiBefore[$aiName]=[Environment]::GetEnvironmentVariable($aiName,'Process') }}
+                foreach ($aiName in @('XUANYU_AI_API_KEY','XUANYU_AI_BASE_URL','XUANYU_AI_MODEL','XUANYU_AI_PROVIDER_LABEL','XUANYU_AI_ALLOW_LOOPBACK_HTTP','XUANYU_AI_ALLOWED_HTTP_BASE_URL','XUANYU_AI_TOKEN_LIMIT_FIELD')) {{ $aiBefore[$aiName]=[Environment]::GetEnvironmentVariable($aiName,'Process') }}
                 $returnedNames = @()
                 foreach ($childName in @('api', 'web', 'core-python')) {{
                     $overrides = if ($childName -eq 'api') {{ $apiEnv }} else {{ @{{}} }}
                     $output = Join-Path {quote(workspace)} ($childName + '.json')
-                    $record = Start-HorosaOwnedProcess -Workspace {quote(workspace)} -Name $childName -Executable {quote(sys.executable)} -Arguments @({quote(child)},$output,$childName) -WorkingDirectory {quote(workspace)} -Environment $overrides -Supervisor {quote(sys.executable)}
+                    $record = Start-XuanyuOwnedProcess -Workspace {quote(workspace)} -Name $childName -Executable {quote(sys.executable)} -Arguments @({quote(child)},$output,$childName) -WorkingDirectory {quote(workspace)} -Environment $overrides -Supervisor {quote(sys.executable)}
                     $returnedNames += $record.name
                 }}
                 $aiRestored = @($aiBefore.Keys | ForEach-Object {{ [Environment]::GetEnvironmentVariable($_,'Process') -ceq $aiBefore[$_] }})
-                @{{coreRestored=($env:HOROSA_CORE_SIGNATURE_KEY -eq 'parent-core-fixture'); adminRestored=($env:HOROSA_ADMIN_PASSWORD -eq 'parent-admin-fixture'); aiRestored=$aiRestored; unrelated=($env:HOROSA_ENV_TEST_OTHER -eq 'keep-fixture'); returnedNames=$returnedNames}} | ConvertTo-Json | Set-Content -LiteralPath {quote(parent)}
+                @{{coreRestored=($env:XUANYU_CORE_SIGNATURE_KEY -eq 'parent-core-fixture'); adminRestored=($env:XUANYU_ADMIN_PASSWORD -eq 'parent-admin-fixture'); aiRestored=$aiRestored; unrelated=($env:XUANYU_ENV_TEST_OTHER -eq 'keep-fixture'); returnedNames=$returnedNames}} | ConvertTo-Json | Set-Content -LiteralPath {quote(parent)}
                 Start-Sleep -Seconds 2
             """)
             self.assertEqual(json.loads(parent.read_text(encoding="utf-8-sig")),
@@ -103,19 +103,19 @@ time.sleep(1)
             self.run_shell(f"""
                 $ErrorActionPreference = 'Stop'
                 . {quote(SCRIPT)}
-                $env:HOROSA_CORE_SIGNATURE_KEY = 'parent-core-fixture'
-                $env:HOROSA_ADMIN_PASSWORD = 'parent-admin-fixture'
-                $env:HOROSA_AI_API_KEY = 'parent-ai-fixture'
-                $env:HOROSA_AI_BASE_URL = 'https://parent.example.test/v1'
-                $env:HOROSA_AI_MODEL = 'parent-model-fixture'
-                $env:HOROSA_AI_PROVIDER_LABEL = 'Parent fixture'
-                $env:HOROSA_AI_ALLOW_LOOPBACK_HTTP = 'true'
-                $env:HOROSA_AI_TOKEN_LIMIT_FIELD = 'max_tokens'
+                $env:XUANYU_CORE_SIGNATURE_KEY = 'parent-core-fixture'
+                $env:XUANYU_ADMIN_PASSWORD = 'parent-admin-fixture'
+                $env:XUANYU_AI_API_KEY = 'parent-ai-fixture'
+                $env:XUANYU_AI_BASE_URL = 'https://parent.example.test/v1'
+                $env:XUANYU_AI_MODEL = 'parent-model-fixture'
+                $env:XUANYU_AI_PROVIDER_LABEL = 'Parent fixture'
+                $env:XUANYU_AI_ALLOW_LOOPBACK_HTTP = 'true'
+                $env:XUANYU_AI_TOKEN_LIMIT_FIELD = 'max_tokens'
                 $privateBefore = @{{}}
-                foreach ($privateName in @('HOROSA_CORE_SIGNATURE_KEY','HOROSA_ADMIN_PASSWORD','HOROSA_AI_API_KEY','HOROSA_AI_BASE_URL','HOROSA_AI_MODEL','HOROSA_AI_PROVIDER_LABEL','HOROSA_AI_ALLOW_LOOPBACK_HTTP','HOROSA_AI_TOKEN_LIMIT_FIELD')) {{ $privateBefore[$privateName]=[Environment]::GetEnvironmentVariable($privateName,'Process') }}
+                foreach ($privateName in @('XUANYU_CORE_SIGNATURE_KEY','XUANYU_ADMIN_PASSWORD','XUANYU_AI_API_KEY','XUANYU_AI_BASE_URL','XUANYU_AI_MODEL','XUANYU_AI_PROVIDER_LABEL','XUANYU_AI_ALLOW_LOOPBACK_HTTP','XUANYU_AI_TOKEN_LIMIT_FIELD')) {{ $privateBefore[$privateName]=[Environment]::GetEnvironmentVariable($privateName,'Process') }}
                 $failed = $false
                 try {{
-                    $null = Start-HorosaOwnedProcess -Workspace {quote(temp)} -Name 'api' -Executable {quote(Path(temp) / 'missing.exe')} -Arguments @('fixture') -WorkingDirectory {quote(temp)} -Environment @{{HOROSA_CORE_SIGNATURE_KEY='api-core-fixture';HOROSA_ADMIN_PASSWORD='api-admin-fixture';HOROSA_AI_API_KEY='api-ai-fixture';HOROSA_AI_BASE_URL='https://api.example.test/v1';HOROSA_AI_MODEL='api-model-fixture';HOROSA_AI_PROVIDER_LABEL='API fixture';HOROSA_AI_ALLOW_LOOPBACK_HTTP='false';HOROSA_AI_TOKEN_LIMIT_FIELD='max_completion_tokens'}}
+                    $null = Start-XuanyuOwnedProcess -Workspace {quote(temp)} -Name 'api' -Executable {quote(Path(temp) / 'missing.exe')} -Arguments @('fixture') -WorkingDirectory {quote(temp)} -Environment @{{XUANYU_CORE_SIGNATURE_KEY='api-core-fixture';XUANYU_ADMIN_PASSWORD='api-admin-fixture';XUANYU_AI_API_KEY='api-ai-fixture';XUANYU_AI_BASE_URL='https://api.example.test/v1';XUANYU_AI_MODEL='api-model-fixture';XUANYU_AI_PROVIDER_LABEL='API fixture';XUANYU_AI_ALLOW_LOOPBACK_HTTP='false';XUANYU_AI_TOKEN_LIMIT_FIELD='max_completion_tokens'}}
                 }} catch {{ $failed = $true }}
                 if (-not $failed) {{ throw 'expected launch failure' }}
                 foreach ($privateName in $privateBefore.Keys) {{

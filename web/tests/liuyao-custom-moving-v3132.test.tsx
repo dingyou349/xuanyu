@@ -1,12 +1,16 @@
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { castByCustom, castByNumber, castLiuyao } from "../src/platform/liuyao/adapter";
 import { buildSavedLiuyaoContext } from "../src/ai/savedLiuyaoContext";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { chooseSelectOption } from "./helpers/select";
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 it("自定义动爻按卦数、时辰、随机数或指定爻分别计算，缺失随机数不伪造结果", () => {

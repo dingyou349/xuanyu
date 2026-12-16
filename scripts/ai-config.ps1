@@ -1,14 +1,14 @@
-# Read optional local provider settings without exporting secrets to stdout or other services.
-function Get-HorosaAiEnvironment {
+﻿# Read optional local provider settings without exporting secrets to stdout or other services.
+function Get-XuanyuAiEnvironment {
     param([Parameter(Mandatory=$true)][string]$Workspace)
     $aiNames = [ordered]@{
-        baseUrl = 'HOROSA_AI_BASE_URL'
-        apiKey = 'HOROSA_AI_API_KEY'
-        model = 'HOROSA_AI_MODEL'
-        providerLabel = 'HOROSA_AI_PROVIDER_LABEL'
-        allowLoopbackHttp = 'HOROSA_AI_ALLOW_LOOPBACK_HTTP'
-        allowedHttpBaseUrl = 'HOROSA_AI_ALLOWED_HTTP_BASE_URL'
-        tokenLimitField = 'HOROSA_AI_TOKEN_LIMIT_FIELD'
+        baseUrl = 'XUANYU_AI_BASE_URL'
+        apiKey = 'XUANYU_AI_API_KEY'
+        model = 'XUANYU_AI_MODEL'
+        providerLabel = 'XUANYU_AI_PROVIDER_LABEL'
+        allowLoopbackHttp = 'XUANYU_AI_ALLOW_LOOPBACK_HTTP'
+        allowedHttpBaseUrl = 'XUANYU_AI_ALLOWED_HTTP_BASE_URL'
+        tokenLimitField = 'XUANYU_AI_TOKEN_LIMIT_FIELD'
     }
     $aiValues = @{}
     $aiDocument = $null
@@ -106,14 +106,14 @@ function Get-HorosaAiEnvironment {
         $aiTokenLimitField = if ($aiValues.ContainsKey('tokenLimitField')) { $aiValues.tokenLimitField.Trim() } else { 'max_tokens' }
         if (@('max_tokens', 'max_completion_tokens') -cnotcontains $aiTokenLimitField) { throw 'Invalid output limit field' }
         $result = @{
-            HOROSA_AI_BASE_URL = $aiBase
-            HOROSA_AI_API_KEY = $aiValues.apiKey
-            HOROSA_AI_MODEL = $aiValues.model
-            HOROSA_AI_PROVIDER_LABEL = $aiLabel
-            HOROSA_AI_ALLOW_LOOPBACK_HTTP = if ($aiAllowHttp) { 'true' } else { 'false' }
-            HOROSA_AI_TOKEN_LIMIT_FIELD = $aiTokenLimitField
+            XUANYU_AI_BASE_URL = $aiBase
+            XUANYU_AI_API_KEY = $aiValues.apiKey
+            XUANYU_AI_MODEL = $aiValues.model
+            XUANYU_AI_PROVIDER_LABEL = $aiLabel
+            XUANYU_AI_ALLOW_LOOPBACK_HTTP = if ($aiAllowHttp) { 'true' } else { 'false' }
+            XUANYU_AI_TOKEN_LIMIT_FIELD = $aiTokenLimitField
         }
-        if ($aiAllowedHttpBase -cne '') { $result.HOROSA_AI_ALLOWED_HTTP_BASE_URL = $aiAllowedHttpBase }
+        if ($aiAllowedHttpBase -cne '') { $result.XUANYU_AI_ALLOWED_HTTP_BASE_URL = $aiAllowedHttpBase }
         return $result
     } catch {
         # Never interpolate the original exception, URL, JSON or secret values.

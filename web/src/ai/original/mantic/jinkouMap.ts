@@ -20,7 +20,11 @@ import {
   JINKOU_TIANQI_TEXT,
 } from "./jinkouDoc";
 
-type AnyRecord = Record<string, any>;
+type UnknownRecord = Record<string, unknown>;
+
+const SI_XIANG_SHU_MAP = JINKOU_SIXIANG_SHU as Record<string, Record<string, string>>;
+const SI_XIANG_WUXING_MAP = JINKOU_SIXIANG_WUXING as Record<string, Record<string, string>>;
+const TIANQI_TEXT_MAP = JINKOU_TIANQI_TEXT as Record<string, string>;
 
 /** 原版 rows 行（builder 读 label/content/shenjiang/power/kong/gan/…）。 */
 export type MappedJinkouRow = {
@@ -41,8 +45,8 @@ function text(value: unknown): string {
 }
 
 /** 取一位的四位行（后端字段名兼容 branch/zhi、element/elem）。 */
-export function mapJinkouRows(result: AnyRecord | null | undefined): MappedJinkouRow[] {
-  const rows = Array.isArray(result?.rows) ? (result!.rows as AnyRecord[]) : [];
+export function mapJinkouRows(result: UnknownRecord | null | undefined): MappedJinkouRow[] {
+  const rows = Array.isArray(result?.rows) ? (result!.rows as UnknownRecord[]) : [];
   return rows
     .filter((r) => r && typeof r === "object")
     .map((r) => ({
@@ -58,9 +62,9 @@ export function mapJinkouRows(result: AnyRecord | null | undefined): MappedJinko
 }
 
 /** 四象所属表（原版 buildJinKouSixiangShu 同口径）。 */
-export function sixiangShuFromRows(rows: MappedJinkouRow[]): AnyRecord[] {
+export function sixiangShuFromRows(rows: MappedJinkouRow[]): UnknownRecord[] {
   return rows.map((r) => {
-    const attr = (JINKOU_SIXIANG_SHU as AnyRecord)[r.label] || {};
+    const attr = SI_XIANG_SHU_MAP[r.label] || {};
     return {
       label: r.label,
       ganzhi: `${r.gan}${r.zhi || r.content}`,
@@ -78,9 +82,9 @@ export function sixiangShuFromRows(rows: MappedJinkouRow[]): AnyRecord[] {
 }
 
 /** 四象五行表（原版 buildJinKouSixiangWuxing 同口径：主象=旺之五行）。 */
-export function sixiangWuxingFromRows(rows: MappedJinkouRow[]): AnyRecord {
+export function sixiangWuxingFromRows(rows: MappedJinkouRow[]): UnknownRecord {
   const list = rows.map((r) => {
-    const doc = (JINKOU_SIXIANG_WUXING as AnyRecord)[r.elem] || {};
+    const doc = SI_XIANG_WUXING_MAP[r.elem] || {};
     return {
       label: r.label,
       elem: r.elem,
@@ -96,15 +100,15 @@ export function sixiangWuxingFromRows(rows: MappedJinkouRow[]): AnyRecord {
   return {
     rows: list,
     mainElem,
-    tianqiText: mainElem && (JINKOU_TIANQI_TEXT as AnyRecord)[mainElem] ? (JINKOU_TIANQI_TEXT as AnyRecord)[mainElem] : "",
+    tianqiText: mainElem && TIANQI_TEXT_MAP[mainElem] ? TIANQI_TEXT_MAP[mainElem] : "",
     bingText: bingList.length ? bingList.map((it) => `${it.label}${it.elem}主${it.bingyuan}`).join("；") : "",
     hasKong: list.some((it) => it.kong),
   };
 }
 
 /** result.ganzhi → 原版 liureng.fourColumns（只供四柱行；缺则不写）。 */
-export function fourColumnsFromResult(result: AnyRecord | null | undefined): AnyRecord | null {
-  const gz = (result?.ganzhi || null) as AnyRecord | null;
+export function fourColumnsFromResult(result: UnknownRecord | null | undefined): UnknownRecord | null {
+  const gz = (result?.ganzhi || null) as UnknownRecord | null;
   if (!gz) return null;
   const col = (v: unknown) => {
     const t = text(v);
@@ -118,14 +122,14 @@ export function fourColumnsFromResult(result: AnyRecord | null | undefined): Any
  * 组装原版 `jinkouData`（只放真实可得字段；其余键不出现 → 原版写「无」）。
  * 返回 null 表示 result 里连四位行都没有（无可映射内容）。
  */
-export function jinkouDataFromResult(result: AnyRecord | null | undefined): AnyRecord | null {
+export function jinkouDataFromResult(result: UnknownRecord | null | undefined): UnknownRecord | null {
   const rows = mapJinkouRows(result);
   if (!rows.length) return null;
-  const data: AnyRecord = {
+  const data: UnknownRecord = {
     // 原版所有段落都以 jinkouData.ready 为闸（buildJinKouSnapshotText:156/176/…）——
     // 有四位行即视为后端已成盘（真实结果），置 true；无行时上面已返回 null。
     ready: true,
-    rows: (result!.rows as AnyRecord[]).map((r, i) => ({
+    rows: (result!.rows as UnknownRecord[]).map((r, i) => ({
       ...rows[i],
       // 原版四位表末列「纳音」直接读 row.nayin（缺则空 → 由 pushMdRows 写 —）
       ...(text(r.nayin) ? { nayin: text(r.nayin) } : {}),

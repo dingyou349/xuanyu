@@ -1,6 +1,6 @@
 import { readQizhengDisplay } from '../renderers/qizheng/qizhengDisplayStore';
 import { readGuolaoGlobals } from '../renderers/qizheng/qizhengGlobalSettings';
-import { chartZoneCurrentCivil } from '../renderers/astroOriginalRadixParams';
+import { chartZoneCurrentCivil } from '../renderers/astro/astroOriginalRadixParams';
 import { formatCivilDate, parseCivilInputDate } from '../platform/calendar/civilCalendar';
 
 export type GuolaoMountCivil = { date: string; time: string; selected?: boolean };

@@ -30,7 +30,7 @@
 //!
 //! 金标：`web/tests/fixtures/taiyi-original-source-oracle.json` 各用例 `args[0].nongli`
 //! 即原版 `buildTaiyiNongli` 的输出，可逐字段断言（见
-//! `rust/horosa-engine/tests/taiyi_nongli_parity.rs`）。
+//! `rust/xuanyu-engine/tests/taiyi_nongli_parity.rs`）。
 //! **签名即金标契约，不得改动**。
 use serde_json::{json, Map, Value};
 
@@ -420,9 +420,4 @@ pub fn compute_taiyi(params: &Value) -> Result<Value, String> {
     result.insert("pan".to_string(), pan);
     result.insert("nongli".to_string(), nongli);
     Ok(Value::Object(result))
-}
-
-/// 便捷入口：与 [`compute_taiyi`] 完全等价（`metaphysics_engine` 走前者）。
-pub fn compute_taiyi_pan(params: &Value) -> Result<Value, String> {
-    compute_taiyi(params)
 }

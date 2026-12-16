@@ -40,7 +40,7 @@ describe('3.13.2 玄史古籍繁体', () => {
   it('古籍富文本保留结构，动态原文转换且切回简体', async () => {
     __resetScriptModeForTest();
     __setConverterForTest(converter.toHant, undefined, converter);
-    const view = render(<article className="horosa-script-classic"><strong>范晔</strong><span>居昭国里</span><em>洪范九畴</em><input aria-label="原文编辑" defaultValue="范晔" /></article>);
+    const view = render(<article className="xuanyu-script-classic"><strong>范晔</strong><span>居昭国里</span><em>洪范九畴</em><input aria-label="原文编辑" defaultValue="范晔" /></article>);
     await applyScriptMode('hant');
     expect(view.container.querySelector('strong')).toHaveTextContent('范曄');
     expect(view.container.querySelector('span')).toHaveTextContent('居昭國里');

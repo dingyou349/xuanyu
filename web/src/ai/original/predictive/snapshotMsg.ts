@@ -11,15 +11,21 @@
  */
 import * as AstroText from "../../../renderers/astroClassical/astroText.js";
 
-export function msg(id: any): string {
+const astroTextMod = AstroText as unknown as {
+	AstroTxtMsg?: Record<string, string>;
+	AstroMsg?: Record<string, string>;
+};
+
+export function msg(id: unknown): string {
 	if (id === undefined || id === null) {
 		return '';
 	}
-	if ((AstroText as any).AstroTxtMsg[id]) {
-		return (AstroText as any).AstroTxtMsg[id];
+	const key = String(id);
+	if (astroTextMod.AstroTxtMsg?.[key]) {
+		return astroTextMod.AstroTxtMsg[key];
 	}
-	if ((AstroText as any).AstroMsg[id]) {
-		return `${(AstroText as any).AstroMsg[id]}`;
+	if (astroTextMod.AstroMsg?.[key]) {
+		return `${astroTextMod.AstroMsg[key]}`;
 	}
-	return `${id}`;
+	return key;
 }

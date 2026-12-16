@@ -22,7 +22,7 @@ describe('年龄推进点桌面原版和本命来源',()=>{
  });
  it('出生参数改变但本命尚未重算时，不使用旧本命七星发起计算',async()=>{
   render(<AstroAgePointOriginalPanel chart={chart} chartParams={{date:'1991/01/01'}}/>);
-  expect(await screen.findByRole('status')).toHaveTextContent('本命出生日期与已排星盘不一致');
+  expect(await screen.findByRole('status')).toHaveTextContent('本命出生日期与当前星盘不一致，需重新排盘');
   await waitFor(()=>expect(native).not.toHaveBeenCalled());
  });
 });

@@ -122,6 +122,15 @@ export interface ChangelogData {
   entries: ChangelogEntry[];
 }
 
+export interface GuideFigure {
+  srcInk: string;
+  srcPaper: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption: string;
+}
+
 export interface GuideSection {
   id: string;
   title: string;
@@ -129,7 +138,7 @@ export interface GuideSection {
   steps?: string[];
   bullets?: string[];
   note?: string;
-  screenshot?: string;
+  figure?: GuideFigure;
 }
 
 export interface LegalSection {
@@ -137,6 +146,42 @@ export interface LegalSection {
   title: string;
   paragraphs: string[];
   bullets?: string[];
+}
+
+export interface ShowcaseSlide {
+  id: string;
+  tabLabel: string;
+  title: string;
+  summary: string;
+  srcInk: string;
+  srcPaper: string;
+  width: number;
+  height: number;
+  alt: string;
+  appHash: string;
+  ctaLabel: string;
+}
+
+export interface BentoTile {
+  id: "arts" | "privacy" | "ai" | "codex" | "verify" | "platforms";
+  layout: "wide" | "compact";
+  tone?: "default" | "emerald" | "gold";
+  metricValue?: number;
+  metricUnit?: string;
+  metricDisplay?: string;
+  title: string;
+  subtitle: string;
+  text: string;
+  chips?: string[];
+  href?: string;
+  ctaLabel?: string;
+  shot?: {
+    srcInk: string;
+    srcPaper: string;
+    width: number;
+    height: number;
+    alt: string;
+  };
 }
 
 export interface SiteCopy {
@@ -166,15 +211,18 @@ export interface SiteCopy {
     download: string;
     downloadShort: string;
     online: string;
+    onlineShort: string;
     theme: string;
     themeSystem: string;
     themeSystemShort: string;
     themeInk: string;
     themePaper: string;
+    themeSnow: string;
     language: string;
     switchLanguage: string;
     github: string;
     external: string;
+    viewStatus: string;
     openMenu: string;
     closeMenu: string;
   };
@@ -182,6 +230,7 @@ export interface SiteCopy {
     comingSoon: string;
     screenshotPending: string;
     screenshotPendingNote: string;
+    figureScrollHint: string;
     status: string;
     learnMore: string;
     backHome: string;
@@ -193,50 +242,89 @@ export interface SiteCopy {
   statusDescription: Record<FeatureStatus, string>;
   groups: Record<string, { name: string; tagline: string; index: string }>;
   home: {
-    heroEyebrow: string;
-    heroTitle: string[];
-    heroLead: string;
-    heroBadges: string[];
-    primaryCta: string;
-    secondaryCta: string;
-    platformLine: string;
-    heroArtLabel: string;
-    heroArtVertical: string;
-    heroScreenshotTitle: string;
-    heroScreenshotCaption: string;
-    commitmentsEyebrow: string;
-    commitmentsTitle: string;
-    commitmentsLead: string;
-    commitments: Array<{ title: string; text: string }>;
-    capabilityEyebrow: string;
-    capabilityTitle: string;
-    capabilityLead: string;
-    capabilityViewAll: string;
-    capabilityCountTemplate: string;
-    galleryEyebrow: string;
-    galleryTitle: string;
-    galleryLead: string;
-    galleryNote: string;
-    gallery: Array<{ title: string; caption: string }>;
-    localEyebrow: string;
-    localTitle: string;
-    localLead: string;
-    localPoints: Array<{ title: string; text: string }>;
-    localOnlineTitle: string;
-    localOnlineText: string;
-    localOnlineCta: string;
-    downloadEyebrow: string;
-    downloadTitle: string;
-    downloadLead: string;
-    downloadStatus: string;
-    downloadPageCta: string;
-    downloadOnlineCta: string;
-    faqEyebrow: string;
+    hero: {
+      title: string[];
+      lead: string;
+      primaryCta: string;
+      secondaryCta: string;
+      momentLabel: string;
+      momentHint: string;
+      pauseSky: string;
+      resumeSky: string;
+      chaptersLabel: string;
+      chapters: Array<{ id: string; name: string }>;
+    };
+    showcase: {
+      label: string;
+      previewSwitchLabel: string;
+      inkLabel: string;
+      paperLabel: string;
+      liveStartLabel: string;
+      liveOverlayLabel: string;
+      liveOverlayHint: string;
+      liveStopLabel: string;
+      liveBadgeLabel: string;
+      liveLoadingLabel: string;
+      expandLabel: string;
+      collapseLabel: string;
+      closeSheetLabel: string;
+      openFullLabel: string;
+      unavailableTitle: string;
+      unavailableText: string;
+      slides: ShowcaseSlide[];
+    };
+    bento: {
+      title: string;
+      lead: string;
+      tiles: BentoTile[];
+    };
+    techniques: {
+      title: string;
+      lead: string;
+      countsTemplate: string;
+      filterAll: string;
+      filterLabel: string;
+      hint: string;
+      viewAllCta: string;
+    };
+    ask: {
+      title: string;
+      lead: string;
+      steps: Array<{ title: string; text: string }>;
+      note: string;
+      sendTitle: string;
+      sendItems: string[];
+      holdTitle: string;
+      holdItems: string[];
+    };
+    verify: {
+      title: string;
+      lead: string;
+      figureLabel: string;
+      figureCaption: string;
+      figureAlt: string;
+      points: Array<{ title: string; text: string }>;
+    };
+    access: {
+      title: string;
+      lead: string;
+      entries: Array<{
+        label: string;
+        statusTag: string;
+        title: string;
+        text: string;
+        lines: string[];
+        cta?: { label: string; href: string; external?: boolean };
+      }>;
+      note: string;
+    };
     faqTitle: string;
+    faqLead: string;
     faq: Array<{ question: string; answer: string }>;
-    closingEyebrow: string;
     closingTitle: string;
     closingText: string;
+    closingPrimary: string;
+    closingSecondary: string;
   };
   features: {
     eyebrow: string;
@@ -285,6 +373,7 @@ export interface SiteCopy {
     onlineEyebrow: string;
     onlineTitle: string;
     onlineText: string;
+    onlineBullets: string[];
     onlineCta: string;
     verifyTitle: string;
     verifyText: string;
@@ -332,7 +421,7 @@ export interface SiteCopy {
     creditsEyebrow: string;
     creditsTitle: string;
     creditsText: string;
-    credits: Array<{ name: string; text: string; license: string }>;
+    credits: Array<{ name: string; text: string; license: string; url?: string }>;
     statusEyebrow: string;
     statusTitle: string;
     statusText: string;

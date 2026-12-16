@@ -56,3 +56,18 @@ fn stage_c_all() {
     }
     assert_eq!(ok, all.len(), "阶段 C 通过 {ok}/{}", all.len());
 }
+
+#[test]
+fn ghost_tomb_detail_includes_numbered_month() {
+    // StarQue test_wuzhao_classics::test_gui_xing_ru_mu plus the month-boundary pan fixture.
+    for (branch, zhao, ghost, month) in [
+        ("未", "土", "木", 6), ("戌", "金", "火", 9), ("丑", "木", "金", 12),
+        ("辰", "水", "土", 3), ("辰", "火", "水", 3),
+    ] {
+        let elements = [zhao, ghost, "", "", "", ""].map(str::to_owned);
+        let rules = kinwuzhao::classics::rumu_three(zhao, &elements, branch, "甲子旬", "");
+        let hit = rules.iter().find(|rule| rule["name"] == "鬼行入墓").expect("ghost tomb");
+        let detail = format!("本兆{zhao}，官鬼属{ghost}，{month}月为{ghost}之墓，盘中见{ghost}支。");
+        assert_eq!(hit["detail"].as_str(), Some(detail.as_str()));
+    }
+}

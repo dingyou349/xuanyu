@@ -1,0 +1,199 @@
+@layer components {
+/* 择日工作台统一样式层：全部基于 --xy-* 语义令牌，兼容墨夜 / 宣纸 / 素白三档主题。 */
+
+.zeri-board { display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; background: var(--xy-bg); color: var(--xy-text); }
+.zeri-board-tabs { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; }
+.zeri-board-subtabs { padding-inline: 10px; flex-shrink: 0; }
+.zeri-board-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.zeri-pending-wrap { padding: 16px; }
+.zeri-pending-card { border: 1px dashed var(--xy-border); border-radius: var(--xy-radius-md); padding: 14px 16px; background: var(--xy-surface); }
+.zeri-pending-title { color: var(--xy-accent); font-weight: 700; margin-bottom: 6px; }
+
+/* 面板共用节奏与轻柔发丝分隔 */
+.zeri-panel-stack { display: grid; gap: 12px; padding: 12px; min-width: 0; }
+.zeri-section { border-color: var(--xy-hairline); }
+.zeri-not-fetched { font-size: var(--xy-text-xs); color: var(--xy-text-secondary); line-height: 1.7; }
+.zeri-not-fetched-label { color: var(--xy-danger); font-weight: 700; }
+.zeri-select-box { max-width: 100%; }
+.zeri-input-box { display: inline-block; max-width: 100%; }
+.zeri-control-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.zeri-inline-label { font-size: 12px; color: var(--xy-text-secondary); }
+.zeri-hint-text { margin-top: 4px; font-size: 12px; color: var(--xy-text-secondary); line-height: 1.55; }
+.zeri-alert-text { margin-top: 6px; font-size: 12px; color: var(--xy-danger); line-height: 1.55; }
+.zeri-plain-input { width: 130px; max-width: 100%; }
+.zeri-result-block { margin-top: 8px; display: grid; gap: 6px; }
+
+.zeri-status-banner {
+  font-size: 12px;
+  margin: 6px 0;
+  padding: 6px 10px;
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid var(--xy-hairline);
+  line-height: 1.55;
+}
+.zeri-status-banner.is-ok {
+  color: var(--xy-success);
+  background: color-mix(in srgb, var(--xy-success) 10%, transparent);
+  border-color: color-mix(in srgb, var(--xy-success) 38%, transparent);
+}
+.zeri-status-banner.is-error {
+  color: var(--xy-danger);
+  background: color-mix(in srgb, var(--xy-danger) 10%, transparent);
+  border-color: color-mix(in srgb, var(--xy-danger) 38%, transparent);
+}
+.zeri-status-banner.is-stale {
+  color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+  border-color: color-mix(in srgb, var(--xy-accent) 45%, var(--xy-hairline));
+}
+
+/* 找局工作台 */
+.zeri-scan-tabs-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.zeri-scan-tabs-list { flex: 0 1 auto; }
+.zeri-scan-spacer { flex: 1; }
+.zeri-scan-title-tag { font-size: 12px; color: var(--xy-text-secondary); }
+.zeri-scan-group { margin-bottom: 8px; }
+.zeri-scan-label { font-size: 12px; color: var(--xy-text-secondary); margin-bottom: 5px; }
+.zeri-scan-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.zeri-scan-arrow { color: var(--xy-text-secondary); }
+.zeri-scan-option-chip { font-size: 12px; padding: 2px 8px; border-radius: var(--xy-radius-full); background: var(--xy-surface-subtle); border: 1px solid var(--xy-hairline); color: var(--xy-text-secondary); }
+.zeri-scan-condition-summary { font-size: 12px; margin-bottom: 8px; }
+.zeri-scan-condition-ok { color: var(--xy-success); }
+.zeri-scan-condition-err { color: var(--xy-danger); }
+.zeri-scan-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* 平滑扫描进度条 */
+.zeri-scan-progress { display: grid; gap: 6px; margin-bottom: 8px; padding: 8px 10px; border-radius: var(--xy-radius-md); border: 1px solid var(--xy-hairline); background: var(--xy-surface-subtle); }
+.zeri-scan-progress-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--xy-text-secondary); font-variant-numeric: tabular-nums; }
+.zeri-scan-progress-track { position: relative; height: 6px; border-radius: var(--xy-radius-full); background: var(--xy-surface-sunken); overflow: hidden; }
+.zeri-scan-progress-fill { height: 100%; border-radius: var(--xy-radius-full); background: linear-gradient(90deg, var(--xy-accent-fill), var(--xy-accent)); transition: width 220ms var(--xy-ease-spring); }
+.zeri-scan-progress-fill.is-indeterminate { width: 38%; animation: zeri-scan-sweep 1.3s var(--xy-ease-spring) infinite; }
+@keyframes zeri-scan-sweep {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(300%); }
+}
+.zeri-empty-note { font-size: 12px; color: var(--xy-text-secondary); padding: 8px 2px; }
+
+/* 找局结果表（桌面表格行，手机自适应卡片） */
+.zeri-results-box { border: 1px solid var(--xy-hairline); border-radius: var(--xy-radius-md); background: var(--xy-surface); overflow: hidden; }
+.zeri-results-head { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--xy-text-secondary); padding: 7px 10px; border-bottom: 1px solid var(--xy-hairline); background: var(--xy-surface-subtle); }
+.zeri-result-item { border-bottom: 1px solid var(--xy-hairline); transition: background-color 140ms ease; }
+.zeri-result-item:last-child { border-bottom: 0; }
+.zeri-result-row { display: flex; gap: 8px; align-items: center; padding: 8px 10px; flex-wrap: wrap; }
+.zeri-col-idx { width: 28px; font-size: 12px; color: var(--xy-text-muted); text-align: right; font-variant-numeric: tabular-nums; }
+.zeri-col-time { flex: 1 1 120px; min-width: 0; display: flex; align-items: center; gap: 6px; }
+.zeri-col-mobile-label { display: none; font-size: 11px; color: var(--xy-text-muted); flex-shrink: 0; }
+.zeri-col-duration { width: 60px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+.zeri-col-badge { flex: 0 1 130px; text-align: center; font-size: 12px; }
+.zeri-col-explain { width: 64px; text-align: center; }
+.zeri-col-preview { width: 44px; text-align: center; }
+.zeri-col-adopt { width: 56px; text-align: center; }
+.zeri-cell-btn {
+  flex: 1 1 auto;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--xy-text);
+  border: 0;
+  padding: 2px 0;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.zeri-cell-btn:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; border-radius: var(--xy-radius-sm); }
+.zeri-result-explain { padding: 6px 12px 10px 44px; background: var(--xy-surface-subtle); border-top: 1px dashed var(--xy-hairline); font-size: 12px; line-height: 1.7; }
+.zeri-explain-heading { font-size: 12px; color: var(--xy-text-secondary); margin-bottom: 2px; }
+.zeri-explain-line.is-ok { color: var(--xy-success); }
+.zeri-explain-line.is-fail { color: var(--xy-danger); }
+
+/* 方案库 */
+.zeri-scheme-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px dashed var(--xy-hairline); }
+.zeri-scheme-name { font-size: 12px; font-weight: 600; flex: 1 1 130px; overflow-wrap: anywhere; }
+.zeri-scheme-meta { font-size: 12px; color: var(--xy-text-secondary); font-variant-numeric: tabular-nums; }
+.zeri-import-hidden { display: none; }
+.zeri-history-block { margin-top: 10px; }
+.zeri-history-time { font-size: 12px; flex: 1 1 140px; font-variant-numeric: tabular-nums; }
+
+/* 条件构造树 */
+.zeri-cb-toolbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.zeri-cb-node { margin-top: 6px; margin-left: calc(var(--zeri-cb-depth, 0) * 14px); min-width: 0; }
+.zeri-cb-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  border: 1px solid var(--xy-hairline);
+  background: var(--xy-surface);
+  border-radius: var(--xy-radius-md);
+  padding: 6px 8px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.zeri-cb-card.is-selected { border-color: var(--xy-accent); background: var(--xy-accent-soft); }
+.zeri-cb-card.is-negated { border-color: color-mix(in srgb, var(--xy-danger) 45%, var(--xy-hairline)); background: color-mix(in srgb, var(--xy-danger) 8%, var(--xy-surface)); }
+.zeri-cb-lead { width: 74px; font-size: 12px; color: var(--xy-text-secondary); flex-shrink: 0; }
+.zeri-cb-select-btn { display: flex; align-items: center; gap: 6px; flex: 1 1 120px; min-width: 0; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; color: inherit; }
+.zeri-cb-select-btn:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; border-radius: var(--xy-radius-sm); }
+.zeri-cb-label { font-size: 12px; color: var(--xy-text); flex: 1 1 120px; overflow-wrap: anywhere; }
+.zeri-cb-label.is-group { font-weight: 700; }
+.zeri-cb-label.is-negated { color: var(--xy-danger); }
+.zeri-cb-disabled-tag { color: var(--xy-text-secondary); }
+.zeri-cb-type-badge { font-size: 11px; color: var(--xy-text-secondary); padding: 1px 6px; border-radius: var(--xy-radius-full); background: var(--xy-surface-subtle); border: 1px solid var(--xy-hairline); flex-shrink: 0; }
+.zeri-cb-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 4px; margin-left: 76px; }
+.zeri-cb-params { margin-left: 76px; margin-top: 6px; padding: 8px 10px; border: 1px dashed var(--xy-border); border-radius: var(--xy-radius-md); background: var(--xy-surface-subtle); }
+.zeri-cb-missing { margin-left: 76px; margin-top: 4px; font-size: 12px; color: var(--xy-danger); }
+.zeri-cb-field-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.zeri-cb-field-label { font-size: 12px; color: var(--xy-text-secondary); min-width: 74px; text-align: right; }
+.zeri-cb-field-control { flex: 1 1 160px; min-width: 0; }
+.zeri-cb-num-input { width: 96px; }
+.zeri-cb-num-error { color: var(--xy-danger); font-size: 12px; margin-left: 6px; }
+.zeri-cb-multiselect { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.zeri-cb-status { margin-top: 8px; font-size: 12px; }
+.zeri-cb-status.is-ok { color: var(--xy-success); }
+.zeri-cb-status.is-error { color: var(--xy-danger); }
+
+/* 七政 / 印度择日对齐辅助类 */
+.zeri-explain-group { padding-left: calc(min(var(--zeri-explain-depth, 0), 4) * 12px); border-left: 2px solid var(--xy-hairline); margin-top: 4px; }
+.zeri-explain-group.is-root { padding-left: 0; border-left: 0; }
+.zeri-explain-leaf { margin-left: calc(min(var(--zeri-explain-depth, 0), 4) * 12px); font-size: 12px; padding: 4px 0; border-bottom: 1px dashed var(--xy-hairline); }
+.zeri-pass-tag { font-weight: 700; }
+.zeri-pass-tag.is-pass { color: var(--xy-success); }
+.zeri-pass-tag.is-fail { color: var(--xy-danger); }
+.zeri-scan-minute-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; border-bottom: 1px dashed var(--xy-hairline); padding: 5px 0; }
+.zeri-india-chart-stage { width: min(100%, 600px); aspect-ratio: 1 / 1; margin: 8px auto 0; }
+.zeri-india-table-wrap { margin-top: 6px; max-height: 220px; overflow: auto; border: 1px solid var(--xy-hairline); border-radius: var(--xy-radius-sm); }
+.zeri-india-table-head { color: var(--xy-text-secondary); text-align: left; }
+.zeri-india-table-cell { padding: 4px 6px; border-top: 1px solid var(--xy-hairline); white-space: nowrap; }
+
+@media (hover: hover) and (pointer: fine) {
+  .zeri-cell-btn:hover { color: var(--xy-accent); }
+  .zeri-result-item:hover { background: var(--xy-surface-subtle); }
+  .zeri-cb-card:hover { border-color: var(--xy-border-strong); }
+}
+
+@media (max-width: 767px) {
+  .zeri-results-head { display: none; }
+  .zeri-results-box { display: grid; gap: 8px; border: 0; background: transparent; overflow: visible; }
+  .zeri-result-item { border: 1px solid var(--xy-hairline); border-radius: var(--xy-radius-md); background: var(--xy-surface); overflow: hidden; }
+  .zeri-result-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 10px 12px; }
+  .zeri-col-idx { width: auto; text-align: left; }
+  .zeri-col-mobile-label { display: inline; }
+  .zeri-col-duration,
+  .zeri-col-badge,
+  .zeri-col-explain,
+  .zeri-col-preview,
+  .zeri-col-adopt { width: auto; flex: none; text-align: left; }
+  .zeri-result-explain { padding: 8px 12px; }
+  .zeri-cb-node { margin-left: calc(min(var(--zeri-cb-depth, 0), 3) * 8px); }
+  .zeri-cb-actions,
+  .zeri-cb-params,
+  .zeri-cb-missing { margin-left: 8px; }
+  .zeri-cb-field-label { min-width: 0; text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zeri-scan-progress-fill,
+  .zeri-cb-card,
+  .zeri-result-item { transition: none; animation: none; }
+}
+}

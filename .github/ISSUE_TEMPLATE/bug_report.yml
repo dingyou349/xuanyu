@@ -1,0 +1,40 @@
+name: Bug Report / 问题反馈
+description: Report a calculation discrepancy, UI glitch, or build error / 反馈排盘误差、界面异常或构建问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Problem Description / 问题描述
+      description: Briefly explain what happened vs. what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce / 复现步骤
+      placeholder: |
+        1. Open ...
+        2. Enter birth/date parameters (anonymized) ...
+        3. Click ...
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform / 运行环境
+      options:
+        - Mobile Web (iOS Safari)
+        - Mobile Web (Android Chrome)
+        - Desktop Web (Chrome / Edge / Safari / Firefox)
+        - Desktop App (Tauri)
+        - Docker Self-Host
+        - Local Dev Build
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots / Console Output / 截图与日志
+      description: Please remove any private birth info or API keys before attaching.

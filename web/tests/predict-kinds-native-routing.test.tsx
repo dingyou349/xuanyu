@@ -10,7 +10,7 @@ vi.mock("../src/api", () => ({ publicApi: publicApiMock }));
 
 import { ModuleResults } from "../src/ModuleResults";
 import { useTechniqueCalculation } from "../src/hooks/useTechniqueCalculation";
-import { COMPLETE_MODULE_DIRECTORY } from "../src/components/moduleForm/completeModuleDirectory";
+import { COMPLETE_MODULE_DIRECTORY } from "../src/components/module-form/completeModuleDirectory";
 import { syntheticAstrology } from "./fixtures/syntheticNatalResponses";
 
 /**

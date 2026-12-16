@@ -1,6 +1,11 @@
 import { chooseSelectElementValue } from "./helpers/select";
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { collectMountedAiSnapshots } from "../src/ai/snapshotRegistry";
@@ -16,7 +21,7 @@ const chart = {
   },
 };
 
-beforeEach(() => { localStorage.clear(); __resetTechniqueSnapshots(); });
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); });
 afterEach(() => __resetTechniqueSnapshots());
 
 it("手选用神重算判读并随事盘保存，切回自动不改变卦象", async () => {
@@ -104,7 +109,7 @@ it("变爻范围改为盲派时显示并保存引擎的他爻作用", async () =
   const onSaveParams = vi.fn();
   const expected = computeLiuyaoCase({ ...value.params, liuyaoSettings: { bianyaoScope: "blind" } });
   expect(expected.ok).toBe(true);
-  const effects = expected.analysis.dongBian.blindEffects;
+  const effects = expected.analysis!.dongBian!.blindEffects!;
   expect(effects.length).toBeGreaterThan(0);
   render(<LiuYaoNativeBoard chart={value} onSaveParams={onSaveParams} />);
   await screen.findByRole("list", { name: "本卦六爻 火水未济" });

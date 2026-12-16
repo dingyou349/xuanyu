@@ -3,7 +3,7 @@
 //! 原版路由（websrv/webacgsrv.py）：
 //! - `/location/acgpoint` → `ACGraph(data).pointReport(clickLat, clickLon, orb(默认2.0), hsys(默认'whole'))`
 //! - `/location/acgevent` → `findMundaneEvent(kind, julday(fromDate, 12:00 UT), direction)`，
-//!   再 `revjul(jd + zone_hours/24)` 把事件时刻换算回本命时区钟面（T-49 修复）。
+//!   原版 UI 调用 AcgController，控制器转发 kind / direction / fromDate，事件回包采用 UTC。
 //!
 //! 落点真值取自 `acg_extra_families_oracle.json`（python 直执行未改动原版引擎产出）；
 //! 世运事件端点断言方向语义（prev < 起点 < next）、时区钟面往返与季节真值
@@ -108,17 +108,17 @@ fn acgevent_endpoint_direction_semantics_and_zone_clock() {
         assert_eq!(next["kind"].as_str().unwrap(), kind);
         assert_eq!(next["zone"].as_str().unwrap(), "+00:00");
 
-        // T-49：同一事件换 +08:00 钟面 → jd 不变，date/time 时钟相差恰 8 小时
+        // 原版 AcgController 的页面请求带 zone，控制器返回 Python 的默认 UTC 钟面。
         let next8 = call("next", "+08:00");
-        assert!((next8["jd"].as_f64().unwrap() - next_jd).abs() < 1e-9);
+        assert_eq!(next8, next);
         let utc_back = clock_to_utc_jd(
             next8["date"].as_str().unwrap(),
             next8["time"].as_str().unwrap(),
-            "+08:00",
+            next8["zone"].as_str().unwrap(),
         );
         assert!(
             (utc_back - next_jd).abs() * 86400.0 < 90.0,
-            "{kind}: +08:00 钟面往返 UTC 应≈事件 jd（差 {:.0}s）",
+            "{kind}: UTC 钟面往返应≈事件 jd（差 {:.0}s）",
             (utc_back - next_jd).abs() * 86400.0,
         );
         // 不给 zone → 回 UT（旧调用零回归）

@@ -28,7 +28,10 @@ export async function prepareAnnualContext(chart: Chart, year: number, signal?: 
     const result = computeBazi(params);
     const text = buildBaziSnapshotTextGuarded({ ...params, period: { liunian: [year] } }, result);
     if (!text) throw Error('未取得八字结果');
-    const entry = (result.bazi?.direction || []).flatMap((item: any) => item.subDirect || []).find((item: any) => Number(item.year) === year);
+    const directionList = Array.isArray((result.bazi as Record<string, unknown> | undefined)?.direction)
+      ? ((result.bazi as Record<string, unknown>).direction as Array<{ subDirect?: Array<{ year?: unknown }> }>)
+      : [];
+    const entry = directionList.flatMap((item) => item.subDirect || []).find((item) => Number(item.year) === year);
     sections.push(`【八字】\n${text}${entry ? '' : `\n目标年 ${year} 超出已计算的八字流年范围，未提供该年流年。`}`);
     calculated++;
     if (entry) readyYears++;

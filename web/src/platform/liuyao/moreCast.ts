@@ -1,6 +1,26 @@
-import { Gua8 } from "./GuaConst.js";
+import { Gua8, randYao } from "./GuaConst.js";
+import { yarrowYaoFromRoll } from "./LiuYaoConst.js";
+import { randomNum } from "./helper.js";
 
 export type ManualLiuYaoCast = { lines: number[]; moving: number[] };
+export type RandomLiuyaoLine = { value: number; change: boolean };
+export type RandomLiuyaoFrame = Array<RandomLiuyaoLine | null>;
+
+export function rollLiuyaoFrame(frame: RandomLiuyaoFrame, target: number | "all", algorithm: "coins" | "yarrow"): RandomLiuyaoFrame {
+  return frame.map((line, index) => {
+    if (target !== "all" && target !== index) return line;
+    return algorithm === "yarrow" ? yarrowYaoFromRoll(randomNum() % 16) : randYao();
+  });
+}
+
+/** GuaZhanMain.randomGua / randomYao takes a final draw count when the user stops. */
+export function settleLiuyaoFrame(frame: RandomLiuyaoFrame, target: number | "all", algorithm: "coins" | "yarrow"): RandomLiuyaoFrame {
+  const count = randomNum(2);
+  const rounds = target === "all" ? count % 10 : 1 + count % 50;
+  let result = frame;
+  for (let i = 0; i < rounds; i++) result = rollLiuyaoFrame(result, target, algorithm);
+  return result;
+}
 
 /** Reference 3.13.2 uses 1–8 for 乾兑离震巽坎艮坤 and multiples of six for 上爻. */
 export function numsToGua(up: number, down: number, move: number): ManualLiuYaoCast | null {

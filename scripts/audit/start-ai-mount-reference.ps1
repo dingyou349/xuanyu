@@ -1,9 +1,31 @@
 param(
     [Parameter(Mandatory)][ValidateSet('python', 'java', 'assets')][string]$Service,
     [ValidateSet('v3.14.0', 'v3.15.0')][string]$ReferenceVersion = 'v3.14.0',
-    [string]$Runtime = $env:HOROSA_REFERENCE_RUNTIME
+    [string]$Runtime = $env:XUANYU_REFERENCE_RUNTIME,
+    [ValidateSet('Fast', 'Fresh')][string]$EphemerisPathMode = 'Fresh',
+    [ValidateRange(1024, 65535)][int]$PythonPort = 18899,
+    [ValidateRange(1024, 65535)][int]$JavaPort = 19999,
+    [ValidateSet('Off', 'Observe', 'ClearPhasis', 'TraceWorkers')][string]$ChartOrderDiagnostic = 'Off',
+    [switch]$ResetSwissBeforeChart,
+    [switch]$TraceFixtureInputs
 )
 $ErrorActionPreference = 'Stop'
+$isDiagnostic = $ChartOrderDiagnostic -ne 'Off'
+if ($isDiagnostic -and ($Service -ne 'python' -or $PythonPort -eq 18899)) {
+    throw 'Chart order diagnostics require a dedicated reference Python port other than 18899.'
+}
+if ($isDiagnostic -and $ReferenceVersion -ne 'v3.15.0') {
+    throw 'Chart order diagnostics require the v3.15.0 reference release.'
+}
+if ($ResetSwissBeforeChart -and $ChartOrderDiagnostic -notin @('Observe', 'ClearPhasis')) {
+    throw 'Swiss reset requires the single-worker chart order diagnostics.'
+}
+if ($TraceFixtureInputs -and $ChartOrderDiagnostic -ne 'TraceWorkers') {
+    throw 'Recording fixture inputs requires the dedicated worker trace.'
+}
+if ($Service -eq 'java' -and $JavaPort -eq $PythonPort) {
+    throw 'The reference Java and Python listeners need distinct ports.'
+}
 $workspace = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 if (-not $Runtime) {
     $Runtime = if ($ReferenceVersion -eq 'v3.15.0') {
@@ -21,35 +43,32 @@ Push-Location -LiteralPath $workspace
 try {
     switch ($Service) {
         'python' {
+            $env:XUANYU_TRACE_FIXTURE_INPUTS = if ($TraceFixtureInputs) { '1' } else { '0' }
             $project = Join-Path $runtimeRoot 'project'
             $ephemeris = Join-Path $project 'flatlib-ctrad2/flatlib/resources/swefiles'
-            $env:HOROSA_CHART_PORT = '18899'
-            $env:HOROSA_EPHE_PATH_FASTPATH = '0'
+            $env:HOROSA_CHART_PORT = [string]$PythonPort
             $env:HOROSA_SWISSEPH_PATH = $ephemeris
             $env:HOROSA_SWEPH_PATH = $ephemeris
             $env:SE_EPHE_PATH = $ephemeris
-            $env:HOROSA_MOUNT_PINNED_PROJECT = $project
-            if ($ReferenceVersion -eq 'v3.15.0') {
-                $pythonState = Join-Path $workspace 'target/reference-ai-mount/python-state-v315'
+            $pathMode = @('Fast', 'Fresh') -eq $EphemerisPathMode
+            $chartMode = @('Off', 'Observe', 'ClearPhasis', 'TraceWorkers') -eq $ChartOrderDiagnostic
+            $swissMode = if ($ResetSwissBeforeChart) { 'ResetSwiss' } else { 'KeepSwiss' }
+            $profile = "${pathMode}:${chartMode}:${swissMode}"
+            if ($ReferenceVersion -eq 'v3.15.0' -or $isDiagnostic) {
+                $stateName = if ($isDiagnostic) { 'python-chart-order-diagnostic' } else { 'python-state-v315' }
+                if ($PythonPort -ne 18899) { $stateName = "$stateName-port-$PythonPort" }
+                $pythonState = Join-Path $workspace "target/reference-ai-mount/$stateName"
                 New-Item -ItemType Directory -Force -Path $pythonState | Out-Null
-                $env:HOROSA_MOUNT_PYTHON_STATE = $pythonState
+                $env:XUANYU_MOUNT_PYTHON_STATE = $pythonState
             }
-            # Use only the packaged Python modules and keep browser MIME lookup
-            # independent of the machine's Windows registry.
-            $bootstrap = @'
-import mimetypes, os, runpy, sys
-from pathlib import Path
-mimetypes.MimeTypes.read_windows_registry = lambda self, strict=True: None
-project = Path(os.environ['HOROSA_MOUNT_PINNED_PROJECT'])
-os.chdir(os.environ.get('HOROSA_MOUNT_PYTHON_STATE') or project)
-sys.path[:] = [item for item in sys.path if item not in ('', os.getcwd(), str(project))]
-sys.path[0:0] = [str(project / item) for item in ('astropy', 'flatlib-ctrad2', 'vendor')]
-runpy.run_path(str(project / 'astropy/websrv/webchartsrv.py'), run_name='__main__')
-'@
-            & $supervisor $owned --replace port-18899 -- (Join-Path $runtimeRoot 'rt/python/python.exe') -E -s -B -X utf8 -c $bootstrap
+            $bootstrap = Join-Path $PSScriptRoot 'run-reference-python.py'
+            Write-Host "Reference Python $ReferenceVersion, launch profile $profile, port $PythonPort"
+            $ownership = if ($PythonPort -ne 18899) { '--claim' } else { '--replace' }
+            & $supervisor $owned $ownership "port-$PythonPort" -- (Join-Path $runtimeRoot 'rt/python/python.exe') -E -s -B -X utf8 $bootstrap "--horosa-reference-project=$project" "--horosa-reference-profile=$profile"
         }
         'java' {
             $stateName = if ($ReferenceVersion -eq 'v3.15.0') { 'java-state-v315' } else { 'java-state' }
+            if ($JavaPort -ne 19999) { $stateName = "$stateName-port-$JavaPort" }
             $state = Join-Path $workspace "target/reference-ai-mount/$stateName"
             New-Item -ItemType Directory -Force -Path $state | Out-Null
             $env:HOROSA_DESKTOP_MONGO_OPTIONAL = '1'
@@ -62,11 +81,12 @@ runpy.run_path(str(project / 'astropy/websrv/webchartsrv.py'), run_name='__main_
                 '-Dhorosa.mongo.connectTimeoutMS=180', '-Dhorosa.mongo.readTimeoutMS=220', "-Dhorosa.log.basedir=$state",
                 "-Dparamhash.cache.local.dir=$state/paramhash", '-Dparamhash.cache.enable=false', '-Dparamhash.cache.redis.enable=false',
                 '-Dparamhash.cache.local.enable=false', '-Dcachehelper.needcache=false', '-Dlog4j2.disable.jmx=true', '-XX:+UseSerialGC', '-Xmx512m')
-            $server = @('--server.address=127.0.0.1', '--server.port=19999', '--astrosrv=http://127.0.0.1:18899',
+            $server = @('--server.address=127.0.0.1', "--server.port=$JavaPort", "--astrosrv=http://127.0.0.1:$PythonPort",
                 '--mongodb.ip=127.0.0.1', '--mongodb.host=127.0.0.1', '--redis.ip=127.0.0.1', '--redis.pool.timeout=400',
                 '--cachehelper.needcache=false', '--paramhash.cache.enable=false', '--paramhash.cache.redis.enable=false', '--paramhash.cache.local.enable=false',
                 '--needtranslog=false', '--spring.main.log-startup-info=false', '--mongo.statement.log=false')
-            & $supervisor $owned --replace port-19999 -- $java @jvm -cp "$classes/horosa-classes.jar;$classes/lib/*" spacex.astrostudyboot.AstroStudyProgram @server
+            $ownership = if ($JavaPort -ne 19999) { '--claim' } else { '--replace' }
+            & $supervisor $owned $ownership "port-$JavaPort" -- $java @jvm -cp "$classes/horosa-classes.jar;$classes/lib/*" spacex.astrostudyboot.AstroStudyProgram @server
         }
         'assets' {
             & $supervisor $owned --replace port-18004 -- $supervisor -m http.server 18004 --bind 127.0.0.1 --directory (Join-Path $bundle 'dist-file')

@@ -1,0 +1,113 @@
+@layer components {
+/* Lazy-loaded styles for ArchivePanel, SavePanel, and Membership views (pure --xy-* tokens). */
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.archive-item p,
+.delete-confirm p,
+.save-modal p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.delete-confirm {
+  margin-top: 10px;
+  border-top: 1px solid var(--xy-hairline);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.save-modal textarea,
+.archive-edit textarea {
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+}
+
+.backup-import {
+  margin: 0;
+  font-size: 13px;
+}
+
+.raw-result {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 450px;
+  overflow: auto;
+}
+
+.empty {
+  text-align: center;
+  padding: 40px 20px;
+  grid-column: 1 / -1;
+}
+
+.profile {
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-accent-fill);
+  color: var(--xy-accent-contrast);
+  font-family: var(--xy-font-display);
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  margin: 0 auto 18px;
+  border: 1px solid var(--xy-hairline-strong);
+}
+
+.profile button {
+  display: inline-flex;
+  margin: 20px auto 0;
+}
+
+.price {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--xy-accent);
+  margin: 20px 0;
+  font-family: var(--xy-font-sans);
+}
+
+.price small {
+  font-size: 12px;
+  color: var(--xy-text-muted);
+  font-weight: 400;
+}
+
+.order-row {
+  padding: 16px 0;
+  border-top: 1px solid var(--xy-hairline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.payment {
+  text-align: center;
+}
+
+.payment img {
+  display: block;
+  width: 220px;
+  height: 220px;
+  margin: 14px auto;
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid var(--xy-hairline);
+}
+}

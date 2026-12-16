@@ -1,0 +1,294 @@
+@reference "tailwindcss";
+@layer components {
+/* Age Point & Distributions through the bounds panels */
+.direction-distributions .xuanyu-pd-pixel-table tr[data-current="true"] td { background: var(--xy-accent-soft); }
+.direction-distributions { gap: 8px; }
+.direction-distributions .sub-panel-banner { padding: 10px 14px; }
+.direction-distributions .sub-panel-banner h3 { margin: 0; font-size: 14px; }
+.direction-distributions-table:not([data-slot="table"]) { overflow: auto; }
+.direction-distributions-table { max-height: min(70vh, 850px); }
+.direction-distributions-note { margin: 0; font-size: 11px; color: var(--xy-text-secondary); }
+.direction-distributions-glyph { display: inline-block; font-family: ywastro; font-size: 1.1em; line-height: 1; }
+.direction-distributions-mobile-name { margin-left: 3px; }
+.direction-distributions-partner { margin-right: 6px; white-space: nowrap; }
+.direction-distributions-participant { margin-right: 4px; }
+.direction-distributions-aspect { font-family: var(--xy-font-mono); font-variant-numeric: tabular-nums; font-size: 11px; }
+.direction-distributions-terms { margin-top: 12px; }
+.direction-distributions-terms summary { cursor: pointer; color: var(--xy-text-secondary); font-size: 12px; }
+.direction-distributions-terms-content { padding: 10px; border: 1px solid var(--xy-border); border-radius: 6px; background: var(--xy-surface-raised); }
+.direction-distributions-custom-terms { padding: 8px 2px; }
+.direction-distributions-custom-terms textarea {
+  @apply block box-border w-full;
+  font-family: monospace;
+}
+.direction-agepoint-table:not([data-slot="table"]) { overflow: auto; }
+.direction-agepoint-table { max-height: 370px; }
+@media (max-width: 767px) {
+  .direction-distributions-terms-content .filter-chip {
+    min-height: 44px;
+  }
+  .direction-distributions.xy-mobile-workbench { gap: 12px; padding-inline: 0; }
+  .direction-distributions-mobile-summary {
+    @apply flex flex-wrap items-baseline;
+    gap: 4px 10px;
+  }
+  .direction-distributions-mobile-summary h3 { margin: 0; font-size: 16px; }
+  .direction-distributions-mobile-summary p { margin: 0; color: var(--xy-text-secondary); font-size: 13px; }
+  .direction-distributions-mobile-list { display: grid; min-width: 0; gap: 8px; }
+  .direction-distributions-mobile-list h4 { margin: 0; font-size: 14px; }
+  .direction-distributions-mobile-list h4 small { margin-left: 4px; color: var(--xy-text-secondary); font-size: 12px; font-weight: 400; }
+  .direction-distributions-mobile-row {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface);
+  }
+  .direction-distributions-mobile-row[data-current="true"] { border-color: var(--xy-accent); background: var(--xy-accent-soft); }
+  .direction-distributions-mobile-row-heading {
+    @apply flex flex-wrap items-baseline;
+    gap: 8px;
+  }
+  .direction-distributions-mobile-row-heading strong { color: var(--xy-text); font-size: 15px; }
+  .direction-distributions-current { color: var(--xy-accent); font-size: 12px; font-weight: 600; }
+  .direction-distributions-mobile-row p { margin: 7px 0 0; color: var(--xy-text-secondary); font-size: 13px; line-height: 1.5; }
+  .direction-distributions-mobile-row dl { display: grid; gap: 2px; margin: 7px 0 0; font-size: 13px; }
+  .direction-distributions-mobile-row dl div { display: flex; gap: 8px; min-width: 0; }
+  .direction-distributions-mobile-row dt { flex: none; color: var(--xy-text-secondary); }
+  .direction-distributions-mobile-row dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .direction-distributions-mobile-overlay .balbillus-head { margin: 0; }
+  .direction-distributions-mobile-overlay .balbillus-controls { grid-template-columns: 1fr; }
+  .direction-distributions-mobile-overlay .direction-distributions-custom-terms [role="alert"] {
+    display: block;
+    margin-top: 6px;
+    color: var(--xy-danger);
+  } }
+.direction-agepoint-crossings {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  background: var(--xy-surface-sunken);
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+}
+.direction-agepoint-crossings-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.direction-agepoint-event { display: inline-block; margin-right: 8px; white-space: nowrap; font-size: 12px; }
+.direction-agepoint-aspect { font-size: 11.5px; }
+.direction-agepoint-glyph, .direction-agepoint-sign { display: inline-block; font-family: ywastro; font-size: 1.1em; line-height: 1; }
+.direction-agepoint-glyph { color: var(--xy-seal); margin-left: 2px; }
+.direction-agepoint-sign { margin-right: 4px; }
+.direction-agepoint-event-age { opacity: .75; margin-left: 2px; }
+.direction-agepoint-event-name { display: none; }
+.direction-agepoint-note { font-size: 11px; color: var(--xy-text-secondary); margin: 6px 0 0; }
+.direction-agepoint-target { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.direction-agepoint-target input { width: 90px; min-height: 36px; }
+.direction-agepoint-choice-description { display: none; }
+@media (max-width: 767px) {
+  .direction-agepoint.xy-mobile-workbench { gap: 12px; padding-inline: 0; }
+  .direction-agepoint-mobile-summary h3 { margin: 0; font-size: 16px; }
+  .direction-agepoint-mobile-summary p { margin: 4px 0 0; color: var(--xy-text-secondary); font-size: 13px; }
+  .direction-agepoint-mobile-target {
+    @apply flex flex-wrap items-center justify-between;
+    gap: 8px;
+  }
+  .direction-agepoint-mobile-target .direction-agepoint-target { flex: 1 1 140px; }
+  .direction-agepoint-mobile-target input { min-height: 44px; width: 72px; }
+  .direction-agepoint-mobile-target > div { display: flex; flex: 1 1 140px; gap: 8px; }
+  .direction-agepoint-mobile-target button {
+    flex: 1;
+    min-height: 44px;
+    padding: 6px 8px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface);
+    color: var(--xy-text);
+  }
+  .direction-agepoint-mobile-target button:disabled { opacity: .45; }
+  .direction-agepoint-mobile-current {
+    padding: 14px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface);
+  }
+  .direction-agepoint-mobile-current h4 {
+    @apply flex justify-between flex-wrap;
+    gap: 6px;
+    margin: 0;
+    font-size: 15px;
+  }
+  .direction-agepoint-mobile-current h4 small { color: var(--xy-text-secondary); font-size: 12px; font-weight: 400; }
+  .direction-agepoint-mobile-position {
+    @apply flex flex-wrap items-baseline;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .direction-agepoint-mobile-position .direction-agepoint-sign { margin-right: 0; font-size: 20px; }
+  .direction-agepoint-mobile-position strong { font-size: 17px; }
+  .direction-agepoint-mobile-position > span:last-child { color: var(--xy-text-secondary); font-size: 13px; }
+  .direction-agepoint-mobile-current p { margin: 10px 0 0; color: var(--xy-text-secondary); font-size: 13px; line-height: 1.5; }
+  .direction-agepoint-event-name { display: inline; }
+  .direction-agepoint-mobile-years { display: grid; gap: 8px; }
+  .direction-agepoint-mobile-years h4 { margin: 0; font-size: 14px; }
+  .direction-agepoint-mobile-years .direction-agepoint-crossings { margin: 0; font-size: 13px; }
+  .direction-agepoint-mobile-year {
+    @apply grid items-stretch justify-stretch;
+    gap: 5px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface);
+    color: var(--xy-text);
+    font-size: 13px;
+    text-align: left;
+  }
+  .direction-agepoint-mobile-year[aria-pressed="true"] { border-color: var(--xy-accent); background: var(--xy-accent-soft); }
+  .direction-agepoint-mobile-year-heading {
+    @apply flex flex-wrap justify-between;
+    gap: 6px;
+  }
+  .direction-agepoint-mobile-year-heading strong { font-size: 14px; }
+  .direction-agepoint-mobile-year-heading > span { color: var(--xy-text-secondary); }
+  .direction-agepoint-mobile-overlay .balbillus-head { margin: 0; }
+  .direction-agepoint-mobile-overlay .balbillus-controls { grid-template-columns: 1fr; }
+  @container (max-width: 272px) {
+    .direction-agepoint-choice-description {
+      display: block;
+      min-width: 0;
+      font-size: 12px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    } } }
+@media (min-width: 1024px) {
+  .xy-shell-direction .xy-technique:has(.direction-agepoint), .xy-shell-direction .xy-technique-body:has(.direction-agepoint) { max-width: none; }
+  .xy-shell-direction .xuanyu-direction-super-board:has(.direction-agepoint) { padding: 8px 0 0; }
+  .direction-agepoint {
+    box-sizing: border-box;
+    gap: 0;
+    height: auto;
+    overflow: visible;
+    padding: 2px 4px 16px;
+  }
+  .direction-agepoint .balbillus-controls { grid-template-columns: minmax(246px,1fr) repeat(3,minmax(0,1fr)); }
+  .direction-agepoint-content {
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface);
+    box-shadow: var(--xy-shadow-instrument);
+  }
+  .direction-agepoint-crossings {
+    padding: 0;
+    margin-bottom: 10px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    font-size: 13px;
+    line-height: 22px;
+  }
+  .direction-agepoint-crossings-list { display: inline; margin: 0; }
+  .direction-agepoint-event { display: inline; font-size: inherit; }
+  .direction-agepoint-table:not([data-slot="table"]) {
+    overflow: auto;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .direction-agepoint-table { max-height: none; }
+  .direction-agepoint-table:not([data-slot="table"]) table:not([data-slot="table"]) { line-height: 1.5715; }
+  .direction-agepoint-table:not([data-slot="table"]) th, .direction-agepoint-table:not([data-slot="table"]) td {
+    padding: 7px 8px;
+    vertical-align: top;
+    background: transparent;
+    color: var(--xy-text);
+    border-bottom: 1px solid var(--xy-hairline);
+  }
+  .direction-agepoint-table th, .direction-agepoint-table td { min-width: 0; white-space: normal; }
+  .direction-agepoint-table:not([data-slot="table"]) thead th { font-weight: 600; color: var(--xy-text-muted); }
+  .direction-agepoint-table thead th { border-bottom-color: var(--xy-border); }
+  .direction-agepoint-table:not([data-slot="table"]) tbody th { font-weight: 400; }
+  .direction-agepoint-table:not([data-slot="table"]) tr.odd-row td { background: transparent; }
+  .direction-agepoint-table :is(th,td):not(:last-child) { white-space: nowrap; } }
+@media (min-width: 768px) {
+  .direction-distributions .xuanyu-pd-pixel-table:not([data-slot="table"]) th, .direction-distributions .xuanyu-pd-pixel-table:not([data-slot="table"]) td {
+    padding: 6px 10px;
+  } }
+@media (min-width: 1024px) {
+  .xy-shell-direction .xy-technique:has(.direction-distributions), .xy-shell-direction .xy-technique-body:has(.direction-distributions) {
+    max-width: none;
+  }
+  .xy-shell-direction .xuanyu-direction-super-board:has(.direction-distributions) { padding: 8px 0 0; }
+  .direction-distributions {
+    box-sizing: border-box;
+    gap: 0;
+    height: auto;
+    overflow: visible;
+    padding: 2px 4px 16px;
+  }
+  .direction-distributions .balbillus-head { position: relative; }
+  .direction-distributions .balbillus-controls { grid-template-columns: minmax(220px,1fr) minmax(236px,1fr) minmax(186px,1fr) minmax(85px,1fr); }
+  .direction-distributions-terms {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    margin: 0;
+    z-index: 3;
+  }
+  .direction-distributions-terms-content {
+    position: absolute;
+    right: 0;
+    top: 25px;
+    width: min(520px,75vw);
+    box-shadow: var(--xy-shadow-floating);
+  }
+  .direction-distributions-card {
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface);
+    box-shadow: var(--xy-shadow-instrument);
+  }
+  .direction-distributions-card h4 {
+    margin: 0 0 10px;
+    color: var(--xy-text);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5715;
+  }
+  .direction-distributions-table:not([data-slot="table"]) {
+    overflow: auto;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .direction-distributions-table { max-height: none; max-width: calc(100% - 18px); }
+  .direction-distributions-table:not([data-slot="table"]) table:not([data-slot="table"]) { line-height: 1.5715; }
+  .direction-distributions-table table {
+    font-family: var(--xy-font-ui);
+  }
+  .direction-distributions .direction-distributions-table:not([data-slot="table"]) th, .direction-distributions .direction-distributions-table:not([data-slot="table"]) td {
+    padding: 7px 8px;
+    vertical-align: top;
+    background: transparent;
+    color: var(--xy-text);
+    border-bottom: 1px solid var(--xy-hairline);
+  }
+  .direction-distributions .direction-distributions-table th, .direction-distributions .direction-distributions-table td {
+    min-width: 0;
+    white-space: normal;
+  }
+  .direction-distributions .direction-distributions-table:not([data-slot="table"]) thead th { font-weight: 600; color: var(--xy-text-muted); }
+  .direction-distributions .direction-distributions-table thead th {
+    border-bottom-color: var(--xy-border);
+    letter-spacing: normal;
+    white-space: nowrap;
+  }
+  .direction-distributions-table table[aria-label="界推运分配表"] td:nth-child(3), .direction-distributions-table table[aria-label="界推运分配表"] td:nth-child(4), .direction-distributions-table table[aria-label="界推运伙伴星期"] td:nth-child(2), .direction-distributions-table table[aria-label="界推运伙伴星期"] td:nth-child(3), .direction-distributions-table table[aria-label="界推运伙伴星期"] td:nth-child(4) {
+    white-space: nowrap;
+  }
+  .direction-distributions-mobile-name { display: none; }
+  .direction-distributions-note { margin: 2px 4px 8px; } }
+}

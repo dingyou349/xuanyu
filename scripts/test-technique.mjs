@@ -23,11 +23,11 @@
  * 根 package.json 别名：`pnpm test:tech -- --tech ziwei` / `pnpm test:changed` / `pnpm test:full`
  * ⚠️ 准确度边界（务必知道）：
  *   · `related` 只覆盖「import 了被改文件」的测试。**不**覆盖按文本扫描源码的测试
- *     （如逐字账本 sha256、UI 棘轮、technique-dod），也不覆盖后端 Rust 测试。
+ *     （如逐字账本 sha256、UI 棘轮、technique-invariants），也不覆盖后端 Rust 测试。
  *   · 删除、改名或修改资源/测试配置时，改动模式回退全量，避免漏掉旧引用和文件读取。
  *   · 因此迭代期用本脚本，**提交/合并前仍须跑全量**：
  *       node scripts/test-technique.mjs --full
- *       node scripts/audit/ui-unification.mjs --check && node scripts/audit/technique-dod.mjs --check
+ *       node scripts/audit/ui-unification.mjs --check && node scripts/audit/check-technique-invariants.mjs
  *       powershell -File scripts/build-rust-service.ps1 -Test
  */
 import { spawn, spawnSync } from "node:child_process";
@@ -55,7 +55,7 @@ const TECHNIQUES = {
   taiyi: { label: "太乙", match: ["/taiyi", "taiyi"], tests: ["taiyi"] },
   bazi: { label: "八字", match: ["/bazi/", "bazi"], tests: ["bazi"] },
   india: { label: "印占", match: ["/india", "vedic"], tests: ["india", "vedic"] },
-  liureng: { label: "六壬", match: ["/liureng", "liureng"], tests: ["liureng"] },
+  liureng: { label: "六壬", match: ["/liuren", "/liureng", "liuren", "liureng"], tests: ["liuren", "liureng"] },
   liuyao: { label: "六爻", match: ["/liuyao", "liuyao", "guazhan"], tests: ["liuyao", "guazhan"] },
   qizheng: { label: "七政四余", match: ["/qizheng", "guolao"], tests: ["qizheng", "guolao"] },
   tarot: { label: "塔罗", match: ["/tarot", "tarot"], tests: ["tarot"] },
@@ -146,7 +146,7 @@ function testFilesFor(keys) {
   const patterns = keys.flatMap((k) => TECHNIQUES[k].tests);
   const dirs = [join(web, "tests"), join(web, "src")].filter(existsSync);
   testFiles ??= dirs.flatMap(dir => walk(dir)).filter((file) => /\.test\.(ts|tsx)$/.test(file) &&
-    (process.env.HOROSA_RUN_LISTENING_TESTS === "1" || !/(?:\.browser|-browser)\.test\.ts$/.test(file)));
+    (process.env.XUANYU_RUN_LISTENING_TESTS === "1" || !/(?:\.browser|-browser)\.test\.ts$/.test(file)));
   return testFiles.filter((f) => {
     const aliases = testAliases(relative(repo, f).split(sep).join("/"), suiteMigrations).map(p => p.toLowerCase());
     return aliases.some(p => patterns.some((m) => p.includes(m.toLowerCase()))) && (!focus || aliases.some(p => p.includes(focus)));

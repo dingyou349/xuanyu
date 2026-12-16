@@ -188,7 +188,7 @@ describe("AstroUnifiedProgressionPanel 对齐星阙端功能", () => {
     native.invoke.mockResolvedValueOnce(incomplete);
     const detail = {module:"prog", snapshotText:""};
     await act(async () => {
-      window.dispatchEvent(new CustomEvent("horosa:refresh-module-snapshot", {detail}));
+      window.dispatchEvent(new CustomEvent("xuanyu:refresh-module-snapshot", {detail}));
       await new Promise(resolve => setTimeout(resolve, 0));
     });
     expect(resolveTechniqueSnapshotForChart("prog", mockChart)).toBeNull();
@@ -205,9 +205,9 @@ describe("AstroUnifiedProgressionPanel 对齐星阙端功能", () => {
     expect(within(table).getByText("推运位置")).toBeTruthy();
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows).toHaveLength(2);
-    expect(rows.map(row => row.querySelectorAll("td")[0].textContent)).toEqual(["B 月", "A 日"]);
+    expect(rows.map(row => row.querySelectorAll("td")[0].textContent)).toEqual(["月 月", "日 日"]);
     expect(rows[1].querySelectorAll("td")[2].textContent).toBe("-");
-    expect(rows[0].querySelector('[title="月"]')).toHaveStyle({fontFamily:"ywastro"});
+    expect(rows[0].querySelector('[data-planet-id="Moon"] title')?.textContent).toBe("月");
     expect(screen.getByText(/一日行一年折算/)).toBeTruthy();
   });
 
@@ -231,7 +231,7 @@ describe("AstroUnifiedProgressionPanel 对齐星阙端功能", () => {
     refreshed.methods[1].progressedDate.datetime = "2005-03-15 10:00:00";
     native.invoke.mockClear().mockResolvedValueOnce(refreshed);
     const detail = {module, snapshotText: ""};
-    window.dispatchEvent(new CustomEvent("horosa:refresh-module-snapshot", {detail}));
+    window.dispatchEvent(new CustomEvent("xuanyu:refresh-module-snapshot", {detail}));
     await waitFor(() => expect(detail.snapshotText).toContain("2005-03-15 10:00:00"));
     expect(native.invoke).toHaveBeenCalledWith("astro_predictive_native", expect.objectContaining({method:"progressions"}));
     expect(resolveTechniqueSnapshotForChart(module, mockChart)?.content).toBe(detail.snapshotText.trim());
@@ -241,7 +241,7 @@ describe("AstroUnifiedProgressionPanel 对齐星阙端功能", () => {
 
     native.invoke.mockRejectedValueOnce(new Error("offline"));
     const failed = {module, snapshotText: ""};
-    window.dispatchEvent(new CustomEvent("horosa:refresh-module-snapshot", {detail:failed}));
+    window.dispatchEvent(new CustomEvent("xuanyu:refresh-module-snapshot", {detail:failed}));
     await waitFor(() => expect(resolveTechniqueSnapshotForChart(module, mockChart)).toBeNull());
     expect(failed.snapshotText).toBe("");
     fireEvent.click(screen.getByRole("radio", {name:"三次推运"}));
@@ -261,7 +261,7 @@ describe("AstroUnifiedProgressionPanel 对齐星阙端功能", () => {
     fresh.methods[1].progressedDate.datetime = "2005-03-15 10:00:00";
     native.invoke.mockResolvedValueOnce(fresh);
     const detail = {module, snapshotText:""};
-    window.dispatchEvent(new CustomEvent("horosa:refresh-module-snapshot", {detail}));
+    window.dispatchEvent(new CustomEvent("xuanyu:refresh-module-snapshot", {detail}));
     await waitFor(() => expect(detail.snapshotText).toContain("2005-03-15 10:00:00"));
     expect(resolveTechniqueSnapshotForChart(module, mockChart)?.content).toBe(detail.snapshotText.trim());
 
@@ -272,7 +272,7 @@ describe("AstroUnifiedProgressionPanel 对齐星阙端功能", () => {
 
     native.invoke.mockRejectedValueOnce(new Error("offline"));
     const failed = {module, snapshotText:""};
-    window.dispatchEvent(new CustomEvent("horosa:refresh-module-snapshot", {detail:failed}));
+    window.dispatchEvent(new CustomEvent("xuanyu:refresh-module-snapshot", {detail:failed}));
     await waitFor(() => expect(resolveTechniqueSnapshotForChart(module, mockChart)).toBeNull());
     if (kind === "普通") chooseSelectValue("推运方法", "minor");
     else fireEvent.click(screen.getByRole("radio", {name:/小推运/}));
@@ -281,7 +281,7 @@ describe("AstroUnifiedProgressionPanel 对齐星阙端功能", () => {
     let finish!: (value: typeof mockProgResponse) => void;
     native.invoke.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
     const stale = {module, snapshotText:""};
-    window.dispatchEvent(new CustomEvent("horosa:refresh-module-snapshot", {detail:stale}));
+    window.dispatchEvent(new CustomEvent("xuanyu:refresh-module-snapshot", {detail:stale}));
     setProgressionTime(kind === "普通" ? "推运" : "恒星推运", "2030-06-15");
     await waitFor(() => expect(resolveTechniqueSnapshotForChart(module, mockChart)?.content).toContain("2030-06-15"));
     await act(async () => { finish(fresh); });
@@ -300,7 +300,7 @@ describe("AstroUnifiedProgressionPanel 对齐星阙端功能", () => {
     const fresh = {...response, target:{date:"2029-11-28",time:"10:13:00"}};
     native.invoke.mockResolvedValueOnce(fresh);
     const detail = {module:"prog",snapshotText:""};
-    window.dispatchEvent(new CustomEvent("horosa:refresh-module-snapshot", {detail}));
+    window.dispatchEvent(new CustomEvent("xuanyu:refresh-module-snapshot", {detail}));
     await waitFor(() => expect(detail.snapshotText).toContain("目标日期：2029-11-28 10:13:00"));
     expect(native.invoke).toHaveBeenLastCalledWith("astro_predictive_native",
       expect.objectContaining({params:expect.objectContaining({targetAge:expect.any(Number)})}));
@@ -333,7 +333,7 @@ describe("AstroUnifiedProgressionPanel 对齐星阙端功能", () => {
     let finish!: (value: typeof mockProgResponse) => void;
     native.invoke.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
     const detail = {module, snapshotText:""};
-    window.dispatchEvent(new CustomEvent("horosa:refresh-module-snapshot", {detail}));
+    window.dispatchEvent(new CustomEvent("xuanyu:refresh-module-snapshot", {detail}));
     setProgressionTime(mode === "sidereal" ? "恒星推运" : "推运", "2030-06-15");
     await waitFor(() => expect(resolveTechniqueSnapshotForChart(module, mockChart)?.content).toContain("2030-06-15"));
     await act(async () => { finish(mockProgResponse); });
@@ -369,15 +369,18 @@ describe("AstroUnifiedProgressionPanel 对齐星阙端功能", () => {
   });
   it("保存月长并在普通、赤纬、恒星推运间共享", async () => {
     const view = render(<SecondaryProgressionPanel chart={mockChart} />);
+    fireEvent.click(screen.getByRole("radio", { name: "小推运" }));
     chooseSelectOption("月长算法", "恒星月每年");
     view.unmount();
     const declination = render(<AstroDeclinationOriginalPanel chart={mockChart} />);
+    fireEvent.click(screen.getByRole("radio", { name: "小推运" }));
     expect(screen.getByRole("combobox", {name:"月长算法"})).toHaveTextContent("恒星月每年");
     declination.unmount();
     const sidereal = render(<AstroSiderealProgressionPanel chart={mockChart} />);
     expect(screen.getByRole("combobox", {name:"小推运月长算法"})).toHaveAttribute("data-value", "sidereal");
     sidereal.unmount();
     render(<SecondaryProgressionPanel chart={mockChart} />);
+    fireEvent.click(screen.getByRole("radio", { name: "小推运" }));
     expect(screen.getByRole("combobox", {name:"月长算法"})).toHaveTextContent("恒星月每年");
   });
 
@@ -472,6 +475,7 @@ describe("AstroUnifiedProgressionPanel 对齐星阙端功能", () => {
     const old = new Promise<typeof mockProgResponse>((resolve) => { resolveOld = resolve; });
     native.invoke.mockReturnValueOnce(old).mockResolvedValue({ ...mockProgResponse, ageDays: 9000 });
     render(<SecondaryProgressionPanel chart={mockChart} />);
+    fireEvent.click(screen.getByRole("radio", { name: "小推运" }));
     chooseSelectOption("月长算法", "恒星月每年");
     expect(await screen.findByText(/24\.64 岁/)).toBeTruthy();
     await act(async () => { resolveOld(mockProgResponse); await old; });
@@ -482,10 +486,13 @@ describe("AstroUnifiedProgressionPanel 对齐星阙端功能", () => {
   it("恒星推运：右栏时间控制和年龄显示正确，并向原生传递 zodiacal: 1", async () => {
     render(<SiderealPanelUnderTest chart={mockChart} />);
 
-    // 验证恒星标题
+    // 验证恒星标题（月长算法仅在选择小推运时出现）
     expect(screen.getByRole("region", {name:"恒星推运控制"})).toBeTruthy();
     expect(screen.getByRole("button", {name:"恒星推运目标时间"})).toBeTruthy();
+    expect(screen.queryByRole("combobox", {name:"月长算法"})).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "小推运" }));
     expect(screen.getByRole("combobox", {name:"月长算法"})).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "二次推运" }));
     expect(screen.getByRole("button", { name: "确定" })).toBeTruthy();
 
     // 验证原生调用

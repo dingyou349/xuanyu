@@ -1,9 +1,7 @@
-import { useMemo, useState, type ReactElement } from "react";
+import { useMemo, useState, type CSSProperties, type ReactElement } from "react";
 import * as CFC from "../../platform/zeri/conditionFieldCheck.js";
-import { XQInput } from "../../components/xq-ui";
-import { Button as ShadcnButton } from "../../components/ui/button";
+import { TextInput } from "../../components/shared";
 import {
-  ZERI_C,
   ZeriChip,
   ZeriSelect,
   ZeriToggle,
@@ -12,7 +10,6 @@ import {
   appendChild,
   childJoiner,
   compileUiTree,
-  describeUiTree,
   getAt,
   isUiGroup,
   mapAt,
@@ -23,6 +20,25 @@ import {
   type ZeriUiLeaf,
   type ZeriUiNode,
 } from "./zeriRegistries";
+import { zeriErrorMessage, type ZeriSelectOption } from "./zeriTypes";
+
+const LOGIC_TYPE_LABELS: Readonly<Record<string, string>> = {
+  all: "且",
+  any: "或",
+  xor: "异或",
+  not: "非",
+  and: "且",
+  or: "或",
+  group: "分组",
+};
+
+export function conditionNodeTypeLabel(registry: ZeriConditionRegistry, typeKey: string): string {
+  const specLabel = registry.types[typeKey]?.label;
+  if (specLabel) return specLabel;
+  const joinerLabel = registry.joiners[typeKey as ZeriJoiner];
+  if (joinerLabel) return joinerLabel;
+  return LOGIC_TYPE_LABELS[typeKey] || "自定义条件";
+}
 
 /**
  * 条件构造树（移动端等价物；原版 components/zeri/ConditionBuilderModal.js）。
@@ -49,7 +65,7 @@ export function ConditionBuilder({ registry, tree, onChange, compact = false }: 
   const outcome = useMemo(() => compileUiTree(registry, tree), [registry, tree]);
   const selectedNode = selected.length ? getAt(tree, selected) : null;
 
-  const typeOptions = Object.entries(registry.types).map(([key, spec]) => ({ value: key, label: `${spec.label || key}`, }));
+  const typeOptions = Object.entries(registry.types).map(([key, spec]) => ({ value: key, label: `${spec.label || key}` }));
   const joinerOptions = [
     { value: "all", label: registry.joiners.all || "且" },
     { value: "any", label: registry.joiners.any || "或" },
@@ -75,25 +91,35 @@ export function ConditionBuilder({ registry, tree, onChange, compact = false }: 
     const key = path.join(".");
     const isSel = key === selected.join(".");
     const group = isUiGroup(node);
+    const typeLabel = group ? "分组" : conditionNodeTypeLabel(registry, node.type);
     const label = group
       ? `分组(${node.children.length})`
       : (() => {
           try {
-            return registry.summary(node as ZeriUiLeaf) || node.type;
+            return registry.summary(node as ZeriUiLeaf) || typeLabel;
           } catch {
-            return node.type;
+            return typeLabel;
           }
         })();
+    const cardClass = [
+      "zeri-cb-card",
+      isSel ? "is-selected" : "",
+      node.negate ? "is-negated" : "",
+    ].filter(Boolean).join(" ");
+    const labelClass = [
+      "zeri-cb-label",
+      group ? "is-group" : "",
+      node.negate ? "is-negated" : "",
+    ].filter(Boolean).join(" ");
+
     return (
-      <div key={key} style={{ marginLeft: depth ? 14 : 0, marginTop: 4 }}>
-        <div
-          style={{
-            display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap",
-            border: `1px solid ${isSel ? ZERI_C.accent : ZERI_C.border}`,
-            background: node.negate ? "rgba(229,72,77,.06)" : isSel ? "rgba(212,175,55,.06)" : "transparent",
-            borderRadius: 8, padding: "5px 8px",
-          }}
-        >
+      <div
+        key={key}
+        className="zeri-cb-node"
+        data-depth={depth}
+        style={{ "--zeri-cb-depth": depth } as CSSProperties}
+      >
+        <div className={cardClass}>
           {index > 0 ? (
             <ZeriSelect
               label={`${label}的条件连接方式`}
@@ -103,20 +129,28 @@ export function ConditionBuilder({ registry, tree, onChange, compact = false }: 
               onChange={(v) => setNode(path, (n) => ({ ...n, joiner: v as ZeriJoiner }))}
             />
           ) : (
-            <span style={{ width: 74, fontSize: 11, color: ZERI_C.dim }}>{group ? "分组" : "首条"}</span>
+            <span className="zeri-cb-lead">{group ? "分组" : "首条"}</span>
           )}
-          <ShadcnButton unstyled type="button" aria-pressed={isSel} aria-label={`选择${label}`}
+          <button
+            type="button"
+            className="zeri-cb-select-btn"
+            aria-pressed={isSel}
+            aria-label={`选择${label}`}
             onClick={() => setSelected(path)}
-            style={{ display: "flex", alignItems: "center", gap: 6, flex: "1 1 120px", minWidth: 0, padding: 0, border: 0, background: "transparent", textAlign: "left", cursor: "pointer" }}>
-            <span style={{ fontSize: 12, color: node.negate ? ZERI_C.danger : ZERI_C.text, fontWeight: group ? 700 : 400, flex: "1 1 120px", wordBreak: "break-all" }}>
+          >
+            <span className={labelClass}>
               {node.negate ? "非 " : ""}
               {label}
-              {node.enabled === false ? <span style={{ color: ZERI_C.dim }}>（停用）</span> : null}
+              {node.enabled === false ? <span className="zeri-cb-disabled-tag">（停用）</span> : null}
             </span>
-            {!group && !compact ? <span style={{ fontSize: 11, color: ZERI_C.dim }}>{node.type}</span> : null}
-          </ShadcnButton>
+            {!group && !compact ? (
+              <span className="zeri-cb-type-badge" data-testid="condition-type-badge">
+                {typeLabel}
+              </span>
+            ) : null}
+          </button>
         </div>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 3, marginLeft: 76 }}>
+        <div className="zeri-cb-actions">
           <ZeriToggle checked={node.enabled !== false} label="启用" onChange={(next) => setNode(path, (n) => ({ ...n, enabled: next }))} />
           <ZeriChip text={node.negate ? "取消取反" : "取反"} active={!!node.negate} onClick={() => setNode(path, (n) => ({ ...n, negate: !n.negate }))} />
           {!group ? (
@@ -132,7 +166,7 @@ export function ConditionBuilder({ registry, tree, onChange, compact = false }: 
         {!group && expanded === key ? (
           <LeafParamsForm
             spec={registry.types[node.type]}
-            typeKey={node.type}
+            typeLabel={typeLabel}
             params={(node as ZeriUiLeaf).params || {}}
             onChange={(params) => setNode(path, (n) => ({ ...n, params }))}
           />
@@ -145,43 +179,32 @@ export function ConditionBuilder({ registry, tree, onChange, compact = false }: 
   };
 
   return (
-    <div>
-      <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginBottom: 6 }}>
+    <div className="zeri-cb-root">
+      <div className="zeri-cb-toolbar">
         <ZeriSelect label="征象类型" value={addType} options={typeOptions} width={168} onChange={(v) => setAddType(String(v))} />
         <ZeriChip text="+ 添加条件" onClick={doAddLeaf} />
         <ZeriChip text="+ 添加分组" onClick={doAddGroup} />
-        <span style={{ fontSize: 11, color: ZERI_C.dim }}>
+        <span className="zeri-inline-label">
           启用 {outcome.enabledLeaves} 条{outcome.disabledLeaves ? ` · 停用 ${outcome.disabledLeaves} 条` : ""}
         </span>
       </div>
       <div>{renderRow(tree, [], 0, 0)}</div>
-      <div style={{ marginTop: 8, fontSize: 12 }}>
-        {outcome.ok ? (
-          <div style={{ color: ZERI_C.ok }}>
-            {outcome.enabledLeaves} 条条件可搜索
-          </div>
-        ) : (
-          <div style={{ color: ZERI_C.danger }}>条件有误：{outcome.error}</div>
-        )}
+      <div className={`zeri-cb-status ${outcome.ok ? "is-ok" : "is-error"}`}>
+        {outcome.ok ? `${outcome.enabledLeaves} 条条件可搜索` : `条件有误：${outcome.error}`}
       </div>
     </div>
   );
 }
 
-/** 树文本（快照与面板共用）。 */
-export function conditionTreeLines(registry: ZeriConditionRegistry, tree: ZeriUiNode): string[] {
-  return describeUiTree(registry, tree);
-}
-
 // ─────────────────────── 参数表单（原版 ConditionParamsForm 的移动端等价物） ───────────────────────
-function LeafParamsForm({ spec, typeKey, params, onChange }: {
+function LeafParamsForm({ spec, typeLabel, params, onChange }: {
   spec?: ZeriConditionTypeSpec;
-  typeKey: string;
+  typeLabel: string;
   params: Record<string, unknown>;
   onChange: (params: Record<string, unknown>) => void;
 }) {
   if (!spec) {
-    return <div style={{ marginLeft: 76, fontSize: 12, color: ZERI_C.danger }}>条件类「{typeKey}」不在注册表中</div>;
+    return <div className="zeri-cb-missing">条件「{typeLabel}」当前不受支持，请重新选择条件类型。</div>;
   }
   const patch = (key: string, value: unknown) => {
     const fld = (spec.fields || []).find((x) => x && x.key === key && x.resetsByValue);
@@ -192,11 +215,11 @@ function LeafParamsForm({ spec, typeKey, params, onChange }: {
   let validateError = "";
   try {
     validateError = spec.validate ? spec.validate(params) || "" : "";
-  } catch (error: any) {
-    validateError = String(error?.message ?? error);
+  } catch (error: unknown) {
+    validateError = zeriErrorMessage(error, String(error));
   }
   return (
-    <div style={{ marginLeft: 76, marginTop: 6, padding: "8px 10px", border: `1px dashed ${ZERI_C.border}`, borderRadius: 8 }}>
+    <div className="zeri-cb-params">
       {(spec.fields || []).map((f, idx) => {
         if (typeof f.showIf === "function") {
           try {
@@ -213,9 +236,10 @@ function LeafParamsForm({ spec, typeKey, params, onChange }: {
           const empty = value === "" || value === null || value === undefined || !Number.isFinite(Number(value));
           control = (
             <div>
-              <XQInput
+              <TextInput
                 size="small"
                 type="number"
+                className="zeri-cb-num-input"
                 aria-label={f.label || f.key}
                 value={value === undefined || value === null ? "" : String(value)}
                 min={f.min}
@@ -223,14 +247,13 @@ function LeafParamsForm({ spec, typeKey, params, onChange }: {
                 step={f.step || 1}
                 aria-invalid={empty ? "true" : undefined}
                 onChange={(e) => patch(f.key, e.target.value === "" ? "" : Number(e.target.value))}
-                style={{ width: 90 }}
               />
-              {empty ? <span style={{ color: ZERI_C.danger, fontSize: 11, marginLeft: 6 }}>不能留空（留空按 0/内置默认求值）</span> : null}
+              {empty ? <span className="zeri-cb-num-error">不能留空（留空按 0/内置默认求值）</span> : null}
             </div>
           );
         } else if (f.kind === "time") {
           control = (
-            <XQInput
+            <TextInput
               size="small"
               type="time"
               aria-label={f.label || f.key}
@@ -242,11 +265,11 @@ function LeafParamsForm({ spec, typeKey, params, onChange }: {
           const arr = Array.isArray(value) ? (value as Array<string | number>) : [];
           const options = Array.isArray(f.options) ? f.options : null;
           if (!options) {
-            control = <span style={{ fontSize: 11, color: ZERI_C.dim }}>动态选项（{JSON.stringify(value ?? [])}）</span>;
+            control = <span className="zeri-inline-label">当前已选：{Array.isArray(value) && value.length ? value.join("、") : "未设"}</span>;
           } else {
             control = (
-              <span role="group" aria-label={f.label || f.key} style={{ display: "inline-flex", gap: 4, flexWrap: "wrap" }}>
-                {options.map((o: any) => {
+              <span role="group" aria-label={f.label || f.key} className="zeri-cb-multiselect">
+                {options.map((o: ZeriSelectOption) => {
                   const on = arr.some((v) => `${v}` === `${o.value}`);
                   return (
                     <ZeriChip
@@ -264,24 +287,24 @@ function LeafParamsForm({ spec, typeKey, params, onChange }: {
         } else {
           const options = Array.isArray(f.options) ? f.options : null;
           if (!options) {
-            control = <span style={{ fontSize: 11, color: ZERI_C.dim }}>该字段无静态选项（保持现值 {JSON.stringify(value ?? null)}）</span>;
+            control = <span className="zeri-inline-label">保持现值：{value == null || value === "" ? "未设" : String(value)}</span>;
           } else {
-            control = <ZeriSelect label={f.label || f.key} value={value as any} options={options} width={150} onChange={(v) => patch(f.key, v)} />;
+            control = <ZeriSelect label={f.label || f.key} value={value} options={options} width={150} onChange={(v) => patch(f.key, v)} />;
           }
         }
         return (
-          <div key={`${f.key}_${idx}`} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 5 }}>
+          <div key={`${f.key}_${idx}`} className="zeri-cb-field-row">
             {f.kind !== "toggle" ? (
-              <span style={{ fontSize: 11, color: ZERI_C.dim, minWidth: 74, textAlign: "right" }} title={f.hint || undefined}>
+              <span className="zeri-cb-field-label" title={f.hint || undefined}>
                 {f.label || f.key}
               </span>
             ) : null}
-            <div style={{ flex: "1 1 160px" }}>{control}</div>
+            <div className="zeri-cb-field-control">{control}</div>
           </div>
         );
       })}
-      {numberError ? <div style={{ fontSize: 11, color: ZERI_C.danger }}>{numberError}</div> : null}
-      {validateError ? <div style={{ fontSize: 11, color: ZERI_C.danger }}>「{spec.label || typeKey}」条件：{validateError}</div> : null}
+      {numberError ? <div className="zeri-alert-text">{numberError}</div> : null}
+      {validateError ? <div className="zeri-alert-text">「{spec.label || typeLabel}」条件：{validateError}</div> : null}
     </div>
   );
 }

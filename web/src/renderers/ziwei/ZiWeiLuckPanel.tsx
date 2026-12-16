@@ -1,47 +1,47 @@
-import { Button as ShadcnButton } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import React from "react";
+import { CalendarCheck2, ChevronDown, RotateCcw } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
 import {
-  type LuckSelection,
   type LuckItem,
-  buildDaxianItems,
+  type LuckSelection,
   birthYearOf,
+  buildDaxianItems,
   buildLiunianItems,
-  buildXiaoxianItems,
-  buildLiuyueItems,
   buildLiuriItems,
   buildLiushiItems,
+  buildLiuyueItems,
+  buildXiaoxianItems,
   childLimits,
+  emptyLuckSel,
   luckSelectDaxian,
   luckSelectLiunian,
-  luckSelectLiuyue,
   luckSelectLiuri,
   luckSelectLiushi,
-  houseName,
-  houseIdxByBranch,
-  getLayerSihua,
-  getFlowStars,
-  getFlowJiangSui,
-  collectSanhePalaces,
-  LUNAR_MONTHS,
-  emptyLuckSel,
+  luckSelectLiuyue,
 } from "./ziweiLuck";
-import { SI_HUA_COLORS } from "./ziweiConstants";
+import { ZiWeiLuckLayerCard } from "./ZiWeiLuckLayerCard";
+import type { ZiWeiChartLike } from "./ziweiTypes";
 import { zhongxianOf } from "../../ai/original/eastern/ziweiVerbatim/ziweiCore";
 
+interface ZhongxianItem {
+  index: number;
+  startAge: number;
+  endAge: number;
+  houseIndex: number;
+}
 
 export interface ZiWeiLuckPanelProps {
-  chart: any;
+  chart: ZiWeiChartLike | null | undefined;
   value: LuckSelection;
   onChange: (next: LuckSelection) => void;
   onHighlightHouse?: (houseIndex: number) => void;
   highlightedHouse?: number | null;
-  /**
-   * 流派叠层开关（`readZiWeiExtraOptions` 的产物）：
-   * - `childLimit` 开才显示童限轴（参考端 `ZiWeiInput.js:924` 同款勾选）；
-   * - `zhongxian` 开才在所选大限下画四段中限（沈氏三限，各 2.5 年）。
-   */
+  /** 流派叠层开关（childLimit 童限轴 / zhongxian 沈氏三限）。 */
   overlayExtras?: Record<string, unknown>;
+  /** 一键对齐今年流年回调 */
+  onAlignToday?: () => void;
+  /** 当前流派或自定义十干四化表 */
+  sihuaMap?: Record<string, readonly string[]>;
 }
 
 export const ZiWeiLuckPanel: React.FC<ZiWeiLuckPanelProps> = ({
@@ -51,257 +51,200 @@ export const ZiWeiLuckPanel: React.FC<ZiWeiLuckPanelProps> = ({
   onHighlightHouse,
   highlightedHouse,
   overlayExtras,
+  onAlignToday,
+  sihuaMap,
 }) => {
   const sel = value || emptyLuckSel();
+  const hasFineActive = Boolean(sel.liuyue || sel.liuri || sel.liushi);
+  const [fineOpen, setFineOpen] = useState<boolean>(hasFineActive);
+
+  useEffect(() => {
+    if (hasFineActive) setFineOpen(true);
+  }, [hasFineActive]);
 
   const daxianItems = buildDaxianItems(chart);
   const currentDaxian = sel.daxian || daxianItems[0] || null;
   const liunianItems = buildLiunianItems(chart, currentDaxian);
   const xiaoxianItems = buildXiaoxianItems(chart, currentDaxian);
   const currentLiunian = sel.liunian;
-  const currentYear = currentLiunian?.year ?? (currentDaxian?.start != null ? birthYearOf(chart) + currentDaxian.start - 1 : new Date().getFullYear());
+  const currentYear =
+    currentLiunian?.year ??
+    (currentDaxian?.start != null
+      ? birthYearOf(chart) + currentDaxian.start - 1
+      : new Date().getFullYear());
   const liuyueItems = buildLiuyueItems(chart, currentYear);
   const currentLiuyue = sel.liuyue;
   const liuriItems = buildLiuriItems(chart, currentYear, currentLiuyue);
   const currentLiuri = sel.liuri;
   const liushiItems = buildLiushiItems(chart, currentLiuri);
   const childLimitList = overlayExtras?.childLimit === true ? childLimits(chart) : [];
-  // 沈氏三限：所选大限细分四段中限（宫位沿该大限宫，与 ziweiCore.zhongxianOf 同源）。
-  const zhongxianList =
+  const zhongxianList: ZhongxianItem[] =
     overlayExtras?.zhongxian === true && currentDaxian
-      ? zhongxianOf(currentDaxian.start, currentDaxian.mingIndex) || []
+      ? ((zhongxianOf(currentDaxian.start, currentDaxian.mingIndex) || []) as ZhongxianItem[])
       : [];
 
   const handlePickDaxian = (item: LuckItem) => {
     onChange(luckSelectDaxian(chart, item, sel));
   };
-
   const handlePickLiunian = (item: LuckItem) => {
     onChange(luckSelectLiunian(chart, item, sel));
   };
-
   const handlePickLiuyue = (item: LuckItem) => {
     onChange(luckSelectLiuyue(chart, item, sel));
   };
-
   const handlePickLiuri = (item: LuckItem) => {
     onChange(luckSelectLiuri(chart, item, sel));
   };
-
   const handlePickLiushi = (item: LuckItem) => {
     onChange(luckSelectLiushi(chart, item, sel));
   };
-
   const handleReset = () => {
     onChange(emptyLuckSel());
   };
 
-  // 渲染单一层级的运限卡片
-  const renderLayerCard = (layer: LuckItem) => {
-    if (!layer) return null;
-    const mingIdx = layer.mingIndex;
-    const oppIdx = (mingIdx + 6) % 12;
-    const sihua = getLayerSihua(chart, layer.gan) || [];
-    const flowStars = getFlowStars(layer.gan, layer.zhi) || [];
-    const sanhe = collectSanhePalaces(chart, mingIdx);
-    const jiangSui = layer.level === "liunian" ? getFlowJiangSui(layer.zhi) : [];
-
-    let levelName = "大限";
-    let subDesc = "";
-    if (layer.level === "daxian") {
-      levelName = "大限十年";
-      subDesc = `${layer.start}~${layer.end}岁`;
-    } else if (layer.level === "liunian") {
-      levelName = "流年";
-      subDesc = `${layer.year}年 · ${layer.age}虚岁`;
-    } else if (layer.level === "liuyue") {
-      levelName = "流月";
-      subDesc = LUNAR_MONTHS[(layer.month || 1) - 1] || "";
-    } else if (layer.level === "liuri") {
-      levelName = "流日";
-      subDesc = `${layer.day}日`;
-    } else if (layer.level === "liushi") {
-      levelName = "流时";
-      subDesc = `${layer.top}`;
-    }
-
-    return (
-      <div className={`horosa-ziwei-luck-card cat-${layer.level}`} key={layer.id}>
-        <div className="horosa-ziwei-luck-card-head">
-          <span className="horosa-ziwei-luck-badge">{levelName}</span>
-          <strong className="horosa-ziwei-luck-ganzi">{layer.ganzi}</strong>
-          {subDesc && <span className="horosa-ziwei-luck-sub-tag">{subDesc}</span>}
-          <span className="horosa-ziwei-luck-pal-inline">
-            命【{houseName(chart, mingIdx, true)}】· 对【{houseName(chart, oppIdx, true)}】
-          </span>
-        </div>
-
-        {/* 四化落宫 */}
-        {sihua.length > 0 && (
-          <div className="horosa-ziwei-luck-sihua">
-            {sihua.map((h) => (
-              <span
-                key={h.star}
-                className="hua-chip"
-                style={{
-                  backgroundColor: SI_HUA_COLORS[h.hua]?.bg,
-                  color: SI_HUA_COLORS[h.hua]?.text,
-                }}
-              >
-                <b>{h.hua}</b>
-                <span className="hua-star">{h.star}</span>
-                <i className="hua-palace">{houseName(chart, h.houseIndex, true)}</i>
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* 流曜落宫 */}
-        {flowStars.length > 0 && (
-          <div className="horosa-ziwei-luck-flow">
-            <span className="flow-label">流曜：</span>
-            {flowStars.map((s, idx) => (
-              <span key={idx} className="flow-chip">
-                {s.name}
-                <i>{houseName(chart, houseIdxByBranch(chart, s.zhi), true)}</i>
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* 流年神煞 (将前十二神/岁前十二神) */}
-        {jiangSui.length > 0 && (
-          <div className="horosa-ziwei-luck-jiangsui">
-            <div className="jiangsui-group">
-              <span className="jiangsui-label">将前：</span>
-              {jiangSui
-                .filter((x) => x.group === "jiang")
-                .map((x, idx) => (
-                  <span key={idx} className="jiangsui-tag">
-                    {x.name.replace(/^流/, "")}({x.zhi})
-                  </span>
-                ))}
-            </div>
-            <div className="jiangsui-group">
-              <span className="jiangsui-label">岁前：</span>
-              {jiangSui
-                .filter((x) => x.group === "sui")
-                .map((x, idx) => (
-                  <span key={idx} className="jiangsui-tag">
-                    {x.name.replace(/^流/, "")}({x.zhi})
-                  </span>
-                ))}
-            </div>
-          </div>
-        )}
-
-        {/* 运限三合 (运财帛 + 运官禄) */}
-        {sanhe.length === 2 && (
-          <div className="horosa-ziwei-luck-sanhe">
-            <div className="sanhe-title">运限三合照会</div>
-            <div className="sanhe-grid">
-              {sanhe.map((p, idx) => (
-                <div key={idx} className={`sanhe-box ${idx === 0 ? "caibo" : "guanlu"}`}>
-                  <div className="sanhe-head">
-                    <span className="role">{p.runName}</span>
-                    <strong className="palace">
-                      {p.palaceName}
-                      {p.ganZhi ? `(${p.ganZhi})` : ""}
-                    </strong>
-                  </div>
-                  <div className="sanhe-stars">
-                    {p.stars.length > 0 ? (
-                      p.stars.slice(0, 6).join("、")
-                    ) : (
-                      <span className="empty-stars">(无主辅曜)</span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  };
-
   const hasAnyLuckActive = Boolean(
-    sel.daxian || sel.liunian || sel.liuyue || sel.liuri || sel.liushi
+    sel.daxian || sel.liunian || sel.liuyue || sel.liuri || sel.liushi,
   );
-  const selectedPath = ([
-    ["大限", sel.daxian], ["流年", sel.liunian], ["流月", sel.liuyue],
-    ["流日", sel.liuri], ["流时", sel.liushi],
-  ] as Array<[string, LuckItem | null]>).filter(([, item]) => item)
-    .map(([label, item]) => `${label} ${item!.top} ${item!.sub}`);
+  const activeLayers = [sel.liushi, sel.liuri, sel.liuyue, sel.liunian, sel.daxian].filter(
+    (item): item is LuckItem => Boolean(item),
+  );
+  const selectedPath = (
+    [
+      ["大限", sel.daxian],
+      ["流年", sel.liunian],
+      ["流月", sel.liuyue],
+      ["流日", sel.liuri],
+      ["流时", sel.liushi],
+    ] as Array<[string, LuckItem | null]>
+  )
+    .filter((entry): entry is [string, LuckItem] => Boolean(entry[1]))
+    .map(([label, item]) => `${label} ${item.top} ${item.sub}`);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+    const activeNodes = root.querySelectorAll<HTMLElement>(
+      ".xuanyu-ziwei-luck-axis .xuanyu-ziwei-luck-chip.is-selected",
+    );
+    activeNodes.forEach((node) => {
+      if (typeof node.scrollIntoView === "function") {
+        try {
+          node.scrollIntoView({ inline: "center", block: "nearest", behavior: "auto" });
+        } catch {
+          /* ignore in non-layout environments */
+        }
+      }
+    });
+  }, [sel.daxian?.id, sel.liunian?.id, sel.liuyue?.id, sel.liuri?.id, sel.liushi?.id]);
 
   return (
-    <div className="horosa-ziwei-luck-container">
-      {/* 顶部控制横条 */}
-      <div className="horosa-ziwei-luck-header">
-        <div className="luck-header-title">
-          <span>✦ 行运推演 (大限 · 流年 · 流月 · 流日 · 流时)</span>
+    <div ref={containerRef} className="xuanyu-ziwei-luck-container ziwei-luck-panel-v2">
+      {/* 1. 顶部控制与当前运限路径 */}
+      <div className="xuanyu-ziwei-luck-header ziwei-luck-v2-head">
+        <div className="luck-header-title">行运推演 · 五层联动</div>
+        <div className="ziwei-luck-v2-actions">
+          {onAlignToday && (
+            <button type="button" className="ziwei-luck-v2-btn is-today" onClick={onAlignToday}>
+              <CalendarCheck2 size={12} aria-hidden="true" />
+              对齐今年
+            </button>
+          )}
+          {hasAnyLuckActive && (
+            <button type="button" className="luck-reset-btn ziwei-luck-v2-btn" onClick={handleReset}>
+              <RotateCcw size={11} aria-hidden="true" />
+              复位本命
+            </button>
+          )}
         </div>
-        {hasAnyLuckActive && (
-          <ShadcnButton unstyled type="button" className="luck-reset-btn" onClick={handleReset}>
-            ↺ 复位本命盘
-          </ShadcnButton>
-        )}
       </div>
-      <p className="horosa-ziwei-luck-path" role="status" aria-label="当前运限路径">
-        当前：{selectedPath.length ? selectedPath.join(" › ") : "本命盘（未选择运限）"}
-      </p>
-      <p className="horosa-ziwei-luck-scroll-hint">左右滑动查看各级运限</p>
 
-      {/* 轴线 1：大限十年 */}
-      <div className="horosa-ziwei-luck-axis-row">
-        <div className="horosa-ziwei-luck-axis-label">大限</div>
-        <RadioGroup<string | null> className="horosa-ziwei-luck-axis flex" aria-label="大限" value={sel.daxian?.id ?? null}
-          onValueChange={id => { const item = daxianItems.find(entry => entry.id === id); if (item) handlePickDaxian(item); }}>
+      <p className="xuanyu-ziwei-luck-path ziwei-luck-v2-path" role="status" aria-label="当前运限路径">
+        当前：{selectedPath.length ? selectedPath.join(" › ") : "本命盘（点选下方大限或「对齐今年」开启推演）"}
+      </p>
+
+      {/* 2. 结果置顶：当前激活运限四化、叠宫与三合详情卡 */}
+      {hasAnyLuckActive && (
+        <div className="xuanyu-ziwei-luck-cards-stack ziwei-luck-top-results" data-testid="ziwei-luck-active-results">
+          {activeLayers.map((layer) => (
+            <ZiWeiLuckLayerCard
+              key={layer.id}
+              chart={chart}
+              layer={layer}
+              onHighlightHouse={onHighlightHouse}
+              sihuaMap={sihuaMap}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* 3. 核心双网格：大限十年 + 流年小限 */}
+      <div className="xuanyu-ziwei-luck-axis-row is-grid-axis ziwei-luck-axis-card">
+        <div className="xuanyu-ziwei-luck-axis-label">大限十年</div>
+        <RadioGroup<string | null>
+          className="xuanyu-ziwei-luck-axis ziwei-luck-axis-grid-4"
+          aria-label="大限"
+          value={sel.daxian?.id ?? null}
+          onValueChange={(id) => {
+            const item = daxianItems.find((entry) => entry.id === id);
+            if (item) handlePickDaxian(item);
+          }}
+        >
           {daxianItems.map((item) => (
-            <RadioGroupItem variant="segment" nativeButton render={<button type="button" />}
+            <RadioGroupItem
+              variant="segment"
+              nativeButton
+              render={<button type="button" />}
               key={item.id}
               value={item.id}
-              className={`horosa-ziwei-luck-chip ${
-                sel.daxian?.id === item.id ? "is-selected" : ""
-              }`}
-              onClick={() => { if (sel.daxian?.id === item.id) handlePickDaxian(item); }}
+              className={`xuanyu-ziwei-luck-chip ${sel.daxian?.id === item.id ? "is-selected" : ""}`}
+              onClick={() => {
+                if (sel.daxian?.id === item.id) handlePickDaxian(item);
+              }}
             >
-              <span className="chip-top">{item.top}</span>
-              <span className="chip-sub">{item.sub}</span>
+              <span className="chip-top xy-telemetry-num">{item.top}</span>
+              <span className="chip-sub xy-telemetry-num">{item.sub}</span>
             </RadioGroupItem>
           ))}
         </RadioGroup>
       </div>
 
-      {/* 轴线 1.5：沈氏三限（大限内四分，各 2.5 年；宫位沿本大限宫） */}
+      {/* 沈氏三限（若开启叠层开关） */}
       {zhongxianList.length > 0 && (
-        <div className="horosa-ziwei-luck-axis-row zhongxian-row">
-          <div className="horosa-ziwei-luck-axis-label">中限</div>
-          <div className="horosa-ziwei-luck-axis">
+        <div className="xuanyu-ziwei-luck-axis-row zhongxian-row ziwei-luck-axis-card">
+          <div className="xuanyu-ziwei-luck-axis-label">中限</div>
+          <div className="xuanyu-ziwei-luck-axis">
             {zhongxianList.map((z) => (
-              <ShadcnButton key={`zx-${z.index}`} variant="ghost" className={`horosa-ziwei-luck-chip is-zhongxian ${
+              <button
+                key={`zx-${z.index}`}
+                type="button"
+                className={`xuanyu-ziwei-luck-chip is-zhongxian ${
                   highlightedHouse === z.houseIndex ? "is-selected" : ""
-                }`} aria-current={highlightedHouse === z.houseIndex ? "true" : undefined} onClick={() => onHighlightHouse?.(z.houseIndex)} type="button">
+                }`}
+                aria-current={highlightedHouse === z.houseIndex ? "true" : undefined}
+                onClick={() => onHighlightHouse?.(z.houseIndex)}
+              >
                 <span className="chip-top">中限{z.index + 1}</span>
-                <span className="chip-sub">
+                <span className="chip-sub xy-telemetry-num">
                   {z.startAge}~{z.endAge}岁
                 </span>
-              </ShadcnButton>
+              </button>
             ))}
           </div>
         </div>
       )}
 
-      {/* 轴线 2：童限 (若盘局有童限) */}
+      {/* 童限（若开启叠层开关） */}
       {childLimitList.length > 0 && (
-        <div className="horosa-ziwei-luck-axis-row child-limit-row">
-          <div className="horosa-ziwei-luck-axis-label">童限</div>
-          <div className="horosa-ziwei-luck-axis">
+        <div className="xuanyu-ziwei-luck-axis-row child-limit-row ziwei-luck-axis-card">
+          <div className="xuanyu-ziwei-luck-axis-label">童限</div>
+          <div className="xuanyu-ziwei-luck-axis">
             {childLimitList.map((item) => (
-              <ShadcnButton unstyled
+              <button
                 type="button"
                 key={item.id}
-                className={`horosa-ziwei-luck-chip is-child ${
+                className={`xuanyu-ziwei-luck-chip is-child ${
                   highlightedHouse === item.houseIndex ? "is-selected" : ""
                 }`}
                 aria-current={highlightedHouse === item.houseIndex ? "true" : undefined}
@@ -309,36 +252,46 @@ export const ZiWeiLuckPanel: React.FC<ZiWeiLuckPanelProps> = ({
               >
                 <span className="chip-top">{item.top}</span>
                 <span className="chip-sub">{item.sub}</span>
-              </ShadcnButton>
+              </button>
             ))}
           </div>
         </div>
       )}
 
-      {/* 轴线 3：流年小限 (合并展示：上行年份干支，下行小限岁数) */}
+      {/* 流年小限 */}
       {liunianItems.length > 0 && (
-        <div className="horosa-ziwei-luck-axis-row">
-          <div className="horosa-ziwei-luck-axis-label">流年</div>
-          <RadioGroup<string | null> className="horosa-ziwei-luck-axis flex" aria-label="流年" value={sel.liunian?.id ?? null}
-            onValueChange={id => { const item = liunianItems.find(entry => entry.id === id); if (item) handlePickLiunian(item); }}>
+        <div className="xuanyu-ziwei-luck-axis-row is-grid-axis ziwei-luck-axis-card">
+          <div className="xuanyu-ziwei-luck-axis-label">流年与小限</div>
+          <RadioGroup<string | null>
+            className="xuanyu-ziwei-luck-axis ziwei-luck-axis-grid-5"
+            aria-label="流年"
+            value={sel.liunian?.id ?? null}
+            onValueChange={(id) => {
+              const item = liunianItems.find((entry) => entry.id === id);
+              if (item) handlePickLiunian(item);
+            }}
+          >
             {liunianItems.map((item) => {
               const matchingXiao = xiaoxianItems.find((x) => x.age === item.age);
               const subText = matchingXiao
                 ? `${matchingXiao.ganzi} ${matchingXiao.age}岁`
                 : `${item.age}岁`;
               return (
-                <RadioGroupItem variant="segment" nativeButton render={<button type="button" />}
+                <RadioGroupItem
+                  variant="segment"
+                  nativeButton
+                  render={<button type="button" />}
                   key={item.id}
                   value={item.id}
-                  className={`horosa-ziwei-luck-chip ${
-                    sel.liunian?.id === item.id ? "is-selected" : ""
-                  }`}
-                  onClick={() => { if (sel.liunian?.id === item.id) handlePickLiunian(item); }}
+                  className={`xuanyu-ziwei-luck-chip ${sel.liunian?.id === item.id ? "is-selected" : ""}`}
+                  onClick={() => {
+                    if (sel.liunian?.id === item.id) handlePickLiunian(item);
+                  }}
                 >
-                  <span className="chip-top">
+                  <span className="chip-top xy-telemetry-num">
                     {item.top} {item.ganzi}
                   </span>
-                  <span className="chip-sub">{subText}</span>
+                  <span className="chip-sub xy-telemetry-num">{subText}</span>
                 </RadioGroupItem>
               );
             })}
@@ -346,88 +299,67 @@ export const ZiWeiLuckPanel: React.FC<ZiWeiLuckPanelProps> = ({
         </div>
       )}
 
-      {/* 轴线 4：流月 */}
-      {liuyueItems.length > 0 && (
-        <div className="horosa-ziwei-luck-axis-row">
-          <div className="horosa-ziwei-luck-axis-label">流月</div>
-          <RadioGroup<string | null> className="horosa-ziwei-luck-axis flex" aria-label="流月" value={sel.liuyue?.id ?? null}
-            onValueChange={id => { const item = liuyueItems.find(entry => entry.id === id); if (item) handlePickLiuyue(item); }}>
-            {liuyueItems.map((item) => (
-              <RadioGroupItem variant="segment" nativeButton render={<button type="button" />}
-                key={item.id}
-                value={item.id}
-                className={`horosa-ziwei-luck-chip ${
-                  sel.liuyue?.id === item.id ? "is-selected" : ""
-                }`}
-                onClick={() => { if (sel.liuyue?.id === item.id) handlePickLiuyue(item); }}
-              >
-                <span className="chip-top">{item.top}</span>
-                <span className="chip-sub">{item.sub}</span>
-              </RadioGroupItem>
-            ))}
-          </RadioGroup>
-        </div>
-      )}
+      {/* 4. 低频精细推演折叠舱（流月 / 流日 / 流时） */}
+      {(liuyueItems.length > 0 || liuriItems.length > 0 || liushiItems.length > 0) && (
+        <section className="ziwei-luck-fine-drawer">
+          <button
+            type="button"
+            className="ziwei-luck-fine-toggle"
+            aria-expanded={fineOpen}
+            onClick={() => setFineOpen((prev) => !prev)}
+          >
+            <span>
+              精细推演（流月 · 流日 · 流时）
+              {hasFineActive && <em className="ziwei-luck-fine-badge">已选</em>}
+            </span>
+            <ChevronDown size={14} aria-hidden="true" className={fineOpen ? "is-open" : ""} />
+          </button>
 
-      {/* 轴线 5：流日 */}
-      {liuriItems.length > 0 && (
-        <div className="horosa-ziwei-luck-axis-row">
-          <div className="horosa-ziwei-luck-axis-label">流日</div>
-          <RadioGroup<string | null> className="horosa-ziwei-luck-axis flex" aria-label="流日" value={sel.liuri?.id ?? null}
-            onValueChange={id => { const item = liuriItems.find(entry => entry.id === id); if (item) handlePickLiuri(item); }}>
-            {liuriItems.map((item) => (
-              <RadioGroupItem variant="segment" nativeButton render={<button type="button" />}
-                key={item.id}
-                value={item.id}
-                className={`horosa-ziwei-luck-chip ${
-                  sel.liuri?.id === item.id ? "is-selected" : ""
-                }`}
-                onClick={() => { if (sel.liuri?.id === item.id) handlePickLiuri(item); }}
-              >
-                <span className="chip-top">{item.top}</span>
-                <span className="chip-sub">{item.sub}</span>
-              </RadioGroupItem>
-            ))}
-          </RadioGroup>
-        </div>
+          {fineOpen && (
+            <div className="ziwei-luck-fine-body">
+              {(
+                [
+                  ["流月", liuyueItems, sel.liuyue?.id ?? null, handlePickLiuyue],
+                  ["流日", liuriItems, sel.liuri?.id ?? null, handlePickLiuri],
+                  ["流时", liushiItems, sel.liushi?.id ?? null, handlePickLiushi],
+                ] as const
+              ).map(([label, items, activeId, onPick]) =>
+                items.length > 0 ? (
+                  <div key={label} className="xuanyu-ziwei-luck-axis-row">
+                    <div className="xuanyu-ziwei-luck-axis-label">{label}</div>
+                    <RadioGroup<string | null>
+                      className="xuanyu-ziwei-luck-axis flex"
+                      aria-label={label}
+                      value={activeId}
+                      onValueChange={(id) => {
+                        const item = items.find((entry) => entry.id === id);
+                        if (item) onPick(item);
+                      }}
+                    >
+                      {items.map((item) => (
+                        <RadioGroupItem
+                          variant="segment"
+                          nativeButton
+                          render={<button type="button" />}
+                          key={item.id}
+                          value={item.id}
+                          className={`xuanyu-ziwei-luck-chip ${activeId === item.id ? "is-selected" : ""}`}
+                          onClick={() => {
+                            if (activeId === item.id) onPick(item);
+                          }}
+                        >
+                          <span className="chip-top">{item.top}</span>
+                          <span className="chip-sub">{item.sub}</span>
+                        </RadioGroupItem>
+                      ))}
+                    </RadioGroup>
+                  </div>
+                ) : null,
+              )}
+            </div>
+          )}
+        </section>
       )}
-
-      {/* 轴线 6：流时 */}
-      {liushiItems.length > 0 && (
-        <div className="horosa-ziwei-luck-axis-row">
-          <div className="horosa-ziwei-luck-axis-label">流时</div>
-          <RadioGroup<string | null> className="horosa-ziwei-luck-axis flex" aria-label="流时" value={sel.liushi?.id ?? null}
-            onValueChange={id => { const item = liushiItems.find(entry => entry.id === id); if (item) handlePickLiushi(item); }}>
-            {liushiItems.map((item) => (
-              <RadioGroupItem variant="segment" nativeButton render={<button type="button" />}
-                key={item.id}
-                value={item.id}
-                className={`horosa-ziwei-luck-chip ${
-                  sel.liushi?.id === item.id ? "is-selected" : ""
-                }`}
-                onClick={() => { if (sel.liushi?.id === item.id) handlePickLiushi(item); }}
-              >
-                <span className="chip-top">{item.top}</span>
-                <span className="chip-sub">{item.sub}</span>
-              </RadioGroupItem>
-            ))}
-          </RadioGroup>
-        </div>
-      )}
-
-      {/* 详细卡片列表：自深至浅展示当前激活的各层运限 */}
-      <div className="horosa-ziwei-luck-cards-stack">
-        {sel.liushi && renderLayerCard(sel.liushi)}
-        {sel.liuri && renderLayerCard(sel.liuri)}
-        {sel.liuyue && renderLayerCard(sel.liuyue)}
-        {sel.liunian && renderLayerCard(sel.liunian)}
-        {sel.daxian && renderLayerCard(sel.daxian)}
-        {!hasAnyLuckActive && daxianItems.length > 0 && (
-          <div className="horosa-luck-empty-guide">
-            <span>点击上方大限、流年、流月轴线，实时联动中间盘面飞星与四化。</span>
-          </div>
-        )}
-      </div>
     </div>
   );
 };

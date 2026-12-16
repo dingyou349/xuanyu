@@ -61,3 +61,18 @@ export function RelocationTargetInput({value,onChange,scopeLabel='',sourceKey,on
       }}/>
   </section>;
 }
+
+type PairProps = {
+  selfValue: RelocationTarget | null; partnerValue: RelocationTarget | null;
+  selfOwner: string; partnerOwner: string; hasPartner: boolean; disabled?: boolean;
+  onChangeSelf: (target: RelocationTarget | null) => void; onChangePartner: (target: RelocationTarget | null) => void;
+  onDirtySelf: (dirty: boolean) => void; onDirtyPartner: (dirty: boolean) => void;
+};
+
+/** Renders self and optional partner relocation inputs together. */
+export function RelocationTargetInputs({ selfValue, partnerValue, selfOwner, partnerOwner, hasPartner, disabled = false, onChangeSelf, onChangePartner, onDirtySelf, onDirtyPartner }: PairProps) {
+  return <>
+    <RelocationTargetInput scopeLabel="本人" sourceKey={selfOwner} value={selfValue} disabled={disabled} onChange={onChangeSelf} onDirtyChange={onDirtySelf} />
+    {hasPartner && <RelocationTargetInput scopeLabel="对方" sourceKey={partnerOwner} value={partnerValue} disabled={disabled} onChange={onChangePartner} onDirtyChange={onDirtyPartner} />}
+  </>;
+}

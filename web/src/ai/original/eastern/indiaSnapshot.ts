@@ -23,17 +23,10 @@ import * as AstroConst from "./AstroConst";
 import { civilJdnOfYmd, gregJdnOfYmd, civilYmdOfLocalDate } from '../../../platform/calendar/civilCalendar';
 import { parseDateTimeMs } from '../../../platform/calendar/dateTimeParse';
 import { gocharaAvText, gocharaGood, gocharaVedhaBlocker } from '../../../platform/india/indiaGochara';
+import { buildYogaTableLines, buildExtraTableLines } from '../../../platform/india/indiaTableText';
+import { buildDashaFineLines, civilInstantMsOfStr } from './indiaDashaFineLines';
 import { formatSignedDate } from './dateStrSafe';
 
-// Match the reference dateStrSafe.civilInstantMsOfStr for civil dates.
-function civilInstantMsOfStr(value){
-	const s = `${value === undefined || value === null ? '' : value}`;
-	const ms = parseDateTimeMs(s);
-	const match = /^(-?\d{1,5})[-/](\d{1,2})[-/](\d{1,2})/.exec(s.trim());
-	if(!match || !Number.isFinite(ms)){ return ms; }
-	const [year, month, day] = match.slice(1).map(Number);
-	return ms + (civilJdnOfYmd(year, month, day) - gregJdnOfYmd(year, month, day)) * 86400000;
-}
 
 // Same split as the reference India page's charaAntarYears helper.
 function charaAntarYears(maha, fields){
@@ -314,6 +307,8 @@ function buildDashaSnapshotLines(chartObj, system, fields){
 		out.push(`| ${mark} | ${nameOf(m.lord)} | ${fmtDate(m.start)} | ${fmtDate(m.end)} | ${n1(m.years).toFixed(1)} 年 | ${n1(m.startAge).toFixed(0)}–${n1(m.endAge).toFixed(0)} 岁 |`);
 	});
 	out.push(...buildAntardashaTableLines(v.mahadashas, { nameOf, fmtDate, n1 }));
+	const yearDays = (dashaRoot && dashaRoot.vimshottari && Number(dashaRoot.vimshottari.yearLengthDays)) || 365.25;
+	out.push(...buildDashaFineLines(v.mahadashas, dashaRoot[sys] ? sys : 'vimshottari', yearDays));
 	return out;
 }
 
@@ -745,7 +740,7 @@ export function buildJyotishSnapshotLines(chartObj){
 		const edOut = edRows.length ? gfmTable(['大运', '年数', '状态·首主星'], edRows) : [];
 		if(ed.chara && Array.isArray(ed.chara.mahadashas) && ed.chara.mahadashas.length){
 			const first = ed.chara.mahadashas[0];
-			edOut.push(`Chara（耆那 ${ed.chara.seedLabel || ed.chara.seed} 起·${ed.chara.direction === 'reverse' ? '逆' : '顺'}行）：首运 ${first.rasiLabel || first.rasi}（${first.years} 年）`);
+			edOut.push(`Chara（Jaimini · ${ed.chara.seedLabel || ed.chara.seed} 起·${ed.chara.direction === 'reverse' ? '逆' : '顺'}行）：首运 ${first.rasiLabel || first.rasi}（${first.years} 年）`);
 		}
 		if(edOut.length){ out['扩展大运（Conditional / Chara）'] = edOut; }
 	}
@@ -946,6 +941,10 @@ export function buildJyotishSnapshotLines(chartObj){
 			...gfmTable(['瑜伽', '类别', '强弱', '分', '涉及星'], ygRows),
 		];
 	}
+	const yogaTableLines = buildYogaTableLines(j.yogaTable);
+	if(yogaTableLines.length){ out['Yoga 判定表'] = yogaTableLines; }
+	const extraTableLines = buildExtraTableLines(j.extraTables);
+	if(extraTableLines.length){ out['印占补充表'] = extraTableLines; }
 
 	// A 类硬缺：副星本体位置（renderUpagrahaPanel 的 时基 Gulika/Maandi 等 + 日基）与外行星天海冥
 	// （jyotish.outerPlanets，信息性虚星）已显示但此前不入快照；特殊上升已有独立段不重复。

@@ -4,12 +4,16 @@ import type {UserProfile} from '../profile/profileManager';
 import {directionProfileKey} from '../profile/profileIdentity';
 import {calculateChartNative} from '../platform/tauriBridge';
 import {parseCivilInputDate} from '../platform/calendar/civilCalendar';
-import {buildVerifiedAstroRadix} from '../renderers/astroOriginalRadixParams';
-import {clearDirectionSnapshotSource, setDirectionSnapshotSource} from '../ai/techniqueSnapshots';
+import {buildVerifiedAstroRadix} from '../renderers/astro/astroOriginalRadixParams';
+import {
+  clearDirectionSnapshotSourceBridge as clearDirectionSnapshotSource,
+  setDirectionSnapshotSourceBridge as setDirectionSnapshotSource,
+} from '../ai/techniqueSnapshotScope';
 import {buildRadixParamsFromProfile, initialClassicalParams} from './directionRadixParams';
 import {clearDirectionCalculationCacheSource, setDirectionCalculationCacheSource} from './directionCalculationCache';
+import {asOptionalRecord, asRecord, extractRawChart, type DirectionChartData, type UnknownRecord} from './directionTypes';
 
-type Params = Record<string, any>;
+type Params = UnknownRecord;
 type Status = 'idle' | 'loading' | 'ready' | 'error';
 
 export interface DirectionRadixController {
@@ -28,24 +32,24 @@ export {directionProfileKey} from '../profile/profileIdentity';
 
 function verifiedSeed(chart: Chart | null | undefined, profile: UserProfile): chart is Chart {
   if (!chart || chart.kind !== 'astrology') return false;
-  const value = chart as any;
-  const raw = value.result?.chart || value.chart;
+  const value = asRecord(chart);
+  const raw = extractRawChart(chart);
   if (!Array.isArray(raw?.objects) || !raw.objects.length) return false;
-  const source = value.sourceCoordinates;
+  const source = asOptionalRecord(value.sourceCoordinates);
   const comparison = source?.lat != null && source?.lon != null
-    ? {...value, params: {...value.params, lat: source.lat, lon: source.lon}}
+    ? {...value, params: {...asRecord(value.params), lat: source.lat, lon: source.lon}}
     : value;
   if (!buildVerifiedAstroRadix(comparison, {date: profile.date, ad: (parseCivilInputDate(profile.date)?.year ?? 1) < 0 ? -1 : 1, time: profile.time, zone: profile.zone,
     lat: profile.latitude, lon: profile.longitude}).hasBirth) return false;
+  const resultParams = asOptionalRecord(asRecord(value.result).params);
   if (source) {
-    const calculated = value.result?.params;
-    const lat = calculated?.lat ?? calculated?.latitude;
-    const lon = calculated?.lon ?? calculated?.longitude;
+    const lat = resultParams?.lat ?? resultParams?.latitude;
+    const lon = resultParams?.lon ?? resultParams?.longitude;
     if (lat == null || lon == null || String(lat).trim() === '' || String(lon).trim() === '' ||
         !buildVerifiedAstroRadix(value, {lat, lon}).hasBirth) return false;
   }
-  const params = value.params || value.result?.params || {};
-  const gender = String(params.gender ?? params.options?.gender ?? value.result?.params?.gender ?? '').toLowerCase();
+  const params = asOptionalRecord(value.params) || resultParams || {};
+  const gender = String(params.gender ?? asRecord(params.options).gender ?? resultParams?.gender ?? '').toLowerCase();
   return profile.gender === 'male' ? ['male', '1', 'true', '男', '乾造'].includes(gender)
     : ['female', '0', 'false', '女', '坤造'].includes(gender);
 }
@@ -110,20 +114,20 @@ export function useDirectionRadix({enabled, profile, initialChart, initialProfil
     const ownsRequest = () => alive.current && enabledRef.current && sessionId.current === scope &&
       keyRef.current === profileKey && nextRequest.current === requestId;
     try {
-      const full = await calculateChartNative<any>({kind: 'astrology', name, params, fullAstrology: true});
+      const full = await calculateChartNative<DirectionChartData>({kind: 'astrology', name, params, fullAstrology: true});
       if (!ownsRequest()) return false;
-      const raw = full?.result?.chart || full?.chart;
+      const raw = extractRawChart(full);
       if (!Array.isArray(raw?.objects) || raw.objects.length === 0) {
         throw new Error('原生本命重排没有返回真实星体与星盘');
       }
       // The generation identifies this calculation without changing its math.
       const calculationId = nextCalculationId();
-      const chart = {...full, calculationId} as Chart;
+      const chart = {...full, calculationId} as unknown as Chart;
       if (enabledRef.current) {
         setDirectionCalculationCacheSource(calculationId);
         setDirectionSnapshotSource(chart);
       }
-      publish({profileKey, requestId, status: 'ready', chart, params: chart.params as Params, error: '', name, sessionId: scope});
+      publish({profileKey, requestId, status: 'ready', chart, params: asRecord(chart.params) as Params, error: '', name, sessionId: scope});
       return true;
     } catch (error) {
       if (!ownsRequest()) return false;

@@ -9,7 +9,14 @@
  * 绝不返回估算星盘或默认地点。
  */
 import { calculateChartNative } from "../../tauriBridge";
-import { validateSiderealAyanamsa } from "../../../renderers/astroSettings/astroCustomAyanamsa";
+import { validateSiderealAyanamsa } from "../../astro/astroCustomAyanamsa";
+
+type UnknownRecord = Record<string, unknown>;
+export type ElectionChartEnvelope = UnknownRecord & { params: UnknownRecord };
+
+function asRecord(value: unknown): UnknownRecord | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as UnknownRecord) : null;
+}
 
 export class ElectionAstroUnavailableError extends Error {
   constructor(message: string) {
@@ -18,31 +25,41 @@ export class ElectionAstroUnavailableError extends Error {
   }
 }
 
-function firstPresent(...values: any[]): any {
+function firstPresent(...values: unknown[]): unknown {
   return values.find((value) => value !== undefined && value !== null && String(value).trim() !== "");
 }
 
 /** 取 /chart Result 形对象；Rust 信封把请求 params 放在外层，这里如实合并（不派生任何盘面字段）。 */
-export function normalizeChartResult(envelope: any, requestParams?: Record<string, any>): any {
-  const raw = envelope && envelope.result && typeof envelope.result === "object"
-    ? envelope.result
-    : (envelope && envelope.chart ? envelope : null);
-  if (!raw || !raw.chart || !Array.isArray(raw.chart.objects)) {
+export function normalizeChartResult(envelope: unknown, requestParams?: UnknownRecord): ElectionChartEnvelope {
+  const env = asRecord(envelope);
+  const raw = asRecord(env?.result) ?? (env && env.chart ? env : null);
+  const rawChart = asRecord(raw?.chart);
+  if (!raw || !rawChart || !Array.isArray(rawChart.objects)) {
     throw new ElectionAstroUnavailableError("排盘端点未返回 chart.objects（拒绝以示例盘冒充）");
   }
   // Responses may contain a partial params object. Retain every requested field while
   // allowing explicit server values to supply canonical coordinates and dates.
-  const params = { ...(requestParams || {}), ...(envelope?.params || {}), ...(raw.params || {}) };
+  const params = {
+    ...(requestParams || {}),
+    ...(asRecord(env?.params) || {}),
+    ...(asRecord(raw.params) || {}),
+  };
   return { ...raw, params };
 }
 
 export async function calculateElectionChart(
-  params: Record<string, any>,
+  params: UnknownRecord,
   name = "择日盘",
-): Promise<any> {
-  let envelope: any;
+): Promise<ElectionChartEnvelope> {
+  let envelope: unknown;
   try {
-    envelope = await calculateChartNative<any>({ kind: "astrology", name, params, fullAstrology: true, chartDefaults: "derived" });
+    envelope = await calculateChartNative<unknown>({
+      kind: "astrology",
+      name,
+      params,
+      fullAstrology: true,
+      chartDefaults: "derived",
+    });
   } catch (reason) {
     const detail = reason instanceof Error ? reason.message : String(reason);
     throw new ElectionAstroUnavailableError(`排盘失败：${detail}`);
@@ -58,7 +75,7 @@ export function splitMomentString(momentStr: string): { date: string; time: stri
   if (!m) return null;
   const p2 = (v: string) => String(v).padStart(2, "0");
   return {
-    date: `${m[1]}/${p2(m[2])}/${p2(m[3])}`,
+    date: `${m[1]}/${p2(m[2]!)}/${p2(m[3]!)}`,
     time: `${p2(m[4] || "0")}:${p2(m[5] || "0")}:${p2(m[6] || "0")}`,
   };
 }
@@ -67,7 +84,7 @@ export function splitMomentString(momentStr: string): { date: string; time: stri
  * 原版 momentPipeline.chartAtMoment 的移动端等价：任意时刻 + 给定地点独立排一盘。
  * 与 momentPipeline 的差别：缺经纬度/时区显式失败，不用 0n00 默认地点。
  */
-export async function chartAtMoment(momentStr: string, fieldsLike: Record<string, any>): Promise<any> {
+export async function chartAtMoment(momentStr: string, fieldsLike: UnknownRecord): Promise<ElectionChartEnvelope> {
   const split = splitMomentString(momentStr);
   if (!split) throw new ElectionAstroUnavailableError(`时刻格式无效：${momentStr}`);
   const f = fieldsLike || {};
@@ -79,7 +96,7 @@ export async function chartAtMoment(momentStr: string, fieldsLike: Record<string
   }
   if (!zone) throw new ElectionAstroUnavailableError("缺少真实时区，不能起该时刻星盘");
   const ad = String(momentStr || "").trim().startsWith("-") ? 0 : 1;
-  const params: Record<string, any> = {
+  const params: UnknownRecord = {
     ad,
     date: split.date,
     time: split.time,
@@ -93,15 +110,21 @@ export async function chartAtMoment(momentStr: string, fieldsLike: Record<string
     predictive: 0,
     pdaspects: [0, 60, 90, 120, 180],
   };
-  Object.assign(params, f.backendOverrides || {});
-  Object.assign(params, validateSiderealAyanamsa(f.zodiacal, f.siderealAyanamsa, f.userAyanT0, f.userAyanDeg) || {});
+  Object.assign(params, asRecord(f.backendOverrides) || {});
+  Object.assign(
+    params,
+    validateSiderealAyanamsa(f.zodiacal, f.siderealAyanamsa, f.userAyanT0, f.userAyanDeg) || {},
+  );
   if (f.gpsLat != null) params.gpsLat = f.gpsLat;
   if (f.gpsLon != null) params.gpsLon = f.gpsLon;
   return await calculateElectionChart(params, "择日·合参时刻盘");
 }
 
 /** 原版 services/astro.fetchChart 的 `{ Result }` 形状（returnCharts 主限命中链路）。 */
-export async function fetchChart(params: Record<string, any>, _opts?: { cache?: boolean }): Promise<{ Result: any }> {
+export async function fetchChart(
+  params: UnknownRecord,
+  _opts?: { cache?: boolean },
+): Promise<{ Result: ElectionChartEnvelope }> {
   const result = await calculateElectionChart(params, "择日·本命主限");
   return { Result: result };
 }

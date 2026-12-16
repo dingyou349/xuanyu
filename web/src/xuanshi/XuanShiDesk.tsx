@@ -1,6 +1,14 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
+import { Star } from "lucide-react";
 import React from 'react';
-import { fetchDaily, clearSearchHistory, getSearchHistory, searchHistoryFacetHint, type SearchHistoryEntry } from './dataService';
+import {
+  fetchDaily,
+  clearSearchHistory,
+  getSearchHistory,
+  searchHistoryFacetHint,
+  type DailyPickResponse,
+  type SearchHistoryEntry,
+} from './dataService';
 import { listBookmarks, removeBookmark, subscribeBookmarks, type BookmarkRecord } from './xuanshiBookmarks';
 
 // 案头(我的)—— 对齐标准版 参考案头页：今日精选 + 私藏(收藏)+ 近探(搜索历史)+ 门径(快捷入口)+ 小贴士。
@@ -18,7 +26,7 @@ export const KIND_LABEL: Record<string, string> = {
   event: '事件',
 };
 
-export function readHistoryJSON(): SearchHistoryEntry[] {
+function readHistoryJSON(): SearchHistoryEntry[] {
   try {
     return getSearchHistory();
   } catch {
@@ -42,13 +50,15 @@ export interface XuanShiDeskProps {
   onHome?: () => void;
   onNav?: (key: string) => void;
   onOpen?: (kind: string, ref: string | number) => void;
-  onSearchHistory?: (h: any) => void;
+  onSearchHistory?: (h: SearchHistoryEntry) => void;
 }
+
+type DailyPickDisplay = DailyPickResponse & { err?: unknown };
 
 interface XuanShiDeskState {
   bookmarks: BookmarkRecord[];
   history: SearchHistoryEntry[];
-  daily: any | null;
+  daily: DailyPickDisplay | null;
   filter: string;
 }
 
@@ -70,7 +80,7 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
       this.setState({ bookmarks: listBookmarks() });
     });
     fetchDaily()
-      .then((d: any) => {
+      .then((d: DailyPickDisplay) => {
         if (d && !d.err && (d.title || d.blurb)) {
           this.setState({ daily: d });
         }
@@ -120,7 +130,7 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
     return (
       <div>
         <div className="xuanshi-crumbs">
-          <ShadcnButton unstyled type="button" data-xuanshi-action className="xuanshi-crumb" onClick={() => this.props.onHome && this.props.onHome()}>
+          <ShadcnButton variant="ghost" size="compact" type="button" data-xuanshi-action className="xuanshi-crumb h-auto p-0" onClick={() => this.props.onHome && this.props.onHome()}>
             首页
           </ShadcnButton>
           <span className="xuanshi-crumb-sep">/</span>
@@ -128,7 +138,7 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
         </div>
         <h1
           className="xuanshi-display is-hero"
-          style={{ fontSize: 'clamp(26px,calc(3.4 * var(--horosa-lvw, 1vw)),38px)' }}
+          style={{ fontSize: 'clamp(26px, 3.4vw, 38px)' }}
         >
           案头
         </h1>
@@ -138,12 +148,9 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
 
         {/* 今日精选 */}
         {daily && (daily.title || daily.blurb) ? (
-          <ShadcnButton unstyled type="button" data-xuanshi-action
-            className="xuanshi-card is-link xuanshi-action-card"
-            style={{
-              margin: '20px 0 8px',
-              background: 'linear-gradient(140deg, var(--paper-card), var(--vermilion-soft))',
-            }}
+          <ShadcnButton variant="ghost" type="button" data-xuanshi-action
+            className="xuanshi-card is-link xuanshi-action-card xuanshi-desk-daily h-auto w-full flex-col items-start text-left"
+            style={{ margin: '20px 0 8px' }}
             onClick={() => {
               const kind = daily.pick_kind;
               const ref = daily.pick_ref;
@@ -188,7 +195,7 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
             {bookmarks.length ? (
               <>
                 <div className="xuanshi-facet-chips" style={{ marginBottom: 14 }}>
-                  <ShadcnButton unstyled type="button" data-xuanshi-action
+                  <ShadcnButton variant={filter === 'all' ? 'default' : 'pill'} size="compact" type="button" data-xuanshi-action
                     className={`xuanshi-fchip${filter === 'all' ? ' is-active' : ''}`}
                     aria-pressed={filter === 'all'}
                     onClick={() => this.setState({ filter: 'all' })}
@@ -197,7 +204,7 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
                     <span className="xuanshi-fchip-n">{bookmarks.length}</span>
                   </ShadcnButton>
                   {Object.entries(counts).map(([k, n]) => (
-                    <ShadcnButton unstyled type="button" data-xuanshi-action
+                    <ShadcnButton variant={filter === k ? 'default' : 'pill'} size="compact" type="button" data-xuanshi-action
                       key={k}
                       className={`xuanshi-fchip${filter === k ? ' is-active' : ''}`}
                       aria-pressed={filter === k}
@@ -219,11 +226,16 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
                     <div
                       className="xuanshi-card is-link"
                       key={i}
+                      tabIndex={0}
                       style={{ position: 'relative' }}
                       onClick={() => this.openBookmark(b)}
+                      onKeyDown={(e) => {
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openBookmark(b); }
+                      }}
                     >
                       <span className="xuanshi-chip is-ink">{KIND_LABEL[b.kind] || b.kind}</span>
-                      <ShadcnButton unstyled type="button" data-xuanshi-action data-xuanshi-plain
+                      <ShadcnButton variant="ghost" size="icon-xs" type="button" data-xuanshi-action data-xuanshi-plain
                         title="移除收藏"
                         aria-label={`移除收藏 ${b.title || b.ref}`}
                         onClick={(e) => this.removeBM(e, b)}
@@ -239,8 +251,8 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
                       >
                         ×
                       </ShadcnButton>
-                      <ShadcnButton unstyled type="button" data-xuanshi-action
-                        className="xuanshi-display xuanshi-event-title-action"
+                      <ShadcnButton variant="ghost" size="compact" type="button" data-xuanshi-action
+                        className="xuanshi-display xuanshi-event-title-action h-auto p-0 text-left"
                         style={{ fontSize: 14, marginTop: 6, color: 'var(--ink)', lineHeight: 1.4 }}
                         onClick={(e) => { e.stopPropagation(); this.openBookmark(b); }}
                       >
@@ -260,14 +272,14 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
                 className="xuanshi-card"
                 style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--ink-muted)' }}
               >
-                <div style={{ fontSize: 34, opacity: 0.4, marginBottom: 10 }}>☆</div>
+                <div className="mb-2.5 flex justify-center opacity-40" aria-hidden="true"><Star size={30} strokeWidth={1.5} /></div>
                 <div>
                   还没有任何收藏。逛{' '}
-                  <ShadcnButton unstyled type="button" data-xuanshi-action className="xuanshi-link" onClick={() => this.nav('figures')}>
+                  <ShadcnButton variant="ghost" size="compact" type="button" data-xuanshi-action className="xuanshi-link h-auto p-0" onClick={() => this.nav('figures')}>
                     名家
                   </ShadcnButton>{' '}
                   或{' '}
-                  <ShadcnButton unstyled type="button" data-xuanshi-action className="xuanshi-link" onClick={() => this.nav('stories')}>
+                  <ShadcnButton variant="ghost" size="compact" type="button" data-xuanshi-action className="xuanshi-link h-auto p-0" onClick={() => this.nav('stories')}>
                     秘录
                   </ShadcnButton>
                   ，遇到喜欢的点 ☆ 即可收下。
@@ -291,7 +303,7 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
                   近探
                 </h3>
                 {history.length ? (
-                  <ShadcnButton unstyled type="button" data-xuanshi-action className="xuanshi-link" style={{ fontSize: 11 }} onClick={() => this.clearHistory()}>
+                  <ShadcnButton variant="ghost" size="compact" type="button" data-xuanshi-action className="xuanshi-link h-auto p-0" style={{ fontSize: 11 }} onClick={() => this.clearHistory()}>
                     清空
                   </ShadcnButton>
                 ) : null}
@@ -299,9 +311,9 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
               {history.length ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                   {history.map((h, i) => (
-                    <ShadcnButton unstyled type="button" data-xuanshi-action
+                    <ShadcnButton variant="ghost" size="compact" type="button" data-xuanshi-action
                       key={i}
-                      className="xuanshi-cityrow"
+                      className="xuanshi-cityrow h-auto justify-start"
                       style={{ borderBottom: 'none', padding: '4px 8px', cursor: 'pointer' }}
                       onClick={() =>
                         this.props.onSearchHistory ? this.props.onSearchHistory(h) : this.nav('search')
@@ -321,7 +333,7 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
               ) : (
                 <div className="xuanshi-stat-sub" style={{ fontSize: 12 }}>
                   尚无搜索历史。用左栏「
-                  <ShadcnButton unstyled type="button" data-xuanshi-action className="xuanshi-link" onClick={() => this.nav('search')}>
+                  <ShadcnButton variant="ghost" size="compact" type="button" data-xuanshi-action className="xuanshi-link h-auto p-0" onClick={() => this.nav('search')}>
                     统一搜索
                   </ShadcnButton>
                   」全库检索。
@@ -335,7 +347,7 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
               </h3>
               <div className="xuanshi-quicklinks" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
                 {QUICKLINKS.map((l) => (
-                  <ShadcnButton unstyled type="button" data-xuanshi-action key={l.key} className="xuanshi-quicklink" onClick={() => this.nav(l.key)}>
+                  <ShadcnButton variant="outline" size="sm" type="button" data-xuanshi-action key={l.key} className="xuanshi-quicklink" onClick={() => this.nav(l.key)}>
                     {l.label}
                   </ShadcnButton>
                 ))}

@@ -15,9 +15,9 @@ function copySelector(root) {
 }
 
 test("worker budgets reach full, technique, and related runs without forcing serial execution", () => {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "horosa-tech-workers-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "xuanyu-tech-workers-")));
   assert.equal(dirname(root), realpathSync(tmpdir()));
-  assert.ok(basename(root).startsWith("horosa-tech-workers-"));
+  assert.ok(basename(root).startsWith("xuanyu-tech-workers-"));
   try {
     mkdirSync(join(root, "scripts"), { recursive: true });
     mkdirSync(join(root, "web", "src", "ai"), { recursive: true });
@@ -110,9 +110,9 @@ test("focus narrows a technique plan without silently running an unrelated group
 });
 
 test("renamed sources and changed assets fall back to the full suite", () => {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "horosa-tech-selector-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "xuanyu-tech-selector-")));
   assert.equal(dirname(root), realpathSync(tmpdir()));
-  assert.ok(basename(root).startsWith("horosa-tech-selector-"));
+  assert.ok(basename(root).startsWith("xuanyu-tech-selector-"));
   const run = (command, args) => {
     const result = spawnSync(command, args, { cwd: root, encoding: "utf8" });
     assert.equal(result.status, 0, result.stderr);
@@ -180,9 +180,9 @@ test("renamed sources and changed assets fall back to the full suite", () => {
 });
 
 test("changed plan finds untracked sources when unrelated paths exceed 1 MiB", () => {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "horosa-tech-inventory-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "xuanyu-tech-inventory-")));
   assert.equal(dirname(root), realpathSync(tmpdir()));
-  assert.ok(basename(root).startsWith("horosa-tech-inventory-"));
+  assert.ok(basename(root).startsWith("xuanyu-tech-inventory-"));
   try {
     const git = (...args) => {
       const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });

@@ -3,9 +3,6 @@ import { useState, type ComponentProps } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { DEFAULT_PROFILES } from "../src/profile/profileManager";
 import type { ModuleDefinition } from "../src/types";
-
-const lens = vi.hoisted(() => ({ mount: vi.fn(), dispose: vi.fn() }));
-vi.mock("../src/components/ui/liquid-glass/mount-glass-lens", () => ({ mountGlassLens: lens.mount }));
 import { TechniqueInput } from "../src/pages/technique/TechniqueInput";
 
 const module: ModuleDefinition = {
@@ -23,7 +20,6 @@ function DraftTechniqueInput({ onDraftChange, ...props }: ComponentProps<typeof 
 }
 
 it("排盘表单提交与切换档案时保持控件和数据，不启动装饰镜片", () => {
-  lens.mount.mockReturnValue(lens.dispose);
   const submit = vi.fn((event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     return Object.fromEntries(new FormData(event.currentTarget));
@@ -37,7 +33,6 @@ it("排盘表单提交与切换档案时保持控件和数据，不启动装饰�
   const holder = surface.querySelector<HTMLElement>("[data-liquid-glass-lens]");
   expect(surface).toBeInTheDocument();
   expect(holder).toBeNull();
-  expect(lens.mount).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText("手动时空参数"));
   fireEvent.change(screen.getByLabelText("纬度"), { target: { value: "0" } });
   fireEvent.change(screen.getByLabelText("第二人纬度"), { target: { value: "12" } });
@@ -49,8 +44,5 @@ it("排盘表单提交与切换档案时保持控件和数据，不启动装饰�
   expect(onDraftChange).toHaveBeenLastCalledWith(expect.objectContaining({ latitude: "0", "option.secondLatitude": "12" }));
   view.rerender(form({ ...DEFAULT_PROFILES[0], id: "other-profile" }));
   expect(view.container.querySelector("form#xy-technique-form")).toBeInTheDocument();
-  expect(lens.dispose).not.toHaveBeenCalled();
-  expect(lens.mount).not.toHaveBeenCalled();
   view.unmount();
-  expect(lens.dispose).not.toHaveBeenCalled();
 });

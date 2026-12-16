@@ -9,7 +9,7 @@ import { migratedLegacyPass, migrationIndex, resolveMigratedFile, testAliases } 
 import { testProjects } from '../../web/vitest.projects.ts';
 
 test('环境分类依据运行语法而不是扩展名、注释、字符串和类型导入', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'horosa-projects-'));
+  const root = mkdtempSync(join(tmpdir(), 'xuanyu-projects-'));
   t.after(() => {
     assert.ok(!relative(realpathSync(tmpdir()), realpathSync(root)).startsWith('..'));
     rmSync(root, { recursive: true });
@@ -42,7 +42,7 @@ test('环境分类依据运行语法而不是扩展名、注释、字符串和�
 });
 
 test('环境分析缓存按内容失效，并重新解析新增的高优先级依赖', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'horosa-project-cache-'));
+  const root = mkdtempSync(join(tmpdir(), 'xuanyu-project-cache-'));
   t.after(() => {
     assert.ok(!relative(realpathSync(tmpdir()), realpathSync(root)).startsWith('..'));
     rmSync(root, { recursive: true });
@@ -66,7 +66,7 @@ test('环境分析缓存按内容失效，并重新解析新增的高优先级�
 });
 
 test('发现当前测试并明确浏览器和数据库的默认排除范围', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'horosa-discovery-'));
+  const root = mkdtempSync(join(tmpdir(), 'xuanyu-discovery-'));
   t.after(() => {
     assert.equal(realpathSync(root), root);
     assert.ok(!relative(realpathSync(tmpdir()), root).startsWith('..'));
@@ -75,8 +75,7 @@ test('发现当前测试并明确浏览器和数据库的默认排除范围', (t
   const files = {
     'web/tests/new.test.tsx': 'test.skip("later", () => {});',
     'web/tests/map.browser.test.ts': '',
-    'backend/cloud-node/test/user.test.ts': '',
-    'backend/cloud-node/test/user.integration.test.ts': '',
+    'backend/cloud-go/internal/user_test.go': '',
     'scripts/tests/utility.test.mjs': '',
     'scripts/tests/test_tool.py': '',
     'rust/demo/tests/sample.rs': '#[test] fn x() {}',
@@ -91,9 +90,10 @@ test('发现当前测试并明确浏览器和数据库的默认排除范围', (t
     writeFileSync(join(root, file), content);
   }
   const out = inventory(root, [...Object.keys(files), 'web/tests/deleted.test.ts']);
-  assert.equal(out.items.length, 12);
+  assert.equal(out.items.length, 11);
   assert.equal(out.items.find((x) => x.file.endsWith('map.browser.test.ts')).excluded, 'browser-listener');
-  assert.equal(out.items.find((x) => x.file.endsWith('user.integration.test.ts')).excluded, 'postgres-integration');
+  assert.equal(out.items.find((x) => x.file.endsWith('user_test.go')).suite, 'cloud');
+  assert.equal(out.items.find((x) => x.file.endsWith('user_test.go')).excluded, null);
   assert.equal(out.items.find((x) => x.file.endsWith('lib.rs')).suite, 'rust');
   assert.equal(out.items.find((x) => x.file.endsWith('new.test.tsx')).signals[0].kind, 'skip');
   for (const file of ['site/scripts/feature.test.mjs', 'apps/user-native/tests/client.test.mjs', 'scripts/e2e/smoke.test.mjs']) {
@@ -105,7 +105,7 @@ test('发现当前测试并明确浏览器和数据库的默认排除范围', (t
 });
 
 test('普通源码使用关联选择，删除、共享配置和资源回退到全量', () => {
-  let plan = planChanges([{ path: 'web/src/app/Widget.tsx', status: 'M' }, { path: 'backend/cloud-node/src/a.ts', status: 'M' }]);
+  let plan = planChanges([{ path: 'web/src/app/Widget.tsx', status: 'M' }, { path: 'backend/cloud-go/internal/a.go', status: 'M' }]);
   assert.equal(plan.web.mode, 'related');
   assert.deepEqual(plan.web.inputs, ['web/src/app/Widget.tsx']);
   assert.equal(plan.cloud.mode, 'full');
@@ -121,7 +121,7 @@ test('普通源码使用关联选择，删除、共享配置和资源回退到�
 });
 
 test('跨端和未映射改动明确列出而不是报告全部通过', () => {
-  const plan = planChanges([{ path: 'rust/horosa-core/src/lib.rs', status: 'M' },
+  const plan = planChanges([{ path: 'rust/xuanyu-core/src/lib.rs', status: 'M' },
     { path: 'scripts/tests/test_tool.py', status: 'M' }, { path: 'backend/gateway/main.ts', status: 'M' }]);
   assert.equal(plan.rust.required, true);
   assert.equal(plan.tools.required, true);
@@ -130,12 +130,9 @@ test('跨端和未映射改动明确列出而不是报告全部通过', () => {
   assert.equal(plan.cloud.mode, 'none');
 });
 
-test('浏览器和数据库集成测试改动不会被默认选择假称已验证', () => {
-  const plan = planChanges([{ path: 'web/tests/map.browser.test.ts', status: 'M' },
-    { path: 'backend/cloud-node/test/db.integration.test.ts', status: 'M' }]);
+test('浏览器测试改动不会被默认选择假称已验证', () => {
+  const plan = planChanges([{ path: 'web/tests/map.browser.test.ts', status: 'M' }]);
   assert.ok(plan.unmapped.includes('web/tests/map.browser.test.ts'));
-  assert.ok(plan.unmapped.includes('backend/cloud-node/test/db.integration.test.ts'));
-  assert.equal(plan.cloud.mode, 'full');
   assert.equal(plan.web.inputs.length, 0);
 });
 
@@ -162,7 +159,7 @@ test('合并清单保留路径与分段，支持连续迁移并拒绝循环和�
 });
 
 test('目录把参数化声明与实际运行数量分开，保留环境、排除项与报告缺口', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'horosa-catalog-'));
+  const root = mkdtempSync(join(tmpdir(), 'xuanyu-catalog-'));
   t.after(() => {
     assert.ok(!relative(realpathSync(tmpdir()), realpathSync(root)).startsWith('..'));
     rmSync(root, { recursive: true });

@@ -18,7 +18,7 @@ import GuoLaoHelpDoc from "./GuoLaoHelpDoc";
 import ZiweiHelpDoc from "./ZiweiHelpDoc";
 import BaziHelpDoc from "./BaziHelpDoc";
 import IndiaHelpDoc from "./IndiaHelpDoc";
-import LiurengHelpDoc from "./LiurengHelpDoc";
+import LiuRenHelpDoc from "./LiuRenHelpDoc";
 import DunjiaHelpDoc from "./DunjiaHelpDoc";
 import GuazhanHelpDoc from "./GuazhanHelpDoc";
 import TaiyiHelpDoc from "./TaiyiHelpDoc";
@@ -46,6 +46,8 @@ import AstrodataHelpDoc from "./AstrodataHelpDoc";
 import DongyaHelpDoc from './DongyaHelpDoc';
 import ZhufangHelpDoc from './ZhufangHelpDoc';
 import ZeriHelpDoc from "./ZeriHelpDoc";
+import DianjiHelpDoc from "./DianjiHelpDoc";
+import VerifyHelpDoc from "./VerifyHelpDoc";
 
 /**
  * 本仓 key → 手册组件。
@@ -71,11 +73,12 @@ import ZeriHelpDoc from "./ZeriHelpDoc";
 /** Canonical page books, also used by AI help-resource discovery. */
 export const HELP_DOC_BY_PAGE:Record<string,ComponentType>={
  astrochart:AstroHelpDoc,germanytech:GermanyHelpDoc,guolao:GuoLaoHelpDoc,ziwei:ZiweiHelpDoc,bazi:BaziHelpDoc,indiachart:IndiaHelpDoc,
- liureng:LiurengHelpDoc,dunjia:DunjiaHelpDoc,guazhan:GuazhanHelpDoc,taiyi:TaiyiHelpDoc,fengshui:FengshuiHelpDoc,cnyibu:CnyibuHelpDoc,
+ liureng:LiuRenHelpDoc,dunjia:DunjiaHelpDoc,guazhan:GuazhanHelpDoc,taiyi:TaiyiHelpDoc,fengshui:FengshuiHelpDoc,cnyibu:CnyibuHelpDoc,
  tarot:TarotHelpDoc,sanshiunited:SanshiHelpDoc,direction:DirectionHelpDoc,auxchart:AuxchartHelpDoc,relativechart:RelativeHelpDoc,
  jieqichart:JieqiHelpDoc,shusuan:ShusuanHelpDoc,yanqin:YanqinHelpDoc,dongya:DongyaHelpDoc,zhufang:ZhufangHelpDoc,
  calendar:CalendarHelpDoc,planetarium:PlanetariumHelpDoc,cntradition:CntraditionHelpDoc,astrochart3D:Astro3DHelpDoc,
  xuanshi:XuanshiHelpDoc,aianalysis:AIAnalysisHelpDoc,mingother:MingOtherHelpDoc,yizhangjing:YizhangjingHelpDoc,astrodata:AstrodataHelpDoc,zeri:ZeriHelpDoc,
+ dianji:DianjiHelpDoc,verify:VerifyHelpDoc,
 };
 
 export const HELP_DOC_BY_KEY: Record<string, ComponentType> = {
@@ -128,7 +131,7 @@ export const HELP_DOC_BY_KEY: Record<string, ComponentType> = {
 
 	qimen: DunjiaHelpDoc,
 	taiyi: TaiyiHelpDoc,
-	"liureng-gods": LiurengHelpDoc,
+	"liureng-gods": LiuRenHelpDoc,
 	jinkou: CnyibuHelpDoc,
 
 	guazhan: GuazhanHelpDoc,
@@ -176,11 +179,13 @@ export const HELP_DOC_BY_KEY: Record<string, ComponentType> = {
 	ai: AIAnalysisHelpDoc,
 	astrodata: AstrodataHelpDoc,
 	xuanshi: XuanshiHelpDoc,
+	dianji: DianjiHelpDoc,
+	verify: VerifyHelpDoc,
 };
 
 /**
  * 未登记手册的 kind 白名单：必须保持为空（空 = 全覆盖）。契约 kind 的覆盖情况由
- * tests/help-coverage.test.ts 对照 rust/horosa-contract/src/lib.rs 的 CATALOG 实时核对，
+ * tests/help-coverage.test.ts 对照 rust/xuanyu-contract/src/lib.rs 的 CATALOG 实时核对，
  * 新 kind 漏登记会直接红，不允许静默回落到 null。
  */
 export const HELP_UNMAPPED_KINDS: readonly string[] = [];
@@ -190,6 +195,8 @@ const PAGE_LABELS: Record<string, string> = {
 	ai: "AI 解读",
 	astrodata: "名人数据库",
 	xuanshi: "中国玄学史",
+	dianji: "典籍",
+	verify: "验证",
 };
 
 /**

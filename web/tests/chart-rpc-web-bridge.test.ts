@@ -47,6 +47,6 @@ describe("invokeChartRpc · 网页生产通道",()=>{
   it("服务不可达不伪装成功",async()=>{
     fetchMock.mockRejectedValue(new Error("connect ECONNREFUSED"));
     await expect(invokeChartRpc("bazi/flow-gods",{}))
-      .rejects.toThrow("本地数算服务不可达");
+      .rejects.toThrow("本机排盘引擎暂未响应");
   });
 });

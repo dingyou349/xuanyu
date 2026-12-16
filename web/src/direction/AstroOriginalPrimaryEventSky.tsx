@@ -53,10 +53,10 @@ export function AstroOriginalPrimaryEventSky({objects,ramc,latitude,
    checked={showBelow} onCheckedChange={checked =>setShowBelow(checked)}/>
    显示推进后地平线下的真实星体</label>
   <svg viewBox="0 0 440 440" role="img" aria-label="真实主限事件地平天球投影"
-   style={{width:"100%",maxWidth:490}}>
+   className="primary-event-sky-svg">
    {[173,87].map(r=><circle key={r} cx={220} cy={220} r={r}
-    fill="none" stroke="currentColor" strokeOpacity=".35"/>)}
-   <path d="M220 35V405 M35 220H405" stroke="currentColor" strokeOpacity=".2"/>
+    className="primary-event-sky-ring"/>)}
+   <path d="M220 35V405 M35 220H405" className="primary-event-sky-axis"/>
    {stars.map(o=>{
     const dist=173*(90-o.sky.altitude)/90;
     const x=220+dist*Math.sin(rad(o.sky.azimuth));
@@ -81,9 +81,9 @@ export function AstroOriginalPrimaryEventSky({objects,ramc,latitude,
      data-event-decl={p.directed.decl.toFixed(9)}
      data-altitude={p.sky.altitude.toFixed(6)}>
      <circle cx={x} cy={y} r={7} fill="none"
-      stroke={isProm?"#d78341":"#5b98ca"} strokeWidth={2.5}/>
+      stroke={isProm?"var(--xy-chart-lane-direct)":"var(--xy-chart-lane-converse)"} strokeWidth={2.5}/>
      <circle cx={x} cy={y} r={2.6}
-      fill={isProm?"#d78341":"#5b98ca"}/>
+      fill={isProm?"var(--xy-chart-lane-direct)":"var(--xy-chart-lane-converse)"}/>
      <text x={x+10} y={y+12} fontSize={11}
       fill="currentColor">{isProm?"迫星":"应星"} {p.id}</text>
      <title>{p.id} · {isProm?"迫星":"应星"} ·
@@ -99,9 +99,9 @@ export function AstroOriginalPrimaryEventSky({objects,ramc,latitude,
       data-3d-motion-decl={endpoint.decl.toFixed(9)}
       data-source-category={category}
       data-native-gap-deg={Number.isFinite(endpointGap)?endpointGap!.toFixed(9):""}>
-      <circle cx={x} cy={y} r={10} stroke="#9d7ad4"
+      <circle cx={x} cy={y} r={10} stroke="var(--xy-chart-aspect-150)"
        fill="none" strokeWidth={1.5} strokeDasharray="4 3"/>
-      <text x={x+11} y={y-13} fontSize={10} fill="#9d7ad4">
+      <text x={x+11} y={y-13} fontSize={10} fill="var(--xy-chart-aspect-150)">
        三维动画终点</text>
       <title>{moving!.id} · 三维动画终点 ·
        RA {endpoint.ra.toFixed(9)}° · Decl {endpoint.decl.toFixed(9)}°</title>
@@ -124,6 +124,6 @@ export function AstroOriginalPrimaryEventSky({objects,ramc,latitude,
      "黄道 Z 类采用迫星零黄纬坐标，轴类仍依反转旋转号序。"}
     这是两个坐标口径的差值，不据此判定预测事件计算错误。
    </p>}
-  <small>原生推进迫星（橙色）、应星（蓝色）不被动画修改；紫色虚圈是由所选真实主限弧推得的独立三维运动终点。地平线下需勾选显示；二维地平投影不能代替 WebGL 三维动画。</small>
+  <small>推进迫星（顺向色）与应星（逆向色）不被动画修改；虚圈是由所选主限弧推得的独立三维运动终点。地平线下星体需勾选显示；二维地平投影与三维视图互为参考。</small>
  </section>;
 }

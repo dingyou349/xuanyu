@@ -29,7 +29,7 @@ export function StandalonePredictiveRadix({ source, children }: {
     const { targetDate, targetTime, targetZone, targetLatitude, targetLongitude, arcSource, ...options } = source.params.options ?? {};
     const params = { ...source.params, options };
     calculateChartNative<Chart>({ kind: "astrology", name: source.name, params, fullAstrology: true }).then(chart => {
-      if (!hasNatalWheel(chart?.result)) throw Error("本命计算没有返回完整的星体和宫位。");
+      if (!hasNatalWheel(chart?.result)) throw Error("尚未取得完整的本命星体与宫位结果。");
       if (current) setState({ source, attempt, radix: { ...source, result: chart.result } });
     }).catch(error => {
       if (current) setState({ source, attempt, error: error instanceof Error ? error.message : String(error) });
@@ -41,7 +41,7 @@ export function StandalonePredictiveRadix({ source, children }: {
   const radix = embedded ?? settled?.radix;
   if (radix) return children(radix);
   if (settled?.error) return <div>
-    <p role="alert">本命盘计算失败。{settled.error}</p>
+    <p role="alert">暂未完成本命盘计算，需要真实本命结果：{settled.error}</p>
     <Button type="button" onClick={() => setAttempt(value => value + 1)}>重试本命计算</Button>
   </div>;
   return <TechniqueSkeleton layout="wheel" scope="stage" label="本命星盘" action="计算" />;

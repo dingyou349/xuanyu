@@ -52,7 +52,7 @@ export const QIZHENG_CONDITION_TYPES = {
 		defaults: { body: '木', values: ['庙', '旺'] },
 		fields: [
 			{ key: 'body', kind: 'select', label: '曜', options: opt(['日', '月', '金', '木', '水', '火', '土']) },
-			{ key: 'values', kind: 'multiselect', label: '态(庙旺平落陷)', options: opt(QZ_DIGNITY), hint: '判定=guolao_const 庙旺表(与主七政页 guolaoData 成对同源)' },
+			{ key: 'values', kind: 'multiselect', label: '态(庙旺平落陷)', options: opt(QZ_DIGNITY), hint: '按七政星曜在各宫的庙旺平落陷状态匹配' },
 		],
 		validate: needValues,
 		summary(p){ return `${p.body}${(p.values || []).join('/')}`; },
@@ -63,7 +63,7 @@ export const QIZHENG_CONDITION_TYPES = {
 		defaults: { body: '木', values: ['垣', '庙'] },
 		fields: [
 			{ key: 'body', kind: 'select', label: '曜', options: opt(['日', '月', '金', '木', '水', '火', '土', '计', '罗', '炁', '孛']) },
-			{ key: 'values', kind: 'multiselect', label: '七态(任一)', options: opt(['垣', '庙', '旺', '乐', '喜', '怒']), hint: '判定=py QIZHENG_SIGN_STATUS_RAW(js SIGN_STATUS_RAW 镜像,jest diff 锚);升殿峰值档为显示层专属不入扫描' },
+			{ key: 'values', kind: 'multiselect', label: '七态(任一)', options: opt(['垣', '庙', '旺', '乐', '喜', '怒']), hint: '按古典七政星曜垣庙旺乐喜怒七态匹配' },
 		],
 		validate: needValues,
 		summary(p){ return `${p.body}七态:${(p.values || []).join('/')}`; },

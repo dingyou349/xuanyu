@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Horosa workspace tasks: layer guard, golden verification, future generators."
+description = "Xuanyu workspace tasks: layer guard, golden verification, future generators."
 
 [dependencies]
 serde_json = { workspace = true }

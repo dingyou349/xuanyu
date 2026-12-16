@@ -5,11 +5,15 @@ type Outcome = { status: 'ready' | 'missing'; content: string };
 const missing = (reason: string): Outcome => ({ status: 'missing', content: `未提供：${reason}` });
 const moment = (value: unknown) => typeof value === 'string' && /^\d\d:\d\d$/.test(value) ? `${value}:00` : value;
 
+type DataRecord = Record<string, unknown>;
+const asRec = (value: unknown): DataRecord => (value && typeof value === 'object' && !Array.isArray(value) ? (value as DataRecord) : {});
+
 /** Read the saved nine-palace result; never silently cast a replacement case. */
-export function buildSavedQimenContext(chart: any): Outcome {
+export function buildSavedQimenContext(chart: unknown): Outcome {
   try {
-    const pan = chart?.result?.pan, result = chart?.result, params = chart?.params;
-    if (chart?.recordType !== 'case' || !['qimen', 'dunjia'].includes(chart.kind) || !pan || !params ||
+    const chartRec = asRec(chart);
+    const result = asRec(chartRec.result), pan = asRec(result.pan), params = asRec(chartRec.params);
+    if (chartRec.recordType !== 'case' || !['qimen', 'dunjia'].includes(String(chartRec.kind || '')) || !result.pan || !chartRec.params ||
         !Array.isArray(pan.cells) || pan.cells.length !== 9)
       return missing('奇门事盘缺少完整九宫结果');
     if (String(pan.dateStr || '') !== String(params.date || '') || moment(pan.timeStr) !== moment(params.time))

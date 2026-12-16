@@ -1,4 +1,4 @@
-const DEVICE_KEY = 'horosa.ai.trial-device.v1';
+const DEVICE_KEY = 'xuanyu.ai.trial-device.v1';
 const DEVICE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
 /** A persistent random browser marker; the server also limits the network. */

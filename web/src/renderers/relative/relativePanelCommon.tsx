@@ -28,6 +28,34 @@ export type RelativeSideProps = {
   showTabs?: boolean;
 };
 
+export interface RelativeStudioRenderSlots {
+  /** Primary left-stage content (full-height wheel or Precision Observatory Gauge). */
+  stage: ReactNode;
+  /** Right-hand reading/analysis deck (Plain StudioReadingDeck or Pro original deck). */
+  deck: ReactNode;
+  /** Compact 2-3 line summary strip shown immediately below the board on mobile (<=767px). */
+  mobileSummary?: ReactNode;
+  /** Optional bidirectional switcher bar rendered at top of stage (Compare / Influence / Marks). */
+  directionBar?: ReactNode;
+  /** Whether real result data is currently loaded (drives mobile details CTA availability). */
+  hasResult: boolean;
+  /** Context-rich default AI prompt for the current mode and live computed result. */
+  aiPrompt?: string;
+}
+
+export interface RelativeStudioProps {
+  /** When provided by SynastryBoard, renders through the unified StudioWorkspaceShell. */
+  renderStudio?: (slots: RelativeStudioRenderSlots) => ReactNode;
+  /** Active dual-persona mode ("plain" = 简明合盘, "pro" = 专业合盘). */
+  viewMode?: "plain" | "pro";
+  /** Switch from Plain mode to Pro mode. */
+  onSwitchPro?: () => void;
+  /** Launch AI Oracle with a context-rich relationship prompt. */
+  onAskPrompt?: (prompt: string) => void;
+  /** Open the mobile details drawer directly from the inline summary strip. */
+  onOpenMobileDetails?: () => void;
+}
+
 export interface RelativePanelProps {
   /** 图表宿主数据：params 供解析两张真实出生盘；result 为宿主已算好的本法结果（有则直用，不再取数）。 */
   chart?: { name?: string; params?: Record<string, unknown>; result?: unknown } | null;
@@ -52,7 +80,7 @@ export function resolveRelativeResult(props: RelativePanelProps): unknown {
   return fromChart !== undefined && fromChart !== null ? fromChart : null;
 }
 
-export const POINT_LABELS: Record<string, string> = {
+const POINT_LABELS: Record<string, string> = {
   Sun: "太阳", Moon: "月亮", Mercury: "水星", Venus: "金星", Mars: "火星",
   Jupiter: "木星", Saturn: "土星", Uranus: "天王星", Neptune: "海王星", Pluto: "冥王星",
   Asc: "上升", Desc: "下降", MC: "中天", IC: "天底",
@@ -67,7 +95,7 @@ export const POINT_LABELS: Record<string, string> = {
 
 export const pointLabel = (id: unknown): string => {
   const key = `${id ?? ""}`;
-  return POINT_LABELS[key] || key || "未取数";
+  return POINT_LABELS[key] || key || "暂无数据";
 };
 
 const ASPECT_GLYPH: Record<number, string> = { 0: "☌ 合", 60: "⚹ 六合", 90: "□ 刑", 120: "△ 拱", 180: "☍ 冲" };
@@ -78,12 +106,12 @@ export const aspectLabel = (aspect: unknown): string => {
 
 export const fmtDeg = (value: unknown, digits = 6): string => {
   const n = Number(value);
-  return Number.isFinite(n) ? n.toFixed(digits) : "未取数";
+  return Number.isFinite(n) ? n.toFixed(digits) : "暂无数据";
 };
 
 export function sanitizeText(value: unknown): string {
   const text = `${value ?? ""}`.replace(/\s+/g, " ").trim();
-  return text === "" ? "未取数" : text;
+  return text === "" ? "暂无数据" : text;
 }
 
 /** 面板外壳（本仓结果面板风格：无 antd，卡片 + 标题 + role 状态行）。 */
@@ -92,7 +120,7 @@ export function PanelShell({ title, subtitle, children, hideHeader = false }: { 
     <section aria-label={title} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       {!hideHeader && <header>
         <div style={{ fontSize: 16, fontWeight: 700 }}>{title}</div>
-        {subtitle ? <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>{subtitle}</div> : null}
+        {subtitle ? <div style={{ fontSize: 12, color: "var(--xy-text-secondary)" }}>{subtitle}</div> : null}
       </header>}
       {children}
     </section>
@@ -134,9 +162,9 @@ export function DualTabs({
           key={side}
           value={side}
           style={reference ? undefined : {
-            background: active === side ? "var(--gold-primary)" : "transparent",
-            color: active === side ? "#090d16" : "var(--text-secondary)",
-            border: "1px solid var(--border-subtle, rgba(51,65,85,0.6))",
+            background: active === side ? "var(--xy-accent)" : "transparent",
+            color: active === side ? "#090d16" : "var(--xy-text-secondary)",
+            border: "1px solid var(--xy-border, rgba(51,65,85,0.6))",
             borderRadius: 4,
             padding: "4px 12px",
             fontSize: 12,
@@ -154,5 +182,5 @@ export const sectionTitle = (text: string) => (
   <div style={{ fontSize: 13, fontWeight: 700, margin: "10px 0 4px" }}>{text}</div>
 );
 
-export const NO_PARTNERS_TEXT = "未取数：缺少两张完整真实出生盘（日期/时间/时区/经纬度），不展示任何推算或示例值。";
-export const NO_NATIVE_TEXT = "未取数：浏览器环境没有原生瑞士星历引擎，拒绝以示例星盘充数。";
+export const NO_PARTNERS_TEXT = "暂无数据：请先补充两张完整出生档案（日期、时间、时区与经纬度）。";
+const NO_NATIVE_TEXT = "暂无数据：当前环境暂未就绪星历计算。";

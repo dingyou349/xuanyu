@@ -11,6 +11,15 @@ export type SpaceGeometry = {
 
 const radians = (degrees: number) => degrees * Math.PI / 180;
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+const asRecord = (value: unknown): Record<string, unknown> | null =>
+  value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+const findById = (items: unknown[], id: string): Record<string, unknown> | null => {
+  for (const item of items) {
+    const rec = asRecord(item);
+    if (rec?.id === id) return rec;
+  }
+  return null;
+};
 
 /**
  * Derive observer circles from the same geocentric natal chart as the scene.
@@ -19,21 +28,22 @@ const finite = (value: unknown): value is number => typeof value === "number" &&
  * longitudes convert the displayed MC and Asc back to the scene's tropical
  * ecliptic. No observer circles are invented when their inputs are missing.
  */
-export function spaceGeometry(space: Record<string, unknown>, natal?: Record<string, any> | null): SpaceGeometry {
+export function spaceGeometry(space: Record<string, unknown>, natal?: Record<string, unknown> | null): SpaceGeometry {
   const empty: SpaceGeometry = { equator: null, horizon: null, meridian: null, primeVertical: null, ascendant: null };
   if (!finite(space.eps)) return empty;
   const eps = radians(space.eps);
   const equator: SpaceVector = [0, Math.cos(eps), -Math.sin(eps)];
   const result = { ...empty, equator };
   if (space.center !== "geo" || !natal) return result;
-  const chart = natal.chart;
-  const latitude = chart?.geo?.lat;
+  const chart = asRecord(natal.chart);
+  const geo = asRecord(chart?.geo);
+  const latitude = geo?.lat;
   const objects = Array.isArray(chart?.objects) ? chart.objects : [];
-  const mc = objects.find((object: any) => object?.id === "MC");
-  const asc = objects.find((object: any) => object?.id === "Asc");
-  const natalSun = objects.find((object: any) => object?.id === "Sun");
+  const mc = findById(objects, "MC");
+  const asc = findById(objects, "Asc");
+  const natalSun = findById(objects, "Sun");
   const bodies = Array.isArray(space.bodies) ? space.bodies : [];
-  const spaceSun = bodies.find((body: any) => body?.id === "Sun");
+  const spaceSun = findById(bodies, "Sun");
   if (!finite(latitude) || Math.abs(latitude) > 90 || !finite(mc?.lon) ||
       !finite(natalSun?.lon) || !finite(spaceSun?.lon)) return result;
 

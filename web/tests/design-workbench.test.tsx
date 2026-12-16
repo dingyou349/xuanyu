@@ -7,8 +7,8 @@ import {
   workbenchTabs,
 } from "../src/design/workbench";
 import { TechniquePage } from "../src/pages/technique/TechniquePage";
-import { AuxiliaryChartBoard } from "../src/renderers/AuxiliaryChartBoard";
-import { SynastryBoard } from "../src/renderers/SynastryBoard";
+import { AuxiliaryChartBoard } from "../src/renderers/auxiliary/AuxiliaryChartBoard";
+import { SynastryBoard } from "../src/renderers/relative/SynastryBoard";
 import { readRoute, routeHash } from "../src/routes/appRoute";
 
 const aux = TECHNIQUE_MENU.find((item) => item.id === "auxchart")!;
@@ -156,6 +156,6 @@ describe("workbench renders the original sub-technique tabs", () => {
         variant="marks"
       />,
     );
-    expect(screen.getByRole("status")).toHaveTextContent("缺少两张完整真实出生盘");
+    expect(screen.getByRole("status")).toHaveTextContent("暂无数据：请先补充两张完整出生档案（日期、时间、时区与经纬度）。");
   });
 });

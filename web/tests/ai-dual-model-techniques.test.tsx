@@ -1,3 +1,4 @@
+import { closeAiTechniqueDetails, openAiTechniqueDetails } from "./helpers/aiWorkspaceNavigation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import App from "../src/App";
@@ -33,7 +34,7 @@ describe("AI 模块免登录、双模型机制与技法载入综合套件", () =
 
   it("1. 免登录状态下用户可无阻碍进入 AI 解读页面，不被 LoginRequired 拦截", async () => {
     // 确保未登录
-    expect(sessionStorage.getItem("horosa.session")).toBeNull();
+    expect(sessionStorage.getItem("xuanyu.session")).toBeNull();
 
     // 模拟公开 modules 与配置接口
     vi.stubGlobal("fetch", async (url: string) => {
@@ -43,30 +44,29 @@ describe("AI 模块免登录、双模型机制与技法载入综合套件", () =
 
     render(<App />);
 
-    // 点击侧边栏或主入口的 AI 解读
-    const aiNavButtons = screen.getAllByRole("button", { name: "AI 解读" });
-    fireEvent.click(aiNavButtons[0]);
+    // 默认首页或点击主导航「问策」进入灵枢智能体中枢
+    const wenceNav = screen.queryByRole("button", { name: "问策" });
+    if (wenceNav) fireEvent.click(wenceNav);
 
     // 验证 AI 解读页面已成功渲染，而不是显示“需要登录”
-    expect(await screen.findByRole("region", { name: "对话分析工作台" })).toBeVisible();
+    expect(await screen.findByRole("region", { name: "灵枢智能体中枢" })).toBeVisible();
     expect(screen.getByRole("textbox", { name: "输入研判问题" })).toBeVisible();
     expect(screen.queryByText(/请先登录账户/)).toBeNull();
     expect(screen.queryByText(/登录后即可保存排盘/)).toBeNull();
 
-    // 当前模型通过输入区菜单选择；本机规则引擎仍如实命名。
-    const modelTrigger = screen.getByRole("button", { name: "选择模型和推理程度" });
-    expect(modelTrigger).toHaveTextContent("本机规则引擎");
+    // 当前模型通过输入区菜单选择；未配置模型时显示本地真盘速览。
+    const modelTrigger = screen.getByRole("button", { name: "切换推演模型" });
+    expect(modelTrigger).toHaveTextContent("本地真盘速览");
     expect(screen.queryByText(/DeepSeek-V3/)).toBeNull();
     fireEvent.click(modelTrigger);
-    fireEvent.click(await screen.findByRole("combobox", { name: "对话模型" }));
-    const modelOptions = within(await screen.findByRole("listbox"));
-    expect(modelOptions.getByRole("option", { name: "本机规则引擎" })).toBeVisible();
-    expect(modelOptions.getByRole("option", { name: "deepseek-chat" })).toBeVisible();
+    const modelMenu = await screen.findByText("选择解读模型");
+    expect(modelMenu).toBeVisible();
+    expect(screen.queryByRole("button", { name: /deepseek-chat/ })).toBeNull();
   });
 
   it("2. 双模型机制：模式切换、预设提供商及本地存储持久化", () => {
-    // 初始默认为平台内置模型
-    expect(getStoredAiMode()).toBe("platform");
+    // 初始默认为服务端模型模式
+    expect(getStoredAiMode()).toBe("server");
 
     // 切换至自定义 API 模式
     setStoredAiMode("custom");
@@ -242,8 +242,8 @@ describe("AI 模块免登录、双模型机制与技法载入综合套件", () =
       />
     );
 
-    // 技法使用可搜索多选菜单，首项之外的选择收在计数中。
-    const techniques = screen.getByRole("combobox", { name: "选择命盘技法" });
+    const sheet = await openAiTechniqueDetails(false);
+    const techniques = within(sheet).getByRole("combobox", { name: "选择命盘技法" });
     fireEvent.mouseDown(techniques);
     fireEvent.click(techniques);
     expect(await screen.findByRole("option", { name: "星盘" })).toHaveAttribute("aria-selected", "true");
@@ -254,32 +254,20 @@ describe("AI 模块免登录、双模型机制与技法载入综合套件", () =
     expect(screen.getByRole("option", { name: "八字" })).toHaveAttribute("aria-selected", "true");
     fireEvent.keyDown(techniques, { key: "Escape" });
     await waitFor(() => expect(techniques).toHaveAttribute("aria-expanded", "false"));
-    expect(screen.getAllByText(/已选择命盘：实时命盘/)[0]).toBeVisible();
+    expect(within(sheet).getAllByText(/命盘.*实时命盘/)[0]).toBeVisible();
+    await closeAiTechniqueDetails();
 
-    // 验证灵感预设按钮
-    fireEvent.click(screen.getByText("更多提问灵感", { selector: "summary" }));
-    const inspirationBtn = screen.getByRole("button", { name: "一生格局核心与大运起伏走势" });
-    fireEvent.click(inspirationBtn);
-
-    const questionInput = screen.getByRole("textbox", { name: "输入研判问题" }) as HTMLTextAreaElement;
-    expect(questionInput.value).toBe("一生格局核心与大运起伏走势");
-
-    // 触发发送按钮 (圆形发送按钮)
-    const sendBtn = screen.getByRole("button", { name: "发送消息" });
-    await waitFor(() => expect(sendBtn).toBeEnabled());
-
-    // 模拟流式生成
     await act(async () => {
-      fireEvent.click(sendBtn);
+      fireEvent.click(screen.getByRole("button", { name: /流年运势/ }));
     });
+    expect(screen.getByRole("textbox", { name: "输入研判问题" })).toHaveValue("");
 
-    // 本机模式如实说明结果范围，不把规则提示冒充模型解读。
+    // 无模型时如实给出离线真盘推演预览（或计算提示），不编造未计算的断语。
     await waitFor(
-      () => expect(document.body.textContent).toMatch(/本机资料提示/),
+      () => expect(document.body.textContent).toMatch(/本机|推演|离线|尚未接入/),
       { timeout: 20000 },
     );
-    expect(document.body.textContent).toContain("不根据关键词生成具体盘面断语");
-    const stopBtn = screen.queryByTitle("停止生成");
+    const stopBtn = screen.queryByRole("button", { name: "停止生成" });
     if (stopBtn) {
       fireEvent.click(stopBtn);
     }

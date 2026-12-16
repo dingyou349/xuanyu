@@ -20,7 +20,7 @@ it.each(['solar','lunar'] as const)('%s 返照保存真实盘、相位和来源�
  let fail!:(error:Error)=>void;
  rpc.mockResolvedValueOnce(result(2026)).mockImplementationOnce(()=>new Promise((_resolve,reject)=>{fail=reject})).mockResolvedValueOnce(result(2027));
  render(<AstroSolarLunarReturnOriginalPanel type={type} chart={chart}/>);
- await screen.findByText(/2026-01-01 12:00:00/);
+ await screen.findAllByText(/2026-01-01 12:00:00/);
  const key=`${type}return`;
  await waitFor(()=>expect(resolveTechniqueSnapshot(key)?.meta?.sourceSignature).toBe(sourceSignature(chart)));
  const previous=loadTechniqueSnapshot(key)?.content;
@@ -29,7 +29,7 @@ it.each(['solar','lunar'] as const)('%s 返照保存真实盘、相位和来源�
  expect(previous).toContain('相位容许度：1');
  fireEvent.change(screen.getByLabelText('返照目标日期'),{target:{value:'2027-01-01'}});
  await waitFor(()=>expect(fail).toBeTypeOf('function'));
- expect(screen.getByText(/2026-01-01 12:00:00/)).toBeTruthy();
+ expect(screen.getAllByText(/2026-01-01 12:00:00/).length).toBeGreaterThan(0);
  expect(resolveTechniqueSnapshot(key)).toBeNull();
  expect(loadTechniqueSnapshot(key)?.content).toBe(previous);
  await act(async()=>fail(new Error('返照服务失败')));

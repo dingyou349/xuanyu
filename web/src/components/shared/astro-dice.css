@@ -1,0 +1,201 @@
+@layer components {
+/* Bespoke Isometric D12 Astrological Dice Triad (Brass / Lapis / Jade) */
+
+.xy-dice-triad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.625rem;
+  align-items: start;
+  width: 100%;
+  perspective: 720px;
+}
+
+.xy-dice-triad--compact {
+  gap: 0.45rem;
+}
+
+.xy-dice-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  text-align: center;
+  transform-style: preserve-3d;
+}
+
+.xy-dice-svg {
+  display: block;
+  width: clamp(58px, 16vw, 76px);
+  height: auto;
+  overflow: visible;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--xy-text) 16%, transparent));
+}
+
+.xy-dice-triad--compact .xy-dice-svg {
+  width: clamp(50px, 14vw, 64px);
+}
+
+/* Mineral D12 material tokens (high-contrast across Paper / Snow / Ink) */
+.xy-dice-item--planet {
+  --xy-d12-hi: color-mix(in srgb, var(--xy-gold) 88%, var(--xy-surface-raised));
+  --xy-d12-mid-hi: color-mix(in srgb, var(--xy-gold) 78%, var(--xy-text));
+  --xy-d12-face: color-mix(in srgb, var(--xy-gold) 56%, var(--xy-bg-deep));
+  --xy-d12-mid-lo: color-mix(in srgb, var(--xy-gold) 44%, var(--xy-bg-deep));
+  --xy-d12-deep: color-mix(in srgb, var(--xy-gold) 32%, var(--xy-bg-deep));
+  --xy-d12-edge: color-mix(in srgb, var(--xy-gold) 68%, var(--xy-surface-raised));
+  --xy-d12-ink: var(--xy-accent-contrast);
+}
+
+.xy-dice-item--zodiac {
+  --xy-d12-hi: color-mix(in srgb, var(--xy-info) 82%, var(--xy-surface-raised));
+  --xy-d12-mid-hi: color-mix(in srgb, var(--xy-info) 74%, var(--xy-text));
+  --xy-d12-face: color-mix(in srgb, var(--xy-info) 54%, var(--xy-bg-deep));
+  --xy-d12-mid-lo: color-mix(in srgb, var(--xy-info) 42%, var(--xy-bg-deep));
+  --xy-d12-deep: color-mix(in srgb, var(--xy-info) 30%, var(--xy-bg-deep));
+  --xy-d12-edge: color-mix(in srgb, var(--xy-info) 64%, var(--xy-surface-raised));
+  --xy-d12-ink: var(--xy-accent-contrast);
+}
+
+.xy-dice-item--house {
+  --xy-d12-hi: color-mix(in srgb, var(--xy-success) 82%, var(--xy-surface-raised));
+  --xy-d12-mid-hi: color-mix(in srgb, var(--xy-success) 74%, var(--xy-text));
+  --xy-d12-face: color-mix(in srgb, var(--xy-success) 54%, var(--xy-bg-deep));
+  --xy-d12-mid-lo: color-mix(in srgb, var(--xy-success) 42%, var(--xy-bg-deep));
+  --xy-d12-deep: color-mix(in srgb, var(--xy-success) 30%, var(--xy-bg-deep));
+  --xy-d12-edge: color-mix(in srgb, var(--xy-success) 64%, var(--xy-surface-raised));
+  --xy-d12-ink: var(--xy-accent-contrast);
+}
+
+[data-theme="ink"] .xy-dice-item--planet,
+[data-theme="ink"] .xy-dice-item--zodiac,
+[data-theme="ink"] .xy-dice-item--house {
+  --xy-d12-ink: var(--xy-text);
+}
+
+.xy-dice-shadow {
+  fill: color-mix(in srgb, var(--xy-text) 20%, transparent);
+}
+
+.xy-dice-facet-hi { fill: var(--xy-d12-hi); }
+.xy-dice-facet-mid-hi { fill: var(--xy-d12-mid-hi); }
+.xy-dice-facet-face { fill: var(--xy-d12-face); }
+.xy-dice-facet-mid-lo { fill: var(--xy-d12-mid-lo); }
+.xy-dice-facet-deep { fill: var(--xy-d12-deep); }
+
+.xy-dice-bevel {
+  fill: none;
+  stroke: var(--xy-d12-edge);
+  stroke-opacity: 0.56;
+  stroke-width: 0.95;
+  stroke-linejoin: round;
+}
+
+.xy-dice-inner-rim {
+  fill: none;
+  stroke: var(--xy-d12-edge);
+  stroke-opacity: 0.42;
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+
+.xy-dice-roman {
+  fill: var(--xy-d12-ink);
+  font-family: var(--xy-font-display, Georgia, "Times New Roman", serif);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.xy-dice-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.08rem;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.xy-dice-role {
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--xy-text-secondary);
+}
+
+.xy-dice-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--xy-text);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xy-dice-item--animated .xy-dice-svg {
+    animation: xy-dice-tumble 480ms var(--xy-ease-spring) both;
+  }
+
+  .xy-dice-item--animated:nth-child(2) .xy-dice-svg {
+    animation-delay: 55ms;
+  }
+
+  .xy-dice-item--animated:nth-child(3) .xy-dice-svg {
+    animation-delay: 110ms;
+  }
+
+  .xy-dice-triad--rolling .xy-dice-svg {
+    animation: xy-dice-rolling 680ms linear infinite;
+  }
+
+  .xy-dice-triad--rolling .xy-dice-item:nth-child(2) .xy-dice-svg {
+    animation-delay: 90ms;
+  }
+
+  .xy-dice-triad--rolling .xy-dice-item:nth-child(3) .xy-dice-svg {
+    animation-delay: 180ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-dice-item--animated .xy-dice-svg,
+  .xy-dice-triad--rolling .xy-dice-svg {
+    animation: none;
+  }
+}
+
+@keyframes xy-dice-tumble {
+  0% {
+    opacity: 0.4;
+    transform: translate3d(0, -18px, 16px) rotateX(-135deg) rotateY(48deg) rotateZ(-18deg) scale(0.84);
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(0, 3px, 2px) rotateX(12deg) rotateY(-6deg) rotateZ(5deg) scale(1.04);
+  }
+  84% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 4px) rotateX(-4deg) rotateY(2deg) rotateZ(-2deg) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1);
+  }
+}
+
+@keyframes xy-dice-rolling {
+  0% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.95);
+  }
+  25% {
+    transform: translate3d(0, -10px, 14px) rotateX(115deg) rotateY(95deg) rotateZ(-10deg) scale(1.04);
+  }
+  50% {
+    transform: translate3d(0, -4px, 8px) rotateX(215deg) rotateY(190deg) rotateZ(8deg) scale(0.99);
+  }
+  75% {
+    transform: translate3d(0, -9px, 12px) rotateX(305deg) rotateY(285deg) rotateZ(-6deg) scale(1.03);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(360deg) rotateY(360deg) rotateZ(0deg) scale(0.95);
+  }
+}
+}

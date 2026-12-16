@@ -1,7 +1,7 @@
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { AstroInfoDeck } from "../src/renderers/AstroInfoDeck";
+import { AstroInfoDeck } from "../src/renderers/astro/AstroInfoDeck";
 import { DeckPatternsTab } from "../src/renderers/deck/DeckPatternsTab";
 
 const rpc = vi.hoisted(() => vi.fn());
@@ -34,7 +34,8 @@ describe("辅盘与合盘的参考格局页", () => {
     const cards = await screen.findByRole("list", { name: "相位格局" });
     const rows = within(cards).getAllByRole("listitem");
     expect(rows).toHaveLength(2);
-    expect(rows[0].querySelector('.pat-glyph [style*="font-family"]')).toBeInTheDocument();
+    expect(rows[0].querySelector('.pat-glyph [data-planet-id="Sun"]')).toBeInTheDocument();
+    expect(rows[0].querySelector('[data-aspect-pattern="t_square"]')).toBeInTheDocument();
     expect(rows[1].querySelector('.pat-sign-glyph[data-zodiac-sign="Aries"]')).toBeInTheDocument();
     expect(rows[0].textContent).toContain("T-Square");
     expect(within(rows[0]).getByRole("img", { name: "太阳" })).toBeInTheDocument();
@@ -56,7 +57,7 @@ describe("辅盘与合盘的参考格局页", () => {
     rpc.mockRejectedValueOnce(new Error("分析服务不可达"));
     rpc.mockResolvedValueOnce({ ResultCode: 0, Result: { patterns: [] } });
     render(<DeckPatternsTab elements={{ 火: 1, 土: 1, 风: 0, 水: 1 }} modalities={{ 基本: 2, 固定: 1, 变动: 0 }} chartData={chart} referenceLayout />);
-    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("分析服务不可达"));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("计算暂未完成"));
     fireEvent.click(screen.getByRole("button", { name: "重试" }));
     expect(await screen.findByText("未检出主要格局。" )).toBeTruthy();
   });

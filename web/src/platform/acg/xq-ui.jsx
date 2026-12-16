@@ -5,9 +5,9 @@ import { Switch as SharedSwitch } from "@/components/ui/switch";
 /* 移动端 shim：ACG 工作台的非计算 UI 适配，不是参考端逐字副本。 */
 import React from 'react';
 import { Dialog, DialogOverlay, DialogPopup, DialogPortal } from '../../components/ui/dialog';
-import { useBodyScrollLock } from '../../components/xq-ui/useBodyScrollLock';
-import { XQSelect as SharedSelect } from '../../components/xq-ui/XQSelect';
-import { XQSegmentedControl } from '../../components/xq-ui/XQSegmentedControl';
+import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
+import { FieldSelect as SharedSelect } from '../../components/shared/FieldSelect';
+import { RadioSegmentedControl } from '../../components/ui/segmented-control';
 import { AstroMsg, AstroMsgCN } from '../../renderers/astroClassical/astroText.js';
 import { AstroFont } from '../../renderers/astroClassical/astroConst.js';
 import { AstroLines, AsteroidLines, Angles } from './AcgHelper.js';
@@ -49,7 +49,7 @@ export function XQCheckList({ children, columns, style: s }) {
 }
 export function XQSegmented({ value, options, onChange, ariaLabel }) {
   const choices = options || [];
-  return <XQSegmentedControl className="acg-ui-segmented" value={value} options={choices}
+  return <RadioSegmentedControl className="acg-ui-segmented" value={value} options={choices}
     ariaLabel={ariaLabel || choices.map((option) => optionText(option.label)).join(' / ')}
     onChange={(next) => onChange && onChange({ target: { value: next } })} />;
 }
@@ -60,7 +60,7 @@ export function XQSelect({ value, onChange, children, size, style: s, dropdownMa
   }));
   return <span className="acg-ui-select-wrap" style={s}>
     <SharedSelect ariaLabel={ariaLabel} value={value == null ? '' : value} onChange={onChange}
-      options={options} selectClassName="acg-ui-select" portalContainer={portalContainer || undefined} />
+      options={options} selectClassName="acg-ui-select [.horosa-acg-page_.acg-row:first-child_&]:w-auto" portalContainer={portalContainer || undefined} />
   </span>;
 }
 XQSelect.Option = function XQSelectOption() { return null; };

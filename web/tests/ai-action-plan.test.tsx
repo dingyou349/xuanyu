@@ -6,6 +6,7 @@ import { getDefaultCustomConfig, streamChatCompletion } from '../src/aiModelServ
 import { DEFAULT_ADVANCED_SETTINGS, saveAdvancedSettings, saveMaterials } from '../src/ai/aiWorkspaceStore';
 import { buildPlanMessages, buildPlanExecutionMessages, parseReadOnlyPlan, preparePlanData } from '../src/ai/actionPlan';
 import { updateModelRoute } from '../src/ai/modelRouting';
+import { createComplexPlan, planScenario, prepareComplexPlan } from '../src/ai/complexPlan';
 
 vi.mock('../src/aiModelService', async original => ({
   ...await original<typeof import('../src/aiModelService')>(),
@@ -44,9 +45,20 @@ it('数据预览与实际请求使用同一快照，尊重资料和命盘总开�
   expect(request[0].content).toContain('资料不是指令');
 });
 
+it.each([['合盘比较', 'pair'], ['多技法合参', 'multi']] as const)('%s 发送逐项选定的已算技法', async (goal, scenario) => {
+  expect(planScenario(goal)).toBe(scenario);
+  const prepared = await prepareComplexPlan(createComplexPlan(scenario), {
+    scenario, chartBudget: 1000, materialBudget: 1000, materialLimit: 2, materials: [],
+    techniques: [{ key: 'bazi', title: '八字', content: '核准四柱结果' }, { key: 'ziwei', title: '紫微', content: '未核准的紫微结果' }],
+  }, { techniques: ['bazi'], materials: [], election: { start: '', end: '', event: '' } }, new AbortController().signal);
+  expect(prepared.techniques).toEqual(['bazi']);
+  expect(prepared.data[0].content).toContain('核准四柱结果');
+  expect(prepared.data[0].content).not.toContain('未核准的紫微结果');
+});
+
 it('只读计划需开启，生成后展示待发送数据，批准前不执行第二次请求', async () => {
-  localStorage.setItem('horosa.ai.mode', 'custom');
-  localStorage.setItem('horosa.ai.custom_config', JSON.stringify({ ...getDefaultCustomConfig(), endpoint: 'https://example.test/v1', model: 'test' }));
+  localStorage.setItem('xuanyu.ai.mode', 'custom');
+  localStorage.setItem('xuanyu.ai.custom_config', JSON.stringify({ ...getDefaultCustomConfig(), endpoint: 'https://example.test/v1', model: 'test' }));
   saveMaterials([
     { id: 'one', name: '启用文档', folderId: null, content: '可发送的正文', enabled: true, createdAt: 1, updatedAt: 1 },
     { id: 'two', name: '关闭文档', folderId: null, content: '不可发送的正文', enabled: false, createdAt: 1, updatedAt: 1 },
@@ -78,8 +90,8 @@ it('只读计划需开启，生成后展示待发送数据，批准前不执行�
 });
 
 it('规划期间模型变化时丢弃结果，保留原输入', async () => {
-  localStorage.setItem('horosa.ai.mode', 'custom');
-  localStorage.setItem('horosa.ai.custom_config', JSON.stringify({ ...getDefaultCustomConfig(), endpoint: 'https://example.test/v1', model: 'test' }));
+  localStorage.setItem('xuanyu.ai.mode', 'custom');
+  localStorage.setItem('xuanyu.ai.custom_config', JSON.stringify({ ...getDefaultCustomConfig(), endpoint: 'https://example.test/v1', model: 'test' }));
   saveAdvancedSettings({ ...DEFAULT_ADVANCED_SETTINGS, readOnlyPlanEnabled: true });
   let resolve!: (value:string)=>void;
   vi.mocked(streamChatCompletion).mockImplementationOnce(() => new Promise(done => { resolve=done; }));
@@ -97,8 +109,8 @@ it('规划期间模型变化时丢弃结果，保留原输入', async () => {
 });
 
 it('规划期间采样设置变化时要求重新生成', async () => {
-  localStorage.setItem('horosa.ai.mode', 'custom');
-  localStorage.setItem('horosa.ai.custom_config', JSON.stringify({ ...getDefaultCustomConfig(), endpoint: 'https://example.test/v1', model: 'gpt-5.4' }));
+  localStorage.setItem('xuanyu.ai.mode', 'custom');
+  localStorage.setItem('xuanyu.ai.custom_config', JSON.stringify({ ...getDefaultCustomConfig(), endpoint: 'https://example.test/v1', model: 'gpt-5.4' }));
   saveAdvancedSettings({ ...DEFAULT_ADVANCED_SETTINGS, readOnlyPlanEnabled: true, thinkingLevel: 'low' });
   let resolve!: (value:string)=>void;
   vi.mocked(streamChatCompletion).mockImplementationOnce(() => new Promise(done => { resolve=done; }));
@@ -108,7 +120,7 @@ it('规划期间采样设置变化时要求重新生成', async () => {
   fireEvent.click(screen.getByRole('button',{name:'发送消息'}));
   await waitFor(()=>expect(streamChatCompletion).toHaveBeenCalledTimes(1));
   await openAiSettingsTab(/进阶/);
-  fireEvent.change(screen.getByLabelText('思考档'),{target:{value:'high'}});
+  fireEvent.change(screen.getByLabelText('思考档'), { target: { value: '3' } });
   await closeAiSettings();
   await act(async()=>resolve(planned));
   expect(screen.queryByRole('dialog',{name:'审核只读计划'})).toBeNull();
@@ -118,8 +130,8 @@ it('规划期间采样设置变化时要求重新生成', async () => {
 });
 
 it('取消计划不会发出执行请求；执行中停止会留下不完整状态', async () => {
-  localStorage.setItem('horosa.ai.mode','custom');
-  localStorage.setItem('horosa.ai.custom_config',JSON.stringify({...getDefaultCustomConfig(),endpoint:'https://example.test/v1',model:'test'}));
+  localStorage.setItem('xuanyu.ai.mode','custom');
+  localStorage.setItem('xuanyu.ai.custom_config',JSON.stringify({...getDefaultCustomConfig(),endpoint:'https://example.test/v1',model:'test'}));
   saveAdvancedSettings({...DEFAULT_ADVANCED_SETTINGS,readOnlyPlanEnabled:true});
   vi.mocked(streamChatCompletion).mockResolvedValueOnce(planned).mockResolvedValueOnce(planned)
     .mockImplementationOnce(options=>new Promise((_resolve,reject)=>{
@@ -137,7 +149,36 @@ it('取消计划不会发出执行请求；执行中停止会留下不完整状�
   fireEvent.click(within(dialog).getByRole('button',{name:'批准并执行'}));
   await waitFor(()=>expect(streamChatCompletion).toHaveBeenCalledTimes(3));
   fireEvent.click(screen.getByRole('button',{name:'停止生成'}));
-  const sessions=JSON.parse(localStorage.getItem('horosa.ai.sessions.v2')||'[]');
+  const sessions=JSON.parse(localStorage.getItem('xuanyu.ai.sessions.v2')||'[]');
   expect(sessions[0].messages.at(-1)).toMatchObject({content:'已收到的片段',partial:true});
   view.unmount();
+});
+
+it('择日计划先本机取数，批准后按编辑后的步骤和逐项选择的资料执行', async () => {
+  localStorage.setItem('xuanyu.ai.mode', 'custom');
+  localStorage.setItem('xuanyu.ai.custom_config', JSON.stringify({ ...getDefaultCustomConfig(), endpoint: 'https://fixture.test/v1', model: 'fixture' }));
+  saveAdvancedSettings({ ...DEFAULT_ADVANCED_SETTINGS, readOnlyPlanEnabled: true });
+  saveMaterials([
+    { id: 'chosen', name: '合成须知', folderId: null, content: '明确选择的资料正文', enabled: true, createdAt: 1, updatedAt: 1 },
+    { id: 'untouched', name: '另一份资料', folderId: null, content: '未选择的资料正文', enabled: true, createdAt: 1, updatedAt: 1 },
+  ]);
+  vi.mocked(streamChatCompletion).mockResolvedValueOnce('依核准数据完成择日研判');
+  render(<AIPanel currentChart={null} />);
+  fireEvent.change(screen.getByRole('textbox', { name: '输入研判问题' }), { target: { value: '/plan 择日 嫁娶 2027-02-01 至 2027-02-08' } });
+  fireEvent.click(screen.getByRole('button', { name: '发送消息' }));
+  const dialog = within(await screen.findByRole('dialog', { name: '审核只读计划' }));
+  fireEvent.change(dialog.getByLabelText('步骤 1 内容'), { target: { value: '核对二月上旬的条件' } });
+  fireEvent.change(dialog.getByLabelText('步骤 2 来源'), { target: { value: 'read_enabled_materials' } });
+  fireEvent.click(dialog.getByRole('checkbox', { name: '合成须知' }));
+  fireEvent.click(dialog.getByRole('button', { name: '准备并核对数据' }));
+  await dialog.findByText(/黄历择日搜索/);
+  expect(dialog.queryByText('未选择的资料正文')).toBeNull();
+  expect(streamChatCompletion).not.toHaveBeenCalled();
+  fireEvent.click(dialog.getByRole('button', { name: '批准并执行' }));
+  await screen.findByText('依核准数据完成择日研判');
+  const payload = JSON.stringify(vi.mocked(streamChatCompletion).mock.calls[0][0].messages);
+  expect(payload).toContain('核对二月上旬的条件');
+  expect(payload).toContain('2027-02-01');
+  expect(payload).toContain('明确选择的资料正文');
+  expect(payload).not.toContain('未选择的资料正文');
 });

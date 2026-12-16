@@ -1,10 +1,19 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { ZodiacSvgIcon } from "../../components/shared/ZodiacIcon";
+import { PlanetIcon, PlanetSvgIcon } from "../../components/shared/PlanetIcon";
 import { astroSymbol } from "./AstroExtraCommon";
 import { THEMA_MUNDI, SIGN_EN, SIGN_CN, PLANET_CN, parseSignDegree } from "./hellenisticData.js";
 import { themaPositions, THEMA_MUNDI_BULLETS } from "./astroClassicalDerived.js";
 import {ZODIAC_SIGNS} from "../astro/astroConstants";
 import {astroWheelPalette, astroWheelPlanetGlyph, astroWheelSign, ASTRO_WHEEL_GLYPH_FONT, ASTRO_WHEEL_TEXT_FONT} from "../astro/astroWheelPresentation";
 import { BORDER, ClassicalBlock, GOLD, MUTED } from "./classicalCommon";
+
+interface ThemaPosition {
+  planetEn: string;
+  lon: number;
+  signIndex: number;
+  deg: number;
+}
 
 /**
  * 世界范式盘 Thema Mundi（components/astro/AstroThemaMundi.js 的面板移植）。
@@ -25,7 +34,7 @@ function ThemaWheel({ size = 300 }: { size?: number }) {
     const a = ((180 + (lon - ascLon)) * Math.PI) / 180;
     return { x: cx + r * Math.cos(a), y: cy - r * Math.sin(a) };
   };
-  const sectors: any[] = [];
+  const sectors: ReactNode[] = [];
   for (let i = 0; i < 12; i++) {
     const startLon = i * 30;
     const a0 = pt(startLon, rOuter);
@@ -33,17 +42,31 @@ function ThemaWheel({ size = 300 }: { size?: number }) {
     sectors.push(<line key={`div-${i}`} x1={a0.x} y1={a0.y} x2={a1.x} y2={a1.y} stroke={palette.ringStrokeSubtle} strokeWidth="1" />);
     const mid = pt(i * 30 + 15, (rOuter + rSignRing) / 2 + 2);
     sectors.push(
-      <text key={`sg-${i}`} data-wheel-sign={ZODIAC_SIGNS[i].id} x={mid.x} y={mid.y} fontFamily={ASTRO_WHEEL_GLYPH_FONT} fontSize="14" textAnchor="middle" dominantBaseline="central" fill={ZODIAC_SIGNS[i].color} fontWeight={i === 3 ? 700 : 400}>
-        {ZODIAC_SIGNS[i].glyph}
-      </text>,
+      <ZodiacSvgIcon
+        key={`sg-${i}`}
+        data-wheel-sign={ZODIAC_SIGNS[i].id}
+        sign={ZODIAC_SIGNS[i].id}
+        x={mid.x}
+        y={mid.y}
+        size={i === 3 ? 16 : 14.5}
+        color={ZODIAC_SIGNS[i].color}
+        aria-label={`${ZODIAC_SIGNS[i].zh}座`}
+      />,
     );
   }
-  const planets = themaPositions().map((p: any) => {
+  const planets = (themaPositions() as ThemaPosition[]).map((p) => {
     const q = pt(p.lon, rPlanet);
     return (
-      <text key={p.planetEn} data-wheel-point={p.planetEn} x={q.x} y={q.y} fontFamily={ASTRO_WHEEL_GLYPH_FONT} fontSize="16" textAnchor="middle" dominantBaseline="central" fill={astroWheelSign(p.lon).color}>
-        {astroWheelPlanetGlyph(p.planetEn)}
-      </text>
+      <PlanetSvgIcon
+        key={p.planetEn}
+        planet={p.planetEn}
+        data-wheel-point={p.planetEn}
+        x={q.x}
+        y={q.y}
+        size={16}
+        color={astroWheelSign(p.lon).color}
+        pointerEvents="none"
+      />
     );
   });
   const asc = pt(ascLon, rOuter);
@@ -76,9 +99,9 @@ export function AstroThemaMundiPanel() {
           </div>
           <ThemaWheel size={300} />
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px,1fr))", gap: 4, fontSize: 12, margin: "6px 0" }}>
-            {positions.map((p: any) => (
+            {(positions as ThemaPosition[]).map((p) => (
               <div key={p.planetEn} style={{ border: `1px solid ${BORDER}`, borderRadius: 5, padding: "2px 6px" }}>
-                <span style={{ marginRight: 4 }}>{astroSymbol(p.planetEn)}</span>
+                <span style={{ marginRight: 4 }}><PlanetIcon planet={p.planetEn} size={14} fallback={astroSymbol(p.planetEn)} /></span>
                 {PLANET_CN[p.planetEn] || p.planetEn}：{SIGN_CN[p.signIndex]} {p.deg}°
               </div>
             ))}

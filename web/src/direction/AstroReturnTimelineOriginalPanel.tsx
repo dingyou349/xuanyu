@@ -11,7 +11,6 @@ import { Button as ShadcnButton } from "@/components/ui/button";
  * 后端逐年以当年 1/1 为种子求太阳/月亮返照，回 `{rows:[{year,solarReturn,lunarReturn,solarAsc,lunarAsc}]}`。
  * 时刻取 `datetime`，上升取返照盘 Asc 的 `lon`；任何缺失都不合成数值。
  */
-import './ReturnTimelineV3132.css';
 import {useCallback,useEffect,useRef,useState,type ReactNode} from "react";
 import {invalidateTechniqueSnapshot,saveTechniqueSnapshot} from "../ai/techniqueSnapshots";
 import {sourceSignature} from "../ai/sourceIdentity";
@@ -19,10 +18,12 @@ import {buildReturnTimelineSnapshotText} from "../ai/original/astro/returnTimeli
 import {natalChatObjFrom} from "../ai/original/predictive/panelAdapters";
 import {invokeAstroPredictiveNative} from "./astroPredictiveNativeRpc";
 import {loadDirectionCalculation} from "./directionCalculationCache";
+import {useRefreshModuleSnapshot} from "./useDirectionSnapshot";
 import {registerAiSnapshot} from "../ai/snapshotRegistry";
-import {chartZoneCurrentCivil} from '../renderers/astroOriginalRadixParams';
+import {chartZoneCurrentCivil} from '../renderers/astro/astroOriginalRadixParams';
 import {civilInputMomentWallMs,parseCivilInputDate} from '../platform/calendar/civilCalendar';
 import {ResponsiveWorkbench} from '../components/workbench/ResponsiveWorkbench';
+import {asOptionalRecord,asRecord,asString,type DirectionChartLike,type DirectionParamsLike,type UnknownRecord} from './directionTypes';
 
 interface TimelineRow {
   year:number;
@@ -72,8 +73,10 @@ function displayRows(list:AggregateReturnRow[],count:number):TimelineRow[]{
   });
 }
 
-export function AstroReturnTimelineOriginalPanel({chart,chartParams,supplement}:{chart?:any;chartParams?:any;supplement?:ReactNode}){
-  const params={...(chart?.params||chart?.result?.params||{}),...(chartParams||{})} as Record<string,any>;
+export function AstroReturnTimelineOriginalPanel({chart,chartParams,supplement}:{chart?:DirectionChartLike;chartParams?:DirectionParamsLike;supplement?:ReactNode}){
+  const chartRec=asRecord(chart);
+  const calcId=asString(chartRec.calculationId)||undefined;
+  const params:UnknownRecord={...(asOptionalRecord(chartRec.params)??asOptionalRecord(asRecord(chartRec.result).params)??{}),...asRecord(chartParams)};
   const paramKey=JSON.stringify(params);
   let currentYear=new Date().getFullYear();
   try { currentYear=Number(chartZoneCurrentCivil(new Date(),String(params.zone)).date.slice(0,4)); } catch { /* wait for valid natal zone */ }
@@ -98,8 +101,8 @@ export function AstroReturnTimelineOriginalPanel({chart,chartParams,supplement}:
     &&startYear>=-12999&&startYear<=16799&&/^\d+$/.test(countText)
     &&Number.isInteger(count)&&count>=1&&count<=40;
   const signature=sourceSignature(chart);
-  const sourceKey=JSON.stringify([chart?.calculationId??null,paramKey,signature]);
-  const requestKey=JSON.stringify([chart?.calculationId??null,paramKey,startYear,count,signature,validRange]);
+  const sourceKey=JSON.stringify([calcId??null,paramKey,signature]);
+  const requestKey=JSON.stringify([calcId??null,paramKey,startYear,count,signature,validRange]);
   const visibleRows=validRange&&resultKey===requestKey?rows:[];
   const visibleRawRows=validRange&&resultKey===requestKey?rawRows:[];
   // 同一命盘改区间时参考页在加载遮罩下保留上次表格；换盘则立即隐藏。
@@ -119,19 +122,16 @@ export function AstroReturnTimelineOriginalPanel({chart,chartParams,supplement}:
    {tab:"returntimeline",...resultRange,sourceSignature:signature});
  },[visibleRawRows,chart,resultRange,signature]);
 
- useEffect(()=>{
-  let disposed=false;
-  const refresh=async(event:Event)=>{
-   const detail=(event as CustomEvent).detail;
-   if(detail?.module!=='returntimeline'||!hasBirth||!validRange||!snapshotFresh.current||readyKey.current!==requestKey)return;
-   const token=++refreshSequence.current;
-   snapshotFresh.current=false;invalidateTechniqueSnapshot('returntimeline',signature);
-   try{
-    const request={method:'returns',params:{...JSON.parse(paramKey),startYear,count}};
-    const result=await loadDirectionCalculation(chart?.calculationId,'predictive:returns',request,
-     ()=>invokeAstroPredictiveNative<AggregateReturns>('astro_predictive_native',request),
-     {bypass:true,cacheable:value=>{try{displayRows(value?.rows||[],count);return true;}catch{return false;}}});
-    if(disposed||currentKey.current!==requestKey||refreshSequence.current!==token)return;
+ useRefreshModuleSnapshot('returntimeline',detail=>{
+  if(!hasBirth||!validRange||!snapshotFresh.current||readyKey.current!==requestKey)return;
+  const token=++refreshSequence.current;
+  snapshotFresh.current=false;invalidateTechniqueSnapshot('returntimeline',signature);
+  const request={method:'returns',params:{...JSON.parse(paramKey),startYear,count}};
+  void loadDirectionCalculation(calcId,'predictive:returns',request,
+   ()=>invokeAstroPredictiveNative<AggregateReturns>('astro_predictive_native',request),
+   {bypass:true,cacheable:value=>{try{displayRows(value?.rows||[],count);return true;}catch{return false;}}})
+   .then(result=>{
+    if(currentKey.current!==requestKey||refreshSequence.current!==token)return;
     const fresh=Array.isArray(result?.rows)?result.rows:[],display=displayRows(fresh,count);
     const range={startYear,count},text=buildReturnTimelineSnapshotText(natalChatObjFrom(currentChart.current),range,fresh);
     if(!text){detail.snapshotText='';return;}
@@ -139,13 +139,11 @@ export function AstroReturnTimelineOriginalPanel({chart,chartParams,supplement}:
     const saved=saveTechniqueSnapshot('returntimeline',text,{tab:'returntimeline',...range,sourceSignature:sourceSignature(currentChart.current)});
     setResultRange(range);setResultKey(requestKey);setResultSource(sourceKey);setRawRows(fresh);setRows(display);
     detail.snapshotText=saved?text:'';
-   }catch{
-    if(!disposed&&currentKey.current===requestKey&&refreshSequence.current===token)detail.snapshotText='';
-   }
-  };
-  window.addEventListener('horosa:refresh-module-snapshot',refresh);
-  return()=>{disposed=true;refreshSequence.current++;window.removeEventListener('horosa:refresh-module-snapshot',refresh);};
+   }).catch(()=>{
+    if(currentKey.current===requestKey&&refreshSequence.current===token)detail.snapshotText='';
+   });
  },[requestKey,sourceKey,hasBirth,validRange]);
+ useEffect(()=>()=>{refreshSequence.current++;},[requestKey,sourceKey,hasBirth,validRange]);
 
   const calculate=useCallback(async(bypass=false)=>{
     const seq=++sequence.current;
@@ -160,7 +158,7 @@ export function AstroReturnTimelineOriginalPanel({chart,chartParams,supplement}:
       // 后端逐年求根后回 `{rows:[{year,solarReturn,lunarReturn,solarAsc,lunarAsc}]}`，
       // 取代此前前端 2×count 次往返（数值同源同实现）。
       const request={method:"returns",params:{...JSON.parse(paramKey),startYear,count}};
-      const res=await loadDirectionCalculation(chart?.calculationId,'predictive:returns',request,
+      const res=await loadDirectionCalculation(calcId,'predictive:returns',request,
         ()=>invokeAstroPredictiveNative<AggregateReturns>("astro_predictive_native",request),
         {bypass,cacheable:value=>{try{displayRows(value?.rows||[],count);return true;}catch{return false;}}});
       if(seq!==sequence.current)return;
@@ -173,7 +171,7 @@ export function AstroReturnTimelineOriginalPanel({chart,chartParams,supplement}:
     }finally{
       if(seq===sequence.current)setBusy(false);
     }
-  },[hasBirth,validRange,startYear,count,paramKey,requestKey,sourceKey,chart?.calculationId]);
+  },[hasBirth,validRange,startYear,count,paramKey,requestKey,sourceKey,calcId]);
 
   useEffect(()=>{
     void calculate();
@@ -216,29 +214,40 @@ export function AstroReturnTimelineOriginalPanel({chart,chartParams,supplement}:
   const desktopResults=<div className="direction-return-card">
     <h3>太阳/月亮返照时间轴</h3>
     {shownRows.length>0&&
-      <SharedTable density="compact" containerProps={{"className":"desktop-table-container","style":{maxHeight:'min(70vh, 850px)',overflow:"auto"}}} className="horosa-pd-pixel-table" aria-label="太阳月亮返照时间轴">
+      <SharedTable density="compact" containerProps={{"className":"desktop-table-container","style":{maxHeight:'min(70vh, 850px)',overflow:"auto"}}} className="xuanyu-pd-pixel-table" aria-label="太阳月亮返照时间轴">
         <thead><tr>
           <th>年份</th><th>太阳返照</th><th>首个月亮返照</th><th>太阳返照上升</th><th>月亮返照上升</th>
         </tr></thead>
-        <tbody>{shownRows.map((row,i)=>(
-          <tr key={row.year} className={i%2===1?'odd-row':''}>
-            <th>{row.year}</th>
-            <td>{row.solarDatetime||'—'}</td>
-            <td>{row.lunarDatetime||'—'}</td>
-            <td>{fmtDegree(row.solarAsc)}</td>
-            <td>{fmtDegree(row.lunarAsc)}</td>
-          </tr>))}</tbody>
+        <tbody>{shownRows.map((row,i)=>{
+          const isCurrentYear = row.year === currentYear;
+          return (
+          <tr key={row.year} className={`${i%2===1?'odd-row':''}${isCurrentYear?' is-current-year direction-current-row-anchor':''}`.trim()}>
+            <th className="xy-telemetry-num">
+              <span className="return-timeline-year-cell">
+                <span>{row.year}</span>
+                {isCurrentYear && <span className="direction-current-pill">今年</span>}
+              </span>
+            </th>
+            <td className="xy-telemetry-num">{row.solarDatetime||'—'}</td>
+            <td className="xy-telemetry-num">{row.lunarDatetime||'—'}</td>
+            <td className="xy-telemetry-num">{fmtDegree(row.solarAsc)}</td>
+            <td className="xy-telemetry-num">{fmtDegree(row.lunarAsc)}</td>
+          </tr>);
+        })}</tbody>
       </SharedTable>
     }
     </div>;
   const mobileResults=shownRows.length>0&&<section className="return-timeline-mobile-years" aria-label="逐年返照结果">
-    {shownRows.map(row=><article key={row.year} className="return-timeline-mobile-year">
-      <h4>{row.year} 年</h4>
+    {shownRows.map(row=>{
+      const isCurrentYear = row.year === currentYear;
+      return <article key={row.year} className={`return-timeline-mobile-year${isCurrentYear?' is-current-year':''}`}>
+      <h4 className="return-timeline-mobile-year-head"><span>{row.year} 年</span>{isCurrentYear && <span className="direction-current-pill">今年</span>}</h4>
       <div className="return-timeline-mobile-pair">
-        <div><span>太阳返照</span><strong>{row.solarDatetime||'—'}</strong><small>上升 {fmtDegree(row.solarAsc)}</small></div>
-        <div><span>首个月亮返照</span><strong>{row.lunarDatetime||'—'}</strong><small>上升 {fmtDegree(row.lunarAsc)}</small></div>
+        <div><span>太阳返照</span><strong className="xy-telemetry-num">{row.solarDatetime||'—'}</strong><small className="xy-telemetry-num">上升 {fmtDegree(row.solarAsc)}</small></div>
+        <div><span>首个月亮返照</span><strong className="xy-telemetry-num">{row.lunarDatetime||'—'}</strong><small className="xy-telemetry-num">上升 {fmtDegree(row.lunarAsc)}</small></div>
       </div>
-    </article>)}
+    </article>;
+    })}
   </section>;
   return <section className="technique-sub-panel direction-return-timeline" aria-label="回归轴太阳月亮返照时间轴" aria-busy={busy}>
     <ResponsiveWorkbench title="回归轴" className="direction-return-timeline-workbench" overlayClassName="return-timeline-mobile-overlay"

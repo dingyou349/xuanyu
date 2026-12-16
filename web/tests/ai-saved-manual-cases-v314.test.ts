@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-const base = process.env.HOROSA_MOUNT_TEST_URL;
+const base = process.env.XUANYU_MOUNT_TEST_URL;
 let cases: Awaited<ReturnType<typeof import('./support/savedCaseV314').savedCasesV314>>;
 let prepareCaseTechniqueResults: typeof import('../src/ai/caseTechniqueComputation').prepareCaseTechniqueResults;
 let hasCaseTechniqueCalculation: typeof import('../src/ai/caseTechniqueComputation').hasCaseTechniqueCalculation;
@@ -8,13 +8,13 @@ let createCaseTechniqueCache: typeof import('../src/ai/caseTechniqueComputation'
 let buildSingleTechniqueContext: typeof import('../src/ai/pairContext').buildSingleTechniqueContext;
 describe.runIf(Boolean(base))('v3.14 saved manual case bodies without mounted pages', () => {
   beforeAll(async () => {
-    localStorage.clear(); window.HOROSA_API_BASE_URL = base;
+    localStorage.clear(); window.XUANYU_API_BASE_URL = base;
     ({ prepareCaseTechniqueResults, hasCaseTechniqueCalculation, createCaseTechniqueCache } = await import('../src/ai/caseTechniqueComputation'));
     ({ buildSingleTechniqueContext } = await import('../src/ai/pairContext'));
     const { savedCasesV314 } = await import('./support/savedCaseV314');
     cases = await savedCasesV314();
   }, 120_000);
-  afterAll(() => { delete window.HOROSA_API_BASE_URL; });
+  afterAll(() => { delete window.XUANYU_API_BASE_URL; });
 
   it.each(['tongshefa', 'suzhan', 'tianxing', 'qimenzeri', 'geomancy', 'tarot', 'lingqi', 'guice'])('%s restores its immutable saved body', async key => {
     const item = cases.find(value => value.key === key)!;

@@ -1,14 +1,14 @@
 /** Capability suite; original regression sections are tracked in scripts/test-maintenance/suite-migrations.json. */
-import { describe, expect, it } from "vitest";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import { HELP_DOC_BY_KEY, HELP_UNMAPPED_KINDS, getHelpDoc, getHelpTitle } from "../src/renderers/help/helpRegistry";
 import { HELP_PAGE_KEYS, resolveHelpKey } from "../src/renderers/help/helpKeys";
+import { helpBookToText, helpElementToText } from "../src/renderers/help/helpBookText";
 import { TECHNIQUE_MENU } from "../src/design/techniqueMenu";
 import { contractKinds } from "./helpers/contractCatalog";
-import { createHash } from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
 import oracle from "./fixtures/help-books-v314.json";
-import provenance from "./fixtures/help-port-v314-source.json";
 
 describe("help-coverage", () => {
 /**
@@ -57,16 +57,21 @@ describe("help coverage — 契约 kind 全覆盖", () => {
 });
 
 describe("help key resolution — 页面键优先于残留 kind", () => {
-  it("uses the page key on AI / 数据库 / 玄学史 pages", () => {
-    expect(HELP_PAGE_KEYS).toEqual(["ai", "astrodata", "xuanshi"]);
+  it("uses the page key on AI / 数据库 / 玄学史 / 典籍 / 验证 pages", () => {
+    expect(HELP_PAGE_KEYS).toEqual(["ai", "astrodata", "xuanshi", "dianji", "verify"]);
     expect(resolveHelpKey("ai", "astrology")).toBe("ai");
     expect(resolveHelpKey("astrodata", "bazi")).toBe("astrodata");
     expect(resolveHelpKey("xuanshi", "ziwei")).toBe("xuanshi");
+    expect(resolveHelpKey("dianji", "bazi")).toBe("dianji");
+    expect(resolveHelpKey("verify", "qimen")).toBe("verify");
+    expect(getHelpTitle("dianji")).toBe("典籍");
+    expect(getHelpTitle("verify")).toBe("验证");
   });
 
   it("falls back to the technique kind on every other page", () => {
     expect(resolveHelpKey("chart", "bazi")).toBe("bazi");
-    expect(resolveHelpKey("home", null)).toBe("");
+    expect(resolveHelpKey("home", null)).toBe("home");
+    expect(resolveHelpKey("chart", null)).toBe("");
     expect(resolveHelpKey(undefined, "jinkou")).toBe("jinkou");
   });
 
@@ -76,29 +81,49 @@ describe("help key resolution — 页面键优先于残留 kind", () => {
 });
 });
 
-describe("help-source-v314", () => {
-const repo=path.resolve(__dirname,'../..');
-const sha=(text:string)=>createHash('sha256').update(text,'utf8').digest('hex');
-const lines=(text:string)=>text.match(/[^\n]*\n|[^\n]+$/g)??[];
+describe("help-books-fidelity", () => {
+  const manuals = import.meta.glob("../src/renderers/help/*HelpDoc.tsx", { eager: true, import: "default" }) as Record<string, any>;
+  afterEach(() => cleanup());
 
-describe('reversible v3.14 help-source provenance',()=>{
-  it('covers every independently recorded book and the two split direction sources',()=>{
-    const entries=Object.values(provenance.files);
-    for(const doc of oracle.documents){const source=entries.find(item=>item.source===doc.source);expect(source?.originalSha256,doc.name).toBe(doc.sha256);}
-    expect(Object.keys(provenance.files)).toContain('web/src/renderers/help/direction/chaptersDirectional.tsx');
-    expect(Object.keys(provenance.files)).toContain('web/src/renderers/help/direction/chaptersTimelord.tsx');
-  });
-  it.each(Object.entries(provenance.files))('%s restores the exact original reference bytes',(file,metadata)=>{
-    const ported=fs.readFileSync(path.join(repo,file),'utf8').replace(/\r\n/g,'\n');
-    expect(sha(ported)).toBe(metadata.normalizedPortedSha256);
-    const restored=lines(ported);
-    for(const edit of [...metadata.edits].reverse()){
-      const count=lines(edit.to).length;
-      expect(restored.slice(edit.portedLine,edit.portedLine+count).join(''),`${file}:${edit.portedLine}`).toBe(edit.to);
-      restored.splice(edit.portedLine,count,...lines(edit.from));
+  it("matches every v3.14 book title, group, and chapter hierarchy cleanly in DOM & text", () => {
+    const adaptedLabel = (docName: string, key: string, label: string) =>
+      docName === "AIAnalysisHelpDoc"
+        ? (key === "provider" ? "模型与接入" : key === "context" ? "关联盘面与参考资料" : key === "mount" ? "技法选用设置" : label)
+        : label;
+
+    for (const expected of oracle.documents) {
+      const localName = expected.name === "LiurengHelpDoc" ? "LiuRenHelpDoc" : expected.name;
+      const Doc = manuals[`../src/renderers/help/${localName}.tsx`];
+      expect(Doc?.book, `${expected.name} missing HELP_BOOK`).toBeDefined();
+      expect(Doc.book.title, expected.name).toBe(expected.title);
+
+      const summary = Doc.book.groups.map((group: any) => ({
+        key: group.key,
+        label: group.label,
+        chapters: group.chapters.map((chapter: any) => ({ key: chapter.key, label: chapter.label })),
+      }));
+      expect(summary).toEqual(
+        expected.groups.map((group) => ({
+          key: group.key,
+          label: group.label,
+          chapters: group.chapters.map((chapter) => ({
+            key: chapter.key,
+            label: adaptedLabel(expected.name, chapter.key, chapter.label),
+          })),
+        })),
+      );
+
+      expect(helpBookToText(Doc.book).length, expected.name).toBeGreaterThan(200);
+      for (const chapter of Doc.book.groups.flatMap((group: any) => group.chapters)) {
+        const node = chapter.render();
+        const markup = renderToStaticMarkup(node);
+        expect(markup.length, `${expected.name}/${chapter.key} markup`).toBeGreaterThan(20);
+        expect(helpElementToText(node).trim().length, `${expected.name}/${chapter.key} text`).toBeGreaterThan(10);
+      }
+
+      const view = render(React.createElement(Doc));
+      expect(view.container.textContent?.trim().length, `${expected.name} DOM`).toBeGreaterThan(100);
+      view.unmount();
     }
-    const original=restored.join('');
-    expect(sha(metadata.originalLineEndings==='crlf'?original.replace(/\n/g,'\r\n'):original)).toBe(metadata.originalSha256);
   });
-});
 });

@@ -1,13 +1,1 @@
-{
-  "traditions": [],
-  "options": {
-    "dynasty": [],
-    "technique": [],
-    "history": [],
-    "evidence": []
-  },
-  "totals": {
-    "xuanxue_events": 0,
-    "corpus_paragraphs": 0
-  }
-}
+{"traditions":[{"key":"正史","label":"正史玄学","count":1666},{"key":"野载","label":"野载玄学","count":6255}],"options":{"dynasty":[{"value":"志怪笔记","count":4628},{"value":"佛教神异","count":950},{"value":"道教神仙","count":645},{"value":"南北朝","count":438},{"value":"唐","count":159},{"value":"先秦两汉","count":126},{"value":"两晋","count":126},{"value":"宋","count":124},{"value":"五代","count":122},{"value":"辽金","count":122},{"value":"元","count":120},{"value":"明","count":113},{"value":"三国","count":91},{"value":"隋","count":65},{"value":"东汉","count":60},{"value":"占书天象","count":32}],"technique":[{"value":"相术","count":280},{"value":"梦占","count":271},{"value":"梦兆","count":242},{"value":"预言","count":193},{"value":"应验","count":186},{"value":"诵经感应","count":182},{"value":"梦告","count":164},{"value":"梦验","count":158},{"value":"宫观灵验","count":141},{"value":"星占","count":137},{"value":"神真示现","count":137},{"value":"卜筮","count":131},{"value":"祈雨","count":127},{"value":"灾异感应","count":125},{"value":"预知","count":123},{"value":"报应","count":123},{"value":"冥报","count":120},{"value":"神异","count":104},{"value":"符瑞","count":93},{"value":"尸解","count":93},{"value":"异兆","count":91},{"value":"童谣","count":89},{"value":"经法符箓","count":88},{"value":"瑞相征验","count":88},{"value":"道术","count":87},{"value":"前定征验","count":87},{"value":"征梦","count":87},{"value":"厌胜","count":85},{"value":"祟病疗救","count":81},{"value":"望气","count":80}],"history":[{"value":"太平廣記","count":846},{"value":"分門古今類事","count":555},{"value":"道教靈驗記","count":164},{"value":"高僧傳","count":163},{"value":"法苑珠林","count":130},{"value":"晉書","count":126},{"value":"宋史","count":124},{"value":"元史","count":120},{"value":"唐段少卿酉陽雜俎前集","count":120},{"value":"法華靈驗傳","count":117},{"value":"續高僧傳","count":117},{"value":"明史","count":113},{"value":"三國志","count":91},{"value":"睽車志","count":89},{"value":"集神州三寶感通錄","count":86},{"value":"稽神錄","count":85},{"value":"舊唐書","count":82},{"value":"北史","count":79},{"value":"新唐書","count":77},{"value":"史記","count":71},{"value":"金史","count":69},{"value":"冥報記輯書","count":68},{"value":"隋書","count":65},{"value":"南史","count":65},{"value":"山海經","count":65},{"value":"神仙感遇傳","count":64},{"value":"舊五代史","count":62},{"value":"歷世真仙體道通鑑續編","count":62},{"value":"補續高僧傳","count":61},{"value":"後漢書","count":60}],"evidence":[{"value":"低","count":3386},{"value":"中","count":2785},{"value":"高","count":1748},{"value":"中高","count":2}]},"totals":{"xuanxue_events":7921,"corpus_paragraphs":0}}

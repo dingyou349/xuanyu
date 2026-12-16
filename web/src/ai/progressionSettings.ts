@@ -1,27 +1,30 @@
-import { chartZoneCurrentCivil } from '../renderers/astroOriginalRadixParams';
+import { chartZoneCurrentCivil } from '../renderers/astro/astroOriginalRadixParams';
 import { transitOrbDefault } from '../direction/transitOrbFollow';
 import { classicalGlobalValue } from '../renderers/astroClassical/classicalChartGlobals.js';
 
-function sourceSettings(source: Record<string, any>, key: string) {
-  const params = source.params || {};
-  const saved = source.settings || {};
-  const scoped = saved[key] && typeof saved[key] === 'object' ? saved[key] : {};
-  return { ...params.options, ...params, ...saved, ...scoped };
+type DataRecord = Record<string, unknown>;
+const asRec = (value: unknown): DataRecord => value && typeof value === 'object' && !Array.isArray(value) ? (value as DataRecord) : {};
+
+function sourceSettings(source: DataRecord, key: string) {
+  const params = asRec(source.params);
+  const saved = asRec(source.settings);
+  const scoped = asRec(saved[key]);
+  return { ...asRec(params.options), ...params, ...saved, ...scoped };
 }
 
-export function usesDefaultPlanetaryArcMoment(source: Record<string, any> | null): boolean {
+export function usesDefaultPlanetaryArcMoment(source: DataRecord | null): boolean {
   return !!source && !String(sourceSettings(source, 'planetaryarc').targetDatetime ?? '').trim();
 }
 
-export function usesDefaultTimedMoment(source: Record<string, any> | null, key: string): boolean {
+export function usesDefaultTimedMoment(source: DataRecord | null, key: string): boolean {
   return !!source && !String(sourceSettings(source, key).datetime ?? '').trim();
 }
 
 /** Include the chart-local day only when the progression uses its default target. */
-export function progressionDateFingerprint(source: Record<string, any> | null, keys: string[]): unknown {
+export function progressionDateFingerprint(source: DataRecord | null, keys: string[]): unknown {
   if (!source) return null;
   return keys.filter(key => key === 'prog' || key === 'vedicprog' || key === 'jaynesprog' || key === 'planetaryarc' || key === 'returntimeline' || key === 'ephemeris' || key === 'profection' || key === 'solararc' || key === 'solarreturn' || key === 'lunarreturn' || key === 'givenyear').sort().map(key => {
-    const params = source.params || {};
+    const params = asRec(source.params);
     const settings = sourceSettings(source, key);
     if (key === 'ephemeris') {
       const mode = String(classicalGlobalValue('eclipseTimeMode') || 'max');

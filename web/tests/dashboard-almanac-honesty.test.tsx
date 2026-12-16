@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MobileDashboardPortal } from "../src/MobileDashboardPortal";
 
 /**
@@ -9,7 +9,6 @@ import { MobileDashboardPortal } from "../src/MobileDashboardPortal";
  */
 describe("首页今日卡片 = 原版黄历真值（严禁造假）", () => {
   afterEach(() => {
-    cleanup();
     vi.useRealTimers();
   });
 

@@ -307,4 +307,3 @@ export class DateTime {
 	}
 }
 
-export default DateTime;

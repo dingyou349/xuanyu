@@ -1,8 +1,9 @@
+import { OPEN_SOURCE_META } from "../../shared/legal/openSourceNotices";
+
 export const APP_PATH = "/app/";
-export const DOWNLOAD_MIRROR_PREFIX = "/downloads/";
-export const UPSTREAM_REPO =
-  "https://github.com/Horace-Maxwell/Horosa-Web-App-comprehensively-improved-Windows";
-export const UPSTREAM_REPO_LABEL = "Horace-Maxwell/Horosa-Web-App-comprehensively-improved-Windows";
-export const SITE_LAST_UPDATED = "2026-10-21";
-export const THEME_STORAGE_KEY = "horosa-site-theme";
-export const LOCALE_STORAGE_KEY = "horosa-site-locale";
+const DOWNLOAD_MIRROR_PREFIX = "/downloads/";
+export const UPSTREAM_REPO = OPEN_SOURCE_META.xingqueRepoUrl;
+const UPSTREAM_REPO_LABEL = OPEN_SOURCE_META.xingqueRepoLabel;
+export const SITE_LAST_UPDATED = OPEN_SOURCE_META.lastUpdated;
+export const THEME_STORAGE_KEY = "xuanyu-site-theme";
+const LOCALE_STORAGE_KEY = "xuanyu-site-locale";

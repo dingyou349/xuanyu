@@ -6,7 +6,7 @@ const bridge=vi.hoisted(()=>({
 vi.mock("../src/platform/tauriBridge",()=>({
   isTauri:bridge.isTauri,invokeUniversalBackendRpc:bridge.invoke,
 }));
-import { TarotSpreadBoard } from "../src/renderers/TarotSpread";
+import { TarotSpreadBoard } from "../src/renderers/tarot/TarotSpread";
 import { sourceBirthSeed } from "../src/renderers/tarot/starqueNativeContract";
 import {sourceCardArtUrl, sourceDeckHasRealArt} from "../src/renderers/tarot/starqueCardArt";
 import {loadStarqueUiPrefs, STARQUE_PREFS_KEY} from "../src/renderers/tarot/starqueUiPrefs";
@@ -75,7 +75,7 @@ describe("Source-derived 星阙 entire Tarot UI registry",()=>{
   it("retains original birth-seed concatenation order and deck-absorbed defaults",()=>{
     expect(sourceBirthSeed({name:"甲",date:"2026-10-11",time:"08:00:00",lat:"30",lon:"120"}))
       .toBe("甲|2026-10-11|08:00:00|30|120");
-    expect(sourceBirthSeed({})).toBe("horosa-tarot-default");
+    expect(sourceBirthSeed({})).toBe("xuanyu-tarot-default");
     expect(originalDefaults(sourceDeck("tdm")).meaningSystem).toBe(sourceDeck("tdm").meaningDefault);
   });
   it("accepts original optional 79th blank card only when that deck supports blank mode",()=>{
@@ -89,11 +89,11 @@ describe("Source-derived 星阙 entire Tarot UI registry",()=>{
     expect(validateNativeStarqueResult(result,req).reportPreview).toContain("测试原生报告");
     expect(()=>validateNativeStarqueResult(result,{
       ...req,settings:{...req.settings,includeBlank:false},
-    })).toThrow("结构");
+    })).toThrow("牌面或牌位数据异常，请重新抽牌");
   });  it("uses bundled historical artwork by card identity and never invents missing art",()=>{
-    expect(sourceCardArtUrl("rws",{arcana:"major",number:0})).toBe("tarot-art/rws/ar00.jpg");
+    expect(sourceCardArtUrl("rws",{arcana:"major",number:0})).toBe("tarot-art/rws/ar00.webp");
     expect(sourceCardArtUrl("rws",{arcana:"minor",suit:"wands",court:"queen"}))
-      .toBe("tarot-art/rws/waqu.jpg");
+      .toBe("tarot-art/rws/waqu.webp");
     expect(sourceCardArtUrl("tdm",{arcana:"major",sid:"the_magician"}))
       .toBe("tarot-art/marseille-noblet/the_magician.webp");
     expect(sourceCardArtUrl("tdm",{arcana:"minor",sid:"wands_01"}))
@@ -101,7 +101,12 @@ describe("Source-derived 星阙 entire Tarot UI registry",()=>{
     expect(sourceCardArtUrl("tdm",{arcana:"major",sid:"magician"})).toBeNull();
     expect(sourceCardArtUrl("thoth",{arcana:"major",sid:"fool"})).toBeNull();
     expect(sourceDeckHasRealArt("egyptian")).toBe(true);
-    expect(sourceDeckHasRealArt("golden_dawn")).toBe(false);
+    expect(sourceDeckHasRealArt("etteilla")).toBe(true);
+    expect(sourceDeckHasRealArt("sibilla")).toBe(true);
+    expect(sourceDeckHasRealArt("golden_dawn")).toBe(true);
+    expect(sourceDeckHasRealArt("bota")).toBe(true);
+    expect(sourceDeckHasRealArt("thoth")).toBe(false);
+    expect(sourceDeckHasRealArt("kipper")).toBe(false);
   });  it("routes each historical and complete-report family to actual distinct Rust RPCs",()=>{
     expect(nativeEndpoint("rws")).toBe("tarot/complete-core-reading");
     expect(nativeEndpoint("bota")).toBe("tarot/bota-full-report");
@@ -126,7 +131,7 @@ describe("Source-derived 星阙 entire Tarot UI registry",()=>{
     await expect(readNativeStarque({...request,spreadType:"celtic"})).rejects.toThrow("不支持");
     expect(()=>validateNativeStarqueResult({
       ...valid,Result:{...(valid.Result as any),reading:{...((valid.Result as any).reading),seed:"wrong"}},
-    },request)).toThrow("不匹配");
+    },request)).toThrow("抽牌结果与本次牌阵设置不一致，请重新抽牌");
     expect(()=>validateNativeStarqueResult({
       ...valid,Result:{...(valid.Result as any),completeOracle36ReportAvailable:false},
     },request)).toThrow("完整报告");

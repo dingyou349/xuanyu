@@ -1,0 +1,292 @@
+/* 玄语官网更新日志时间轴样式（Apple Release Notes 风格） */
+@reference "../styles/tailwind.css";
+@layer components {
+  /* =========================================================
+     Release Note Summary Banner
+     ========================================================= */
+
+  .release-note-wrap {
+    margin-top: clamp(32px, 4vw, 48px);
+  }
+
+  .release-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: clamp(20px, 2.8vw, 28px);
+    border: 1px solid var(--xy-border);
+    border-radius: 20px;
+    background: var(--xy-surface);
+  }
+
+  .release-note__copy {
+    display: grid;
+    gap: 6px;
+    max-width: 65ch;
+  }
+
+  .release-note__copy strong {
+    color: var(--xy-text);
+    font-family: var(--site-font-ui);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .release-note__copy p {
+    color: var(--xy-text-secondary);
+    font-size: 14.5px;
+    line-height: 1.66;
+  }
+
+  .release-note__version {
+    flex: 0 0 auto;
+    color: var(--xy-accent);
+    font-family: var(--site-font-mono);
+    font-size: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* =========================================================
+     Minimalist Hairline Rail Timeline
+     ========================================================= */
+
+  .timeline {
+    padding-top: clamp(44px, 5vw, 64px);
+  }
+
+  .timeline-entry {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .timeline-entry__rail {
+    @apply relative flex justify-center;
+    padding-top: 8px;
+  }
+
+  .timeline-entry__dot {
+    position: relative;
+    z-index: 1;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--xy-border-strong);
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-bg);
+  }
+
+  .timeline-entry__dot.is-current {
+    border-color: var(--xy-accent);
+    background: var(--xy-accent);
+    box-shadow: 0 0 0 4px var(--xy-accent-soft);
+  }
+
+  .timeline-entry__line {
+    position: absolute;
+    top: 22px;
+    bottom: 0;
+    width: 1px;
+    background: var(--xy-border);
+  }
+
+  .timeline-entry__content {
+    min-width: 0;
+    padding-bottom: clamp(48px, 6vw, 72px);
+  }
+
+  .timeline-entry__head {
+    @apply flex items-start justify-between;
+    gap: 24px;
+  }
+
+  .timeline-entry__version {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--xy-accent);
+    font-family: var(--site-font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timeline-entry__current {
+    padding: 3px 10px;
+    border: 1px solid color-mix(in oklab, var(--xy-accent) 32%, transparent);
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+    font-family: var(--site-font-ui);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  .timeline-entry h2 {
+    max-width: 28ch;
+    margin-top: 10px;
+    color: var(--xy-text);
+    font-family: var(--site-font-ui);
+    font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+    font-weight: 600;
+    letter-spacing: -0.028em;
+    line-height: 1.18;
+  }
+
+  .timeline-entry__meta {
+    @apply flex flex-col items-end;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+
+  .timeline-entry__meta time,
+  .timeline-entry__meta > span:not(.status-badge) {
+    color: var(--xy-text-muted);
+    font-family: var(--site-font-mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timeline-entry__summary {
+    max-width: 65ch;
+    margin-top: 16px;
+    color: var(--xy-text-secondary);
+    font-size: 15px;
+    line-height: 1.72;
+  }
+
+  .timeline-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .timeline-section {
+    padding: clamp(20px, 2.4vw, 24px);
+    border: 1px solid var(--xy-border);
+    border-radius: 18px;
+    background: var(--xy-surface);
+  }
+
+  .timeline-section h3 {
+    color: var(--xy-text);
+    font-family: var(--site-font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .timeline-section ul {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .timeline-section li {
+    position: relative;
+    padding-left: 16px;
+    color: var(--xy-text-secondary);
+    font-size: 14px;
+    line-height: 1.68;
+  }
+
+  .timeline-section li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 4px;
+    height: 4px;
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-accent);
+  }
+
+  .timeline-section--known {
+    grid-column: 1 / -1;
+    border-color: color-mix(in oklab, var(--xy-warning) 28%, transparent);
+    background: color-mix(in oklab, var(--xy-warning) 8%, var(--xy-surface));
+  }
+
+  .timeline-section--known h3 {
+    color: var(--xy-warning);
+  }
+
+  .timeline-section--known li::before {
+    background: var(--xy-warning);
+  }
+
+  .site a.back-to-top {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    margin: 12px auto 80px;
+    padding: 0 20px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-surface);
+    color: var(--xy-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      border-color var(--xy-fast, 160ms) var(--xy-ease, ease),
+      background-color var(--xy-fast, 160ms) var(--xy-ease, ease),
+      color var(--xy-fast, 160ms) var(--xy-ease, ease);
+  }
+
+  .page--changelog {
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site a.back-to-top:hover {
+      border-color: var(--xy-border-strong);
+      background: var(--xy-surface-raised);
+      color: var(--xy-text);
+    }
+  }
+
+  @media (max-width: 820px) {
+    .release-note {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .timeline-entry__head {
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .timeline-entry__meta {
+      align-items: flex-start;
+    }
+
+    .timeline-sections {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .timeline-section--known {
+      grid-column: auto;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .timeline-entry {
+      grid-template-columns: 18px minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .timeline-entry__content {
+      padding-bottom: 40px;
+    }
+  }
+}

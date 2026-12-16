@@ -1,0 +1,247 @@
+@layer components {
+/* ============================================================================
+ * 塔罗三态牌桌与艺术令牌（墨夜 Ink / 宣纸 Paper / 素白 Snow）
+ * - 墨夜：深邃午夜曜石绒布占卜台 + 暖古铜烫金细线
+ * - 宣纸：温润丝麻宣纸牌垫 + 深胡桃木框边 + 宋刻古铜金
+ * - 素白：洁净雪花石画廊展台 + 细发丝银框 + 香槟古金点缀
+ * ============================================================================ */
+
+:root,
+:root[data-theme="ink"],
+.tarot-altar-surface[data-altar-cloth="velvet"] {
+  --tarot-altar-bg: #11131d;
+  --tarot-altar-center: #1e2030;
+  --tarot-altar-edge: #090a10;
+  --tarot-altar-border: rgba(213, 184, 134, 0.24);
+  --tarot-altar-inner-line: rgba(217, 189, 136, 0.14);
+  --tarot-altar-dot: rgba(217, 189, 136, 0.055);
+  --tarot-altar-ring: rgba(217, 189, 136, 0.035);
+  --tarot-altar-shadow-inset: inset 0 1px 0 rgba(255, 245, 224, 0.08), inset 0 0 42px rgba(0, 0, 0, 0.55);
+  --tarot-foil-gold: #d9bd88;
+  --tarot-foil-gold-bright: #e5cb9a;
+  --tarot-foil-gold-contrast: #14100a;
+  --tarot-foil-gold-soft: rgba(217, 189, 136, 0.14);
+  --tarot-foil-gold-line: rgba(217, 189, 136, 0.3);
+  --tarot-foil-gold-strong: rgba(217, 189, 136, 0.56);
+  --tarot-altar-text: #f2eadc;
+  --tarot-altar-text-hover: #fffaf0;
+  --tarot-altar-text-secondary: #c1b7a5;
+  --tarot-altar-text-muted: #8f8677;
+  --tarot-altar-well: rgba(10, 11, 18, 0.46);
+  --tarot-altar-well-deep: rgba(8, 9, 14, 0.72);
+  --tarot-altar-ghost-bg: rgba(255, 248, 232, 0.05);
+  --tarot-altar-canvas-bg: rgba(7, 8, 13, 0.38);
+  --tarot-altar-canvas-glow: rgba(217, 189, 136, 0.065);
+  --tarot-fixed-center-bg: rgba(18, 20, 31, 0.85);
+  --tarot-card-frame-top: #212333;
+  --tarot-card-frame-bottom: #141621;
+  --tarot-card-frame-selected-top: #2a2733;
+  --tarot-card-frame-selected-bottom: #191722;
+  --tarot-card-frame-border: rgba(217, 189, 136, 0.34);
+  --tarot-card-facedown-bg: #121420;
+  --tarot-card-art-bg: #0d0f17;
+  --tarot-card-shadow: 0 8px 20px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 246, 224, 0.12);
+  --tarot-card-shadow-hover: 0 12px 26px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(217, 189, 136, 0.42);
+  --tarot-card-shadow-selected: 0 0 0 1.5px var(--tarot-foil-gold), 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 22px rgba(217, 189, 136, 0.22);
+  --tarot-rev-border: rgba(217, 98, 77, 0.56);
+  --tarot-rev-seal-bg: #9f2d20;
+  --tarot-rev-seal-fg: #fdf7f2;
+  --tarot-cross-seal-bg: #8a5c18;
+  --tarot-cross-seal-fg: #fff8eb;
+  --tarot-orient-up: #8fd2ae;
+  --tarot-orient-up-bg: rgba(31, 99, 67, 0.26);
+  --tarot-orient-up-border: rgba(116, 184, 148, 0.56);
+  --tarot-orient-rev: #ffaea1;
+  --tarot-orient-rev-bg: rgba(190, 62, 46, 0.28);
+  --tarot-orient-cross: #f4ce88;
+  --tarot-orient-cross-bg: rgba(164, 114, 30, 0.28);
+  --tarot-badge-bg: rgba(12, 14, 22, 0.9);
+  --tarot-loupe-bg: rgba(13, 15, 24, 0.94);
+  --tarot-loupe-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+  --tarot-fan-shadow: -4px 8px 18px rgba(0, 0, 0, 0.52);
+  --tarot-fan-glow: rgba(217, 189, 136, 0.45);
+  --tarot-gallery-bg-top: #222437;
+  --tarot-gallery-bg-mid: #121420;
+  --tarot-gallery-bg-edge: #090a10;
+  --tarot-gallery-ai-start: #e5ca93;
+  --tarot-gallery-ai-end: #c79f5e;
+  --tarot-gallery-ai-hover-start: #f0d8a5;
+  --tarot-gallery-ai-hover-end: #d6b06f;
+  --tarot-gallery-ai-border: #ecd5a2;
+  --tarot-gallery-ai-fg: #161109;
+  --tarot-tier-pd: #b8842a;
+  --tarot-tier-pd-ink: #d4a652;
+  --tarot-tier-vector: #8f7ac8;
+  /* 实体塔罗牌背与古典矢量牌面保留博物馆级烫金质感 */
+  --tarot-back-center: #232842;
+  --tarot-back-mid: #131626;
+  --tarot-back-edge: #0c0e19;
+  --tarot-back-gold: #d9bd88;
+  --tarot-back-border: rgba(217, 189, 136, 0.48);
+  --tarot-back-prompt-bg: rgba(10, 12, 20, 0.8);
+  --tarot-vector-top: #1b1d2b;
+  --tarot-vector-bottom: #11131d;
+  --tarot-vector-ink: #f4eee2;
+  --tarot-vector-muted: #c8bfa8;
+  --tarot-kipper-top: #27343a;
+  --tarot-kipper-bottom: #172026;
+  --tarot-kipper-border: rgba(206, 166, 92, 0.52);
+  --tarot-ren-top: #3c2c16;
+  --tarot-ren-bottom: #24190c;
+  --tarot-ren-gold: #f0cf7a;
+  --tarot-ren-border: rgba(235, 198, 112, 0.62);
+  --tarot-ren-hatch: rgba(229, 192, 104, 0.08);
+  --tarot-scale-border: rgba(255, 250, 236, 0.35);
+  --thoth-accent: #dfbe7d;
+  --thoth-bg-dark: #131423;
+  --tarot-mobile-card-title-size: 11.5px;
+  --tarot-layer-backdrop: 0;
+  --tarot-layer-content: 1;
+  --tarot-layer-seal: 3;
+  --tarot-layer-loupe: 8;
+  --tarot-layer-fan-hover: 20;
+  --tarot-layer-fan-focus: 25;
+  --tarot-swatch-velvet: #1d2136;
+  --tarot-swatch-linen: #dfd2bc;
+  --tarot-swatch-alabaster: #f0f3f8;
+  --tarot-foil-sheen: rgba(246, 224, 174, 0.24);
+  --tarot-major-aura: rgba(229, 203, 154, 0.48);
+  --tarot-breath-ring: rgba(217, 189, 136, 0.22);
+}
+
+/* 宣纸 Paper：温润亚麻丝绸牌垫 + 深胡桃木内框，与暖纸全局无缝衔接 */
+:root[data-theme="paper"]:not([data-xuanyu-tone="snow"]),
+.tarot-altar-surface[data-altar-cloth="linen"] {
+  --tarot-altar-bg: #ebe2d2;
+  --tarot-altar-center: #f5efe2;
+  --tarot-altar-edge: #dfd4be;
+  --tarot-altar-border: #6e5539;
+  --tarot-altar-inner-line: rgba(110, 85, 57, 0.28);
+  --tarot-altar-dot: rgba(110, 85, 57, 0.08);
+  --tarot-altar-ring: rgba(110, 85, 57, 0.06);
+  --tarot-altar-shadow-inset: inset 0 1px 0 rgba(255, 253, 247, 0.85), inset 0 0 28px rgba(92, 68, 40, 0.12);
+  --tarot-foil-gold: #785319;
+  --tarot-foil-gold-bright: #5e3f10;
+  --tarot-foil-gold-contrast: #fdfaf3;
+  --tarot-foil-gold-soft: rgba(120, 83, 25, 0.12);
+  --tarot-foil-gold-line: rgba(110, 85, 57, 0.32);
+  --tarot-foil-gold-strong: rgba(120, 83, 25, 0.56);
+  --tarot-altar-text: #1c1711;
+  --tarot-altar-text-hover: #0e0b08;
+  --tarot-altar-text-secondary: #4a3f32;
+  --tarot-altar-text-muted: #6e6252;
+  --tarot-altar-well: rgba(252, 249, 241, 0.78);
+  --tarot-altar-well-deep: rgba(226, 215, 194, 0.82);
+  --tarot-altar-ghost-bg: rgba(255, 252, 245, 0.72);
+  --tarot-altar-canvas-bg: rgba(235, 225, 206, 0.65);
+  --tarot-altar-canvas-glow: rgba(120, 83, 25, 0.08);
+  --tarot-fixed-center-bg: rgba(252, 248, 239, 0.94);
+  --tarot-card-frame-top: #fcf8ef;
+  --tarot-card-frame-bottom: #f2eadb;
+  --tarot-card-frame-selected-top: #fffdf7;
+  --tarot-card-frame-selected-bottom: #f3e6cf;
+  --tarot-card-frame-border: rgba(110, 85, 57, 0.42);
+  --tarot-card-facedown-bg: #2a2118;
+  --tarot-card-art-bg: #231b13;
+  --tarot-card-shadow: 0 6px 16px rgba(48, 34, 18, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --tarot-card-shadow-hover: 0 10px 22px rgba(48, 34, 18, 0.2), 0 0 0 1px rgba(120, 83, 25, 0.45);
+  --tarot-card-shadow-selected: 0 0 0 1.5px var(--tarot-foil-gold), 0 10px 24px rgba(48, 34, 18, 0.22);
+  --tarot-rev-border: rgba(160, 48, 34, 0.56);
+  --tarot-orient-up: #185c3e;
+  --tarot-orient-up-bg: rgba(24, 92, 62, 0.13);
+  --tarot-orient-up-border: rgba(24, 92, 62, 0.36);
+  --tarot-orient-rev: #a03022;
+  --tarot-orient-rev-bg: rgba(160, 48, 34, 0.13);
+  --tarot-orient-cross: #7e4912;
+  --tarot-orient-cross-bg: rgba(126, 73, 18, 0.14);
+  --tarot-badge-bg: rgba(252, 248, 240, 0.94);
+  --tarot-loupe-bg: rgba(252, 249, 242, 0.97);
+  --tarot-loupe-shadow: 0 14px 30px rgba(40, 28, 16, 0.18);
+  --tarot-fan-shadow: -3px 7px 14px rgba(48, 34, 18, 0.26);
+  --tarot-fan-glow: rgba(120, 83, 25, 0.34);
+  --tarot-gallery-bg-top: #f4ede0;
+  --tarot-gallery-bg-mid: #ebe1cf;
+  --tarot-gallery-bg-edge: #dfd3bc;
+  --tarot-gallery-ai-start: #7c5619;
+  --tarot-gallery-ai-end: #5f4010;
+  --tarot-gallery-ai-hover-start: #8c6320;
+  --tarot-gallery-ai-hover-end: #6d4a14;
+  --tarot-gallery-ai-border: #6e4c16;
+  --tarot-gallery-ai-fg: #fdfaf3;
+  --tarot-tier-pd: #9c6b1c;
+  --tarot-tier-pd-ink: #754e10;
+  --tarot-tier-vector: #5e4896;
+  --tarot-scale-border: rgba(20, 26, 24, 0.22);
+  --tarot-foil-sheen: rgba(255, 244, 214, 0.36);
+  --tarot-major-aura: rgba(154, 105, 24, 0.38);
+  --tarot-breath-ring: rgba(120, 83, 25, 0.2);
+}
+
+/* 素白 Snow：洁净雪花石画廊牌桌 + 精密发丝边框，零暗块突兀感 */
+:root[data-theme="paper"][data-xuanyu-tone="snow"],
+.tarot-altar-surface[data-altar-cloth="alabaster"] {
+  --tarot-altar-bg: #f1f3f7;
+  --tarot-altar-center: #fafbfd;
+  --tarot-altar-edge: #e7eaf1;
+  --tarot-altar-border: #c5cbd6;
+  --tarot-altar-inner-line: rgba(29, 29, 31, 0.08);
+  --tarot-altar-dot: rgba(29, 29, 31, 0.045);
+  --tarot-altar-ring: rgba(123, 89, 27, 0.05);
+  --tarot-altar-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 0 24px rgba(29, 29, 31, 0.04);
+  --tarot-foil-gold: #7b591b;
+  --tarot-foil-gold-bright: #5f4311;
+  --tarot-foil-gold-contrast: #ffffff;
+  --tarot-foil-gold-soft: rgba(123, 89, 27, 0.11);
+  --tarot-foil-gold-line: rgba(29, 29, 31, 0.14);
+  --tarot-foil-gold-strong: rgba(123, 89, 27, 0.48);
+  --tarot-altar-text: #1d1d1f;
+  --tarot-altar-text-hover: #000000;
+  --tarot-altar-text-secondary: #424245;
+  --tarot-altar-text-muted: #636368;
+  --tarot-altar-well: rgba(255, 255, 255, 0.88);
+  --tarot-altar-well-deep: rgba(235, 237, 242, 0.9);
+  --tarot-altar-ghost-bg: rgba(255, 255, 255, 0.86);
+  --tarot-altar-canvas-bg: rgba(240, 242, 247, 0.72);
+  --tarot-altar-canvas-glow: rgba(123, 89, 27, 0.055);
+  --tarot-fixed-center-bg: rgba(255, 255, 255, 0.95);
+  --tarot-card-frame-top: #ffffff;
+  --tarot-card-frame-bottom: #f5f6fa;
+  --tarot-card-frame-selected-top: #ffffff;
+  --tarot-card-frame-selected-bottom: #f2ede2;
+  --tarot-card-frame-border: rgba(29, 29, 31, 0.16);
+  --tarot-card-facedown-bg: #1e2336;
+  --tarot-card-art-bg: #1b1e2c;
+  --tarot-card-shadow: 0 5px 14px rgba(29, 29, 31, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --tarot-card-shadow-hover: 0 10px 22px rgba(29, 29, 31, 0.12), 0 0 0 1px rgba(123, 89, 27, 0.36);
+  --tarot-card-shadow-selected: 0 0 0 1.5px var(--tarot-foil-gold), 0 10px 24px rgba(29, 29, 31, 0.14);
+  --tarot-rev-border: rgba(192, 57, 43, 0.5);
+  --tarot-orient-up: #165e43;
+  --tarot-orient-up-bg: rgba(22, 94, 67, 0.12);
+  --tarot-orient-up-border: rgba(22, 94, 67, 0.34);
+  --tarot-orient-rev: #b83227;
+  --tarot-orient-rev-bg: rgba(184, 50, 39, 0.12);
+  --tarot-orient-cross: #844f14;
+  --tarot-orient-cross-bg: rgba(132, 79, 20, 0.13);
+  --tarot-badge-bg: rgba(255, 255, 255, 0.94);
+  --tarot-loupe-bg: rgba(255, 255, 255, 0.97);
+  --tarot-loupe-shadow: 0 14px 32px rgba(29, 29, 31, 0.14);
+  --tarot-fan-shadow: -3px 7px 14px rgba(29, 29, 31, 0.18);
+  --tarot-fan-glow: rgba(123, 89, 27, 0.28);
+  --tarot-gallery-bg-top: #fafbfd;
+  --tarot-gallery-bg-mid: #f1f3f7;
+  --tarot-gallery-bg-edge: #e6e9f0;
+  --tarot-gallery-ai-start: #0b5245;
+  --tarot-gallery-ai-end: #084238;
+  --tarot-gallery-ai-hover-start: #0e6354;
+  --tarot-gallery-ai-hover-end: #0a4d41;
+  --tarot-gallery-ai-border: #084238;
+  --tarot-gallery-ai-fg: #ffffff;
+  --tarot-tier-pd: #9a6918;
+  --tarot-tier-pd-ink: #724d10;
+  --tarot-tier-vector: #5c4694;
+  --tarot-scale-border: rgba(29, 29, 31, 0.2);
+  --tarot-foil-sheen: rgba(255, 255, 255, 0.54);
+  --tarot-major-aura: rgba(123, 89, 27, 0.34);
+  --tarot-breath-ring: rgba(123, 89, 27, 0.18);
+}
+}

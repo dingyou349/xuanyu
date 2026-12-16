@@ -2,7 +2,7 @@ import { renderWorkspace } from "./helpers/render-workspace";
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { SuZhanPanel } from "../src/renderers/SuZhanPanel";
+import { SuZhanPanel } from "../src/renderers/suzhan/SuZhanPanel";
 import { chooseSelectOption } from "./helpers/select";
 import { ModuleResults } from "../src/ModuleResults";
 import { Su28 } from "../src/platform/suzhan/Su28Helper.js";
@@ -161,12 +161,12 @@ describe("宿盘工作台 · 参考端时间地点和信息栏", () => {
     expect(screen.getByRole("tab", { name: "宫宿" }).getAttribute("aria-selected")).toBe("true");
   });
 
-  it("宿盘盘面和宫宿信息随全局星曜选择更新", async () => {
-    localStorage.setItem("horosa.astro.visibleStars", JSON.stringify(["Moon"]));
+  it("宿盘盘面和宫宿信息独立于西洋占星隐藏星体设置", async () => {
+    localStorage.setItem("xuanyu.astro.visibleStars", JSON.stringify(["Moon"]));
     render(<SuZhanPanel birth={birth} standalone />);
     fireEvent.click(screen.getByRole("tab", { name: "宫宿" }));
     await waitFor(() => expect(screen.getByTestId("suzhan-house-su-lines").textContent).toContain("星曜：月"));
-    expect(screen.getByTestId("suzhan-house-su-lines").textContent).not.toContain("星曜：日");
+    expect(screen.getByTestId("suzhan-house-su-lines").textContent).toContain("星曜：日");
   });
 
   it("提供独立的设置、盘面和信息区域，宫宿与快照切换读取同一结果", async () => {
@@ -241,7 +241,7 @@ describe("宿盘工作台 · 实际结果分发与重算", () => {
       date: birth.date, time: birth.time, zone: birth.zone, lon: birth.lon,
     } } as any} />);
     expect(screen.getByRole("region", { name: "宿盘设置" })).toBeTruthy();
-    expect(screen.getByRole("status").textContent).toMatch(/未取数/);
+    expect(screen.getByRole("status").textContent).toMatch(/暂无数据/);
     expect(invokeRustBackend).not.toHaveBeenCalled();
   });
 });

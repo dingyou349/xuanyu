@@ -1,8 +1,6 @@
 import { getCopy } from "./content";
 import { resolveRoute } from "./routes";
-import { ThemeProvider } from "./theme";
-import { SiteFooter } from "./components/SiteFooter";
-import { SiteHeader } from "./components/SiteHeader";
+import { SiteShell } from "./SiteShell";
 import { About } from "./pages/About";
 import { Changelog } from "./pages/Changelog";
 import { Download } from "./pages/Download";
@@ -43,18 +41,5 @@ export function SiteApp({ pathname }: { pathname: string }) {
       page = <NotFound locale={route.locale} copy={copy} />;
   }
 
-  return (
-    <ThemeProvider>
-      <div id="top" className={`site flex min-h-screen flex-col site--${route.locale} site--page-${route.page}`}>
-        <a className="skip-link" href="#main-content">
-          {copy.nav.skipToContent}
-        </a>
-        <SiteHeader pathname={pathname} locale={route.locale} copy={copy} />
-        <main id="main-content" className="min-w-0 flex-[1_0_auto]" tabIndex={-1}>
-          {page}
-        </main>
-        <SiteFooter pathname={pathname} locale={route.locale} copy={copy} />
-      </div>
-    </ThemeProvider>
-  );
+  return <SiteShell pathname={pathname} route={route} copy={copy} page={page} />;
 }

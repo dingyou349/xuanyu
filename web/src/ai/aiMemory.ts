@@ -11,10 +11,10 @@ export interface AiMemory {
 export interface AiMemoryState { inject: boolean; capture: boolean; items: AiMemory[] }
 export interface AiMemoryRead { state: AiMemoryState; valid: boolean }
 
-export const AI_MEMORY_KEY = 'horosa.ai.memory.v1';
-export const AI_MEMORY_EVENT = 'horosa:ai-memory-changed';
+export const AI_MEMORY_KEY = 'xuanyu.ai.memory.v1';
+const AI_MEMORY_EVENT = 'xuanyu:ai-memory-changed';
 export const AI_MEMORY_TEXT_LIMIT = 200;
-export const AI_MEMORY_CANDIDATE_LIMIT = 50;
+const AI_MEMORY_CANDIDATE_LIMIT = 50;
 const AI_MEMORY_TOTAL_LIMIT = 500;
 const emptyMemory = (): AiMemoryState => ({ inject: false, capture: false, items: [] });
 
@@ -100,11 +100,12 @@ export function addMemoryCandidates(current: AiMemoryState, candidates: AiMemory
 }
 
 /** Only enabled, confirmed entries for the current source, newest first, up to 1500 characters. */
-export function buildMemoryDirective(state: AiMemoryState, subjectCid = '', subjectType: 'chart' | 'case' = 'chart'): string {
+export function buildMemoryDirective(state: AiMemoryState, subjectCid = '', subjectType: 'chart' | 'case' = 'chart', legacyLocalCid = ''): string {
   if (!state.inject) return '';
   const eligible = state.items.filter(item => item.status === 'confirmed' && item.enabled &&
-    (item.subject.type === 'user' || item.subject.type === 'global' || (subjectCid && item.subject.type === subjectType && item.subject.cid === subjectCid)))
-    .slice().sort((a, b) => b.updatedAt - a.updatedAt);
+    (item.subject.type === 'user' || item.subject.type === 'global' ||
+      (item.subject.type === subjectType && (item.subject.cid === subjectCid || item.subject.cid === legacyLocalCid))))
+    .toSorted((a, b) => b.updatedAt - a.updatedAt);
   const lines: string[] = [];
   let used = 0;
   for (const item of eligible) {

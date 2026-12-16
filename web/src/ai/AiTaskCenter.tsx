@@ -1,4 +1,5 @@
-import { OverlayShell } from "@/components/shared/OverlayShell";
+import { OverlayShell } from "@/components/ui/overlay-chrome";
+import { Icon } from "@/design/icons";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { useCallback, useRef } from 'react';
 import { Dialog, DialogOverlay, DialogPopup, DialogPortal, DialogTitle } from '../components/ui/dialog';
@@ -46,7 +47,7 @@ const statusLabels: Record<string, string> = {
 
 function conversationRuns(props: Props): Run[] {
   const sessions = Array.isArray(props.sessions) ? props.sessions : [];
-  const liveId = props.orchestrationRunning ? [...props.currentMessages].reverse().find(message =>
+  const liveId = props.orchestrationRunning ? props.currentMessages.findLast(message =>
     message.orchestration && ['planning', 'running', 'synthesizing'].includes(message.orchestration.status))?.id : undefined;
   const ids = new Set(sessions.map(item => item.id));
   const all = props.currentId && !ids.has(props.currentId)
@@ -80,7 +81,7 @@ export function AiTaskCenter(props: Props) {
     <DialogPortal>
       <DialogOverlay unstyled className="ai-history-overlay" />
       <DialogPopup ref={panelRef} className="ai-side-panel ai-task-center" aria-label="任务中心">
-        <OverlayShell headClassName="ai-resume-heading" bodyClassName="ai-dialog-body" title={<DialogTitle>任务中心</DialogTitle>} close={<ShadcnButton variant="ghost" size="sm" type="button" className="ai-resume-close" onClick={props.onClose} aria-label="关闭任务中心">关闭</ShadcnButton>}>
+        <OverlayShell headClassName="ai-resume-heading" bodyClassName="ai-dialog-body" title={<DialogTitle>任务中心</DialogTitle>} close={<ShadcnButton variant="ghost" size="sm" type="button" className="ai-resume-close" onClick={props.onClose} aria-label="关闭任务中心"><Icon name="close" size={17} /></ShadcnButton>}>
         <p className="ai-side-hint">查看本窗口的分工进度与已保存的分工记录。切换对话会停止当前生成。</p>
         <section aria-label="进行中的任务">
           <h3>进行中 {activeRuns.length ? `(${activeRuns.length})` : ''}</h3>
@@ -97,21 +98,21 @@ export function AiTaskCenter(props: Props) {
               onClick={() => props.onOpenConversation(run.conversationId)} aria-label={`打开分工 ${run.question}`}>打开对话</ShadcnButton>
           </article>) : <p className="ai-side-hint">暂无分工记录。</p>}
         </section>
-        <section aria-label="服务端分析任务">
-          <div className="ai-task-heading"><h3>服务端分析任务</h3>
+        <section aria-label="云端分析任务">
+          <div className="ai-task-heading"><h3>云端分析任务</h3>
             {props.signedIn && props.jobsState !== 'unavailable' && <ShadcnButton unstyled type="button" onClick={props.onRefresh} disabled={props.jobsState === 'loading'}>刷新</ShadcnButton>}
           </div>
-          {props.jobsState === 'unavailable' ? <p className="ai-side-hint">服务端分析任务尚未启用。</p>
-            : !props.signedIn ? <p className="ai-side-hint">登录后查看服务端分析任务。</p>
+          {props.jobsState === 'unavailable' ? <p className="ai-side-hint">云端分析任务尚未启用。</p>
+            : !props.signedIn ? <p className="ai-side-hint">登录后查看云端分析任务。</p>
             : props.jobsState === 'loading' && !jobs.length ? <p className="ai-side-hint" role="status">正在读取任务…</p>
             : props.jobsState === 'error' && !jobs.length ? <p className="ai-side-hint" role="status">任务读取失败，请重试。</p>
             : !jobs.length ? <p className="ai-side-hint">暂无分析任务。</p>
             : <>{props.jobsState === 'error' && <p className="ai-side-hint" role="status">更新失败，显示上次读取的记录。</p>}
               {jobs.map(job => <article className="ai-task-row" key={job.id}>
-                <div><strong>{job.question}</strong><small>{STATE_LABELS[job.status] || job.status}{isJobActive(job) ? ' · 服务端运行' : ''}</small></div>
+                <div><strong>{job.question}</strong><small>{STATE_LABELS[job.status] || job.status}{isJobActive(job) ? ' · 云端运行' : ''}</small></div>
                 <ShadcnButton unstyled type="button" onClick={() => props.onOpenJob(job.id)} aria-label={`查看分析 ${job.question}`}>查看</ShadcnButton>
               </article>)}</>}
-          {props.signedIn && props.jobsState !== 'unavailable' && <p className="ai-side-hint">分析任务保存在当前服务进程中，服务重启后不保留；对话中的分工记录随对话保存。</p>}
+          {props.signedIn && props.jobsState !== 'unavailable' && <p className="ai-side-hint">临时分析任务在服务重启后不会保留；对话中的分工记录会随对话一并保存。</p>}
         </section>
         <ScheduledTasks owner={props.owner} store={scheduledTaskStore} loadRuntime={runtime} isCurrent={current} onSaveResult={props.onSaveScheduledResult}
           loadSources={loadSources} portalContainer={panelRef}

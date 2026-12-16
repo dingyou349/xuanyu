@@ -7,7 +7,7 @@ vi.mock("../src/api", () => ({ publicApi: mocks.publicApi }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke: mocks.nativeInvoke }));
 
 import { useTechniqueCalculation } from "../src/hooks/useTechniqueCalculation";
-import { COMPLETE_MODULE_DIRECTORY } from "../src/components/moduleForm/completeModuleDirectory";
+import { COMPLETE_MODULE_DIRECTORY } from "../src/components/module-form/completeModuleDirectory";
 import { ModuleResults } from "../src/ModuleResults";
 
 /**

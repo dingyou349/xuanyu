@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { KeyValueRow } from "@/components/shared/KeyValueRow";
 import { normalizeStarId } from "../astroSettings/astroSettingsConstants";
 import { isDirectionOnly, type SpaceCoordinate } from "./spaceProjectionModel";
@@ -32,9 +33,25 @@ const LAYER_DESCRIPTIONS = {
   fixed: "恒星星表中的星体，位置随排盘时刻取值。",
 };
 
-export type SpaceHoverBody = Partial<SpaceCoordinate> & { name?: string; layer?: keyof typeof LAYER_DESCRIPTIONS; center?: boolean };
+export type SpaceHoverBody = Partial<SpaceCoordinate> & { name?: string; layer?: keyof typeof LAYER_DESCRIPTIONS; center?: boolean; house?: string };
 
-export function SpaceBodyHint({ body, bodyName }: { body: SpaceHoverBody; bodyName: (id: string) => string }) {
+export function SpaceBodyHint({
+  body,
+  bodyName,
+  selected = false,
+  aspectCount,
+  onFocus,
+  onQuickAsk,
+  onClear,
+}: {
+  body: SpaceHoverBody;
+  bodyName: (id: string) => string;
+  selected?: boolean;
+  aspectCount?: number;
+  onFocus?: () => void;
+  onQuickAsk?: () => void;
+  onClear?: () => void;
+}) {
   const { lon, lat, dist } = body;
   const id = typeof body.id === "string" ? normalizeStarId(body.id) : "";
   const localized = id ? bodyName(id) : "";
@@ -44,17 +61,33 @@ export function SpaceBodyHint({ body, bodyName }: { body: SpaceHoverBody; bodyNa
     ? { lon: lon.toFixed(3), lat: lat.toFixed(3) } : null;
   const distance = !isDirectionOnly({ ...body, id }) && typeof dist === "number" && Number.isFinite(dist)
     ? `${dist.toFixed(5)} AU` : null;
+  const interactive = Boolean(selected && (onFocus || onQuickAsk || onClear));
 
-  return <div className="three-telemetry-hud" data-canvas-glass="dense" role="status" aria-label="星体说明">
-    <div className="flex flex-wrap items-baseline gap-x-2">
+  return <div
+    className="three-telemetry-hud"
+    data-canvas-glass="dense"
+    data-selected={selected ? "true" : undefined}
+    data-interactive={interactive ? "true" : undefined}
+    role="status"
+    aria-label="星体说明"
+  >
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <strong className="hud-title">{title}</strong>
-      {body.center && <span>观测中心</span>}
+      {body.center && <span className="space-hud-badge">观测中心</span>}
+      {selected && <span className="space-hud-badge is-locked">已锁定</span>}
+      {typeof aspectCount === "number" && aspectCount > 0 && <span className="space-hud-badge is-aspect">{aspectCount} 相位</span>}
     </div>
     <p className="m-0 leading-relaxed">{description}</p>
     {angles && <dl className="m-0">
       <KeyValueRow as="div" className="py-0" label="黄经" value={`${angles.lon}°`} />
       <KeyValueRow as="div" className="py-0" label="黄纬" value={`${angles.lat}°`} />
+      {body.house && <KeyValueRow as="div" className="py-0" label="宫位" value={body.house} />}
       {distance && <KeyValueRow as="div" className="py-0" label="距离" value={distance} />}
     </dl>}
+    {interactive && <div className="space-hud-actions">
+      {onFocus && <Button size="sm" variant="outline" type="button" aria-label={`聚焦 ${title}`} onClick={onFocus}>聚焦</Button>}
+      {onQuickAsk && <Button size="sm" variant="outline" type="button" aria-label={`✦ 问此星 ${title}`} onClick={onQuickAsk}>✦ 问此星</Button>}
+      {onClear && <Button size="sm" variant="ghost" type="button" aria-label="清除星体选中" onClick={onClear}>关闭</Button>}
+    </div>}
   </div>;
 }

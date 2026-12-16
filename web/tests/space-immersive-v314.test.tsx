@@ -40,4 +40,32 @@ describe('三维星盘页内展开', () => {
     view.rerender(<TechniqueVisibility.Provider value><SpaceChart result={result} /></TechniqueVisibility.Provider>);
     expect(screen.getByRole('button', { name: '展开 3D 星盘' })).not.toHaveFocus();
   });
+
+  it('支持 F 快捷键切换展开状态，并在输入控件聚焦时忽略快捷键', () => {
+    const view = render(<TechniqueVisibility.Provider value><SpaceChart result={result} controls={<input aria-label="测试输入框" />} /></TechniqueVisibility.Provider>);
+    const input = screen.getByRole('textbox', { name: '测试输入框' });
+    input.focus();
+    fireEvent.keyDown(input, { key: 'f' });
+    expect(view.container.querySelector('.space-chart')).not.toHaveClass('is-immersive');
+
+    input.blur();
+    fireEvent.keyDown(window, { key: 'f' });
+    expect(view.container.querySelector('.space-chart')).toHaveClass('is-immersive');
+    fireEvent.keyDown(window, { key: 'F' });
+    expect(view.container.querySelector('.space-chart')).not.toHaveClass('is-immersive');
+  });
+
+  it('支持 Space 切换自动漫游与左右方向键步进选中天体并触发遥测卡', () => {
+    const view = render(<TechniqueVisibility.Provider value><SpaceChart result={result} /></TechniqueVisibility.Provider>);
+    const roamBtn = view.getByRole('button', { name: /漫游/ });
+    expect(roamBtn).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.keyDown(window, { key: ' ' });
+    expect(roamBtn).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    const hud = view.getByRole('status', { name: '星体说明' });
+    expect(hud).toHaveAttribute('data-selected', 'true');
+    expect(hud).toHaveTextContent('太阳');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(view.queryByRole('status', { name: '星体说明' })).toBeNull();
+  });
 });

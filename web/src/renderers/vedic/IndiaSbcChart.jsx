@@ -10,7 +10,7 @@ import { Button as ShadcnButton } from '../../components/ui/button';
 import './india-stage.css';
 
 // 自有 SCU 键(🔴 不改动 INDIA_CHART_SCU_KEYS —— chartSCU.test.js 三盘 block 须逐字不变)
-export const INDIA_SBC_SCU_KEYS = ['value', 'height', 'focusRef', 'label'];
+const INDIA_SBC_SCU_KEYS = ['value', 'height', 'focusRef', 'label'];
 
 const CELL = 11;                       // 99 / 9
 

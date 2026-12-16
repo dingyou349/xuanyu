@@ -1,5 +1,10 @@
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { IDBFactory } from "fake-indexeddb";
 import App from "../src/App";
@@ -12,7 +17,7 @@ import { chooseSelectOption } from "./helpers/select";
 let lateSave: (() => void) | undefined;
 vi.mock("../src/ResultPanel", async () => {
   const { LiuYaoNativeBoard } = await import("../src/renderers/liuyao/LiuYaoNativeBoard");
-  const { TechniqueQuickFunctionsProvider } = await import("../src/components/result/TechniqueQuickFunctions");
+  const { TechniqueQuickFunctionsProvider } = await import("../src/components/workbench/TechniqueQuickFunctions");
   return { ResultPanel: ({chart, onOpenAi, onLiuyaoWorkspaceChange, onLiuyaoSaveParams}: any) =>
     <><button onClick={() => { lateSave = () => onLiuyaoSaveParams(chart, {...chart.params, options:{liuyaoSettings:"迟到旧盘"}}); }}>记录旧保存回调</button>
       <TechniqueQuickFunctionsProvider kind={chart.kind} onOpenAi={onOpenAi}>
@@ -32,7 +37,7 @@ const chart = (settings?: string) => ({ kind:"guazhan", name:"合成事盘", cor
     options:{castMode:"number", numberValue:"123456", ...(settings === undefined ? {} : {liuyaoSettings:settings})}}, result:{} } as any);
 
 beforeEach(() => {
-  sessionStorage.clear(); localStorage.clear(); __resetTechniqueSnapshots(); lateSave = undefined;
+  sessionStorage.clear(); localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); lateSave = undefined;
   vi.stubGlobal("indexedDB", new IDBFactory());
   vi.stubGlobal("fetch", async () => Response.json([]));
 });
@@ -40,7 +45,7 @@ afterEach(() => { __resetTechniqueSnapshots(); vi.restoreAllMocks(); vi.unstubAl
 
 function open(value: any) {
   saveWorkbenchView("case-view", {chart:value, provenance:{origin:"anonymous"}});
-  history.replaceState({horosa:{page:"chart", step:"result", viewId:"case-view", menu:"cnyibu", subtab:"guazhan"}}, "", "/#chart/result/cnyibu/guazhan");
+  history.replaceState({xuanyu:{page:"chart", step:"result", viewId:"case-view", menu:"guazhan"}}, "", "/#chart/result/guazhan");
   render(<App />);
 }
 
@@ -52,8 +57,8 @@ it("直接保存未编辑的六爻盘时，档案携带当时流派和已成卦"
   value.params.lateZiHourUseNextDay = 0;
   open(value);
   expect(await screen.findByLabelText("六爻流派预设")).toHaveAttribute("data-value", "yiyin");
-  const top = screen.getByTestId("topbar-actions");
-  fireEvent.click(within(top).getByRole("button", {name:"保存"}));
+  const top = screen.getByTestId("studio-command-bar");
+  fireEvent.click(within(top).getAllByRole("button", {name:"保存"}).at(-1)!);
   fireEvent.click(await screen.findByRole("button", {name:"保存到本地"}));
   await screen.findByText(/本地已保存/);
   const [saved] = await archiveRepository.listLocal();
@@ -67,7 +72,7 @@ it("直接保存未编辑的六爻盘时，档案携带当时流派和已成卦"
 it("坏事盘设置不能作为当前有效六爻盘保存", async () => {
   open(chart("{损坏"));
   await screen.findAllByText(/事盘设置无效/);
-  fireEvent.click(within(screen.getByTestId("topbar-actions")).getByRole("button", {name:"保存"}));
+  fireEvent.click(within(screen.getByTestId("studio-command-bar")).getAllByRole("button", {name:"保存"}).at(-1)!);
   await waitFor(() => expect(screen.getByText(/当前六爻尚未成盘/)).toBeInTheDocument());
   expect(screen.queryByRole("dialog", {name:"保存档案"})).toBeNull();
   expect(await archiveRepository.listLocal()).toHaveLength(0);
@@ -94,11 +99,11 @@ it("切换盘后迟到的旧保存数据不能覆盖新盘", async () => {
   open(first);
   expect(await screen.findByLabelText("六爻流派预设")).toHaveAttribute("data-value", "yiyin");
   fireEvent.click(screen.getByRole("button", {name:"记录旧保存回调"}));
-  const route = {page:"chart", step:"result", viewId:"other-view", menu:"cnyibu", subtab:"guazhan"};
-  act(() => { history.pushState({horosa:route}, "", location.href); window.dispatchEvent(new PopStateEvent("popstate")); });
+  const route = {page:"chart", step:"result", viewId:"other-view", menu:"guazhan"};
+  act(() => { history.pushState({xuanyu:route}, "", location.href); window.dispatchEvent(new PopStateEvent("popstate")); });
   await waitFor(() => expect(screen.getByLabelText("六爻流派预设")).toHaveAttribute("data-value", "mangpai"));
   act(() => lateSave?.());
-  fireEvent.click(within(screen.getByTestId("topbar-actions")).getByRole("button", {name:"保存"}));
+  fireEvent.click(within(screen.getByTestId("studio-command-bar")).getAllByRole("button", {name:"保存"}).at(-1)!);
   fireEvent.click(await screen.findByRole("button", {name:"保存到本地"}));
   await screen.findByText(/本地已保存/);
   const [saved] = await archiveRepository.listLocal();

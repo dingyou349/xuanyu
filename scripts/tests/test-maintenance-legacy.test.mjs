@@ -28,7 +28,7 @@ test('拒绝错误时间、重复、目录穿越和跨测试范围的清单', ()
   assert.throws(() => legacyEvent({ ...manifest, observedAt: 'unknown' }, 'web'));
   assert.throws(() => legacyEvent({ ...manifest, files: [manifest.files[0], manifest.files[0]] }, 'web'));
   assert.throws(() => legacyEvent({ ...manifest, files: [{ file: 'web/tests/../../outside.test.ts' }] }, 'web'));
-  assert.throws(() => legacyEvent({ ...manifest, files: [{ file: 'backend/cloud-node/test/a.test.ts' }] }, 'web'));
+  assert.throws(() => legacyEvent({ ...manifest, files: [{ file: 'backend/cloud-go/internal/a_test.go' }] }, 'web'));
   assert.throws(() => legacyEvent({ ...manifest, files: [] }, 'web'));
 });
 

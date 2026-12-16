@@ -1,13 +1,14 @@
-import { placeFrom, validPlace, liurenBirthRequest, liurenBirthYear } from '../renderers/liureng/liurenSource';
+import { placeFrom, validPlace, liurenBirthRequest, liurenBirthYear } from '../renderers/liuren/liurenSource';
 import { readJinKouBirth } from '../platform/jinkou/birth';
 import { astroYear } from '../platform/calendar/civilCalendar';
 import { buildJinKouRunYear } from '../platform/jinkou/runYear';
 
 type Outcome = { status: 'ready' | 'missing'; content: string };
+type DataRecord = Record<string, unknown>;
 const missing = (reason: unknown): Outcome => ({ status: 'missing', content: `未提供：${reason instanceof Error ? reason.message : String(reason)}` });
 const cancelled = (signal?: AbortSignal) => { if (signal?.aborted) throw Error('计算已取消'); };
 const branches = Array.from('子丑寅卯辰巳午未申酉戌亥');
-const obj = (value: unknown): Record<string, any> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, any> : {};
+const obj = (value: unknown): DataRecord => value && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : {};
 const bit = (value: unknown) => value === true || value === 1 || value === '1' ? true : value === false || value === 0 || value === '0' ? false : null;
 const display = (value: unknown) => typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
 const timeWithSeconds = (value: string) => /^\d{1,2}:\d{2}$/.test(value) ? `${value}:00` : value;
@@ -22,10 +23,10 @@ const required = ['schoolYueJiang', 'schoolGuiTable', 'schoolGuiPan', 'panShi', 
   'yuejiang', 'zhanshi', 'after23NewDay', 'lateZiHourUseNextDay'];
 
 /** Old cases may contain genuine backend rows without the workspace's school settings. */
-function savedRows(params: Record<string, any>, pan: Record<string, any>, note: string): Outcome {
+function savedRows(params: DataRecord, pan: DataRecord, note: string): Outcome {
   const columns = obj(pan.ganzhi);
   const pillars = ['year', 'month', 'day', 'time'].map(key => display(columns[key]));
-  const rows = pan.rows as Record<string, any>[];
+  const rows = (Array.isArray(pan.rows) ? pan.rows : []).map(obj);
   const lines = rows.map(row => [row.label, row.ganZhi || row.content, row.shenjiang, row.element || row.elem, row.power, row.nayin]
     .map(display).filter(Boolean).join(' · '));
   const yong = obj(pan.yongYao);
@@ -36,23 +37,27 @@ function savedRows(params: Record<string, any>, pan: Record<string, any>, note: 
 }
 
 /** Saved parameters are authoritative; never borrow missing schools from localStorage or another case. */
-export async function buildSavedJinkouContext(chart: any, signal?: AbortSignal): Promise<Outcome> {
+export async function buildSavedJinkouContext(chart: unknown, signal?: AbortSignal): Promise<Outcome> {
   try {
     cancelled(signal);
-    if (chart?.recordType !== 'case' || chart?.kind !== 'jinkou') throw Error('不是可确认的金口诀事盘');
-    const params = obj(chart.params), pan = obj(chart.result), options = obj(params.options);
+    const chartRec = obj(chart);
+    if (chartRec.recordType !== 'case' || chartRec.kind !== 'jinkou') throw Error('不是可确认的金口诀事盘');
+    const params = obj(chartRec.params), pan = obj(chartRec.result), options = obj(params.options);
     const place = placeFrom(params);
     if (!validPlace(place)) throw Error('存档缺少有效的起课时间、时区或地点');
     const columns = obj(pan.ganzhi);
     const ganzi = /^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]$/;
     if (pan.source !== 'kinjinkou' || !['year', 'month', 'day', 'time'].every(key => ganzi.test(display(columns[key]))) ||
-        !branches.includes(pan.difen) || !Array.isArray(pan.rows) || pan.rows.length !== 4 ||
-        pan.rows.some((row: any, i: number) => row?.label !== ['人元', '贵神', '将神', '地分'][i] || !display(row.ganZhi || row.content)) ||
-        display(pan.rows[3].content || pan.rows[3].ganZhi) !== pan.difen)
+        !branches.includes(String(pan.difen || '')) || !Array.isArray(pan.rows) || pan.rows.length !== 4 ||
+        pan.rows.some((rawRow: unknown, i: number) => {
+          const row = obj(rawRow);
+          return row.label !== ['人元', '贵神', '将神', '地分'][i] || !display(row.ganZhi || row.content);
+        }) ||
+        display(obj(pan.rows[3]).content || obj(pan.rows[3]).ganZhi) !== pan.difen)
       throw Error('保存的金口诀四位不完整或地分不一致');
     if (!display(pan.dateStr) || !display(pan.timeStr)) throw Error('保存盘面缺少计算时间');
     for (const [key, allowed] of Object.entries(choices)) {
-      if (options[key] !== undefined && !(allowed as readonly string[]).includes(options[key])) throw Error(`存档选项 ${key} 无效`);
+      if (options[key] !== undefined && !(allowed as readonly unknown[]).includes(options[key])) throw Error(`存档选项 ${key} 无效`);
     }
     for (const key of ['after23NewDay', 'lateZiHourUseNextDay'])
       if (options[key] !== undefined && bit(options[key]) === null) throw Error(`存档选项 ${key} 无效`);
@@ -67,14 +72,14 @@ export async function buildSavedJinkouContext(chart: any, signal?: AbortSignal):
     if (options.jinkouBirth !== undefined && typeof options.jinkouBirth !== 'string') throw Error('存档的问测人资料无效');
     if (options.diFenInput !== undefined && typeof options.diFenInput !== 'string') throw Error('存档的地分输入无效');
     const basis = options.timeBasis;
-    const clock = `${place.date} ${timeWithSeconds(place.time)}`, resultTime = `${pan.dateStr} ${timeWithSeconds(pan.timeStr)}`;
+    const clock = `${place.date} ${timeWithSeconds(place.time)}`, resultTime = `${pan.dateStr} ${timeWithSeconds(String(pan.timeStr))}`;
     if (basis === 'direct' && clock !== resultTime) throw Error('保存盘面与起课时间不一致');
     if (basis === 'trueSolar' && (!pan.realSunTime || display(pan.realSunTime) !== resultTime)) throw Error('保存盘面与真太阳时不一致');
     if (!basis && clock !== resultTime) throw Error('存档没有足够的时间口径确认盘面');
     const birth = options.jinkouBirth ? readJinKouBirth(options.jinkouBirth) : null;
     if (options.jinkouBirth && (!birth || !validPlace(birth))) throw Error('存档的问测人出生资料无效');
     if (options.jinkouBirth) {
-      const savedBirth = JSON.parse(options.jinkouBirth);
+      const savedBirth = obj(JSON.parse(options.jinkouBirth));
       for (const key of ['after23NewDay', 'lateZiHourUseNextDay'])
         if (savedBirth[key] !== undefined && typeof savedBirth[key] !== 'boolean') throw Error('存档的问测人换日口径无效');
     }
@@ -95,19 +100,20 @@ export async function buildSavedJinkouContext(chart: any, signal?: AbortSignal):
     const calendarParams = { ...eventParams, options: { timeAlg: basis === 'trueSolar' ? 0 : 1,
       after23NewDay: bit(options.after23NewDay), lateZiHourUseNextDay: bit(options.lateZiHourUseNextDay) } };
     const [calendar, astro, birthResult] = await Promise.allSettled([
-      calculateChartNative<any>({ kind: 'liureng-gods', name: '金口诀同课', params: calendarParams }),
-      calculateChartNative<any>({ kind: 'astrology', name: '金口诀同课', params: eventParams, fullAstrology: true }),
-      birth ? calculateChartNative<any>({ ...liurenBirthRequest(birth), name: '金口诀问测人' }) : Promise.resolve(null),
+      calculateChartNative<DataRecord>({ kind: 'liureng-gods', name: '金口诀同课', params: calendarParams }),
+      calculateChartNative<DataRecord>({ kind: 'astrology', name: '金口诀同课', params: eventParams, fullAstrology: true }),
+      birth ? calculateChartNative<DataRecord>({ ...liurenBirthRequest(birth), name: '金口诀问测人' }) : Promise.resolve(null),
     ]);
     cancelled(signal);
     if (calendar.status === 'rejected') throw calendar.reason;
     if (birthResult.status === 'rejected') throw birthResult.reason;
-    const raw = calendar.value?.result?.liureng, nongli = raw?.nongli;
-    const hour = branches.find(branch => String(nongli?.time || '').includes(branch));
-    if (!nongli?.dayGanZi || !nongli?.monthGanZi || !nongli?.jiedelta || !hour || !raw?.fourColumns) throw Error('未取得完整同课四柱与节气');
+    const raw = obj(obj(calendar.value?.result).liureng), nongli = obj(raw.nongli);
+    const hour = branches.find(branch => String(nongli.time || '').includes(branch));
+    if (!nongli.dayGanZi || !nongli.monthGanZi || !nongli.jiedelta || !hour || !raw.fourColumns) throw Error('未取得完整同课四柱与节气');
     if (basis === 'trueSolar' && nongli.birth !== resultTime) throw Error('保存真太阳时与重新计算结果不一致');
-    const birthGanZi = birth ? liurenBirthYear(birthResult.value?.result?.liureng) : '';
-    const eventGanZi = raw.fourColumns?.year?.ganzi || nongli.yearGanZi || nongli.yearJieqi || nongli.year;
+    const birthGanZi = birth ? liurenBirthYear(obj(birthResult.value?.result).liureng) : '';
+    const fourCols = obj(raw.fourColumns);
+    const eventGanZi = obj(fourCols.year).ganzi || nongli.yearGanZi || nongli.yearJieqi || nongli.year;
     const runyear = birth && birthYear !== null ? buildJinKouRunYear({ birthYear: astroYear(birthYear), eventYear: astroYear(eventYear),
       birthGanZi, eventGanZi, gender: birth.gender }) : null;
     const wuxing = !options.wuxingChoice || options.wuxingChoice === 'auto' ? GanZiWuXing[String(nongli.dayGanZi).charAt(0)] : options.wuxingChoice;
@@ -115,7 +121,7 @@ export async function buildSavedJinkouContext(chart: any, signal?: AbortSignal):
     const schools = { schoolYueJiang: options.schoolYueJiang, schoolGuiTable: options.schoolGuiTable, schoolGuiPan: options.schoolGuiPan,
       panShi: options.panShi, soilChangSheng: options.soilChangSheng };
     const diFen = options.difen === 'auto' ? hour : options.difen;
-    const diurnal = astro.status === 'fulfilled' ? astro.value?.result?.chart?.isDiurnal : null;
+    const diurnal = astro.status === 'fulfilled' ? obj(obj(astro.value?.result).chart).isDiurnal : null;
     const gender = birth?.gender === 'female' ? 0 : birth?.gender === 'male' ? 1 : -1;
     const local = buildJinKouData(raw, { ...schools, diFen, yueJiang: options.yuejiang, zhanShi: options.zhanshi,
       guirengType: 0, isDiurnal: typeof diurnal === 'boolean' ? diurnal : null, wuxing, topicKey: options.topicKey || '',
@@ -123,10 +129,10 @@ export async function buildSavedJinkouContext(chart: any, signal?: AbortSignal):
       benMing: birthGanZi.charAt(1), birthGanZi, gender, age });
     const defaultSchools = schools.schoolYueJiang === 'zhongqi' && schools.schoolGuiTable === 'shiwu' &&
       schools.schoolGuiPan === 'di' && schools.panShi === 'yang' && schools.soilChangSheng === 'shen';
-    const pillarsAligned = ['year', 'month', 'day', 'time'].every(key => columns[key] === raw.fourColumns[key]?.ganzi);
+    const pillarsAligned = ['year', 'month', 'day', 'time'].every(key => columns[key] === obj(fourCols[key]).ganzi);
     const diFenAligned = pan.difen === diFen;
     const data = defaultSchools && pillarsAligned && diFenAligned ? normalizeKinjinkouData(pan, local) : local;
-    if (!data?.ready || !Array.isArray(data.rows) || data.rows.length !== 4 || data.rows.some((row: any) => !row?.label || !row?.content))
+    if (!data?.ready || !Array.isArray(data.rows) || data.rows.length !== 4 || data.rows.some((row: unknown) => { const r = obj(row); return !r.label || !r.content; }))
       throw Error('重算未取得完整的金口诀四位');
     const snapshotNongli = basis === 'direct' ? (({ birth: _birth, ...rest }) => rest)(nongli) : nongli;
     const text = buildJinKouSnapshotText({ ...params, lat: place.latitude, lon: place.longitude },

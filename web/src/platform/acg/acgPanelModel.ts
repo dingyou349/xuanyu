@@ -18,16 +18,13 @@ import { convertLatToStr, convertLonToStr } from "../../planetarium/planetariumH
 /** 原版后端路由（AcgController#/location/acg、/location/acgpoint）。移动端由本机 Rust 引擎承接同名端点。 */
 export const ACG_ROUTE = "/location/acg";
 export const ACG_POINT_ROUTE = "/location/acgpoint";
-export const ACG_EVENT_ROUTE = "/location/acgevent";
 
-/** 本机引擎说明（面板与测试共用一句真话）。 */
+/** 本机引擎说明。 */
 export const ACG_BACKEND_NOTE =
-  "ACG 行星线由本机原生 Rust 引擎实算（原版 astrostudy/acg/ACGraph.py 逐函数移植 + Swiss Ephemeris，端点 /location/acg）。"
-  + "非原生环境或引擎返回失败时一律「未取数」，不以近似算法、示例或估算值冒充。";
+  "ACG 行星线由天文星历精确计算；当前环境或计算服务未就绪时暂无数据。";
 
 export const ACG_POINT_NOTE =
-  "落点分析（此地迁移四轴/宫尖/敏感点）与世运事件同为本机原生端点（/location/acgpoint、/location/acgevent）。"
-  + "无响应或未命中即为「未取数」，不伪造命中。";
+  "落点分析（此地迁移四轴、宫尖与敏感点）与世运事件需连接计算服务；未命中或未响应时暂无数据。";
 
 export const ACG_ANGLE_ORDER = ["mc", "ic", "asc", "desc"] as const;
 export type AcgAngle = (typeof ACG_ANGLE_ORDER)[number];
@@ -349,5 +346,3 @@ export function acgLineRows(data: AcgData, lines: Iterable<string>): AcgLineRow[
   }
   return rows;
 }
-
-export { Angles, AstroLines, getAllLines };

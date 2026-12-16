@@ -2,7 +2,7 @@
 //!
 //! 为什么在这里重复 crate 自己的单测：\`scripts/ci/m0.sh\` 只跑
 //! \`cargo test --manifest-path rust/server-rs/Cargo.toml --test ...\`，跑不到
-//! \`rust/horosa-tarot\` 的 \`#[cfg(test)]\`。门禁必须有独立的失败入口，否则 oracle 被改坏也没人知道。
+//! \`rust/xuanyu-tarot\` 的 \`#[cfg(test)]\`。门禁必须有独立的失败入口，否则 oracle 被改坏也没人知道。
 //!
 //! 真值来源（不是本测试自造）：桌面端 JS 原引擎录制，参考源 sha256 见
 //! docs/parity/2026-10-10-tarot-reading-core-source-golden.md:20-22（spreads.js）与
@@ -10,7 +10,7 @@
 //! oracle 文件本身也带 source sha 字段，本测试同时钉住字段值，参考源一漂移就红。
 //!
 //! 负例（手工验证，默认路径读仓库 oracle）：
-//!   mkdir -p /tmp/tarot-tampered && cp rust/horosa-tarot/test-data/tarot-*-original-oracle.json /tmp/tarot-tampered/
+//!   mkdir -p /tmp/tarot-tampered && cp rust/xuanyu-tarot/test-data/tarot-*-original-oracle.json /tmp/tarot-tampered/
 //!   篡改 /tmp/tarot-tampered/tarot-draw-original-oracle.json 里任意 expected[].cardId
 //!   TAROT_ORACLE_OVERRIDE=/tmp/tarot-tampered cargo test --offline \
 //!     --manifest-path rust/server-rs/Cargo.toml --test tarot_conclusions   # 必须 FAILED
@@ -20,8 +20,8 @@ use std::path::PathBuf;
 
 use serde_json::{json, Value};
 
-const DRAW_ORACLE: &str = "rust/horosa-tarot/test-data/tarot-draw-original-oracle.json";
-const SHUFFLE_ORACLE: &str = "rust/horosa-tarot/test-data/tarot-shuffle-original-oracle.json";
+const DRAW_ORACLE: &str = "rust/xuanyu-tarot/test-data/tarot-draw-original-oracle.json";
+const SHUFFLE_ORACLE: &str = "rust/xuanyu-tarot/test-data/tarot-shuffle-original-oracle.json";
 
 const DRAW_CASES: usize = 429;
 const SHUFFLE_CASES: usize = 290;
@@ -97,7 +97,7 @@ fn tarot_draw_429_original_cases_match_crate_oracle() {
             "usesReversals": c["opts"]["usesReversals"],
             "pReversed": c["opts"]["pReversed"],
         });
-        let got = horosa_tarot::tarot_draw_engine::compute_tarot_spread_draw(&params)
+        let got = xuanyu_tarot::tarot_draw_engine::compute_tarot_spread_draw(&params)
             .unwrap_or_else(|e| panic!("draw 计算失败 spread={spread} seed={seed}: {e}"));
         assert_eq!(got["spreadType"], c["spreadType"], "spread={spread} seed={seed}: spreadType 回显不一致");
         assert_eq!(got["seed"], c["seed"], "spread={spread} seed={seed}: seed 回显不一致");
@@ -119,7 +119,7 @@ fn tarot_draw_429_original_cases_match_crate_oracle() {
         }
         checked_draws += draws.len();
         // 确定性：同参数二次调用必须逐字节相同（禁止内部用时间/随机数）。
-        let again = horosa_tarot::tarot_draw_engine::compute_tarot_spread_draw(&params)
+        let again = xuanyu_tarot::tarot_draw_engine::compute_tarot_spread_draw(&params)
             .unwrap_or_else(|e| panic!("draw 二次计算失败 spread={spread} seed={seed}: {e}"));
         assert_eq!(again, got, "spread={spread} seed={seed}: 同参数二次调用结果不稳定");
     }
@@ -163,7 +163,7 @@ fn tarot_shuffle_290_and_legacy_29_match_crate_oracle() {
             "usesReversals": c["opts"]["usesReversals"],
             "pReversed": c["opts"]["pReversed"],
         });
-        let got = horosa_tarot::tarot_shuffle_engine::compute_tarot_shuffle(&params)
+        let got = xuanyu_tarot::tarot_shuffle_engine::compute_tarot_shuffle(&params)
             .unwrap_or_else(|e| panic!("shuffle 计算失败 seed={seed} size={size}: {e}"));
         assert_eq!(
             got, c["expected"],
@@ -171,7 +171,7 @@ fn tarot_shuffle_290_and_legacy_29_match_crate_oracle() {
             c["opts"]
         );
         checked_cards += got["order"].as_array().map(Vec::len).unwrap_or(0);
-        let again = horosa_tarot::tarot_shuffle_engine::compute_tarot_shuffle(&params)
+        let again = xuanyu_tarot::tarot_shuffle_engine::compute_tarot_shuffle(&params)
             .unwrap_or_else(|e| panic!("shuffle 二次计算失败 seed={seed} size={size}: {e}"));
         assert_eq!(again, got, "seed={seed} size={size}: 同参数二次调用结果不稳定");
     }
@@ -180,7 +180,7 @@ fn tarot_shuffle_290_and_legacy_29_match_crate_oracle() {
     assert_eq!(legacy.len(), SHUFFLE_LEGACY, "legacy 例数应为 {SHUFFLE_LEGACY}");
     for c in legacy {
         let seed = c["seed"].as_str().expect("legacy seed 必须是字符串");
-        let got = horosa_tarot::tarot_shuffle_engine::compute_tarot_shuffle(&json!({ "seed": seed }))
+        let got = xuanyu_tarot::tarot_shuffle_engine::compute_tarot_shuffle(&json!({ "seed": seed }))
             .unwrap_or_else(|e| panic!("legacy shuffle 计算失败 seed={seed}: {e}"));
         assert_eq!(got, c["expected"], "legacy seed={seed}（缺省 78 张/反转开）与原始 oracle 不一致");
         // legacy 默认 size=78。

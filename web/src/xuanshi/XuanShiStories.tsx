@@ -1,7 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { BookOpenText, Clock3 } from "lucide-react";
 import { KeyValueRow } from "@/components/shared/KeyValueRow";
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
+import { SafeHtml } from "@/components/shared/SafeHtml";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { fetchStories, fetchStory, formatCount, type StoryItem } from "./dataService";
@@ -97,18 +98,20 @@ export default function XuanShiStories({ ui, openStorySlug, onHome, onPersist }:
     return () => { active = false; };
   }, [filters]);
 
+  const storySeal = (icon?: string | null) => (icon && /[\u4e00-\u9fff]/.test(icon) ? icon : undefined);
+
   if (detail.isOpen) {
     const story = detail.response?.data;
     const title = story?.title || "专题详情";
     return (
       <div className="xuanshi-archive xuanshi-archive--stories">
         <XuanShiArchiveHeader title={title} titleRef={detail.titleRef} backLabel="返回专题" onBack={detail.close}
-          seal={story?.cover_icon || (story ? Array.from(title)[0] : undefined)}
+          seal={storySeal(story?.cover_icon) || (story ? Array.from(title)[0] : undefined)}
           subtitle={story?.subtitle} summary={story?.summary}
           meta={story && <StoryMetadata story={story} />}
           action={story && <XuanShiStar item={{ kind: "story", ref: story.slug, title, subtitle: story.dynasty || story.period_label || "" }} />} />
         {story ? <StoryReading story={story} /> : detail.response?.error
-          ? <ResultFeedback error={`载入失败：${detail.response.error}`} action={
+          ? <ResultFeedback error="专题详情载入失败，请稍后重试。" action={
               <Button type="button" size="field" variant="outline" onClick={detail.retry}>重试</Button>
             } />
           : <ResultFeedback loading loadingText="载入故事…" />}
@@ -135,14 +138,14 @@ export default function XuanShiStories({ ui, openStorySlug, onHome, onPersist }:
           {!loading && !error && <span className="xuanshi-archive-count" role="status">{formatCount(items.length)} 篇专题</span>}
         </header>
         {loading ? <ResultFeedback loading loadingText="载入专题…" />
-          : error ? <ResultFeedback error={`载入失败：${error}`} action={
+          : error ? <ResultFeedback error="专题目录载入失败，请稍后重试。" action={
               <Button type="button" size="field" variant="outline" onClick={() => setFilters({ ...filters })}>重试</Button>
             } />
           : !items.length ? <ResultFeedback empty="没有符合条件的专题" />
           : <ul className="xuanshi-archive-entries">
               {items.map(story => (
                 <XuanShiArchiveEntry key={story.slug || story.id} slug={story.slug} title={story.title}
-                  seal={story.cover_icon || undefined} summary={story.summary || story.subtitle}
+                  seal={storySeal(story.cover_icon)} summary={story.summary || story.subtitle}
                   onOpen={() => detail.open(story.slug, true)} meta={<StoryMetadata story={story} catalog />} />
               ))}
             </ul>}
@@ -187,7 +190,7 @@ function StoryReading({ story }: { story: StoryRecord }) {
       </nav>}
       <div className="xuanshi-archive-reading">
         <Card as="article" aria-label="专题正文" className="xuanshi-archive-panel xuanshi-archive-body">
-          {html ? <div className="xuanshi-prose xuanshi-archive-prose" dangerouslySetInnerHTML={{ __html: html }} />
+          {html ? <SafeHtml className="xuanshi-prose xuanshi-archive-prose" html={html} />
             : <ResultFeedback compact empty="暂无正文" />}
         </Card>
         {(facts.length > 0 || sources.length > 0 || tags.length > 0) && (

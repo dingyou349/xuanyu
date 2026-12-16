@@ -140,7 +140,7 @@ export function buildLrChartLite(geoParams, options, dateStr, timeStr){
 		gender: 1,
 		//  恒真太阳(0):主六壬页 gods 请求不带 timeAlg=后端恒真太阳口径(真机实抓),
 		// 扫描对齐主页所见;此档不入工作台参数区(拨了主页不跟=假自由度,死开关律)
-		timeAlg: 0,
+		timeAlg: o.timeAlg === 1 || o.timeAlg === '1' ? 1 : 0,
 		after23NewDay: o.after23NewDay !== undefined ? o.after23NewDay : defaultAfter23NewDay(),	//  默认=全局日界**现值**(主六壬页同源;曾写死 0/1 两轮各错半边,复审 F8 定谳动态读)
 		lateZiHourUseNextDay: o.lateZiHourUseNextDay !== undefined ? o.lateZiHourUseNextDay : 1,
 	});

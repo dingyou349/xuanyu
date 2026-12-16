@@ -65,40 +65,45 @@ describe("共享媒体查询订阅", () => {
 });
 
 describe("responsive shell", () => {
-  it("switches between the mobile tab bar and the desktop sidebar on resize", () => {
+  it("switches between the mobile slide-out drawer shell and the desktop sidebar on resize", () => {
     const media = controllableMedia(false);
     vi.stubGlobal("matchMedia", () => media.query);
 
     const view = mountShell();
-    expect(view.container.querySelector(".xy-sidebar")).toBeNull();
-    expect(view.container.querySelector(".xy-tabbar")).toBeTruthy();
+    expect(view.container.querySelector(".xy-study-rail")).toBeNull();
+    expect(view.container.querySelector(".xy-mobile-bar")).toBeTruthy();
+    expect(view.container.querySelector(".xy-tabbar")).toBeNull();
+    expect(screen.getByRole("button", { name: "打开导航侧栏" })).toBeTruthy();
     const footerMark = screen.getByRole("contentinfo").querySelector("img");
     expect(footerMark).toHaveAttribute("alt", "");
     const brandSource = footerMark!.getAttribute("src");
     expect(brandSource).toMatch(/^data:image\/svg\+xml[,;]/);
-    expect(screen.getByRole("button", { name: "观象首页" }).querySelector("img")).toHaveAttribute("src", brandSource);
 
     act(() => {
-      media.set(true);
+      media.set(true, true);
       window.dispatchEvent(new Event("resize"));
     });
-    expect(view.container.querySelector(".xy-tabbar")).toBeNull();
-    expect(view.container.querySelector(".xy-sidebar")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "玄语首页" }).querySelector("img")).toHaveAttribute("src", brandSource);
+    expect(view.container.querySelector(".xy-mobile-bar")).toBeNull();
+    expect(view.container.querySelector(".xy-study-rail")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "返回玄语首页" }).querySelector("img")).toHaveAttribute("src", brandSource);
 
     act(() => {
-      media.set(false);
+      media.set(false, true);
       window.dispatchEvent(new Event("resize"));
     });
-    expect(view.container.querySelector(".xy-tabbar")).toBeTruthy();
-    expect(view.container.querySelector(".xy-sidebar")).toBeNull();
+    expect(view.container.querySelector(".xy-mobile-bar")).toBeTruthy();
+    expect(view.container.querySelector(".xy-study-rail")).toBeNull();
   });
 
-  it("keeps the sidebar collapse control reachable on desktop", () => {
+  it("keeps the desktop study sidebar navigation reachable on desktop", () => {
     const media = controllableMedia(true);
     vi.stubGlobal("matchMedia", () => media.query);
     mountShell();
-    expect(screen.getByRole("button", { name: "收起侧栏" })).toBeTruthy();
+    expect(screen.getByRole("complementary", { name: "主导航侧栏" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "问策" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "排盘" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "历典" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "档案" })).toBeTruthy();
   });
 });
 

@@ -3,7 +3,7 @@ import { fixedStarOrbParamsFor } from '../renderers/astroClassical/classicalChar
 import { readVoidClassical } from '../renderers/astroSettings/astroInfoDisplayStore';
 import { buildClassicalAnalysisSection } from './original/astro/astroAiSnapshot';
 
-type Data = Record<string, any>;
+type Data = Record<string, unknown>;
 export { astroMountSettingsFingerprint } from './astroMountSettings';
 
 /** Bound the optional analysis wait; cancellation is never treated as a successful mount. */
@@ -50,7 +50,8 @@ export async function loadAstroClassicalAnalysis(
   try {
     const body = { _v: 'cls1', ...params, ...fixedStarOrbParamsFor(params),
       ...(readVoidClassical() ? { voidClassical: true } : {}) };
-    const response: Data = await waitForAnalysis(invokeUniversalBackendRpc('astroextra/analysis', body), signal);
+    const responseRaw = await waitForAnalysis(invokeUniversalBackendRpc('astroextra/analysis', body), signal);
+    const response = responseRaw && typeof responseRaw === 'object' ? (responseRaw as Data) : {};
     if (signal?.aborted) throw Error('计算已取消');
     if (response?.ResultCode != null && Number(response.ResultCode) !== 0) return { content, complete: false };
     const analysis = response?.Result ?? response;

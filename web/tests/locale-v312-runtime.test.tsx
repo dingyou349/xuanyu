@@ -40,7 +40,7 @@ describe("v3.12 display-only script runtime", () => {
       <textarea aria-label="笔记" defaultValue={source.note} placeholder="输入笔记" />
       <div contentEditable suppressContentEditableWarning>输入内容</div>
       <pre><code>const note = '真实干支'</code></pre>
-      <div className="horosa-script-keep">张三 → 張三</div>
+      <div className="xuanyu-script-keep">张三 → 張三</div>
       <p>{source.note}</p>
       <button onClick={() => save(JSON.stringify(source))}>保存</button>
     </div>);

@@ -16,7 +16,7 @@
 import { parseBaziLongitude } from "../baziOfflineCivilOriginal";
 
 export type ZiWeiTimeAlg = 0 | 1;
-export type ZiWeiLateZi = "zi_chu" | "zi_zheng" | "midnight_split" | "dual";
+export type ZiWeiLateZi = "zi_chu" | "zi_zheng" | "midnight_split" | "dual" | "quanshu_hai";
 export type ZiWeiLeapMonth = "mid_split" | "next" | "prev";
 export type ZiWeiYearBoundary = "lunar_1_1" | "lichun";
 export type ZiWeiTianmaBasis = "month" | "year";
@@ -37,7 +37,7 @@ export const DEFAULT_ZIWEI_ENGINE_OPTIONS: Readonly<ZiWeiEngineOptions> = Object
   lateZi: "zi_zheng",
   leapMonth: "mid_split",
   yearBoundary: "lunar_1_1",
-  tianmaBasis: "month",
+  tianmaBasis: "year",
   chartType: 1,
 });
 
@@ -76,7 +76,7 @@ export const ZIWEI_ENGINE_OPTION_KEYS: readonly ZiWeiOptionKey[] = [
 ];
 
 /** 只影响安星/年界/时支、需要走本地 TS 引擎重排的键（chartType 纯显示，不在此列）。 */
-export const ZIWEI_CALCULATION_OPTION_KEYS: readonly ZiWeiOptionKey[] = [
+const ZIWEI_CALCULATION_OPTION_KEYS: readonly ZiWeiOptionKey[] = [
   "timeAlg",
   "lateZi",
   "leapMonth",
@@ -85,7 +85,7 @@ export const ZIWEI_CALCULATION_OPTION_KEYS: readonly ZiWeiOptionKey[] = [
 ];
 
 const TIME_ALG_VALUES: readonly ZiWeiTimeAlg[] = [0, 1];
-const LATE_ZI_VALUES: readonly ZiWeiLateZi[] = ["zi_chu", "zi_zheng", "midnight_split", "dual"];
+const LATE_ZI_VALUES: readonly ZiWeiLateZi[] = ["zi_chu", "zi_zheng", "midnight_split", "dual", "quanshu_hai"];
 const LEAP_MONTH_VALUES: readonly ZiWeiLeapMonth[] = ["mid_split", "next", "prev"];
 const YEAR_BOUNDARY_VALUES: readonly ZiWeiYearBoundary[] = ["lunar_1_1", "lichun"];
 const TIANMA_BASIS_VALUES: readonly ZiWeiTianmaBasis[] = ["month", "year"];
@@ -99,6 +99,7 @@ const LATE_ZI_ALIASES: Record<string, ZiWeiLateZi> = {
   zizheng: "zi_zheng",
   midnight_split: "midnight_split",
   dual: "dual",
+  quanshu_hai: "quanshu_hai",
   // 原版 'global'＝沿用全局日界；本仓无全局日界，落回现有口径（0 点换日）。
   global: "zi_zheng",
 };
@@ -219,7 +220,7 @@ export function ziweiNeedsLocalEngine(options: Partial<ZiWeiEngineOptions> | und
 }
 
 /** 返回偏离默认口径的键（供 UI 如实标注「本地引擎已接管」）。 */
-export function ziweiActiveEngineKeys(options: Partial<ZiWeiEngineOptions> | undefined): ZiWeiOptionKey[] {
+function ziweiActiveEngineKeys(options: Partial<ZiWeiEngineOptions> | undefined): ZiWeiOptionKey[] {
   const o = { ...DEFAULT_ZIWEI_ENGINE_OPTIONS, ...(options || {}) };
   return ZIWEI_CALCULATION_OPTION_KEYS.filter(
     (key) => o[key] !== DEFAULT_ZIWEI_ENGINE_OPTIONS[key],

@@ -1,0 +1,326 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ============================================================================
+ * 全牌系仪式台样式（Act 1–4）：牌系微标、指示牌、桌面旋洗/过手洗、三指定牌、
+ * YHVH 四界切、真实几何/矩阵/36宫迷你阵形、首逆翻牌台与实体牌录入网格
+ * ============================================================================ */
+
+/* ---------- 牌系仪轨胶囊与守护提示 ---------- */
+.tarot-ritual-lineage-badge,
+.tarot-ritual-pool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--xy-radius-full);
+  border: 0;
+  background: var(--tarot-foil-gold-soft);
+  color: var(--tarot-foil-gold);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.tarot-ritual-guard-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 600px;
+  padding: 8px 14px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--tarot-foil-gold-line);
+  background: var(--tarot-altar-well);
+  color: var(--tarot-altar-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.tarot-picker-lineage-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.tarot-picker-lineage-pill {
+  padding: 1px 6px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  color: var(--xy-text-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* ---------- Act 1 · 内嵌指示牌选择器 ---------- */
+.tarot-ritual-sig-collapsed {
+  display: flex;
+  justify-content: center;
+}
+
+.tarot-ritual-sig-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 680px;
+  padding: 12px 16px;
+  border-radius: var(--xy-radius-lg);
+  border: 1px solid var(--tarot-altar-border);
+  background: var(--tarot-altar-well);
+  text-align: left;
+}
+
+.tarot-ritual-sig-card.is-required {
+  border-color: var(--tarot-foil-gold-line);
+}
+
+.tarot-ritual-sig-card.is-missing {
+  border-color: var(--tarot-foil-gold);
+  box-shadow: 0 0 18px var(--tarot-fan-glow);
+}
+
+.tarot-ritual-sig-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tarot-ritual-sig-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--tarot-altar-text);
+}
+
+.tarot-ritual-sig-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tarot-ritual-sig-resolved {
+  padding: 2px 9px;
+  border-radius: var(--xy-radius-full);
+  background: var(--tarot-foil-gold-soft);
+  color: var(--tarot-foil-gold);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.tarot-ritual-sig-warn {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tarot-orient-rev);
+}
+
+.tarot-ritual-sig-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--tarot-altar-border);
+  background: transparent;
+  color: var(--tarot-altar-text-secondary);
+  cursor: pointer;
+}
+
+.tarot-ritual-court-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tarot-ritual-court-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tarot-ritual-court-suit {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tarot-altar-text-secondary);
+  text-align: center;
+}
+
+.tarot-ritual-court-btns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.tarot-ritual-auto-sig {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tarot-ritual-zodiac-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.tarot-ritual-court-btn {
+  padding: 5px 6px;
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid var(--tarot-altar-border);
+  background: var(--tarot-altar-ghost-bg);
+  color: var(--tarot-altar-text-secondary);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color var(--xy-fast) var(--xy-ease), background-color var(--xy-fast) var(--xy-ease);
+}
+
+.tarot-ritual-court-btn.is-active {
+  border-color: var(--tarot-foil-gold);
+  background: var(--tarot-foil-gold-soft);
+  color: var(--tarot-foil-gold);
+  font-weight: 600;
+}
+
+/* ---------- Act 2 · 法式桌面旋洗 (Brassage) 与 文艺复兴过手洗 (Overhand) ---------- */
+.tarot-shuffle-pool-badge {
+  font-size: 11.5px;
+  color: var(--tarot-altar-text-secondary);
+}
+
+.tarot-shuffle-stage.is-style-brassage.is-active .tarot-shuffle-card.is-brassage-0 { animation: tarotBrassageOrbit0 0.86s var(--xy-ease-spring) 1 both; }
+.tarot-shuffle-stage.is-style-brassage.is-active .tarot-shuffle-card.is-brassage-1 { animation: tarotBrassageOrbit1 0.86s var(--xy-ease-spring) 0.04s 1 both; }
+.tarot-shuffle-stage.is-style-brassage.is-active .tarot-shuffle-card.is-brassage-2 { animation: tarotBrassageOrbit2 0.86s var(--xy-ease-spring) 0.08s 1 both; }
+.tarot-shuffle-stage.is-style-brassage.is-active .tarot-shuffle-card.is-brassage-3 { animation: tarotBrassageOrbit3 0.86s var(--xy-ease-spring) 0.12s 1 both; }
+.tarot-shuffle-stage.is-style-brassage.is-active .tarot-shuffle-card.is-brassage-4 { animation: tarotBrassageOrbit4 0.86s var(--xy-ease-spring) 0.16s 1 both; }
+.tarot-shuffle-stage.is-style-brassage.is-active .tarot-shuffle-card.is-brassage-5 { animation: tarotBrassageOrbit5 0.86s var(--xy-ease-spring) 0.2s 1 both; }
+.tarot-shuffle-stage.is-style-brassage.is-active .tarot-shuffle-card.is-brassage-6 { animation: tarotBrassageOrbit6 0.86s var(--xy-ease-spring) 0.1s 1 both; }
+
+.tarot-shuffle-deck-btn.is-style-overhand,
+.tarot-shuffle-deck-btn.is-style-brassage {
+  padding: 26px 56px;
+}
+
+@keyframes tarotBrassageOrbit0 { 0%, 100% { transform: translate3d(0, 0, 0) rotateZ(0deg); } 45% { transform: translate3d(-66px, -16px, 16px) rotateZ(-24deg); } }
+@keyframes tarotBrassageOrbit1 { 0%, 100% { transform: translate3d(0, 0, 0) rotateZ(0deg); } 45% { transform: translate3d(68px, -14px, 18px) rotateZ(22deg); } }
+@keyframes tarotBrassageOrbit2 { 0%, 100% { transform: translate3d(0, 0, 0) rotateZ(0deg); } 48% { transform: translate3d(-52px, 18px, 22px) rotateZ(18deg); } }
+@keyframes tarotBrassageOrbit3 { 0%, 100% { transform: translate3d(0, 0, 0) rotateZ(0deg); } 48% { transform: translate3d(54px, 18px, 24px) rotateZ(-18deg); } }
+@keyframes tarotBrassageOrbit4 { 0%, 100% { transform: translate3d(0, 0, 0) rotateZ(0deg); } 50% { transform: translate3d(-24px, -20px, 30px) rotateZ(12deg); } }
+@keyframes tarotBrassageOrbit5 { 0%, 100% { transform: translate3d(0, 0, 0) rotateZ(0deg); } 50% { transform: translate3d(24px, 18px, 26px) rotateZ(-12deg); } }
+@keyframes tarotBrassageOrbit6 { 0%, 100% { transform: translate3d(0, 0, 8px) rotateZ(0deg); } 50% { transform: translate3d(0, 0, 42px) rotateZ(180deg) scale(0.96); } }
+
+.tarot-shuffle-stage.is-style-overhand.is-active .tarot-shuffle-card.is-overhand-0 { animation: tarotOverhandDropUp 0.84s var(--xy-ease-spring) 1 both; }
+.tarot-shuffle-stage.is-style-overhand.is-active .tarot-shuffle-card.is-overhand-1 { animation: tarotOverhandDropDown 0.84s var(--xy-ease-spring) 0.08s 1 both; }
+.tarot-shuffle-stage.is-style-overhand.is-active .tarot-shuffle-card.is-overhand-2 { animation: tarotOverhandDropUp 0.84s var(--xy-ease-spring) 0.16s 1 both; }
+.tarot-shuffle-stage.is-style-overhand.is-active .tarot-shuffle-card.is-overhand-3 { animation: tarotOverhandDropDown 0.84s var(--xy-ease-spring) 0.22s 1 both; }
+.tarot-shuffle-stage.is-style-overhand.is-active .tarot-shuffle-card.is-overhand-4 { animation: tarotCascadeCenterLift 0.84s var(--xy-ease-spring) 0.12s 1 both; }
+
+@keyframes tarotOverhandDropUp {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  45% { transform: translate3d(-34px, -20px, 32px) rotateZ(-5deg); }
+}
+
+@keyframes tarotOverhandDropDown {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  45% { transform: translate3d(34px, 16px, 24px) rotateZ(5deg); }
+}
+
+/* ---------- Act 2B · 三指定牌 (Fingers of Fate) ---------- */
+.tarot-fingers-ribbon,
+.tarot-anchor-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 6px;
+  max-width: 720px;
+}
+
+.tarot-finger-card-btn,
+.tarot-anchor-card-btn {
+  position: relative;
+  width: 58px;
+  height: 94px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+  transition: translate 0.26s var(--xy-ease-spring), rotate 0.42s var(--xy-ease-spring), opacity 0.2s var(--xy-ease);
+}
+
+.tarot-finger-card-inner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: var(--tarot-card-shadow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tarot-finger-card-btn:hover:not(:disabled),
+  .tarot-anchor-card-btn:hover:not(:disabled) {
+    translate: 0 -10px;
+  }
+}
+
+.tarot-finger-card-btn.is-inverted {
+  rotate: 180deg;
+  translate: 0 -12px;
+  border-color: var(--tarot-orient-rev);
+  box-shadow: 0 0 18px var(--tarot-fan-glow);
+}
+
+.tarot-finger-seal {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  rotate: 180deg;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 5px;
+  border-radius: var(--xy-radius-full);
+  background: var(--tarot-foil-gold);
+  color: var(--tarot-foil-gold-contrast);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tarot-anchor-card-btn.is-picked {
+  opacity: 0.26;
+  translate: 0 -16px;
+  pointer-events: none;
+}
+
+/* ---------- Act 3 · YHVH 四界切牌 ---------- */
+.tarot-yhvh-direction-hint {
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--tarot-foil-gold);
+}
+
+.tarot-cut-piles.is-yhvh-four {
+  gap: clamp(10px, 2.5vw, 24px);
+  flex-wrap: wrap;
+}
+
+.tarot-cut-hebrew-glyph {
+  font-family: var(--xy-font-display);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--tarot-foil-gold);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .tarot-shuffle-stage.is-style-brassage.is-active .tarot-shuffle-card, .tarot-shuffle-stage.is-style-overhand.is-active .tarot-shuffle-card { animation: none; }
+  .tarot-finger-card-btn, .tarot-anchor-card-btn { transition: none; }
+}
+}

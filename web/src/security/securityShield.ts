@@ -26,6 +26,30 @@ export interface SecurityShieldOptions {
   onDevToolsDetected?: () => void;
 }
 
+export type FrameGuardDecision = "allow" | "redirect" | "hide";
+
+export interface FrameGuardTarget {
+  self: unknown;
+  top: { location: { origin: string } } | null;
+  location: { origin: string };
+}
+
+/**
+ * 判定当前窗口是否处于合法同源嵌载中（与 nginx `frame-ancestors 'self'` 一致）：
+ * - 顶层窗口或同源父级：放行（`"allow"`）
+ * - 跨源且可写顶层：跳出重定向（`"redirect"`）
+ * - 跨源访问被同源策略阻断：隐藏正文（`"hide"`）
+ */
+export function evaluateFrameGuard(win: FrameGuardTarget): FrameGuardDecision {
+  try {
+    if (!win.top || win.self === win.top) return "allow";
+    if (win.top.location.origin === win.location.origin) return "allow";
+    return "redirect";
+  } catch {
+    return "hide";
+  }
+}
+
 let isInitialized = false;
 
 export function initSecurityShield(options: SecurityShieldOptions = {}) {
@@ -53,13 +77,14 @@ export function initSecurityShield(options: SecurityShieldOptions = {}) {
 
   // 1. 防点击劫持 (Anti-Clickjacking)
   if (preventFraming && typeof window !== "undefined") {
-    try {
-      if (window.self !== window.top && window.top) {
-        // 若被未经许可的外部 iframe 嵌套，将页面顶层重定向至本站
+    const decision = evaluateFrameGuard(window);
+    if (decision === "redirect" && window.top) {
+      try {
         window.top.location.href = window.self.location.href;
+      } catch {
+        // Ignore cross-origin redirect failure
       }
-    } catch {
-      // 跨域 iframe 阻断访问顶层时，隐藏自身或跳出
+    } else if (decision === "hide") {
       try {
         if (document.body) {
           document.body.style.display = "none";
@@ -77,7 +102,7 @@ export function initSecurityShield(options: SecurityShieldOptions = {}) {
       const descStyle =
         "color: #94a3b8; font-size: 12px; line-height: 1.5; font-family: -apple-system, BlinkMacSystemFont, sans-serif;";
 
-      console.log("%c⚠ 玄语安全系统 (Horosa Security Shield) 保护中", bannerStyle);
+      console.log("%c⚠ 玄语安全系统保护中", bannerStyle);
       console.log(
         "%c本软件受专利、著作权与多层反逆向安全机制保护。请勿在此尝试执行未授权脚本、注入攻击或爬取核心排盘算力。",
         descStyle
@@ -207,9 +232,10 @@ export function initSecurityShield(options: SecurityShieldOptions = {}) {
 export function isAutomationEnvironment(): boolean {
   if (typeof window === "undefined") return false;
   try {
-    const nav = window.navigator as any;
+    const nav = window.navigator as Navigator & { webdriver?: boolean };
     if (nav?.webdriver) return true;
-    if ((window as any)._phantom || (window as any).__nightmare) return true;
+    const win = window as Window & { _phantom?: unknown; __nightmare?: unknown };
+    if (win._phantom || win.__nightmare) return true;
   } catch {}
   return false;
 }

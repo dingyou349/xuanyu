@@ -5,6 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { AstroSolarLunarReturnOriginalPanel } from '../src/direction/AstroSolarLunarReturnOriginalPanel';
 import { AstroGivenYearOriginalPanel } from '../src/direction/AstroGivenYearOriginalPanel';
+import { writeAstroWheelVisualStyle } from '../src/renderers/astro/astroWheelVisualStore';
 
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock('../src/direction/astroPredictiveNativeRpc', () => ({ invokeAstroPredictiveNative: rpc }));
@@ -24,6 +25,7 @@ const result = {
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
+  writeAstroWheelVisualStyle('classical');
   rpc.mockReset().mockResolvedValue({ ...result, secLuneReturn: result });
 });
 
@@ -40,11 +42,11 @@ it.each([
       await screen.findByLabelText('流年显示');
       chooseSelectValue('流年显示',view === '天象盘' ? 'singlechart' : 'nautalchart');
       await waitFor(() => expect(document.querySelector(`.direction-return-wheel[aria-label="${view}"] svg > circle`))
-        .toHaveAttribute('stroke', 'var(--theme-ring-stroke, #C2A05A)'));
+        .toHaveAttribute('stroke', 'var(--theme-ring-stroke, #C6A772)'));
     } else {
       await changeReturnViewAfterReady(view);
       const outerRing = document.querySelector('.direction-return-wheel svg > circle');
-      expect(outerRing).toHaveAttribute('stroke', 'var(--theme-ring-stroke, #C2A05A)');
+      expect(outerRing).toHaveAttribute('stroke', 'var(--theme-ring-stroke, #C6A772)');
     }
   }
 });

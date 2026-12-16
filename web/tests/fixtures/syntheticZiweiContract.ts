@@ -18,7 +18,7 @@ export async function syntheticZiweiContract(kind: string, payload: any) {
       ZWSchool.school = 'beipai';
       ZWSihuaCustom.override = null;
     }
-    const chart = { ...calcZiwei(birth, { ...p.options, lateZi: 'global', yearBoundary: 'lunar_1_1', lifeMasterBy: 'year_branch', includeBazi: true }),
+    const chart = { ...calcZiwei(birth, { tianmaBasis: 'month', ...p.options, lateZi: 'global', yearBoundary: 'lunar_1_1', lifeMasterBy: 'year_branch', includeBazi: true }),
       birth: `${p.date} ${p.time}` };
     return { result: { chart, houses: chart.houses, patterns: detectPatterns(chart) } };
   } finally {

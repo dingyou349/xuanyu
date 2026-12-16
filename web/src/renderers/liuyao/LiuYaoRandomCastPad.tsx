@@ -2,17 +2,14 @@ import { Button as ShadcnButton } from "@/components/ui/button";
 import { REDUCED_MOTION } from "@/design/motion";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
-import { randYao } from "../../platform/liuyao/GuaConst.js";
-import { yarrowYaoFromRoll } from "../../platform/liuyao/LiuYaoConst.js";
-import { randomInt } from "../../platform/castRandom";
 import { TechniqueVisibility } from "../../pages/technique/TechniqueVisibility";
-import type { ManualLiuYaoCast } from "../../platform/liuyao/moreCast";
-import { XQModal } from "../../components/xq-ui/XQModal";
+import { rollLiuyaoFrame, settleLiuyaoFrame, type ManualLiuYaoCast, type RandomLiuyaoFrame, type RandomLiuyaoLine } from "../../platform/liuyao/moreCast";
+import { AppModal } from "../../components/ui/adaptive-dialog";
 import { LIUYAO_LINE_NAMES as names } from "./LiuYaoCastControls";
 
 type Target = "all" | number;
-type Line = { value: number; change: boolean };
-type Draft = Array<Line | null>;
+type Line = RandomLiuyaoLine;
+type Draft = RandomLiuyaoFrame;
 type Run = { target: Target; basis: Draft; preview: Draft; algorithm: "coins" | "yarrow" };
 export type LiuYaoCastPreview = { lines: Draft; target: Target | null };
 
@@ -20,11 +17,6 @@ function validCast(cast: ManualLiuYaoCast | null): cast is ManualLiuYaoCast {
   return !!cast && cast.lines.length === 6 && cast.lines.every(value => value === 0 || value === 1)
     && cast.moving.every(position => Number.isInteger(position) && position >= 1 && position <= 6);
 }
-function rollFrame(basis: Draft, target: Target, algorithm: Run["algorithm"]): Draft {
-  const roll = () => algorithm === "yarrow" ? yarrowYaoFromRoll(randomInt(16)) : randYao();
-  return basis.map((line, index) => target === "all" || target === index ? roll() : line);
-}
-
 export type LiuYaoRandomCastHandle = { toggleAll: () => void; cancel: () => void };
 type Props = {
   cast: ManualLiuYaoCast | null; castMode: string; castSignature: string; timeSignature: string;
@@ -74,7 +66,7 @@ export const LiuYaoRandomCastPad = forwardRef<LiuYaoRandomCastHandle, Props>(fun
       const current = running.current;
       if (!current) return;
       let preview;
-      try { preview = rollFrame(current.basis, current.target, current.algorithm); }
+      try { preview = rollLiuyaoFrame(current.basis, current.target, current.algorithm); }
       catch (cause) { stopOnFailure(cause); return; }
       if (preview.every((line, index) =>
         line?.value === current.preview[index]?.value && line?.change === current.preview[index]?.change)) return;
@@ -92,7 +84,7 @@ export const LiuYaoRandomCastPad = forwardRef<LiuYaoRandomCastHandle, Props>(fun
       : Array<Line | null>(6).fill(null));
     setError("");
     try {
-      const next: Run = { target, basis, algorithm: randomAlgo, preview: rollFrame(basis, target, randomAlgo) };
+      const next: Run = { target, basis, algorithm: randomAlgo, preview: rollLiuyaoFrame(basis, target, randomAlgo) };
       running.current = next;
       setRun(next);
       onPreviewChange?.({ lines: next.preview, target });
@@ -102,7 +94,7 @@ export const LiuYaoRandomCastPad = forwardRef<LiuYaoRandomCastHandle, Props>(fun
     const current = running.current;
     if (!current) return;
     let lines;
-    try { lines = rollFrame(current.basis, current.target, current.algorithm); }
+    try { lines = settleLiuyaoFrame(current.preview, current.target, current.algorithm); }
     catch (cause) { stopOnFailure(cause); return; }
     running.current = null;
     setRun(null);
@@ -146,12 +138,12 @@ export const LiuYaoRandomCastPad = forwardRef<LiuYaoRandomCastHandle, Props>(fun
         {visible.map((line, index) => <span key={names[index]}>{names[index]}：{line ? `${line.value ? "阳" : "阴"}${line.change ? "动" : "静"}` : "未定"}</span>)}
       </div>}
       {draft?.some(line => line === null) && !run && <span className="xy-liuyao-hint">六爻全部落定后才生成盘面。</span>}
-      <XQModal open={pending !== null} title="覆盖当前卦象？" okText="覆盖并随机" cancelText="取消"
+      <AppModal open={pending !== null} title="覆盖当前卦象？" okText="覆盖并随机" cancelText="取消"
         finalFocus={() => trigger.current} onClose={() => setPending(null)} onOk={() => {
           const target = pending;
           setPending(null);
           if (target !== null) start(target);
-        }}>当前卦为非时间卦，随机起卦将覆盖它。</XQModal>
+        }}>当前卦为非时间卦，随机起卦将覆盖它。</AppModal>
     </div>
   );
 });

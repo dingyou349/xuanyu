@@ -14,11 +14,23 @@ export class MundaneChartUnavailableError extends Error {
   }
 }
 
-export async function fetchChart(params: any, _opts?: { cache?: boolean }): Promise<{ Result: any } | null> {
-  const res: any = await calculateChartNative({
+export interface MundaneChartPayload {
+  chart: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+interface NativeChartEnvelope {
+  result?: MundaneChartPayload | null;
+}
+
+export async function fetchChart(
+  params: Record<string, unknown> | object | null | undefined,
+  _opts?: { cache?: boolean },
+): Promise<{ Result: MundaneChartPayload } | null> {
+  const res = await calculateChartNative<NativeChartEnvelope>({
     kind: "astrology",
     name: "世俗盘",
-    params: params || {},
+    params: (params && typeof params === "object" ? params : {}) as Record<string, unknown>,
     fullAstrology: true,
     chartDefaults: "derived",
   });
@@ -26,5 +38,3 @@ export async function fetchChart(params: any, _opts?: { cache?: boolean }): Prom
   if (!result || !result.chart) throw new MundaneChartUnavailableError("原生起盘未返回星盘");
   return { Result: result };
 }
-
-export default { fetchChart };

@@ -1,36 +1,25 @@
-import { beforeEach, describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { AIPanel } from "../src/AIPanel";
-import { streamChatCompletion } from "../src/aiModelService";
-import { chooseSelectValue } from "./helpers/select";
-import { openAiTechniqueDetails } from "./helpers/aiWorkspaceNavigation";
-import { getDynamicSubtitle, NOVICE_MASTER_PROMPT } from "../src/ai/AiChatStreamView";
-import { PROMPT_INSPIRATIONS } from "../src/ai/aiConstants";
+import { getDefaultCustomConfig, saveStoredCustomConfig, setStoredAiMode, streamChatCompletion } from "../src/aiModelService";
+import { openAiHistory, openAiSettingsDialog, openAiTechniqueDetails, closeAiTechniqueDetails } from "./helpers/aiWorkspaceNavigation";
+import { getDynamicSubtitle } from "../src/ai/AiChatStreamView";
 import { MobileDashboardPortal } from "../src/MobileDashboardPortal";
 
-// Mock API calls
-vi.mock("../src/api", () => ({
+vi.mock("../src/api", async importOriginal => ({
+  ...await importOriginal<typeof import("../src/api")>(),
   api: vi.fn().mockImplementation((url: string) => {
     if (url.includes("/ai/status")) {
       return Promise.resolve({
         configured: true,
-        providerLabel: "平台内置大模型 (免登直用)",
+        providerLabel: "平台内置大模型",
         model: "DeepSeek-V3 / 星平合参专业模型",
       });
     }
     if (url.includes("/charts/summaries")) {
-      return Promise.resolve([
-        {
-          id: "chart-1",
-          name: "李相赫",
-          kind: "astrology",
-          params: { date: "1996-05-07" },
-        },
-      ]);
+      return Promise.resolve([{ id: "chart-1", name: "李相赫", kind: "astrology", params: { date: "1996-05-07" } }]);
     }
-    if (url.includes("/ai/analyses")) {
-      return Promise.resolve([]);
-    }
+    if (url.includes("/ai/analyses")) return Promise.resolve([]);
     return Promise.resolve({});
   }),
   getSessionGeneration: vi.fn(() => 1),
@@ -42,7 +31,10 @@ vi.mock("../src/aiModelService", async (importOriginal) => {
   return { ...actual, streamChatCompletion: vi.fn(async () => "模拟场景回复") };
 });
 
-beforeEach(() => { localStorage.clear(); vi.mocked(streamChatCompletion).mockClear(); });
+beforeEach(() => {
+  localStorage.clear();
+  vi.mocked(streamChatCompletion).mockReset().mockResolvedValue("模拟场景回复");
+});
 
 describe("AI 工作台界面与挂载交互", () => {
   const dummyChart = {
@@ -55,220 +47,169 @@ describe("AI 工作台界面与挂载交互", () => {
     aspects: [],
   };
 
-  it("renders the current conversation and keeps the season in the opening", () => {
+  it("renders the opening stage with subject context and history drawer entry", async () => {
     render(<AIPanel currentChart={dummyChart as any} />);
-    const title = screen.getByRole("group", { name: "当前问策会话" });
-    expect(within(title).getByRole("heading", { name: "新对话" })).toBeVisible();
-    expect(within(screen.getByRole("region", { name: "对话分析工作台" })).getByRole("img", { name: /个节气/ })).toBeVisible();
-    expect(screen.getByRole("button", { name: "打开对话历史" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "灵枢智能体开场引导" })).toBeVisible();
+    expect(screen.getByText("李相赫")).toBeVisible();
+    await openAiHistory();
+    expect(screen.getByRole("dialog", { name: "对话历史" })).toBeVisible();
   });
 
   it("switches models through the composer and exposes technique categories in settings", async () => {
+    saveStoredCustomConfig(getDefaultCustomConfig());
+    setStoredAiMode("custom");
     render(<AIPanel currentChart={dummyChart as any} />);
-    const trigger=screen.getByRole("button", { name: "选择模型和推理程度" });
+    const trigger = screen.getByRole("button", { name: "切换推演模型" });
     fireEvent.click(trigger);
-    await screen.findByRole("combobox", { name: "对话模型" });
-    chooseSelectValue("对话模型", "platform");
-    expect(trigger).toHaveTextContent("本机规则引擎");
-    chooseSelectValue("对话模型", "model:deepseek-chat");
-    expect(trigger).toHaveTextContent("deepseek-chat");
+    const configBtn = await screen.findByRole("button", { name: "配置模型" });
+    expect(configBtn).toBeVisible();
     fireEvent.click(trigger);
-    await waitFor(()=>expect(screen.queryByRole("combobox", { name: "对话模型" })).toBeNull());
-    const dialog=await openAiTechniqueDetails();
-    for(const name of ["全部", "西洋", "东方", "印占", "数算"]) {
+
+    const dialog = await openAiTechniqueDetails();
+    for (const name of ["全部", "西洋", "东方", "印占", "数算"]) {
       expect(within(dialog).getByRole("radio", { name })).toBeTruthy();
     }
   });
 
-  it("adds foil to question shortcuts and keeps them as editable drafts", () => {
+  it("shows service cards, prefills/submits prompts, and opens subject, technique, and model setup", async () => {
     render(<AIPanel currentChart={dummyChart as any} />);
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(/.+/);
-    expect(screen.queryByText(/基于多模型混合推演与 Apple Intelligence 空间拟态交互/)).toBeNull();
-    const suggestions = within(screen.getByRole("region", { name: "提问建议" })).getAllByRole("button");
-    const book = screen.getByRole("button", { name: /拟定节气命书问题/ });
-    expect(suggestions).toHaveLength(4);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/.+/);
+    const serviceGrid = screen.getByRole("group", { name: "六大多维命理服务入口" });
+    expect(within(serviceGrid).getAllByRole("button")).toHaveLength(6);
 
-    fireEvent.click(screen.getByRole("button", { name: /眼下这个节气，我该把力气用在哪/ }));
-    expect(screen.getByRole("textbox", { name: "输入研判问题" })).toHaveProperty("value", expect.stringContaining("请结合当前节气"));
-    expect(screen.getByRole("textbox", { name: "输入研判问题" })).toHaveFocus();
-    expect(streamChatCompletion).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: /我适合体制内稳健发展/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /我的正缘长什么样/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "切换或编辑命主档案" }));
+    expect(await screen.findByText(/当前命主档案/)).toBeVisible();
+    expect(screen.getByRole("button", { name: "编辑 / 新建生辰" })).toBeVisible();
 
-    fireEvent.click(book);
-    expect(screen.getByRole("textbox", { name: "输入研判问题" })).toHaveValue(NOVICE_MASTER_PROMPT);
-    fireEvent.click(screen.getByText("更多提问灵感"));
-    const inspirations = PROMPT_INSPIRATIONS.map(name => screen.getByRole("button", { name }));
-    for (const shortcut of [...suggestions, book, ...inspirations]) {
-      expect(shortcut.parentElement).toHaveClass("xy-holographic-slot");
-      expect(shortcut).toHaveClass("xy-holographic-card");
-      expect(shortcut.querySelector(".xy-holographic-effect")).toHaveAttribute("aria-hidden", "true");
-    }
-    expect(screen.getByRole("button", { name: "近期事业官禄与财富机运推演" })).toBeVisible();
-    fireEvent.click(inspirations[0]);
-    expect(screen.getByRole("textbox", { name: "输入研判问题" })).toHaveValue("一生格局核心与大运起伏走势");
+    const dialog = await openAiTechniqueDetails();
+    expect(dialog).toBeVisible();
+    await closeAiTechniqueDetails();
+
+    await openAiSettingsDialog();
+    expect(screen.getByRole("dialog", { name: /模型接入与灵枢设置/ })).toBeVisible();
     expect(streamChatCompletion).not.toHaveBeenCalled();
+  });
+
+  it("sends a software starter with the built-in manual through the normal chat flow", async () => {
+    saveStoredCustomConfig({ ...getDefaultCustomConfig(), endpoint: "https://example.test/v1", model: "test-model" });
+    setStoredAiMode("custom");
+    render(<AIPanel />);
+    const input = screen.getByRole("textbox", { name: "输入研判问题" });
+    fireEvent.change(input, { target: { value: "先帮我说明问策的用法" } });
+    fireEvent.click(screen.getByRole("button", { name: "发送消息" }));
+    await waitFor(() => expect(streamChatCompletion).toHaveBeenCalledTimes(1), { timeout: 10000 });
+    const request = vi.mocked(streamChatCompletion).mock.calls[0][0];
+    expect(request.messages.at(-1)?.content).toBe("先帮我说明问策的用法");
+    expect(request.messages[0].content).toContain("【玄语软件帮助】");
+    expect(request.messages[0].content).toContain("批量导出");
+    expect(request.messages[0].content).toContain("支持的术数");
+    expect(await screen.findByText("模拟场景回复")).toBeVisible();
+  });
+
+  it("authorizes one background example request per source and selected model without leaking archive data", async () => {
+    saveStoredCustomConfig({ ...getDefaultCustomConfig(), endpoint: "http://127.0.0.1:19789/v1", apiKey: "synthetic-token" });
+    setStoredAiMode("custom");
+    let finishOld!: (text: string) => void;
+    const requests = vi.mocked(streamChatCompletion);
+    requests.mockImplementationOnce(() => new Promise(resolve => { finishOld = resolve; }));
+    requests.mockResolvedValueOnce('["问策有哪些基本功能？","有哪些排盘技法？","如何挂载案例？"]');
+    const view = render(<AIPanel currentChart={dummyChart as any} />);
+    expect(requests).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "启用 AI 例题" }));
+    await waitFor(() => expect(requests).toHaveBeenCalledTimes(1));
+    const first = requests.mock.calls[0][0];
+    expect(JSON.stringify(first.messages)).toContain("命盘的财运事业");
+    expect(JSON.stringify(first.messages)).not.toMatch(/李相赫|1996-05-07|synthetic-token/);
+    expect(screen.getByText("正在生成 AI 例题…")).toBeVisible();
+    view.rerender(<AIPanel currentChart={null} />);
+    await act(async () => { finishOld('["命盘的旧例题一","命盘的旧例题二"]'); });
+    expect(screen.queryByText("命盘的旧例题一")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "启用 AI 例题" }));
+    await waitFor(() => expect(requests).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole("button", { name: "问策有哪些基本功能？" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "关闭 AI 例题" }));
+    expect(screen.queryByRole("region", { name: "提问建议" })).toBeNull();
   });
 
   it("verifies getDynamicSubtitle across empty, single, multi, and full combinations", () => {
-    // 1. 空状态兜底
-    expect(getDynamicSubtitle([])).toBe(
-      "尚未选择技法。可以先挂载命盘并选择技法，或直接输入问题。"
-    );
-
-    // 2. 单一技法
-    expect(getDynamicSubtitle(["bazi"])).toBe(
-      "已选择四柱八字神煞。发送前可查看实际取得的结果，未提供的内容不会作为盘面事实。"
-    );
-
-    // 3. 两种技法
-    expect(getDynamicSubtitle(["natal", "aspects"])).toBe(
-      "已选择本命星盘坐标与相位格局。发送前可查看实际取得的结果，未提供的内容不会作为盘面事实。"
-    );
-
-    // 4. 三种技法
-    expect(getDynamicSubtitle(["natal", "bazi", "ziwei"])).toBe(
-      "已选择本命星盘坐标、四柱八字神煞与紫微斗数命身格局。发送前可查看实际取得的结果，未提供的内容不会作为盘面事实。"
-    );
-
-    // 5. 默认四种技法
-    expect(getDynamicSubtitle(["natal", "bazi", "ziwei", "vedic"])).toBe(
-      "已选择本命星盘坐标、四柱八字神煞、紫微斗数命身格局与印度吠陀九曜。发送前可查看实际取得的结果，未提供的内容不会作为盘面事实。"
-    );
-
-    // 6. 超过 4 种技法时优雅聚合
-    expect(
-      getDynamicSubtitle(["natal", "aspects", "dignities", "firdaria", "bazi"])
-    ).toBe(
-      "已选择本命星盘坐标、相位格局、古典尊贵力量等 5 门学术技法。发送前可查看实际取得的结果，未提供的内容不会作为盘面事实。"
-    );
+    expect(getDynamicSubtitle([])).toBe("尚未选择技法。可以先关联命盘并选择技法，或直接输入问题。");
+    expect(getDynamicSubtitle(["bazi"])).toBe("已选择四柱八字神煞。发送前可查看实际取得的结果，未提供的内容不会作为盘面事实。");
+    expect(getDynamicSubtitle(["natal", "aspects"])).toBe("已选择本命星盘坐标与相位格局。发送前可查看实际取得的结果，未提供的内容不会作为盘面事实。");
+    expect(getDynamicSubtitle(["natal", "bazi", "ziwei"])).toBe("已选择本命星盘坐标、四柱八字神煞与紫微斗数命身格局。发送前可查看实际取得的结果，未提供的内容不会作为盘面事实。");
+    expect(getDynamicSubtitle(["natal", "bazi", "ziwei", "vedic"])).toBe("已选择本命星盘坐标、四柱八字神煞、紫微斗数命身格局与印度吠陀九曜。发送前可查看实际取得的结果，未提供的内容不会作为盘面事实。");
+    expect(getDynamicSubtitle(["natal", "aspects", "dignities", "firdaria", "bazi"])).toBe("已选择本命星盘坐标、相位格局、古典尊贵力量等 5 门学术技法。发送前可查看实际取得的结果，未提供的内容不会作为盘面事实。");
   });
 
-  it("mounts the 4 default techniques: astrology, bazi, ziwei, and vedic", async () => {
+  it("mounts technique selector defaults and preset toggle inside technique dialog", async () => {
     render(<AIPanel currentChart={dummyChart as any} />);
-    await openAiTechniqueDetails();
+    const dialog = await openAiTechniqueDetails();
 
-    // 4 default mounted techniques
-    const natalCheckbox = screen.getByRole("checkbox", { name: "星盘" });
-    const baziCheckbox = screen.getByRole("checkbox", { name: "八字" });
-    const ziweiCheckbox = screen.getByRole("checkbox", { name: "紫微斗数" });
-    const vedicCheckbox = screen.getByRole("checkbox", { name: "印度占星" });
+    expect(within(dialog).getByRole("checkbox", { name: "星盘" })).toBeChecked();
+    expect(within(dialog).getByRole("checkbox", { name: "八字" })).toBeChecked();
+    expect(within(dialog).getByRole("checkbox", { name: "紫微斗数" })).toBeChecked();
+    expect(within(dialog).getByRole("checkbox", { name: "印度占星" })).toBeChecked();
+    expect(within(dialog).getByText(/默认四相合参/)).toBeTruthy();
 
-    expect(natalCheckbox).toBeChecked();
-    expect(baziCheckbox).toBeChecked();
-    expect(ziweiCheckbox).toBeChecked();
-    expect(vedicCheckbox).toBeChecked();
+    fireEvent.click(within(dialog).getAllByRole("button", { name: /移除技法 星盘/ })[0]);
+    expect(within(dialog).getByRole("checkbox", { name: "星盘" })).not.toBeChecked();
+    expect(within(dialog).getByRole("button", { name: "选择技法详情与扩展选项" })).toHaveTextContent("已勾选 3 门");
 
-    // Preset button exists
-    expect(screen.getByText(/默认四相合参/)).toBeTruthy();
-
-    // Active deck pill can be clicked to unmount
-    const unmountNatalBtn = screen.getByRole("button", { name: /卸载技法 星盘/ });
-    expect(unmountNatalBtn).toBeTruthy();
-    fireEvent.click(unmountNatalBtn);
-    expect(natalCheckbox).not.toBeChecked();
-
-    expect(screen.getByRole("button", { name: "选择技法详情与扩展选项" })).toHaveTextContent("已勾选 3 门");
-
-    // Click preset button to restore 4 default techniques
-    fireEvent.click(screen.getByText(/默认四相合参/));
-    expect(natalCheckbox).toBeChecked();
-
-    expect(screen.getByRole("button", { name: "选择技法详情与扩展选项" })).toHaveTextContent("已勾选 4 门");
+    fireEvent.click(within(dialog).getByText(/默认四相合参/));
+    expect(within(dialog).getByRole("checkbox", { name: "星盘" })).toBeChecked();
+    expect(within(dialog).getByRole("button", { name: "选择技法详情与扩展选项" })).toHaveTextContent("已勾选 4 门");
   });
 
   it("provides technique selection via multi-select dropdown checklist", async () => {
     render(<AIPanel currentChart={dummyChart as any} />);
+    const dialog = await openAiTechniqueDetails(false);
 
-    await openAiTechniqueDetails(false);
-
-    // 1. 下拉列表触发按钮存在并初始为折叠
-    const dropdownTrigger = screen.getByLabelText("选择技法详情与扩展选项");
-    expect(dropdownTrigger).toBeTruthy();
+    const dropdownTrigger = within(dialog).getByLabelText("选择技法详情与扩展选项");
     expect(dropdownTrigger.getAttribute("aria-expanded")).toBe("false");
     expect(dropdownTrigger.textContent).toContain("全部技法详情（含扩展）");
     expect(dropdownTrigger.textContent).toContain("已勾选 4 门");
-    expect(dropdownTrigger.textContent).toContain("展开勾选列表");
-    expect(screen.queryByRole("group", { name: "技法详情与扩展选项" })).toBeNull();
 
-    // 2. 点击展开下拉勾选列表
     fireEvent.click(dropdownTrigger);
     expect(dropdownTrigger.getAttribute("aria-expanded")).toBe("true");
-    expect(dropdownTrigger.textContent).toContain("收起列表");
-    expect(screen.getByRole("group", { name: "技法详情与扩展选项" })).toBeVisible();
+    expect(within(dialog).getByRole("group", { name: "技法详情与扩展选项" })).toBeVisible();
 
-    // 3. 在下拉列表中勾选未挂载的技法（例如：生年四化与流年运化）
-    const sihuaCheckbox = screen.getByRole("checkbox", { name: "紫微斗数（生年四化与流年运化）" });
+    const sihuaCheckbox = within(dialog).getByRole("checkbox", { name: "紫微斗数（生年四化与流年运化）" });
     expect(sihuaCheckbox).not.toBeChecked();
-
     fireEvent.click(sihuaCheckbox);
     expect(sihuaCheckbox).toBeChecked();
     expect(dropdownTrigger.textContent).toContain("已勾选 5 门");
 
-    // 4. 点击下拉列表底部的“收起下拉列表”按钮关闭
-    const closeDropdownBtn = screen.getByText("收起下拉列表 ✕");
-    fireEvent.click(closeDropdownBtn);
+    fireEvent.click(within(dialog).getByText("收起下拉列表 ✕"));
     expect(dropdownTrigger.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByRole("group", { name: "技法详情与扩展选项" })).toBeNull();
   });
 
-  it("renders floating liquid glass input dock with template switch and send button", () => {
+  it("renders composer with mode switch and send button", () => {
     render(<AIPanel currentChart={dummyChart as any} />);
+    expect(screen.queryByTitle(/点击切换解读模板/)).toBeNull();
+    expect(screen.getByRole("button", { name: "问策模式" })).toBeTruthy();
 
-    // Dock container and template button
-    const templateBtn = screen.getByTitle(/点击切换解读模板/);
-    expect(templateBtn).toBeTruthy();
-    expect(templateBtn.textContent).toContain("综合");
-
-    fireEvent.click(templateBtn);
-    expect(templateBtn.textContent).toContain("聚焦");
-
-    // Send button exists
     const sendBtn = screen.getByRole("button", { name: "发送消息" });
     expect(sendBtn).toBeTruthy();
-    expect(sendBtn).toBeDisabled(); // Disabled when question is empty
+    expect(sendBtn).toBeDisabled();
   });
 
-  it("supports mobile sheet drawer trigger for on-the-fly technique configuration", () => {
+  it("supports technique dialog and retains MobileDashboardPortal onboarding", async () => {
     render(<AIPanel currentChart={dummyChart as any} />);
+    const dialog = await openAiTechniqueDetails();
+    expect(dialog).toBeVisible();
+    await closeAiTechniqueDetails();
 
-    // Mobile trigger button
-    const mobileTrigger = screen.getByLabelText("打开技法与命盘设置");
-    expect(mobileTrigger).toBeTruthy();
-
-    // Click to open sheet
-    fireEvent.click(mobileTrigger);
-
-    // Modal drawer is open
-    const sheetDialog = screen.getByRole("dialog", { name: "技法与排盘设置" });
-    expect(sheetDialog).toBeTruthy();
-
-    // Click Done to close
-    const doneBtn = screen.getByRole("button", { name: "完成" });
-    fireEvent.click(doneBtn);
-    expect(screen.queryByRole("dialog", { name: "技法与排盘设置" })).toBeNull();
-  });
-
-  it("keeps source transparency and sends the actual scenario question while retaining portal onboarding", async () => {
-    render(<AIPanel currentChart={dummyChart as any} />);
-    fireEvent.click(screen.getByRole("button", { name: /命盘与实况/ }));
-    const ctxBar = screen.getByRole("region", { name: "AI命盘上下文状态" });
-    expect(ctxBar).toHaveTextContent("已选择命盘：李相赫");
-    expect(screen.getByRole("button", { name: "打开技法与命盘设置" })).toHaveTextContent("(4)");
-    await waitFor(() => expect(ctxBar).not.toHaveTextContent("技法计算中"));
-    fireEvent.click(screen.getByRole("button", { name: /我适合体制内稳健发展/ }));
-    expect(screen.getByRole("textbox", { name: "输入研判问题" })).toHaveProperty("value", expect.stringContaining("官禄宫"));
-    expect(streamChatCompletion).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "发送消息" }));
-    await waitFor(()=>expect(streamChatCompletion).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(streamChatCompletion).mock.calls[0][0].messages.at(-1)?.content).toContain("官禄宫");
     const onSelectTech = vi.fn();
-    render(<MobileDashboardPortal modules={[{ kind: "bazi", label: "四柱八字", description: "", optionFields: [] } as any]}
-      kind="bazi" onSelectTechnique={onSelectTech} onNavigateToAi={vi.fn()} />);
+    render(
+      <MobileDashboardPortal
+        modules={[{ kind: "bazi", label: "四柱八字", description: "", optionFields: [] } as any]}
+        kind="bazi"
+        onSelectTechnique={onSelectTech}
+        onNavigateToAi={vi.fn()}
+      />,
+    );
     expect(screen.getByLabelText("新手三步快速引导")).toBeTruthy();
     expect(screen.getByLabelText("问事寻津场景导览")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /排四柱八字/ }));
     expect(onSelectTech).toHaveBeenCalledWith("bazi");
   });
-
 });

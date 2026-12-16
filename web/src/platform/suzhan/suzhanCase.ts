@@ -1,15 +1,15 @@
 /** 宿盘事盘：保存同一次真实盘、输入和快照；载入前验证档案内部来源。 */
-import { cloneJson, isObject, type ArchiveMetadata, type ArchiveRecord } from "../../archive/types";
+import { cloneJson, isObject, type ArchiveMetadata, type ArchiveRecord } from "../../types/archiveTypes";
 import type { Chart } from "../../types";
-import { customAyanamsaOf } from "../../renderers/astroSettings/astroCustomAyanamsa";
-import { shiftAstroCivilTime } from "../../renderers/astroSettings/astroCivilStep";
+import { customAyanamsaOf } from "../astro/astroCustomAyanamsa";
+import { shiftAstroCivilTime } from "../time/civilTime";
 import { buildSuzhanFields } from "./fieldsAdapter";
 import { buildBoardChart, su28DataSupport, suzhanBoardSupport, suzhanCoordinate,
   type SuZhanBirth, type SuZhanChartBundle, type SuZhanChartOptions } from "./adapters";
 import { buildSuzhanSnapshotText } from "./suzhanCore.js";
 import { buildSuzhanSnapshotForMode } from "./ascRaMode";
 
-export const SUZHAN_CASE_SCHEMA = "suzhan-case-v1";
+const SUZHAN_CASE_SCHEMA = "suzhan-case-v1";
 const OPTION_KEYS = ["szchart", "szshape", "doubingSu28", "houseStartMode", "hsys", "zodiacal",
   "siderealAyanamsa", "userAyanT0", "userAyanDeg", "ascRaMode"] as const;
 export interface SuZhanCaseSource {
@@ -66,7 +66,7 @@ function checkedPlanetDisplay(value: unknown): string[] | null {
 }
 function checkedSnapshot(input: SuZhanCaseInput, chartValue: unknown, nongli: unknown, planetDisplay: string[] | null): string {
   if (!isObject(chartValue) || !isObject(chartValue.chart) || !isObject(nongli)) throw Error("事盘盘面或农历缺失。");
-  const board = buildBoardChart(chartValue as any);
+  const board = buildBoardChart(chartValue);
   board.nongli = nongli;
   const data = su28DataSupport(board, planetDisplay);
   const support = suzhanBoardSupport(input.options.szchart, input.options.szshape, board);
@@ -78,7 +78,7 @@ function checkedSnapshot(input: SuZhanCaseInput, chartValue: unknown, nongli: un
     ? buildSuzhanSnapshotForMode(board, nongli, fields, planetDisplay, input.options.ascRaMode)
     : `${buildSuzhanSnapshotText({ chart: board, nongli }, fields, planetDisplay) || ""}`; }
   catch { throw Error("事盘快照无法由保存的盘面生成。"); }
-  if (!text.trim() || text.startsWith("未取数") || text.startsWith("快照生成失败")) throw Error("事盘快照缺失。");
+  if (!text.trim() || text.startsWith("未取数") || text.startsWith("暂无数据") || text.startsWith("计算暂未完成") || text.startsWith("快照生成失败")) throw Error("事盘快照缺失。");
   return text;
 }
 function optionsIdentity(options: SuZhanChartOptions | Record<string, unknown>): string {

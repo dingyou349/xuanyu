@@ -7,7 +7,8 @@ import { validateTransformRequestResult, validateZodiacResult } from "../rendere
 import { buildTransformSnapshotContent, buildZodiacSnapshotContent } from "../renderers/auxiliary/labSnapshot";
 
 export const auxiliaryLabMountFingerprint=auxiliaryLabSettingsFingerprint;
-type Data=Record<string,any>;
+type Data=Record<string,unknown>;
+const asRec=(v:unknown):Data=>v&&typeof v==='object'&&!Array.isArray(v)?(v as Data):{};
 
 /** Apply the v3.14 AI text format to both new calculations and saved exports. */
 export function projectAuxiliaryLabMountText(key: string, text: string): string {
@@ -32,7 +33,8 @@ export async function computeAuxiliaryLabMount(source:Data,params:Data,method:"t
   if (options.signal?.aborted) throw Error("计算已取消");
   const sourceKey=sourceSignature(source),fingerprint=JSON.stringify(auxiliaryLabMountFingerprint([method]));
   const transform=readTransformSettings(),zodiac=readZodiacSettings();
-  const raw={...params,...source.params?.options,...source.params,...source.settings,...source.settings?.[method]};
+  const srcParams=asRec(source.params),srcSettings=asRec(source.settings);
+  const raw={...params,...asRec(srcParams.options),...srcParams,...srcSettings,...asRec(srcSettings[method])};
   const base=auxiliaryLabCalculationParams(raw);
   const request=method==="transformchart" ? buildTransformRequest(base,transform) : buildZodiacRequest(base,zodiac);
   const response=await (options.invoke||invokeAstroPredictiveNative)("astro_predictive_native",{method,params:request});

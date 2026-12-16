@@ -1,6 +1,11 @@
 import { chooseSelectElementValue } from "./helpers/select";
 import React from "react";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { LiuYaoMoreCastPad } from "../src/renderers/liuyao/LiuYaoMoreCastPad";
@@ -21,7 +26,7 @@ const set = (label: string, value: string) => {
 };
 const cast = (method: string) => fireEvent.click(screen.getByRole("button", { name: `${method}成卦` }));
 
-beforeEach(() => { localStorage.clear(); __resetTechniqueSnapshots(); });
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); });
 afterEach(() => { vi.restoreAllMocks(); __resetTechniqueSnapshots(); });
 
 it("米卦草稿只有成卦后生效，保存再打开保留本卦与动爻", async () => {

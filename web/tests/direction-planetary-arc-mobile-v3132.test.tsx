@@ -54,12 +54,12 @@ it('手机参数抽屉中显示计算失败并能重试',async()=>{
  await screen.findByRole('img',{name:'行星弧双盘'});
  fireEvent.click(screen.getByRole('button',{name:'行星弧参数'}));
  chooseSelectValue('弧源天体','Mars');
- expect(screen.getByRole('status')).toHaveTextContent('更新中');
+ expect(screen.getAllByRole('status').some(el=>/更新中/.test(el.textContent||''))).toBe(true);
  await act(async()=>reject(new Error('计算失败')));
- expect(screen.getByRole('alert')).toHaveTextContent('计算失败');
+ expect(screen.getAllByRole('alert').some(el=>/计算失败/.test(el.textContent||''))).toBe(true);
  fireEvent.click(within(screen.getByRole('dialog',{name:'行星弧参数'})).getByRole('button',{name:'关闭'}));
  fireEvent.click(screen.getByRole('button',{name:'行星弧相位'}));
- expect(screen.getByRole('alert')).toHaveTextContent('当前显示上次结果');
+ expect(screen.getAllByRole('alert').some(el=>/当前显示上次结果/.test(el.textContent||''))).toBe(true);
  fireEvent.click(within(screen.getByRole('dialog',{name:'行星弧相位'})).getByRole('button',{name:'关闭'}));
  fireEvent.click(screen.getByRole('button',{name:'行星弧参数'}));
  rpc.mockResolvedValueOnce(result);

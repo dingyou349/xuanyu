@@ -12,7 +12,7 @@ import { SIGNS } from '../../renderers/astroClassical/signs.js';
 
 // category → { quesitedHouse, naturalSig[], roleLabels }
 export const CATEGORY_DEF = {
-	general: { quesitedHouse: null, natural: [], quesitedLabel: '事项', note: '综合：事项守护星取月亮下一个入相的星 / 相关宫主。' },
+	general: { quesitedHouse: null, natural: [], quesitedLabel: '事项', note: '综合：事项守护星取月亮下一个入相的星（命主星本身除外）/ 相关宫主。' },
 	wealth: { quesitedHouse: 2, natural: ['fortune', 'jupiter'], quesitedLabel: '财物' },
 	family: { quesitedHouse: 3, natural: [], quesitedLabel: '兄弟/亲属' },
 	property: { quesitedHouse: 4, natural: ['saturn', 'moon'], quesitedLabel: '房产/田宅' },
@@ -63,9 +63,36 @@ export function moonPromotionCheck(facts, lord1, lordQ, hasAspectL1Q){
 	const lp = lord1 && facts.planets[lord1];
 	if(lp && lp.retro) reasons.push('命主星逆行');
 	if(lp && (lp.dignityScore <= -4 || lp.peregrine)) reasons.push('命主星无力（落陷/游走）');
-	if(lord1 && lordQ && lord1 !== 'moon' && hasAspectL1Q === false) reasons.push('命主与事项主无相位');
+	if(lord1 && lordQ && lord1 !== lordQ && lord1 !== 'moon' && hasAspectL1Q === false) reasons.push('命主与事项主无相位');
 	if(lord1 && lordQ && lord1 === lordQ) reasons.push('同主一星');
 	return { promote: reasons.length > 0, reasons };
+}
+
+export function querentAssignment(sig){
+	const q = sig ? sig.querentKey : null;
+	const shared = sig && sig.sharedRuler ? sig.sharedRuler : null;
+	if(q === 'moon' && shared && shared.method === 'D'){ return { viaMoonD: true, star: 'moon', gave: shared.planet }; }
+	if(q === 'moon'){ return { lordIsMoon: true, star: 'moon' }; }
+	return { star: q };
+}
+export function significatorRoles(sig, key){
+	const roles = [];
+	if(!sig){ return roles; }
+	if(key === sig.querentKey){ roles.push('问卜者'); }
+	if(key === sig.quesitedKey){ roles.push(sig.quesitedLabel || '事项'); }
+	if(key === 'moon' && roles.indexOf('问卜者') < 0){ roles.push('共同征象'); }
+	return roles;
+}
+export function significatorPointRows(querentKey, quesitedKey){
+	const rows = [];
+	[['命主', querentKey], ['事项', quesitedKey], ['月亮', 'moon']].forEach((pair) => {
+		const role = pair[0]; const k = pair[1];
+		if(!k){ return; }
+		const hit = rows.find((r) => r.key === k);
+		if(!hit){ rows.push({ key: k, roles: [role] }); return; }
+		if(role !== '月亮'){ hit.roles.push(role); }
+	});
+	return rows.map((r) => ({ key: r.key, label: r.roles.join('/') }));
 }
 
 // [H5] 人称档:问「谁」的事——'self'(默认=现状零回归)或他人(转宫起算宫)。

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import { AppShell } from "../src/shell/AppShell";
 import { useMediaQuery } from "../src/hooks/useMediaQuery";
-import { DESKTOP_QUERY } from "../src/shell/useDesktopLayout";
+import { DESKTOP_QUERY } from "../src/hooks/useDesktopLayout";
 
 /**
  * 响应式四档回归（390 / 768 / 1024 / 1440）。
@@ -68,16 +68,16 @@ function baseBlock(css: string): string {
 }
 
 describe("四档栅格与栏高阶梯（390 / 768 / 1024 / 1440）", () => {
-  it("gutter 依次为 20 / 32 / 48 / 56px", () => {
-    expect(baseBlock(TOKENS)).toContain("--xy-gutter: 20px;");
+  it("gutter 依次为 12 / 32 / 48 / 56px", () => {
+    expect(baseBlock(TOKENS)).toContain("--xy-gutter: 12px;");
     expect(mediaBlocks(TOKENS, "(min-width: 768px)")).toContain("--xy-gutter: 32px;");
     expect(mediaBlocks(TOKENS, "(min-width: 1024px)")).toContain("--xy-gutter: 48px;");
     expect(mediaBlocks(TOKENS, "(min-width: 1440px)")).toContain("--xy-gutter: 56px;");
   });
 
-  it("工具栏高：移动 52px，桌面 72px（参考 app.less:107）", () => {
-    expect(baseBlock(TOKENS)).toContain("--xy-header-h: 52px;");
-    expect(mediaBlocks(TOKENS, "(min-width: 1024px)")).toContain("--xy-header-h: 72px;");
+  it("工具栏高：全档统一精密 44px（Apple HIG 单层顶栏）", () => {
+    expect(baseBlock(TOKENS)).toContain("--xy-header-h: 44px;");
+    expect(mediaBlocks(TOKENS, "(min-width: 1024px)")).toContain("--xy-header-h: 44px;");
   });
 
   it("侧栏 206px 与底部 dock 64px 在四档保持不变", () => {
@@ -91,7 +91,7 @@ describe("四档栅格与栏高阶梯（390 / 768 / 1024 / 1440）", () => {
   });
 
   it("栅格容器：390 档吃 gutter，1024 起切宽版最大宽度", () => {
-    expect(baseBlock(BASE)).toContain("var(--xy-gutter)");
+    expect(BASE).toContain("padding: 0 var(--xy-gutter)");
     expect(mediaBlocks(BASE, "(min-width: 1024px)")).toContain("var(--xy-page-max-wide)");
     expect(BASE).toContain(".xy-page {");
     expect(BASE).toContain("var(--xy-page-max)");
@@ -109,9 +109,8 @@ describe("断点互补：窄档与宽档成对，不留死区", () => {
     expect(1024 - 1023).toBe(1);
   });
 
-  it("≤1023 隐藏侧栏并给底部 dock 留白，≥1024 隐藏移动导航", () => {
+  it("≤1023 给底部 dock 留白，≥1024 隐藏移动导航", () => {
     const narrow = mediaBlocks(SHELL, "(max-width: 1023px)");
-    expect(narrow).toMatch(/\.xy-sidebar\s*\{[^}]*display:\s*none;/);
     expect(narrow).toContain("var(--xy-tabbar-h)");
 
     const wide = mediaBlocks(SHELL, "(min-width: 1024px)");
@@ -186,18 +185,18 @@ afterEach(() => {
 });
 
 describe("390 与 1440 两端的实际渲染", () => {
-  it("390（<1024）：挂移动顶栏与五格底栏，不挂侧栏", () => {
+  it("390（<1024）：挂移动顶栏与五格底栏，不挂桌面顶轨", () => {
     vi.stubGlobal("matchMedia", () => controllableMedia(false).query);
     const view = mountShell();
     expect(view.container.querySelector(".xy-mobile-bar")).toBeTruthy();
     expect(view.container.querySelector(".xy-tabbar")).toBeTruthy();
-    expect(view.container.querySelector(".xy-sidebar")).toBeNull();
+    expect(view.container.querySelector(".xy-precision-rail")).toBeNull();
   });
 
-  it("1440（≥1024）：挂桌面侧栏，移动导航整体不渲染", () => {
+  it("1440（≥1024）：挂桌面精密顶轨，移动导航整体不渲染", () => {
     vi.stubGlobal("matchMedia", () => controllableMedia(true).query);
     const view = mountShell();
-    expect(view.container.querySelector(".xy-sidebar")).toBeTruthy();
+    expect(view.container.querySelector(".xy-precision-rail")).toBeTruthy();
     expect(view.container.querySelector(".xy-mobile-bar")).toBeNull();
     expect(view.container.querySelector(".xy-tabbar")).toBeNull();
   });
@@ -206,13 +205,13 @@ describe("390 与 1440 两端的实际渲染", () => {
     const media = controllableMedia(false);
     vi.stubGlobal("matchMedia", () => media.query);
     const view = mountShell();
-    expect(view.container.querySelectorAll(".xy-sidebar")).toHaveLength(0);
+    expect(view.container.querySelectorAll(".xy-precision-rail")).toHaveLength(0);
 
     act(() => {
       media.set(true);
       window.dispatchEvent(new Event("resize"));
     });
-    expect(view.container.querySelectorAll(".xy-sidebar")).toHaveLength(1);
+    expect(view.container.querySelectorAll(".xy-precision-rail")).toHaveLength(1);
     expect(view.container.querySelectorAll(".xy-tabbar")).toHaveLength(0);
   });
 });

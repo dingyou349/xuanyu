@@ -2,21 +2,21 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Chart } from '../src/types';
 
-const base = process.env.HOROSA_MOUNT_TEST_URL;
-let GuiceBoard: typeof import('../src/renderers/mundane/GuiceBoard').GuiceBoard;
+const base = process.env.XUANYU_MOUNT_TEST_URL;
+let GuiceBoard: typeof import('../src/renderers/divination/GuiceBoard').GuiceBoard;
 let snapshots: typeof import('../src/ai/techniqueSnapshots');
 let chart: Chart;
 
 describe.runIf(Boolean(base))('the real Guice workspace saves its frozen reading', () => {
   beforeAll(async () => {
-    window.HOROSA_API_BASE_URL = base;
-    ({ GuiceBoard } = await import('../src/renderers/mundane/GuiceBoard'));
+    window.XUANYU_API_BASE_URL = base;
+    ({ GuiceBoard } = await import('../src/renderers/divination/GuiceBoard'));
     snapshots = await import('../src/ai/techniqueSnapshots');
     chart = { kind: 'guice', name: '合成轨策保存', coreVersion: 'synthetic', calculatedAt: '2026-11-15T00:00:00Z',
       params: { date: '2020-06-01', time: '12:00:00', zone: '+08:00', latitude: 30, longitude: 120, gender: 'male' }, result: {} } as Chart;
   });
   afterEach(() => { cleanup(); snapshots.__resetTechniqueSnapshots(); vi.restoreAllMocks(); });
-  afterAll(() => { delete window.HOROSA_API_BASE_URL; });
+  afterAll(() => { delete window.XUANYU_API_BASE_URL; });
 
   it('retains the full applied pan for archive, reopen and AI without a second cast', async () => {
     const realFetch = globalThis.fetch;

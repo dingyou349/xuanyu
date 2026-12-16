@@ -1,0 +1,830 @@
+{
+  "schemaVersion": 1,
+  "seedRevision": "3c71f9d45a8d393ee18bfb9a300a5547b1f06b99",
+  "requests": "scripts/audit/manifests/backend-requests.v3161.json.gz",
+  "requestsSha256": "0d4c0d55176851877772d465458d977b8d06df560b880c07ec79a98cabb666aa",
+  "roles": {
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AIAnalysisController.java:AIAnalysisController.chat": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AIAnalysisController.java:AIAnalysisController.chatStream": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AIAnalysisController.java:AIAnalysisController.diagnoseProvider": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AIAnalysisController.java:AIAnalysisController.embeddings": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AIAnalysisController.java:AIAnalysisController.extractMaterial": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AIAnalysisController.java:AIAnalysisController.listModels": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AIAnalysisController.java:AIAnalysisController.systemOne": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AIAnalysisController.java:AIAnalysisController.webFetch": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AIAnalysisController.java:AIAnalysisController.webSearch": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AcgController.java:AcgController.acgevent": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AcgController.java:AcgController.acgpoint": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AcgController.java:AcgController.chart": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AllowedChartController.java:AllowedChartController.execute": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.analysis": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.ashtakoota": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.babylontables": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.barbault": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.bezzafigure": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.chartdetails": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.draconic": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.eclipsedetail": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.ephemeris": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.greatconj": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.harmonic": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.jaynesprog": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.jayprofection": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.michon": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.mundanecycles": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.neroman": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.planetcycles": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.planetreturn": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.prenatalSyzygy": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.progressions": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.relative": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.relocation": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.returns": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.timelords": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.transformchart": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.transitevents": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.zhufang": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:AstroExtraController.zodiacsystems": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/CalcController.java:CalcController.azimuth": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/CalcController.java:CalcController.calculate": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/CalcController.java:CalcController.cotrans": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/CalcController.java:CalcController.formula": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/CommController.java:CommController.baziPithy": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/CommController.java:CommController.delQueryCaches": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/CommController.java:CommController.gong12Gods": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/CommController.java:CommController.inverseBazi": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/CommController.java:CommController.naying": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/CommController.java:CommController.queryGong12": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/GermanyTechController.java:GermanyTechController.midpoint": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/HorosaIdentityController.java:HorosaIdentityController.execute": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/IndiaChartController.java:IndiaChartController.chart": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/IndiaChartController.java:IndiaChartController.rectify": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/JdnController.java:JdnController.date": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/JdnController.java:JdnController.num": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/LoginController.java:LoginController.execute": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/LoginController.java:LoginController.logout": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/ModernChartController.java:ModernChartController.chart": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:PredictiveController.agepoint": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:PredictiveController.dice": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:PredictiveController.dist": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:PredictiveController.givenyear": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:PredictiveController.lunarreturn": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:PredictiveController.pd": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:PredictiveController.pd3d": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:PredictiveController.pdchart": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:PredictiveController.pdpoles": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:PredictiveController.persianchart": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:PredictiveController.planetaryarc": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:PredictiveController.profection": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:PredictiveController.solararc": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:PredictiveController.solarreturn": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:PredictiveController.zr": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/RegisterController.java:RegisterController.execute": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/ResetPwdController.java:ResetPwdController.resetPwd": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/ThirdAppClientController.java:ThirdAppClientController.add": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/ThirdAppClientController.java:ThirdAppClientController.delete": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/ThirdAppClientController.java:ThirdAppClientController.genrsa": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/ThirdAppClientController.java:ThirdAppClientController.gensigkey": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/ThirdAppClientController.java:ThirdAppClientController.list": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/ThirdAppClientController.java:ThirdAppClientController.setencrypt": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/ThirdAppClientController.java:ThirdAppClientController.update": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/TokenController.java:TokenController.imageToken": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/TokenController.java:TokenController.imgToken": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/TokenController.java:TokenController.smsToken": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/UserChartsController.java:UserChartsController.addChart": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/UserChartsController.java:UserChartsController.charts": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/UserChartsController.java:UserChartsController.deleteChart": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/UserChartsController.java:UserChartsController.saveMemo": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/UserChartsController.java:UserChartsController.updateChart": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/UserCheckLoginController.java:UserCheckLoginController.execute": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/UserDataTransferController.java:UserDataTransferController.exportData": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/UserInfoController.java:UserInfoController.changeParams": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/UserInfoController.java:UserInfoController.changePwd": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/BaZiBirthController.java:BaZiBirthController.birth": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/BaZiPatternController.java:BaZiPatternController.pattern": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/BaZiPatternController.java:BaZiPatternController.update": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/CalendarController.java:CalendarController.execute": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/Chart3DController.java:Chart3DController.state": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart12": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ChartController.java:ChartController.chart13": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/GuaController.java:GuaController.execute": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/GuaController.java:GuaController.meiyi": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/JieQiController.java:JieQiController.year": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/LiuRengController.java:LiuRengController.gods": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/LiuRengController.java:LiuRengController.runyear": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/NongliController.java:NongliController.execute": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/PaiBaZiController.java:PaiBaZiController.birth": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/PlanetariumController.java:PlanetariumController.state": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/QizhengMoiraController.java:QizhengMoiraController.moira": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/QueryChartController.java:QueryChartController.chart": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ZiWeiController.java:ZiWeiController.birth": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ZiWeiController.java:ZiWeiController.luck": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ZiWeiController.java:ZiWeiController.rules": {
+      "status": "identified"
+    },
+    "java:astrostudysrv/basecomm/src/main/java/spacex/basecomm/controller/AuthController.java:AuthController.err": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/basecomm/src/main/java/spacex/basecomm/controller/SystemController.java:SystemController.hostid": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/basecomm/src/main/java/spacex/basecomm/controller/SystemController.java:SystemController.prevmonth": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "java:astrostudysrv/basecomm/src/main/java/spacex/basecomm/controller/SystemController.java:SystemController.simplehostid": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/basecomm/src/main/java/spacex/basecomm/controller/SystemController.java:SystemController.simplehostidMD5": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/basecomm/src/main/java/spacex/basecomm/controller/SystemController.java:SystemController.time": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "java:astrostudysrv/basecomm/src/main/java/spacex/basecomm/controller/SystemController.java:SystemController.timeDetail": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "java:astrostudysrv/basecomm/src/main/java/spacex/basecomm/controller/SystemController.java:SystemController.timeJson": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "java:astrostudysrv/basecomm/src/main/java/spacex/basecomm/controller/SystemController.java:SystemController.version": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/boundless/src/main/java/boundless/spring/help/controller/HeartbeatController.java:HeartbeatController.doGet": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/boundless/src/main/java/boundless/spring/help/controller/HeartbeatController.java:HeartbeatController.doOptions": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/boundless/src/main/java/boundless/spring/help/controller/HeartbeatController.java:HeartbeatController.doPost": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/boundless/src/main/java/boundless/spring/help/controller/HeartbeatController.java:HeartbeatController.doPut": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/boundless/src/main/java/boundless/spring/help/controller/RootController.java:RootController.execute": {
+      "status": "out-of-scope"
+    },
+    "java:astrostudysrv/image/src/main/java/spacex/basecomm/controller/ImageTestController.java:ImageTestController.qrcode": {
+      "status": "out-of-scope"
+    },
+    "python:astropy/websrv/webacgsrv.py:AcgSrv.acg": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webacgsrv.py:AcgSrv.acgevent": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webacgsrv.py:AcgSrv.acgpoint": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.analysis": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.ashtakoota": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.babylontables": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.barbault": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.bezzafigure": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.chartdetails": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.draconic": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.eclipsedetail": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.ephemeris": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.greatconj": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.harmonic": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.jaynesprog": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.jayprofection": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.michon": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.mundanecycles": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.neroman": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.planetcycles": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.planetreturn": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.prenatal_syzygy": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.progressions": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.relative": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.relocation": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.returns": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.timelords": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.transformchart": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.transitevents": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.zhufang": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webastroextrasrv.py:AstroExtraSrv.zodiacsystems": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webbeijisrv.py:BeiJiSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webcalc.py:WebCalcSrv.azimuth": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webcalc.py:WebCalcSrv.cotrans": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webcetiansrv.py:CeTianSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webcetiansrv.py:CeTianSrv.texts": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webchart3dsrv.py:Chart3DSrv.state": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webchartsrv.py:WebChartSrv.chart12": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webchartsrv.py:WebChartSrv.chart13": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webchartsrv.py:WebChartSrv.healthz": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "python:astropy/websrv/webchartsrv.py:WebChartSrv.horosaIdentity": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "python:astropy/websrv/webchartsrv.py:WebChartSrv.index": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webchunzisrv.py:ChunZiSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webdianjisrv.py:DianJiSrv.about": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webdianjisrv.py:DianJiSrv.book": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webdianjisrv.py:DianJiSrv.catalog": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webdianjisrv.py:DianJiSrv.chapter": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webdianjisrv.py:DianJiSrv.figure": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webdianjisrv.py:DianJiSrv.figure_put": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "python:astropy/websrv/webdianjisrv.py:DianJiSrv.figures_remove": {
+      "replayMode": "stateful-http",
+      "status": "identified"
+    },
+    "python:astropy/websrv/webdianjisrv.py:DianJiSrv.figures_status": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webdianjisrv.py:DianJiSrv.scan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webdianjisrv.py:DianJiSrv.search": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webelectionscansrv.py:ElectionScanSrv.conditiontypes": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webelectionscansrv.py:ElectionScanSrv.explain": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webelectionscansrv.py:ElectionScanSrv.scan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webfendjingsrv.py:FenDingJingSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webgeomancysrv.py:GeomancySrv.catalog": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webgeomancysrv.py:GeomancySrv.reading": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webgermanysrv.py:GermanyAstroSrv.midpoint": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webindiaelectionscansrv.py:IndiaElectionScanSrv.conditiontypes": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webindiaelectionscansrv.py:IndiaElectionScanSrv.explain": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webindiaelectionscansrv.py:IndiaElectionScanSrv.scan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webindiasrv.py:IndiaAstroSrv.chart": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webindiasrv.py:IndiaAstroSrv.rectify": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webjdn.py:WebJdnSrv.date": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webjdn.py:WebJdnSrv.num": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webjieqisrv.py:JieQiSrv.birth": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webjieqisrv.py:JieQiSrv.nongli": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webjieqisrv.py:JieQiSrv.year": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webjingjuesrv.py:JingJueSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webjinkousrv.py:JinKouSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webmodernsrv.py:ModernAstroSrv.relative": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webnanjisrv.py:NanJiSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webplanetariumsrv.py:PlanetariumSrv.index": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webplanetariumsrv.py:PlanetariumSrv.state": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.agepoint": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.dice": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.dist": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.givenyear": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.lunarreturn": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.pd": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.pd3d": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.pdchart": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.pdpoles": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.persianchart": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.planetaryarc": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.profection": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.solararc": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.solarreturn": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.td": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webpredictsrv.py:PredictSrv.zr": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webqimensrv.py:QiMenSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webqizhengelectionscansrv.py:QizhengElectionScanSrv.conditiontypes": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webqizhengelectionscansrv.py:QizhengElectionScanSrv.explain": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webqizhengelectionscansrv.py:QizhengElectionScanSrv.scan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webqizhengelectionsrv.py:QiZhengElectionSrv.azimuthsearch": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webqizhengelectionsrv.py:QiZhengElectionSrv.eclipses": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webqizhengelectionsrv.py:QiZhengElectionSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webqizhengkinsrv.py:QiZhengKinSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webshaozisrv.py:ShaoZiSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webshenyishusrv.py:ShenYiShuSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webtaixuansrv.py:TaiXuanSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webtaiyisrv.py:TaiYiSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webtiebansrv.py:TieBanSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webwangjisrv.py:WangJiSrv.classic": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webwangjisrv.py:WangJiSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webwangjisrv.py:WangJiSrv.xinyi": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webwuzhaosrv.py:WuZhaoSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxianqinsrv.py:XianQinSrv.pan": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.celestial": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.celestial_event": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.celestial_term": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.celestial_term_profile": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.celestial_terms": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.channels": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.daily": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.decade_omens": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.dynasties": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.dynasty": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.event": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.events": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.events_meta": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.facets": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.figure": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.figures": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.map": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.microchronology": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.persons_graph": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.search": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.stories": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.story": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.summary": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.technique": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.techniques": {
+      "status": "identified"
+    },
+    "python:astropy/websrv/webxuanshisrv.py:XuanShiSrv.timeline": {
+      "status": "identified"
+    }
+  }
+}

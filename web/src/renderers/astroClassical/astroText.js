@@ -424,7 +424,7 @@ AstroTxtMsg[AstroConst.IC] = '天底';
 // 不再硬编码岁差 Lahiri(现支持 47 ayanāṃśa);具体岁差由各处用 AstroConst.zodiacalDisplayText(zodiacal, siderealAyanamsa) 拼接。
 AstroTxtMsg[AstroConst.SIDEREAL] = '恒星黄道';
 
-AstroTxtMsg[AstroConst.PARS_SPIRIT] = '灵点';
+AstroTxtMsg[AstroConst.PARS_SPIRIT] = '精神点';
 AstroTxtMsg[AstroConst.PARS_FAITH] = '信心点';
 AstroTxtMsg[AstroConst.PARS_SUBSTANCE] = '占有点';
 AstroTxtMsg[AstroConst.PARS_WEDDING_MALE] = '婚姻点（男性）';

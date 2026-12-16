@@ -13,12 +13,13 @@ const formatName = (name: string) => {
 };
 
 /** Full rule-table output is emitted only when all rule inputs are present. */
-export function guolaoGodSection(year: string, month: string, hour: string, time: string, chart: Record<string, any>): string {
+export function guolaoGodSection(year: string, month: string, hour: string, time: string, chart: Record<string, unknown>): string {
   const hourText = /^(\d{1,2}):\d{2}/.exec(time);
   if (![year, month, hour].every(value => poles.includes(value)) || !hourText || Number(hourText[1]) > 23)
     return '未取数（缺少有效年、月、时柱或出生时刻）';
   const isDay = Number(hourText[1]) >= 6 && Number(hourText[1]) < 18;
-  const object = chart.objects?.find((item: Record<string, any>) => item?.id === (isDay ? 'Sun' : 'Moon'));
+  const objects = Array.isArray(chart.objects) ? (chart.objects as Array<Record<string, unknown>>) : [];
+  const object = objects.find((item) => item?.id === (isDay ? 'Sun' : 'Moon'));
   const rawDegree = chart.displayCoord === 'ecliptic' && object?.lon !== undefined ? object.lon : (object?.ra ?? object?.lon);
   if (rawDegree === null || rawDegree === '' || rawDegree === undefined || !Number.isFinite(Number(rawDegree)))
     return '未取数（缺少卦气所需的日月坐标）';

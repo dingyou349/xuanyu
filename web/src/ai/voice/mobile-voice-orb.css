@@ -1,0 +1,259 @@
+@layer components {
+  .xy-voice-orb-dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--xy-bg);
+    color: var(--xy-text);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    z-index: var(--xy-z-modal, 60);
+  }
+
+  .xy-voice-orb-dialog:not([open]) {
+    display: none;
+  }
+
+  .xy-voice-orb-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: var(--xy-bg);
+  }
+
+  .xy-voice-orb-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: 100dvh;
+    padding:
+      max(14px, var(--xy-safe-top, 0px))
+      max(16px, env(safe-area-inset-right, 0px))
+      max(24px, var(--xy-safe-bottom, 0px))
+      max(16px, env(safe-area-inset-left, 0px));
+    background:
+      radial-gradient(65% 45% at 50% 42%, color-mix(in oklab, var(--xy-accent) 10%, transparent) 0%, transparent 72%),
+      var(--xy-bg);
+  }
+
+  .xy-voice-orb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+  }
+
+  .xy-voice-orb-brand {
+    font-family: var(--xy-font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--xy-text-secondary);
+  }
+
+  .xy-voice-orb-top-close {
+    width: var(--xy-touch, 44px);
+    height: var(--xy-touch, 44px);
+    min-width: var(--xy-touch, 44px);
+    min-height: var(--xy-touch, 44px);
+    border-radius: var(--xy-radius-full);
+    color: var(--xy-text-secondary);
+  }
+
+  .xy-voice-orb-center {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    min-height: 0;
+    padding: 16px 0;
+  }
+
+  .xy-voice-orb-button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 176px;
+    height: 176px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--xy-radius-full);
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+    outline: none;
+  }
+
+  .xy-voice-orb-button:focus-visible {
+    outline: 2px solid var(--xy-focus);
+    outline-offset: 8px;
+  }
+
+  .xy-voice-orb-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--xy-radius-full);
+    border: 1px solid color-mix(in oklab, var(--xy-accent) 28%, var(--xy-hairline));
+    transition: transform 280ms var(--xy-ease), opacity 280ms var(--xy-ease);
+  }
+
+  .xy-voice-orb-ring-mid {
+    inset: 14px;
+    border-style: dashed;
+    border-color: color-mix(in oklab, var(--xy-accent) 42%, var(--xy-hairline));
+  }
+
+  .xy-voice-orb-core {
+    width: 112px;
+    height: 112px;
+    border-radius: var(--xy-radius-full);
+    background:
+      radial-gradient(circle at 34% 28%, color-mix(in oklab, var(--xy-accent) 44%, var(--xy-bg)) 0%, var(--xy-accent) 62%, color-mix(in oklab, var(--xy-accent) 76%, var(--xy-text)) 100%);
+    box-shadow:
+      0 14px 36px color-mix(in oklab, var(--xy-accent) 26%, transparent),
+      inset 0 1px 1px var(--xy-specular-top);
+    transition: transform 240ms var(--xy-ease);
+  }
+
+  :root[data-theme="ink"] .xy-voice-orb-core {
+    background:
+      radial-gradient(circle at 34% 28%, color-mix(in oklab, var(--xy-text) 62%, var(--xy-accent)) 0%, var(--xy-accent) 56%, color-mix(in oklab, var(--xy-accent) 42%, var(--xy-bg)) 100%);
+    box-shadow:
+      0 14px 44px color-mix(in oklab, var(--xy-accent) 30%, transparent),
+      inset 0 1px 1px var(--xy-specular-top);
+  }
+
+  .xy-voice-orb-button[data-phase="idle"] .xy-voice-orb-core {
+    animation: xy-orb-breathe 3.8s ease-in-out infinite;
+  }
+
+  .xy-voice-orb-button[data-phase="listening"] .xy-voice-orb-core {
+    animation: xy-orb-listen 1.35s ease-in-out infinite;
+  }
+
+  .xy-voice-orb-button[data-phase="listening"] .xy-voice-orb-ring-outer {
+    animation: xy-orb-ripple 1.5s ease-out infinite;
+  }
+
+  .xy-voice-orb-button[data-phase="thinking"] .xy-voice-orb-ring-mid {
+    animation: xy-orb-spin 7s linear infinite;
+  }
+
+  .xy-voice-orb-button[data-phase="speaking"] .xy-voice-orb-core {
+    animation: xy-orb-speak 1.1s ease-in-out infinite;
+  }
+
+  @keyframes xy-orb-breathe {
+    0%, 100% { transform: scale(0.96); }
+    50% { transform: scale(1.03); }
+  }
+
+  @keyframes xy-orb-listen {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  @keyframes xy-orb-speak {
+    0%, 100% { transform: scale(0.98); }
+    35% { transform: scale(1.08); }
+    70% { transform: scale(1.02); }
+  }
+
+  @keyframes xy-orb-ripple {
+    0% { transform: scale(0.92); opacity: 0.72; }
+    100% { transform: scale(1.24); opacity: 0; }
+  }
+
+  @keyframes xy-orb-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .xy-voice-orb-status {
+    margin: 0;
+    font-family: var(--xy-font-ui);
+    font-size: 14px;
+    color: var(--xy-text-secondary);
+    text-align: center;
+  }
+
+  .xy-voice-orb-captions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(100%, 34rem);
+    max-height: 28dvh;
+    overflow-y: auto;
+    padding: 12px 16px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface);
+    text-align: center;
+  }
+
+  .xy-voice-orb-caption-user {
+    margin: 0;
+    font-family: var(--xy-font-prose);
+    font-size: 14.5px;
+    color: var(--xy-text-muted);
+  }
+
+  .xy-voice-orb-caption-ai {
+    margin: 0;
+    font-family: var(--xy-font-prose);
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--xy-text);
+    text-wrap: pretty;
+  }
+
+  .xy-voice-orb-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding-top: 8px;
+  }
+
+  .xy-voice-orb-ctrl-btn {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+    min-height: 52px;
+    border-radius: var(--xy-radius-full);
+    border-color: var(--xy-hairline-strong);
+    background: var(--xy-surface);
+    color: var(--xy-text-secondary);
+  }
+
+  .xy-voice-orb-ctrl-btn.is-active {
+    border-color: var(--xy-accent);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+
+  .xy-voice-orb-ctrl-primary {
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    min-height: 64px;
+    border-radius: var(--xy-radius-full);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-voice-orb-core,
+    .xy-voice-orb-ring-outer,
+    .xy-voice-orb-ring-mid {
+      animation: none;
+      transition: none;
+    }
+  }
+}

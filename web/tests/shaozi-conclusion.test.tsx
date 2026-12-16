@@ -36,7 +36,7 @@ describe("邵子神数 · 契约盘结论字段", () => {
 
   it("无契约盘段时显式未取数，不补造条文", () => {
     draw({});
-    expect(screen.getByTestId("shaozi-pan-degrade").textContent).toContain("未取数");
+    expect(screen.getByTestId("shaozi-pan-degrade").textContent).toContain("请完善下方生辰与父母年龄后起盘");
     expect(screen.queryByTestId("shaozi-pan-conclusion")).toBeNull();
     cleanup();
   });

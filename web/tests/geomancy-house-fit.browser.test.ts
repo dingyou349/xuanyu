@@ -23,7 +23,7 @@ const fixture = `<!doctype html><html><head><meta charset="utf-8"></head><body>
 describe.skipIf(!browser)("地占宫盘适配容器", () => {
   beforeAll(async () => {
     const root = process.platform === "win32" ? realpathSync(resolve("node_modules")) : realpathSync(tmpdir());
-    cacheDirectory = mkdtempSync(join(root, "horosa-geo-fit-vite-"));
+    cacheDirectory = mkdtempSync(join(root, "xuanyu-geo-fit-vite-"));
     server = await createServer({ cacheDir: cacheDirectory, configFile: "vite.config.ts", logLevel: "error",
       optimizeDeps: { entries: ["tests/fixtures/geomancy-house-fit-browser.jsx"] }, server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
       plugins: [{ name: "geo-fit-fixture", configureServer(vite) {
@@ -49,7 +49,7 @@ describe.skipIf(!browser)("地占宫盘适配容器", () => {
     if (cacheDirectory && existsSync(cacheDirectory)) {
       const root = process.platform === "win32" ? realpathSync(resolve("node_modules")) : realpathSync(tmpdir());
       const actual = realpathSync(cacheDirectory);
-      if (dirname(actual) !== root || !basename(actual).startsWith("horosa-geo-fit-vite-")) throw new Error("Unexpected cache path: " + actual);
+      if (dirname(actual) !== root || !basename(actual).startsWith("xuanyu-geo-fit-vite-")) throw new Error("Unexpected cache path: " + actual);
       rmSync(actual, { recursive: true, force: true });
     }
   });

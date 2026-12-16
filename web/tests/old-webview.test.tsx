@@ -7,10 +7,10 @@ it("老版WebView没有randomUUID仍能完成异步桥接", async () => {
       return array;
     },
   });
-  vi.stubGlobal("HorosaNative", {
+  vi.stubGlobal("XuanyuNative", {
     postMessage: (raw: string) => {
       const m = JSON.parse(raw);
-      (window as any).HorosaNative.onmessage({
+      (window as any).XuanyuNative.onmessage({
         data: JSON.stringify({
           id: m.id,
           ok: true,

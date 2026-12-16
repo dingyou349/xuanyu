@@ -41,7 +41,7 @@ export interface SevenLayerDefinition {
 }
 
 function chipLabel(key: string): string {
-	for (const group of LAYER_GROUPS as any[]) {
+	for (const group of LAYER_GROUPS as Array<{ chips?: Array<[string, string]> }>) {
 		for (const chip of group.chips || []) {
 			if (chip[0] === key) return chip[1];
 		}
@@ -50,8 +50,9 @@ function chipLabel(key: string): string {
 }
 
 function defaultOn(key: string): boolean {
-	if (!(key in (DEFAULT_LAYERS as any))) throw new Error(`DEFAULT_LAYERS 缺少图层 ${key}`);
-	return !!(DEFAULT_LAYERS as any)[key];
+	const defaults = DEFAULT_LAYERS as Record<string, boolean>;
+	if (!(key in defaults)) throw new Error(`DEFAULT_LAYERS 缺少图层 ${key}`);
+	return !!defaults[key];
 }
 
 export const SEVEN_LAYER_DEFINITIONS: SevenLayerDefinition[] = [
@@ -97,8 +98,8 @@ export const SEVEN_LAYER_DEFINITIONS: SevenLayerDefinition[] = [
 		defaultOn: defaultOn("houses"),
 		sourceKind: "chart",
 		originalField: "overlays.houses[12]（真实宫头 lon + 地平坐标）",
-		mobileSource: "Rust calculate_chart kind=astrology（瑞士星历真实宫头 cusps）",
-		missingHint: "未取数：宫位需要真实宫头（Rust 命盘端点 astrology）；后端未提供时不以均分宫代替。",
+		mobileSource: "本机高精度星历（西洋占星宫位）",
+		missingHint: "暂无数据：请先完成西洋占星排盘以获取真实宫位。",
 	},
 	{
 		key: "su28Sectors",
@@ -106,8 +107,8 @@ export const SEVEN_LAYER_DEFINITIONS: SevenLayerDefinition[] = [
 		defaultOn: defaultOn("su28Sectors"),
 		sourceKind: "chart",
 		originalField: "traditions.su28[28]（type==='Fixed Star' 的 ra/decl 排序分区间）",
-		mobileSource: "Rust astro_predictive_native 派生盘 chart.fixedStarSu28（真实距星，Swiss fixstar_ut）",
-		missingHint: "未取数：宿区间需要 28 真实距星（Rust 派生盘端点）；不以固定宿度表代替。",
+		mobileSource: "本机高精度星历（二十八宿距星）",
+		missingHint: "暂无数据：请先完成星盘推算以获取二十八宿距星。",
 	},
 	{
 		key: "beidou",
@@ -115,14 +116,14 @@ export const SEVEN_LAYER_DEFINITIONS: SevenLayerDefinition[] = [
 		defaultOn: defaultOn("beidou"),
 		sourceKind: "chart",
 		originalField: "traditions.beidou[7]（PerChart.getBeiDou）",
-		mobileSource: "Rust chart3d 回包 beidou 段（Swiss swe_fixstar_ut，LIST_BEIDOU 七星真实恒星位置）",
-		missingHint: "未取数：北斗七星需原生 chart3d（Swiss fixstar_ut，getBeiDou 口径）；缺数据时不以星表近似代替。",
+		mobileSource: "本机高精度星历（北斗七星实时位置）",
+		missingHint: "暂无数据：星历服务暂未返回北斗七星位置。",
 	},
 ];
 
 export const SEVEN_LAYER_KEYS: SevenLayerKey[] = SEVEN_LAYER_DEFINITIONS.map((layer) => layer.key);
 
-export function sevenLayerDefinition(key: SevenLayerKey): SevenLayerDefinition {
+function sevenLayerDefinition(key: SevenLayerKey): SevenLayerDefinition {
 	const found = SEVEN_LAYER_DEFINITIONS.find((layer) => layer.key === key);
 	if (!found) throw new Error(`未知七图层 ${key}`);
 	return found;
@@ -161,7 +162,7 @@ export function sevenLayerStatuses(
 			key: definition.key,
 			on,
 			status: ready ? "ready" : "missing",
-			hint: ready ? "" : definition.missingHint || `未取数：${definition.cn} 无数据。`,
+			hint: ready ? "" : definition.missingHint || `暂无数据：${definition.cn}暂未生成。`,
 			count: ready ? count : 0,
 		};
 	});

@@ -1,4 +1,4 @@
-import { marked } from "marked";
+import { marked, Renderer } from "marked";
 
 // 配置 marked：开启 GFM 与换行
 marked.setOptions({
@@ -75,11 +75,20 @@ function escapeHtml(str: string): string {
 /**
  * 将 Markdown 字符串解析为安全优雅的 HTML 格式
  */
-export function renderMarkdown(raw?: string | null): string {
+export function renderMarkdown(raw?: string | null, options?: { escapeHtml?: boolean }): string {
   if (!raw || !raw.trim()) return "";
   const cleaned = normalizeMarkdown(raw);
   try {
-    const html = marked.parse(cleaned, { async: false }) as string;
+    const renderer = options?.escapeHtml ? new Renderer() : undefined;
+    if (renderer) {
+      renderer.html = token => escapeHtml(token.text);
+      renderer.link = function (token) {
+        return /^(?:https?:\/\/|#wence-evidence-[0-9a-f-]+$)/i.test(token.href)
+          ? Renderer.prototype.link.call(this, token) : this.parser.parseInline(token.tokens);
+      };
+      renderer.image = token => escapeHtml(token.text);
+    }
+    const html = marked.parse(cleaned, { async: false, ...(renderer ? { renderer } : {}) }) as string;
     return html;
   } catch (e) {
     console.warn("Markdown parse warning:", e);

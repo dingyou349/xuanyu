@@ -1,255 +1,27 @@
-/**
- * 东方命理/数术族 AI 快照构建器 · 由星阙原版提取并作本仓适配（task-16）
- *
- * 来源（相对 astrostudyui/src）：components/cntradition/BaZi.js
- * 源文件 sha256：40a4cd5f64194e5980559788e5b1ed89e067c57a85050d823b10a2950082ab5d
- * 提取符号：gzText, gzCells, BAZI_PERIOD_MAX_SEGMENTS, SHICHEN_LABEL, FLOW_MONTH_TERMS, findFlowMonthByOrd, findBaziLiunian, buildBaziPeriodLines, buildBaziSnapshotText
- * 初始生成命令：node scripts/ai-oracle/extract-eastern-snapshots.mjs bazi（重跑会覆盖后续适配）
- *
- * 后续适配：快照新增天医口径，未指定时按本仓默认的协纪辨方书口径展示。
- * 输入必须是本仓真实计算结果（result 与后端/原生结果同构）；无结果时由调用方不保存快照。
+/** 星阙 Windows v3.16.0 components/cntradition/BaZi.js 的快照格式化。
+ * 原版 SHA-256 0d6068cfaa41df122b44104be656621a35a31ef6c97817c1c9cd105b390275d0。
+ * 保留本仓档案选项、实际天医口径和旧盘卦象适配。
  */
-// @ts-nocheck —— 提取自原版 JS（保留原缩进与宽松比较），不引入类型噪声。
-/*
- * UNRESOLVED：以下标识符来自原版跨模块导入，需在 web/src/ai/original/eastern/index.ts
- * 注入等价实现（本仓同构 helper），或证明该分支在本仓不可达后裁剪：
- *   - GanHeCong ← ./GanHeCong
- *   - Solar ← lunar-javascript
- *   - ZiHeCong ← ./ZiHeCong
- *   - addDisplayYears ← ../../utils/dateStrSafe
- *   - baziAgeText ← ./baziAgeText
- *   - baziAgeValue ← ./baziAgeText
- *   - buildTimeBasisLine ← ../../utils/timeBasisLine
- *   - filterShenShaByGroups ← ../../utils/baziShenShaLocal
- *   - getSelfZuo ← ../../utils/baziLunarLocal
- *   - isSouthLatitude ← ../../utils/baziLunarLocal
- *   - parseDateParts ← ../../utils/dateStrSafe
- */
-
+// @ts-nocheck
 import { buildTimeBasisLine } from "./timeBasisLine";
 import { baziAgeText, baziAgeValue } from "./baziAgeText";
-import { addDisplayYears, parseDateParts } from "./dateStrSafe";
-import { filterShenShaByGroups } from "./baziShenSha";
+import { addDisplayYears, parseDateParts, parseYearFromDateStr } from "./dateStrSafe";
+import { filterShenShaByGroups, sanqiArrangement } from "../../../platform/zeri/baziShenShaLocal.js";
 import { isSouthLatitude, getSelfZuo } from "./baziLunarLocal";
 import { Solar } from "lunar-javascript";
 import { buildFlowMonthsByYear, buildFlowDays, buildFlowHours } from "../../../platform/zeri/baziLunarLocal.js";
+import { isLunarJsYearReliable } from "../../../platform/zeri/lunarDomainGuard.js";
 import { buildBaziGuaShiLines } from "../../baziGuaShi";
-
-function gzText(zhu){
-	if(!zhu){
-		return '';
-	}
-	const gan = zhu.stem && zhu.stem.cell ? zhu.stem.cell : '';
-	const zhi = zhu.branch && zhu.branch.cell ? zhu.branch.cell : '';
-	const relGan = zhu.stem && zhu.stem.relative ? `，干十神:${zhu.stem.relative}` : '';
-	const relZhi = zhu.branch && zhu.branch.relative ? `，支十神:${zhu.branch.relative}` : '';
-	return `${gan}${zhi}${relGan}${relZhi}`;
-}
-
-function gzCells(zhu, dayGan, phaseType){
-	const gan = zhu && zhu.stem && zhu.stem.cell ? zhu.stem.cell : '';
-	const zhi = zhu && zhu.branch && zhu.branch.cell ? zhu.branch.cell : '';
-	const stemRel = zhu && zhu.stem && zhu.stem.relative ? zhu.stem.relative : '';
-	const branchRel = zhu && zhu.branch && zhu.branch.relative ? zhu.branch.relative : '';
-	const hidden = zhu && Array.isArray(zhu.stemInBranch)
-		? zhu.stemInBranch.map((item)=>`${(item && item.cell) || ''}${(item && item.relative) || ''}`).filter(Boolean)
-		: [];
-	return {
-		ganzhi: `${gan}${zhi}` || '—',
-		cang: hidden.length ? hidden.join('、') : '—',
-		shishen: [stemRel, branchRel].filter(Boolean).join('·') || '—',
-		naying: (zhu && zhu.naying) || '—',
-		// [Q-431/T-394] 纳音长生(各柱纳音五行坐该支的十二长生位;古法盘「纳音长生」行 / 纳音古法信息卡同源字段 nayingPhase)
-		nayingPhase: (zhu && zhu.nayingPhase) || '—',
-		xingYun: getSelfZuo(dayGan, zhi, phaseType) || '—',
-		ziZuo: getSelfZuo(gan, zhi, phaseType) || '—',
-		kong: (zhu && zhu.xunEmpty) || '—',
-	};
-}
-
-const BAZI_PERIOD_MAX_SEGMENTS = 50;
-
-const SHICHEN_LABEL = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
-
-const FLOW_MONTH_TERMS = ['立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋', '白露', '寒露', '立冬', '大雪', '小寒'];
-
-function findFlowMonthByOrd(months, ord){
-	const term = FLOW_MONTH_TERMS[ord - 1];
-	if(!term || !Array.isArray(months)){
-		return null;
-	}
-	return months.find((m)=>m && m.term === term) || null;
-}
-
-function findBaziLiunian(bazi, year){
-	const blocks = (bazi && Array.isArray(bazi.direction)) ? bazi.direction : [];
-	for(let i = 0; i < blocks.length; i++){
-		const subs = (blocks[i] && Array.isArray(blocks[i].subDirect)) ? blocks[i].subDirect : [];
-		const hit = subs.find((s)=>Number(s.year) === year);
-		if(hit){
-			return hit;
-		}
-	}
-	return null;
-}
-
-function buildBaziPeriodLines(bazi, period, params){
-	if(!bazi || !period){
-		return [];
-	}
-	const arr = (v)=>(Array.isArray(v) ? v : []);
-	const liunianSel = arr(period.liunian);
-	const liuyueSel = arr(period.liuyue);
-	const liuriSel = arr(period.liuri);
-	const liushiSel = arr(period.liushi);
-
-	const four = bazi.fourColumns || {};
-	const dayGz = gzText(four.day);
-	const dayGan = (four.day && (four.day.ganzi || four.day.ganZhi) ? `${four.day.ganzi || four.day.ganZhi}` : `${dayGz}`).charAt(0);
-	// perf 惰性化：非「当前公历年所在大运」的流年 flowMonths=null（buildLocalBaziResult 只 eager 算当前大运）。
-	// 多运限读到 null 时按公历年 on-demand 补算（buildFlowMonthsByYear，与 eager 逐字等价）。birthSolar 仅用于
-	// 生年早月过滤（大运流年几乎非生年，不影响），由 params.date 重建。
-	let birthSolar = null;
-	try{
-		if(params && params.date){
-			const _bp = parseDateParts(`${params.date}`) || {};
-			const by = _bp.year, bm = _bp.month, bd = _bp.day;
-			if(Number.isFinite(by) && Number.isFinite(bm) && Number.isFinite(bd)){
-				birthSolar = Solar.fromYmd(by, bm, bd);
-			}
-		}
-	}catch(e){ birthSolar = null; }
-	const flowMonthsOf = (ln)=>{
-		if(ln && Array.isArray(ln.flowMonths)){
-			return ln.flowMonths;
-		}
-		if(ln && ln.flowMonths === null && Number.isFinite(Number(ln.year))){
-			return buildFlowMonthsByYear(Number(ln.year), birthSolar, dayGan);
-		}
-		return [];
-	};
-
-	const body = [];
-	let truncated = false;
-	const pushLine = (line)=>{
-		if(truncated){ return; }
-		if(body.length >= BAZI_PERIOD_MAX_SEGMENTS){ truncated = true; return; }
-		body.push(line);
-	};
-	const flowText = (item)=>gzText(item) || `${(item && (item.ganzi || item.ganZhi)) || ''}`;
-
-	// 1) 流年：每个所选公历年各一段。
-	liunianSel.forEach((year)=>{
-		const ln = findBaziLiunian(bazi, year);
-		if(ln){
-			pushLine(`流年：${year}年 ${flowText(ln)}`);
-		}else{
-			pushLine(`流年：${year}年（超出大运范围，未列流年）`);
-		}
-	});
-
-	// 流月/流日/流时所需的基准年集合：所选流年；若未选流年，则用大运数据里最早的流年兜底（绝不抛）。
-	const firstAvailYear = (()=>{
-		const blocks = Array.isArray(bazi.direction) ? bazi.direction : [];
-		for(let i = 0; i < blocks.length; i++){
-			const subs = (blocks[i] && Array.isArray(blocks[i].subDirect)) ? blocks[i].subDirect : [];
-			if(subs.length && Number.isFinite(Number(subs[0].year))){
-				return Number(subs[0].year);
-			}
-		}
-		return null;
-	})();
-	const baseYears = liunianSel.length ? liunianSel : (firstAvailYear !== null ? [firstAvailYear] : []);
-
-	// 2) 流月：流年 × 流月（节气月序1–12）笛卡尔。
-	// 坑修：按节气月号(term)匹配 flowMonths，而非数组下标 ord-1。生年的 flowMonths 从「出生月之节气」起过滤
-	// （数组<12 项），用 months[ord-1] 会整体错位、且选「第1月」可能取到非立春月或落空被静默丢。改 term 匹配后
-	// 非生年逐字不变（全 12 项时 term 顺序 === ord 顺序），生年缺的早月 → 打印提示行而非静默丢。
-	if(liuyueSel.length){
-		baseYears.forEach((year)=>{
-			const ln = findBaziLiunian(bazi, year);
-			const months = flowMonthsOf(ln);
-			liuyueSel.forEach((ord)=>{
-				const fm = findFlowMonthByOrd(months, ord);
-				if(fm){
-					// 第12月(小寒)是命理年最后一个节气月,其公历日期落在「次年」年初(spillover,见 baziLunarLocal buildFlowMonths
-					// year+1 分支)。故 date 显次年-01-… 属正常,加「(跨次年初)」注明,免与行首 ${year}年 看似错位。
-					const crossYearNote = ord === 12 ? '（跨次年初）' : '';
-					pushLine(`流月：${year}年 第${ord}月（${fm.term || ''}，${fm.date || ''}${crossYearNote}）${flowText(fm)}`);
-				}else{
-					pushLine(`流月：${year}年 第${ord}月（${FLOW_MONTH_TERMS[ord - 1] || ''}）（生年此月在出生前/无）`);
-				}
-			});
-		});
-	}
-
-	// 锚定上层：流日 → 第一个 (流年, 流月)；流时 → 第一个 (流年, 流月, 流日)。
-	const anchorYear = baseYears.length ? baseYears[0] : null;
-	const anchorLn = anchorYear !== null ? findBaziLiunian(bazi, anchorYear) : null;
-	const anchorMonths = flowMonthsOf(anchorLn);
-	// 锚定流月对象（取所选首月序，否则首个 flowMonth）→ 其公历 (year, month) 供枚举流日。
-	// 按节气月号匹配（与流月段同口径）；生年所选首月若被过滤则回退首个可用 flowMonth，避免流日/流时锚定落空。
-	const anchorFm = liuyueSel.length
-		? (findFlowMonthByOrd(anchorMonths, liuyueSel[0]) || anchorMonths[0])
-		: anchorMonths[0];
-
-	// 3) 流日：buildFlowDays(锚定流月的公历 year, month)；对每个所选日各一段。
-	if(liuriSel.length && anchorFm && Number.isFinite(anchorFm.year) && Number.isFinite(anchorFm.month)){
-		const days = buildFlowDays(anchorFm.year, anchorFm.month, dayGan);
-		liuriSel.forEach((d)=>{
-			const fd = days.find((x)=>x.day === d);
-			if(fd){
-				pushLine(`流日：${fd.date || `${anchorFm.year}-${anchorFm.month}-${d}`} ${flowText(fd)}`);
-			}
-		});
-	}
-
-	// 4) 流时：buildFlowHours(锚定流月公历 year, month, 首个所选流日)；对每个所选时辰各一段。
-	if(liushiSel.length && anchorFm && Number.isFinite(anchorFm.year) && Number.isFinite(anchorFm.month)){
-		const anchorDay = liuriSel.length ? liuriSel[0] : 1;
-		const hours = buildFlowHours(anchorFm.year, anchorFm.month, anchorDay, dayGan);
-		liushiSel.forEach((h)=>{
-			const fh = hours.find((x)=>x.hourIdx === h);
-			if(fh){
-				pushLine(`流时：${anchorFm.year}-${anchorFm.month}-${anchorDay} ${SHICHEN_LABEL[h] || h}时 ${flowText(fh)}`);
-			}
-		});
-	}
-
-	if(body.length === 0){
-		return [];
-	}
-	const lines = ['', '[多运限·指定时段]'];
-	body.forEach((l)=>lines.push(l));
-	if(truncated){
-		lines.push(`（多运限段已达上限 ${BAZI_PERIOD_MAX_SEGMENTS} 段，余下所选组合已省略）`);
-	}
-	return lines;
-}
-
-// Normalize per-record selections as the reference chart parameter builder does.
-function selectedBaziPeriod(params){
-  if(params && params.period && typeof params.period === "object" && !Array.isArray(params.period)){ return params.period; }
-  const values = (raw)=>{
-    if(raw === undefined || raw === null){ return []; }
-    const items = Array.isArray(raw) ? raw : String(raw).trim().split(/[,，\s]+/);
-    const out = [];
-    items.forEach((item)=>{
-      if(item === undefined || item === null || String(item) === ""){ return; }
-      const n = Number(item);
-      if(Number.isFinite(n)){
-        const selected = Math.round(n);
-        if(!out.includes(selected)){ out.push(selected); }
-      }
-    });
-    return out;
-  };
-  const period = {
-    liunian: values(params && params.liunianSel), liuyue: values(params && params.liuyueSel),
-    liuri: values(params && params.liuriSel), liushi: values(params && params.liushiSel),
-  };
-  return Object.values(period).some((items)=>items.length) ? period : null;
-}
+import {
+  BAZI_JAVA_DOMAIN_NOTE,
+  baziYearOutOfLocalDomain,
+  leapPrefix,
+  selectedBaziPeriod,
+  gzText,
+  gzDetailText,
+  gzCells,
+  buildBaziPeriodLines,
+} from "./baziSnapshotPeriods";
 
 function buildBaziSnapshotText(params, result){
 	const bazi = result && result.bazi ? result.bazi : {};
@@ -290,7 +62,7 @@ function buildBaziSnapshotText(params, result){
 		if(!nongli){
 			return '';
 		}
-		const leap = nongli.leap ? '闰' : '';
+		const leap = leapPrefix(nongli);
 		return `${nongli.year || ''}年${leap}${nongli.month || ''}${nongli.day || ''}`;
 	};
 	const appendIf = (label, value)=>{
@@ -346,21 +118,35 @@ function buildBaziSnapshotText(params, result){
 	appendIf('性别', formatLabel('gender', params.gender));
 	appendIf('时间算法', formatLabel('timeAlg', params.timeAlg));
 	lines.push(buildTimeBasisLine({ timeAlg: params.timeAlg, lateZiHourUseNextDay: params.lateZiHourUseNextDay, after23NewDay: params.after23NewDay }));
-	appendIf('节气修正', formatLabel('adjustJieqi', params.adjustJieqi));
+	// 如实写实际口径:只有回退 Java 且确实带 1 起盘时节气才真被平移;本地引擎不实现该项,一律写「不调整」
+	// (参数里没有这一项的调用方照旧不写这一行)。
+	const adjustJieqiRaw = params.adjustJieqi;
+	const jieqiShifted = !!result && !result.local && Number(adjustJieqiRaw) === 1;
+	appendIf('节气修正', (adjustJieqiRaw === undefined || adjustJieqiRaw === null || adjustJieqiRaw === '')
+		? adjustJieqiRaw : formatLabel('adjustJieqi', jieqiShifted ? 1 : 0));
 	appendIf('命造', baziGender);
+	// 公元前与万年以后的年份由计算服务排盘:本地才有的派生层与几项口径在这一域没有应用 —— 如实写出,不让 AI 以为已按所选口径算
+	// 按出生年份判(与左栏置灰同一依据);年代域内本地没算出、退到计算服务的,另写一句,不冒称「公元前 / 万年以后」
+	const javaDomain = !!result && !result.local && baziYearOutOfLocalDomain(params);
+	const javaFallback = !!result && !result.local && !javaDomain;
+	if(javaDomain){
+		lines.push(BAZI_JAVA_DOMAIN_NOTE);
+	}else if(javaFallback){
+		lines.push('本盘说明：本地排盘没算出，这一盘由计算服务排出——五行力量、格局·用神、月令司令三段不出；天医口径、藏干版本、月律分野、主用流派、起运精度未应用');
+	}
 	const nongli = bazi && bazi.nongli ? bazi.nongli : {};
 	const nltxt = getNongliLine(nongli);
 	const clockTm = nongli.clockTime || `${params.date} ${params.time}`;
 	const solarTm = nongli.solarTime || nongli.birth || `${params.date} ${params.time}`;
 	lines.push(`农历：${nltxt || '未知'}`);
-	// [Q-191/T-135] 生肖归属(立春 / 正月初一)此前只在页面卡片上出现,快照没有 —— AI 只能自己猜岁首,
+	// 生肖归属(立春 / 正月初一)此前只在页面卡片上出现,快照没有 —— AI 只能自己猜岁首,
 	// 而两档在正月初一与立春之间出生的人正好差一个生肖。缺档按页面缺省(立春)。
 	const zodiacByLunar = `${params.zodiacBoundary || ''}` === 'lunar';
 	const shengXiao = zodiacByLunar ? nongli.shengXiaoLunar : nongli.shengXiaoLichun;
 	if(shengXiao){
 		lines.push(`生肖：${shengXiao}（岁首=${zodiacByLunar ? '正月初一' : '立春'}）`);
 	}
-	lines.push(`直接时间：${clockTm || '未知'}　真太阳时：${solarTm || '未知'}`);
+	lines.push(`钟表时间：${clockTm || '未知'}　真太阳时：${solarTm || '未知'}`);
 	const jiedelta = nongli.jiedelta || '';
 	const chef = nongli.chef || '';
 	const tiaohou = Array.isArray(bazi.tiaohou) ? bazi.tiaohou.join('，') : '';
@@ -372,7 +158,7 @@ function buildBaziSnapshotText(params, result){
 	lines.push('[四柱与三元]');
 	// 每柱行尾补明细括注（藏干/纳音/星运/自坐/空亡，中栏四柱板同源）；行首「干支+干支十神」前缀逐字不动（段内纯增）。
 	const dayGanCell = four.day && four.day.stem ? four.day.stem.cell : '';
-	// [Q-431/T-394] 加「纳音长生」列:按纳音古法论命时缺「纳音坐支长生」判据(此前只写纳音名)。
+	// 加「纳音长生」列:按纳音古法论命时缺「纳音坐支长生」判据(此前只写纳音名)。
 	lines.push('| 柱 | 干支 | 藏干 | 十神 | 纳音 | 纳音长生 | 星运 | 自坐 | 空亡 |');
 	lines.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
 	[['年柱', four.year], ['月柱', four.month], ['日柱', four.day], ['时柱', four.time]].forEach(([label, zhu])=>{
@@ -384,8 +170,8 @@ function buildBaziSnapshotText(params, result){
 	if(isSouthLatitude(params)){
 		lines.push(`南半球月令：${params && params.southMonth === 'chong' ? '对冲(月支取对冲之支)' : '不对冲(月柱同北半球)'}`);
 	}
-	// [Q-367/T-348] 公元前等本地引擎不可用而回退 Java 的域:Java 只识 xingming,tongxing/shufa 都走子平数法表 → 按实际口径如实标注。
-	const _mgLabel = (params && params.minggongMethod === 'shufa') ? '子平数法' : ((result && result.local) ? '通行版' : '子平数法(本域回退)');
+	// 公元前等回退 Java 的域:请求体把「通行版」映射为 Java 的 xingming(同式),两个年代域同一口径
+	const _mgLabel = (params && params.minggongMethod === 'shufa') ? '子平数法' : '通行版';
 	lines.push(`命宫：${gzText(four.ming)}（起法：${_mgLabel}）`);
 	lines.push(`身宫：${gzText(four.shen)}`);
 	// 十二串宫(中栏四柱板「串宫」芯片,快照曾恒缺——同段胎元/命宫/身宫都有独漏此项):
@@ -399,10 +185,7 @@ function buildBaziSnapshotText(params, result){
 
 	lines.push('');
 	lines.push('[神煞（四柱与三元）]');
-	// 已计算结果优先，避免设置变更期间把旧盘标成新口径。
-	const tianyiSchool = (four.tianyiSchool === 'ziping' || four.tianyiSchool === 'xieji')
-		? four.tianyiSchool : (params && (params.options?.tianyiSchool ?? params.tianyiSchool));
-	lines.push(`天医口径：${tianyiSchool === 'ziping' ? '子平（月支退一位，无地医）' : '协纪辨方书（正月起戌顺行，地医为其对冲）'}`);
+	lines.push(`天医口径：${(javaDomain || javaFallback) ? '未应用所选口径（按计算服务排出的神煞）' : ((four.tianyiSchool ?? params?.options?.tianyiSchool ?? params?.tianyiSchool) === 'ziping' ? '子平（月支退一位，无地医）' : '协纪辨方书（正月起戌顺行，地医为其对冲）')}`);
 	lines.push(`年柱：${gzGodText(four.year)}`);
 	lines.push(`月柱：${gzGodText(four.month)}`);
 	lines.push(`日柱：${gzGodText(four.day)}`);
@@ -410,6 +193,11 @@ function buildBaziSnapshotText(params, result){
 	lines.push(`胎元：${gzGodText(four.tai)}`);
 	lines.push(`命宫：${gzGodText(four.ming)}`);
 	lines.push(`身宫：${gzGodText(four.shen)}`);
+	// 三奇的排布顺逆(神煞名只记「三奇」):《三命通会》〈论三奇〉以年月日时顺布为吉
+	const sanqi = sanqiArrangement(four);
+	if(sanqi.length){
+		lines.push(`三奇排布：${sanqi.map((x)=>`${x.pillars}${x.stems}（${x.set}）${x.order}${x.note ? `——${x.note}` : ''}`).join('；')}（《三命通会》〈论三奇〉）`);
+	}
 
 	if(bazi.wuxingStat && Array.isArray(bazi.wuxingStat.scores) && bazi.wuxingStat.scores.length){
 		const st = bazi.wuxingStat;
@@ -538,21 +326,28 @@ function buildBaziSnapshotText(params, result){
 	if((bazi.mainDirection && bazi.mainDirection.length) || smallDirs.length){
 		lines.push('');
 		lines.push('[大运]');
-		// [挂载自检 F-54] 起运(页面信息面板恒显;精度随「起运精度」档):快照此前只有逐步起运年 → AI 不知几岁几月起运,且精度齿轮无处落地。
+		// 起运(页面信息面板恒显;精度随「起运精度」档):快照此前只有逐步起运年 → AI 不知几岁几月起运,且精度齿轮无处落地。
 		if(bazi.directInfo){ lines.push(`起运：${bazi.directInfo}`); }
 		if(bazi.mainDirection && bazi.mainDirection.length){
-			// [v2 排版批量·表化] 同构逐条行改 GFM 表（紫微宫位总览范式）：段头/值表达式零变更
+			// 同构逐条行改 GFM 表（紫微宫位总览范式）：段头/值表达式零变更
 			// （第N步/item.year/getGz 逐字复用），仅排版骨架换表头+分隔行+数据行；归一器/docx/PDF 表块直通。
 			lines.push('| 步序 | 起运年 | 干支 |');
 			lines.push('| --- | --- | --- |');
-			bazi.mainDirection.forEach((item, idx)=>{
+			// 起运前那一格(本地引擎的第 0 项,干支为空)单列,真正的大运从第 1 步编起 —— 与「流年行运概略」板块序一致
+			let step = 0;
+			bazi.mainDirection.forEach((item)=>{
 				const y = item.year !== undefined ? `${item.year}` : '';
 				const gz = getGz(item);
-				lines.push(`| 第${idx + 1}步 | ${y} | ${gz} |`);
+				if(!gz){
+					lines.push(`| 起运前 | ${y} | 未起运（行小运） |`);
+					return;
+				}
+				step += 1;
+				lines.push(`| 第${step}步 | ${y} | ${gz} |`);
 			});
 		}
 		if(smallDirs.length){
-			// [Q-191/T-135] 表头此前恒写「周岁」,而 d.age 是虚岁(出生=1 岁,与页面小运表同源)——
+			// 表头此前恒写「周岁」,而 d.age 是虚岁(出生=1 岁,与页面小运表同源)——
 			// AI 按周岁读会整体差一岁。改为跟「年龄」档(虚岁默认 / 周岁 = 虚岁 −1),表头与数值同一口径。
 			const realAge = `${params.ageStyle || ''}` === 'real';
 			lines.push('小运（逐年，与流年并列）：');
@@ -573,7 +368,7 @@ function buildBaziSnapshotText(params, result){
 	if(bazi.direction && bazi.direction.length){
 		lines.push('');
 		lines.push('[流年行运概略]');
-		// [v2 排版批量·表化] 每板块「概略+流年」两行并为一表行：值表达式逐字复用
+		// 每板块「概略+流年」两行并为一表行：值表达式逐字复用
 		// （startYear/startAge/dayunGz/yearGzs 组装式不动），旧行标签词（起始年/起始年龄/大运/流年）上移表头。
 		lines.push('| 板块 | 起始年 | 起始年龄 | 大运 | 流年 |');
 		lines.push('| --- | --- | --- | --- | --- |');
@@ -612,4 +407,5 @@ function buildBaziSnapshotText(params, result){
 	return lines.join('\n');
 }
 
-export { buildBaziSnapshotText as buildBaziSnapshotText };
+export { buildBaziSnapshotText };
+

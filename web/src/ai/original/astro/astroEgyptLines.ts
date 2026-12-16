@@ -14,11 +14,11 @@ export function buildEgyptSectionLines(chartObj: unknown, school: unknown): stri
   const v = deriveEgyptView(chartObj, school);
   if (!v.points.length) return lines;
 
-  if (!v.isDefault) lines.push(`◆ 所用口径：${v.diff.map((d: any) => `${d.label}=${d.valueLabel}`).join('；')}`);
+  if (!v.isDefault) lines.push(`◆ 所用口径：${(v.diff as Array<{ label: string; valueLabel: string }>).map((d) => `${d.label}=${d.valueLabel}`).join('；')}`);
   const namingLabel = (EGYPT_DECAN_NAMINGS[v.school?.decanNaming] || EGYPT_DECAN_NAMINGS[EGYPT_DECAN_NAMING_DEFAULT])?.label || '埃及本名';
   const nameTag = namingLabel === '埃及本名' ? '埃及名' : namingLabel;
   lines.push('◆ 各行星落旬');
-  v.points.forEach((p: any) => {
+  (v.points as Array<{ id: string; decan?: { number: number; signId: string; decanInSign: number; range: string; primaryName: string; ruler: string; tarotSuit: string; tarotPip: string; tarotTitle: string } }>).forEach((p) => {
     const d = p.decan;
     if (!d) return;
     lines.push(`${POINT_CN[p.id] || p.id}：第${d.number}旬 ${signName(d.signId)}${d.decanInSign}(${d.range})·${nameTag} ${d.primaryName}·面主${POINT_CN[d.ruler] || d.ruler}·塔罗${TAROT_SUIT_CN[d.tarotSuit]}${d.tarotPip}「${d.tarotTitle}」`);

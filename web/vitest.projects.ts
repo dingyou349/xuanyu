@@ -74,7 +74,7 @@ function parseModule(file: string, source: string, hash: string): Parsed {
   return { hash, dom, specifiers };
 }
 
-export function testProjects(webDirectory = process.cwd(), { cachePath = path.resolve(webDirectory, "node_modules/.cache/horosa-test-projects.json") } = {}): { unit: string[]; ui: string[] } {
+export function testProjects(webDirectory = process.cwd(), { cachePath = path.resolve(webDirectory, "node_modules/.cache/xuanyu-test-projects.json") } = {}): { unit: string[]; ui: string[] } {
   webDirectory = path.resolve(webDirectory);
   const classifier = path.resolve(webDirectory, "vitest.projects.ts");
   const digest = (source: string) => createHash("sha256").update(source).digest("hex");

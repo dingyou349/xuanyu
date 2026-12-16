@@ -1,5 +1,6 @@
 import { InspectorSection } from "@/components/workbench/InspectorSection";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { LiuYaoAnalysis, LiuYaoYao } from "./liuyaoTypes";
 import {
   CHISHI_JUE,
   FADONG_JUE,
@@ -82,9 +83,9 @@ function ReferenceTable({ label, columns, rows }: { label: string; columns: stri
   );
 }
 
-export function LiuYaoReferencePanel({ analysis }: { analysis?: any }) {
+export function LiuYaoReferencePanel({ analysis }: { analysis?: LiuYaoAnalysis | null }) {
   // 当前持世六亲（原版引擎装卦结果）；未起卦时为空 → 不点亮任何一行。
-  const yaos: any[] = Array.isArray(analysis?.yaos) ? analysis.yaos : [];
+  const yaos: LiuYaoYao[] = Array.isArray(analysis?.yaos) ? analysis.yaos : [];
   const shiYao = yaos.find((y) => y?.shiYing === "世");
   const chiShiLiuqin = typeof shiYao?.liuqin === "string" ? shiYao.liuqin : "";
 
@@ -132,7 +133,7 @@ export function LiuYaoReferencePanel({ analysis }: { analysis?: any }) {
 
       <Block title="爻位象" hint="（身 / 宅 / 人事 / 远近）">
         <ReferenceTable label="爻位象" columns={["爻位", "身", "宅", "人事", "远近"]}
-          rows={yaoWeiRows.slice().reverse().map(y => [`${POS_NAME[y.pos - 1] ?? y.pos}爻`, y.body, y.home, y.person, y.far])} />
+          rows={yaoWeiRows.toReversed().map(y => [`${POS_NAME[y.pos - 1] ?? y.pos}爻`, y.body, y.home, y.person, y.far])} />
       </Block>
 
       <Block title="常见占类断法纲要">

@@ -1,15 +1,19 @@
 import { createHash, webcrypto } from "node:crypto";
+import { gzipSync } from "node:zlib";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { createBinaryDelta } from "../src/platform/binaryDelta";
 import {
   inspectBrowserAssetCache,
   loadBrowserAssetGroup,
+  planRemoteEngineUpdate,
   removeBrowserAssetCache,
+  verifyBrowserAssetCache,
 } from "../src/platform/browserCalculationCache";
 import type { BrowserAsset, BrowserCalculationAssets } from "../src/platform/browserCalculationAssets";
 
-const root = "https://horosa.test/app/";
-const cacheName = "horosa-engine-%2Fapp%2F";
-const oldShell = "horosa-shell-%2Fapp%2F-previous";
+const root = "https://xuanyu.test/app/";
+const cacheName = "xuanyu-engine-%2Fapp%2F";
+const oldShell = "xuanyu-shell-%2Fapp%2F-previous";
 const data = (value: string) => new TextEncoder().encode(value);
 
 function asset(name: string, content: string): BrowserAsset {
@@ -21,7 +25,7 @@ function bytes(content: string): Response {
   return new Response(data(content), { headers: { "Content-Length": String(data(content).length) } });
 }
 
-const engine = asset("horosa.wasm", "first");
+const engine = asset("xuanyu.wasm", "first");
 const common = { ...asset("semo_18.se1", "month"), name: "semo_18.se1" };
 const older = { ...asset("extended-ephemeris-m1.bin", "older"), files: [{ name: "older", offset: 0, size: 5 }] };
 const newer = { ...asset("extended-ephemeris-p1.bin", "newer"), files: [{ name: "newer", offset: 0, size: 5 }] };
@@ -151,8 +155,8 @@ it("downloads only changed historical bundles and scopes stale removal to calcul
   const alternate = { ...asset("extended-ephemeris-m1.bin", "fixed"), files: older.files };
   entries(cacheName).set(root + older.url, bytes("older"));
   entries(cacheName).set(root + newer.url, bytes("newer"));
-  entries("horosa-shell-%2Fapp%2F-current").set(root + "index.html", bytes("shell"));
-  entries("horosa-engine-%2Fother%2F").set("https://horosa.test/other/" + older.url, bytes("other"));
+  entries("xuanyu-shell-%2Fapp%2F-current").set(root + "index.html", bytes("shell"));
+  entries("xuanyu-engine-%2Fother%2F").set("https://xuanyu.test/other/" + older.url, bytes("other"));
   entries(cacheName).set(root + "profile/local", bytes("private"));
   const changed = { ...manifest, extendedEphemeris: { bundles: [alternate, newer] } };
   fetchAsset.mockResolvedValueOnce(bytes("fixed"));
@@ -169,12 +173,12 @@ it("downloads only changed historical bundles and scopes stale removal to calcul
   expect(entries(cacheName).has(root + older.url)).toBe(false);
   expect(entries(cacheName).has(root + newer.url)).toBe(true);
   expect(entries(cacheName).has(root + "profile/local")).toBe(true);
-  expect(entries("horosa-shell-%2Fapp%2F-current").has(root + "index.html")).toBe(true);
-  expect(entries("horosa-engine-%2Fother%2F").size).toBe(1);
+  expect(entries("xuanyu-shell-%2Fapp%2F-current").has(root + "index.html")).toBe(true);
+  expect(entries("xuanyu-engine-%2Fother%2F").size).toBe(1);
 });
 
 it("reuses cached legacy history and core resources without refetching", async () => {
-  const nestedShell = "horosa-shell-%2Fapp%2F-nested%2F-previous";
+  const nestedShell = "xuanyu-shell-%2Fapp%2F-nested%2F-previous";
   entries(oldShell).set(root + legacy.url, bytes("newerolder"));
   entries(nestedShell).set(root + legacy.url, bytes("newerolder"));
   entries(oldShell).set(root + engine.url, bytes("first"));
@@ -223,4 +227,133 @@ it("remembers complete assets and never saves an interrupted file", async () => 
   expect(entries(cacheName).has(root + older.url)).toBe(true);
   await loadBrowserAssetGroup(root, manifest, "history", { authorizeDownload: "user-requested" });
   expect(fetchAsset).toHaveBeenCalledTimes(2);
+});
+
+it("applies WASM binary delta updates against cached bases and falls back to full download on corrupt delta", async () => {
+  const baseBytes = new TextEncoder().encode("0123456789abcdefghijklmnopqrstuvwxyz".repeat(40));
+  const targetBytes = new Uint8Array(baseBytes.length + 12);
+  targetBytes.set(baseBytes.subarray(0, 500), 0);
+  targetBytes.set(new TextEncoder().encode("--MODIFIED--"), 500);
+  targetBytes.set(baseBytes.subarray(500), 512);
+
+  const oldWasm = {
+    url: `engine/${createHash("sha256").update(baseBytes).digest("hex").slice(0, 24)}-xuanyu.wasm`,
+    size: baseBytes.byteLength,
+    sha256: createHash("sha256").update(baseBytes).digest("hex"),
+  };
+  const newWasmBase = {
+    url: `engine/${createHash("sha256").update(targetBytes).digest("hex").slice(0, 24)}-xuanyu.wasm`,
+    size: targetBytes.byteLength,
+    sha256: createHash("sha256").update(targetBytes).digest("hex"),
+  };
+
+  vi.stubGlobal("crypto", webcrypto);
+  const patchBytes = await createBinaryDelta(baseBytes, targetBytes, raw => gzipSync(raw, { level: 9 }));
+  const patchSha = createHash("sha256").update(patchBytes).digest("hex");
+  const deltaEntry = {
+    fromSha256: oldWasm.sha256,
+    fromSize: oldWasm.size,
+    url: `engine/${patchSha.slice(0, 24)}-xuanyu.wasm.xydelta`,
+    size: patchBytes.byteLength,
+    sha256: patchSha,
+  };
+  const deltaManifest: BrowserCalculationAssets = {
+    wasm: { ...newWasmBase, deltas: [deltaEntry] },
+    ephemeris: [common],
+    engineVersion: `wasm+${newWasmBase.sha256.slice(0, 16)}`,
+  };
+
+  entries(cacheName).set(root + oldWasm.url, new Response(baseBytes, {
+    headers: { "Content-Length": String(baseBytes.byteLength), "X-Xuanyu-Sha256": oldWasm.sha256 },
+  }));
+  entries(cacheName).set(root + common.url, bytes("month"));
+
+  const summaryBefore = await inspectBrowserAssetCache(root, deltaManifest);
+  expect(summaryBefore.availableDelta).toMatchObject({
+    fromSha256: oldWasm.sha256,
+    patchBytes: patchBytes.byteLength,
+    fullBytes: newWasmBase.size,
+  });
+
+  const authorizeDownload = vi.fn(() => true);
+  fetchAsset.mockResolvedValueOnce(new Response(patchBytes, { headers: { "Content-Length": String(patchBytes.byteLength) } }));
+  const received = new Map<string, Uint8Array>();
+  await loadBrowserAssetGroup(root, deltaManifest, "core", {
+    authorizeDownload,
+    onAsset: (item, val) => received.set(item.url, val),
+  });
+  expect(authorizeDownload).toHaveBeenCalledWith(expect.objectContaining({
+    mode: "delta",
+    bytes: deltaEntry.size,
+    files: [deltaEntry.url],
+  }));
+  expect(fetchAsset).toHaveBeenCalledTimes(1);
+  expect(new URL(String(fetchAsset.mock.calls[0]![0])).pathname).toBe("/app/" + deltaEntry.url);
+  expect(received.get(newWasmBase.url)).toEqual(targetBytes);
+  expect(entries(cacheName).has(root + newWasmBase.url)).toBe(true);
+
+  // Subsequent load hits cached canonical target WASM with 0 network calls
+  await loadBrowserAssetGroup(root, deltaManifest, "core", { authorizeDownload });
+  expect(fetchAsset).toHaveBeenCalledTimes(1);
+
+  // Corrupted delta response falls back seamlessly to full target download
+  await entries(cacheName).delete(root + newWasmBase.url);
+  fetchAsset
+    .mockResolvedValueOnce(new Response(new TextEncoder().encode("corrupt-delta")))
+    .mockResolvedValueOnce(new Response(targetBytes, { headers: { "Content-Length": String(targetBytes.byteLength) } }));
+  await loadBrowserAssetGroup(root, deltaManifest, "core", { authorizeDownload: "user-requested" });
+  expect(fetchAsset).toHaveBeenCalledTimes(3);
+  expect(new URL(String(fetchAsset.mock.calls[2]![0])).pathname).toBe("/app/" + newWasmBase.url);
+  expect(entries(cacheName).has(root + newWasmBase.url)).toBe(true);
+});
+
+it("verifies integrity, purges only corrupted entries, skips in-memory URLs, and plans remote updates", async () => {
+  const persistSpy = vi.fn(async () => true);
+  let persisted = false;
+  vi.stubGlobal("navigator", {
+    storage: {
+      persist: async () => {
+        persisted = true;
+        return persistSpy();
+      },
+      persisted: async () => persisted,
+      estimate: async () => ({ usage: 500, quota: 10_000 }),
+    },
+  });
+
+  // Skip already-held URLs cleanly
+  fetchAsset.mockResolvedValueOnce(bytes("month"));
+  await loadBrowserAssetGroup(root, manifest, "core", {
+    authorizeDownload: "user-requested",
+    skipUrls: new Set([engine.url]),
+  });
+  expect(fetchAsset).toHaveBeenCalledTimes(1);
+  expect(new URL(String(fetchAsset.mock.calls[0]![0])).pathname).toBe("/app/" + common.url);
+  await vi.waitFor(() => expect(persistSpy).toHaveBeenCalled());
+
+  // Header length mismatch flags entry as size-mismatch in inspectBrowserAssetCache
+  entries(cacheName).set(root + engine.url, bytes("first-corrupt"));
+  const badInspect = await inspectBrowserAssetCache(root, manifest);
+  expect(badInspect.core.cachedFiles).toBe(1);
+  expect(badInspect.files?.find(f => f.url === engine.url)?.state).toBe("size-mismatch");
+  expect(badInspect.storagePersisted).toBe(true);
+
+  // Deep verification removes only corrupted engine while keeping healthy ephemeris intact
+  const report = await verifyBrowserAssetCache(root, manifest);
+  expect(report.validFiles).toBe(1);
+  expect(report.corruptedFiles).toBe(1);
+  expect(entries(cacheName).has(root + engine.url)).toBe(false);
+  expect(entries(cacheName).has(root + common.url)).toBe(true);
+
+  // Remote update planning: UI-only vs engine update
+  const uiOnlyPlan = await planRemoteEngineUpdate(root, manifest, "b".repeat(24), manifest, "a".repeat(24));
+  expect(uiOnlyPlan.kind).toBe("ui-only");
+  expect(uiOnlyPlan.downloadBytes).toBe(0);
+
+  const nextEngine = asset("xuanyu.wasm", "second-engine");
+  const nextManifest: BrowserCalculationAssets = { ...manifest, wasm: nextEngine, engineVersion: "wasm+next" };
+  const engineUpdatePlan = await planRemoteEngineUpdate(root, manifest, "c".repeat(24), nextManifest, "a".repeat(24));
+  expect(engineUpdatePlan.kind).toBe("engine-update");
+  expect(engineUpdatePlan.reusedFiles).toBe(1);
+  expect(engineUpdatePlan.downloadBytes).toBe(nextEngine.size);
 });

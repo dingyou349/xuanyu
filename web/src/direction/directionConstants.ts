@@ -1,5 +1,5 @@
-// 星运（Direction / Predictive Astrology）核心常量与配置清单
-// 对齐 PC 端 AstroDirectMain.js, AstroPrimaryDirection.js, pdSchoolPresets.js, primaryDirectionSync.js
+// 星运（Direction / Predictive Astrology）核心常量与配置清单（共 33 项推运技法）
+// 对齐主限、流派预设与古典推运参数体系
 
 import { UNICODE_FALLBACK } from "../renderers/astro/astroConstants";
 
@@ -19,7 +19,7 @@ export const DIRECTION_TECHNIQUES: TechniqueMeta[] = [
   { key: 'progressions', name: '推运', altName: '次限推运', category: 'cycle', icon: '⏱️', desc: '一日代一年的次限推进' },
   { key: 'primarydirect', name: '主限法', altName: '主限向运 / 主照法', category: 'core', icon: '🎯', badge: '核心', desc: '赤道与赤经半弧主限向运' },
   { key: 'distributions', name: '界推运', altName: '界运法', category: 'core', icon: '🏛️', desc: '界分主星与分配星流年' },
-  { key: 'agepoint', name: '年龄推进点', altName: '年龄推讲点', category: 'cycle', icon: '📍', desc: '胡伯学派生活点年龄轮动' },
+  { key: 'agepoint', name: '年龄推进点', altName: '胡伯生活点', category: 'cycle', icon: '📍', desc: '胡伯学派生活点年龄轮动' },
   { key: 'ephemeris', name: '星历', category: 'cycle', icon: '📜', desc: '长周期高精度天文星历' },
   { key: 'returntimeline', name: '回归轴', category: 'return', icon: '📈', desc: '各大行星回归周期时间轴' },
   { key: 'primarydirchart', name: '主限法盘', altName: '太阳法盘', category: 'core', icon: '☸️', desc: '主限弧投影双圈星盘' },
@@ -35,8 +35,8 @@ export const DIRECTION_TECHNIQUES: TechniqueMeta[] = [
   { key: 'decennials', name: '十年大运', category: 'classical', icon: '🔟', desc: '瓦伦斯古典十年大运主辅星' },
   { key: 'zodialrelease', name: '黄道星释', category: 'core', icon: '⚡', badge: '希腊', desc: '福点精神点释放大运高峰年' },
   { key: 'planetaryages', name: '行星年龄', category: 'classical', icon: '👶', desc: '人生七阶段主宰行星时钟' },
-  { key: 'yearsystem129', name: '129年系统', category: 'classical', icon: '♾️', desc: '七政四余与129年古典体系' },
-  { key: 'balbillus', name: 'Balbillus', category: 'classical', icon: '👑', desc: '罗马占星家巴尔比卢斯技法' },
+  { key: 'yearsystem129', name: '129年系统', category: 'classical', icon: '♾️', desc: '古典七曜与129年年限体系' },
+  { key: 'balbillus', name: '巴尔比卢斯法', altName: 'Balbillus', category: 'classical', icon: '👑', desc: '罗马占星家巴尔比卢斯技法' },
   { key: 'triplicityrulers', name: '三分主星', category: 'classical', icon: '🔺', desc: '风火水土三合局三元限运' },
   { key: 'keypoints', name: '数字相位', category: 'classical', icon: '🔢', desc: '谐波与泛音度数数字相位点' },
   { key: 'lunationphase', name: '月相推运', category: 'cycle', icon: '🌗', desc: '次限日月差按星历推算，八月相45°逐期推运' },
@@ -50,15 +50,46 @@ export const DIRECTION_TECHNIQUES: TechniqueMeta[] = [
 ];
 
 export const TECHNIQUE_CATEGORIES = [
-  { key: 'core', label: '古典核心大限' },
-  { key: 'cycle', label: '周期与推运' },
-  { key: 'return', label: '返照与天球' },
-  { key: 'classical', label: '希腊与阿拉伯' },
+  { key: 'core', label: '核心主限与法达' },
+  { key: 'cycle', label: '周期推运与流年' },
+  { key: 'return', label: '回归与返照' },
+  { key: 'classical', label: '古典专题推运' },
 ] as const;
+
+export const TECHNIQUE_CATEGORY_LABELS: Record<TechniqueMeta['category'], string> = {
+  core: '核心主限与法达',
+  cycle: '周期推运与流年',
+  return: '回归与返照',
+  classical: '古典专题推运',
+};
+
+const PRIORITY_DIRECTION_ORDER = [
+  'primarydirect',
+  'givenyear',
+  'solarreturn',
+  'lunarreturn',
+  'profection',
+  'firdaria',
+  'progressions',
+] as const;
+
+const PRIORITY_DIRECTION_SET = new Set<string>(PRIORITY_DIRECTION_ORDER);
+
+/** 平铺展示用的全量 33 项有序清单：主限法居首，紧接 6 项高频常用技法，其余按经典逻辑顺排（时主轮转压尾）。 */
+export const ORDERED_DIRECTION_TECHNIQUES: TechniqueMeta[] = [
+  ...PRIORITY_DIRECTION_ORDER.map((key) =>
+    DIRECTION_TECHNIQUES.find((t) => t.key === key),
+  ).filter((item): item is TechniqueMeta => Boolean(item)),
+  ...TECHNIQUE_CATEGORIES.flatMap((cat) =>
+    DIRECTION_TECHNIQUES.filter(
+      (t) => t.category === cat.key && !PRIORITY_DIRECTION_SET.has(t.key),
+    ),
+  ),
+];
 
 // ── 主限法流派预设 (与 PC pdSchoolPresets.js 严格对齐) ──
 export const PD_SCHOOL_PRESET_CUSTOM = 'custom';
-export const PD_SCHOOL_PRESET_DEFAULT = 'horosa';
+const PD_SCHOOL_PRESET_DEFAULT = 'horosa';
 
 export interface PdPresetConfig {
   label: string;
@@ -229,9 +260,9 @@ export const PD_PROJECTION_LABELS: Record<string, string> = {
   horizontal: 'Horizontal（地平经圈）',
   koch: 'Koch（出生地）',
   ra_direct: '赤经直推',
-  in_zodiaco_lon: 'Along Ecliptic',
-  in_zodiaco_abs: 'Edmund Jones',
-  horosa_legacy: 'Horosa原方法',
+  in_zodiaco_lon: '沿黄道推运（Along Ecliptic）',
+  in_zodiaco_abs: '琼斯法（Edmund Jones）',
+  horosa_legacy: '古典原法',
 };
 
 // ── 盘面宫制 (与 PC primaryDirectionSync.js 一致) ──
@@ -265,7 +296,7 @@ export const PD_FRAME_LABELS: Record<string, string> = {
   equal_hour_circle: 'Equal（时圈）',
 };
 
-// ── 度数Key (时间换算钥匙) ──
+// ── 弧度键值 (时间换算钥匙) ──
 // 表格、日期盘与 AI 使用同一份钥匙和标签。
 export {SUPPORTED_PD_TIME_KEYS, PD_TIME_KEY_LABELS} from '../ai/original/astro/primaryDirectionSync';
 

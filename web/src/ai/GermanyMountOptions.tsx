@@ -3,13 +3,13 @@ import { IsoDateTimeField } from '../components/time/IsoDateTimeField';
 import { Button } from '../components/ui/button';
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '../components/ui/field';
 import { Input } from '../components/ui/input';
-import { NativeSelect } from '../components/ui/native-select';
+import { FieldSelect } from '../components/shared/FieldSelect';
 import { graphicEphemerisRange } from '../platform/germany/graphicEphemeris';
 import { getStoredUranianDisplay, URANIAN_DIAL_BASES } from './original/astro/UranianDialStyle';
 import { configuredGermanyMountTimeOptions, readGermanyMountTimeOptions, setGermanyMountTimeOptions, subscribeGermanyMountTimeOptions } from './germanyMountComputation';
 
 export function GermanyMountOptions({ source, label, disabled }: {
-  source: Record<string, any>;
+  source: Record<string, unknown>;
   label: string;
   disabled: boolean;
 }) {
@@ -29,15 +29,24 @@ export function GermanyMountOptions({ source, label, disabled }: {
       <FieldLegend>{label}量化盘时间层</FieldLegend>
       <FieldGroup>
         <Field>
-          <IsoDateTimeField label={`${label}行运时刻`} date={date.replaceAll('/', '-')} time={time} zone={source.params?.zone}
+          <IsoDateTimeField label={`${label}行运时刻`} date={date.replaceAll('/', '-')} time={time} zone={typeof (source.params as Record<string, unknown> | undefined)?.zone === 'string' ? (source.params as Record<string, unknown>).zone as string : undefined}
             showStep={false} onChange={next => save({ transitAt: `${next.date} ${next.time}` })} />
           {date && <Button type="button" variant="outline" size="sm" onClick={() => save({ transitAt: '' })}>清除{label}行运时刻</Button>}
         </Field>
         <Field>
-          <FieldLabel htmlFor={`${id}-diff`}>差值表（太阳弧到期）</FieldLabel>
-          <NativeSelect id={`${id}-diff`} value={options.showDiffList} onChange={event => save({ showDiffList: event.target.value })}>
-            <option value="">随全局</option><option value="1">显示</option><option value="0">隐藏</option>
-          </NativeSelect>
+          <FieldSelect
+            id={`${id}-diff`}
+            label="差值表（太阳弧到期）"
+            density="compact"
+            disabled={disabled}
+            value={options.showDiffList}
+            onChange={next => save({ showDiffList: next })}
+            options={[
+              { value: '', label: '随全局' },
+              { value: '1', label: '显示' },
+              { value: '0', label: '隐藏' },
+            ]}
+          />
         </Field>
         {showDirections && <>
           <Field>
@@ -46,10 +55,20 @@ export function GermanyMountOptions({ source, label, disabled }: {
               placeholder="随全局" onChange={event => save({ diffTargetAge: event.target.value })} />
           </Field>
           <Field>
-            <FieldLabel htmlFor={`${id}-rate`}>太阳弧换算</FieldLabel>
-            <NativeSelect id={`${id}-rate`} value={options.saKey} onChange={event => save({ saKey: event.target.value })}>
-              <option value="">随全局</option><option value="naibod">均日弧</option><option value="oneDeg">1°/年</option><option value="cardan">59′12″/年</option>
-            </NativeSelect>
+            <FieldSelect
+              id={`${id}-rate`}
+              label="太阳弧换算"
+              density="compact"
+              disabled={disabled}
+              value={options.saKey}
+              onChange={next => save({ saKey: next })}
+              options={[
+                { value: '', label: '随全局' },
+                { value: 'naibod', label: '均日弧' },
+                { value: 'oneDeg', label: '1°/年' },
+                { value: 'cardan', label: '59′12″/年' },
+              ]}
+            />
           </Field>
         </>}
         <Field>
@@ -67,10 +86,18 @@ export function GermanyMountOptions({ source, label, disabled }: {
           {ephemRange?.truncated && <small id={`${id}-ephem-status`} role="status">起止相隔最多 366 天，本次截至 {ephemRange.end}。</small>}
         </Field>}
         {(date || showDirections || ephemStart) && <Field>
-          <FieldLabel htmlFor={`${id}-base`}>盘基</FieldLabel>
-          <NativeSelect id={`${id}-base`} value={options.dialBase} onChange={event => save({ dialBase: event.target.value })}>
-            <option value="">随全局</option>{URANIAN_DIAL_BASES.map(base => <option key={base} value={base}>{base}°</option>)}
-          </NativeSelect>
+          <FieldSelect
+            id={`${id}-base`}
+            label="盘基"
+            density="compact"
+            disabled={disabled}
+            value={options.dialBase}
+            onChange={next => save({ dialBase: next })}
+            options={[
+              { value: '', label: '随全局' },
+              ...URANIAN_DIAL_BASES.map(base => ({ value: String(base), label: `${base}°` })),
+            ]}
+          />
         </Field>}
       </FieldGroup>
     </FieldSet>

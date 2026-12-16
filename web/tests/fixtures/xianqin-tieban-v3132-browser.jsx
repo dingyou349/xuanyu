@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import "/src/styles/entry.ts";
 import { applyThemeCssVariables } from "/src/theme/themeConfig.ts";
-import { ShuSuanBoard } from "/src/renderers/ShuSuanBoard.tsx";
+import { ShuSuanBoard } from "/src/renderers/shusuan/ShuSuanBoard.tsx";
 import { XianQinPanel } from "/src/renderers/xianqin/XianQinPanel.tsx";
 import { XianQinWorkbench } from "/src/renderers/xianqin/XianQinWorkbench.tsx";
 

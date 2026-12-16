@@ -1,6 +1,6 @@
 import { ASP_COLORS, ASTRO_GLYPHS, UNICODE_FALLBACK } from "./astroConstants";
-// @ts-expect-error source JS module
-import {AstroMsg} from "../astroClassical/astroText";
+import { AstroMsg } from "./astroClassicalBridge";
+import { asArray, asRecord, type AstroHouseLike } from "./astroTypes";
 
 export const CX = 400;
 export const CY = 400;
@@ -55,7 +55,7 @@ export function referenceSingleWheelGeometry(size: number, hasPlanets: boolean, 
  * ascLon lands exactly at 9 o'clock (Math.PI / 180° on screen)
  * Longitude increases counter-clockwise (downwards to 6 o'clock, then 3 o'clock)
  */
-export function toScreenAngle(lon: number, ascLon: number): number {
+function toScreenAngle(lon: number, ascLon: number): number {
   return Math.PI - ((lon - ascLon) * Math.PI) / 180;
 }
 
@@ -77,9 +77,14 @@ export function toCoord(
  * Anti-collision De-clustering for Planets (PC Edition Logic)
  * When multiple planets have similar longitudes, separate their display columns
  */
-export function declusterPlanets(planets: any[], minAngleOffset = 7.5): any[] {
+export function declusterPlanets<T extends { lon: number; poslon?: number }>(
+  planets: readonly T[],
+  minAngleOffset = 7.5,
+): Array<T & { poslon: number }> {
   if (planets.length === 0) return [];
-  const list = [...planets].sort((a, b) => a.lon - b.lon);
+  const list: Array<T & { poslon: number }> = planets
+    .toSorted((a, b) => a.lon - b.lon)
+    .map((p) => Object.assign(p, { poslon: p.poslon ?? p.lon }));
   if (list.length === 1) {
     list[0].poslon = list[0].lon;
     return list;
@@ -123,23 +128,38 @@ export function declusterPlanets(planets: any[], minAngleOffset = 7.5): any[] {
  * 严禁造假：宫位数据缺失或不是 12 项时返回空数组（fail-closed），
  * 由调用方跳过宫位绘制，绝不伪造 12 等宫。
  */
-export function synthesizeHouses(rawHouseList: any[], _ascLon: number): any[] {
+export function synthesizeHouses<T = AstroHouseLike>(
+  rawHouseList: readonly T[],
+  _ascLon: number,
+): T[] {
   if (!Array.isArray(rawHouseList) || rawHouseList.length !== 12) {
     return [];
   }
   const sorted = [...rawHouseList];
-  const h1Idx = sorted.findIndex(
-    (h: any) => h && (h.id === "House1" || h.id === "house1" || h.house === 1 || h.num === 1)
-  );
+  const h1Idx = sorted.findIndex((item) => {
+    const h = asRecord(item);
+    return h.id === "House1" || h.id === "house1" || h.house === 1 || h.num === 1;
+  });
   if (h1Idx > 0) {
     return [...sorted.slice(h1Idx), ...sorted.slice(0, h1Idx)];
   }
   return sorted;
 }
 
+export type AspectPhase = "Exact" | "Applicative" | "Separative" | "None";
+
+export interface AspectLinePoint {
+  id: string;
+  lon: number;
+  poslon: number;
+  zh?: string;
+  signColor?: string;
+  [key: string]: unknown;
+}
+
 export interface AspectLineItem {
-  p1: any;
-  p2: any;
+  p1: AspectLinePoint;
+  p2: AspectLinePoint;
   c1: { x: number; y: number };
   c2: { x: number; y: number };
   mid: { x: number; y: number };
@@ -147,10 +167,12 @@ export interface AspectLineItem {
   color: string;
   glyph: string;
   sym: string;
+  orb?: number;
+  phase?: AspectPhase;
 }
 
 export interface AspectDisplaySelection {
-  enabled: readonly string[];
+  enabled: readonly (string | number)[];
   includeOuter: boolean;
 }
 
@@ -160,8 +182,8 @@ const OUTER_ASPECT_BODIES = new Set(["Uranus", "Neptune", "Pluto", "Chiron"]);
  * Calculate Aspect Lines & Midpoint Symbols
  */
 export function calculateAspectLines(
-  normalAsp: any,
-  sortedPlanets: any[],
+  normalAsp: unknown,
+  sortedPlanets: readonly AspectLinePoint[],
   ascLon: number,
   rAspect = R_ASPECT,
   reference?: AspectDisplaySelection,
@@ -171,34 +193,48 @@ export function calculateAspectLines(
   const processedPairs = new Set<string>();
 
   if (normalAsp && typeof normalAsp === "object") {
-    for (const [p1Key, p1Obj] of Object.entries(normalAsp as Record<string, any>)) {
-      if (!p1Obj || typeof p1Obj !== "object") continue;
-      const allP1Asp = [
-        ...(p1Obj.Exact || []),
-        ...(p1Obj.Separative || []),
-        ...(p1Obj.Applicative || []),
-        ...(reference?[]:(p1Obj.Obvious || [])),
+    for (const [p1Key, rawP1Obj] of Object.entries(asRecord(normalAsp))) {
+      if (!rawP1Obj || typeof rawP1Obj !== "object") continue;
+      const p1Obj = asRecord(rawP1Obj);
+      const buckets: Array<{ items: unknown[]; phase: AspectPhase }> = [
+        { items: asArray(p1Obj.Exact), phase: "Exact" },
+        { items: asArray(p1Obj.Separative), phase: "Separative" },
+        { items: asArray(p1Obj.Applicative), phase: "Applicative" },
+        ...(!reference && Array.isArray(p1Obj.Obvious)
+          ? [{ items: p1Obj.Obvious, phase: "None" as const }]
+          : []),
       ];
-      for (const asp of allP1Asp) {
-        const p2Key = asp.id;
-        const pairKey = [p1Key, p2Key].sort().join("-");
-        if (!reference&&processedPairs.has(pairKey)) continue;
-        processedPairs.add(pairKey);
+      for (const bucket of buckets) {
+        for (const rawAsp of bucket.items) {
+          const asp = asRecord(rawAsp);
+          const p2Key = typeof asp.id === "string" ? asp.id : "";
+          if (!p2Key) continue;
+          const pairKey = [p1Key, p2Key].sort().join("-");
+          if (!reference && processedPairs.has(pairKey)) continue;
+          processedPairs.add(pairKey);
 
-        const pos1 = sortedPlanets.find((p: any) => p.id === p1Key);
-        const pos2 = sortedPlanets.find((p: any) => p.id === p2Key);
-        if (pos1 && pos2) {
-          const aspDeg = Number(asp.asp);
-          if (selection && (!selection.enabled.includes("Asp" + aspDeg) ||
-            (!selection.includeOuter && OUTER_ASPECT_BODIES.has(p1Key) && OUTER_ASPECT_BODIES.has(p2Key)))) continue;
-          const color = ASP_COLORS[aspDeg] || "#d7a94f";
-          const glyph = reference ? (AstroMsg['Asp'+aspDeg]||'') : ASTRO_GLYPHS.aspects[aspDeg] || "M";
-          const sym = UNICODE_FALLBACK.aspects[aspDeg] || "*";
-          const c1 = toCoord(pos1.poslon, rAspect, ascLon);
-          const c2 = toCoord(pos2.poslon, rAspect, ascLon);
-          const mid = { x: (c1.x + c2.x) / 2, y: (c1.y + c2.y) / 2 };
+          const pos1 = sortedPlanets.find((p) => p.id === p1Key);
+          const pos2 = sortedPlanets.find((p) => p.id === p2Key);
+          if (pos1 && pos2) {
+            const aspDeg = Number(asp.asp);
+            if (
+              selection &&
+              (!selection.enabled.includes("Asp" + aspDeg) ||
+                (!selection.includeOuter && OUTER_ASPECT_BODIES.has(p1Key) && OUTER_ASPECT_BODIES.has(p2Key)))
+            ) {
+              continue;
+            }
+            const color = ASP_COLORS[aspDeg] || "#d7a94f";
+            const glyph = reference ? AstroMsg["Asp" + aspDeg] || "" : ASTRO_GLYPHS.aspects[aspDeg] || "M";
+            const sym = UNICODE_FALLBACK.aspects[aspDeg] || "*";
+            const c1 = toCoord(pos1.poslon, rAspect, ascLon);
+            const c2 = toCoord(pos2.poslon, rAspect, ascLon);
+            const mid = { x: (c1.x + c2.x) / 2, y: (c1.y + c2.y) / 2 };
+            const rawOrb = typeof asp.delta === "number" ? asp.delta : typeof asp.orb === "number" ? asp.orb : undefined;
+            const orb = typeof rawOrb === "number" && Number.isFinite(rawOrb) ? Math.abs(rawOrb) : undefined;
 
-          res.push({ p1: pos1, p2: pos2, c1, c2, mid, aspDeg, color, glyph, sym });
+            res.push({ p1: pos1, p2: pos2, c1, c2, mid, aspDeg, color, glyph, sym, orb, phase: bucket.phase });
+          }
         }
       }
     }

@@ -1,0 +1,390 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ==========================================================================
+   玄语 · 星运工作台 Apple HIG 精密仪表设计层
+   - 顶置 44px 上下文栏（DirectionContextBar）
+   - 左侧 180px 可折叠 macOS NavigationSplitView 平铺直达导航
+   - 统一三主题表面层次、无竖线现代苹果表格、等宽数字与「当前运限 / 今年」朱砂标示
+   ========================================================================== */
+
+/* ── 1. 顶置 44px 星运上下文栏 ── */
+.direction-context-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 14px;
+  background: var(--xy-surface);
+  color: var(--xy-text);
+  box-sizing: border-box;
+}
+
+.direction-context-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.direction-context-rail-toggle {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--xy-radius-sm);
+  color: var(--xy-text-secondary);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.direction-context-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.direction-context-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border-radius: var(--xy-radius-sm);
+  background: var(--xy-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--xy-accent) 22%, var(--xy-hairline));
+  color: var(--xy-accent);
+}
+
+.direction-context-title {
+  flex: 0 0 auto;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--xy-text);
+  white-space: nowrap;
+}
+
+.direction-context-desc {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--xy-text-muted);
+}
+
+.direction-context-radix-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(420px, 38vw);
+  min-width: 0;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums lining-nums;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.direction-context-radix-pill:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.direction-context-radix-icon {
+  flex: 0 0 auto;
+  color: var(--xy-accent);
+}
+
+.direction-context-radix-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.direction-context-radix-chevron {
+  flex: 0 0 auto;
+  opacity: 0.55;
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+
+.direction-context-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.direction-context-ask-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding-inline: 11px;
+  border-radius: var(--xy-radius-full);
+  border-color: color-mix(in srgb, var(--xy-accent) 44%, var(--xy-hairline));
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.direction-context-subtle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding-inline: 9px;
+  border-radius: var(--xy-radius-sm);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.direction-context-bar .direction-tools-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--xy-radius-sm);
+  border-color: var(--xy-hairline);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+@media (max-width: 1023px) {
+  .direction-context-desc {
+    display: none;
+  }
+}
+
+/* ── 2. 左侧 180px 可折叠平铺导航 ── */
+.direction-rail-tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: var(--xy-text-muted);
+  opacity: 0.88;
+}
+
+.sidebar-tab-item.active .direction-rail-tab-icon {
+  color: var(--xy-accent);
+  opacity: 1;
+}
+
+.direction-rail-footer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 4px 1px;
+  border-top: 1px solid var(--xy-hairline);
+  margin-top: 5px;
+}
+
+/* ── 3. 全部技法抽屉（Apple BottomSheet） ── */
+.direction-drawer-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.direction-drawer-search-icon {
+  position: absolute;
+  left: 11px;
+  color: var(--xy-text-muted);
+  pointer-events: none;
+}
+
+.direction-mobile-ask-btn {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--xy-radius-md);
+  border-color: color-mix(in srgb, var(--xy-accent) 40%, var(--xy-hairline));
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+.direction-current-technique-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: var(--xy-radius-sm);
+  background: var(--xy-surface-raised);
+  color: var(--xy-accent);
+}
+
+/* ── 4. 本命基准弹窗 Apple 双列分组表单 ── */
+.radix-modal-dialog {
+  max-width: 520px;
+}
+
+.direction-radix-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+
+.direction-radix-field {
+  min-width: 0;
+}
+
+.direction-radix-field-wide {
+  grid-column: 1 / -1;
+}
+
+.direction-radix-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.direction-radix-inline-toggle {
+  height: 22px;
+  padding: 0 6px;
+  font-size: 11px;
+  color: var(--xy-accent);
+}
+
+.direction-radix-hint {
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
+.direction-radix-city-btn {
+  gap: 6px;
+}
+
+.direction-radix-custom-ayan {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.direction-radix-custom-ayan label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.direction-radix-error {
+  padding: 0 18px 10px;
+}
+
+.radix-modal-dialog .modal-footer {
+  gap: 8px;
+}
+
+.radix-modal-dialog .modal-footer .pd-calc-btn {
+  background: var(--xy-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--xy-accent) 48%, transparent);
+  color: var(--xy-accent);
+  font-weight: 600;
+}
+
+/* ── 5. 全站星运共享精密数据原语（等宽数字、当期高亮、无竖线表格基线） ── */
+.xuanyu-direction-super-board {
+  font-family: var(--xy-font-ui);
+}
+
+.xuanyu-direction-super-board table {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.direction-current-row-anchor {
+  background: color-mix(in srgb, var(--xy-seal, var(--xy-accent)) 9%, transparent);
+  box-shadow: inset 3px 0 0 var(--xy-seal, var(--xy-accent));
+}
+
+.direction-current-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: var(--xy-radius-full);
+  background: color-mix(in srgb, var(--xy-seal, var(--xy-accent)) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--xy-seal, var(--xy-accent)) 36%, transparent);
+  color: var(--xy-seal, var(--xy-accent));
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .direction-context-rail-toggle:hover,
+  .direction-context-subtle-btn:hover {
+    background: var(--xy-tab-hover);
+    color: var(--xy-text);
+  }
+
+  .direction-context-radix-pill:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--xy-accent) 44%, var(--xy-border));
+    background: var(--xy-surface-raised);
+    color: var(--xy-text);
+  }
+
+  .direction-context-radix-pill:hover:not(:disabled) .direction-context-radix-chevron {
+    opacity: 1;
+    transform: translateX(1px);
+  }
+
+  .direction-context-ask-btn:hover {
+    background: color-mix(in srgb, var(--xy-accent) 18%, var(--xy-surface));
+    border-color: var(--xy-accent);
+  }
+
+  .direction-context-bar .direction-tools-trigger:hover {
+    border-color: var(--xy-border-strong);
+    color: var(--xy-text);
+    background: var(--xy-tab-hover);
+  }
+
+  .radix-modal-dialog .modal-footer .pd-calc-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--xy-accent) 22%, var(--xy-surface));
+    border-color: var(--xy-accent);
+  }
+}
+
+@media (max-width: 639px) {
+  .direction-radix-form-grid,
+  .direction-radix-custom-ayan {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .direction-radix-form-grid input,
+  .direction-radix-form-grid select {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .direction-context-rail-toggle,
+  .direction-context-radix-pill,
+  .direction-context-radix-chevron {
+    transition: none;
+  }
+}
+}

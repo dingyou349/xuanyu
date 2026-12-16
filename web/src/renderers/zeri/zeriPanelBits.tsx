@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { registerAiSnapshot } from "../../ai/snapshotRegistry";
 import { saveTechniqueSnapshot } from "../../ai/techniqueSnapshots";
+import { zeriCaseSubtab } from "../../platform/zeri/zeriCase";
+import { chartZoneCurrentCivil } from "../shared/civilTime";
 import {
   compileUiTree,
   defaultTreeFor,
   type ZeriConditionRegistry,
   type ZeriUiNode,
 } from "./zeriRegistries";
+import { chartOwnParams, chartParamsOf, type ZeriChartInput } from "./zeriTypes";
 
 /**
  * 择日分册面板共用件。
@@ -15,7 +18,7 @@ import {
  *   五个可用分册共享快照 id `zeri.scan`（同屏只挂一个分册），文本只来自面板实算字段；
  *   参数缺失/引擎返回空时**不注册**（AI 侧按「无该快照」对待，等价未取数）。
  */
-export const ZERI_AI_SNAPSHOT_ID = "zeri.scan";
+const ZERI_AI_SNAPSHOT_ID = "zeri.scan";
 
 /**
  * 「采用找局结果」写回宿主的标准载荷。
@@ -44,13 +47,15 @@ export interface ZeriAdoptPayload {
 
 export interface ZeriPanelProps {
   /** 宿主盘对象（择日面板除天星外不消费其内容；留作宿主契约）。 */
-  chart?: any;
+  chart?: ZeriChartInput;
   /** 搜索/起盘日期 'YYYY-MM-DD'。 */
   dateStr?: string;
   /** 时刻 'HH:mm' 或 'HH:mm:ss'（日粒度分册——黄历/天星——可缺省）。 */
   timeStr?: string;
   /** 时区（' +08:00' / '8' / 数值小时；缺省 +08:00）。 */
   zone?: string;
+  /** Explicit date passed to the workbench from a day preview. */
+  referenceDate?: string;
   /**
    * 「采用此结果」→ 写回宿主（日期/时刻/时区/冻结经纬度）。
    * 由 ZeriBoard 从 ModuleResults 的 onRecalculate 派生；面板直测/无宿主时为 undefined（不显示按钮）。
@@ -149,15 +154,15 @@ export const ZERI_MODULE_KEY_BY_TITLE: Readonly<Record<string, string>> = {
 };
 
 export function notFetchedLine(label: string, reason: string): string {
-  return `${label}：未取数（${reason}）`;
+  return `${label}：暂无数据（${reason}）`;
 }
 
 /**
  * 宿主盘经纬度默认（找局工作台缺省地点）。
  * 与原版工作台 seedFromBoard 同律：取宿主 chart.params 的 latitude/longitude（兼容 lat/lon/gpsLat/gpsLon）。
  */
-export function zeriGeoFromChart(chart: any): { lat: string; lon: string; pos: string } {
-  const p = (chart && (chart.params || (chart.result && chart.result.params))) || {};
+export function zeriGeoFromChart(chart: ZeriChartInput): { lat: string; lon: string; pos: string } {
+  const p = chartParamsOf(chart);
   const lat = p.latitude ?? p.lat ?? p.gpsLat;
   const lon = p.longitude ?? p.lon ?? p.gpsLon;
   const pos = p.pos ?? p.cityName ?? p.name ?? p.place ?? "";
@@ -190,4 +195,55 @@ export function zeriPreviewTime(moment: string): { dateStr: string; timeStr: str
   if (!date || !time) return null;
   const pad = (v: number) => (v < 10 ? `0${v}` : `${v}`);
   return { dateStr: `${date.y}-${pad(date.m)}-${pad(date.d)}`, timeStr: time.text };
+}
+
+export function isValidLatLon(lat: unknown, lon: unknown): boolean {
+  return typeof lat === "number" && Number.isFinite(lat) && Math.abs(lat) <= 90 &&
+    typeof lon === "number" && Number.isFinite(lon) && Math.abs(lon) <= 180;
+}
+
+export function coordFromChart(chart: ZeriChartInput, which: "lat" | "lon"): string {
+  const p = chartParamsOf(chart);
+  const v = which === "lat" ? (p.latitude ?? p.lat ?? p.gpsLat) : (p.longitude ?? p.lon ?? p.gpsLon);
+  return v === undefined || v === null || v === "" ? "" : String(v);
+}
+
+export function resolveZeriInitialSeed(chart: ZeriChartInput, subtab: string, zone?: string, preferSavedZone = false) {
+  const source = chartOwnParams(chart);
+  const saved = zeriCaseSubtab(chart) === subtab;
+  const geo = zeriGeoFromChart(chart);
+  const resolvedZone = String((preferSavedZone && saved ? source.zone : zone || source.zone) || DEFAULT_ZERI_ZONE);
+  let now = { date: "", time: "" };
+  try { now = chartZoneCurrentCivil(new Date(), resolvedZone); } catch { /* Caller reports invalid zone. */ }
+  return { source, saved, geo, resolvedZone, now };
+}
+
+export function useZeriPreviewContext(props: ZeriPanelProps, previewMoment: string | null, previewZone?: string) {
+  const hostCtx = zeriDateTimeOf(props);
+  const preview = previewMoment ? zeriPreviewTime(previewMoment) : null;
+  return useMemo(
+    () => (preview ? zeriDateTimeOf({ dateStr: preview.dateStr, timeStr: preview.timeStr, zone: previewZone || props.zone }) : hostCtx),
+    [preview?.dateStr, preview?.timeStr, previewZone, hostCtx, props.zone],
+  );
+}
+
+export function useZeriCompactOptions<T extends Record<string, unknown>>(
+  defaults: T,
+  initialScanOptions?: Record<string, unknown>,
+  compact?: boolean,
+  merge?: (prev: Partial<T>, incoming: Record<string, unknown> | null | undefined) => T,
+  extraInitial?: Record<string, unknown>,
+) {
+  const [options, setOptions] = useState<T>(() => (
+    merge ? merge(defaults, { ...initialScanOptions, ...extraInitial }) : { ...defaults, ...initialScanOptions, ...extraInitial }
+  ));
+  const initialOptionsKey = JSON.stringify(initialScanOptions || {});
+  const lastOptionsKey = useRef(initialOptionsKey);
+  useEffect(() => {
+    if (compact && lastOptionsKey.current !== initialOptionsKey) {
+      setOptions(previous => (merge ? merge(previous, initialScanOptions) : { ...previous, ...(initialScanOptions || {}) }));
+    }
+    lastOptionsKey.current = initialOptionsKey;
+  }, [initialOptionsKey, compact]);
+  return [options, setOptions] as const;
 }

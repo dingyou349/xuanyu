@@ -21,13 +21,13 @@ it('uses the coordinates actually calculated by the native chart for term distri
  expect(input).toEqual(original);
  render(<AstroTermDistributionsPanel chart={chart} chartParams={chart.params}/>);
  await waitFor(()=>expect(native).toHaveBeenCalledWith('astro_predictive_native',expect.objectContaining({method:'term_distributions',params:expect.objectContaining({lat:'31n14',lon:'121e27'})})));
- expect(screen.queryByText(/本命出生纬度与已排星盘不一致/)).toBeNull();
+ expect(screen.queryByText(/本命出生纬度与当前星盘不一致/)).toBeNull();
 });
 
 it('still rejects an actual coordinate change',async()=>{
  const chart={params:{date:'1990/01/01',time:'12:00:00',zone:'+08:00',lat:'31n14',lon:'121e27'},result:{params:{lat:31+14/60,lon:121+27/60},chart:{objects:[{id:'Asc',lon:25}]}}};
  render(<AstroTermDistributionsPanel chart={chart} chartParams={{lat:'31n15'}}/>);
- expect(await screen.findByRole('status')).toHaveTextContent('本命出生纬度与已排星盘不一致');
+ expect(await screen.findByRole('status')).toHaveTextContent('本命出生纬度与当前星盘不一致，需重新排盘');
  expect(native).not.toHaveBeenCalled();
 });
 

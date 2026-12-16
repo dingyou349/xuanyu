@@ -7,7 +7,7 @@
  * 零平行实现、无需重算、离线可恢复。
  *
  * 安全网（与原版同）：7 天窗、坏档当无快照、仅桌面壳（Tauri）、kill-switch
- * `horosa.perf.bootChartRestore`（默认开，写 "0" 关闭）。
+ * `xuanyu.perf.bootChartRestore`（默认开，写 "0" 关闭）。
  */
 export const BOOT_RESTORE_KEY = "horosa.boot.lastChart.v1";
 export const BOOT_RESTORE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;

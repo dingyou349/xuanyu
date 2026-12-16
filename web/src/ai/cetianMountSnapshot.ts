@@ -1,8 +1,9 @@
 import { coordinateMinutes, dateTimeParts } from './mountSourceValidation';
 
-type Data = Record<string, any>;
-export const CETIAN_SETTINGS_KEY = 'horosa.cetian.settings.v1';
-export const CETIAN_SETTINGS_EVENT = 'horosa:cetian-settings-changed';
+type Data = Record<string, unknown>;
+const asRec = (value: unknown): Data => value && typeof value === 'object' && !Array.isArray(value) ? (value as Data) : {};
+export const CETIAN_SETTINGS_KEY = 'xuanyu.cetian.settings.v1';
+export const CETIAN_SETTINGS_EVENT = 'xuanyu:cetian-settings-changed';
 const choices: Record<string, readonly string[]> = {
   method: ['book', 'kentang'], lunarMode: ['sxtwl', 'classic'], starOrder: ['reverse', 'forward'],
   brightnessSchool: ['yiyu', 'quanji'], shenGongMode: ['yizheng', 'literal'], daxianMode: ['yiyu', 'legacy'],
@@ -68,7 +69,7 @@ function coordinateMatches(input: unknown, actual: unknown, axis: 'lat' | 'lon')
   const expected = coordinateMinutes(input, axis);
   return expected != null && Math.abs(expected - actual * 60) < 1e-5;
 }
-function requiredArray(value: unknown): any[] {
+function requiredArray(value: unknown): unknown[] {
   if (!Array.isArray(value)) throw Error('策天结果缺少计算数据');
   return value;
 }
@@ -76,8 +77,8 @@ function requiredObject(value: unknown): Data {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('策天结果缺少计算数据');
   return value as Data;
 }
-function entries(value: unknown): [string, any][] { return Object.entries(requiredObject(value)); }
-function fixedArray(value: unknown, count: number): any[] {
+function entries(value: unknown): [string, unknown][] { return Object.entries(requiredObject(value)); }
+function fixedArray(value: unknown, count: number): unknown[] {
   const result = requiredArray(value);
   if (result.length !== count) throw Error('策天结果缺少计算数据');
   return result;
@@ -85,8 +86,8 @@ function fixedArray(value: unknown, count: number): any[] {
 function branchEntries(value: unknown, count: number): [string, number][] {
   const result = entries(value);
   if (result.length !== count || result.some(([name, branch]) =>
-    !name || !Number.isInteger(branch) || branch < 0 || branch > 11)) throw Error('策天星曜位置不完整');
-  return result;
+    !name || typeof branch !== 'number' || !Number.isInteger(branch) || branch < 0 || branch > 11)) throw Error('策天星曜位置不完整');
+  return result as [string, number][];
 }
 
 /**
@@ -120,16 +121,16 @@ export function buildCetianMountSnapshot(pan: Data, params: Data): string {
         shen_gong_mode: 'yizheng', daxian_mode: 'yiyu' };
   for (const [field, expected] of Object.entries(expectedSettings))
     if (chart[field] !== expected) throw Error('策天结果的起盘设置与请求不一致');
-  const palaces = requiredArray(chart.palaces);
+  const palaces = requiredArray(chart.palaces).map(asRec);
   if (palaces.length !== 12 || new Set(palaces.map(p => p.branch)).size !== 12 ||
-      palaces.some(p => !Number.isInteger(p.branch) || p.branch < 0 || p.branch > 11 ||
+      palaces.some(p => !Number.isInteger(p.branch) || Number(p.branch) < 0 || Number(p.branch) > 11 ||
         typeof p.name !== 'string' || !p.name || !Array.isArray(p.stars) || !Array.isArray(p.aux_stars)))
     throw Error('策天结果缺少完整十二宫');
 
-  const sections = requiredArray(pan.sections);
+  const sections = requiredArray(pan.sections).map(asRec);
   const used = new Set<Data>();
   function section(title: string, count: number): Data {
-    const found = sections.filter(s => s?.title === title);
+    const found = sections.filter(s => s.title === title);
     if (found.length !== 1 || !Array.isArray(found[0].rows) || found[0].rows.length !== count)
       throw Error(`策天结果缺少完整段落：${title}`);
     used.add(found[0]);
@@ -137,7 +138,7 @@ export function buildCetianMountSnapshot(pan: Data, params: Data): string {
   }
   function optional(title: string, count: number): void {
     if (count > 0) section(title, count);
-    else if (sections.some(s => s?.title === title)) throw Error(`策天结果的显示设置不一致：${title}`);
+    else if (sections.some(s => s.title === title)) throw Error(`策天结果的显示设置不一致：${title}`);
   }
   section('起盘', 7 + (params.location ? 1 : 0));
   section('农历与命身', 5 + (params.method === 'book' ? 1 : 0) +
@@ -156,7 +157,10 @@ export function buildCetianMountSnapshot(pan: Data, params: Data): string {
     section('会照', 4);
     section('阴阳宫', fixedArray(requiredObject(yiyu.yinyang_gong).items, 19).length + 1);
     const verses = fixedArray(yiyu.xingge_verses, 19);
-    optional('星解与运限歌', verses.reduce((count, v) => count + (v.jie ? 1 : 0) + (v.yunxian ? 1 : 0), 0));
+    optional('星解与运限歌', verses.reduce<number>((count, rawV) => {
+      const v = asRec(rawV);
+      return count + (v.jie ? 1 : 0) + (v.yunxian ? 1 : 0);
+    }, 0));
     const annual = requiredObject(yiyu.liunian);
     if (annual.liunian_year !== params.liunianYear || annual.qisha_mode !== params.liunianQishaMode)
       throw Error('策天流年设置与请求不一致');
@@ -202,17 +206,18 @@ export function buildCetianMountSnapshot(pan: Data, params: Data): string {
     if (yiyu && params.showZaYao && entries(yiyu.zayao).some(([, b]) => b === palace.branch)) labels.push('杂曜');
     labels.push('大限');
     if (yiyu && params.showLiunian) {
-      const annual = yiyu.liunian;
+      const annual = asRec(yiyu.liunian);
       if ([...entries(annual.zhuxu), ...entries(annual.qisha)].some(([, b]) => b === palace.branch) ||
           annual.feiku === palace.branch || annual.xiaoku === palace.branch) labels.push('流年');
     }
-    if (yiyu && Array.isArray(yiyu.huizhao.per_palace?.[String(palace.branch)]) &&
-        yiyu.huizhao.per_palace[String(palace.branch)].length) labels.push('会照');
+    const huizhaoPerPalace = yiyu ? asRec(asRec(yiyu.huizhao).per_palace) : null;
+    const huizhaoList = huizhaoPerPalace?.[String(palace.branch)];
+    if (Array.isArray(huizhaoList) && huizhaoList.length) labels.push('会照');
     if (params.showSihua && entries(palace.sihua).length) labels.push('四化');
     if (params.showFlying && entries(palace.flying_stars).length) labels.push('飞星');
     if (params.showFlying && requiredArray(palace.patterns).length) labels.push('格局');
-    const rows = section(palace.name, labels.length).rows;
-    if (rows.some((r: Data, i: number) => r?.label !== labels[i])) throw Error('策天宫位行不完整');
+    const rows = requiredArray(section(String(palace.name), labels.length).rows);
+    if (rows.some((r, i: number) => asRec(r).label !== labels[i])) throw Error('策天宫位行不完整');
   }
   section('星曜属性', 19); section('正曜副曜', 2);
   if (params.method === 'kentang') {
@@ -221,10 +226,15 @@ export function buildCetianMountSnapshot(pan: Data, params: Data): string {
     else { optional('飞化规则', 0); optional('古法格局规则', 0); }
   }
   section('三合组', 4);
-  if (used.size !== sections.length || sections.some(s => s.rows.some((r: Data) =>
-    typeof r?.label !== 'string' || typeof r?.value !== 'string')))
+  if (used.size !== sections.length || sections.some(s => requiredArray(s.rows).some(rawR => {
+    const r = asRec(rawR);
+    return typeof r.label !== 'string' || typeof r.value !== 'string';
+  })))
     throw Error('策天正文包含缺失或未知段落');
-  const rebuilt = sections.map(s => [`[${s.title}]`, ...s.rows.map((r: Data) => `${r.label}：${r.value}`)].join('\n')).join('\n\n').trim();
+  const rebuilt = sections.map(s => [`[${s.title}]`, ...requiredArray(s.rows).map(rawR => {
+    const r = asRec(rawR);
+    return `${r.label}：${r.value}`;
+  })].join('\n')).join('\n\n').trim();
   if (typeof pan.snapshot !== 'string' || !rebuilt || pan.snapshot.trim() !== rebuilt)
     throw Error('策天正文与盘面不一致');
   return rebuilt;

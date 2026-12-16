@@ -62,9 +62,17 @@ describe("紫微斗数 1:1 星阙端权威对齐测试 (Ziwei Xingque Parity)", 
     const h7MainStars = chart.houses[7].starsMain.map((s: any) => s.name);
     expect(h7MainStars).toContain("天相");
 
-    // 命主身主检验 (庚寅年)
-    expect(chart.lifeMaster).toBe("禄存");
+    // 命主身主检验 (庚寅年, 命宫酉; 默认按命宫支取命主=文曲, 切生年支=禄存)
+    expect(chart.lifeMaster).toBe("文曲");
     expect(chart.bodyMaster).toBe("天梁");
+    const yearBranchRes = computeZiwei({
+      date: "1950-03-12",
+      time: "10:30:00",
+      gender: "male",
+      zone: "+08:00",
+      options: { lifeMasterBy: "year_branch" },
+    });
+    expect(yearBranchRes.chart.lifeMaster).toBe("禄存");
 
     // 四化星检验 (庚年: 太阳化禄、武曲化权、太阴化科、天同化忌)
     const findStar = (name: string) => {

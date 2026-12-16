@@ -5,6 +5,7 @@ import {AstroPlanetaryArcNativePanel} from '../src/direction/AstroPlanetaryArcNa
 import { TestDirectionBoard as AstroDirectBoard } from './support/directionRadixFixture';
 import {setClassicalChartGlobal} from '../src/renderers/astroClassical/classicalChartGlobals.js';
 import {ChartDisplayOptions} from '../src/renderers/astroSettings/ChartDisplayOptions';
+import {writeAstroWheelVisualStyle} from '../src/renderers/astro/astroWheelVisualStore';
 import {sourceSignature} from '../src/ai/sourceIdentity';
 import {chooseSelectOption,openSelect,chooseSelectValue} from './helpers/select';
 const rpc=vi.hoisted(()=>vi.fn());
@@ -31,7 +32,7 @@ function setTime(hour:number,minute:number,second:number){
  chooseSelectOption('小时',`${hour}点`);chooseSelectOption('分钟',`${minute}分`);chooseSelectOption('秒',`${second}秒`);
  closeEditor();
 }
-beforeEach(()=>{localStorage.clear();localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Sun','Moon']));localStorage.setItem('horosa.astro.visibleLots',JSON.stringify(['Pars Spirit']));saveSnapshot.mockReset();rpc.mockReset().mockResolvedValue({date:'2026-01-01 12:00:00',arcSource:'Moon',chart:{objects:[{id:'Sun',lon:20},{id:'Moon',lon:80}],aspects:[]},natalChart:{chart:{objects:chart.result.chart.objects,houses},aspects:chart.result.aspects},lots:[{id:'Pars Spirit',lon:54}]});});
+beforeEach(()=>{localStorage.clear();writeAstroWheelVisualStyle('classical');localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Sun','Moon']));localStorage.setItem('xuanyu.astro.visibleLots',JSON.stringify(['Pars Spirit']));saveSnapshot.mockReset();rpc.mockReset().mockResolvedValue({date:'2026-01-01 12:00:00',arcSource:'Moon',chart:{objects:[{id:'Sun',lon:20},{id:'Moon',lon:80}],aspects:[]},natalChart:{chart:{objects:chart.result.chart.objects,houses},aspects:chart.result.aspects},lots:[{id:'Pars Spirit',lon:54}]});});
 afterEach(()=>vi.useRealTimers());
 describe('行星弧参考双盘',()=>{
  it('旧会话的十分钟步长可继续使用，常规选项与弹层保持一致',async()=>{
@@ -59,7 +60,7 @@ describe('行星弧参考双盘',()=>{
   expect(center).toContainElement(wheel);
   expect(right).toContainElement(table);
   expect(left).toHaveClass('xy-chart-side-settings');
-  expect(center).toHaveClass('xy-chart-side-stage');
+  expect(center.querySelector('.xy-chart-side-stage')).toBeTruthy();
   expect(right).toHaveClass('xy-chart-side-results');
  });
  it('来源失效时取消在途结果并停止请求，恢复来源后再计算',async()=>{
@@ -298,14 +299,14 @@ describe('行星弧参考双盘',()=>{
   expect(document.querySelector('[data-chart="本命"][data-body="Pars Spirit"]')).toBeNull();
   expect(document.querySelector('[data-chart="行星弧"][data-body="Pars Spirit"]')?.getAttribute('data-longitude')).toBe('54.000000');
   expect(document.querySelector('[data-inner-aspect="Sun:Moon:60"]')).toBeTruthy();
-  act(()=>{localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Sun']));window.dispatchEvent(new Event('horosa:astro-visible-stars-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Sun']));window.dispatchEvent(new Event('xuanyu:astro-visible-stars-changed'));});
   await waitFor(()=>expect(document.querySelectorAll('[data-body="Moon"]')).toHaveLength(0));
  });
  it('共享盘面设置即时控制行星弧双盘的参考图层，且不触发重算',async()=>{
   const axes=[{id:'Asc',lon:0},{id:'MC',lon:270},{id:'Desc',lon:180},{id:'IC',lon:90}];
   const natal={...chart,result:{...chart.result,chart:{...chart.result.chart,objects:[...chart.result.chart.objects,...axes]}}};
   rpc.mockResolvedValue({date:'2026-01-01 12:00:00',arcSource:'Moon',chart:{objects:[{id:'Sun',lon:20},{id:'Moon',lon:80}],aspects:[]},natalChart:{chart:natal.result.chart,aspects:natal.result.aspects},lots:[{id:'Pars Spirit',lon:54}]});
-  localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Sun','Moon',...axes.map(x=>x.id)]));
+  localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Sun','Moon',...axes.map(x=>x.id)]));
   render(<><ChartDisplayOptions/><AstroPlanetaryArcNativePanel chart={natal}/></>);
   await screen.findByRole('img',{name:'行星弧双盘：内圈本命，外圈行星弧'});
   const count=(selector:string)=>document.querySelectorAll(selector).length;
@@ -320,10 +321,10 @@ describe('行星弧参考双盘',()=>{
   expect(count('[data-degree-tick="outer"]')).toBe(360);
   expect(count('[data-degree-tick="inner"]')).toBe(360);
   toggle('星座入垣擢升星（仅经典）');toggle('三分主星（仅经典）');
-  expect(count('[data-reference-zodiac="Aries"] text')).toBe(7);
+  expect(count('[data-reference-zodiac="Aries"] [data-zodiac-sign], [data-reference-zodiac="Aries"] [data-planet-id], [data-reference-zodiac="Aries"] text')).toBe(7);
   expect(document.querySelector('[data-chart="本命"][data-body="Sun"] [data-point-glyph]')?.getAttribute('fill')).toBe('#ff6f58');
   toggle('行星与落座同色');
-  expect(document.querySelector('[data-chart="本命"][data-body="Sun"] [data-point-glyph]')?.getAttribute('fill')).toBe('var(--theme-deg-text, #F1EDE3)');
+  expect(document.querySelector('[data-chart="本命"][data-body="Sun"] [data-point-glyph]')?.getAttribute('fill')).toBe('var(--theme-deg-text, #EDE6DA)');
   toggle('行星文本正向');
   expect(document.querySelector('[data-chart="本命"][data-body="Sun"] [data-point-glyph]')?.getAttribute('transform')).not.toMatch(/^rotate\(0 /);
   toggle('符号盘(隐度数)');expect(count('[data-chart="本命"][data-body="Sun"] [data-point-position]')).toBe(0);
@@ -388,7 +389,7 @@ describe('行星弧参考双盘',()=>{
   fireEvent.click(screen.getByRole('checkbox',{name:'行星'}));
   expect(list.querySelector('[aria-label="原命盘（内圈）"]')).toBeNull();
   expect(text('行星弧盘（外圈）')).toContain('太阳');
-  act(()=>{localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Moon']));window.dispatchEvent(new Event('horosa:astro-visible-stars-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Moon']));window.dispatchEvent(new Event('xuanyu:astro-visible-stars-changed'));});
   await waitFor(()=>expect(text('行星弧盘（外圈）')).not.toContain('太阳'));
   expect(text('行星弧盘（外圈）')).toContain('月亮');
  });

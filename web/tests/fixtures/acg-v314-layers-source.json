@@ -536,5 +536,106 @@
       "sha256": "0cc4be4e4c0ceda6722d5974e18e042d3b0ae81b39bebf8be440d6d1a0249507",
       "note": "Local keyboard-readable overlay data and non-color legend."
     }
+  },
+  "currentWindowsPalette": {
+    "referenceCommit": "e417656186391af89bc806747e601da55d753894",
+    "source": "components/acg/AcgD3Map.js",
+    "sourceSha256": "e947d6633836b5c6bc5ba036ff909ad6ead21b03a9625eee96823cd43bbfcaf9",
+    "beforeSha256": "addef35222cd274771772398dc60d13131e707a06de06a23bdafadae7f16fcb2",
+    "afterSha256": "b6cd75023f0bdf9ae61959a83f3a64fcee94a3fe4996fbe73a44a2b782957a6b",
+    "edits": [
+      {
+        "before": "// Two appearance themes (follow the app's data-horosa-appearance). Planet colours stay\r\n// recognisable but are deepened in light mode; the casing/label-chip flip so lines and\r\n// labels read on either basemap.\r\nconst THEMES = {\r\n\tdark: {\r\n\t\tocean: '#0e1521', land: '#1d2735', border: '#33445a', grid: '#2a384d', gridOpacity: 0.55,\r\n\t\tcasing: 'rgba(7,11,18,0.62)',\r\n\t\tchipBg: '#0f141c', chipBorder: 'rgba(222,228,238,0.9)',\r\n\t\tgeo: { equator: '#7f8a99', ecliptic: '#c9a227', tropic: '#6f7a8a', paran: '#9aa6cc', eclipse: 'var(--xy-accent)', climes: 'var(--xy-gold)' },\r\n\t\tmarkerFill: '#ffffff', markerStroke: 'rgba(7,11,18,0.7)',\r\n\t\ttipBg: 'rgba(16,20,28,0.95)', tipFg: '#f0f3f8', tipBorder: 'rgba(255,255,255,0.12)',\r\n\t\tcolors: {\r\n\t\t\tSun: '#F2A93B', Moon: '#A7BAE9', Mercury: '#3FB8A4', Venus: '#E676AB', Mars: '#E63931',\r\n\t\t\tJupiter: '#8B84F3', Saturn: '#B28643', Uranus: '#2EC3D5', Neptune: '#5897E9', Pluto: '#BCC1C7',\r\n\t\t\t'North Node': '#E1884F', 'South Node': '#C9B181', Chiron: '#289630',\r\n\t\t\t'Dark Moon': '#9472B1', 'Purple Clouds': '#CC69F1',\r\n\t\t\tCeres: '#82B16B', Pallas: '#CA99D6', Juno: '#FEBE97', Vesta: '#D57671', Eris: '#8C95A8',\r\n\t\t},\r\n\t},\r\n\tlight: {\r\n\t\tocean: '#e9eff6', land: '#f4f2ea', border: '#c6ccd5', grid: '#d4dbe3', gridOpacity: 0.85,\r\n\t\tcasing: 'rgba(255,255,255,0.92)',\r\n\t\tchipBg: '#ffffff', chipBorder: 'rgba(40,46,58,0.88)',\r\n\t\tgeo: { equator: '#7d8896', ecliptic: '#b07d14', tropic: '#9aa3af', paran: '#5b6b86', eclipse: 'var(--xy-accent)', climes: 'var(--xy-gold)' },\r\n\t\tmarkerFill: '#222831', markerStroke: 'rgba(255,255,255,0.92)',\r\n\t\ttipBg: 'rgba(28,33,42,0.96)', tipFg: '#f4f6fa', tipBorder: 'rgba(0,0,0,0.18)',\r\n\t\tcolors: {\r\n\t\t\tSun: '#A87406', Moon: '#396CB0', Mercury: '#049886', Venus: '#CB4F8E', Mars: '#E22B07',\r\n\t\t\tJupiter: '#594BBB', Saturn: '#7A5A27', Uranus: '#108CA0', Neptune: '#034388', Pluto: '#4D5055',\r\n\t\t\t'North Node': '#AF5504', 'South Node': '#8A7D4C', Chiron: '#1E7424',\r\n\t\t\t'Dark Moon': '#715185', 'Purple Clouds': '#A72AA7',\r\n\t\t\tCeres: '#619347', Pallas: '#A169B7', Juno: '#AF7C59', Vesta: '#AD5349', Eris: '#697284',\r\n\t\t},\r\n\t},\r\n};\r\nconst AstroColor = THEMES.dark.colors;\r\n\r\n// 供罗盘盘面等外部组件取同款行星色(按外观主题)。\r\nexport function acgColors(dark) { return (dark ? THEMES.dark : THEMES.light).colors; }\r\n\r\n// Basemap style presets (original designs; orthogonal to light/dark). Each only\r\n// overrides terrain tones — geo/planet colours come from the theme.\r\nconst STYLES = {\r\n\tclassic: { name: '标准', light: {}, dark: {} },\r\n\tminimal: {\r\n\t\tname: '简约',\r\n\t\tlight: { land: '#eef0ed', border: '#dde0e1', grid: '#e7eaed', gridOpacity: 0.3 },\r\n\t\tdark: { land: '#161c26', border: '#212a38', grid: '#1b2430', gridOpacity: 0.28 },\r\n\t},\r\n\tatlas: {\r\n\t\tname: '政区',\r\n\t\tlight: { ocean: '#cfe1ef', land: '#ece4d2', border: '#b6a888', grid: '#bcc8d4', gridOpacity: 0.55 },\r\n\t\tdark: { ocean: '#0a121f', land: '#27313f', border: '#48586f', grid: '#30404f', gridOpacity: 0.6 },\r\n\t},\r\n\tnoir: {\r\n\t\tname: '单色',\r\n\t\tlight: { ocean: '#ebebec', land: '#d8d8da', border: '#bcbcbf', grid: '#dedee0', gridOpacity: 0.45 },\r\n\t\tdark: { ocean: '#0c0c0e', land: '#1c1c20', border: '#35353b', grid: '#212125', gridOpacity: 0.45 },\r\n\t},\r\n};",
+        "after": "// Three appearance themes (ink -> dark, paper -> light, snow -> snow via data-theme + data-xuanyu-tone).\r\n// Planet colours stay recognisable and deepened in light/snow modes; snow uses cool alabaster/slate-emerald.\r\nconst THEMES = {\r\n\tdark: {\r\n\t\tocean: '#0e1521', land: '#1d2735', border: '#33445a', grid: '#2a384d', gridOpacity: 0.55,\r\n\t\tcasing: 'rgba(7,11,18,0.62)',\r\n\t\tchipBg: '#0f141c', chipBorder: 'rgba(222,228,238,0.9)',\r\n\t\tgeo: { equator: '#7f8a99', ecliptic: '#c9a227', tropic: '#6f7a8a', paran: '#9aa6cc', eclipse: 'var(--xy-accent)', climes: 'var(--xy-gold)' },\r\n\t\tmarkerFill: '#ffffff', markerStroke: 'rgba(7,11,18,0.7)',\r\n\t\ttipBg: 'rgba(16,20,28,0.95)', tipFg: '#f0f3f8', tipBorder: 'rgba(255,255,255,0.12)',\r\n\t\tcolors: {\r\n\t\t\tSun: '#F2A93B', Moon: '#A7BAE9', Mercury: '#3FB8A4', Venus: '#E676AB', Mars: '#E63931',\r\n\t\t\tJupiter: '#8B84F3', Saturn: '#B28643', Uranus: '#2EC3D5', Neptune: '#5897E9', Pluto: '#BCC1C7',\r\n\t\t\t'North Node': '#E1884F', 'South Node': '#C9B181', Chiron: '#289630',\r\n\t\t\t'Dark Moon': '#9472B1', 'Purple Clouds': '#CC69F1',\r\n\t\t\tCeres: '#82B16B', Pallas: '#CA99D6', Juno: '#FEBE97', Vesta: '#D57671', Eris: '#8C95A8',\r\n\t\t},\r\n\t},\r\n\tlight: {\r\n\t\tocean: '#e9eff6', land: '#f4f2ea', border: '#c6ccd5', grid: '#d4dbe3', gridOpacity: 0.85,\r\n\t\tcasing: 'rgba(255,255,255,0.92)',\r\n\t\tchipBg: '#ffffff', chipBorder: 'rgba(40,46,58,0.88)',\r\n\t\tgeo: { equator: '#7d8896', ecliptic: '#b07d14', tropic: '#9aa3af', paran: '#5b6b86', eclipse: 'var(--xy-accent)', climes: 'var(--xy-gold)' },\r\n\t\tmarkerFill: '#222831', markerStroke: 'rgba(255,255,255,0.92)',\r\n\t\ttipBg: 'rgba(28,33,42,0.96)', tipFg: '#f4f6fa', tipBorder: 'rgba(0,0,0,0.18)',\r\n\t\tcolors: {\r\n\t\t\tSun: '#A87406', Moon: '#396CB0', Mercury: '#049886', Venus: '#CB4F8E', Mars: '#E22B07',\r\n\t\t\tJupiter: '#594BBB', Saturn: '#7A5A27', Uranus: '#108CA0', Neptune: '#034388', Pluto: '#4D5055',\r\n\t\t\t'North Node': '#AF5504', 'South Node': '#8A7D4C', Chiron: '#1E7424',\r\n\t\t\t'Dark Moon': '#715185', 'Purple Clouds': '#A72AA7',\r\n\t\t\tCeres: '#619347', Pallas: '#A169B7', Juno: '#AF7C59', Vesta: '#AD5349', Eris: '#697284',\r\n\t\t},\r\n\t},\r\n\tsnow: {\r\n\t\tocean: '#eef3f7', land: '#f7f9fb', border: '#c5ced8', grid: '#d6dee7', gridOpacity: 0.8,\r\n\t\tcasing: 'rgba(255,255,255,0.96)',\r\n\t\tchipBg: '#ffffff', chipBorder: 'rgba(11,82,69,0.72)',\r\n\t\tgeo: { equator: '#5f6f7d', ecliptic: '#7B591B', tropic: '#7c8b99', paran: '#17528A', eclipse: 'var(--xy-accent)', climes: 'var(--xy-gold)' },\r\n\t\tmarkerFill: '#0B5245', markerStroke: 'rgba(255,255,255,0.96)',\r\n\t\ttipBg: 'rgba(29,29,31,0.94)', tipFg: '#f5f5f7', tipBorder: 'rgba(255,255,255,0.14)',\r\n\t\tcolors: {\r\n\t\t\tSun: '#9A6B06', Moon: '#1D5799', Mercury: '#0B6E63', Venus: '#B03D78', Mars: '#C0392B',\r\n\t\t\tJupiter: '#5441A8', Saturn: '#75531C', Uranus: '#0D788A', Neptune: '#144B8C', Pluto: '#42464D',\r\n\t\t\t'North Node': '#A04D0A', 'South Node': '#7B6D38', Chiron: '#165E43',\r\n\t\t\t'Dark Moon': '#684588', 'Purple Clouds': '#942894',\r\n\t\t\tCeres: '#4D7C38', Pallas: '#8D52A6', Juno: '#996441', Vesta: '#A0423B', Eris: '#586274',\r\n\t\t},\r\n\t},\r\n};\r\nconst AstroColor = THEMES.dark.colors;\r\n\r\n// 供罗盘盘面等外部组件取同款行星色(按外观主题;保留 boolean 兼容,另支持 'snow')。\r\nexport function acgColors(dark) {\r\n\tif (dark === 'snow') return THEMES.snow.colors;\r\n\treturn (dark ? THEMES.dark : THEMES.light).colors;\r\n}\r\n\r\n// Basemap style presets (original designs; orthogonal to ink/paper/snow). Each only\r\n// overrides terrain tones — geo/planet colours come from the theme.\r\nconst STYLES = {\r\n\tclassic: { name: '标准', light: {}, dark: {}, snow: {} },\r\n\tminimal: {\r\n\t\tname: '简约',\r\n\t\tlight: { land: '#eef0ed', border: '#dde0e1', grid: '#e7eaed', gridOpacity: 0.3 },\r\n\t\tdark: { land: '#161c26', border: '#212a38', grid: '#1b2430', gridOpacity: 0.28 },\r\n\t\tsnow: { land: '#f4f6f9', border: '#dbe1e8', grid: '#e6ebf0', gridOpacity: 0.3 },\r\n\t},\r\n\tatlas: {\r\n\t\tname: '政区',\r\n\t\tlight: { ocean: '#cfe1ef', land: '#ece4d2', border: '#b6a888', grid: '#bcc8d4', gridOpacity: 0.55 },\r\n\t\tdark: { ocean: '#0a121f', land: '#27313f', border: '#48586f', grid: '#30404f', gridOpacity: 0.6 },\r\n\t\tsnow: { ocean: '#dde9f3', land: '#f1f4f7', border: '#b3c0cd', grid: '#c5d1dc', gridOpacity: 0.52 },\r\n\t},\r\n\tnoir: {\r\n\t\tname: '单色',\r\n\t\tlight: { ocean: '#ebebec', land: '#d8d8da', border: '#bcbcbf', grid: '#dedee0', gridOpacity: 0.45 },\r\n\t\tdark: { ocean: '#0c0c0e', land: '#1c1c20', border: '#35353b', grid: '#212125', gridOpacity: 0.45 },\r\n\t\tsnow: { ocean: '#eef0f3', land: '#e1e4e8', border: '#bec3cc', grid: '#e3e6eb', gridOpacity: 0.42 },\r\n\t},\r\n};"
+      },
+      {
+        "before": "function readAppearance() {\r\n\tif (typeof document !== 'undefined') {\r\n\t\tconst a = document.documentElement.getAttribute('data-horosa-appearance');\r\n\t\tif (a === 'dark' || a === 'light') return a;\r\n\t}\r\n\tif (typeof window !== 'undefined' && window.matchMedia) {\r\n\t\treturn window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';\r\n\t}\r\n\treturn 'light';\r\n}",
+        "after": "function readAppearance() {\r\n\tif (typeof document !== 'undefined') {\r\n\t\tconst root = document.documentElement;\r\n\t\tconst theme = root.getAttribute('data-theme');\r\n\t\tconst tone = root.getAttribute('data-xuanyu-tone');\r\n\t\tif (theme === 'ink') return 'dark';\r\n\t\tif (theme === 'paper') return tone === 'snow' ? 'snow' : 'light';\r\n\t\tconst a = root.getAttribute('data-horosa-appearance');\r\n\t\tif (a === 'dark') return 'dark';\r\n\t\tif (a === 'light') return tone === 'snow' ? 'snow' : 'light';\r\n\t}\r\n\tif (typeof window !== 'undefined' && window.matchMedia) {\r\n\t\treturn window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';\r\n\t}\r\n\treturn 'light';\r\n}"
+      },
+      {
+        "before": "\tcomponentDidMount() {\r\n\t\tthis.ro = createDeferredResizeObserver(this.onResize);\r\n\t\tif (this.ro && this.hostRef.current) this.ro.observe(this.hostRef.current);\r\n\t\tthis._detachAppearance = watchChartAppearance(this.onAppearance);\r\n\t\tthis.rebuild();\r\n\t}",
+        "after": "\tcomponentDidMount() {\r\n\t\tthis.ro = createDeferredResizeObserver(this.onResize);\r\n\t\tif (this.ro && this.hostRef.current) this.ro.observe(this.hostRef.current);\r\n\t\tthis._detachAppearance = watchChartAppearance(this.onAppearance);\r\n\t\tif (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined' && document.documentElement) {\r\n\t\t\tthis._themeObserver = new MutationObserver(this.onAppearance);\r\n\t\t\tthis._themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-xuanyu-tone', 'data-horosa-appearance'] });\r\n\t\t}\r\n\t\tthis.rebuild();\r\n\t}"
+      },
+      {
+        "before": "\tcomponentWillUnmount() {\r\n\t\tif (this.ro) this.ro.disconnect();\r\n\t\tif(this._detachAppearance){ this._detachAppearance(); this._detachAppearance = null; }\r\n\t}",
+        "after": "\tcomponentWillUnmount() {\r\n\t\tif (this.ro) this.ro.disconnect();\r\n\t\tif(this._detachAppearance){ this._detachAppearance(); this._detachAppearance = null; }\r\n\t\tif(this._themeObserver){ this._themeObserver.disconnect(); this._themeObserver = null; }\r\n\t}"
+      },
+      {
+        "before": "\t\tcolors: {\r\n\t\t\tSun: '#F2A93B', Moon: '#9FB2C9', Mercury: '#39B5A6', Venus: '#E07AB0', Mars: '#E2493B',\r\n\t\t\tJupiter: '#8C82F0', Saturn: '#C79A5E', Uranus: '#34C5D6', Neptune: '#6E90F2', Pluto: '#AEB4BD',\r\n\t\t\t'North Node': '#D98C4A', 'South Node': '#C9B07A', Chiron: '#5DAE54',\r\n\t\t\t'Dark Moon': '#B188DA', 'Purple Clouds': '#CB8BD9',\r\n\t\t\tCeres: '#7FB069', Pallas: '#C99BD6', Juno: '#E0A458', Vesta: '#D4726A', Eris: '#8A94A6',\r\n\t\t},",
+        "after": "\t\tcolors: {\r\n\t\t\tSun: '#F2A93B', Moon: '#A7BAE9', Mercury: '#3FB8A4', Venus: '#E676AB', Mars: '#E63931',\r\n\t\t\tJupiter: '#8B84F3', Saturn: '#B28643', Uranus: '#2EC3D5', Neptune: '#5897E9', Pluto: '#BCC1C7',\r\n\t\t\t'North Node': '#E1884F', 'South Node': '#C9B181', Chiron: '#289630',\r\n\t\t\t'Dark Moon': '#9472B1', 'Purple Clouds': '#CC69F1',\r\n\t\t\tCeres: '#82B16B', Pallas: '#CA99D6', Juno: '#FEBE97', Vesta: '#D57671', Eris: '#8C95A8',\r\n\t\t},"
+      },
+      {
+        "before": "\t\tcolors: {\r\n\t\t\tSun: '#DD8E12', Moon: '#4F6F9C', Mercury: '#1C9A8C', Venus: '#CF4F92', Mars: '#CC382B',\r\n\t\t\tJupiter: '#5A4BC0', Saturn: '#866428', Uranus: '#108EA0', Neptune: '#3357C4', Pluto: '#565C66',\r\n\t\t\t'North Node': '#BC6A28', 'South Node': '#937B3F', Chiron: '#358230',\r\n\t\t\t'Dark Moon': '#7E52B6', 'Purple Clouds': '#9A55AE',\r\n\t\t\tCeres: '#5E9147', Pallas: '#A768B8', Juno: '#C48328', Vesta: '#B4534B', Eris: '#6A7486',\r\n\t\t},",
+        "after": "\t\tcolors: {\r\n\t\t\tSun: '#A87406', Moon: '#396CB0', Mercury: '#049886', Venus: '#CB4F8E', Mars: '#E22B07',\r\n\t\t\tJupiter: '#594BBB', Saturn: '#7A5A27', Uranus: '#108CA0', Neptune: '#034388', Pluto: '#4D5055',\r\n\t\t\t'North Node': '#AF5504', 'South Node': '#8A7D4C', Chiron: '#1E7424',\r\n\t\t\t'Dark Moon': '#715185', 'Purple Clouds': '#A72AA7',\r\n\t\t\tCeres: '#619347', Pallas: '#A169B7', Juno: '#AF7C59', Vesta: '#AD5349', Eris: '#697284',\r\n\t\t},"
+      }
+    ],
+    "cases": {
+      "false": {
+        "caseId": "acg-js-259",
+        "expected": {
+          "colors": {
+            "Sun": "#A87406",
+            "Moon": "#396CB0",
+            "Mercury": "#049886",
+            "Venus": "#CB4F8E",
+            "Mars": "#E22B07",
+            "Jupiter": "#594BBB",
+            "Saturn": "#7A5A27",
+            "Uranus": "#108CA0",
+            "Neptune": "#034388",
+            "Pluto": "#4D5055",
+            "North Node": "#AF5504",
+            "South Node": "#8A7D4C",
+            "Chiron": "#1E7424",
+            "Dark Moon": "#715185",
+            "Purple Clouds": "#A72AA7",
+            "Ceres": "#619347",
+            "Pallas": "#A169B7",
+            "Juno": "#AF7C59",
+            "Vesta": "#AD5349",
+            "Eris": "#697284"
+          },
+          "styles": [
+            "classic",
+            "minimal",
+            "atlas",
+            "noir"
+          ]
+        }
+      },
+      "true": {
+        "caseId": "acg-js-260",
+        "expected": {
+          "colors": {
+            "Sun": "#F2A93B",
+            "Moon": "#A7BAE9",
+            "Mercury": "#3FB8A4",
+            "Venus": "#E676AB",
+            "Mars": "#E63931",
+            "Jupiter": "#8B84F3",
+            "Saturn": "#B28643",
+            "Uranus": "#2EC3D5",
+            "Neptune": "#5897E9",
+            "Pluto": "#BCC1C7",
+            "North Node": "#E1884F",
+            "South Node": "#C9B181",
+            "Chiron": "#289630",
+            "Dark Moon": "#9472B1",
+            "Purple Clouds": "#CC69F1",
+            "Ceres": "#82B16B",
+            "Pallas": "#CA99D6",
+            "Juno": "#FEBE97",
+            "Vesta": "#D57671",
+            "Eris": "#8C95A8"
+          },
+          "styles": [
+            "classic",
+            "minimal",
+            "atlas",
+            "noir"
+          ]
+        }
+      }
+    }
   }
 }

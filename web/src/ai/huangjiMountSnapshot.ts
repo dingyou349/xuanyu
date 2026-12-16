@@ -2,7 +2,8 @@ import { defaultAfter23NewDay, defaultLateZiHourUseNextDay } from '../platform/y
 import { buildHuangJiSnapshotText } from './original/eastern/huangjiSnapshot';
 import { canonicalSourceValue } from './sourceIdentity';
 
-type Data = Record<string, any>;
+type Data = Record<string, unknown>;
+const asRec = (value: unknown): Data => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Data) : {});
 const DEFAULT_CLASSIC = 'huangji_jingshi_shu';
 const requiredRows: Record<string, string[]> = {
   '起盘': ['起卦时间', '农历', '节气', '旺', '相', '年柱', '月柱', '日柱', '时柱', '分柱'],
@@ -18,14 +19,16 @@ const obj = (value: unknown): Data => value && typeof value === 'object' && !Arr
 
 /** Explain the reference core's January/lunar-year display without losing the real input. */
 export function huangjiDisplayNote(params: Data, pan: Data): string {
-  const displayed = pan?.sections?.find((section: Data) => section?.title === '起盘')?.rows
-    ?.find((row: Data) => row?.label === '起卦时间')?.value;
+  const sections = Array.isArray(pan?.sections) ? pan.sections.map(asRec) : [];
+  const startSection = sections.find((section) => section.title === '起盘');
+  const rows = startSection && Array.isArray(startSection.rows) ? startSection.rows.map(asRec) : [];
+  const displayed = rows.find((row) => row.label === '起卦时间')?.value;
   const match = /^(-?\d{1,6}[-/]\d{1,2}[-/]\d{1,2})\s+(\d{1,2}:\d{2})(?::\d{2})?$/.exec(String(displayed ?? ''));
   const shownDate = dateParts(match?.[1]), shownTime = timeParts(match?.[2]);
   const expectedDate = dateParts(params.date), expectedTime = timeParts(params.time);
   if (!match || !same(shownTime?.slice(0, 2), expectedTime?.slice(0, 2))) throw Error('皇极经世盘内时间与出生时间不一致');
   if (same(shownDate, expectedDate)) return '';
-  if (!shownDate || !expectedDate || expectedDate[1] !== 1 || pan?.lunarDate?.month !== 12 ||
+  if (!shownDate || !expectedDate || expectedDate[1] !== 1 || asRec(pan?.lunarDate).month !== 12 ||
       shownDate[0] !== expectedDate[0]! - 1 || shownDate[1] !== expectedDate[1] || shownDate[2] !== expectedDate[2])
     throw Error('皇极经世盘内日期与出生日期不一致');
   return `出生输入：${pan.dateStr} ${pan.timeStr}；盘内“起卦时间”的年份为核心按农历跨年口径显示。\n\n`;
@@ -77,7 +80,7 @@ export function huangjiSettingsFingerprint(keys: string[], source?: Data | null)
 }
 
 /** Prepare one shared-core request without passing the reference's unsupported `none` mode. */
-export function huangjiMountParams(params: Data, source?: Data): Data {
+export function huangjiMountParams(params: Data, source?: Data): Data & { options: Record<string, unknown> } {
   const selected = mountOptions(params, source);
   // Tauri's wangji command calls strict contract validation on the original
   // parameters; unlike the HTTP path, it does not sanitize extra fields.
@@ -103,19 +106,26 @@ export function buildHuangjiMountBody(params: Data, pan: Data, source?: Data): {
   const historySection = sections.find((section: Data) => section?.title === '历史年表');
   if (historySection ? !Array.isArray(historySection.rows) || !historySection.rows.length : !Array.isArray(pan?.history))
     throw Error('皇极经世历史年表未提供');
-  const classics = pan?.classics, catalog = classics?.sections, meta = classics?.meta;
-  const metaKeys = Array.isArray(meta) ? meta.map((entry: Data) => entry?.key) : [];
+  const classics = asRec(pan?.classics), catalog = classics.sections, meta = classics.meta;
+  const metaKeys = Array.isArray(meta) ? meta.map((entry: unknown) => asRec(entry).key) : [];
   const expectedClassic = metaKeys.includes(selected.classicKey) ? selected.classicKey : DEFAULT_CLASSIC;
   const index = Array.isArray(catalog) ? Math.max(0, Math.min(selected.classicSectionIndex, catalog.length - 1)) : 0;
-  if (classics?.contentOmitted || classics?.selectedKey !== expectedClassic || !Array.isArray(meta) ||
-      !meta.some((entry: Data) => entry?.key === expectedClassic && entry.title && typeof entry.author === 'string' && typeof entry.description === 'string') ||
+  if (classics.contentOmitted || classics.selectedKey !== expectedClassic || !Array.isArray(meta) ||
+      !meta.some((entry: unknown) => {
+        const e = asRec(entry);
+        return e.key === expectedClassic && e.title && typeof e.author === 'string' && typeof e.description === 'string';
+      }) ||
       !Array.isArray(catalog) || !catalog.length ||
-      !catalog.every((entry: Data) => typeof entry?.title === 'string' && entry.title.trim()) || typeof catalog[index]?.content !== 'string')
+      !catalog.every((entry: unknown) => {
+        const e = asRec(entry);
+        return typeof e.title === 'string' && e.title.trim();
+      }) || typeof asRec(catalog[index]).content !== 'string')
     throw Error('皇极经世所选典籍或章节正文未提供');
-  const xinyi = selected.xinyiMethod ? pan.xinyi : null;
+  const xinyi = selected.xinyiMethod ? asRec(pan.xinyi) : null;
+  const xinyiResult = asRec(xinyi?.result);
   const xinyiKeys = ['本卦', '變卦', '動爻', '上卦', '下卦', '體卦', '用卦', '互卦', '體用五行'];
   if (selected.xinyiMethod && (xinyi?.method !== selected.xinyiMethod || !xinyi?.result || typeof xinyi.result !== 'object' ||
-      !xinyiKeys.every(key => xinyi.result[key] !== null && xinyi.result[key] !== undefined && xinyi.result[key] !== '')))
+      !xinyiKeys.every(key => xinyiResult[key] !== null && xinyiResult[key] !== undefined && xinyiResult[key] !== '')))
     throw Error('皇极经世所选心易结果未提供');
   const note = huangjiDisplayNote(params, pan);
   const text = buildHuangJiSnapshotText(pan, xinyi, { classicSectionIndex: selected.classicSectionIndex });

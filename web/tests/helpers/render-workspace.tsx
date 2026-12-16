@@ -9,8 +9,16 @@ export async function renderWorkspace(ui: ReactElement, options?: RenderOptions)
     options,
   );
   // Cold module transforms under Vitest are setup time, not UI latency.
-  if (view.queryByTestId("workspace-test-loading")) await act(() => vi.dynamicImportSettled());
+  // Also settle inner WorkspaceChunk Suspense boundaries (e.g. ZeriBoard subtabs).
+  for (let i = 0; i < 6; i += 1) {
+    await act(() => vi.dynamicImportSettled());
+    const outer = view.queryByTestId("workspace-test-loading");
+    const inner = view.queryByText(/^正在加载.+…$/);
+    if (!outer && !inner) break;
+  }
   const fallback = view.queryByTestId("workspace-test-loading");
   if (fallback) await waitForElementToBeRemoved(fallback, { timeout: 10000 });
+  const innerLoading = view.queryByText(/^正在加载.+…$/);
+  if (innerLoading) await waitForElementToBeRemoved(innerLoading, { timeout: 10000 });
   return view;
 }

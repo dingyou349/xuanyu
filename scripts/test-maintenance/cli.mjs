@@ -21,8 +21,8 @@ const usage = `测试维护：
   pnpm test:maintain -- changed [--base Git提交] [--workers N]
   pnpm test:maintain -- run --suite web|cloud|tools|rust|all --full [--workers N]
   pnpm test:maintain -- run --suite all --full --serial [--workers N]
-  pnpm test:maintain -- run --suite web|cloud [--workers N] -- 仓库相对测试路径...
-  pnpm test:maintain -- recheck [--suite web|cloud] [--limit N] [--workers N]
+  pnpm test:maintain -- run --suite web [--workers N] -- 仓库相对测试路径...
+  pnpm test:maintain -- recheck [--suite web] [--limit N] [--workers N]
   pnpm test:maintain -- report [--all] [--json]
   pnpm test:maintain -- progress [--run 运行标识] [--json]
   pnpm test:maintain -- review --id 问题ID --category outdated|product|environment|uncertain|retired|verified --evidence 依据
@@ -70,7 +70,7 @@ export function parseCommand(argv) {
   }
   if (command === 'run') {
     if (!['web', 'cloud', 'tools', 'rust', 'all'].includes(out.suite) || Boolean(out.full) === Boolean(out.files?.length) ||
-        out.files?.some((x) => !x || x.startsWith('-')) || (out.files?.length && !['web', 'cloud'].includes(out.suite))) throw new Error('运行时必须明确选择一个有效范围。');
+        out.files?.some((x) => !x || x.startsWith('-')) || (out.files?.length && out.suite !== 'web')) throw new Error('运行时必须明确选择一个有效范围。');
     if (out.serial && out.suite !== 'all') throw new Error('--serial 只用于全工作区运行。');
   }
   if (command === 'recheck' && out.suite && !['web', 'cloud'].includes(out.suite)) throw new Error('复跑只支持 web 或 cloud。');
@@ -227,11 +227,18 @@ export async function runScope(store, opt, runners = { vitest: executeVitest, ga
   let status = 0;
   try {
     for (const suite of modes) {
-      if (suite === 'web' || suite === 'cloud') {
+      if (suite === 'web') {
         const result = runners.vitest(root, store, { suite, mode: opt.full ? 'full' : 'files', inputs: opt.files ?? [], workers: opt.workers });
         if (result.status) status = 1;
         if (all) {
-          const typecheck = runners.gate(root, store, suite === 'web' ? 'web-types' : 'cloud-types-all');
+          const typecheck = runners.gate(root, store, 'web-types');
+          if (typecheck.status) status = 1;
+        }
+      } else if (suite === 'cloud') {
+        const result = runners.gate(root, store, 'cloud');
+        if (result.status) status = 1;
+        if (all) {
+          const typecheck = runners.gate(root, store, 'cloud-types-all');
           if (typecheck.status) status = 1;
         }
       } else if (suite === 'tools') {
@@ -263,7 +270,7 @@ function runChanged(store, opt) {
     console.log('Web 关联选择可能漏掉动态导入、文本扫描及跨端依赖；合并前需补充全量。');
   }
   if (plan.cloud.mode !== 'none') {
-    consume(executeVitest(root, store, { suite: 'cloud', mode: 'full', inputs: [], workers: opt.workers, selection: 'changed:cloud-default' }));
+    consume(executeGate(root, store, 'cloud'));
     consume(executeGate(root, store, 'cloud-types-all'));
   }
   if (plan.tools.required) { consume(executeGate(root, store, 'tools-node')); consume(executeGate(root, store, 'tools-python')); }

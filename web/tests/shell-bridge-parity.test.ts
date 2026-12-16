@@ -24,10 +24,10 @@ const TAURI_CAPS = read("web/src-tauri/capabilities/default.json");
 const API = read("web/src/api.ts");
 const OFFLINE = read("web/src/offline.ts");
 const APP = read("web/src/App.tsx");
-const ANDROID_MAIN = read("apps/android/app/src/main/java/com/horosa/mobile/MainActivity.kt");
-const ANDROID_POLICY = read("apps/android/app/src/main/java/com/horosa/mobile/NavigationPolicy.kt");
-const ANDROID_TRANSFER = read("apps/android/app/src/main/java/com/horosa/mobile/ArchiveTransferPolicy.kt");
-const ANDROID_PAY = read("apps/android/app/src/main/java/com/horosa/mobile/NativePayments.kt");
+const ANDROID_MAIN = read("apps/android/app/src/main/java/app/xuanyu/client/MainActivity.kt");
+const ANDROID_POLICY = read("apps/android/app/src/main/java/app/xuanyu/client/NavigationPolicy.kt");
+const ANDROID_TRANSFER = read("apps/android/app/src/main/java/app/xuanyu/client/ArchiveTransferPolicy.kt");
+const ANDROID_PAY = read("apps/android/app/src/main/java/app/xuanyu/client/NativePayments.kt");
 const ANDROID_MANIFEST = read("apps/android/app/src/main/AndroidManifest.xml");
 const HARMONY_INDEX = read("apps/harmony/entry/src/main/ets/pages/Index.ets");
 const HARMONY_FILES = read("apps/harmony/entry/src/main/ets/archive/ArchiveFiles.ets");
@@ -58,7 +58,7 @@ describe("三壳桥接一致性（静态契约锁定）", () => {
     const body = TAURI_LIB.slice(start + "generate_handler![".length, TAURI_LIB.indexOf("]", start));
     const commands = body.split(",").map((path) => path.trim().split("::").pop()!).filter(Boolean);
     expect(commands.sort()).toEqual([
-      "astro_predictive_native", "calculate_chart", "calculate_contract_chart", "cancel_oauth_return", "chart_rpc", "get_backend_info",
+      "astro_predictive_native", "calculate_chart", "calculate_contract_chart", "cancel_oauth_return", "chart_rpc", "dianji_rpc", "get_backend_info",
       "local_storage_request", "open_discord_authorization", "open_github_authorization", "open_google_authorization",
       "open_linux_do_authorization", "open_qq_authorization", "pc_operation", "predict_pd_native", "reserve_oauth_return",
       "take_oauth_return", "universal_backend_rpc", "xuanshi_rpc",
@@ -70,13 +70,13 @@ describe("三壳桥接一致性（静态契约锁定）", () => {
   });
 
   it("注入名与回传通道三壳一致", () => {
-    expect(ANDROID_MAIN).toContain("HorosaNative");
-    expect(HARMONY_INDEX).toContain("HorosaNative");
-    expect(BRIDGE).toContain("HorosaNative");
+    expect(ANDROID_MAIN).toContain("XuanyuNative");
+    expect(HARMONY_INDEX).toContain("XuanyuNative");
+    expect(BRIDGE).toContain("XuanyuNative");
     expect(ANDROID_MAIN).toContain("addWebMessageListener");
     expect(HARMONY_INDEX).toContain("methodList: ['postMessage']");
     expect(HARMONY_INDEX).toContain("runJavaScript");
-    expect(BRIDGE).toContain("horosa:native-response");
+    expect(BRIDGE).toContain("xuanyu:native-response");
     expect(BRIDGE).toContain("bridge.onmessage");
   });
 
@@ -113,7 +113,7 @@ describe("三壳桥接一致性（静态契约锁定）", () => {
     expect(/android:scheme/.test(ANDROID_MANIFEST)).toBe(false);
     expect(/"scheme"/.test(HARMONY_MODULE)).toBe(false);
     for (const file of collectSourceFiles(WEB_SRC)) {
-      expect(readFileSync(file, "utf8").includes("horosa://"), "web 源码出现自定义深链: " + file).toBe(false);
+      expect(readFileSync(file, "utf8").includes("xuanyu://"), "web 源码出现自定义深链: " + file).toBe(false);
     }
   });
 
@@ -130,18 +130,18 @@ describe("三壳桥接一致性（静态契约锁定）", () => {
     expect(ANDROID_POLICY).toContain("appassets.androidplatform.net");
     expect(ANDROID_POLICY).toContain("/assets/web/");
     expect(ANDROID_MAIN).toContain("https://appassets.androidplatform.net/assets/web/index.html");
-    expect(HARMONY_INDEX).toContain("https://horosa.local/web/index.html");
+    expect(HARMONY_INDEX).toContain("https://xuanyu.local/web/index.html");
     expect(HARMONY_INDEX).toContain("/web/");
   });
 
   it("两壳 web 目录不入库，唯一产物源是同步脚本 + native-config.js", () => {
     expect(read("apps/android/.gitignore")).toContain("assets/web/");
     expect(read("apps/harmony/.gitignore")).toContain("rawfile/web/");
-    expect(SYNC).toContain("HOROSA_API_BASE_URL");
-    expect(SYNC).toContain("HOROSA_NATIVE_DEBUG");
-    expect(API).toContain("HOROSA_API_BASE_URL");
-    expect(API).toContain("HOROSA_NATIVE_DEBUG");
-    expect(OFFLINE).toContain("HorosaNative");
+    expect(SYNC).toContain("XUANYU_API_BASE_URL");
+    expect(SYNC).toContain("XUANYU_NATIVE_DEBUG");
+    expect(API).toContain("XUANYU_API_BASE_URL");
+    expect(API).toContain("XUANYU_NATIVE_DEBUG");
+    expect(OFFLINE).toContain("XuanyuNative");
   });
 
   it("Tauri 的第三方授权通过 Rust 系统打开器，WebView 权限限于 core:default", () => {
@@ -174,8 +174,8 @@ describe("三壳桥接一致性（静态契约锁定）", () => {
 });
 
 /** 非 Tauri 回退（Web / Android / Harmony 壳内）的基址解析：壳内 origin 是虚拟域，
- * 相对 /api/v1/... 会打到虚拟域上必失败，故必须读壳注入的 HOROSA_API_BASE_URL（与 web/src/api.ts:6-17 同源）。 */
-describe("非 Tauri 回退基址解析（HOROSA_API_BASE_URL）", () => {
+ * 相对 /api/v1/... 会打到虚拟域上必失败，故必须读壳注入的 XUANYU_API_BASE_URL（与 web/src/api.ts:6-17 同源）。 */
+describe("非 Tauri 回退基址解析（XUANYU_API_BASE_URL）", () => {
   const calls: Array<[string, unknown]> = [];
   const fetchMock = vi.fn(async (url: string, init?: unknown) => {
     calls.push([url, init]);
@@ -187,12 +187,12 @@ describe("非 Tauri 回退基址解析（HOROSA_API_BASE_URL）", () => {
     fetchMock.mockClear();
     delete (window as any).__TAURI_INTERNALS__;
     delete (window as any).__TAURI__;
-    delete (window as any).HOROSA_API_BASE_URL;
+    delete (window as any).XUANYU_API_BASE_URL;
     vi.stubGlobal("fetch", fetchMock as unknown as typeof fetch);
   });
 
   afterEach(() => {
-    delete (window as any).HOROSA_API_BASE_URL;
+    delete (window as any).XUANYU_API_BASE_URL;
     vi.unstubAllGlobals();
   });
 
@@ -208,20 +208,20 @@ describe("非 Tauri 回退基址解析（HOROSA_API_BASE_URL）", () => {
   });
 
   it("设置基址：拼成绝对地址（壳内虚拟域不再打空）", async () => {
-    (window as any).HOROSA_API_BASE_URL = "https://horosa.local";
+    (window as any).XUANYU_API_BASE_URL = "https://xuanyu.local";
     expect(await threeUrls()).toEqual([
-      "https://horosa.local/api/v1/chart-rpc",
-      "https://horosa.local/api/v1/predict/native",
-      "https://horosa.local/api/v1/calculate",
+      "https://xuanyu.local/api/v1/chart-rpc",
+      "https://xuanyu.local/api/v1/predict/native",
+      "https://xuanyu.local/api/v1/calculate",
     ]);
   });
 
   it("基址末尾斜杠：不产生双斜杠", async () => {
-    (window as any).HOROSA_API_BASE_URL = "https://horosa.local/";
+    (window as any).XUANYU_API_BASE_URL = "https://xuanyu.local/";
     expect(await threeUrls()).toEqual([
-      "https://horosa.local/api/v1/chart-rpc",
-      "https://horosa.local/api/v1/predict/native",
-      "https://horosa.local/api/v1/calculate",
+      "https://xuanyu.local/api/v1/chart-rpc",
+      "https://xuanyu.local/api/v1/predict/native",
+      "https://xuanyu.local/api/v1/calculate",
     ]);
   });
 });

@@ -1,16 +1,27 @@
 {
   "dimensions": {
-    "button-height": "40px",
-    "field-height": "42px",
+    "button-height": "36px",
+    "field-height": "36px",
     "field-height-compact": "32px",
-    "field-radius": "12px",
+    "field-radius": "8px",
     "touch": "44px"
   },
+  "radii": {
+    "r-chip": "7px",
+    "r-control": "8px",
+    "r-inset": "10px",
+    "r-card": "14px",
+    "r-dialog": "16px",
+    "r-sheet": "20px",
+    "r-pill": "999px"
+  },
   "motion": {
-    "duration-fast": "140ms",
-    "duration-normal": "220ms"
+    "duration-fast": "160ms",
+    "duration-normal": "240ms"
   },
   "layers": {
+    "raised": "1",
+    "sticky": "20",
     "navigation": "80",
     "dock": "100",
     "modal": "1000",

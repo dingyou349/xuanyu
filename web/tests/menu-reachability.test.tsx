@@ -91,6 +91,8 @@ const EXPECTED: Row[] = [
   { id: "calendar", page: "chart", step: "result", menu: "calendar", subtab: "nongli", rendersWorkbench: true },
   { id: "cntradition", page: "chart", step: "result", menu: "cntradition", subtab: "cuangong12", rendersWorkbench: true },
   { id: "xuanshi", page: "xuanshi", step: "input", rendersWorkbench: false },
+  { id: "dianji", page: "dianji", step: "input", rendersWorkbench: false },
+  { id: "verify", page: "verify", step: "input", rendersWorkbench: false },
   { id: "astrochart3D", page: "chart", step: "result", rendersWorkbench: true },
   { id: "astrodata", page: "astrodata", step: "input", rendersWorkbench: false },
   { id: "zeri", page: "chart", step: "result", menu: "zeri", subtab: "tianxing", rendersWorkbench: true },
@@ -100,7 +102,7 @@ const PICKER_LABEL = "切换技法";
 
 function openPicker() {
   act(() => {
-    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }));
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "t", altKey: true }));
   });
   return screen.findByRole("dialog", { name: PICKER_LABEL });
 }
@@ -132,18 +134,18 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
-describe("27 菜单点击可达性（audit #134）", () => {
-  it("选择器按 TECHNIQUE_MENU 的分组顺序列出 27 个一级菜单", async () => {
+describe("29 菜单点击可达性（audit #134）", () => {
+  it("选择器按 TECHNIQUE_MENU 的分组顺序列出 29 个一级菜单", async () => {
     stubServer();
     window.location.hash = "#home";
     render(<App />);
     await openPicker();
     const titles = pickerButtons().map((button) => button.querySelector(".xy-menu-item-title")?.textContent ?? "");
     expect(titles).toEqual(PICKER_ORDER.map((item) => item.label));
-    expect(titles.length).toBe(27);
+    expect(titles.length).toBe(29);
   }, 60000);
 
-  it("逐个点击 27 个菜单都落到声明的工作台/页面，且不会串到别的技法的子页", async () => {
+  it("逐个点击 29 个菜单都落到声明的工作台/页面，且不会串到别的技法的子页", async () => {
     stubServer();
     window.location.hash = "#home";
     render(<App />);

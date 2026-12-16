@@ -26,14 +26,10 @@ export const CONTROL_PARITY: readonly ControlParityEntry[] = [
   { token: "严格因子集 / 东点 / 宿命点", verdict: "concept", note: "并列引用三个独立开关；UranianDialPanel.tsx 的显示与读数区分别提供严格因子集、东点和宿命点" },
   { token: "中点列表 / 行星图解算 / 映点", verdict: "concept", note: "并列引用三个独立开关；UranianDialPanel.tsx 的 switchItem 分别控制中点列表、行星图解算与映点" },
   { token: "随机 N 爻", verdict: "concept", note: "N 是初至上的爻序占位；LiuYaoRandomCastPad.tsx 按六爻名称生成随机初爻等六个按钮" },
-  { token: "断诀与应期", verdict: "concept", note: "GuazhanHelpDoc.tsx 同一本手册的章节名称，详解行引用该章节，不是盘面结果页签" },
   { token: "占类与古籍", verdict: "concept", note: "GuazhanHelpDoc.tsx 同一本手册的章节名称，详解行引用该章节，不是盘面结果页签" },
   { token: "信息·行年", verdict: "concept", note: "组合指称六壬信息页签中的行年内容；LiuRenRightDeck.tsx 的信息结果含本命及行年" },
   { token: "遁甲·用神 / 化解", verdict: "concept", note: "组合引用三式遁甲分论中的用神与化解内容；SanShiUnitedPanel.tsx 按分论名称生成结果小节" },
-  { token: "{run}", verdict: "concept", note: "ZeriHelpDoc.tsx 的 FindSteps 参数占位；调用处分别传入具体找局按钮名，渲染时不会显示花括号" },
   { token: "生效范围", verdict: "concept", note: "帮助文档源码里的实现注释（AstroHelpDoc.tsx:10 的 // 「生效范围」列表…），不是界面控件" },
-  { token: "接口与模型", verdict: "concept", note: "帮助文档自身分区/页签标题，此处为文档内交叉引用，不是可点控件" },
-  { token: "技法挂载设置", verdict: "concept", note: "帮助文档自身分区/页签标题，此处为文档内交叉引用，不是可点控件" },
   { token: "古典深度", verdict: "concept", note: "帮助文档自身分区/页签标题，此处为文档内交叉引用，不是可点控件" },
   { token: "行星 · 角点", verdict: "concept", note: "AcgHelpV314.tsx 用此格式说明每条行星线的组成。实际打开 AcgPanel.tsx 的行星线选择，再分别勾选各星体的四个角点。" },
   { token: "资料范围", verdict: "concept", note: "帮助文档自身分区/页签标题，此处为文档内交叉引用，不是可点控件" },
@@ -61,10 +57,10 @@ export const CONTROL_PARITY: readonly ControlParityEntry[] = [
   { token: "跳至 __ / n", verdict: "renamed", realLabel: "跳至", note: "真实为「跳至」输入框 + 「第 k / n 页」文案（web/public/astrodata/index.html）" },
 ];
 
-export const HELP_DIR_PARTS = ["web", "src", "renderers", "help"] as const;
+const HELP_DIR_PARTS = ["web", "src", "renderers", "help"] as const;
 
 /** 仓库根：vitest 下 cwd 可能是 web/ 或仓库根，两处都试（E5 教训：import.meta.url 在 vitest 里不是 file://）。 */
-export function repoRoot(): string {
+function repoRoot(): string {
   const cwd = process.cwd();
   const candidates = [cwd, path.resolve(cwd, "..")];
   for (const base of candidates) {
@@ -87,14 +83,14 @@ export function helpFiles(): string[] {
 const VERB_PATTERN = "点击|点按|点|按下|打开|展开|收起|切到|切换到|进入|选|选择|勾选|输入|填";
 const NOUN_PATTERN = "按钮|页签|标签|下拉|菜单|开关|入口|弹窗|对话框|图标|面板|卡片|表格|列表|搜索框|输入框";
 
-export const CONTROL_PATTERNS: readonly RegExp[] = [
+const CONTROL_PATTERNS: readonly RegExp[] = [
   new RegExp(`(?:${VERB_PATTERN})[「『“\"]([^「」『』“”\"]{1,20})[」』”\"]`, "g"),
   new RegExp(`[「『“\"]([^「」『』“”\"]{1,20})[」』”\"](?:${NOUN_PATTERN})`, "g"),
   new RegExp(`(?:顶栏|底栏|侧栏|右栏|左栏|页头|页脚)[「『“\"]([^「」『』“”\"]{1,20})[」』”\"]`, "g"),
 ];
 
 /** 已显式声明「没有」的行不再计入（文档在说明缺失，不是谎称存在）。 */
-export const DECLARED_ABSENT_LINE = /未接入|未提供|没有|不存在|不提供|暂不支持|不支持/;
+const DECLARED_ABSENT_LINE = /未接入|未提供|没有|不存在|不提供|暂不支持|不支持/;
 
 export function normalizeToken(value: string): string {
   return value.replace(/<[^>]*>/g, "").replace(/[\s·、／/\-—_:：（）()「」『』“”\"…→×+]/g, "");

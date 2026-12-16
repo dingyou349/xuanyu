@@ -1,5 +1,4 @@
-/* Offline Astrodata uses the available workspace height; its own page supplies
-   the title, filters, and attribution for the data. */
+@layer components {
 .astrodata-view-container {
   display: flex;
   flex-direction: column;
@@ -9,17 +8,17 @@
   min-height: 0;
   overflow: hidden;
   background: var(--xy-bg);
+  color: var(--xy-text);
   box-sizing: border-box;
 }
-
 .astrodata-frame-wrapper {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
   overflow: hidden;
-  background: var(--xy-bg);
+  background: var(--xy-surface);
+  border-top: 1px solid var(--xy-hairline);
 }
-
 .astrodata-embedded-frame {
   display: block;
   width: 100%;
@@ -27,25 +26,42 @@
   border: 0;
   box-sizing: border-box;
 }
-
 .astrodata-actions {
   flex: 0 0 auto;
-  min-height: 36px;
+  min-height: 40px;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 2px 12px;
-  border-top: 1px solid var(--xy-border);
+  padding: 4px 16px;
+  border-top: 1px solid var(--xy-hairline-strong);
   background: var(--xy-surface);
+  box-shadow: inset 0 1px 0 var(--xy-specular-top);
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-xs);
+  font-variant-numeric: tabular-nums lining-nums;
   box-sizing: border-box;
 }
-
 .astrodata-actions a {
   margin-inline-start: auto;
+  color: var(--xy-accent);
+  text-decoration: none;
+  transition: color var(--xy-fast, 140ms) var(--xy-ease-snap);
 }
-
+@media (hover: hover) and (pointer: fine) {
+  .astrodata-actions a:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+.astrodata-actions :is(button, a):focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; border-radius: var(--xy-radius-sm); }
 @media (max-width: 1023px) {
+  .astrodata-view-container { height: calc(100dvh - var(--xy-header-h, 52px) - var(--xy-safe-top, 0px)); }
+}
+@media (max-width: 767px) {
   .astrodata-view-container {
-    height: calc(100dvh - var(--xy-header-h, 52px) - var(--xy-tabbar-h, 64px) - var(--xy-safe-bottom, 0px));
+    height: calc(100dvh - var(--xy-header-h, 52px) - var(--xy-tabbar-h, 64px) - var(--xy-safe-top, 0px) - var(--xy-safe-bottom, 0px));
   }
+  .astrodata-actions { flex-wrap: wrap; padding: var(--xy-space-2) var(--xy-space-3); }
+  .astrodata-actions :is(button, a) { min-height: var(--xy-touch); display: inline-flex; align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .astrodata-actions a { transition: none; }
+}
 }

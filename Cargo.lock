@@ -58,9 +58,9 @@ name = "astrostudycn"
 version = "0.1.0"
 dependencies = [
  "flate2",
- "horosa-bazi",
- "horosa-core",
  "serde_json",
+ "xuanyu-bazi",
+ "xuanyu-core",
 ]
 
 [[package]]
@@ -669,6 +669,16 @@ dependencies = [
 
 [[package]]
 name = "core-foundation"
+version = "0.9.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "91e195e091a93c46f7102ec7818a2aa394e1e1771c3ab4825963fa03e45afb8f"
+dependencies = [
+ "core-foundation-sys",
+ "libc",
+]
+
+[[package]]
+name = "core-foundation"
 version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b2a6cd9ae233e7f62ba4e9353e81a88df7fc8a5987b8d445b4d90c879bd156f6"
@@ -690,7 +700,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "064badf302c3194842cf2c5d61f56cc88e54a759313879cdf03abdd27d0c3b97"
 dependencies = [
  "bitflags 2.13.2",
- "core-foundation",
+ "core-foundation 0.10.1",
  "core-graphics-types",
  "foreign-types",
  "libc",
@@ -703,7 +713,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d44a101f213f6c4cdc1853d4b78aef6db6bdfa3468798cc1d9912f4735013eb"
 dependencies = [
  "bitflags 2.13.2",
- "core-foundation",
+ "core-foundation 0.10.1",
  "libc",
 ]
 
@@ -1790,250 +1800,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "horosa"
-version = "0.3.0"
-dependencies = [
- "chrono",
- "flate2",
- "horosa-bazi",
- "horosa-cnyibu",
- "horosa-contract",
- "horosa-core",
- "horosa-ephe",
- "horosa-india",
- "horosa-qimen",
- "horosa-qizheng",
- "horosa-secondary",
- "horosa-service",
- "horosa-shusuan",
- "horosa-tarot",
- "horosa-western",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tauri",
- "tauri-build",
- "tauri-plugin-opener",
- "tokio",
-]
-
-[[package]]
-name = "horosa-bazi"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "horosa-ephe",
- "serde_json",
- "sha2 0.11.1",
-]
-
-[[package]]
-name = "horosa-cnyibu"
-version = "0.1.0"
-dependencies = [
- "horosa-bazi",
- "horosa-ephe",
- "serde_json",
-]
-
-[[package]]
-name = "horosa-contract"
-version = "0.1.0"
-dependencies = [
- "astrostudycn",
- "chrono",
- "flate2",
- "horosa-bazi",
- "horosa-cnyibu",
- "horosa-core",
- "horosa-ephe",
- "horosa-india",
- "horosa-qimen",
- "horosa-qizheng",
- "horosa-secondary",
- "horosa-shusuan",
- "horosa-tarot",
- "horosa-western",
- "kinjinkou",
- "kinperchart",
- "kintaiyi",
- "kintieban",
- "kinwuzhao",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "unicode-properties",
-]
-
-[[package]]
-name = "horosa-core"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "getrandom 0.4.3",
- "rusqlite",
- "serde",
- "serde_json",
- "sha2 0.11.1",
-]
-
-[[package]]
-name = "horosa-core-abi"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "flate2",
- "horosa-contract",
- "horosa-service",
- "serde_json",
- "sha2 0.10.9",
-]
-
-[[package]]
-name = "horosa-engine"
-version = "0.1.0"
-dependencies = [
- "astrostudycn",
- "flate2",
- "horosa-contract",
- "horosa-qimen",
- "kinjinkou",
- "kinperchart",
- "kintaiyi",
- "kinwuzhao",
- "serde_json",
-]
-
-[[package]]
-name = "horosa-ephe"
-version = "0.1.0"
-dependencies = [
- "cc",
- "chrono",
- "serde_json",
-]
-
-[[package]]
-name = "horosa-india"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "flate2",
- "horosa-ephe",
- "serde_json",
- "sha2 0.10.9",
-]
-
-[[package]]
-name = "horosa-qimen"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "flate2",
- "horosa-bazi",
- "horosa-core",
- "horosa-ephe",
- "serde_json",
- "sha2 0.11.1",
-]
-
-[[package]]
-name = "horosa-qizheng"
-version = "0.1.0"
-dependencies = [
- "horosa-ephe",
- "horosa-western",
- "serde_json",
-]
-
-[[package]]
-name = "horosa-secondary"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "horosa-server"
-version = "0.1.0"
-dependencies = [
- "axum",
- "flate2",
- "horosa-contract",
- "horosa-service",
- "horosa-tarot",
- "http-body-util",
- "serde_json",
- "sha2 0.10.9",
- "tokio",
- "tower",
-]
-
-[[package]]
-name = "horosa-service"
-version = "0.1.0"
-dependencies = [
- "astrostudycn",
- "axum",
- "chrono",
- "flate2",
- "futures-util",
- "horosa-bazi",
- "horosa-cnyibu",
- "horosa-contract",
- "horosa-core",
- "horosa-ephe",
- "horosa-india",
- "horosa-qimen",
- "horosa-qizheng",
- "horosa-secondary",
- "horosa-shusuan",
- "horosa-tarot",
- "horosa-western",
- "http-body-util",
- "reqwest",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "sqlx",
- "tokio",
- "tower",
- "tower-http 0.7.1",
- "uuid",
-]
-
-[[package]]
-name = "horosa-shusuan"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "horosa-bazi",
- "horosa-ephe",
- "serde_json",
-]
-
-[[package]]
-name = "horosa-tarot"
-version = "0.1.0"
-dependencies = [
- "horosa-core",
- "serde_json",
- "sha2 0.11.1",
-]
-
-[[package]]
-name = "horosa-western"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "flate2",
- "horosa-ephe",
- "serde",
- "serde_json",
- "sha2 0.10.9",
-]
-
-[[package]]
 name = "html5ever"
 version = "0.39.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2162,9 +1928,11 @@ dependencies = [
  "percent-encoding",
  "pin-project-lite",
  "socket2",
+ "system-configuration",
  "tokio",
  "tower-service",
  "tracing",
+ "windows-registry",
 ]
 
 [[package]]
@@ -2588,10 +2356,10 @@ name = "kinperchart"
 version = "0.1.0"
 dependencies = [
  "flate2",
- "horosa-ephe",
- "horosa-western",
  "serde_json",
  "sha2 0.10.9",
+ "xuanyu-ephe",
+ "xuanyu-western",
 ]
 
 [[package]]
@@ -2615,10 +2383,10 @@ name = "kinwuzhao"
 version = "0.1.0"
 dependencies = [
  "flate2",
- "horosa-bazi",
- "horosa-core",
- "horosa-ephe",
  "serde_json",
+ "xuanyu-bazi",
+ "xuanyu-core",
+ "xuanyu-ephe",
 ]
 
 [[package]]
@@ -2768,6 +2536,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
+name = "memmap2"
+version = "0.9.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6b0ca1155a9ecc25aa12e8313a119f32edf0255fea2f44839c4ac0a12b2ac157"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "memoffset"
 version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2781,6 +2558,12 @@ name = "mime"
 version = "0.3.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1"
+
+[[package]]
+name = "minisign-verify"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "871285dc19d8d0ebe0eef3d0e99a205f2a71363b122632cbbfa4a6c370a960ce"
 
 [[package]]
 name = "miniz_oxide"
@@ -3673,6 +3456,7 @@ checksum = "16a1cfa75cc186dd73d5818e510e042e40927bccc9c236b061cea97e1eb08029"
 dependencies = [
  "base64 0.23.1",
  "bytes",
+ "futures-channel",
  "futures-core",
  "futures-util",
  "http",
@@ -3814,7 +3598,7 @@ version = "0.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1167586491e2b18b8bfbb293e8180ec17c201c4f076d7cb3070ca964e7598f98"
 dependencies = [
- "core-foundation",
+ "core-foundation 0.10.1",
  "core-foundation-sys",
  "jni 0.22.4",
  "log",
@@ -3941,7 +3725,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b7f4bc775c73d9a02cde8bf7b2ec4c9d12743edf609006c7facc23998404cd1d"
 dependencies = [
  "bitflags 2.13.2",
- "core-foundation",
+ "core-foundation 0.10.1",
  "core-foundation-sys",
  "libc",
  "security-framework-sys",
@@ -4683,6 +4467,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "system-configuration"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a13f3d0daba03132c0aa9767f98351b3488edc2c100cda2d2ec2b04f3d8d3c8b"
+dependencies = [
+ "bitflags 2.13.2",
+ "core-foundation 0.9.4",
+ "system-configuration-sys",
+]
+
+[[package]]
+name = "system-configuration-sys"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8e1d1b10ced5ca923a1fcb8d03e96b8d3268065d724548c0211415ff6ac6bac4"
+dependencies = [
+ "core-foundation-sys",
+ "libc",
+]
+
+[[package]]
 name = "system-deps"
 version = "6.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4703,7 +4508,7 @@ checksum = "d5777b06fe6435126ae8d816eba269e050e1e10d302cf5461e9c49eccabc3548"
 dependencies = [
  "bitflags 2.13.2",
  "block2",
- "core-foundation",
+ "core-foundation 0.10.1",
  "core-graphics",
  "crossbeam-channel",
  "dbus",
@@ -5392,6 +5197,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"
 
 [[package]]
+name = "typed-path"
+version = "0.12.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "54ec2755506471f54baf5e4bb5499d8e510cc1caf271270e778a736bd2d7336c"
+
+[[package]]
 name = "typeid"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5919,6 +5730,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "windows-registry"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "02752bf7fbdcce7f2a27a742f798510f3e5ad88dbe84871e5168e2120c3d5720"
+dependencies = [
+ "windows-link",
+ "windows-result",
+ "windows-strings",
+]
+
+[[package]]
 name = "windows-result"
 version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6214,6 +6036,251 @@ dependencies = [
 ]
 
 [[package]]
+name = "xuanyu"
+version = "0.3.0"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "flate2",
+ "memmap2",
+ "minisign-verify",
+ "reqwest",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-opener",
+ "tokio",
+ "windows",
+ "winreg",
+ "xuanyu-bazi",
+ "xuanyu-cnyibu",
+ "xuanyu-contract",
+ "xuanyu-core",
+ "xuanyu-ephe",
+ "xuanyu-india",
+ "xuanyu-qimen",
+ "xuanyu-qizheng",
+ "xuanyu-secondary",
+ "xuanyu-service",
+ "xuanyu-shusuan",
+ "xuanyu-tarot",
+ "xuanyu-western",
+ "zstd",
+]
+
+[[package]]
+name = "xuanyu-bazi"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "hashlink 0.12.2",
+ "serde_json",
+ "sha2 0.11.1",
+ "xuanyu-ephe",
+]
+
+[[package]]
+name = "xuanyu-cnyibu"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "xuanyu-bazi",
+ "xuanyu-ephe",
+]
+
+[[package]]
+name = "xuanyu-contract"
+version = "0.1.0"
+dependencies = [
+ "astrostudycn",
+ "cc",
+ "chrono",
+ "flate2",
+ "kinjinkou",
+ "kinperchart",
+ "kintaiyi",
+ "kintieban",
+ "kinwuzhao",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "unicode-properties",
+ "xuanyu-bazi",
+ "xuanyu-cnyibu",
+ "xuanyu-core",
+ "xuanyu-ephe",
+ "xuanyu-india",
+ "xuanyu-qimen",
+ "xuanyu-qizheng",
+ "xuanyu-secondary",
+ "xuanyu-shusuan",
+ "xuanyu-tarot",
+ "xuanyu-western",
+]
+
+[[package]]
+name = "xuanyu-core"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "getrandom 0.4.3",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+]
+
+[[package]]
+name = "xuanyu-core-abi"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "flate2",
+ "serde_json",
+ "sha2 0.10.9",
+ "xuanyu-contract",
+ "xuanyu-service",
+]
+
+[[package]]
+name = "xuanyu-ephe"
+version = "0.1.0"
+dependencies = [
+ "cc",
+ "chrono",
+ "serde_json",
+]
+
+[[package]]
+name = "xuanyu-india"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "flate2",
+ "serde_json",
+ "sha2 0.10.9",
+ "xuanyu-ephe",
+]
+
+[[package]]
+name = "xuanyu-qimen"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "flate2",
+ "serde_json",
+ "sha2 0.11.1",
+ "xuanyu-bazi",
+ "xuanyu-core",
+ "xuanyu-ephe",
+]
+
+[[package]]
+name = "xuanyu-qizheng"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "xuanyu-ephe",
+ "xuanyu-western",
+]
+
+[[package]]
+name = "xuanyu-secondary"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "xuanyu-server"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "flate2",
+ "http-body-util",
+ "serde_json",
+ "sha2 0.10.9",
+ "tokio",
+ "tower",
+ "xuanyu-contract",
+ "xuanyu-service",
+ "xuanyu-tarot",
+]
+
+[[package]]
+name = "xuanyu-service"
+version = "0.1.0"
+dependencies = [
+ "astrostudycn",
+ "axum",
+ "base64 0.22.1",
+ "chrono",
+ "flate2",
+ "futures-util",
+ "http-body-util",
+ "infer",
+ "quick-xml",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "sqlx",
+ "subtle",
+ "tempfile",
+ "tokio",
+ "tower",
+ "tower-http 0.7.1",
+ "uuid",
+ "xuanyu-bazi",
+ "xuanyu-cnyibu",
+ "xuanyu-contract",
+ "xuanyu-core",
+ "xuanyu-ephe",
+ "xuanyu-india",
+ "xuanyu-qimen",
+ "xuanyu-qizheng",
+ "xuanyu-secondary",
+ "xuanyu-shusuan",
+ "xuanyu-tarot",
+ "xuanyu-western",
+ "zip",
+]
+
+[[package]]
+name = "xuanyu-shusuan"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "serde_json",
+ "xuanyu-bazi",
+ "xuanyu-ephe",
+]
+
+[[package]]
+name = "xuanyu-tarot"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "sha2 0.11.1",
+ "xuanyu-core",
+]
+
+[[package]]
+name = "xuanyu-western"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "flate2",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "xuanyu-ephe",
+]
+
+[[package]]
 name = "yoke"
 version = "0.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6367,6 +6434,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "zip"
+version = "8.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2d04a6b5381502aa6087c94c669499eb1602eb9c5e8198e534de571f7154809b"
+dependencies = [
+ "crc32fast",
+ "flate2",
+ "indexmap 2.14.2",
+ "memchr",
+ "typed-path",
+]
+
+[[package]]
 name = "zlib-rs"
 version = "0.6.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6377,6 +6457,34 @@ name = "zmij"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
+
+[[package]]
+name = "zstd"
+version = "0.13.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b04655dc7bf4abd8ebe23dac6bef20fceea52a29ad19e37a4101b3951d7e8b45"
+dependencies = [
+ "zstd-safe",
+]
+
+[[package]]
+name = "zstd-safe"
+version = "7.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "df2575690b2a3eccad509fe7898cdde32a5afca06a06449ff4dcfb318c7b7281"
+dependencies = [
+ "zstd-sys",
+]
+
+[[package]]
+name = "zstd-sys"
+version = "2.2.0+zstd.1.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c3f4089cda6dda4dc43c43dd9f8964140064fd2f752f3da46c3a483c3c175160"
+dependencies = [
+ "cc",
+ "pkg-config",
+]
 
 [[package]]
 name = "zvariant"

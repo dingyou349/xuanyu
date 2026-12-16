@@ -18,7 +18,7 @@ export class BrowserSession {
   get profile() { return this.#profile; }
 
   async open(options = {}) {
-    this.#profile = await mkdtemp(path.join(await realpath(os.tmpdir()), 'horosa-release-'));
+    this.#profile = await mkdtemp(path.join(await realpath(os.tmpdir()), 'xuanyu-release-'));
     try {
       return await this.#start(options);
     } catch (error) {
@@ -29,7 +29,7 @@ export class BrowserSession {
   }
 
   async #start({ width = 1440, height = 1000 }) {
-    this.process = spawn(process.env.HOROSA_CHROME || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', [
+    this.process = spawn(process.env.XUANYU_CHROME || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', [
       '--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
       '--disable-extensions', '--disable-sync', '--mute-audio', '--remote-debugging-port=0',
       `--user-data-dir=${this.profile}`, `--window-size=${width},${height}`, 'about:blank',
@@ -135,9 +135,9 @@ export class BrowserSession {
     if (this.ws?.readyState === WebSocket.OPEN) await this.send('Browser.close', {}, 2500).catch(() => {});
     this.ws?.close();
 
-    if (this.#browserClosed && !await Promise.race([this.#browserClosed, delay(1000, false, { ref: false })])) {
+    if (this.#browserClosed && !await Promise.race([this.#browserClosed, delay(5000, false, { ref: false })])) {
       this.process.kill();
-      if (!await Promise.race([this.#browserClosed, delay(4000, false, { ref: false })])) {
+      if (!await Promise.race([this.#browserClosed, delay(15000, false, { ref: false })])) {
         throw Error(`Browser did not exit. Temporary profile: ${this.#profile}`);
       }
     }

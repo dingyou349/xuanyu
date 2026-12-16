@@ -2,7 +2,7 @@ import { Button as ShadcnButton } from "@/components/ui/button";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import { useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "../../components/ui/popover";
-import { XQCheckbox } from "../../components/xq-ui";
+import { CheckboxField } from "../../components/shared";
 
 type Option = { id: string; label: string; group: "当前盘" | "命盘库" };
 
@@ -36,7 +36,7 @@ export function UranianPeopleSelect({ options, selected, onChange }: {
                 <div className="uranian-people-group">{group}</div>
                 {groupOptions.map(option => {
                   const checked = selected.includes(option.id);
-                  return <XQCheckbox key={option.id} className="uranian-people-option" label={option.label}
+                  return <CheckboxField key={option.id} className="uranian-people-option" label={option.label}
                     checked={checked} disabled={!checked && selected.length >= 4}
                     onChange={() => onChange(checked ? selected.filter(id => id !== option.id) : [...selected, option.id])} />;
                 })}

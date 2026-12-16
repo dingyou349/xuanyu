@@ -52,7 +52,7 @@ impl TestDirectory {
             .unwrap()
             .as_nanos();
         let path =
-            std::env::temp_dir().join(format!("horosa 玄学史 #{}-{unique}", std::process::id()));
+            std::env::temp_dir().join(format!("xuanyu 玄学史 #{}-{unique}", std::process::id()));
         fs::create_dir(&path).unwrap();
         Self(path)
     }
@@ -207,7 +207,7 @@ fn changing_resource_content_creates_a_new_version_and_preserves_the_old_one() {
 #[cfg(not(target_os = "android"))]
 #[test]
 fn desktop_prepares_the_actual_reference_bundle_from_the_resource_directory() {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../rust/horosa-core/resources");
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../rust/xuanyu-core/resources");
     let unused_private = TestDirectory::new();
     let result = prepare_resources(&root, &unused_private.0).unwrap();
     assert_eq!(result, root.join("xuanshi"));

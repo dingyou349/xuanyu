@@ -5,7 +5,7 @@ import {
   saveWorkbenchDraft, saveWorkbenchView,
 } from "../src/routes/workbenchSession";
 
-const prefix = "horosa.workbench.view.v1.";
+const prefix = "xuanyu.workbench.view.v1.";
 const chart = (name: string): Chart => ({
   kind: "astrology", name, coreVersion: "test", calculatedAt: "2026-11-03T00:00:00Z",
   params: { date: "1990-01-01", time: "12:00:00", zone: "+08:00", latitude: 30, longitude: 120, gender: "male" },
@@ -68,7 +68,7 @@ describe("工作台会话存储", () => {
   });
 
   it("同一档案的技法草稿各自保留，并兼容旧版单条草稿", () => {
-    sessionStorage.setItem("horosa.workbench.draft.v1", JSON.stringify({ kind: "astrology", profile: "profile-A", values: { date: "1990-01-01" } }));
+    sessionStorage.setItem("xuanyu.workbench.draft.v1", JSON.stringify({ kind: "astrology", profile: "profile-A", values: { date: "1990-01-01" } }));
     expect(loadWorkbenchDraft("astrology", "profile-A")).toEqual({ date: "1990-01-01" });
     saveWorkbenchDraft("chart3d", "profile-A", { "option.center": "helio" });
     saveWorkbenchDraft("secondary", "profile-A", { "option.targetDate": "2026-11-04" });
@@ -86,7 +86,7 @@ describe("工作台会话存储", () => {
     sessionStorage.setItem("other-feature", "keep");
     const original = Storage.prototype.setItem;
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
-      if (key === "horosa.workbench.draft.v1" && value.includes('"kind":"astrology"') && value.includes('"kind":"chart3d"')) {
+      if (key === "xuanyu.workbench.draft.v1" && value.includes('"kind":"astrology"') && value.includes('"kind":"chart3d"')) {
         throw new DOMException("quota", "QuotaExceededError");
       }
       return original.call(this, key, value);

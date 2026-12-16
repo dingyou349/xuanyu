@@ -15,7 +15,7 @@ use crate::config;
 use crate::engine::{self, Position};
 use crate::jieqi;
 use crate::leizhan;
-use horosa_core::cast_random::{is_entropy_seed, new_entropy_seed, CastRng, WUZHAO_ENTROPY_BYTES};
+use xuanyu_core::cast_random::{is_entropy_seed, new_entropy_seed, CastRng, WUZHAO_ENTROPY_BYTES};
 use crate::tables;
 
 // ---------------------------------------------------------------------------
@@ -1411,8 +1411,11 @@ fn pan_with_input(params: &Value, options: Option<&Map<String, Value>>, input: O
     pan.insert("shifaDetail".into(), calc.detail);
     pan.insert("qianThrows".into(), json!(ex.qian_throws));
     pan.insert("qianAuto".into(), json!(ex.qian_auto));
-    if let Some(seed) = ex.cast_seed.as_ref().filter(|seed| seed.is_string()) {
-        pan.insert("castSeed".into(), seed.clone());
+    if input.is_none() {
+        if let Some(seed) = ex.cast_seed.as_ref().filter(|seed| seed.is_string()) {
+            // The local workbench stores the draw. StarQue only accepts castSeed on input.
+            pan.insert("castSeed".into(), seed.clone());
+        }
     }
     pan.insert("zhaoNums".into(), json!(ex.zhao_nums));
     pan.insert("xingshenMonth".into(), json!(ex.xingshen_month));

@@ -42,7 +42,7 @@ async function withBrowserEngine() {
     return worker;
   });
   const assets = { wasm: { url: "engine/test.wasm", size: 16, sha256: "a".repeat(64) }, ephemeris: [] };
-  vi.stubGlobal("__HOROSA_BROWSER_CALCULATION__", assets);
+  vi.stubGlobal("__XUANYU_BROWSER_CALCULATION__", assets);
   const { apiFetch } = await import("../src/platform/apiTransport");
   return { apiFetch, assets, fetch, workers };
 }
@@ -66,10 +66,10 @@ it("keeps an embedded chart request inside the worker and forwards the exact res
 });
 
 it("keeps a mobile release's calculation request away from its configured account service", async () => {
-  vi.stubGlobal("HOROSA_NATIVE_DEBUG", false);
-  vi.stubGlobal("HorosaNative", {});
+  vi.stubGlobal("XUANYU_NATIVE_DEBUG", false);
+  vi.stubGlobal("XuanyuNative", {});
   // This is the configuration emitted by older Android and Harmony launchers.
-  vi.stubGlobal("HOROSA_API_BASE_URL", "https://account.example.test");
+  vi.stubGlobal("XUANYU_API_BASE_URL", "https://account.example.test");
   const { apiFetch, fetch, workers } = await withBrowserEngine();
   const calculation = apiFetch("/charts/calculate", post);
   expect(workers).toHaveLength(1);
@@ -82,9 +82,9 @@ it("keeps a mobile release's calculation request away from its configured accoun
 });
 
 it("reports an unbundled mobile release calculation locally and retains cloud account access", async () => {
-  vi.stubGlobal("HOROSA_NATIVE_DEBUG", false);
-  vi.stubGlobal("HOROSA_API_BASE_URL", "https://account.example.test");
-  vi.stubGlobal("__HOROSA_BROWSER_CALCULATION__", null);
+  vi.stubGlobal("XUANYU_NATIVE_DEBUG", false);
+  vi.stubGlobal("XUANYU_API_BASE_URL", "https://account.example.test");
+  vi.stubGlobal("__XUANYU_BROWSER_CALCULATION__", null);
   const fetcher = vi.fn(async (_url: string) => Response.json({ cloud: true }));
   vi.stubGlobal("fetch", fetcher);
   const { apiFetch, apiOrigin } = await import("../src/platform/apiTransport");
@@ -178,15 +178,51 @@ it("keeps a shared chart download visible when the first request is replaced", a
   expect(getBrowserDownloads()).toEqual([]);
 });
 
-it("shares one confirmation between calculating and searching for the same resources", async () => {
+it("silently approves core calculation assets without blocking on a confirmation dialog", async () => {
+  const { apiFetch, assets, workers } = await withBrowserEngine();
+  const { getBrowserDownloadPrompt } = await import("../src/platform/browserCalculationDownloads");
+  const chart = apiFetch("/charts/calculate", post);
+  workers[0].requestDownload(0, "core", [assets.wasm.url], 16);
+  expect(getBrowserDownloadPrompt()).toBeNull();
+  expect(workers[0].postMessage).toHaveBeenLastCalledWith({
+    id: workers[0].postMessage.mock.calls[0][0].id,
+    type: "asset-download-decision",
+    approved: true,
+  });
+  workers[0].respond(0);
+  expect((await chart).ok).toBe(true);
+});
+
+it("scales out to a second parallel chart worker once the compiled WASM module is shared", async () => {
+  const origCores = navigator.hardwareConcurrency;
+  Object.defineProperty(navigator, "hardwareConcurrency", { value: 8, configurable: true });
+  try {
+    const { apiFetch, assets, workers } = await withBrowserEngine();
+    const fakeModule = {} as WebAssembly.Module;
+    const first = apiFetch("/charts/calculate", post);
+    expect(workers).toHaveLength(1);
+    workers[0].onmessage?.({ data: { type: "wasm-module-compiled", sha256: assets.wasm.sha256, module: fakeModule } } as MessageEvent);
+    const second = apiFetch("/charts/calculate", post);
+    expect(workers).toHaveLength(2);
+    expect(workers[1].postMessage.mock.calls[0][0]).toMatchObject({ compiledWasm: fakeModule });
+    workers[0].respond(0, '{"slot":1}');
+    workers[1].respond(0, '{"slot":2}');
+    expect(await (await first).json()).toEqual({ slot: 1 });
+    expect(await (await second).json()).toEqual({ slot: 2 });
+  } finally {
+    Object.defineProperty(navigator, "hardwareConcurrency", { value: origCores, configurable: true });
+  }
+});
+
+it("shares one confirmation between calculating and searching for historical ephemeris resources", async () => {
   const { apiFetch, assets, workers } = await withBrowserEngine();
   const { getBrowserDownloadPrompt, answerBrowserDownloadPrompt } = await import("../src/platform/browserCalculationDownloads");
   const chart = apiFetch("/charts/calculate", post);
   const search = apiFetch("/predict/native", scan("electionscan/scan"));
   const files = [assets.wasm.url];
-  for (const worker of workers) worker.requestDownload(0, "core", files, 16);
+  for (const worker of workers) worker.requestDownload(0, "history", files, 16);
   const prompt = getBrowserDownloadPrompt();
-  expect(prompt).toMatchObject({ group: "core", bytes: 16 });
+  expect(prompt).toMatchObject({ group: "history", bytes: 16 });
   expect(workers.every(worker => worker.postMessage.mock.calls.length === 1)).toBe(true);
 
   answerBrowserDownloadPrompt(prompt!, true);
@@ -200,18 +236,18 @@ it("shares one confirmation between calculating and searching for the same resou
   expect((await chart).ok && (await search).ok).toBe(true);
 });
 
-it("defers queued and later background requests for the same resources in this tab", async () => {
+it("defers queued and later background requests for the same historical resources in this tab", async () => {
   const { apiFetch, assets, workers } = await withBrowserEngine();
   const { getBrowserDownloadPrompt, answerBrowserDownloadPrompt } = await import("../src/platform/browserCalculationDownloads");
   const first = apiFetch("/charts/calculate", post);
   const second = apiFetch("/charts/calculate", post);
   const [worker] = workers;
   const files = [assets.wasm.url];
-  worker.requestDownload(0, "core", files, 16);
+  worker.requestDownload(0, "history", files, 16);
   answerBrowserDownloadPrompt(getBrowserDownloadPrompt()!, false);
   await vi.waitFor(() => expect(worker.postMessage).toHaveBeenLastCalledWith(expect.objectContaining({ approved: false })));
   worker.respond(0, '{}', 409);
-  worker.requestDownload(1, "core", files, 16);
+  worker.requestDownload(1, "history", files, 16);
   expect(getBrowserDownloadPrompt()).toBeNull();
   expect(worker.postMessage).toHaveBeenLastCalledWith(expect.objectContaining({
     id: worker.postMessage.mock.calls[1][0].id, approved: false,
@@ -222,20 +258,20 @@ it("defers queued and later background requests for the same resources in this t
 
   const retryCall = worker.postMessage.mock.calls.length;
   const retry = apiFetch("/charts/calculate", post);
-  worker.requestDownload(retryCall, "core", files, 16);
+  worker.requestDownload(retryCall, "history", files, 16);
   expect(getBrowserDownloadPrompt()).toBeNull();
   expect(worker.postMessage).toHaveBeenLastCalledWith(expect.objectContaining({ approved: false }));
   worker.respond(retryCall, '{}', 409);
   expect((await retry).status).toBe(409);
 });
 
-it("dismisses the confirmation when the calculation that needs it is cancelled", async () => {
+it("dismisses the confirmation when the calculation that needs historical resources is cancelled", async () => {
   const { apiFetch, assets, workers } = await withBrowserEngine();
   const { getBrowserDownloadPrompt } = await import("../src/platform/browserCalculationDownloads");
   const controller = new AbortController();
   const calculation = apiFetch("/charts/calculate", { ...post, signal: controller.signal });
   const failure = expect(calculation).rejects.toMatchObject({ name: "AbortError" });
-  workers[0].requestDownload(0, "core", [assets.wasm.url], 16);
+  workers[0].requestDownload(0, "history", [assets.wasm.url], 16);
   expect(getBrowserDownloadPrompt()).toBeTruthy();
   controller.abort();
   await failure;
@@ -354,4 +390,33 @@ it("reuses one search worker across month boundaries and retires it after being 
   expect(workers[0].terminate).not.toHaveBeenCalled();
   await vi.runOnlyPendingTimersAsync();
   expect(workers[0].terminate).toHaveBeenCalledOnce();
+});
+
+it("short-circuits /modules and /health in publicApi without network probes in browser-calculation mode", async () => {
+  const { fetch } = await withBrowserEngine();
+  const { publicApi } = await import("../src/api");
+  const modules: any = await publicApi("/modules", "GET");
+  const health: any = await publicApi("/health", "GET");
+  expect(Array.isArray(modules) && modules.length > 0).toBe(true);
+  expect(health).toMatchObject({ status: "ok", offline: true, engine: "browser-wasm" });
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it("skips /api/v1/health storage probe and selects indexeddb directly in browser-calculation mode", async () => {
+  const { fetch } = await withBrowserEngine();
+  const storage = await import("../src/storage/serviceStorage");
+  expect(await storage.probeLocalStorage()).toBe(false);
+  expect(storage.getLocalStorageMode()).toBe("indexeddb");
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it("defers AI admission query when disabled and caches anonymous admission for 5 minutes", async () => {
+  const { aiAdmissionQueryOptions } = await import("../src/ai/serverCatalogQueries");
+  const disabled = aiAdmissionQueryOptions(1, null, 0, false);
+  const enabled = aiAdmissionQueryOptions(1, null, 0, true);
+  const refreshed = aiAdmissionQueryOptions(1, null, 1, true);
+  expect(disabled.enabled).toBe(false);
+  expect(enabled.enabled).toBe(true);
+  expect(enabled.staleTime).toBe(300_000);
+  expect(refreshed.staleTime).toBe(0);
 });

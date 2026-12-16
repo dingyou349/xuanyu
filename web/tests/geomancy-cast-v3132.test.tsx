@@ -1,19 +1,19 @@
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, act } from "@testing-library/react";
-import { GeoMancySettings } from "../src/renderers/mantic/GeoMancySettings";
-import { GeoMancyBoard } from "../src/renderers/mantic/GeoMancyBoard";
+import { GeoMancySettings } from "../src/renderers/geomancy/GeomancySettings";
+import { GeoMancyBoard } from "../src/renderers/geomancy/GeomancyBoard";
 import { __resetTechniqueSnapshots, resolveTechniqueSnapshot } from "../src/ai/techniqueSnapshots";
 import { sanitizeCalculateBody } from "../src/platform/calculateContractParams";
 
-vi.mock("../src/components/xq-ui", async (original) => {
-  const actual = await original<typeof import("../src/components/xq-ui")>();
-  return { ...actual, XQSelect: ({ label, ariaLabel, value, options, onChange, disabled }: any) =>
+vi.mock("../src/components/shared", async (original) => {
+  const actual = await original<typeof import("../src/components/shared")>();
+  return { ...actual, FieldSelect: ({ label, ariaLabel, value, options, onChange, disabled }: any) =>
     <label>{label}<select aria-label={ariaLabel || label} value={value} disabled={disabled} onChange={event => onChange(event.target.value)}>
       {options.map((option: any) => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
     </select></label> };
 });
-vi.mock("../src/renderers/horary/DivinationTimeField", () => ({ DivinationTimeField: ({onCommit}: any) =>
+vi.mock("../src/renderers/shared/DivinationTimeField", () => ({ DivinationTimeField: ({onCommit}: any) =>
   <div><button type="button" aria-label="测试设置时间" onClick={() => onCommit({date:"2026-11-06",time:"14:08:39",zone:"+08:00"})}>设置时间</button>
     <button type="button" aria-label="测试再次设置时间" onClick={() => onCommit({date:"2026-11-06",time:"14:12:39",zone:"+08:00"})}>再次设置时间</button></div> }));
 vi.mock("../src/components/CityPickerModal", () => ({ CityPickerModal: ({onConfirm}: any) =>
@@ -54,7 +54,7 @@ describe("地占起卦法与独立时间地点", () => {
     vi.setSystemTime(new Date("2026-11-06T14:08:39Z"));
     const r = reading(), recalculate = vi.fn();
     render(<GeoMancySettings chart={chart(r)} reading={r} onRecalculate={recalculate} />);
-    expect(screen.getByRole("button", {name:"选择地点"})).toHaveTextContent("121e24 · 31n12");
+    expect(screen.getByRole("button", {name:"选择地点"})).toHaveTextContent("121°24′E · 31°12′N");
     fireEvent.click(screen.getByRole("button", {name:"此刻"}));
     act(() => vi.advanceTimersByTime(400));
     expect(recalculate).toHaveBeenLastCalledWith(expect.objectContaining({date:"2026-11-06",time:"22:08:39",zone:"+08:00"}));

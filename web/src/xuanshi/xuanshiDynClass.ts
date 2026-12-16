@@ -55,4 +55,3 @@ export function dynClass(name?: string | null): string {
   return 'pre';
 }
 
-export default dynClass;

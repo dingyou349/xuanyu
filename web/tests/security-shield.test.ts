@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
+  evaluateFrameGuard,
   initSecurityShield,
   decodeObfuscated,
   isAutomationEnvironment,
@@ -13,7 +14,7 @@ describe("Security Shield & Anti-Reverse Engineering Suite", () => {
 
   it("decodes obfuscated string constants correctly", () => {
     // Test mask and decode
-    const original = "horosa-secure-token-2026";
+    const original = "xuanyu-secure-token-2026";
     const salt = 0x5a;
     const masked = btoa(
       original
@@ -145,5 +146,39 @@ describe("Security Shield & Anti-Reverse Engineering Suite", () => {
 
   it("applies prototype tampering protection without runtime error", () => {
     expect(() => protectGlobalPrototypes()).not.toThrow();
+  });
+
+  it("permits same-origin framing while blocking cross-origin clickjacking", () => {
+    const selfWin = {};
+    const sameOriginTop = { location: { origin: "https://xuanyu.app" } };
+    expect(
+      evaluateFrameGuard({
+        self: selfWin,
+        top: sameOriginTop,
+        location: { origin: "https://xuanyu.app" },
+      }),
+    ).toBe("allow");
+
+    const crossOriginTop = { location: { origin: "https://evil.example" } };
+    expect(
+      evaluateFrameGuard({
+        self: selfWin,
+        top: crossOriginTop,
+        location: { origin: "https://xuanyu.app" },
+      }),
+    ).toBe("redirect");
+
+    const throwingTop = {
+      get location(): { origin: string } {
+        throw new DOMException("Blocked a frame", "SecurityError");
+      },
+    };
+    expect(
+      evaluateFrameGuard({
+        self: selfWin,
+        top: throwingTop,
+        location: { origin: "https://xuanyu.app" },
+      }),
+    ).toBe("hide");
   });
 });

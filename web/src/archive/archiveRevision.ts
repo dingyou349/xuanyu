@@ -1,6 +1,6 @@
 /** An opaque change signal; it contains no archive data. */
-export const ARCHIVE_REVISION_KEY = 'horosa.archive.revision.v1';
-export const ARCHIVE_CHANGED_EVENT = 'horosa:archive-changed';
+export const ARCHIVE_REVISION_KEY = 'xuanyu.archive.revision.v1';
+export const ARCHIVE_CHANGED_EVENT = 'xuanyu:archive-changed';
 let localRevision = 0;
 
 export function archiveRevision(): string {

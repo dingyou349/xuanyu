@@ -5,10 +5,12 @@ import * as riziEngine from '../src/platform/calendar/riziEngine.js';
 import * as huangliDay from '../src/platform/calendar/huangliDay.js';
 import { writeTechniqueProvider } from '../src/techniques/settings';
 import { PILOT_ENGINE_PIN } from '../src/techniques/protocol';
+import { chooseSelectElementValue } from "./helpers/select";
 import { RiziDayPanel } from "../src/renderers/calendar/RiziDayPanel";
 import { collectAiSnapshots, __resetAiSnapshots } from "../src/ai/snapshotRegistry";
 import { __resetTechniqueSnapshots, loadTechniqueSnapshot } from "../src/ai/techniqueSnapshots";
 import { techniqueContentStore } from "../src/ai/techniqueContentSettings";
+import { saveProfile } from "../src/profile/profileManager";
 import oracle from "./fixtures/rizi-original-source-oracle.json";
 
 /**
@@ -131,7 +133,8 @@ describe("日子馆 · 个性化择日面板", () => {
 
     const detail = screen.getByTestId("rizi-detail");
     const person = expected.perPerson[0];
-    expect(detail).toHaveTextContent(`本人（甲） · 属${person.shengxiao} · 得分 ${person.score}`);
+    expect(detail).toHaveTextContent(`本人（甲） · 属${person.shengxiao}`);
+    expect(detail).toHaveTextContent(`得分 ${person.score}`);
     expect(detail).toHaveTextContent("配偶（乙）");
     // 通书理由原样来自引擎（不是固定文案）
     expect(detail).toHaveTextContent(expected.tongshuReasons[0].text);
@@ -145,7 +148,7 @@ describe("日子馆 · 个性化择日面板", () => {
         defaultPersons={[{ id: "self", role: "self", name: "甲", date: "not-a-date", time: "", gender: 1 }] as any}
       />,
     );
-    expect(await screen.findByTestId("rizi-bazi-missing-self")).toHaveTextContent("八字未取数");
+    expect(await screen.findByTestId("rizi-bazi-missing-self")).toHaveTextContent("八字暂无数据");
     // 命主全部失效 → 榜单退化为通书基线（与原版 validPersons 为空的行为一致）
     const fallback = oracleRow({ event: "travel", set: 3, year: 2026 }, 0);
     await waitFor(() =>
@@ -173,5 +176,35 @@ describe("日子馆 · 个性化择日面板", () => {
     expect(snap!.text).toContain("日子馆·个性化择日");
     expect(snap!.text).toContain(expected.ymd);
     expect(snap!.text).toContain("庚午年 属马");
+  });
+
+  it("支持从已保存档案库一键导入命主（设为本人 / 添为配偶）", async () => {
+    saveProfile({
+      id: "profile-partner-1",
+      name: "苏清晏",
+      gender: "female",
+      date: "1992-08-16",
+      time: "09:30:00",
+      zone: "+08:00",
+      cityName: "杭州",
+      longitude: 120.17,
+      latitude: 30.25,
+      createdAt: 1700000000000,
+      updatedAt: 1700000000000,
+    });
+    render(
+      <RiziDayPanel
+        defaultEvent="marriage"
+        defaultYear={2026}
+        defaultPersons={[{ ...births[0], id: "self" }]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /当事人/ }));
+    const importBar = screen.getByRole("group", { name: "从档案库导入命主" });
+    chooseSelectElementValue(within(importBar).getByRole("combobox", { name: "选择已保存档案" }), "profile-partner-1");
+    fireEvent.click(within(importBar).getByRole("button", { name: "添为配偶" }));
+    expect(screen.getByRole("textbox", { name: "配偶姓名" })).toHaveValue("苏清晏");
+    fireEvent.click(within(importBar).getByRole("button", { name: "设为本人" }));
+    expect(screen.getByRole("textbox", { name: "本人姓名" })).toHaveValue("苏清晏");
   });
 });

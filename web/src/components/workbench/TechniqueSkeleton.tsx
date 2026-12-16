@@ -1,8 +1,19 @@
 import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
-import { resolveSkeletonLayout, type SkeletonLayout, type SkeletonSpec } from "./techniqueSkeletonLayout";
-import "./TechniqueSkeleton.css";
+import {
+  resolveSkeletonPreset,
+  type SkeletonFallbackPreset,
+  type SkeletonSpec,
+} from "./techniqueSkeletonLayout";
+import {
+  loadAutoSkeletonBlueprint,
+  type AutoSkeletonBlueprint,
+} from "./autoSkeletonBlueprint";
+import "../ui/skeleton.css";
+import "./technique-skeleton.css";
+import "./auto-skeleton.css";
 
-export type { SkeletonLayout, SkeletonSpec } from "./techniqueSkeletonLayout";
+export type { SkeletonSpec } from "./techniqueSkeletonLayout";
+
 const SkeletonContext = createContext<SkeletonSpec>({});
 
 /** Inherit the active technique without changing the chunk's loading lifecycle. */
@@ -15,75 +26,211 @@ interface TechniqueSkeletonProps extends SkeletonSpec {
   label: string;
   action?: "加载" | "计算";
   className?: string;
+  preview?: boolean;
 }
-const indices = (count: number) => Array.from({ length: count }, (_, index) => index);
-const bounded = (value: number | undefined, fallback: number, max: number) =>
-  typeof value === "number" && Number.isFinite(value) ? Math.max(1, Math.min(max, Math.round(value))) : fallback;
 
-function Lines({ count = 3 }: { count?: number }) {
-  return <>{indices(count).map(index => <i key={index} className={"technique-skeleton__line" + (index === 0 ? " technique-skeleton__line--short" : index === count - 1 ? " technique-skeleton__line--medium" : "")} />)}</>;
+const indices = (count: number) => Array.from({ length: count }, (_, index) => index);
+
+/** Engine 1: Replay a self-learned or pre-seeded DOM geometry blueprint 1:1. */
+function AutoSkeletonBlueprintView({ blueprint }: { blueprint: AutoSkeletonBlueprint }) {
+  return (
+    <div
+      className="xy-auto-skeleton__canvas"
+      style={{ height: `${blueprint.h}px` }}
+      aria-hidden="true"
+    >
+      {blueprint.nodes.map((node, index) => {
+        const tx = node.w > 0 ? Math.round((node.x / node.w) * 1000) / 10 : 0;
+        const tyPx = Math.round(((node.y / 100) * blueprint.h) * 10) / 10;
+        return (
+          <div
+            key={`${node.k}-${index}`}
+            className={
+              `xy-auto-skeleton__node xy-auto-skeleton__node--${node.k}`
+              + (node.r ? ` xy-auto-skeleton__node--r-${node.r}` : "")
+            }
+            style={{
+              width: `${node.w}%`,
+              height: `${node.h}%`,
+              translate: `${tx}% ${tyPx}px`,
+            }}
+          />
+        );
+      })}
+    </div>
+  );
 }
-function Wheel() {
-  return <div className="technique-skeleton__wheel"><i /><i /><span /></div>;
+
+function LineStack({ count = 3 }: { count?: number }) {
+  return (
+    <>
+      {indices(count).map((index) => (
+        <i
+          key={index}
+          className={
+            "xy-skel-line"
+            + (index === 0 ? " xy-skel-line--title" : index === count - 1 ? " xy-skel-line--short" : "")
+          }
+        />
+      ))}
+    </>
+  );
 }
-function PalaceGrid({ nine = false }: { nine?: boolean }) {
-  return <div className={"technique-skeleton__palaces" + (nine ? " technique-skeleton__palaces--nine" : "")}>
-    {indices(nine ? 9 : 16).filter(index => nine || ![5, 6, 9, 10].includes(index)).map(index => <div key={index} className="technique-skeleton__palace"
-      style={{ gridRow: Math.floor(index / (nine ? 3 : 4)) + 1, gridColumn: index % (nine ? 3 : 4) + 1 }}><Lines count={2} /></div>)}
-    {!nine && <div className="technique-skeleton__palace-center"><Lines /></div>}
-  </div>;
-}
-function TableShape({ columns, rows }: { columns: number; rows: number }) {
-  return <div className="technique-skeleton__table" style={{ "--skeleton-columns": columns } as CSSProperties}>
-    {indices(rows + 1).map(row => <div className="technique-skeleton__table-row" key={row}>
-      {indices(columns).map(col => <i key={col} className="technique-skeleton__line" />)}
-    </div>)}
-  </div>;
-}
-function MainShape({ layout, spec }: { layout: SkeletonLayout; spec: SkeletonSpec }) {
-  switch (layout) {
-    case "wheel": return <Wheel />;
-    case "palaces": return <PalaceGrid />;
-    case "nine-palaces": return <PalaceGrid nine />;
-    case "six-palaces": return <div className="technique-skeleton__six-palaces">{indices(6).map(index => <div className="technique-skeleton__palace" key={index}><Lines count={3} /></div>)}</div>;
-    case "shield": return <div className="technique-skeleton__shield">{indices(16).map(index => <div className="technique-skeleton__figure" key={index}><Lines count={1} /><span>{indices(8).map(dot => <i key={dot} />)}</span><Lines count={1} /></div>)}</div>;
-    case "four-pillars": return <div className="technique-skeleton__pillars">{indices(4).map(index => <div className="technique-skeleton__pillar" key={index}><Lines count={1} /><b /><b /><Lines count={4} /></div>)}</div>;
-    case "hexagram": return <div className="technique-skeleton__hexagrams">{indices(2).map(gua => <div className="technique-skeleton__hexagram" key={gua}><Lines count={1} />{indices(6).map(line => <div className="technique-skeleton__yao" key={line}><i /><i /><span /></div>)}</div>)}</div>;
-    case "cards": return <div className="technique-skeleton__cards">{indices(bounded(spec.itemCount, 3, 36)).map(index => <div className="technique-skeleton__card" key={index}><i /><Lines count={2} /></div>)}</div>;
-    case "table": return <TableShape columns={bounded(spec.columns, 6, 12)} rows={bounded(spec.rows, 8, 12)} />;
-    case "timeline": return <div className="technique-skeleton__timeline">{indices(6).map(index => <div key={index}><i className="technique-skeleton__dot" /><Lines /></div>)}</div>;
-    case "calendar": return <div className="technique-skeleton__calendar"><div className="technique-skeleton__calendar-heading"><Lines count={2} /></div><div className="technique-skeleton__days">{indices(35).map(index => <div className="technique-skeleton__day" key={index}><Lines count={2} /></div>)}</div></div>;
-    case "catalog": return <div className="technique-skeleton__catalog">{indices(9).map(index => <div className="technique-skeleton__tile" key={index}><i className="technique-skeleton__icon" /><Lines /></div>)}</div>;
-    case "list": return <div className="technique-skeleton__list">{indices(6).map(index => <div className="technique-skeleton__list-row" key={index}><i className="technique-skeleton__avatar" /><div><Lines /></div><i className="technique-skeleton__icon" /></div>)}</div>;
-    case "chat": return <div className="technique-skeleton__chat"><div className="technique-skeleton__messages"><div><Lines count={2} /></div><div><Lines count={4} /></div><div><Lines count={2} /></div></div><div className="technique-skeleton__composer"><Lines count={2} /><i className="technique-skeleton__icon" /></div></div>;
-    case "form": return <div className="technique-skeleton__form">{indices(8).map(index => <div key={index}><Lines count={1} /><b /></div>)}</div>;
-    case "map": return <div className="technique-skeleton__map">{indices(6).map(index => <i key={index} style={{ left: (12 + index * 14) + "%" }} />)}<span /><span /></div>;
-    case "sky": return <div className="technique-skeleton__sky"><Wheel /><i /><i /></div>;
-    case "multi-board": return <div className="technique-skeleton__multi-board"><Wheel /><PalaceGrid nine /><PalaceGrid /></div>;
-    case "coins": return <div className="technique-skeleton__coins">{indices(12).map(index => <i key={index} />)}</div>;
-    case "dice": return <div className="technique-skeleton__dice">{indices(3).map(index => <div key={index}><i /></div>)}</div>;
-    case "graph": return <div className="technique-skeleton__graph">{indices(4).map(index => <i key={index} style={{ top: (20 + index * 18) + "%" }} />)}</div>;
-    default: return <div className="technique-skeleton__reading">{indices(3).map(index => <div key={index}><Lines count={5} /></div>)}</div>;
+
+/** Engine 3: Minimal 5-primitive Apple fallback stage when no blueprint exists yet. */
+function FallbackPrimitive({ preset }: { preset: SkeletonFallbackPreset }) {
+  switch (preset.primitive) {
+    case "wheel":
+      return (
+        <div className="xy-skel-wheel">
+          <i />
+          <span />
+        </div>
+      );
+    case "grid": {
+      const cells = preset.ring
+        ? indices(16).filter((idx) => ![5, 6, 9, 10].includes(idx))
+        : indices(preset.count);
+      return (
+        <div
+          className={"xy-skel-grid" + (preset.ring ? " xy-skel-grid--ring" : "")}
+          style={{ "--xy-skel-cols": preset.cols } as CSSProperties}
+        >
+          {cells.map((cell) => (
+            <div
+              key={cell}
+              className="xy-skel-cell"
+              style={preset.ring ? { gridRow: Math.floor(cell / 4) + 1, gridColumn: (cell % 4) + 1 } : undefined}
+            >
+              <LineStack count={preset.cols >= 7 ? 1 : 2} />
+            </div>
+          ))}
+          {preset.ring ? (
+            <div className="xy-skel-cell xy-skel-cell--center">
+              <LineStack count={3} />
+            </div>
+          ) : null}
+        </div>
+      );
+    }
+    case "table":
+      return (
+        <div className="xy-skel-table" style={{ "--xy-skel-cols": preset.cols } as CSSProperties}>
+          {indices(preset.rows + 1).map((row) => (
+            <div key={row} className="xy-skel-table-row">
+              {indices(preset.cols).map((col) => (
+                <i key={col} className="xy-skel-line" />
+              ))}
+            </div>
+          ))}
+        </div>
+      );
+    case "cards":
+      return (
+        <div className={"xy-skel-cards" + (preset.cols === 1 ? " xy-skel-cards--list" : "")}>
+          {indices(preset.count).map((idx) => (
+            <div key={idx} className="xy-skel-card">
+              <LineStack count={3} />
+            </div>
+          ))}
+        </div>
+      );
+    default:
+      return (
+        <div className="xy-skel-reading">
+          {indices(preset.count).map((idx) => (
+            <div key={idx} className="xy-skel-reading-block">
+              <LineStack count={4} />
+            </div>
+          ))}
+          {preset.composer ? (
+            <div className="xy-skel-composer">
+              <LineStack count={2} />
+            </div>
+          ) : null}
+        </div>
+      );
   }
 }
-const WORKBENCH_LAYOUTS = new Set<SkeletonLayout>(["wheel", "palaces", "nine-palaces", "six-palaces", "shield", "four-pillars", "hexagram", "cards", "table", "timeline", "calendar", "map", "sky", "multi-board", "coins", "dice", "graph"]);
 
 /** Match pending content without fetching data or replacing an existing result. */
-export function TechniqueSkeleton({ label, action = "加载", className = "", ...local }: TechniqueSkeletonProps) {
+export function TechniqueSkeleton({
+  label,
+  action = "加载",
+  className = "",
+  preview = false,
+  ...local
+}: TechniqueSkeletonProps) {
   const inherited = useContext(SkeletonContext);
   const spec = { ...inherited, ...local };
-  const layout = resolveSkeletonLayout(spec);
+  const preset = resolveSkeletonPreset(spec);
   const scope = spec.scope ?? "workspace";
-  const workbench = scope === "workspace" && !spec.page && WORKBENCH_LAYOUTS.has(layout);
-  const sidebar = scope === "workspace" && ["chat", "list", "reading"].includes(layout);
-  const inspector = workbench || (sidebar && layout === "chat");
-  return <section className={"technique-skeleton " + className} role="status" aria-live="polite" aria-busy="true"
-    data-testid="technique-skeleton" data-skeleton-layout={layout} data-skeleton-scope={scope}>
-    <div className="technique-skeleton__heading"><span className="technique-skeleton__status-dot" aria-hidden="true" />正在{action}{label}…</div>
-    <div className={"technique-skeleton__body" + (inspector ? " technique-skeleton__body--workbench" : sidebar ? " technique-skeleton__body--sidebar" : "")} aria-hidden="true">
-      {workbench || sidebar ? <div className="technique-skeleton__settings"><Lines count={1} />{indices(sidebar ? 5 : 6).map(index => <div className="technique-skeleton__field" key={index}><Lines count={1} /><b /></div>)}</div> : null}
-      <div className={"technique-skeleton__stage technique-skeleton__stage--" + layout}><MainShape layout={layout} spec={spec} /></div>
-      {inspector && <div className="technique-skeleton__inspector"><div className="technique-skeleton__tabs"><i /><i /><i /></div><div className="technique-skeleton__block"><Lines count={5} /></div><div className="technique-skeleton__block"><Lines count={5} /></div></div>}
-    </div>
-  </section>;
+  const resolvedBlueprint = !local.layout && scope !== "stage" ? loadAutoSkeletonBlueprint(spec) : null;
+
+  if (resolvedBlueprint) {
+    return (
+      <section
+        className={`xy-auto-skeleton ${className}`.trim()}
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+        data-testid="technique-skeleton"
+        data-skeleton-mode="blueprint"
+        data-skeleton-source={resolvedBlueprint.source}
+        data-skeleton-layout={preset.layout}
+        data-skeleton-primitive={preset.primitive}
+        data-skeleton-scope={scope}
+        data-skeleton-preview={preview ? "true" : undefined}
+      >
+        <span className="xy-sr-only">正在{action}{label}…</span>
+        <AutoSkeletonBlueprintView blueprint={resolvedBlueprint.blueprint} />
+      </section>
+    );
+  }
+
+  const bodyModifier = preset.inspector
+    ? " technique-skeleton__body--workbench"
+    : preset.sidebar
+      ? " technique-skeleton__body--sidebar"
+      : "";
+
+  return (
+    <section
+      className={`technique-skeleton ${className}`.trim()}
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      data-testid="technique-skeleton"
+      data-skeleton-mode="fallback"
+      data-skeleton-layout={preset.layout}
+      data-skeleton-primitive={preset.primitive}
+      data-skeleton-scope={scope}
+      data-skeleton-preview={preview ? "true" : undefined}
+    >
+      <span className="xy-sr-only">正在{action}{label}…</span>
+      <div className={`technique-skeleton__body${bodyModifier}`} aria-hidden="true">
+        {preset.workbench || preset.sidebar ? (
+          <div className="xy-skel-aside">
+            <LineStack count={1} />
+            {indices(5).map((idx) => (
+              <div key={idx} className="xy-skel-field">
+                <i className="xy-skel-line xy-skel-line--short" />
+                <b />
+              </div>
+            ))}
+          </div>
+        ) : null}
+        <div className={`technique-skeleton__stage technique-skeleton__stage--${preset.primitive}`}>
+          <FallbackPrimitive preset={preset} />
+        </div>
+        {preset.inspector ? (
+          <div className="xy-skel-inspector">
+            <div className="xy-skel-tabs"><i /><i /><i /></div>
+            <div className="xy-skel-reading-block"><LineStack count={4} /></div>
+            <div className="xy-skel-reading-block"><LineStack count={4} /></div>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
 }

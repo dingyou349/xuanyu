@@ -1,8 +1,8 @@
 param()
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'local-processes.ps1')
-function Get-HorosaStatePath { param([string]$Workspace) return Join-Path $Workspace '.data\owned-ai-node.json' }
+function Get-XuanyuStatePath { param([string]$Workspace) return Join-Path $Workspace '.data\owned-ai-node.json' }
 $workspace = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$lock = Enter-HorosaLocalLock $workspace
-try { Stop-HorosaOwnedProcesses $workspace }
-finally { Exit-HorosaLocalLock $lock }
+$lock = Enter-XuanyuLocalLock $workspace
+try { Stop-XuanyuOwnedProcesses $workspace }
+finally { Exit-XuanyuLocalLock $lock }

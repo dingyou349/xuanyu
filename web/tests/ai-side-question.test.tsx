@@ -11,8 +11,8 @@ const originalConversation = { id: 'main', title: '主线', createdAt: 1, update
     { id: 'a', role: 'assistant' as const, content: '主线回答', createdAt: 2 }] };
 beforeEach(() => {
   localStorage.clear(); sessionStorage.clear();
-  localStorage.setItem('horosa.ai.mode', 'custom');
-  localStorage.setItem('horosa.ai.custom_config', JSON.stringify({ ...getDefaultCustomConfig(), endpoint: 'https://example.test/v1', model: 'test' }));
+  localStorage.setItem('xuanyu.ai.mode', 'custom');
+  localStorage.setItem('xuanyu.ai.custom_config', JSON.stringify({ ...getDefaultCustomConfig(), endpoint: 'https://example.test/v1', model: 'test' }));
   saveChatSessions([originalConversation]);
   vi.mocked(streamChatCompletion).mockReset();
 });
@@ -120,7 +120,7 @@ it('转入主线时正常发送问题，临时答案不会混入主线历史', a
 });
 
 it('未登录仍可准备本机旁问，转入主线被登录条件阻止时保留问题供重试', async () => {
-  localStorage.setItem('horosa.ai.mode', 'server');
+  localStorage.setItem('xuanyu.ai.mode', 'server');
   render(<AIPanel currentChart={null} />);
   openSide('需保留的问题');
   const dialog = await screen.findByRole('dialog', { name: /旁问/ });

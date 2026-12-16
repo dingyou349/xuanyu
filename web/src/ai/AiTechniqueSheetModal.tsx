@@ -1,7 +1,8 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
+import { Icon } from "@/design/icons";
 import React from "react";
 import { Dialog, DialogOverlay, DialogPopup, DialogPortal } from "../components/ui/dialog";
-import { useBodyScrollLock } from "../components/xq-ui/useBodyScrollLock";
+import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 
 export interface AiTechniqueSheetModalProps {
   isOpen: boolean;
@@ -9,6 +10,8 @@ export interface AiTechniqueSheetModalProps {
   children: React.ReactNode;
   title?: string;
   ariaLabel?: string;
+  /** 手机问策全屏页是独立浅色域，弹层跟着同一套令牌走。 */
+  light?: boolean;
 }
 
 export const AiTechniqueSheetModal: React.FC<AiTechniqueSheetModalProps> = ({
@@ -17,15 +20,16 @@ export const AiTechniqueSheetModal: React.FC<AiTechniqueSheetModalProps> = ({
   children,
   title = "命盘与技法上下文",
   ariaLabel = "技法与排盘设置",
+  light = false,
 }) => {
   useBodyScrollLock(isOpen);
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogPortal>
+        <DialogOverlay unstyled className="xy-overlay-backdrop ai-mobile-sheet-backdrop-layer" />
         <div className="ai-mobile-sheet-backdrop">
-          <DialogOverlay unstyled contained className="ai-mobile-sheet-backdrop-layer" />
-          <DialogPopup className="ai-mobile-sheet-card" data-xy-motion="sheet" aria-label={ariaLabel}>
+          <DialogPopup className={`ai-mobile-sheet-card${light ? " wm-sheet" : ""}`} data-xy-motion="sheet" aria-label={ariaLabel}>
         {/* iOS 抓手条 */}
         <div className="ai-sheet-grabber-bar">
           <div className="ai-sheet-grabber-indicator" />
@@ -37,9 +41,10 @@ export const AiTechniqueSheetModal: React.FC<AiTechniqueSheetModalProps> = ({
           <ShadcnButton unstyled
             type="button"
             className="ai-sheet-done-btn"
+            aria-label="完成"
             onClick={onClose}
           >
-            完成
+            <Icon name="close" size={17} aria-hidden="true" />
           </ShadcnButton>
         </div>
 

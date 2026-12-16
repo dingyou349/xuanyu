@@ -16,9 +16,10 @@ import { germanyMidpointRequestParams, schoolToBackendParams } from './original/
 import { dateTimeParts } from './mountSourceValidation';
 import { canonicalSourceValue, sourceSignature } from './sourceIdentity';
 
-type Data = Record<string, any>;
-type Calculate = (request: any) => Promise<any>;
-type Options = { calculate?: Calculate; signal?: AbortSignal; loadPartner?: (id: string) => Promise<any>; archiveOnly?: boolean };
+type Data = Record<string, unknown>;
+type Calculate = (request: Data) => Promise<unknown>;
+type Options = { calculate?: Calculate; signal?: AbortSignal; loadPartner?: (id: string) => Promise<unknown>; archiveOnly?: boolean };
+const asRec = (value: unknown): Data => value && typeof value === 'object' && !Array.isArray(value) ? (value as Data) : {};
 
 // Python's /germany/midpoint walks its original ordered point list. The Rust
 // backend receives the same objects through a map, whose iteration order can
@@ -74,7 +75,7 @@ function sourceCoordinate(configured: Data, params: Data, axis: 'lat' | 'lon'): 
 
 function displayFor(configured: Data): Data {
   const display: Data = { ...getStoredUranianDisplay() };
-  if (['classic', 'pure', 'uranian', 'cosmo'].includes(configured.school)) display.school = configured.school;
+  if (['classic', 'pure', 'uranian', 'cosmo'].includes(String(configured.school || ''))) display.school = configured.school;
   for (const key of ['orb', 'orbPersonal']) {
     const value = configured[key];
     if (value !== undefined && value !== null && value !== '' && Number.isFinite(Number(value))) display[key] = Number(value);
@@ -83,7 +84,7 @@ function displayFor(configured: Data): Data {
     const value = configured[key];
     if (value !== undefined && value !== null && value !== '') display[key] = value === 1 || value === '1' || value === true;
   }
-  if (['lon', 'ra', 'decl'].includes(configured.mpCoord)) display.mpCoord = configured.mpCoord;
+  if (['lon', 'ra', 'decl'].includes(String(configured.mpCoord || ''))) display.mpCoord = configured.mpCoord;
   const age = configured.diffTargetAge;
   if (age != null && String(age).trim() && Number(age) >= 0 && Number(age) <= 120) display.diffTargetAge = Number(age);
   if (typeof configured.saKey === 'string' && Object.hasOwn(SA_RATE, configured.saKey)) display.saKey = configured.saKey;
@@ -124,8 +125,8 @@ export function subscribeGermanyMountTimeOptions(listener: () => void): () => vo
 
 export function configuredGermanyMountTimeOptions(source: Data, transient: Readonly<GermanyMountTimeOptions>): GermanyMountTimeOptions {
   const config: Data = { ...configuredFor(source, false), ...transient };
-  const showDiffList = [true, 1, '1'].includes(config.showDiffList)
-    ? '1' : [false, 0, '0'].includes(config.showDiffList) ? '0' : '';
+  const showDiffList = [true, 1, '1'].includes(config.showDiffList as string | number | boolean)
+    ? '1' : [false, 0, '0'].includes(config.showDiffList as string | number | boolean) ? '0' : '';
   return { transitAt: typeof config.transitAt === 'string' ? config.transitAt : '',
     ephemStart: typeof config.ephemStart === 'string' ? config.ephemStart : '',
     ephemEnd: typeof config.ephemEnd === 'string' ? config.ephemEnd : '',
@@ -134,7 +135,9 @@ export function configuredGermanyMountTimeOptions(source: Data, transient: Reado
 }
 
 function configuredFor(source: Data, includeTransient = true): Data {
-  return { ...source.params?.options, ...source.params, ...source.settings, ...source.settings?.germany,
+  const params = asRec(source.params);
+  const settings = asRec(source.settings);
+  return { ...asRec(params.options), ...params, ...settings, ...asRec(settings.germany),
     ...(includeTransient ? readGermanyMountTimeOptions(source) : null) };
 }
 
@@ -142,8 +145,10 @@ function configuredFor(source: Data, includeTransient = true): Data {
 // per-chart fields are restored. Saved chart values, including backend aliases,
 // must win over those seeds even when a saved value equals a default.
 function classicalOverrides(configured: Data): Data {
-  const globals = getClassicalChartGlobals();
-  const aliases: Data = Object.fromEntries(CLASSICAL_PARAM_SPEC.filter((spec: Data) => spec.backendKey).map((spec: Data) => [spec.key, spec.backendKey]));
+  const globals = getClassicalChartGlobals() as Data;
+  const aliases: Record<string, string> = Object.fromEntries(
+    (CLASSICAL_PARAM_SPEC as Data[]).filter((spec) => spec.backendKey).map((spec) => [String(spec.key), String(spec.backendKey)]),
+  );
   let stored: { day: unknown[]; night: unknown[] | null } | null = null;
   if (Number(configured.termsVariant ?? globals.termsVariant) === 4 && !Array.isArray(configured.customTermsDay)) {
     try {
@@ -151,7 +156,7 @@ function classicalOverrides(configured: Data): Data {
       if (raw) stored = parsePdCustomTerms(raw);
     } catch { /* The reference falls back to the standard table if no valid custom table exists. */ }
   }
-  return classicalBackendOverrides((key: string) => configured[key] ?? configured[aliases[key]] ??
+  return classicalBackendOverrides((key: string) => configured[key] ?? configured[aliases[key] ?? ''] ??
     (key === 'customTermsDay' ? stored?.day : key === 'customTermsNight' ? stored?.night : undefined) ?? globals[key]);
 }
 
@@ -195,35 +200,44 @@ function orderedAspects(aspects: Data): Data {
 const DIAL_BODY_IDS = new Set(['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn',
   'Uranus', 'Neptune', 'Pluto', 'North Node', 'South Node', 'Asc', 'MC']);
 function chartToPoints(chart: Data, midpoint: Data): Data[] {
-  const inner = chart?.chart || chart || {}, seen = new Set<string>(), points: Data[] = [];
-  for (const point of [...(inner.objects || []), ...(inner.angles || [])]) {
-    if (DIAL_BODY_IDS.has(point.id) && Number.isFinite(Number(point.lon)) && !seen.has(point.id)) {
-      points.push({ id: point.id, lon: Number(point.lon) }); seen.add(point.id);
+  const inner = asRec(chart.chart || chart), seen = new Set<string>(), points: Data[] = [];
+  const objs = Array.isArray(inner.objects) ? inner.objects : [];
+  const angles = Array.isArray(inner.angles) ? inner.angles : [];
+  for (const rawPoint of [...objs, ...angles]) {
+    const point = asRec(rawPoint);
+    const id = String(point.id || '');
+    if (DIAL_BODY_IDS.has(id) && Number.isFinite(Number(point.lon)) && !seen.has(id)) {
+      points.push({ id, lon: Number(point.lon) }); seen.add(id);
     }
   }
-  for (const point of midpoint.tnp || []) points.push({ id: point.id, lon: point.lon });
+  const tnp = Array.isArray(midpoint.tnp) ? midpoint.tnp : [];
+  for (const rawPoint of tnp) {
+    const point = asRec(rawPoint);
+    points.push({ id: point.id, lon: point.lon });
+  }
   return points;
 }
 
 async function germanyTransitSection(
   calculate: Calculate, natal: Data[], params: Data, display: Data,
 ): Promise<string> {
-  const at = display.transitAt;
+  const at = typeof display.transitAt === 'string' ? display.transitAt : '';
   if (!Number.isFinite(civilInputMomentWallMs(at))) return '';
   const [datePart, timePart = '12:00'] = at.split(/[ T]/);
-  const date = datePart.replace(/(?!^)-/g, '/');
+  const date = datePart!.replace(/(?!^)-/g, '/');
   const time = [...timePart.split(':'), '00'].slice(0, 3).map(part => part.padStart(2, '0')).join(':');
   const transit = { ...params, date, time };
   const [chartResponse, midpointResponse] = await Promise.all([
     calculate({ kind: 'astrology', name: '量化盘行运', params: transit, fullAstrology: true,
       chartDefaults: 'derived', preserveCoordinates: true }),
-    calculate({ kind: 'germany', name: '量化盘行运中点', params: { ...transit, ...schoolToBackendParams(display.school) },
+    calculate({ kind: 'germany', name: '量化盘行运中点', params: { ...transit, ...schoolToBackendParams(String(display.school || '')) },
       fullGermany: true, preserveCoordinates: true }),
   ]);
-  const chart = chartResponse?.result, midpoint = midpointResponse?.result;
-  const expected = dateTimeParts(`${date} ${time}`), actual = dateTimeParts(chart?.params?.birth);
+  const chart = asRec(asRec(chartResponse).result), midpoint = asRec(asRec(midpointResponse).result);
+  const chartParams = asRec(chart.params), innerChart = asRec(chart.chart);
+  const expected = dateTimeParts(`${date} ${time}`), actual = dateTimeParts(chartParams.birth);
   if (!expected || !actual || expected.some((part, index) => part !== actual[index]) ||
-      chart?.params?.zone !== params.zone || !Array.isArray(chart?.chart?.objects) || !Array.isArray(midpoint?.tnp)) return '';
+      chartParams.zone !== params.zone || !Array.isArray(innerChart.objects) || !Array.isArray(midpoint.tnp)) return '';
   const points = chartToPoints(chart, midpoint);
   return points.length ? uranianTransitContactText(natal, points, {
     base: Number(display.dialBase) || 90, orb: Number(display.orb) || 1, at,
@@ -239,7 +253,7 @@ async function germanyGraphicEphemerisSection(
   const planets = graphicEphemerisPlanets(includeMoon);
   const daily = await fetchGraphicEphemerisDailyPositions({ date, time, zone, lat, lon, gpsLat, gpsLon, hsys,
     zodiacal, siderealAyanamsa, startDate: civilInputDateToSlash(range.start), endDate: civilInputDateToSlash(range.end),
-    startTime: '00:00:00', endTime: '00:00:00', planets, includeTransits: false });
+    startTime: '00:00:00', endTime: '00:00:00', planets, includeTransits: false } as Parameters<typeof fetchGraphicEphemerisDailyPositions>[0]);
   return daily.length ? graphicEphemerisText(daily, planets, natalLines(chart), base, range) : '';
 }
 
@@ -250,15 +264,18 @@ async function resolvePartner(display: Data, options: Options): Promise<Data> {
   if (typeof selected !== 'string' || !selected.startsWith('lib:') || !selected.slice(4))
     throw Error('量化盘组合盘或戴维森盘需要可解析的命盘库叠盘对象');
   const load = options.loadPartner || (await import('../archive/repository')).archiveRepository.getLocal;
-  const record = await load(selected.slice(4));
+  const record = asRec(await load(selected.slice(4)));
   if (options.signal?.aborted) throw Error('计算已取消');
-  if (!record || record.recordType !== 'chart' || !record.chart) throw Error('量化盘叠盘对象不在命盘库中');
-  let chart = record.chart;
+  if (!Object.keys(record).length || record.recordType !== 'chart' || !record.chart) throw Error('量化盘叠盘对象不在命盘库中');
+  let chart = asRec(record.chart);
   if (chart.calculationFormat === 'pc-v1') {
-    validatePcChart(chart);
-    chart = { ...chart, params: { ...chart.result.primary.input, ...chart.params } };
+    validatePcChart(chart as Parameters<typeof validatePcChart>[0]);
+    const primaryInput = asRec(asRec(asRec(chart.result).primary).input);
+    chart = { ...chart, params: { ...primaryInput, ...asRec(chart.params) } };
   }
-  const configured = { ...chart.params?.options, ...chart.params }, birth = partnerFromChartParams(configured);
+  const chartParams = asRec(chart.params);
+  const configured: Data = { ...asRec(chartParams.options), ...chartParams };
+  const birth = partnerFromChartParams(configured);
   if (!birth) throw Error('量化盘叠盘对象出生资料不完整');
   const ayanamsa = String(ayanamsaParamOf(configured) ?? '');
   return { date: birth.date.replace(/(?!^)-/g, '/'), time: birth.time, zone: birth.zone,
@@ -304,52 +321,56 @@ export async function computeGermanyMount(source: Data, params: Data, options: O
     ...(ayanamsa.toLowerCase() === 'user' ? customAyanamsaOf(configured.userAyanT0, configured.userAyanDeg) : {}),
   };
   const midpointParams = { ...nativeParams, ...germanyMidpointRequestParams(disp, disp.showDavison ? partner : null) };
-  const calculate: Calculate = options.calculate || calculateChartNative;
+  const calculate: Calculate = options.calculate || (calculateChartNative as unknown as Calculate);
   const [natalResponse, midpointResponse] = await Promise.all([
     calculate({ kind: 'astrology', name: '量化盘本命', params: nativeParams, fullAstrology: true,
       chartDefaults: 'derived', preserveCoordinates: true }),
     calculate({ kind: 'germany', name: '量化盘', params: midpointParams, fullGermany: true, preserveCoordinates: true }),
   ]);
   if (options.signal?.aborted) throw Error('计算已取消');
-  const chart = natalResponse?.result;
-  const actual = chart?.params;
-  const expectedTime = dateTimeParts(`${date} ${time}`), returnedTime = dateTimeParts(actual?.birth);
-  if (!expectedTime || !returnedTime || expectedTime.some((part, i) => part !== returnedTime[i]) || actual?.zone !== zone)
+  const chart = asRec(asRec(natalResponse).result);
+  const actual = asRec(chart.params), innerChart = asRec(chart.chart);
+  const expectedTime = dateTimeParts(`${date} ${time}`), returnedTime = dateTimeParts(actual.birth);
+  if (!expectedTime || !returnedTime || expectedTime.some((part, i) => part !== returnedTime[i]) || actual.zone !== zone)
     throw Error('量化盘本命时间或时区不一致');
-  if (Math.abs(coordinateSeconds(actual?.lat, 'lat') - coordinateSeconds(lat, 'lat')) > 1e-4 ||
-      Math.abs(coordinateSeconds(actual?.lon, 'lon') - coordinateSeconds(lon, 'lon')) > 1e-4) throw Error('量化盘本命经纬度不一致');
+  if (Math.abs(coordinateSeconds(actual.lat, 'lat') - coordinateSeconds(lat, 'lat')) > 1e-4 ||
+      Math.abs(coordinateSeconds(actual.lon, 'lon') - coordinateSeconds(lon, 'lon')) > 1e-4) throw Error('量化盘本命经纬度不一致');
   const sidereal = (value: unknown) => value === 1 || value === '1' || String(value).toLowerCase() === 'sidereal';
-  if (Number(actual?.hsys) !== Number(hsys) || sidereal(actual?.zodiacal) !== sidereal(zodiacal) ||
-      (sidereal(zodiacal) && ayanamsa && canonicalAyanamsa(actual?.siderealAyanamsa) !== canonicalAyanamsa(ayanamsa)))
+  if (Number(actual.hsys) !== Number(hsys) || sidereal(actual.zodiacal) !== sidereal(zodiacal) ||
+      (sidereal(zodiacal) && ayanamsa && canonicalAyanamsa(actual.siderealAyanamsa) !== canonicalAyanamsa(ayanamsa)))
     throw Error('量化盘本命计算设置不一致');
-  if (!Array.isArray(chart?.chart?.houses) || chart.chart.houses.length !== 12 || !Array.isArray(chart?.chart?.objects) ||
-      !['Sun', 'Moon', 'Asc'].every(id => chart.chart.objects.some((row: Data) => row?.id === id && Number.isFinite(Number(row.lon)))))
+  if (!Array.isArray(innerChart.houses) || innerChart.houses.length !== 12 || !Array.isArray(innerChart.objects) ||
+      !['Sun', 'Moon', 'Asc'].every(id => (innerChart.objects as unknown[]).some((row: unknown) => {
+        const r = asRec(row);
+        return r.id === id && Number.isFinite(Number(r.lon));
+      })))
     throw Error('量化盘本命宫位或主要星体不完整');
-  const result = midpointResponse?.result;
-  if (!Array.isArray(result?.midpoints) || !result.midpoints.length || !result?.aspects || typeof result.aspects !== 'object' ||
+  const result = asRec(asRec(midpointResponse).result);
+  if (!Array.isArray(result.midpoints) || !result.midpoints.length || !result.aspects || typeof result.aspects !== 'object' ||
       !Array.isArray(result.tnp) || (disp.school === 'cosmo' ? result.tnp.length !== 0 : result.tnp.length !== 8))
     throw Error('量化盘中点、相位或虚星数据不完整');
-  if (midpointParams.frames && !result?.houseFrames?.frames) throw Error('量化盘缺少所选六宫框');
-  if (midpointParams.declination && !result?.declination) throw Error('量化盘缺少所选赤纬接触');
-  if (['ra', 'decl'].includes(disp.mpCoord) && result?.coordMidpoints?.coord !== disp.mpCoord)
+  if (midpointParams.frames && !asRec(result.houseFrames).frames) throw Error('量化盘缺少所选六宫框');
+  if (midpointParams.declination && !result.declination) throw Error('量化盘缺少所选赤纬接触');
+  if (['ra', 'decl'].includes(String(disp.mpCoord || '')) && asRec(result.coordMidpoints).coord !== disp.mpCoord)
     throw Error('量化盘缺少所选中点坐标');
-  if (disp.showDavison && (!Array.isArray(result?.davison?.points) || !result.davison.points.length))
+  if (disp.showDavison && (!Array.isArray(asRec(result.davison).points) || !asRec(result.davison).points || !(asRec(result.davison).points as unknown[]).length))
     throw Error('量化盘缺少所选戴维森盘');
   let extras = null;
   if (disp.showComposite && partner) {
     const [partnerChartResponse, partnerMidpointResponse] = await Promise.all([
       calculate({ kind: 'astrology', name: '量化盘叠盘人', params: partner, fullAstrology: true,
         chartDefaults: 'derived', preserveCoordinates: true }),
-      calculate({ kind: 'germany', name: '量化盘叠盘人中点', params: { ...partner, ...schoolToBackendParams(disp.school) },
+      calculate({ kind: 'germany', name: '量化盘叠盘人中点', params: { ...partner, ...schoolToBackendParams(String(disp.school || '')) },
         fullGermany: true, preserveCoordinates: true }),
     ]);
     if (options.signal?.aborted) throw Error('计算已取消');
-    const partnerChart = partnerChartResponse?.result, partnerMidpoint = partnerMidpointResponse?.result;
-    const expected = dateTimeParts(`${partner.date} ${partner.time}`), actual = dateTimeParts(partnerChart?.params?.birth);
-    if (!expected || !actual || expected.some((part, i) => part !== actual[i]) || partnerChart.params.zone !== partner.zone ||
-        Math.abs(coordinateSeconds(partnerChart.params.lat, 'lat') - coordinateSeconds(partner.lat, 'lat')) > 1e-4 ||
-        Math.abs(coordinateSeconds(partnerChart.params.lon, 'lon') - coordinateSeconds(partner.lon, 'lon')) > 1e-4 ||
-        !Array.isArray(partnerChart?.chart?.objects) || !Array.isArray(partnerMidpoint?.tnp) ||
+    const partnerChart = asRec(asRec(partnerChartResponse).result), partnerMidpoint = asRec(asRec(partnerMidpointResponse).result);
+    const partnerParams = asRec(partnerChart.params), partnerInner = asRec(partnerChart.chart);
+    const expected = dateTimeParts(`${partner.date} ${partner.time}`), partnerActual = dateTimeParts(partnerParams.birth);
+    if (!expected || !partnerActual || expected.some((part, i) => part !== partnerActual[i]) || partnerParams.zone !== partner.zone ||
+        Math.abs(coordinateSeconds(partnerParams.lat, 'lat') - coordinateSeconds(partner.lat, 'lat')) > 1e-4 ||
+        Math.abs(coordinateSeconds(partnerParams.lon, 'lon') - coordinateSeconds(partner.lon, 'lon')) > 1e-4 ||
+        !Array.isArray(partnerInner.objects) || !Array.isArray(partnerMidpoint.tnp) ||
         (disp.school === 'cosmo' ? partnerMidpoint.tnp.length !== 0 : partnerMidpoint.tnp.length !== 8))
       throw Error('量化盘叠盘对象的真实星位不完整或来源不匹配');
     const points = compositeChart(chartToPoints(chart, result), chartToPoints(partnerChart, partnerMidpoint));
@@ -360,7 +381,7 @@ export async function computeGermanyMount(source: Data, params: Data, options: O
   const fields: Data = Object.fromEntries(Object.entries(displayParams).map(([key, value]) => [key, { value }]));
   fields.date = { value: { format: (fmt: string) => fmt === 'YYYY/MM/DD' ? date : date.replace(/\//g, '-') } };
   fields.time = { value: { format: () => time } };
-  const text = String(buildGermanySnapshotText(displayParams, chart, { ...result, aspects: orderedAspects(result.aspects) }, fields, extras, disp) || '').trim();
+  const text = String(buildGermanySnapshotText(displayParams, chart, { ...result, aspects: orderedAspects(asRec(result.aspects)) }, fields, extras, disp) || '').trim();
   if (!text.includes('[宫位宫头]') || !text.includes('[行星]') || !text.includes('[中点]') || !text.includes('[中点相位]'))
     throw Error('量化盘快照缺少必要段落');
   if (!disp.transitAt && !graphicEphemeris) return text;

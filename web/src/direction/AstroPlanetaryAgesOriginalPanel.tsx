@@ -1,20 +1,19 @@
 import { Table as SharedTable } from "@/components/ui/table";
-import {useEffect,useMemo,useState} from 'react';
+import {useEffect,useMemo,useState,type ComponentProps} from 'react';
 import {buildPlanetaryAges,buildPlanetaryAgesSnapshotText} from '../ai/original/predictive/planetaryAgesSnapshot';
 import {PLANETARY_YEARS} from '../ai/original/predictive/hellenisticYears';
-import {natalChatObjFrom} from '../ai/original/predictive/panelAdapters';
-import {invalidateTechniqueSnapshot,saveTechniqueSnapshot} from '../ai/techniqueSnapshots';
-import {sourceSignature} from '../ai/sourceIdentity';
-import {AstroWheel} from '../renderers/AstroWheel';
+import {AstroWheel} from '../renderers/astro/AstroWheel';
 import {ResponsiveWorkbench} from '../components/workbench/ResponsiveWorkbench';
-import {XQSegmentedControl} from '../components/xq-ui/XQSegmentedControl';
+import {RadioSegmentedControl} from '../components/ui/segmented-control';
 import {bodyMeaning,meaningLabel,useAstroMeaningTooltip} from '../renderers/astro/AstroMeaningTooltip';
-import {DISPLAY_ASPECTS,DISPLAY_OUTER_ASPECTS,DISPLAY_SU27,DISPLAY_SU28_TEXT,DISPLAY_ANGULAR_TRIAD,DISPLAY_CENTER_HOURS,DISPLAY_CENTER_RAMC,showChartDegrees,updateChartDisplay} from '../renderers/astroSettings/chartDisplayStore';
+import {DISPLAY_ASPECTS,updateChartDisplay} from '../renderers/astroSettings/chartDisplayStore';
+import {buildAstroWheelSettings,hasCompleteWheelChart,natalWithBirthFallback} from './directionPanelHelpers';
+import {useDirectionSnapshotSync} from './useDirectionSnapshot';
 import {useAstroChartDisplay} from './useAstroChartDisplay';
 import {ReturnMobilePositions} from './ReturnMobilePositions';
 import {useWheelArt,writeWheelArt} from '../renderers/astroSettings/wheelArtStore';
 import {loadYearBand,saveYearBand,type YearBand} from './planetaryAgesSettings';
-import './PlanetaryAgesV3132.css';
+import {asRecord,type DirectionChartLike} from './directionTypes';
 // @ts-expect-error source JavaScript label maps
 import {AstroMsg,AstroTxtMsg} from '../renderers/astroClassical/astroText';
 
@@ -37,13 +36,8 @@ const AGE_STAGE_THEME: Record<string,string> = {
 };
 
 /** 行星年龄的七阶段和四档年数均来自原版，盘面使用当前本命数据。 */
-export function AstroPlanetaryAgesOriginalPanel({chart}:{chart?:any}){
- const natal=useMemo(()=>{
-  const adapted=natalChatObjFrom(chart);
-  // Mobile profiles may expose the same birth as separate date and time fields.
-  const p=adapted.params;
-  return {...adapted,params:p.birth||!p.date?p:{...p,birth:`${p.date} ${p.time||''}`.trim()}};
- },[chart]);
+export function AstroPlanetaryAgesOriginalPanel({chart}:{chart?:DirectionChartLike}){
+ const natal=useMemo(()=>natalWithBirthFallback(chart),[chart]);
  // Age depends on the current clock as well as the birth chart. Recalculate on
  // each render so an interaction after a birthday updates the active band.
  const data=buildPlanetaryAges(natal);
@@ -54,35 +48,15 @@ export function AstroPlanetaryAgesOriginalPanel({chart}:{chart?:any}){
  const {close}=meaning;
  useEffect(()=>{close();},[chart,close]);
  const objects=Array.isArray(natal.chart.objects)?natal.chart.objects:[];
- const houses=Array.isArray(natal.chart.houses)?natal.chart.houses:[];
- const hasWheel=objects.some((o:any)=>typeof o?.lon==='number'&&Number.isFinite(o.lon))&&
-  houses.length>=12&&houses.every((h:any)=>typeof h?.lon==='number'&&Number.isFinite(h.lon));
- const wheel=chart?.result?.chart?chart:{...chart,params:natal.params,result:{...chart?.result,chart:natal.chart,lots:chart?.lots}};
- const chartSettings={referencePalette:true,wheelStyle:wheelArt,showPlanets:display.flags.includes(1),showHouses:true,showAngles:true,
-  showCuspDegrees:display.flags.includes(32),referenceAngleLines:display.flags.includes(1)&&display.flags.includes(128),
-  showBounds:display.flags.includes(1024),boundsColorWithSign:display.flags.includes(16),
-  referencePointStyle:{colorWithSign:display.flags.includes(16),textForward:display.flags.includes(256)},
-  outerDegreeTicks:display.flags.includes(2048),innerDegreeTicks:display.flags.includes(1)&&display.flags.includes(4096),
-  showDegrees:showChartDegrees(display.flags),showSu27:display.flags.includes(DISPLAY_SU27),
-  showSu28Text:display.flags.includes(DISPLAY_SU28_TEXT),showAngularTriad:display.flags.includes(DISPLAY_ANGULAR_TRIAD),
-  showCenterHours:display.flags.includes(DISPLAY_CENTER_HOURS),showCenterRamc:display.flags.includes(DISPLAY_CENTER_RAMC),
-  showAspectLines:display.flags.includes(DISPLAY_ASPECTS),
-  referenceAspects:{enabled:display.aspects,includeOuter:display.flags.includes(DISPLAY_OUTER_ASPECTS)},
-  visibleStars:display.planets,visibleLots:display.lots};
- useEffect(()=>{
-  if(!objects.length){invalidateTechniqueSnapshot('planetaryages',sourceSignature(chart));return;}
-  const save=()=>{
-   const text=buildPlanetaryAgesSnapshotText(natal);
-   const saved=saveTechniqueSnapshot('planetaryages',text,{tab:'planetaryages',sourceSignature:sourceSignature(chart)});
-   return saved?text:'';
-  };
-  save();
-  const refresh=(event:Event)=>{
-   const detail=(event as CustomEvent).detail;
-   if(detail?.module==='planetaryages')detail.snapshotText=save();
-  };
-  window.addEventListener('horosa:refresh-module-snapshot',refresh);
-  return()=>window.removeEventListener('horosa:refresh-module-snapshot',refresh);
+ const hasWheel=hasCompleteWheelChart(natal.chart);
+ const chartRec=asRecord(chart);
+ const wheel=asRecord(chartRec.result).chart?chart:{...chartRec,params:natal.params,result:{...asRecord(chartRec.result),chart:natal.chart,lots:chartRec.lots}};
+ const chartSettings=buildAstroWheelSettings(display,{wheelStyle:wheelArt});
+ useDirectionSnapshotSync({
+  module:'planetaryages',
+  chart,
+  ready:objects.length>0,
+  buildText:()=>buildPlanetaryAgesSnapshotText(natal),
  },[natal,objects]);
  const choose=(value:YearBand)=>{saveYearBand(value);setYearBand(value);};
  const glyph=(id:string)=>AstroMsg[id]||id;
@@ -91,7 +65,7 @@ export function AstroPlanetaryAgesOriginalPanel({chart}:{chart?:any}){
  const stage=<div className="planetary-ages-wheel">
    {hasWheel?<>
     <div aria-label="行星年龄本命盘" className="planetary-ages-chart">
-     <AstroWheel chartData={wheel} settings={chartSettings} onToggleAspectLines={enabled=>updateChartDisplay(DISPLAY_ASPECTS,enabled)} onCycleWheelStyle={writeWheelArt}/>
+     <AstroWheel chartData={wheel as ComponentProps<typeof AstroWheel>['chartData']} settings={chartSettings} onToggleAspectLines={enabled=>updateChartDisplay(DISPLAY_ASPECTS,enabled)} onCycleWheelStyle={writeWheelArt}/>
     </div>
     <ReturnMobilePositions view="nautalchart" natal={wheel} returned={null} second={null} returnInside={false} referenceSquare={wheelArt!=='classic'}
      showPlanets={wheelArt!=='classic'||chartSettings.showPlanets} showDegrees={wheelArt!=='classic'||chartSettings.showDegrees} showSu28Text={wheelArt==='classic'&&chartSettings.showSu28Text}
@@ -103,10 +77,10 @@ export function AstroPlanetaryAgesOriginalPanel({chart}:{chart?:any}){
    <div className="planetary-ages-heading">
     <h2>行星年龄</h2><span>托勒密人生七阶</span>
     {data.curAge!==null&&<span className="planetary-ages-current">当前年龄：约 {Math.floor(data.curAge)} 岁</span>}
-    <details><summary>口径说明</summary><p>七政各有四档通用年数：小年为传统定数（七政小年之和为 129），中年为小年与大年之平均，大年为五星各自所辖界度数之和（日取 120、月取 108），极大年为传统极数。</p></details>
+    <details><summary>口径说明</summary><p className="planetary-ages-popover">七政各有四档通用年数：小年为传统定数（七政小年之和为 129），中年为小年与大年之平均，大年为五星各自所辖界度数之和（日取 120、月取 108），极大年为传统极数。</p></details>
    </div>
    <div className="planetary-ages-caption">行星年四档</div>
-   <XQSegmentedControl className="planetary-year-options" ariaLabel="行星年数档" value={yearBand} options={options} onChange={choose}/>
+   <RadioSegmentedControl className="planetary-year-options" ariaLabel="行星年数档" value={yearBand} options={options} onChange={choose}/>
    <section className="planetary-ages-card" aria-label="人生七阶">
     <h3>人生七阶 <small>底色行 = 当前所在一阶</small></h3>
     <div className="planetary-ages-card-scroll">
@@ -126,7 +100,7 @@ export function AstroPlanetaryAgesOriginalPanel({chart}:{chart?:any}){
    </section>
    <section className="planetary-ages-card" aria-label="行星年数表">
     <h3>行星年四档 <small>高亮列 = 上方所选档</small></h3>
-   <SharedTable density="compact" containerProps={{"className":"planetary-year-table"}} className="horosa-pd-pixel-table" aria-label="行星年四档">
+   <SharedTable density="compact" containerProps={{"className":"planetary-year-table"}} className="xuanyu-pd-pixel-table" aria-label="行星年四档">
     <thead><tr><th scope="col">七政</th>{options.map(option=><th scope="col" key={option.value}>{option.heading}</th>)}</tr></thead>
     <tbody>{order.map(id=><tr key={id}><th scope="row"><span className="planetary-year-glyph" aria-hidden="true">{glyph(id)}</span>{cn(id)}</th>
      {options.map(option=><td key={option.value} data-active={yearBand===option.value}>{PLANETARY_YEARS[id]?.[option.value]??'-'}</td>)}

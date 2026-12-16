@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { LingQiJingBoard } from "../src/renderers/LingQiJingBoard";
+import { LingQiJingBoard } from "../src/renderers/lingqi/LingQiJingBoard";
 import { invokeUniversalBackendRpc, isTauri } from "../src/platform/tauriBridge";
 import { fromNativeLingqi, toSimplifiedLingqi } from "../src/renderers/lingqi/lingqiConstants";
-import sourceCorpus from "../../rust/horosa-qimen/src/lingqi_gua_source.json";
+import sourceCorpus from "../../rust/xuanyu-qimen/src/lingqi_gua_source.json";
 
 vi.mock("../src/platform/tauriBridge", () => ({
   isTauri: vi.fn(() => false), invokeUniversalBackendRpc: vi.fn(),
@@ -86,7 +86,7 @@ describe("Lingqi genuine Rust 125 gua end-to-end", () => {
     render(<LingQiJingBoard chart={{kind:"lingqijing",result:blank,
       params:{date:"2026-10-10",time:"18:43:00"}}}/>);
     expect(screen.getByRole("status")).toHaveTextContent("尚未起卦，请先掷棋或手动摆棋。");
-    expect(screen.queryByText(/大通/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/第 1 卦 · 大通/)).not.toBeInTheDocument();
     expect(native).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText("掷 棋 起 卦"));
     await waitFor(()=>expect(screen.getAllByText(/第 1 卦 · 大通/)[0]).toBeVisible());
@@ -150,6 +150,7 @@ describe("Lingqi genuine Rust 125 gua end-to-end", () => {
     nativeEnv.mockReturnValue(true);
     native.mockResolvedValueOnce({ ResultCode: 0, Result: original } as any);
     render(<LingQiJingBoard />);
+    fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
     fireEvent.click(screen.getByText("掷 棋 起 卦"));
     await waitFor(()=>expect(screen.getAllByText(/第 1 卦 · 大通/)[0]).toBeVisible());
     expect(native).toHaveBeenCalledTimes(1);
@@ -178,6 +179,7 @@ describe("Lingqi genuine Rust 125 gua end-to-end", () => {
       counts: [0,0,0], faces: Array.from({ length: 3 }, () => [false,false,false,false]) } } as any);
     native.mockRejectedValueOnce(new Error("test stop"));
     render(<LingQiJingBoard />);
+    fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
     fireEvent.click(screen.getByRole("switch",{name:"手动摆棋"}));
     await waitFor(() => expect(screen.getByRole("button", { name: "上位第2枚 · 覆" })).toBeEnabled());
     fireEvent.click(screen.getAllByTitle("背面：空")[1]);
@@ -197,6 +199,7 @@ describe("Lingqi genuine Rust 125 gua end-to-end", () => {
     nativeEnv.mockReturnValue(true);
     native.mockRejectedValueOnce(new Error("source date rejected"));
     render(<LingQiJingBoard />);
+    fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
     fireEvent.click(screen.getByText("掷 棋 起 卦"));
     await waitFor(()=>expect(screen.getByRole("alert")).toHaveTextContent("source date rejected"));
     expect(screen.queryByText(/大通/)).not.toBeInTheDocument();

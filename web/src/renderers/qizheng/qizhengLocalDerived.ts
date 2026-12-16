@@ -8,9 +8,10 @@ import { adjustBaziSolarParts, parseBaziCivilTime, parseBaziLongitude, parseBazi
 import { calcEquationOfTime } from "../../platform/offline/offlineAstroMath";
 import { guolaoLifeCoordinates } from "./qizhengFullChart";
 import { moiraDisplayPosition } from "./qizhengAspects";
+import { asBodyList, asFiniteNumber, asRecord } from "./qizhengRecordHelpers";
+import type { QizhengChartData, QizhengFixedStarSu28, QizhengParams, QizhengRecord } from "./qizhengTypes";
 
 const DIZHI = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
-const GAN = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
 
 export interface QizhengCivilParts {
   year: number;
@@ -21,15 +22,19 @@ export interface QizhengCivilParts {
   second: number;
 }
 
-export function qizhengCivilParts(params: any): QizhengCivilParts | null {
+type ParamsLike = QizhengParams | QizhengRecord | null | undefined;
+type ChartLike = QizhengChartData | QizhengRecord | null | undefined;
+
+function qizhengCivilParts(params: ParamsLike): QizhengCivilParts | null {
+  const p = asRecord(params);
   try {
-    const parsed = parseBaziCivilTime(params);
+    const parsed = parseBaziCivilTime(p ?? {});
     if (parsed) return parsed as QizhengCivilParts;
   } catch {
     /* fall through */
   }
-  const m = String(params?.date || "").match(/^(-?\d{1,4})-(\d{1,2})-(\d{1,2})/);
-  const t = String(params?.time || "12:00:00").match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/);
+  const m = String(p?.date || "").match(/^(-?\d{1,4})-(\d{1,2})-(\d{1,2})/);
+  const t = String(p?.time || "12:00:00").match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/);
   if (!m) return null;
   return {
     year: Number(m[1]),
@@ -44,15 +49,16 @@ export function qizhengCivilParts(params: any): QizhengCivilParts | null {
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /** 真太阳时：经度差 + 均时差（原版报时星「真太阳时」档）。 */
-export function qizhengTrueSolarText(params: any): string {
-  const parts = qizhengCivilParts(params);
+export function qizhengTrueSolarText(params: ParamsLike): string {
+  const p = asRecord(params);
+  const parts = qizhengCivilParts(p);
   if (!parts) return "";
-  const lon = parseBaziLongitude(params?.longitude ?? params?.lon);
+  const lon = parseBaziLongitude(p?.longitude ?? p?.lon);
   if (lon === null) return "";
   try {
     const adj = adjustBaziSolarParts(
       { year: parts.year, month: parts.month, day: parts.day, hour: parts.hour, minute: parts.minute, second: parts.second },
-      { ...params, timeAlg: 0, longitude: lon, lon },
+      { ...(p ?? {}), timeAlg: 0, longitude: lon, lon },
       calcEquationOfTime,
     );
     return `${adj.year}-${pad2(adj.month)}-${pad2(adj.day)} ${pad2(adj.hour)}:${pad2(adj.minute)}:${pad2(adj.second)}`;
@@ -62,7 +68,7 @@ export function qizhengTrueSolarText(params: any): string {
 }
 
 /** 农历（含时辰地支；原版农历行口径）。 */
-export function qizhengLunarText(params: any): string {
+export function qizhengLunarText(params: ParamsLike): string {
   const p = qizhengCivilParts(params);
   if (!p) return "";
   try {
@@ -79,7 +85,7 @@ export function qizhengLunarText(params: any): string {
 }
 
 /** 农历月序（1..12；闰月取绝对值），供月限计算。 */
-export function qizhengLunarMonth(params: any): number | null {
+export function qizhengLunarMonth(params: ParamsLike): number | null {
   const p = qizhengCivilParts(params);
   if (!p) return null;
   try {
@@ -148,16 +154,17 @@ export interface QizhengSunTimes {
 }
 
 /** NOAA/Meeus 日出日落（太阳高度 -0.833°，含大气折射与日面半径）。 */
-export function qizhengSunTimes(params: any): QizhengSunTimes {
-  const p = qizhengCivilParts(params);
-  const lat = Number(params?.latitude ?? params?.lat);
-  const lon = parseBaziLongitude(params?.longitude ?? params?.lon);
+export function qizhengSunTimes(params: ParamsLike): QizhengSunTimes {
+  const rec = asRecord(params);
+  const p = qizhengCivilParts(rec);
+  const lat = Number(rec?.latitude ?? rec?.lat);
+  const lon = parseBaziLongitude(rec?.longitude ?? rec?.lon);
   if (!p || !Number.isFinite(lat) || lon === null) {
     return { sunrise: "", sunset: "", sunriseMinutes: null, sunsetMinutes: null };
   }
-  const zoneHours = Number.isFinite(Number(params?.zoneHours))
-    ? Number(params.zoneHours)
-    : parseBaziZoneHours(params?.zone);
+  const zoneHours = Number.isFinite(Number(rec?.zoneHours))
+    ? Number(rec?.zoneHours)
+    : parseBaziZoneHours(rec?.zone);
   const jd = julianDay0(p.year, p.month, p.day) + 0.5;
   const { dec, eqTime } = sunDeclinationEqTime(jd);
   const rad = Math.PI / 180;
@@ -191,18 +198,19 @@ const PLANET_CN: Record<string, string> = {
 };
 
 /** 报时星（时星）：行星时统治者（Chaldean 顺序；周日起太阳）。 */
-export function qizhengReportStar(params: any, sun: QizhengSunTimes): string {
-  const p = qizhengCivilParts(params);
+export function qizhengReportStar(params: ParamsLike, sun: QizhengSunTimes): string {
+  const rec = asRecord(params);
+  const p = qizhengCivilParts(rec);
   if (!p || !sun.sunriseMinutes || !sun.sunsetMinutes) return "";
-  const mode = String(params?.guolaoTrueSolarTime || "true");
+  const mode = String(rec?.guolaoTrueSolarTime || "true");
   let clockMinutes = p.hour * 60 + p.minute + p.second / 60;
   if (mode === "true") {
-    const trueSolar = qizhengTrueSolarText(params);
+    const trueSolar = qizhengTrueSolarText(rec);
     const tm = trueSolar.match(/(\d{1,2}):(\d{1,2}):(\d{1,2})$/);
     if (tm) clockMinutes = Number(tm[1]) * 60 + Number(tm[2]) + Number(tm[3]) / 60;
   } else if (mode === "mean") {
-    const lon = parseBaziLongitude(params?.longitude ?? params?.lon);
-    if (lon !== null) clockMinutes += (lon - 15 * Number(parseBaziZoneHours(params?.zone))) * 4;
+    const lon = parseBaziLongitude(rec?.longitude ?? rec?.lon);
+    if (lon !== null) clockMinutes += (lon - 15 * Number(parseBaziZoneHours(rec?.zone))) * 4;
   }
   const dayRuler = DAY_RULER[(new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay() + 0) % 7];
   let index = PLANET_HOUR_ORDER.indexOf(dayRuler);
@@ -232,45 +240,55 @@ const ZI_TO_SIGN = (zi: string) => {
   return idx < 0 ? -1 : ((10 - idx) % 12 + 12) % 12;
 };
 
+function findHostMansion(
+  fixed: QizhengFixedStarSu28[],
+  degree: number,
+  useRaOnly: boolean,
+  preferRaFallbackLon: boolean,
+): { hostName: string; hostDegree: number | null } {
+  const normalized = fixed
+    .map((s) => {
+      const position = useRaOnly ? s.ra : preferRaFallbackLon ? (s.ra ?? s.lon) : s.lon;
+      return {
+        name: String(s.name || ""),
+        lon: position === null || position === undefined || position === ""
+          ? NaN
+          : ((Number(position) % 360) + 360) % 360,
+      };
+    })
+    .filter((s) => s.name && Number.isFinite(s.lon))
+    .sort((a, b) => a.lon - b.lon);
+  for (let i = 0; i < normalized.length; i += 1) {
+    const cur = normalized[i];
+    const next = normalized[(i + 1) % normalized.length];
+    const span = ((next.lon - cur.lon + 360) % 360) || 360;
+    const offset = ((degree - cur.lon + 360) % 360);
+    if (offset < span) {
+      return { hostName: cur.name, hostDegree: offset };
+    }
+  }
+  return { hostName: "", hostDegree: null };
+}
+
 /** 命身事实使用盘面的黄仪/赤仪坐标；保留真实黄经供方盘等用途。 */
-export function qizhengLifeFields(chart: any, params: any): Record<string, unknown> {
-  const mode = String(params?.guolaoLifeMode || "asc");
-  const objects = Array.isArray(chart?.objects) ? chart.objects : null;
-  const finite = (v: unknown) => v === null || v === undefined || v === '' ? null : (Number.isFinite(Number(v)) ? Number(v) : null);
+export function qizhengLifeFields(chart: ChartLike, params: ParamsLike): Record<string, unknown> {
+  const c = asRecord(chart);
+  const p = asRecord(params);
+  const mode = String(p?.guolaoLifeMode || "asc");
+  const hasObjects = Array.isArray(c?.objects);
   // 完整盘命度必须取当前选项对应的真实对象；旧契约则维持其数值字段。
-  const coordinates = objects ? guolaoLifeCoordinates(chart, params) : null;
+  const coordinates = hasObjects ? guolaoLifeCoordinates(chart, params) : null;
   const fromObjects = coordinates?.display ?? null;
-  const asc = finite(chart?.ascendant);
-  const liming = finite(chart?.liming);
-  const lon = objects ? fromObjects : (mode === "asc" ? (asc ?? liming) : (liming ?? asc));
+  const asc = asFiniteNumber(c?.ascendant);
+  const liming = asFiniteNumber(c?.liming);
+  const lon = hasObjects ? fromObjects : (mode === "asc" ? (asc ?? liming) : (liming ?? asc));
   if (lon === null) return {};
   const normalizedLon = ((lon % 360) + 360) % 360;
   const signIndex = Math.floor(normalizedLon / 30);
-  const fixed = Array.isArray(chart?.fixedStarSu28) ? chart.fixedStarSu28 : [];
-  const displayDegree = normalizedLon;
-  let hostName = "";
-  let hostDegree: number | null = null;
-  if (fixed.length && displayDegree !== null) {
-    const normalized = fixed
-      .map((s: any) => {
-        const position = objects ? s?.ra : (s?.ra ?? s?.lon);
-        return { name: String(s?.name || ""), lon: position === null || position === undefined || position === ''
-          ? NaN : ((Number(position) % 360) + 360) % 360 };
-      })
-      .filter((s: any) => s.name && Number.isFinite(s.lon))
-      .sort((a: any, b: any) => a.lon - b.lon);
-    for (let i = 0; i < normalized.length; i += 1) {
-      const cur = normalized[i];
-      const next = normalized[(i + 1) % normalized.length];
-      const span = ((next.lon - cur.lon + 360) % 360) || 360;
-      const offset = ((displayDegree - cur.lon + 360) % 360);
-      if (offset < span) {
-        hostName = cur.name;
-        hostDegree = offset;
-        break;
-      }
-    }
-  }
+  const fixed = Array.isArray(c?.fixedStarSu28) ? (c.fixedStarSu28 as QizhengFixedStarSu28[]) : [];
+  const { hostName, hostDegree } = fixed.length
+    ? findHostMansion(fixed, normalizedLon, hasObjects, true)
+    : { hostName: "", hostDegree: null };
   return {
     lifeLongitude: normalizedLon,
     ...(coordinates?.longitude !== null && coordinates?.longitude !== undefined ? { lifeEclipticLongitude: coordinates.longitude } : {}),
@@ -281,19 +299,21 @@ export function qizhengLifeFields(chart: any, params: any): Record<string, unkno
 }
 
 /** 身宫法：太阴落宫（默认）/逢酉/自定地支；完整盘按当前仪制取身度。 */
-export function qizhengSelfFields(chart: any, params: any): Record<string, unknown> {
-  const planets = Array.isArray(chart?.objects) ? chart.objects : (Array.isArray(chart?.planets) ? chart.planets : []);
-  const moon = planets.find((p: any) => p?.id === "Moon" || p?.name === "太阴" || p?.name === "Moon");
-  const isFullChart = Array.isArray(chart?.objects);
+export function qizhengSelfFields(chart: ChartLike, params: ParamsLike): Record<string, unknown> {
+  const c = asRecord(chart);
+  const p = asRecord(params);
+  const isFullChart = Array.isArray(c?.objects);
+  const planets = isFullChart ? asBodyList(c?.objects) : asBodyList(c?.planets);
+  const moon = planets.find((item) => item.id === "Moon" || item.name === "太阴" || item.name === "Moon");
   const rawMoonLon = isFullChart ? moiraDisplayPosition(moon, chart, params)?.degree : (moon?.longitude ?? moon?.lon);
-  if (rawMoonLon === undefined || rawMoonLon === null || rawMoonLon === '') return {};
+  if (rawMoonLon === undefined || rawMoonLon === null || rawMoonLon === "") return {};
   const moonLon = Number(rawMoonLon);
   if (!Number.isFinite(moonLon)) return {};
-  const bodyMode = String(params?.guolaoBodyMode || "taiyin");
+  const bodyMode = String(p?.guolaoBodyMode || "taiyin");
   let signIndex = Math.floor((((moonLon % 360) + 360) % 360) / 30);
   let lon = ((moonLon % 360) + 360) % 360;
   if (bodyMode === "youjin") {
-    const hour = Number(String(params?.time || "0").split(":")[0]);
+    const hour = Number(String(p?.time || "0").split(":")[0]);
     const hourBranch = Math.floor(((Number.isFinite(hour) ? hour : 0) + 1) / 2) % 12;
     signIndex = ((signIndex + 9 - hourBranch) % 12 + 12) % 12;
     lon = signIndex * 30;
@@ -302,35 +322,13 @@ export function qizhengSelfFields(chart: any, params: any): Record<string, unkno
     lon = signIndex * 30;
   }
   const zi = SIGN_TO_ZI(signIndex);
-  const fixed = Array.isArray(chart?.fixedStarSu28) ? chart.fixedStarSu28 : [];
-  let hostName = "";
-  let hostDegree: number | null = null;
-  if (fixed.length) {
-    const normalized = fixed
-      .map((s: any) => {
-        const position = isFullChart ? s?.ra : s?.lon;
-        return { name: String(s?.name || ""), lon: position === null || position === undefined || position === ''
-          ? NaN : ((Number(position) % 360) + 360) % 360 };
-      })
-      .filter((s: any) => s.name && Number.isFinite(s.lon))
-      .sort((a: any, b: any) => a.lon - b.lon);
-    if (normalized.length) {
-      for (let i = 0; i < normalized.length; i += 1) {
-        const cur = normalized[i];
-        const next = normalized[(i + 1) % normalized.length];
-        const span = ((next.lon - cur.lon + 360) % 360) || 360;
-        const offset = ((lon - cur.lon + 360) % 360);
-        if (offset < span) {
-          hostName = cur.name;
-          hostDegree = offset;
-          break;
-        }
-      }
-    }
-  }
+  const fixed = Array.isArray(c?.fixedStarSu28) ? (c.fixedStarSu28 as QizhengFixedStarSu28[]) : [];
+  let { hostName, hostDegree } = fixed.length
+    ? findHostMansion(fixed, lon, isFullChart, false)
+    : { hostName: "", hostDegree: null };
   if (!hostName && bodyMode === "taiyin" && moon?.mansionName) {
     hostName = String(moon.mansionName).charAt(0);
-    hostDegree = Number.isFinite(Number(moon?.mansionDegree)) ? Number(moon.mansionDegree) : null;
+    hostDegree = asFiniteNumber(moon.mansionDegree);
   }
   return {
     shenLongitude: lon,

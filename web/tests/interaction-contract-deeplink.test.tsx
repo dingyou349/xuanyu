@@ -16,7 +16,6 @@ vi.mock("../src/ResultPanel", () => ({
     </div>,
 }));
 
-
 /**
  * E11 交互契约 · 深链 / 刷新恢复。
  *
@@ -70,9 +69,7 @@ function mainText(): string {
 }
 
 afterEach(() => {
-  cleanup();
   vi.unstubAllGlobals();
-  sessionStorage.clear();
 });
 
 describe("交互契约 · 子页签深链矩阵", () => {
@@ -135,10 +132,10 @@ describe("交互契约 · 子页签深链矩阵", () => {
     });
     const route = { page: "chart", step: "result", menu: "calendar", subtab, viewId } as const;
     const hash = routeHash(route);
-    history.replaceState({ horosa: route }, "", hash);
+    history.replaceState({ xuanyu: route }, "", hash);
     mountAt(hash);
     expect(await screen.findByRole("tab", { name: label, selected: true })).toBeVisible();
-    expect(strip()).toHaveAttribute("data-workbench-rail", "right");
+    expect(strip()).toHaveAttribute("data-workbench-rail", "top");
     expect(within(strip()!).getAllByRole("tab")).toHaveLength(4);
     expect(readRoute().subtab).toBe(subtab);
   });
@@ -151,12 +148,12 @@ describe("交互契约 · 子页签深链矩阵", () => {
         params: { date: "2026-10-17", time: "12:00:00", zone: "+08:00", latitude: 30, longitude: 120, gender: "female" }, result: {} },
     });
     const route = { page: "chart", step: "result", menu: "calendar", subtab: "nongli", viewId } as const;
-    history.replaceState({ horosa: route }, "", routeHash(route));
+    history.replaceState({ xuanyu: route }, "", routeHash(route));
     mountAt(routeHash(route));
     fireEvent.click(await screen.findByRole("gridcell", { name: "2026-10-19" }));
     fireEvent.click(within(strip()!).getByRole("tab", { name: "通书择日" }));
     expect(readRoute().subtab).toBe("tongshu");
-    expect(history.state.horosa.viewId).toBe(viewId);
+    expect(history.state.xuanyu.viewId).toBe(viewId);
     expect(screen.getByRole("heading", { name: "通书择日", level: 1 })).toBeVisible();
     expect(screen.getByRole("combobox", { name: "黄历日" })).toHaveAttribute("data-value", "19");
     fireEvent.click(within(strip()!).getByRole("tab", { name: "农历" }));
@@ -171,7 +168,7 @@ describe("交互契约 · 子页签深链矩阵", () => {
         params: { date: "2026-10-17", time: "12:00:00", zone: "+08:00", latitude: 30, longitude: 120, gender: "female" }, result: {} },
     });
     const route = { page: "chart", step: "result", menu: "shusuan", subtab: "nanji", viewId } as const;
-    history.replaceState({ horosa: route }, "", routeHash(route));
+    history.replaceState({ xuanyu: route }, "", routeHash(route));
     mountAt(routeHash(route));
     fireEvent.click(await screen.findByRole("button", { name: "切换北极盘" }));
     expect(await screen.findByRole("heading", { name: "北极神数", level: 1 })).toBeVisible();
@@ -200,7 +197,7 @@ describe("交互契约 · 子页签深链矩阵", () => {
   it("深链优先于 sessionStorage 记忆；无 subtab 时记忆才生效", () => {
     const auxchart = TECHNIQUE_MENU.find((item) => item.id === "auxchart")!;
     const remembered = auxchart.subtabs![1];
-    sessionStorage.setItem("horosa.subtab.auxchart", remembered.id);
+    sessionStorage.setItem("xuanyu.subtab.auxchart", remembered.id);
 
     // 深链带 subtab：用深链，忽略记忆。
     mountAt("#chart/result/auxchart/harmonic");
@@ -213,7 +210,7 @@ describe("交互契约 · 子页签深链矩阵", () => {
     cleanup();
 
     // 记忆值非法时回落首档。
-    sessionStorage.setItem("horosa.subtab.auxchart", "gone-tab");
+    sessionStorage.setItem("xuanyu.subtab.auxchart", "gone-tab");
     mountAt("#chart/result/auxchart");
     expect(selectedTabText()).toBe(auxchart.subtabs![0].label);
   });

@@ -4,6 +4,17 @@ import { render, screen, fireEvent, waitFor, within } from "@testing-library/rea
 import { ProfileCenter } from "../src/profile/ProfileCenter";
 import { ProfileModal } from "../src/profile/ProfileModal";
 import { QuickProfileDrawer } from "../src/profile/QuickProfileDrawer";
+import { ProfileBirthProfiles } from "../src/pages/profile/ProfileBirthProfiles";
+import {
+  addProfileCategory,
+  DEFAULT_PROFILE_CATEGORIES,
+  isDefaultProfileCategories,
+  moveProfileCategory,
+  readProfileCategories,
+  removeProfileCategory,
+  renameProfileCategory,
+  resetProfileCategories,
+} from "../src/profile/profileCategoryStore";
 import {
   SAGE_CASES,
   sageToUserProfile,
@@ -361,5 +372,106 @@ describe("Sage Cases & Profile Center Integration Test Suite", () => {
       />
     );
     expect(screen.queryByText(/Rodden AA/)).toBeNull();
+  });
+
+  it("10. profileCategoryStore: supports add, validation, rename/merge, reorder, remove, and reset", () => {
+    expect(readProfileCategories()).toEqual([...DEFAULT_PROFILE_CATEGORIES]);
+    expect(isDefaultProfileCategories(readProfileCategories())).toBe(true);
+
+    // Reject empty and reserved names
+    expect(addProfileCategory("   ").ok).toBe(false);
+    expect(addProfileCategory("全部").ok).toBe(false);
+    expect(addProfileCategory("未分类").ok).toBe(false);
+    expect(addProfileCategory("先贤案例").ok).toBe(false);
+
+    // Add custom category
+    const added = addProfileCategory("贵人");
+    expect(added.ok).toBe(true);
+    expect(readProfileCategories()).toContain("贵人");
+    expect(isDefaultProfileCategories(readProfileCategories())).toBe(false);
+
+    // Duplicate add rejected
+    expect(addProfileCategory("贵人").ok).toBe(false);
+
+    // Move up
+    const moved = moveProfileCategory("贵人", "up");
+    expect(moved[moved.length - 2]).toBe("贵人");
+
+    // Rename category (including default categories)
+    const renamed = renameProfileCategory("朋友", "挚友");
+    expect(renamed.ok).toBe(true);
+    expect(readProfileCategories()).toContain("挚友");
+    expect(readProfileCategories()).not.toContain("朋友");
+
+    // Remove category
+    removeProfileCategory("贵人");
+    expect(readProfileCategories()).not.toContain("贵人");
+
+    // Reset to defaults
+    const reset = resetProfileCategories();
+    expect(reset).toEqual([...DEFAULT_PROFILE_CATEGORIES]);
+    expect(isDefaultProfileCategories(readProfileCategories())).toBe(true);
+  });
+
+  it("11. ProfileBirthProfiles: inline add, rename with profile cascade, delete with confirmation into 未分类, and reset", async () => {
+    const notice = vi.fn();
+    function Harness() {
+      const [profiles, setProfiles] = React.useState(() => getStoredProfiles());
+      React.useEffect(() => {
+        const sync = () => setProfiles(getStoredProfiles());
+        window.addEventListener("xuanyu:profiles_changed", sync);
+        return () => window.removeEventListener("xuanyu:profiles_changed", sync);
+      }, []);
+      return (
+        <ProfileBirthProfiles
+          profiles={profiles}
+          activeId={profiles[0].id}
+          onSelect={vi.fn()}
+          onEdit={vi.fn()}
+          onDelete={vi.fn()}
+          onUseForChart={vi.fn()}
+          onAdd={vi.fn()}
+          notice={notice}
+        />
+      );
+    }
+
+    render(<Harness />);
+
+    // 1. Add a custom category via permanent bottom input
+    const addInput = screen.getByLabelText("新建档案分类");
+    fireEvent.change(addInput, { target: { value: "同门" } });
+    fireEvent.submit(addInput.closest("form")!);
+    expect(readProfileCategories()).toContain("同门");
+
+    // 2. Rename "朋友" -> "挚友" and confirm profile-friend updates automatically
+    const renameBtn = screen.getByRole("button", { name: "重命名分类 朋友" });
+    fireEvent.click(renameBtn);
+    const renameInput = screen.getByLabelText("重命名分类 朋友");
+    fireEvent.change(renameInput, { target: { value: "挚友" } });
+    fireEvent.submit(renameInput.closest("form")!);
+
+    await waitFor(() => {
+      const friend = getStoredProfiles().find((p) => p.id === "profile-friend");
+      expect(friend?.category).toBe("挚友");
+    });
+
+    // 3. Delete "挚友" (has 1 profile) -> shows inline confirmation, then clears category to uncategorized
+    const deleteBtn = screen.getByRole("button", { name: "删除分类 挚友" });
+    fireEvent.click(deleteBtn);
+    const confirmAlert = screen.getByRole("alert");
+    expect(confirmAlert).toHaveTextContent("移出 1 份至未分类");
+    fireEvent.click(within(confirmAlert).getByRole("button", { name: "确认" }));
+
+    await waitFor(() => {
+      const friend = getStoredProfiles().find((p) => p.id === "profile-friend");
+      expect(friend?.category).toBeUndefined();
+      expect(readProfileCategories()).not.toContain("挚友");
+    });
+
+    // 4. Reset to defaults via rail reset button
+    const resetBtn = screen.getByRole("button", { name: "恢复默认分类" });
+    fireEvent.click(resetBtn);
+    expect(readProfileCategories()).toEqual([...DEFAULT_PROFILE_CATEGORIES]);
   });
 });

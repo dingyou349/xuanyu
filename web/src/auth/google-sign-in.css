@@ -1,17 +1,21 @@
+@layer components {
 /* Google-approved sign-in colors. The dialog and all interaction states use
    the shared Button; this rule supplies the provider's neutral brand surface. */
 .auth-modal .xy-google-sign-in[data-slot="button"] {
   gap: 10px;
   padding-inline: 12px;
-  background: #fff;
-  color: #1f1f1f;
-  border-color: #747775;
+  background: var(--xy-google-btn-bg);
+  color: var(--xy-google-btn-text);
+  border-color: var(--xy-google-btn-border);
   font-family: "Google Sans", var(--xy-font-sans);
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
 }
 
-.auth-modal .xy-google-sign-in[data-slot="button"]:hover {
-  background: #f2f2f2;
+@media (hover: hover) and (pointer: fine) {
+  .auth-modal .xy-google-sign-in[data-slot="button"]:hover {
+    background: var(--xy-google-btn-bg-hover);
+  }
+}
 }

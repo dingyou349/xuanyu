@@ -4,7 +4,7 @@
 
 ## 准备和启动
 
-需要 Windows、uv、Python 3.12+、Node 20.10+，以及与 [固定清单](upstream-lock.json) 一致的 Skill 源码。当前为 sibling `horosa-skill` 的 Git `8984fe8805a5451f112aeacaecaf17f22d2ef18a`、包 0.51.0、上游 `e55c3a669bd1222c036a0b1a68b6b473e14ed63e`。安装脚本仅安装锁定 Python 依赖和 Skill 的忽略目录 `node_modules`，不下载/启动 Horosa runtime，不改 Skill 算法源码。
+需要 Windows、uv、Python 3.12+、Node 20.10+，以及与 [固定清单](upstream-lock.json) 一致的 Skill 源码。当前来源、升级方法与验收记录见[后端技法一致性与增量同步方案](../../docs/architecture/backend-reference-sync.md#当前验收)。安装脚本仅安装锁定 Python 依赖和 Skill 的忽略目录 `node_modules`，不下载/启动 Horosa runtime，不改 Skill 算法源码。
 
 从本项目根目录运行（路径按实际机器调整）：
 
@@ -15,7 +15,7 @@ powershell -NoProfile -File scripts/start-skill-pilot.ps1 -SkillRoot C:/Users/mi
 
 先用算源自己的启动器准备 Java 9999 / chart 8899，也可以通过启动参数 `-JavaOrigin` / `-ChartOrigin` 指定其他 HTTP 回环源。bridge 不接管这些服务。Python 环境复用 `backend/skill-bridge/.venv/`，Skill 工作目录为 `.state/`；禁用自动记忆、结果落盘与 trace。不得用 `.data/` 当缓存清理目标。
 
-网关需配置 `HOROSA_GATEWAY_SKILL_ORIGIN=http://127.0.0.1:8766`，或在其配对脚本启动时传入：
+网关需配置 `XUANYU_GATEWAY_SKILL_ORIGIN=http://127.0.0.1:8766`，或在其配对脚本启动时传入：
 
 ```powershell
 powershell -NoProfile -File scripts/start-backend-gateway.ps1 -SkillOrigin http://127.0.0.1:8766
@@ -42,6 +42,8 @@ powershell -NoProfile -File scripts/stop-backend-gateway.ps1
 
 ## 验证与升级
 
+这四项技法与 Rust 和离线实现共用[星阙 Windows 原版的最终结果标准](../../AGENTS.md#后端技法结果的唯一参考标准)。升级 Skill 时，从原版对应技法入口获取相同输入的期望结果，并与用户实际选用 Skill 后取得的结果比较。
+
 ```powershell
 python -m unittest discover -s scripts/tests -p test_skill_bridge.py
 node --test backend/gateway/gateway.test.mjs
@@ -52,6 +54,6 @@ node scripts/typecheck.mjs
 
 升级不再改 mobile 的算法实现。先审阅 Skill 和依赖差异，用 `backend/skill-bridge/.venv/Scripts/python.exe scripts/skill-pilot-lock.py --skill-root <源码根目录> --write` 更新服务端清单和前端版本针，准备相同输入的独立原版期望，再运行真实 HTTP 对照与导出验收；完成后随客户端重新构建、一起发布。只改 pin、安装成功或协议用例通过，都不足以认定算法升级通过。
 
-实际对照工具：`scripts/audit/record-skill-pilot-bazi.mjs` 从指定只读原版 UI 源码独立录制八字；`scripts/audit/verify-skill-pilot.py --output <证据目录> --bazi-reference <录制.json.gz>` 调用运行中的网关和原版 chart HTTP，全树精确比较并保存完整请求/回包和散列。导出集成测试需显式设置 `HOROSA_SKILL_PILOT_RECORDINGS=<证据目录>` 后执行 `web/tests/technique-service-live.integration.test.ts`，会实际生成 TXT/DOCX/PDF 并校验正文或解析结构。
+当前原版对照命令、实际覆盖及导出验收在[后端技法一致性与增量同步方案](../../docs/architecture/backend-reference-sync.md#当前验收)中维护。
 
 本次验证的范围、旧金标差异与环境限制见 [验收记录](../../docs/verification/2026-11-18-horosa-skill-pilot.md)。四项试点不意味着其他技法、真实 WebView IPC、手机离线、公共多用户服务或全仓 full 验证通过。对应行为迁移验收完之前保留原算法。

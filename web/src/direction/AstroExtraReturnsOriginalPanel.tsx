@@ -7,20 +7,22 @@ import { Button as ShadcnButton } from "@/components/ui/button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { invokeAstroPredictiveNative } from "./astroPredictiveNativeRpc";
 import { loadDirectionCalculation } from "./directionCalculationCache";
-import { buildVerifiedAstroRadix } from "../renderers/astroOriginalRadixParams";
+import { buildVerifiedAstroRadix } from "../renderers/astro/astroOriginalRadixParams";
 import { ayanamsaParamOf, canonicalAyanamsa } from "../renderers/astroSettings/astroCustomAyanamsa";
 import { buildMinorSnapshotText, saveMinorSnapshot } from "../ai/original/astro/minorSnapshotPersist";
+import { useRefreshModuleSnapshot } from "./useDirectionSnapshot";
 import { invalidateTechniqueSnapshot } from "../ai/techniqueSnapshots";
 import { sourceSignature } from "../ai/sourceIdentity";
-import { XQSelect } from "../components/xq-ui/XQSelect";
+import { FieldSelect } from "../components/shared/FieldSelect";
 import { ResponsiveWorkbench } from "../components/workbench/ResponsiveWorkbench";
+import { asOptionalRecord, asRecord, asString, type DirectionChartLike, type DirectionParamsLike } from "./directionTypes";
 // @ts-expect-error reference glyph map
 import { AstroMsg } from "../renderers/astroClassical/astroText";
 
 type Params = Record<string, unknown>;
 interface Props {
-  chart?: any;
-  chartParams?: Params;
+  chart?: DirectionChartLike;
+  chartParams?: DirectionParamsLike;
 }
 
 interface ReturnPass {
@@ -73,17 +75,21 @@ function useValidBirth({ chart, chartParams }: Props) {
     // The native request accepts flat options, while saved charts may keep
     // them under params.options. An absent chart option has its normal
     // reference default; a caller cannot silently change that natal source.
-    const flatten = (p: any): Params => Object.fromEntries(
-      [...Object.entries(p?.options || {}), ...Object.entries(p || {})]
-        .filter(([, value]) => value !== undefined),
-    );
-    const base = chart?.params || chart?.result?.params || {};
+    const flatten = (p: DirectionParamsLike): Params => {
+      const rec = asRecord(p);
+      return Object.fromEntries(
+        [...Object.entries(asRecord(rec.options)), ...Object.entries(rec)]
+          .filter(([, value]) => value !== undefined),
+      );
+    };
+    const chartRec = asRecord(chart);
+    const base = asOptionalRecord(chartRec.params) ?? asOptionalRecord(asRecord(chartRec.result).params) ?? {};
     const source = flatten(base);
     const original = buildVerifiedAstroRadix(chart, source);
     // A caller may use the old `ayanamsa` spelling even when the saved chart
     // uses the newer key. Resolve the caller's choice before merging so the
     // saved canonical key cannot mask a change to the natal calculation.
-    const overrideAyanamsa = ayanamsaParamOf(chartParams);
+    const overrideAyanamsa = ayanamsaParamOf(asRecord(chartParams));
     const requested = buildVerifiedAstroRadix(chart, {
       ...source, ...flatten(chartParams),
       ...(overrideAyanamsa === undefined ? {} : { siderealAyanamsa: overrideAyanamsa }),
@@ -97,8 +103,8 @@ function useValidBirth({ chart, chartParams }: Props) {
     return {
       params: requested.params,
       available: original.hasBirth && requested.hasBirth && !mismatch,
-      reason: mismatch ? "本命月交点、黄道或岁差设置与已排星盘不一致，必须先原生重排本命盘。"
-        : requested.reason?.includes("必须先原生重排") ? requested.reason : undefined,
+      reason: mismatch ? "本命月交点、黄道或岁差设置与已排星盘不一致，请先重新排盘更新本命盘。"
+        : requested.reason?.includes("重新排盘") ? requested.reason : undefined,
     };
   }, [chart, chartParams]);
 }
@@ -106,7 +112,7 @@ function useValidBirth({ chart, chartParams }: Props) {
 function NativeStatus({ available, reason }: { available: boolean; reason?: string }) {
   if (!available) {
     return (
-      <p role="status" style={{ color: "var(--text-tertiary)" }}>
+      <p role="status" style={{ color: "var(--xy-text-muted)" }}>
         {reason || "需要真实本命星盘与出生时刻，不能使用系统默认出生日期生成星历。"}
       </p>
     );
@@ -116,17 +122,24 @@ function NativeStatus({ available, reason }: { available: boolean; reason?: stri
 
 export function AstroExtraReturnsOriginalPanel(props: Props) {
   const { params, available, reason } = useValidBirth(props);
-  const snapshotChart = useMemo(() => props.chart ? {
-    ...props.chart,
-    params: { ...(props.chart.params || {}), ...params },
-    result: { ...(props.chart.result || {}), params: {
-      ...(props.chart.result?.params || {}), ...params,
-      // The calculated natal chart carries the reference's degree/minute text.
-      // Requests use the verified coordinates; exports describe the actual chart.
-      lat: props.chart.result?.params?.lat ?? params.lat,
-      lon: props.chart.result?.params?.lon ?? params.lon,
-    } },
-  } : props.chart, [props.chart, params]);
+  const calcId = asString(asRecord(props.chart).calculationId) || undefined;
+  const snapshotChart = useMemo(() => {
+    if (!props.chart) return props.chart;
+    const chartRec = asRecord(props.chart);
+    const chartResult = asRecord(chartRec.result);
+    const resultParams = asRecord(chartResult.params);
+    return {
+      ...chartRec,
+      params: { ...asRecord(chartRec.params), ...params },
+      result: { ...chartResult, params: {
+        ...resultParams, ...params,
+        // The calculated natal chart carries the reference's degree/minute text.
+        // Requests use the verified coordinates; exports describe the actual chart.
+        lat: resultParams.lat ?? params.lat,
+        lon: resultParams.lon ?? params.lon,
+      } },
+    };
+  }, [props.chart, params]);
   const [body, setBody] = useState<BodyKey>("Saturn");
   const [count, setCount] = useState(5);
   const [retry, setRetry] = useState(0);
@@ -140,7 +153,7 @@ export function AstroExtraReturnsOriginalPanel(props: Props) {
     snapshotRevision: number;
   }>({ key: "", byBody: {}, pending: false, settled: false, snapshotRevision: 0 });
   const signature = sourceSignature(props.chart);
-  const birthKey = available ? JSON.stringify([params, signature, props.chart?.calculationId]) : "";
+  const birthKey = available ? JSON.stringify([params, signature, calcId]) : "";
   const requestKey = JSON.stringify([birthKey, body, count, retry]);
   const cached = useRef<{ key: string; byBody: Partial<Record<BodyKey, ReturnResult>> }>({ key: "", byBody: {} });
   const snapshotRevision = useRef(0);
@@ -170,7 +183,7 @@ export function AstroExtraReturnsOriginalPanel(props: Props) {
       const fetchResult = async (key: BodyKey, requestedCount: number) => {
         try {
           const request = {method: "planetreturn", params: { ...params, body: key, count: requestedCount }};
-          const result = await loadDirectionCalculation(props.chart?.calculationId, `predictive:planetreturn:${key}`, request,
+          const result = await loadDirectionCalculation(calcId, `predictive:planetreturn:${key}`, request,
             () => invokeAstroPredictiveNative<ReturnResult>("astro_predictive_native", request),
             {bypass: bypass && key === body, cacheable: value => completeReturns(value, key, requestedCount)});
           return result && Array.isArray(result.returns) && result.returns.length ? result : undefined;
@@ -205,45 +218,31 @@ export function AstroExtraReturnsOriginalPanel(props: Props) {
     if (!record) invalidateTechniqueSnapshot("extrareturns",signature);
   }, [available, requestKey, group, snapshotChart]);
 
-  useEffect(() => {
-    let disposed = false;
-    let activeToken = 0;
-    const refresh = async (event: Event) => {
-      const detail = (event as CustomEvent).detail;
-      if (detail?.module !== "extrareturns" || !available) return;
-      const token = ++snapshotRevision.current;
-      activeToken = token;
-      snapshotRefreshing.current = true;
-      invalidateTechniqueSnapshot("extrareturns",signature);
-      const results: Partial<Record<BodyKey, ReturnResult>> = {};
-      for (const key of SNAPSHOT_BODIES) {
-        try {
-          const request = {method: "planetreturn", params: { ...params, body: key, count: 5 }};
-          const result = await loadDirectionCalculation(props.chart?.calculationId, `predictive:planetreturn:${key}`, request,
-            () => invokeAstroPredictiveNative<ReturnResult>("astro_predictive_native", request),
-            {bypass: true, cacheable: value => completeReturns(value, key, 5)});
-          if (disposed || currentBirth.current !== birthKey || snapshotRevision.current !== token) return;
-          if (result && Array.isArray(result.returns) && result.returns.length > 0) results[key] = result;
-        } catch { /* Match the reference: omit only the failed body. */ }
-        if (disposed || currentBirth.current !== birthKey || snapshotRevision.current !== token) return;
-      }
-      cached.current = { key: birthKey, byBody: { ...results } };
-      const text = buildMinorSnapshotText("extrareturns", currentSnapshotChart.current, {}, results);
-      const record = saveMinorSnapshot("extrareturns", currentSnapshotChart.current, {}, results, {sourceSignature: signature});
-      snapshotRefreshing.current = false;
-      snapshotRevision.current++;
-      if (record) detail.snapshotText = text;
-    };
-    window.addEventListener("horosa:refresh-module-snapshot", refresh);
-    return () => {
-      disposed = true;
-      window.removeEventListener("horosa:refresh-module-snapshot", refresh);
-      if (activeToken && snapshotRevision.current === activeToken) {
-        snapshotRefreshing.current = false;
-        snapshotRevision.current++;
-      }
-    };
+  useRefreshModuleSnapshot("extrareturns", async (detail) => {
+    if (!available) return;
+    const token = ++snapshotRevision.current;
+    snapshotRefreshing.current = true;
+    invalidateTechniqueSnapshot("extrareturns", signature);
+    const results: Partial<Record<BodyKey, ReturnResult>> = {};
+    for (const key of SNAPSHOT_BODIES) {
+      try {
+        const request = { method: "planetreturn", params: { ...params, body: key, count: 5 } };
+        const result = await loadDirectionCalculation(calcId, `predictive:planetreturn:${key}`, request,
+          () => invokeAstroPredictiveNative<ReturnResult>("astro_predictive_native", request),
+          { bypass: true, cacheable: (value) => completeReturns(value, key, 5) });
+        if (currentBirth.current !== birthKey || snapshotRevision.current !== token) return;
+        if (result && Array.isArray(result.returns) && result.returns.length > 0) results[key] = result;
+      } catch { /* Match the reference: omit only the failed body. */ }
+      if (currentBirth.current !== birthKey || snapshotRevision.current !== token) return;
+    }
+    cached.current = { key: birthKey, byBody: { ...results } };
+    const text = buildMinorSnapshotText("extrareturns", currentSnapshotChart.current, {}, results);
+    const record = saveMinorSnapshot("extrareturns", currentSnapshotChart.current, {}, results, { sourceSignature: signature });
+    snapshotRefreshing.current = false;
+    snapshotRevision.current++;
+    if (record) detail.snapshotText = text;
   }, [available, birthKey]);
+  useEffect(() => () => { snapshotRefreshing.current = false; snapshotRevision.current++; }, [available, birthKey]);
 
   const currentGroup = group.key === requestKey;
   const current = currentGroup ? group.selected : undefined;
@@ -257,9 +256,9 @@ export function AstroExtraReturnsOriginalPanel(props: Props) {
         <p>第 n 回 = 该星从出生起走满 n 圈、回到本命黄经那一次；逆行年份同一回会经过本命黄经三次，逐次列出。常用：土返≈29.5 年（成熟/责任/结构转折）、木返≈12 年（扩展/机遇）、月交返≈18.6 年（关系/方向循环）。</p>
       </header>;
   const selector = <div data-workbench-settings="" className="extra-returns-selector">
-          <XQSelect ariaLabel="多重回归星体" selectClassName="extra-returns-trigger" value={body}
+          <FieldSelect ariaLabel="多重回归星体" selectClassName="extra-returns-trigger" value={body}
             options={BODIES.map((b) => ({value:b.key,label:`${b.label}（≈${b.period.replace("约", "")}）`}))} onChange={setBody}/>
-          <XQSelect ariaLabel="多重回归返回次数" selectClassName="extra-returns-trigger" value={count}
+          <FieldSelect ariaLabel="多重回归返回次数" selectClassName="extra-returns-trigger" value={count}
             options={COUNT_OPTIONS.map((n) => ({value:n,label:`前 ${n} 回`}))} onChange={setCount}/>
       </div>;
   const results = <>

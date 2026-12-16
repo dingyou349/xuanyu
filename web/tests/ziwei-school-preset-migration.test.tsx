@@ -2,7 +2,7 @@ import { describe, test, expect } from "vitest";
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { chooseSelectValue } from "./helpers/select";
-import { ZiWeiStudio } from "../src/components/result/ZiWeiStudio";
+import { ZiWeiStudio } from "../src/renderers/ziwei/ZiWeiStudio";
 import type { Chart } from "../src/types";
 import {
   ZIWEI_SCHOOL_PRESETS,
@@ -88,7 +88,23 @@ function presetToOptions(key: string): Record<string, unknown> {
   return { ...rest, sihuaSchool: sihua };
 }
 
+const openAllProSettings = () => {
+  const trigger = screen.queryByRole("button", { name: "紫微参数设置" });
+  if (trigger && !screen.queryByTestId("ziwei-settings-sidebar")) {
+    fireEvent.click(trigger);
+  }
+  const expandPro = screen.queryByRole("button", { name: /展开专业流派与传本算法/ });
+  if (expandPro) {
+    fireEvent.click(expandPro);
+  }
+  const allTab = screen.queryByRole("tab", { name: "全部" });
+  if (allTab && allTab.getAttribute("aria-selected") !== "true") {
+    fireEvent.click(allTab);
+  }
+};
+
 const pickPreset = (key: string) => {
+  openAllProSettings();
   chooseSelectValue("流派预设", key);
 };
 
@@ -181,6 +197,7 @@ describe("流派预设下拉：选档必须真的点亮该流派的开关", () =
 
   test("选档后下拉回显所选档，不回落成「自定义」", () => {
     render(<ZiWeiStudio chart={mockChart} />);
+    openAllProSettings();
     const select = screen.getByRole("combobox", { name: "流派预设" });
     for (const key of ["zhongzhou", "heluo", "ziyun", "shenshi", "toupai", "zhanyan", "quanshu"]) {
       pickPreset(key);

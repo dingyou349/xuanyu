@@ -1,10 +1,8 @@
 import React, { useState } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { expect, it } from "vitest";
 import { XQSegmented, XQSelect } from "../src/platform/fengshui/liqiXqUi";
 import { chooseSelectValue } from "./helpers/select";
-
-afterEach(cleanup);
 
 it("理气兼容控件保留选项原值类型、空值和分段单选语义", () => {
   const changes: unknown[] = [];

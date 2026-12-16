@@ -7,6 +7,7 @@ import {act,fireEvent,render,screen,waitFor,within} from '@testing-library/react
 import {__resetTechniqueSnapshots,loadTechniqueSnapshot,resolveTechniqueSnapshot} from '../src/ai/techniqueSnapshots';
 import {sourceSignature} from '../src/ai/pairContext';
 import {AstroZodiacalReleaseOriginalPanel} from '../src/direction/AstroZodiacalReleaseOriginalPanel';
+import {writeAstroWheelVisualStyle} from '../src/renderers/astro/astroWheelVisualStore';
 
 const backend=vi.hoisted(()=>({build:vi.fn(),calculate:vi.fn()}));
 vi.mock('../src/ai/original/predictive/zrSnapshot',async importOriginal=>{
@@ -25,7 +26,7 @@ const aries=fixtures.lists['Aries/0'];
 const response=(chart=natal)=>({params:{...chart.params,hsys:0},result:{...chart.result,params:{...chart.params,hsys:0}}});
 const treeLevel=(level:number)=>Array.from(document.querySelectorAll(`[role="treeitem"][aria-level="${level}"]`)) as HTMLElement[];
 beforeEach(()=>{
- localStorage.clear();__resetTechniqueSnapshots();backend.build.mockReset();backend.calculate.mockReset();
+ localStorage.clear();__resetTechniqueSnapshots();writeAstroWheelVisualStyle('classical');backend.build.mockReset();backend.calculate.mockReset();
  backend.calculate.mockResolvedValue(response());
  backend.build.mockImplementation(async(_call:any,opts:any)=>opts.sign==='Aries'?aries:
   opts.stopLevelIdx===0?fixtures.lists['Leo/0']:nodes);
@@ -51,18 +52,18 @@ describe('黄道星释参考页面',()=>{
   await waitFor(()=>expect(screen.getByLabelText('黄道星释整宫盘')
    .querySelector('svg')).toHaveAttribute('data-reference-palette','true'));
   const wheel=screen.getByLabelText('黄道星释整宫盘');
-  expect(wheel.querySelector('circle')?.getAttribute('stroke')).toBe('var(--theme-ring-stroke, #C2A05A)');
+  expect(wheel.querySelector('circle')?.getAttribute('stroke')).toBe('var(--theme-ring-stroke, #C6A772)');
   expect(wheel.querySelector('[data-zodiac-label="Aries"]')?.getAttribute('fill')).toBe('#ff6f58');
  });
  it('关闭星体随星座配色时，黄道星座环仍保留各星座颜色',async()=>{
-  localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,32,128,256,8192]));
+  localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,32,128,256,8192]));
   render(<AstroZodiacalReleaseOriginalPanel chart={natal}/>);
   await waitFor(()=>expect(screen.getByLabelText('黄道星释整宫盘')
    .querySelector('[data-zodiac-label="Aries"]')?.getAttribute('fill'))
    .toBe('#ff6f58'));
  });
  it('星座环的三分主星标记和参考盘一致，保留间距但不额外显示文字',async()=>{
-  localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,8,16,128,256,8192]));
+  localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,8,16,128,256,8192]));
   render(<AstroZodiacalReleaseOriginalPanel chart={natal}/>);
   await waitFor(()=>expect(screen.getByLabelText('黄道星释整宫盘').querySelectorAll('[data-zodiac-label="三"]')).toHaveLength(12));
   expect([...screen.getByLabelText('黄道星释整宫盘').querySelectorAll('[data-zodiac-label="三"]')].every(node=>node.textContent==='')).toBe(true);
@@ -133,7 +134,7 @@ describe('黄道星释参考页面',()=>{
   chooseSelectValue('黄道星释 AI L3 选择','3');
   await waitFor(()=>expect(loadTechniqueSnapshot('zodialrelease')?.content).toContain('输出某个L3下全部L4'));
   const detail:{module:string;snapshotText?:string}={module:'zodialrelease'};
-  act(()=>window.dispatchEvent(new CustomEvent('horosa:refresh-module-snapshot',{detail})));
+  act(()=>window.dispatchEvent(new CustomEvent('xuanyu:refresh-module-snapshot',{detail})));
   expect(detail.snapshotText).toBe(loadTechniqueSnapshot('zodialrelease')?.content);
   expect(detail.snapshotText).toContain('L1-2：');expect(detail.snapshotText).toContain('L2-3：');
   expect(detail.snapshotText).toContain('L3-4：');expect(detail.snapshotText).toContain('L4-1：');
@@ -144,7 +145,7 @@ describe('黄道星释参考页面',()=>{
   render(<AstroZodiacalReleaseOriginalPanel chart={chart}/>);
   await waitFor(()=>expect(loadTechniqueSnapshot('zodialrelease')?.content).toContain('经纬度：120e00 30n00'));
   const detail:{module:string;snapshotText?:string}={module:'zodialrelease'};
-  act(()=>window.dispatchEvent(new CustomEvent('horosa:refresh-module-snapshot',{detail})));
+  act(()=>window.dispatchEvent(new CustomEvent('xuanyu:refresh-module-snapshot',{detail})));
   expect(detail.snapshotText).toContain('经纬度：120e00 30n00');
  });
  it('新基点不会被旧的迟到请求覆盖',async()=>{
@@ -175,7 +176,7 @@ describe('黄道星释参考页面',()=>{
   expect(loadTechniqueSnapshot('zodialrelease')?.content).toBe(prior);
   expect(resolveTechniqueSnapshot('zodialrelease')).toBeNull();
   const pending:{module:string;snapshotText?:string}={module:'zodialrelease'};
-  act(()=>window.dispatchEvent(new CustomEvent('horosa:refresh-module-snapshot',{detail:pending})));
+  act(()=>window.dispatchEvent(new CustomEvent('xuanyu:refresh-module-snapshot',{detail:pending})));
   expect(pending.snapshotText).toBeUndefined();
   expect(loadTechniqueSnapshot('zodialrelease')?.content).toBe(prior);
   await act(async()=>{resolveNext(aries);await Promise.resolve();});
@@ -218,7 +219,7 @@ describe('黄道星释参考页面',()=>{
   expect(loadTechniqueSnapshot('zodialrelease')?.content).toBe(prior);
   expect(resolveTechniqueSnapshot('zodialrelease')).toBeNull();
   const pending:{module:string;snapshotText?:string}={module:'zodialrelease'};
-  act(()=>window.dispatchEvent(new CustomEvent('horosa:refresh-module-snapshot',{detail:pending})));
+  act(()=>window.dispatchEvent(new CustomEvent('xuanyu:refresh-module-snapshot',{detail:pending})));
   expect(pending.snapshotText).toBeUndefined();
   fail=false;
   fireEvent.click(screen.getByRole('button',{name:'重试计算'}));

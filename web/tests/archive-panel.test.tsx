@@ -46,7 +46,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  localStorage.clear();
 });
 
 describe("档案面板：回收站 / 标签 / 置顶 / 技法备注 / 恢复上次", () => {

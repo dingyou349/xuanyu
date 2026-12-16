@@ -1,34 +1,61 @@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Button as ShadcnButton } from "@/components/ui/button";
-import React, { Component, createRef, type ReactNode } from "react";
+import React, { Component, createRef, type ComponentType, type ReactNode } from "react";
 import { DateTime } from "./dateTime";
 import { parseCivilInputDate } from "../platform/calendar/civilCalendar";
 import { PlanetariumLayersPanel } from "../renderers/planetarium/PlanetariumLayersPanel";
+import type { BabylonWindow } from "./babylonTypes";
+import type {
+	InitialObservationSnapshot,
+	ObserverOverride,
+	PlanetariumBabylonProps,
+	PlanetariumChartParams,
+	PlanetariumFields,
+} from "./planetariumTypes";
+import "../components/observatory/observatory-hud.css";
 import "./planetarium.css";
 
 export interface PlanetariumMainProps {
 	active?: boolean;
 	height?: number | string;
-	fields?: Record<string, any>;
-	fieldsAry?: any[];
-	chartParams?: {
-		date?: string;
-		time?: string;
-		latitude?: number;
-		longitude?: number;
-		zone?: string;
-		[key: string]: any;
-	};
+	fields?: PlanetariumFields;
+	fieldsAry?: unknown[];
+	chartParams?: PlanetariumChartParams;
 	theme?: string;
-	[key: string]: any;
+	[key: string]: unknown;
 }
 
+interface PlanetariumSceneInstance {
+	state?: {
+		time?: DateTime;
+		observerOverride?: ObserverOverride | null;
+		magLimit?: number;
+	};
+}
+
+type PlanetariumSceneComponent = ComponentType<PlanetariumBabylonProps> & {
+	supportsIntegratedViewSwitch?: boolean;
+};
+
 interface PlanetariumMainState {
-	LoadedComponent: any;
+	LoadedComponent: PlanetariumSceneComponent | null;
 	loadError: string | null;
 	runtimeLoadMs: number;
-	/** 视图：原版 3D 场景（默认）／七图层 2D 天图（真实数据面板，见 renderers/planetarium） */
+	/** 视图：3D 星空场景（默认）／七图层 2D 天图（真实数据面板，见 renderers/planetarium） */
 	viewMode: "scene" | "layers";
+}
+
+interface NormalizedPlanetariumFields extends PlanetariumFields {
+	lat: { value: number | string };
+	lon: { value: number | string };
+	gpsLat: { value: number | string };
+	gpsLon: { value: number | string };
+	name: { value: string };
+	pos: { value: string };
+	hsys: { value: number };
+	date: { value: { year: number; month: number; date: number; ad: number } };
+	time: { value: DateTime };
+	zone: { value: string };
 }
 
 // Multiple mounted entrances share the same in-flight script request.
@@ -36,10 +63,10 @@ let babylonRuntimeInFlight: Promise<void> | null = null;
 
 export class PlanetariumMain extends Component<PlanetariumMainProps, PlanetariumMainState> {
 	private mounted = false;
-	private sceneRef = createRef<any>();
+	private sceneRef = createRef<PlanetariumSceneInstance>();
 	private normalizedKey: string | null = null;
-	private normalizedFields: Record<string, any> | null = null;
-	private observationSnapshot: { key: string; time: any; observerOverride: any; magLimit: number } | null = null;
+	private normalizedFields: NormalizedPlanetariumFields | null = null;
+	private observationSnapshot: InitialObservationSnapshot | null = null;
 
 	constructor(props: PlanetariumMainProps) {
 		super(props);
@@ -76,17 +103,22 @@ export class PlanetariumMain extends Component<PlanetariumMainProps, Planetarium
 		const started = Date.now();
 		if (this.state.loadError) this.setState({ loadError: null });
 		Promise.all([this.loadBabylonRuntime(), import("./PlanetariumBabylon")])
-			.then(([, mod]: [void, any]) => {
+			.then(([, mod]) => {
 				if (!this.mounted || this.props.active === false) {
 					return;
 				}
+				const modRecord = mod as {
+					default?: PlanetariumSceneComponent;
+					PlanetariumBabylon?: PlanetariumSceneComponent;
+				};
+				const LoadedComponent = modRecord.default || modRecord.PlanetariumBabylon || null;
 				this.setState({
-					LoadedComponent: mod.default || mod.PlanetariumBabylon || mod,
+					LoadedComponent,
 					loadError: null,
 					runtimeLoadMs: Date.now() - started,
 				});
 			})
-			.catch((err) => {
+			.catch((err: unknown) => {
 				if (!this.mounted || this.props.active === false) {
 					return;
 				}
@@ -98,12 +130,12 @@ export class PlanetariumMain extends Component<PlanetariumMainProps, Planetarium
 	}
 
 	loadBabylonRuntime(): Promise<void> {
-		if (typeof window !== "undefined" && (window as any).BABYLON) {
+		if (typeof window !== "undefined" && (window as BabylonWindow).BABYLON) {
 			return Promise.resolve();
 		}
 		if (babylonRuntimeInFlight) return babylonRuntimeInFlight;
 		const pending = new Promise<void>((resolve, reject) => {
-			const existing = document.querySelector<HTMLScriptElement>('script[data-horosa-babylon="1"]');
+			const existing = document.querySelector<HTMLScriptElement>('script[data-xuanyu-babylon="1"]');
 			const script = existing || document.createElement("script");
 			const cleanup = () => {
 				script.removeEventListener("load", onLoad);
@@ -115,24 +147,25 @@ export class PlanetariumMain extends Component<PlanetariumMainProps, Planetarium
 				reject(new Error("Failed to load /vendor/babylon/babylon.js"));
 			};
 			const onLoad = () => {
-				if (!(window as any).BABYLON) return onError();
+				if (!(window as BabylonWindow).BABYLON) return onError();
 				cleanup();
 				resolve();
 			};
 			script.addEventListener("load", onLoad);
 			script.addEventListener("error", onError);
 			if (!existing) {
-				const base = (import.meta as any).env?.BASE_URL || "./";
+				const metaEnv = (import.meta as ImportMeta & { env?: { BASE_URL?: string } }).env;
+				const base = metaEnv?.BASE_URL || "./";
 				script.src = `${base.replace(/\/$/, "")}/vendor/babylon/babylon.js`;
 				script.async = true;
 				script.defer = true;
-				script.setAttribute("data-horosa-babylon", "1");
+				script.setAttribute("data-xuanyu-babylon", "1");
 				document.head.appendChild(script);
 			}
 		});
 		babylonRuntimeInFlight = pending.then(
 			() => { babylonRuntimeInFlight = null; },
-			(error) => { babylonRuntimeInFlight = null; throw error; },
+			(error: unknown) => { babylonRuntimeInFlight = null; throw error; },
 		);
 		return babylonRuntimeInFlight;
 	}
@@ -142,21 +175,21 @@ export class PlanetariumMain extends Component<PlanetariumMainProps, Planetarium
 	}
 
 	// Normalize incoming chartParams or fields to standard fields expected by Babylon
-	getNormalizedFields(): Record<string, any> {
+	getNormalizedFields(): NormalizedPlanetariumFields {
 		const { fields, chartParams } = this.props;
 		const cp = chartParams || {};
 		const lat = cp.latitude !== undefined ? cp.latitude : (fields?.lat?.value ?? 39.9042);
 		const lon = cp.longitude !== undefined ? cp.longitude : (fields?.lon?.value ?? 116.4074);
 		const dateStr = cp.date || (typeof fields?.date?.value === "string" ? fields.date.value : "2026-10-07");
 		const timeStr = cp.time || (typeof fields?.time?.value === "string" ? fields.time.value : "12:00:00");
-		const zoneStr = cp.zone || fields?.zone?.value || "+08:00";
-		const name = cp.name || fields?.name?.value || "观测地";
-		const pos = cp.pos || cp.cityName || cp.place || fields?.pos?.value || "北京";
-		const hsys = cp.hsys !== undefined ? cp.hsys : (fields?.hsys?.value ?? 1);
+		const zoneStr = cp.zone || (typeof fields?.zone?.value === "string" ? fields.zone.value : "+08:00");
+		const name = cp.name || (typeof fields?.name?.value === "string" ? fields.name.value : "观测地");
+		const pos = cp.pos || cp.cityName || cp.place || (typeof fields?.pos?.value === "string" ? fields.pos.value : "北京");
+		const hsys = cp.hsys !== undefined ? cp.hsys : (typeof fields?.hsys?.value === "number" ? fields.hsys.value : 1);
 		const key = JSON.stringify([lat, lon, dateStr, timeStr, zoneStr, name, pos, hsys]);
 		if (key === this.normalizedKey && this.normalizedFields) return this.normalizedFields;
 
-		const civilDate = parseCivilInputDate(dateStr) ?? {year:2026, month:10, day:7};
+		const civilDate = parseCivilInputDate(dateStr) ?? { year: 2026, month: 10, day: 7 };
 		const [hh, mm, ss] = timeStr.split(":").map(Number);
 
 		const dt = new DateTime({
@@ -200,8 +233,8 @@ export class PlanetariumMain extends Component<PlanetariumMainProps, Planetarium
 			if (scene?.state?.time) {
 				this.getNormalizedFields();
 				this.observationSnapshot = {
-					key: this.normalizedKey!,
-					time: scene.state.time.clone ? scene.state.time.clone() : scene.state.time,
+					key: this.normalizedKey ?? undefined,
+					time: typeof scene.state.time.clone === "function" ? scene.state.time.clone() : scene.state.time,
 					observerOverride: scene.state.observerOverride ? { ...scene.state.observerOverride } : null,
 					magLimit: scene.state.magLimit,
 				};
@@ -210,17 +243,23 @@ export class PlanetariumMain extends Component<PlanetariumMainProps, Planetarium
 		this.setState({ viewMode });
 	};
 
-	private currentObservation() {
+	private currentObservation(): InitialObservationSnapshot | null {
 		this.getNormalizedFields();
 		return this.observationSnapshot?.key === this.normalizedKey ? this.observationSnapshot : null;
 	}
 
-	/** 视图切换：3D 星空（原版场景）／七图层天图（真实数据 2D 面板）。 */
-	renderViewSwitch(): ReactNode {
+	/** 视图切换：3D 星空／七图层天图（真实数据 2D 面板）。 */
+	renderViewSwitch(placement: "floating" | "embedded" = "floating"): ReactNode {
 		const mode = this.state.viewMode;
 		return (
-			<RadioGroup<"scene" | "layers"> liquidTabs className="planetarium-view-switch flex" aria-label="天文馆视图"
-				value={mode} onValueChange={this.changeView}>
+			<RadioGroup<"scene" | "layers">
+				liquidTabs
+				data-canvas-glass="dense"
+				className={`planetarium-view-switch${placement === "embedded" ? " is-in-hud" : ""} flex w-max`}
+				aria-label="天文馆视图"
+				value={mode}
+				onValueChange={this.changeView}
+			>
 				<RadioGroupItem variant="segment" nativeButton render={<button type="button" />}
 					value="scene"
 					className={mode === "scene" ? "is-on" : ""}
@@ -237,19 +276,19 @@ export class PlanetariumMain extends Component<PlanetariumMainProps, Planetarium
 		);
 	}
 
-	/** 七图层 2D 天图：真实数据来自 Rust（chart3d/命盘/派生盘）+ 原版图层代码；缺来源显式未取数。 */
+	/** 七图层 2D 天图：真实星历与盘面数据面板，缺失来源显式标注。 */
 	renderLayersView(): ReactNode {
 		const effectiveFields = this.getNormalizedFields();
 		const observation = this.currentObservation();
 		const time = observation?.time ?? effectiveFields.time.value;
 		const location = observation?.observerOverride;
-		const chartParams = {
+		const chartParams: PlanetariumChartParams = {
 			...this.props.chartParams,
 			date: time.format("YYYY-MM-DD"),
 			time: time.format("HH:mm:ss"),
 			zone: time.zone,
-			latitude: location?.gpsLat ?? effectiveFields.gpsLat.value,
-			longitude: location?.gpsLon ?? effectiveFields.gpsLon.value,
+			latitude: Number(location?.gpsLat ?? effectiveFields.gpsLat.value),
+			longitude: Number(location?.gpsLon ?? effectiveFields.gpsLon.value),
 			pos: location?.label ?? effectiveFields.pos.value,
 			name: effectiveFields.name.value,
 			hsys: effectiveFields.hsys.value,
@@ -259,7 +298,7 @@ export class PlanetariumMain extends Component<PlanetariumMainProps, Planetarium
 				? this.props.height
 				: 520;
 		return (
-			<div className="horosa-planetarium-page planetarium-layers-view" data-theme={this.props.theme}>
+			<div className="xuanyu-planetarium-page planetarium-layers-view" data-theme={this.props.theme}>
 				{this.renderViewSwitch()}
 				<PlanetariumLayersPanel
 					active={this.props.active !== false}
@@ -283,7 +322,7 @@ export class PlanetariumMain extends Component<PlanetariumMainProps, Planetarium
 		const LoadedComponent = this.state.LoadedComponent;
 		if (this.state.loadError) {
 			return (
-				<div className="horosa-planetarium-page horosa-planetarium-loading" data-theme={this.props.theme}>
+				<div className="xuanyu-planetarium-page xuanyu-planetarium-loading" data-theme={this.props.theme}>
 					{this.renderViewSwitch()}
 					<div className="planetarium-error-card" role="alert">
 						<div>{this.state.loadError}</div>
@@ -296,7 +335,7 @@ export class PlanetariumMain extends Component<PlanetariumMainProps, Planetarium
 		}
 		if (!LoadedComponent) {
 			return (
-				<div className="horosa-planetarium-page horosa-planetarium-loading" data-theme={this.props.theme}>
+				<div className="xuanyu-planetarium-page xuanyu-planetarium-loading" data-theme={this.props.theme}>
 					{this.renderViewSwitch()}
 					<div className="planetarium-loading-indicator">
 						<div className="planetarium-spinner" />
@@ -308,14 +347,19 @@ export class PlanetariumMain extends Component<PlanetariumMainProps, Planetarium
 		}
 
 		const effectiveFields = this.getNormalizedFields();
+		const integratesViewSwitch = Boolean(LoadedComponent.supportsIntegratedViewSwitch);
+		const SceneComponent = LoadedComponent as ComponentType<
+			PlanetariumBabylonProps & { ref?: React.Ref<PlanetariumSceneInstance> }
+		>;
 		return (
-			<div className="horosa-planetarium-wrapper" data-theme={this.props.theme}>
-				{this.renderViewSwitch()}
-				<LoadedComponent
+			<div className="xuanyu-planetarium-wrapper" data-theme={this.props.theme}>
+				{!integratesViewSwitch ? this.renderViewSwitch() : null}
+				<SceneComponent
 					{...this.props}
 					ref={this.sceneRef}
 					fields={effectiveFields}
 					initialObservation={this.currentObservation()}
+					viewSwitch={integratesViewSwitch ? this.renderViewSwitch("embedded") : undefined}
 					active={true}
 					runtimeLoadMs={this.state.runtimeLoadMs}
 				/>
@@ -323,5 +367,3 @@ export class PlanetariumMain extends Component<PlanetariumMainProps, Planetarium
 		);
 	}
 }
-
-export default PlanetariumMain;

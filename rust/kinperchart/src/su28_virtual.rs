@@ -17,7 +17,7 @@
 //!   28 宿原星 `decl = eqlist[1]`（取数用**出生 jd**，立春 jd 只用于 Alkaid RA）。
 use serde_json::{json, Value};
 
-use horosa_ephe::{civil_calendar, EphemerisSession, SPEED, SWIEPH};
+use xuanyu_ephe::{civil_calendar, EphemerisSession, SPEED, SWIEPH};
 
 use crate::su28::{
     su28_anchor_of, su28_total_deg, LI_CUN_SU, SU28_ANCHOR, SU28_ANIMAL, SU28_NAME, SU28_WU_XING,
@@ -30,10 +30,7 @@ use std::collections::HashMap;
 const SEDEFAULT_FLAG: i32 = SWIEPH | SPEED;
 /// `SEFLG_EQUATORIAL`（`swe.py:35` 区段常量；Rust 侧同名 2048）。
 const EQUATORIAL: i32 = 2048;
-const SIGNS: [&str; 12] = [
-    "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius",
-    "Capricorn", "Aquarius", "Pisces",
-];
+use crate::dignities::SIGN_LIST as SIGNS;
 
 /// `astrostudy/helper.py::distance`：`(ang1 - ang2 + 180) % 360 - 180`（有符号最短弧）。
 fn distance(ang1: f64, ang2: f64) -> f64 {
@@ -110,7 +107,7 @@ pub(crate) fn zone_hours(zone: Option<&str>) -> Result<f64, String> {
 fn chart_year(base: &PerChart) -> Result<i32, String> {
     // Reuse the effective historical year used by this chart itself.
     if base.params().get("date").and_then(Value::as_str).is_some() {
-        if let Ok(time) = horosa_ephe::chart_parameters::chart_time(base.params()) {
+        if let Ok(time) = xuanyu_ephe::chart_parameters::chart_time(base.params()) {
             return Ok(time.year);
         }
     }
@@ -131,8 +128,8 @@ struct RawSu28Decls {
 }
 
 fn sidereal_key(base: &PerChart) -> Option<(i32, f64, f64)> {
-    if horosa_ephe::chart_parameters::is_sidereal(base.params()) {
-        let mode = horosa_ephe::chart_parameters::ayanamsa(base.params()).1;
+    if xuanyu_ephe::chart_parameters::is_sidereal(base.params()) {
+        let mode = xuanyu_ephe::chart_parameters::ayanamsa(base.params()).1;
         Some((mode.mode, mode.t0, mode.ayan_t0))
     } else {
         None
@@ -188,9 +185,9 @@ fn su28_virtual_inner(base: &PerChart, raw: Option<&RawSu28Decls>) -> Result<Val
     // 当前 flatlib/ephem/swe.py 的 equatorialFlags（366-370 行）在取恒星
     // 赤经赤纬时清除 SIDEREAL，sweFixedStarSu28（600-606 行）也走该路径。
     // 保留恒星盘会话的 ayanamsa，以匹配同一次盘计算的其他星历调用。
-    let sidereal = horosa_ephe::chart_parameters::is_sidereal(base.params());
+    let sidereal = xuanyu_ephe::chart_parameters::is_sidereal(base.params());
     let session = if sidereal {
-        let (_, mode) = horosa_ephe::chart_parameters::ayanamsa(base.params());
+        let (_, mode) = xuanyu_ephe::chart_parameters::ayanamsa(base.params());
         EphemerisSession::new(Some(mode))?
     } else {
         EphemerisSession::new(None)?
@@ -260,6 +257,15 @@ fn su28_virtual_inner(base: &PerChart, raw: Option<&RawSu28Decls>) -> Result<Val
         }));
         let su_len = SU_DEG[name_index] / total * 360.0;
         startdeg = (startdeg + su_len) % 360.0;
+    }
+    if base.position().0 < 0.0
+        && xuanyu_western::western_objects::source_truthy(base.params().get("southchart")) {
+        for star in &mut out {
+            let lon = (star["lon"].as_f64().unwrap() + 180.0).rem_euclid(360.0);
+            star["lon"] = json!(lon);
+            star["sign"] = json!(SIGNS[(lon / 30.0) as usize]);
+            star["signlon"] = json!(lon % 30.0);
+        }
     }
     out.sort_by(|a, b| {
         a["ra"]

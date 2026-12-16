@@ -14,7 +14,7 @@ vi.mock("../src/platform/tauriBridge",()=>({
   isTauri:()=>native.enabled,invokeUniversalBackendRpc:native.invoke,
   calculateChartNative:native.chart
 }));
-vi.mock("../src/renderers/AstroWheel",()=>({AstroWheel:({chartData}:any)=>
+vi.mock("../src/renderers/astro/AstroWheel",()=>({AstroWheel:({chartData}:any)=>
   React.createElement('span',{'data-testid':'sidereal-native-wheel',
     'data-wheel-label':chartData?.name||''})}));
 
@@ -111,7 +111,7 @@ describe("界推运以上升时值表真实分配",()=>{
   });
   it("外部出生资料不同于已排本命盘时不发送旧上升点",()=>{
     render(<AstroTermDistributionsPanel chart={natal} chartParams={{date:'2001/01/01'}}/>);
-    expect(screen.getByRole('status')).toHaveTextContent(/本命出生日期与已排星盘不一致/);
+    expect(screen.getByRole('status')).toHaveTextContent(/本命出生日期与当前星盘不一致/);
     expect(native.invoke).not.toHaveBeenCalled();
   });
   it("参与星显示紫气等中文名称",async()=>{
@@ -392,7 +392,7 @@ describe("恒星推运为恒星制三次推运而非写死吠陀表",()=>{
     render(<AstroSiderealProgressionPanel chart={natal}
       chartParams={{date:'2000/02/01',time:'12:00:00',zone:'+08:00',
         lat:'39n54',lon:'116e24',hsys:0}}/>);
-    expect(screen.getByRole('status')).toHaveTextContent(/本命出生日期与已排星盘不一致/);
+    expect(screen.getByRole('status')).toHaveTextContent(/本命出生日期与当前星盘不一致/);
     expect(native.invoke).not.toHaveBeenCalled();
     expect(native.chart).not.toHaveBeenCalled();
   });
@@ -486,9 +486,12 @@ describe("行星弧以弧源次限位移真实旋转全盘",()=>{
 
 describe("星运技法导航项数量",()=>{
  it("桌面恒星推运入口使用参考端双盘工作区",async()=>{
-  render(<AstroDirectBoard chart={natal}/>);
-  fireEvent.click(screen.getAllByTitle("恒星黄道与二十七宿向运")[0]);
-  expect(await screen.findByLabelText("恒星推运面板")).toBeTruthy();
+  vi.stubGlobal("matchMedia",(query:string)=>({media:query,matches:query.includes("min-width: 1024px"),addEventListener:vi.fn(),removeEventListener:vi.fn(),addListener:vi.fn(),removeListener:vi.fn(),dispatchEvent:vi.fn()}));
+  try{
+   render(<AstroDirectBoard chart={natal}/>);
+   fireEvent.click(screen.getAllByTitle("恒星黄道与二十七宿向运")[0]);
+   expect(await screen.findByLabelText("恒星推运面板")).toBeTruthy();
+  }finally{vi.unstubAllGlobals();}
  });
  it("工具条与提示按实际注册页签动态显示，不再使用过期的25/26项",()=>{
   render(<AstroDirectBoard chart={natal}/>);
@@ -506,8 +509,11 @@ describe("三个星运页签已接原生面板",()=>{
     ["界分主星与分配星流年","界推运"],
     ["各大行星象征度数弧推进","行星弧向运"],
   ])("%s → %s",async(desc,label)=>{
-    render(<AstroDirectBoard chart={natal}/>);
-    fireEvent.click(screen.getAllByTitle(desc)[0]);
-    expect(await screen.findByLabelText(label, label === "界推运" ? {selector: ".direction-distributions"} : {})).toBeTruthy();
+    vi.stubGlobal("matchMedia",(query:string)=>({media:query,matches:query.includes("min-width: 1024px"),addEventListener:vi.fn(),removeEventListener:vi.fn(),addListener:vi.fn(),removeListener:vi.fn(),dispatchEvent:vi.fn()}));
+    try{
+      render(<AstroDirectBoard chart={natal}/>);
+      fireEvent.click(screen.getAllByTitle(desc)[0]);
+      expect(await screen.findByLabelText(label, label === "界推运" ? {selector: ".direction-distributions"} : {})).toBeTruthy();
+    }finally{vi.unstubAllGlobals();}
   });
 });

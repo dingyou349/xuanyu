@@ -3,6 +3,23 @@
 本目录包含通用审计工具和按技法、版本命名的对照脚本。本节介绍无需后端或
 Playwright、基于本机 Chrome（headless）和 CDP 的移动端布局探针。
 
+## 本地后端的活动版本回放
+
+参考端更新先运行 `pnpm backend:sync plan`。本地改动可用 `pnpm backend:sync dev --file <仓库内路径>`，或用 `--since <提交>` 纳入该提交以来的工作区变更和未跟踪文件。加 `--run --candidate <服务程序>` 执行选中回放。有状态入口使用独立的有状态套件，人工复核项会单独列出。[后端同步与维护方案](../../docs/architecture/backend-reference-sync.md)
+
+Windows 在主工作区运行，复用已有的 Rust 服务程序和星阙发行版录制。默认完整回放；`--source-id` 可重复传入，单独复查指定入口。工具在本机 18901 端口启动临时服务，校验进程、程序摘要及合成数据库路径，结束后回收服务和数据库。
+
+```powershell
+python -B scripts/audit/replay-active-techniques.py --prepare-only
+python -B scripts/audit/replay-active-techniques.py --candidate target/debug/xuanyu-server.exe
+```
+
+`scripts/audit/manifests/backend-active-release.json` 指定参考提交、原始清单和录制摘要。`techniqueReplay` 将该发行版的源码位置与当前逐入口审核的范围关联。新增入口、路由变更、重复登记、缺少录制或超出预期的用例数，都会在本地对照时报出。管理或有状态接口单独审核；有状态回放使用 `reference-stateful`。提供 `--candidate-sha256` 可限定所有分批回放使用同一可执行文件。每个版本的验收输入按内容摘要复用；日常回放只保存差异详情。完整工作流使用活动版本清单固定的输入摘要，专项仍可重放历史版本。
+
+升级时先用 `reference-backend-inventory.py` 的版本差异检查确认受影响入口，再从原版服务重录、复核状态码和完整回包。更新来源清单和录制后审阅范围与组合输入摘要，再运行全量。命令、验收范围和原始证据见[星阙 3.15 后端核对记录](../../docs/verification/2026-11-28-backend-v315-recapture.md)。
+
+录制器从[唯一参考目录](../../AGENTS.md#后端技法结果的唯一参考标准)读取 `HOROSA_PROJECT_DIR.txt`，核对计划中的源码路径和 Git 提交。干净检出缺少指针时，使用该目录下 `local/workspace` 中唯一包含 Java、Python 和 UI 源码的项目。活动回放逐份核对录制与库存的来源路径，指定目录在本机时还核对该提交以来受 Git 跟踪的源码和运行文件。离线回放验证固定版本的录制。参考进程和运行包身份沿用各录制的核对记录。
+
 ## 前置
 
 1. 启动 dev server（仓库根目录）：
@@ -10,7 +27,7 @@ Playwright、基于本机 Chrome（headless）和 CDP 的移动端布局探针�
    cd web; pnpm dev     # http://127.0.0.1:5173
    ```
 2. Chrome 默认路径 `C:\Program Files\Google\Chrome\Application\chrome.exe`，
-   可用 `--chrome` 或环境变量 `HOROSA_CHROME` 覆盖。
+   可用 `--chrome` 或环境变量 `XUANYU_CHROME` 覆盖。
 
 ## 单次探针：ui-probe.mjs
 
@@ -55,7 +72,7 @@ node scripts/audit/ui-probe.mjs --url ... --eval-file my-measure.js
 
 ### 强制离线模式
 
-`scripts/audit/force-offline.js` 把 `window.HOROSA_API_BASE_URL` 指向必然拒绝连接的端口，
+`scripts/audit/force-offline.js` 把 `window.XUANYU_API_BASE_URL` 指向必然拒绝连接的端口，
 使 `publicApi` 走 `platform/offlineCalculationEngine`：
 
 - 模块目录变成 `COMPLETE_MODULE_DIRECTORY` 全量 61 项（而不是后端不可用时的 3 项兜底）；
@@ -108,15 +125,7 @@ node scripts/audit/sweep.mjs --widths 768 --desktop --out ...
 [`lib/reference-client.mjs`](lib/reference-client.mjs)。脚本以仓库根目录为工作目录，
 运行前应阅读对应验证记录中的参考版本、服务地址和环境变量；部分脚本还依赖本机参考工程。
 
-黄道星释的主要入口：
-
-| 范围 | 脚本 | 说明 |
-|---|---|---|
-| 后端运期 | [`direction-zr-backend-v313.mjs`](direction-zr-backend-v313.mjs) | 固定样本的参考服务与本端原生结果对照；包含本机参考工程路径。 |
-| 浏览器及 AI | [`direction-zr-v313-browser.mjs`](direction-zr-v313-browser.mjs) | 对照运期树、基点和 AI 快照；覆盖范围受运行参数限制。 |
-| AI 选择覆盖 | [`direction-zr-coverage-v313.mjs`](direction-zr-coverage-v313.mjs) | 读取浏览器探针保存的选择记录，再与参考树核对；需先运行浏览器探针。 |
-| 树的键盘与交互 | [`direction-zr-tree-keyboard-v313.mjs`](direction-zr-tree-keyboard-v313.mjs)、[`direction-zr-tree-interaction-v313.mjs`](direction-zr-tree-interaction-v313.mjs) | 分别检查键盘操作，以及鼠标、悬停和滚动。 |
-| 切页保留 | [`direction-zr-revisit-v313.mjs`](direction-zr-revisit-v313.mjs) | 对照切离并返回星释时的状态。 |
+黄道星释的主要入口原 `v3.13` 对照探针（`direction-zr-*-v313*.mjs`）已清理，需要时可由 Git 历史找回。
 
 布局、图形、标题、单选项等其他探针及其实际验证范围见
 [验证记录索引](../../docs/verification/README.md)。对照脚本需要参考端和本端服务；

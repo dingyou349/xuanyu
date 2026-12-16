@@ -1,7 +1,13 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { XQModal } from "../src/components/xq-ui";
-import { requestBrowserDownloadConsent } from "../src/platform/browserCalculationDownloads";
+import { AppModal } from "../src/components/shared";
+import {
+  checkBrowserEngineUpdate,
+  prepareBrowserEngineUpdate,
+  requestBrowserDownloadConsent,
+  requestEnginePersistentStorage,
+  verifyBrowserCalculationCache,
+} from "../src/platform/browserCalculationDownloads";
 import { AppShell } from "../src/shell/AppShell";
 import { GlobalSettingsDialog } from "../src/shell/GlobalSettingsDialog";
 import { ProfileSettings } from "../src/pages/profile/ProfileSettings";
@@ -22,6 +28,10 @@ const localEngine = vi.hoisted(() => {
     inspect: vi.fn(),
     download: vi.fn(),
     remove: vi.fn(),
+    verify: vi.fn(),
+    checkUpdate: vi.fn(),
+    prepareUpdate: vi.fn(),
+    persistStorage: vi.fn(),
     getProgress: () => progress,
     subscribe: (listener: () => void) => {
       listeners.add(listener);
@@ -45,6 +55,10 @@ vi.mock("../src/platform/browserCalculationDownloads", async importOriginal => {
     inspectBrowserCalculationCache: localEngine.inspect,
     downloadBrowserCalculationCache: localEngine.download,
     removeBrowserCalculationCache: localEngine.remove,
+    verifyBrowserCalculationCache: localEngine.verify,
+    checkBrowserEngineUpdate: localEngine.checkUpdate,
+    prepareBrowserEngineUpdate: localEngine.prepareUpdate,
+    requestEnginePersistentStorage: localEngine.persistStorage,
     getBrowserDownloads: localEngine.getProgress,
     subscribeBrowserDownloads: (listener: () => void) => {
       const unsubscribeProgress = localEngine.subscribe(listener);
@@ -76,6 +90,10 @@ beforeEach(() => {
   localEngine.inspect.mockReset().mockResolvedValue(initialCache);
   localEngine.download.mockReset();
   localEngine.remove.mockReset();
+  localEngine.verify.mockReset();
+  localEngine.checkUpdate.mockReset();
+  localEngine.prepareUpdate.mockReset();
+  localEngine.persistStorage.mockReset();
   localEngine.publish([]);
 });
 
@@ -85,7 +103,7 @@ describe("浏览器本地计算资源", () => {
     const chart = screen.getByRole("button", { name: "排盘表单" });
     chart.focus();
     const controller = new AbortController();
-    const ask = () => requestBrowserDownloadConsent("core", { bytes: 8 * mb, files: ["engine/horosa.wasm"] }, controller.signal);
+    const ask = () => requestBrowserDownloadConsent("core", { bytes: 8 * mb, files: ["engine/xuanyu.wasm"] }, controller.signal);
     let approval!: Promise<boolean | undefined>;
     try {
       act(() => { approval = ask(); });
@@ -139,9 +157,9 @@ describe("浏览器本地计算资源", () => {
     function chart(open: boolean) {
       return <>
         {shell()}
-        <XQModal open={open} title="高级排盘">
+        <AppModal open={open} title="高级排盘">
           <button type="button">选择日期</button>
-        </XQModal>
+        </AppModal>
       </>;
     }
 
@@ -232,5 +250,76 @@ describe("浏览器本地计算资源", () => {
     fireEvent.click(within(history).getByRole("button", { name: /下载/ }));
     expect(await within(history).findByRole("alert")).toHaveTextContent(message);
     await waitFor(() => expect(within(history).getByRole("button", { name: /下载/ })).toBeEnabled());
+  });
+
+  it("支持完整性校验、开启防清理保护，以及检查更新后增量预下载新版引擎", async () => {
+    localEngine.inspect.mockResolvedValue({
+      ...initialCache,
+      engineVersion: "wasm+1234567890abcdef",
+      storagePersisted: false,
+      availableDelta: { fromSha256: "b".repeat(64), patchBytes: 2 * mb, fullBytes: 10 * mb, savedBytes: 8 * mb },
+      files: [{ url: "engine/test-xuanyu.wasm", name: "核心计算引擎", group: "core", size: 8 * mb, sha256: "a".repeat(64), state: "missing" }],
+    });
+    localEngine.persistStorage.mockResolvedValue(true);
+    localEngine.verify.mockResolvedValue({
+      available: true,
+      checkedFiles: 2,
+      validFiles: 1,
+      missingFiles: 0,
+      corruptedFiles: 1,
+      wasmValid: false,
+      checkedAt: Date.now(),
+      files: [],
+    });
+    const remoteAssets = {
+      wasm: { url: "engine/new-xuanyu.wasm", size: 10 * mb, sha256: "c".repeat(64) },
+      ephemeris: [],
+    };
+    localEngine.checkUpdate
+      .mockResolvedValueOnce({
+        kind: "engine-update",
+        remoteVersion: "d".repeat(24),
+        remoteEngineVersion: "wasm+new",
+        changedFiles: ["engine/new-xuanyu.wasm"],
+        reusedFiles: 6,
+        reusedBytes: 2 * mb,
+        downloadBytes: 2 * mb,
+        fullBytes: 10 * mb,
+        usesDelta: true,
+        alreadyPrepared: false,
+        remoteAssets,
+      })
+      .mockResolvedValueOnce({
+        kind: "engine-update",
+        remoteVersion: "d".repeat(24),
+        remoteEngineVersion: "wasm+new",
+        changedFiles: [],
+        reusedFiles: 7,
+        reusedBytes: 12 * mb,
+        downloadBytes: 0,
+        fullBytes: 10 * mb,
+        usesDelta: true,
+        alreadyPrepared: true,
+        remoteAssets,
+      });
+    localEngine.prepareUpdate.mockResolvedValue(undefined);
+
+    render(<GlobalSettingsDialog open onClose={vi.fn()} />);
+    expect(await screen.findByText(/可增量更新：预计仅需下载 2 MB（节省 8 MB）/)).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "开启防清理保护" }));
+    await waitFor(() => expect(requestEnginePersistentStorage).toHaveBeenCalledOnce());
+
+    fireEvent.click(screen.getByRole("button", { name: "校验完整性" }));
+    expect(await screen.findByText(/发现 1 个损坏或异常文件并已清理/)).toBeVisible();
+    expect(verifyBrowserCalculationCache).toHaveBeenCalledOnce();
+
+    fireEvent.click(screen.getByRole("button", { name: "检查更新" }));
+    expect(await screen.findByText(/发现新版计算引擎（增量更新约 2 MB，节省 8 MB）/)).toBeVisible();
+    expect(checkBrowserEngineUpdate).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "预下载新版引擎" }));
+    await waitFor(() => expect(prepareBrowserEngineUpdate).toHaveBeenCalledWith(remoteAssets));
+    expect(await screen.findByRole("button", { name: "立即刷新切换新版" })).toBeVisible();
   });
 });

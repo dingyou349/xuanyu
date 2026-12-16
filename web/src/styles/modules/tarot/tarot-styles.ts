@@ -1,0 +1,15 @@
+import "./tarot-tokens.css";
+import "./tarot-ambience.css";
+import "./tarot-studio.css";
+import "./tarot-altar.css";
+import "./tarot-cards.css";
+import "./tarot-vector-art.css";
+import "./tarot-ritual.css";
+import "./tarot-ritual-steps.css";
+import "./tarot-ritual-lineages.css";
+import "./tarot-ritual-mini-boards.css";
+import "./tarot-special-altars.css";
+import "./tarot-reading.css";
+import "./tarot-picker.css";
+import "./tarot-detail.css";
+import "./tarot-detail-mobile.css";

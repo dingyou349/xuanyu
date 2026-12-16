@@ -1,10 +1,11 @@
 import React,{useState} from "react";
-import {describe,it,expect} from "vitest";
+import {afterEach,describe,it,expect,vi} from "vitest";
 import {render,screen,fireEvent,waitFor,within} from "@testing-library/react";
-import {baziStyleOnSchoolChange} from "../src/renderers/baziSchoolStyleOriginal";
-import {BaZiResultStudio} from "../src/components/result/BaZiResultStudio";
-import {BaZiAncientBoard} from "../src/renderers/BaZiAncientBoard";
-import {DEFAULT_BAZI_OPT,type BaZiOpt} from "../src/renderers/baziSettings/baziSettingsConstants";
+import {baziStyleOnSchoolChange} from "../src/renderers/bazi/baziSchoolStyleOriginal";
+import {BaZiStudio} from "../src/renderers/bazi/BaZiStudio";
+import {BaZiAncientBoard} from "../src/renderers/bazi/BaZiAncientBoard";
+import {DEFAULT_BAZI_OPT,type BaZiOpt} from "../src/renderers/bazi/settings/baziSettingsConstants";
+import {resetStudioPreferencesForTest} from "../src/hooks/useStudioPreferences";
 import {chooseSelectOption,openSelect} from "./helpers/select";
 
 const columns:any={
@@ -28,27 +29,59 @@ const sample:any={fourColumns:columns,nongli:{year:1990,month:"四月",day:"廿�
 function Studio(){
   const [opt,setOpt]=useState<BaZiOpt>({...DEFAULT_BAZI_OPT,school:"zonghe"});
   const [style,setStyle]=useState<"fine"|"simple"|"ancient">("fine");
+  const [drawer,setDrawer]=useState(false);
   return <>
     <output data-testid="style">{style}</output>
-    <BaZiResultStudio baziResult={sample} columns={columns}
+    <BaZiStudio baziResult={sample} columns={columns}
       chartName="样例" chartParams={{date:"1990-05-18",time:"12:00:00",zone:"+08:00"}}
       baziChartStyle={style} setBaziChartStyle={setStyle}
       baziOpt={opt} setBaziOpt={setOpt}
-      showMobileSettingsDrawer={false} setShowMobileSettingsDrawer={()=>{}}/>
+      showMobileSettingsDrawer={drawer} setShowMobileSettingsDrawer={setDrawer}/>
   </>;
 }
+function enterProStudio() {
+  const pro = screen.queryByRole("radio", { name: /专业/ });
+  if (pro) fireEvent.click(pro);
+}
+function openSettings() {
+  const pin = screen.queryByRole("button", { name: /固定左侧参数栏/ });
+  if (pin) {
+    fireEvent.click(pin);
+    return;
+  }
+  const btn = screen.queryByRole("button", { name: /命盘参数|八字参数/ });
+  if (btn) fireEvent.click(btn);
+}
+afterEach(() => {
+  localStorage.clear();
+  resetStudioPreferencesForTest();
+  vi.unstubAllGlobals();
+});
 describe("八字最后功能覆盖审计：原版纳音古法流派/盘式联动与古法流派提示",()=>{
   it("盘式和手机流派通过共享单选组暴露选中状态并支持键盘", async()=>{
-    render(<Studio/>);
+    const desktop = render(<Studio/>);
+    enterProStudio();
     const styles=screen.getByRole("radiogroup",{name:"盘式切换"});
     const fine=within(styles).getByRole("radio",{name:"细盘",checked:true});
     fine.focus();fireEvent.keyDown(fine,{key:"ArrowRight"});
+    const simple=within(styles).getByRole("radio",{name:"简盘"});
+    await waitFor(()=>expect(simple).toHaveFocus());
+    expect(simple).toBeChecked();
+    fireEvent.keyDown(simple,{key:"ArrowRight"});
     const ancient=within(styles).getByRole("radio",{name:"古法盘"});
     await waitFor(()=>expect(ancient).toHaveFocus());
     expect(ancient).toBeChecked();
     expect(screen.getByTestId("style").textContent).toBe("ancient");
     expect(localStorage.getItem("baziChartStyle")).toBe("ancient");
-    const schools=screen.getByRole("radiogroup",{name:"八字移动端流派"});
+    desktop.unmount();
+
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      media: query, matches: query === "(max-width: 767px)",
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }));
+    render(<Studio/>);
+    enterProStudio();
+    const schools=screen.getByRole("radiogroup",{name:"主用流派速切"});
     const general=within(schools).getByRole("radio",{name:"综合总论",checked:true});
     general.focus();fireEvent.keyDown(general,{key:"ArrowRight"});
     const next=within(schools).getByRole("radio",{name:"扶抑定用"});
@@ -58,18 +91,23 @@ describe("八字最后功能覆盖审计：原版纳音古法流派/盘式联动
   });
   it("再次选择当前盘式和流派仍保留手动操作行为",()=>{
     localStorage.removeItem("baziChartStyle");
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      media: query, matches: query === "(max-width: 767px)",
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }));
     render(<Studio/>);
-    fireEvent.click(screen.getByRole("radio",{name:"细盘"}));
+    enterProStudio();
+    fireEvent.click(within(screen.getByRole("radiogroup",{name:"盘式切换"})).getByRole("radio",{name:"细盘"}));
     expect(localStorage.getItem("baziChartStyle")).toBe("fine");
-    const schools=screen.getByRole("radiogroup",{name:"八字移动端流派"});
+    const schools=screen.getByRole("radiogroup",{name:"主用流派速切"});
     fireEvent.click(within(schools).getByRole("radio",{name:"纳音古法"}));
     expect(screen.getByTestId("style")).toHaveTextContent("fine");
-    const marks=screen.getByRole("button",{name:"主宾喜忌: 开"});
+    const marks=screen.getByRole("button",{name:"主宾喜忌"});
     expect(marks).toHaveAttribute("aria-pressed","true");
     fireEvent.click(marks);
-    expect(screen.getByRole("button",{name:"主宾喜忌: 关"})).toHaveAttribute("aria-pressed","false");
+    expect(marks).toHaveAttribute("aria-pressed","false");
     fireEvent.click(within(schools).getByRole("radio",{name:"纳音古法"}));
-    expect(screen.getByRole("button",{name:"主宾喜忌: 开"})).toHaveAttribute("aria-pressed","true");
+    expect(marks).toHaveAttribute("aria-pressed","true");
     localStorage.removeItem("baziChartStyle");
   });
   it("原版 BaZi.js: 切入纳音临时切古法盘，离开恢复此前细盘，不污染存储盘式",()=>{
@@ -91,12 +129,14 @@ describe("八字最后功能覆盖审计：原版纳音古法流派/盘式联动
   });
   it("桌面三栏真实交互：流派切换自动入古法、离开恢复，手动选择最高优先",()=>{
     render(<Studio/>);
+    enterProStudio();
+    openSettings();
     expect(screen.getByTestId("style").textContent).toBe("fine");
     fireEvent.click(screen.getByRole("tab",{name:"口径"}));
     chooseSelectOption("主用流派","纳音古法");
     expect(screen.getByTestId("style").textContent).toBe("ancient");
-    expect(document.querySelector(".horosa-bazi-ancient")).not.toBeNull();
-    chooseSelectOption("主用流派","格局派");
+    expect(document.querySelector(".xuanyu-bazi-ancient")).not.toBeNull();
+    chooseSelectOption("主用流派","月令格局");
     expect(screen.getByTestId("style").textContent).toBe("fine");
     fireEvent.click(screen.getByRole("radio",{name:"简盘"}));
     expect(screen.getByTestId("style").textContent).toBe("simple");
@@ -105,6 +145,8 @@ describe("八字最后功能覆盖审计：原版纳音古法流派/盘式联动
   });
   it("时间算法原版3项可选、春分定卯时原版未实现项保留但禁用",()=>{
     render(<Studio/>);
+    enterProStudio();
+    openSettings();
     openSelect("时间算法");
     const options=screen.getAllByRole("option");
     expect(options.map(x=>x.textContent)).toEqual(["真太阳时","平太阳时","直接时间","春分定卯时（未实现）"]);

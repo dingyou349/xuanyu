@@ -5,7 +5,7 @@ import { issueKey } from './ledger.mjs';
 // identifiers or the code and dependencies that produced the result.
 export function legacyEvent(manifest, suite) {
   const patterns = { web: /^web\/tests\/.+\.test\.(?:ts|tsx)$/i,
-    cloud: /^backend\/cloud-node\/test\/.+\.test\.ts$/i };
+    cloud: /^backend\/cloud-go\/.+_test\.go$/i };
   if (!patterns[suite] || !manifest || typeof manifest.observedAt !== 'string' ||
       !Number.isFinite(Date.parse(manifest.observedAt)) || typeof manifest.source !== 'string' ||
       !manifest.source.trim() || manifest.source.length > 500 || !Array.isArray(manifest.files) ||

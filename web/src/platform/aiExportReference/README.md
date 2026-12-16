@@ -9,4 +9,4 @@ instead of silently dropping text. The calling application supplies only the
 current locally stored export text.
 
 The modified Noto Sans CJK subset font license and attribution are distributed
-in `web/public/fonts/HorosaCJK-OFL.txt` and `HorosaCJK-NOTICE.txt`.
+in `web/public/fonts/XuanyuCJK-OFL.txt` and `XuanyuCJK-NOTICE.txt`.

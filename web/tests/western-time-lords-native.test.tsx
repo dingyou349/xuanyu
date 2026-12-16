@@ -1,7 +1,7 @@
-import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
-import {cleanup,fireEvent,render,screen,waitFor,within} from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type {Chart} from "../src/types";
-import {WesternTimeLordsPanel} from "../src/components/result/WesternTimeLordsPanel";
+import {WesternTimeLordsPanel} from "../src/renderers/astro/WesternTimeLordsPanel";
 import {isTauri,invokeUniversalBackendRpc} from "../src/platform/tauriBridge";
 import {year129V313 as year129Oracle} from './fixtures/v313-fixtures';
 
@@ -19,7 +19,6 @@ const firdaria=Array.from({length:9},(_,i)=>({
     [{subDirect:"Venus",date:"1997-09-03"}]
 }));
 beforeEach(()=>{vi.clearAllMocks();vi.mocked(isTauri).mockReturnValue(true);});
-afterEach(cleanup);
 function go(){fireEvent.click(screen.getByRole("button",{name:"计算传统时限"}));}
 describe("星阙原版 Firdaria/129年/Zodiacal Releasing 移动端原生入口",()=>{
   it("Firdaria 使用真实本命 JD、时区和昼夜属性",async()=>{
@@ -73,7 +72,7 @@ describe("星阙原版 Firdaria/129年/Zodiacal Releasing 移动端原生入口"
     });
     render(<WesternTimeLordsPanel chart={natal}/>);
     go();
-    await waitFor(()=>expect(screen.getByRole("alert").textContent).toContain("字段"));
+    await waitFor(()=>expect(screen.getByRole("alert").textContent).toContain("传统时限结果暂未完整生成"));
     expect(screen.queryByLabelText("西占传统时限真实结果")).toBeNull();
     vi.mocked(isTauri).mockReturnValue(false);
     const backendError=
@@ -82,7 +81,7 @@ describe("星阙原版 Firdaria/129年/Zodiacal Releasing 移动端原生入口"
     go();
     await waitFor(()=>expect(screen.getByRole("alert").textContent).toBe(backendError));
     // 回归锁：网页端已放行 western/timing/compute，失败只透传真实错误，不得退回「未取数」降级文案。
-    expect(screen.getByRole("alert").textContent).not.toContain("未取数");
+    expect(screen.getByRole("alert").textContent).not.toContain("暂无数据");
     expect(invokeUniversalBackendRpc).toHaveBeenCalled();
   });
 });

@@ -13,7 +13,7 @@ import { gunzipSync } from 'node:zlib';
 
 const root = realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'));
 const reference = realpathSync(path.resolve(root, '../Horosa-Web-App-comprehensively-improved-Windows/local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c'));
-const testData = realpathSync(path.join(root, 'rust/horosa-contract/test-data'));
+const testData = realpathSync(path.join(root, 'rust/xuanyu-contract/test-data'));
 const artifactDir = realpathSync('C:/Users/mi/AppData/Local/HorosaDesktop/embedded-runtime/89b68dde9e3daaf4a90e12d1de049a94311cf225/rt/bundle/astrostudyboot-exploded/BOOT-INF/lib');
 const java = 'http://127.0.0.1:9999';
 const expectedHead = '1f86099610876ae7a4ba6d8c36840a483d57c916';
@@ -26,8 +26,8 @@ const expectedInputs = {
 };
 const historicalExpectedInputs = {
   'rust/astrostudycn/test-data/release-v312-bce-astrology.json': '402a46a3ec60acf5bdda5c21a5b502e879f7d7b49e86a28c326ddfe6f964a1bd',
-  'rust/horosa-contract/test-data/release-v312-historical-shared.json': '52b8d2cb5fa3a3b0605470b40868a8a130e7bb6fd0eaa3ef5cc1236a6c99549e',
-  'rust/horosa-contract/test-data/release-historical-astrology-current-source.json.gz': '5a51c8b970dee968fccca99850c9ca6dbfa5ce0eb8e0793a8e7ea760dccc9864',
+  'rust/xuanyu-contract/test-data/release-v312-historical-shared.json': '52b8d2cb5fa3a3b0605470b40868a8a130e7bb6fd0eaa3ef5cc1236a6c99549e',
+  'rust/xuanyu-contract/test-data/release-historical-astrology-current-source.json.gz': '5a51c8b970dee968fccca99850c9ca6dbfa5ce0eb8e0793a8e7ea760dccc9864',
 };
 const pcIds = [
   'actual-factory-default/egypt-calendar/absent',
@@ -119,8 +119,8 @@ function request(suite, id, endpoint, body, original = null) {
 }
 function historicalAstrologyPlan() {
   const bceName = 'rust/astrostudycn/test-data/release-v312-bce-astrology.json';
-  const sharedName = 'rust/horosa-contract/test-data/release-v312-historical-shared.json';
-  const sourceName = 'rust/horosa-contract/test-data/release-historical-astrology-current-source.json.gz';
+  const sharedName = 'rust/xuanyu-contract/test-data/release-v312-historical-shared.json';
+  const sourceName = 'rust/xuanyu-contract/test-data/release-historical-astrology-current-source.json.gz';
   const bce = input[bceName], shared = input[sharedName], source = input[sourceName];
   const originalCommit = 'e31e684315804409818fcc9a89f7e7d714b03b19';
   requireThat(bce.sourceRelease === 'v3.12.0' && shared.sourceRelease === 'v3.12.0' && bce.sourceCommit === originalCommit && shared.sourceCommit === originalCommit, 'Unexpected historical fixture source identity');
@@ -206,14 +206,14 @@ function plan(suite) {
 function allowedOutput(candidate) {
   requireThat(candidate.endsWith('.jsonl'), 'Output must end in .jsonl');
   const absolute = path.resolve(candidate);
-  requireThat(within(testData, absolute) && absolute !== testData, 'Output must be a new file in rust/horosa-contract/test-data');
+  requireThat(within(testData, absolute) && absolute !== testData, 'Output must be a new file in rust/xuanyu-contract/test-data');
   const actualParent = realpathSync(path.dirname(absolute));
   requireThat(within(root, testData) && within(testData, actualParent) && !within(path.join(root, '.data'), actualParent), 'Output parent resolves outside permitted test-data');
   return path.join(actualParent, path.basename(absolute));
 }
 
 const argv = process.argv.slice(2);
-const usage = 'Usage: node scripts/audit/record-reference-final-backend.mjs [--suite astrology-all|historical-astrology-all] (--manifest | --output rust/horosa-contract/test-data/NEW.jsonl)';
+const usage = 'Usage: node scripts/audit/record-reference-final-backend.mjs [--suite astrology-all|historical-astrology-all] (--manifest | --output rust/xuanyu-contract/test-data/NEW.jsonl)';
 let suite = 'mixed', suiteSpecified = false, manifestOnly = false, outputArgument = null;
 for (let index = 0; index < argv.length; index++) {
   const flag = argv[index];

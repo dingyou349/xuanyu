@@ -18,7 +18,7 @@ export const elapsedDaysForArc=(arc:number)=>{
  const a=Number(arc);
  return Number.isFinite(a)?a/SIDEREAL_ROTATION_DEG_PER_DAY:0;
 };
-export const basePointId=(pid:string)=>{
+const basePointId=(pid:string)=>{
  const fields=String(pid||"").split("_");
  if(fields.length<2)return pid;
  if(fields[0]==="T")return fields[1];

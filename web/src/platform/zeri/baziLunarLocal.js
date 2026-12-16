@@ -14,8 +14,9 @@ import { computeWuxingStrength } from './baziWuxing.js';
 import { computeFenYe } from './baziFenYe.js';
 import { computeGejuYongShen } from './baziGejuYongShen.js';
 import { computeMangPai } from './baziMangPai.js';
+import { civilWallMs, civilPartsFromWallMs, civilYmdExists, civilMonthDays } from '../calendar/civilCalendar.js';
 import { parseDateParts } from '../qimen/dateStrSafe.js';
-import { parseZoneHours, bjShiftMinutes, shiftSolarMinutes } from './beijingTimeShift.js';
+import { parseZoneHours, bjShiftMinutes, shiftSolarMinutes, shiftSolarSeconds } from './beijingTimeShift.js';
 
 const GANS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
 const ZHIS = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
@@ -153,6 +154,9 @@ const ZHI_HE6_RULES = [
 	{ key: '午未合土', cells: ['午', '未'] },
 ];
 
+// 六合化神单一来源:细盘等显示层从这里取([支, 支, 化神五行])
+export const ZHI_LIUHE_PAIRS = ZHI_HE6_RULES.map((r)=>[r.cells[0], r.cells[1], r.key.charAt(r.key.length - 1)]);
+
 const ZHI_HE3_RULES = [
 	{ key: '申子辰合水', cells: ['申', '子', '辰'] },
 	{ key: '亥卯未合木', cells: ['亥', '卯', '未'] },
@@ -215,15 +219,18 @@ const TRIGRAMS = {
 	坤: { name: '坤', yao: [0, 0, 0] },
 };
 
+// 卦释配卦(与计算服务 gua.json 同一张表):天干按纳甲 ——《钦定协纪辨方书》卷一〈纳甲〉;
+// 地支按二十四方位 ——《御定星历考原》卷一〈二十四方位〉。
 const GAN_GUA = {
-	甲: TRIGRAMS.乾, 乙: TRIGRAMS.坤, 丙: TRIGRAMS.离, 丁: TRIGRAMS.兑, 戊: TRIGRAMS.坎,
-	己: TRIGRAMS.艮, 庚: TRIGRAMS.震, 辛: TRIGRAMS.巽, 壬: TRIGRAMS.乾, 癸: TRIGRAMS.坤,
+	甲: TRIGRAMS.乾, 乙: TRIGRAMS.坤, 丙: TRIGRAMS.艮, 丁: TRIGRAMS.兑, 戊: TRIGRAMS.坎,
+	己: TRIGRAMS.离, 庚: TRIGRAMS.震, 辛: TRIGRAMS.巽, 壬: TRIGRAMS.乾, 癸: TRIGRAMS.坤,
 };
 
 const ZHI_GUA = {
-	子: TRIGRAMS.坎, 丑: TRIGRAMS.艮, 寅: TRIGRAMS.震, 卯: TRIGRAMS.震, 辰: TRIGRAMS.巽, 巳: TRIGRAMS.离,
-	午: TRIGRAMS.离, 未: TRIGRAMS.坤, 申: TRIGRAMS.兑, 酉: TRIGRAMS.兑, 戌: TRIGRAMS.乾, 亥: TRIGRAMS.坎,
+	子: TRIGRAMS.坎, 丑: TRIGRAMS.艮, 寅: TRIGRAMS.艮, 卯: TRIGRAMS.震, 辰: TRIGRAMS.巽, 巳: TRIGRAMS.巽,
+	午: TRIGRAMS.离, 未: TRIGRAMS.坤, 申: TRIGRAMS.坤, 酉: TRIGRAMS.兑, 戌: TRIGRAMS.乾, 亥: TRIGRAMS.乾,
 };
+export const BAZI_GANZHI_GUA_NAMES = Object.freeze(Object.fromEntries([...Object.entries(GAN_GUA), ...Object.entries(ZHI_GUA)].map(([k, v])=>[k, v.name])));
 
 function mod(num, base){
 	return ((num % base) + base) % base;
@@ -254,7 +261,7 @@ export function parseGeoDegrees(value, limit){
 	return Number.isFinite(n) && Math.abs(n) <= limit ? n : null;
 }
 
-function parseDateTime(params){
+export function parseDateTime(params){
 	const _dp = parseDateParts(`${params.date || ''}`) || {};
 	const year = _dp.year, month = _dp.month, day = _dp.day;
 	const [hour, minute, second] = `${params.time || '00:00:00'}`.split(':').map((item)=>Number(item));
@@ -268,73 +275,70 @@ function parseDateTime(params){
 	};
 }
 
-function dayOfYearUTC(date){
-	// setUTCFullYear 不做 0-99 → 1900+ 的历史映射(该映射只在 Date.UTC/构造器发生)
-	const start = new Date(0);
-	start.setUTCFullYear(date.getUTCFullYear(), 0, 1);
-	start.setUTCHours(0, 0, 0, 0);
-	return Math.floor((date.getTime() - start.getTime()) / 86400000) + 1;
-}
-
-// [十三轮根修] 均时差 NOAA/Meeus 高精度式(太阳平黄经/平近点角/偏心率/黄赤交角级数,
+// 均时差高精度式(太阳平黄经/平近点角/偏心率/黄赤交角级数,
 // 误差 <15s,1800-2200)。旧教科书简式(9.87sin2B−7.53cosB−1.5sinB,dayOfYear 粒度,
-// 误差 ±1-2 分钟)与后端 swiss 精确 EoT 在时辰界骑线级分叉——用户实抓:2026-08-31
+// 误差 ±1-2 分钟)与后端 swiss 精确 EoT 在时辰界骑线级分叉——实例:2026-08-31
 // 简式 +29s vs swiss −60s 差 89s,六壬择日行 17:14 起而主页酉界 17:15:10,pick 落
 // 上一时辰盘(元首/掩目两课)。后端六壬/紫微时柱的 timeOffset 来自 py jieqiinfo(swiss),
 // RealSunTimeOffset.java 查表仅显式 RealSun 档覆写(且该表 zip 存疑),权威=swiss。
 // 返回分钟(视−平,+=真太阳快);输入=UTC 毫秒(儒略世纪级数,非 dayOfYear)。
-function equationOfTime(utcMs){
-	return referenceEquationOfTimeMinutes(utcMs / 86400000 + 2440587.5);
+export function equationOfTime(utcMs){
+	return equationOfTimeAtJd(utcMs / 86400000 + 2440587.5);
 }
 
-function applyApparentSolarTime(parts, params){
+// 同上,输入儒略日(远端农历路径按儒略 / 格里历日序算出的时刻用它,与本地引擎同一公式)
+export const equationOfTimeAtJd = referenceEquationOfTimeMinutes;
+
+export function applyApparentSolarTime(parts, params, quiet){
 	// timeAlg=0 真太阳时（经度差 + 均时差 EoT）；timeAlg=3 平太阳时（仅经度差，去 EoT）；其余不调整。
 	const alg = Number(params.timeAlg);
 	if(alg !== 0 && alg !== 3){
 		return parts;
 	}
-	// [十三轮] lon 缺失回退 gpsLon(紫微家 Z4「只认 lon 键,缺失=真太阳静默不生效」实抓
+	// lon 缺失回退 gpsLon(曾有「只认 lon 键,缺失=真太阳静默不生效」的情形
 	// 修法收编到源头;六壬工作台 geo 曾只发 gpsLon=整条校正静默跳过退化成钟表口径)。
 	let lon = parseGeoDegrees(params.lon, 180);
 	if(!Number.isFinite(lon)){
 		lon = parseGeoDegrees(params.gpsLon, 180);
 	}
 	if(!Number.isFinite(lon)){
-		if(typeof console !== 'undefined' && !applyApparentSolarTime._warnedNoLon){
+		// quiet:只为显示「真太阳时」那一行而算(调用方没选真太阳时档)—— 缺经度是常态,不报
+		if(!quiet && !applyApparentSolarTime._warnedNoLon){
 			applyApparentSolarTime._warnedNoLon = true;
 			console.warn('[baziLunarLocal] 真太阳时档缺经度(lon/gpsLon 均无):校正跳过,退化为钟表口径');
 		}
 		return parts;
 	}
 	const zoneHours = parseZoneHours(params.zone);
-	//  AD 1–99 年必须绕开 Date.UTC 的 0-99 → 1900+ 历史映射(ECMA MakeFullYear):
-	// 曾用 Date.UTC → 公元 1-99 年的盘整体平移到 20 世纪(真太阳时默认档=必经路径,
-	// 四柱/大运/神煞全错;本仓铁律见 julianDayIndex.js 头注)。setUTCFullYear 无此映射。
-	const wall = new Date(0);
-	wall.setUTCFullYear(parts.year, parts.month - 1, parts.day);
-	wall.setUTCHours(parts.hour, parts.minute, parts.second, 0);
-	const utcForEot = new Date(wall.getTime() - zoneHours * 3600000);
+	// 民用日期不存在(1582-10-05 … 10-14 之类):不校正,原样交给历法引擎报错(与「直接时间」档同一结果)
+	if(!civilYmdExists(parts.year, parts.month, parts.day)){
+		return parts;
+	}
+	// 校正在民用历墙钟轴上做(civilCalendar 单源):1582-10-15 以前按儒略历(世纪年 2 月 29 日、1582-10-04 → 10-15 跨日都对),
+	// 公元 1–99 年不会被当成 19xx;1582-10-15 以后与 Date.UTC 逐位相同。拆回年月日也走同一单源,不经 JS Date(外推格里历)。
+	const wallMs = civilWallMs(parts.year, parts.month, parts.day, parts.hour, parts.minute, parts.second);
+	const utcForEotMs = wallMs - zoneHours * 3600000;
 	const ltcSeconds = (lon - zoneHours * 15) * 4 * 60;
-	const eotSeconds = alg === 0 ? equationOfTime(utcForEot.getTime()) * 60 : 0;
-	const adjusted = new Date(wall.getTime() + Math.round(ltcSeconds + eotSeconds) * 1000);
+	const eotSeconds = alg === 0 ? equationOfTime(utcForEotMs) * 60 : 0;
+	const adjusted = civilPartsFromWallMs(wallMs + Math.round(ltcSeconds + eotSeconds) * 1000);
 	return {
-		year: adjusted.getUTCFullYear(),
-		month: adjusted.getUTCMonth() + 1,
-		day: adjusted.getUTCDate(),
-		hour: adjusted.getUTCHours(),
-		minute: adjusted.getUTCMinutes(),
-		second: adjusted.getUTCSeconds(),
+		year: adjusted.year,
+		month: adjusted.month,
+		day: adjusted.day,
+		hour: adjusted.hour,
+		minute: adjusted.minute,
+		second: adjusted.second,
 	};
 }
 
-function solarFromParts(parts){
+export function solarFromParts(parts){
 	return Solar.fromYmdHms(parts.year, parts.month, parts.day, parts.hour, parts.minute, parts.second);
 }
 
 // 年柱 / 月柱 / 交节距离(起运、节后天数)以出生的**绝对时刻**为准。lunar-javascript 的节气表按北京时间
 // (UTC+8)排,非东八区若直接喂当地钟表,交节在当地钟表上偏「8 − 时区」小时(巴黎交节后 2 小时仍判上月)。
 // 故另建一份「出生绝对时刻的北京时间」农历:年 / 月相关读取与上一节 / 下一节(折回当地钟表)取自它,
-// 日 / 时与农历日期仍取当地钟表那份。东八区原样返回 → 逐字节不变。
+// 日 / 时与农历日期仍取出生时刻那份(真太阳时档即视时)。东八区且不做视时换算时原样返回 → 逐字节不变。
 const ABS_TIME_LUNAR_GETTERS = [
 	'getYearInGanZhiExact', 'getYearGanExact', 'getYearZhiExact', 'getYearGanIndexExact', 'getYearZhiIndexExact', 'getYearXunExact', 'getYearXunKongExact',
 	'getMonthInGanZhiExact', 'getMonthGanExact', 'getMonthZhiExact', 'getMonthGanIndexExact', 'getMonthZhiIndexExact', 'getMonthXunExact', 'getMonthXunKongExact',
@@ -365,21 +369,32 @@ function flipMonthPillar(hybrid, base){
 	hybrid.getMonthXunExact = ()=>LunarUtil.getXun(gz);
 	hybrid.getMonthXunKongExact = ()=>LunarUtil.getXunKong(gz);
 }
-function absoluteTimeLunar(localLunar, localSolar, zone, southFlip){
+// 交节是天文瞬间(太阳视黄经到 15° 整数倍的那一刻;国标 GB/T 33661—2017《农历的编算和颁行》以北京时间表示),与出生地无关。
+// 真太阳时 / 平太阳时只改日柱、时柱;年柱、月柱、交节距离按出生的**绝对时刻**(当地钟表折到北京时间)比 ——
+// 此前拿视太阳时去比北京时间的节气表:远离东经 120° 的地方(乌鲁木齐差两个多小时)交节前后月柱、年柱、大运顺逆都会跟着错。
+// rawSolar = 当地钟表那一刻;localSolar = 视时那一刻(直接时间档两者同一个)。
+function solarSecondsBetween(a, b){
+	return a.subtract(b) * 86400 + (a.getHour() * 3600 + a.getMinute() * 60 + a.getSecond()) - (b.getHour() * 3600 + b.getMinute() * 60 + b.getSecond());
+}
+export function absoluteTimeLunar(localLunar, localSolar, zone, southFlip, rawSolar){
 	const shift = bjShiftMinutes(zone);
-	if(!shift && !southFlip){
+	const appSecs = rawSolar && rawSolar !== localSolar ? solarSecondsBetween(localSolar, rawSolar) : 0;   // 视时 − 钟表(秒)
+	if(!shift && !appSecs && !southFlip){
 		return localLunar;
 	}
-	const bjLunar = shift ? shiftSolarMinutes(localSolar, shift).getLunar() : localLunar;
+	const absMoved = shift || appSecs;
+	const bjLunar = absMoved ? shiftSolarSeconds(rawSolar || localSolar, shift * 60).getLunar() : localLunar;
 	const hybrid = Object.create(localLunar);
-	if(shift){
+	if(absMoved){
 		ABS_TIME_LUNAR_GETTERS.forEach((name)=>{
 			hybrid[name] = function(){ return bjLunar[name].apply(bjLunar, arguments); };
 		});
-		// 上一节 / 下一节:按绝对时刻取,交节时刻折回当地钟表(起运的时长与节后天数都在当地钟表一个坐标里算)
+		// 上一节 / 下一节:按绝对时刻取,交节时刻折回出生时刻所在的坐标(当地钟表再加视时差)——
+		// 起运的时长与节后天数都是「出生 − 交节」,两头同一坐标,差值即绝对间隔
+		const foldSecs = appSecs - shift * 60;
 		const toLocalFrame = (jq)=>{
 			if(!jq || !jq.getSolar){ return jq; }
-			const local = shiftSolarMinutes(jq.getSolar(), -shift);
+			const local = shiftSolarSeconds(jq.getSolar(), foldSecs);
 			const view = Object.create(jq);
 			view.getSolar = function(){ return local; };
 			return view;
@@ -399,6 +414,39 @@ function absoluteTimeLunar(localLunar, localSolar, zone, southFlip){
 		return eightChar;
 	};
 	return hybrid;
+}
+
+// 「当地钟表」坐标下的农历视图:出生取钟表那一刻,年 / 月读法与上一节 / 下一节按绝对时刻取、交节时刻折回当地钟表。
+// 起运(三日一岁、一时辰十日 —— 两头各取时辰序号再相减)、「某节后第 N 天」、月律分野的节后天数都在这里算:
+// 两头同一个钟,结果不随时间算法变(视时只定日柱、时柱)。若放在视时坐标里比,时辰的切分随算法移动,起运会差一个时辰(±10 日)。
+// southFlip:南半球月令对冲同样作用在这里(大运从月柱推,月柱对冲后首运随之换)。
+export function clockFrameLunar(rawSolar, zone, southFlip){
+	const shift = bjShiftMinutes(zone);
+	const rawLunar = rawSolar.getLunar();
+	if(!shift && !southFlip){ return rawLunar; }
+	const bjLunar = shift ? shiftSolarSeconds(rawSolar, shift * 60).getLunar() : rawLunar;
+	const view = Object.create(rawLunar);
+	if(shift){
+		ABS_TIME_LUNAR_GETTERS.forEach((name)=>{
+			view[name] = function(){ return bjLunar[name].apply(bjLunar, arguments); };
+		});
+		const toClock = (jq)=>{
+			if(!jq || !jq.getSolar){ return jq; }
+			const local = shiftSolarSeconds(jq.getSolar(), -shift * 60);
+			const v = Object.create(jq);
+			v.getSolar = function(){ return local; };
+			return v;
+		};
+		ABS_TIME_JIEQI_GETTERS.forEach((name)=>{
+			if(typeof bjLunar[name] === 'function'){
+				view[name] = function(){ return toClock(bjLunar[name].apply(bjLunar, arguments)); };
+			}
+		});
+	}
+	if(southFlip){
+		flipMonthPillar(view, bjLunar);   // 年干已按绝对时刻取,再改写月柱读法
+	}
+	return view;
 }
 
 function shortShiShen(label){
@@ -597,6 +645,21 @@ function relationMapByRules(items, rules, minUniqueCount){
 	return result;
 }
 
+function nameTwoBranchXing(map){
+	const out = {};
+	Object.keys(map || {}).forEach((key)=>{
+		const rule = ZHI_XING_RULES.find((r)=>r.key === key);
+		const cells = Array.from(new Set((map[key] || []).map((it)=>it && it.cell))).filter(Boolean);
+		if(rule && rule.cells.length === 3 && cells.length === 2){
+			const ordered = rule.cells.filter((c)=>cells.indexOf(c) >= 0);
+			out[`${ordered.join('')}相刑（${key}之二支）`] = map[key];
+		}else{
+			out[key] = map[key];
+		}
+	});
+	return out;
+}
+
 function buildStemBranchRelations(four){
 	const stems = collectRelationSources(four, 'stem');
 	const branches = collectRelationSources(four, 'branch');
@@ -606,7 +669,7 @@ function buildStemBranchRelations(four){
 		ziHe6: relationMapByRules(branches, ZHI_HE6_RULES),
 		ziHe3: relationMapByRules(branches, ZHI_HE3_RULES, 2),
 		ziHui: relationMapByRules(branches, ZHI_HUI_RULES),
-		ziXing: relationMapByRules(branches, ZHI_XING_RULES),
+		ziXing: nameTwoBranchXing(relationMapByRules(branches, ZHI_XING_RULES, 2)),
 		ziCong: relationMapByRules(branches, ZHI_CONG_RULES),
 		ziCuan: relationMapByRules(branches, ZHI_CUAN_RULES),
 		ziPo: relationMapByRules(branches, ZHI_PO_RULES),
@@ -827,6 +890,16 @@ function buildFourColumns(eightChar, opts){
 				four[key].neutralGods = four[key].shenSha;
 			}
 		});
+		// 三元(胎元 / 命宫 / 身宫)的神煞:与四柱同一套查法(整盘三奇只看四柱天干,不算到三元上)
+		const cellOf = (p, part)=>(p && p[part] && p[part].cell) || '';
+		['tai', 'ming', 'shen'].forEach((key)=>{
+			const p = four[key];
+			if(p && (cellOf(p, 'stem') || cellOf(p, 'branch'))){
+				const ss = calcFourPillarShenSha({ ...four, time: p }, godKeyPos, { tianyiSchool: opts && opts.tianyiSchool });
+				p.shenSha = (ss.time || []).filter((x)=>x !== '三奇');
+				p.neutralGods = p.shenSha;
+			}
+		});
 		Object.assign(four, buildStemBranchRelations(four));
 		return four;
 	}
@@ -852,13 +925,8 @@ function buildFlowDays(year, month, dayGan){
 	if(!Number.isFinite(year) || !Number.isFinite(month) || month < 1 || month > 12){
 		return [];
 	}
-	// lunar.js Solar.fromYmd 不校验越界日（31 号也照存），故用公历 JS Date 取该月实际天数。
-	const daysInMonth = (function(){ const _d = new Date(0); _d.setFullYear(year, month, 0); return _d.getDate(); })();
-	if(!Number.isFinite(daysInMonth) || daysInMonth < 1){
-		return [];
-	}
 	const out = [];
-	for(let d = 1; d <= daysInMonth; d++){
+	for(const d of civilMonthDays(year, month)){
 		let solar = null;
 		try{
 			solar = Solar.fromYmd(year, month, d);
@@ -1004,11 +1072,13 @@ function buildMainDirection(daYunList, dayGan){
 
 function buildSmallDirection(daYunList, dayGan, birthSolar){
 	const currentYear = new Date().getFullYear();
+	const liunianOf = {};
+	daYunList.forEach((dayun)=>{ (dayun.getLiuNian ? dayun.getLiuNian() : []).forEach((ln)=>{ liunianOf[ln.getYear()] = ln.getGanZhi(); }); });
 	return daYunList.flatMap((dayun)=>dayun.getXiaoYun()).map((item)=>{
 		const year = item.getYear();
 		const yearSolar = safeSolarAtYear(year, birthSolar);
-		const yearLunar = yearSolar.getLunar();
-		const yearGanzi = yearLunar.getYearInGanZhiByLiChun ? yearLunar.getYearInGanZhiByLiChun() : yearLunar.getYearInGanZhi();
+		const midLunar = liunianOf[year] ? null : safeSolarAtYearMD(year, 7, 1).getLunar();
+		const yearGanzi = liunianOf[year] || (midLunar.getYearInGanZhiByLiChun ? midLunar.getYearInGanZhiByLiChun() : midLunar.getYearInGanZhi());
 		const direct = pillarFromGanzi('小', item.getGanZhi(), dayGan);
 		// starCharger 惰性化：现代默认 UI 不读小运 starCharger（仅 legacy SmallDirection 读），
 		// 仅当前公历年那条 eager 算，其余 null；legacy 消费端 null 时按公历年补算 buildStarChargerForYear。
@@ -1034,13 +1104,12 @@ function formatStartLuck(yun, precision){
 	const y = yun.getStartYear();
 	const mo = yun.getStartMonth();
 	const d = yun.getStartDay();
-	const h = yun.getStartHour ? yun.getStartHour() : 0;
 	if(precision === 'integer'){
-		// 起运整数：按 3 天折 1 岁的余日就近进位为整岁（通行口径）。
-		const rounded = Math.max(1, Math.round(y + mo / 12 + d / 365));
-		return `出生后约${rounded}年起运`;
+		// 起运整数：按 3 天折 1 岁的余日就近取整为整岁（通行口径）。
+		const rounded = Math.round(y + mo / 12 + d / 365);
+		return rounded < 1 ? '出生后不足1年起运' : `出生后约${rounded}年起运`;
 	}
-	return `出生后${y}年${mo}个月${d}天${h}小时起运`;
+	return `出生后${y}年${mo}个月${d}天起运`;
 }
 
 // 晚子时·紫微所用农历(月/日/闰)。after23NewDay=1 且本命落 23 点子时段时,日柱已进位次日,
@@ -1083,13 +1152,14 @@ function ziweiLeapMonthFields(zwLunar){
 	}catch(e){ return {}; }
 }
 
-function buildNongli(lunar, solar, apparentSolar, ziweiLunar, jieqiLunar){
-	const jq = jieqiLunar || lunar;   // 「某节气后第 N 天」按绝对时刻取节气(东八区即 lunar 本身)
+function buildNongli(lunar, solar, apparentSolar, ziweiLunar, jieqiLunar, jieqiSolar){
+	const jq = jieqiLunar || lunar;   // 「某节气后第 N 天」在当地钟表坐标里数:不随时间算法变
+	const js = jieqiSolar || solar;
 	const prev = jq.getPrevJieQi ? jq.getPrevJieQi(false) : jq.getPrevJie(false);
 	const prevSolar = prev && prev.getSolar ? prev.getSolar() : null;
 	let dayDiff = '';
-	if(prevSolar && solar.subtract){
-		dayDiff = `${prev.getName()}后第${Math.max(1, solar.subtract(prevSolar) + 1)}天`;
+	if(prevSolar && js.subtract){
+		dayDiff = `${prev.getName()}后第${Math.max(1, js.subtract(prevSolar) + 1)}天`;
 	}
 	const zwLunar = ziweiLunar || lunar;
 	return {
@@ -1148,16 +1218,19 @@ function buildBaziCore(params){
 	const solar = solarFromParts(apparentParts);
 	const lunar = solar.getLunar();
 	const southFlip = !!(params && params.southMonth === 'chong' && isSouthLatitude(params));
-	const baziLunar = absoluteTimeLunar(lunar, solar, params && params.zone, southFlip);
+	const rawSolar = apparentParts === rawParts ? solar : solarFromParts(rawParts);
+	const baziLunar = absoluteTimeLunar(lunar, solar, params && params.zone, southFlip, rawSolar);
+	const clockLunar = clockFrameLunar(rawSolar, params && params.zone, southFlip);
 	const eightChar = baziLunar.getEightChar();
 	// 用户语义（拍板，字面直觉版）:
 	//   after23NewDay=1「23点算第二天」= 23点起日柱进位次日 → setSect(1)=Exact 进位
 	//   after23NewDay=0「24点算第二天」= 23点仍属今日、24点才换日柱 → setSect(2)=Exact2 不进位
 	// 对应 lunar.js: setSect(1)在 hour∈[23,24) 时 dayGan+1；setSect(2) 不进位。
-	const dayPillarShift = params && (params.after23NewDay === 1 || params.after23NewDay === '1' || params.after23NewDay === true);
+	const dayPillarShift = !(params && (params.after23NewDay === 0 || params.after23NewDay === '0' || params.after23NewDay === false));
 	eightChar.setSect(dayPillarShift ? 1 : 2);
 	const gender = Number(params.gender) === 0 ? 0 : 1;
-	const yun = eightChar.getYun(gender);
+	// 起运在当地钟表坐标里算:不随时间算法变;交运时刻随之就是钟表时刻
+	const yun = EightChar.fromLunar(clockLunar).getYun(gender);
 	// perf · A1：大运表算一次，喂给三个推运 builder（旧版三 builder 各自调 yun.getDaYun(10)，3 次重活）。
 	const daYunList = yun.getDaYun(10);
 	// 晚子时·紫微所用农历:after23NewDay=1 且本命落 23 点子时段 → 日柱已进位次日,紫微随之取次日历日。
@@ -1168,7 +1241,7 @@ function buildBaziCore(params){
 	const direction = buildDirection(daYunList, dayGan, solar);
 	const mainDirection = buildMainDirection(daYunList, dayGan);
 	const smallDirection = buildSmallDirection(daYunList, dayGan, solar);
-	return { rawParts, apparentParts, solar, lunar, baziLunar, eightChar, dayPillarShift, gender, yun, daYunList, ziweiLunar, direction, mainDirection, smallDirection };
+	return { rawParts, apparentParts, solar, rawSolar, clockLunar, lunar, baziLunar, eightChar, dayPillarShift, gender, yun, daYunList, ziweiLunar, direction, mainDirection, smallDirection };
 }
 function getBaziCore(params){
 	if(!baziCoreMemoEnabled()){
@@ -1261,8 +1334,9 @@ export function buildLocalBaziResult(params){
 	// 月律分野（人元司令）：节后天数 → 司令藏干（版本可切，纯展示派生）
 	let fenYe = null;
 	try{
-		const prevJie = baziLunar.getPrevJie();
-		const daysAfterJie = solar.getJulianDay() - prevJie.getSolar().getJulianDay();
+		// 节后天数在当地钟表坐标里算(与起运、「某节后第 N 天」同一坐标)
+		const prevJie = core.clockLunar.getPrevJie();
+		const daysAfterJie = core.rawSolar.getJulianDay() - prevJie.getSolar().getJulianDay();
 		const fenyeVersion = (params && params.fenyeVersion === 'fajue') ? 'fajue' : 'common';
 		fenYe = computeFenYe(eightChar.getMonthZhi(), daysAfterJie, fenyeVersion);
 	}catch(e){ /* 节气边缘容错，分野缺省不阻断排盘 */ }
@@ -1278,7 +1352,7 @@ export function buildLocalBaziResult(params){
 	// (daYunList/ziweiLunar 已随核心层缓存,见 buildBaziCore)
 	const bazi = {
 		gender: gender === 1 ? 'Male' : 'Female',
-		nongli: buildNongli(lunar, solar, solar, ziweiLunar, baziLunar),
+		nongli: buildNongli(lunar, solar, solar, ziweiLunar, core.clockLunar, core.rawSolar),
 		fourColumns,
 			wuxingStat,
 			gejuYongShen,
@@ -1290,7 +1364,7 @@ export function buildLocalBaziResult(params){
 			smallDirection: core.smallDirection.slice(),
 		directTime: yun.getStartSolar().toYmdHms(),
 		directInfo: formatStartLuck(yun, params && params.dayunPrecision),
-		tiaohou: [],
+		tiaohou: (gejuYongShen && gejuYongShen.tiaohou && Array.isArray(gejuYongShen.tiaohou.yong)) ? gejuYongShen.tiaohou.yong.slice() : [],
 		source: 'lunar-local',
 	};
 	// Always expose both the clock/direct input time and the true solar time,
@@ -1329,21 +1403,24 @@ export function buildLocalNongliLite(params){
 	const apparentParts = applyApparentSolarTime(rawParts, params || {});
 	const solar = solarFromParts(apparentParts);
 	const lunar = solar.getLunar();
-	const baziLunar = absoluteTimeLunar(lunar, solar, params && params.zone);
+	const southFlip = !!(params && params.southMonth === 'chong' && isSouthLatitude(params));
+	const rawSolarLite = apparentParts === rawParts ? solar : solarFromParts(rawParts);
+	const baziLunar = absoluteTimeLunar(lunar, solar, params && params.zone, southFlip, rawSolarLite);
 	const eightChar = baziLunar.getEightChar();
-	const dayPillarShift = params && (params.after23NewDay === 1 || params.after23NewDay === '1' || params.after23NewDay === true);
+	const dayPillarShift = !(params && (params.after23NewDay === 0 || params.after23NewDay === '0' || params.after23NewDay === false));
 	eightChar.setSect(dayPillarShift ? 1 : 2);
 	const lateZiHourUseNextDay = (params && (params.lateZiHourUseNextDay === 0 || params.lateZiHourUseNextDay === '0' || params.lateZiHourUseNextDay === false)) ? 0 : 1;
 	// [B 三档接活] 兼容出口钉 phaseType:2(=lunar 原值):此前硬码 0 的原意即「lunar 现状」(旧世界 0≡2),
 	// 档0 补全火土同语义后,0 会覆盖阴干 diShi——其他技法(遁甲/三式等)消费面保持逐字节不变须钉 2。
-	const fourColumns = buildFourColumns(eightChar, { lateZiHourUseNextDay, minggongMethod: 'tongxing', phaseType: 2, godKeyPos: '年' });
+	const minggongMethod = (params && params.minggongMethod === 'shufa') ? 'shufa' : 'tongxing';
+	const fourColumns = buildFourColumns(eightChar, { lateZiHourUseNextDay, minggongMethod, phaseType: 2, godKeyPos: '年' });
 	const ziweiLunar = ziweiLunarFor(lunar, solar, dayPillarShift, apparentParts.hour);
 	const gender = Number(params && params.gender) === 0 ? 0 : 1;
 	const genderText = gender === 1 ? 'Male' : 'Female';
 	return {
 		bazi: {
 			gender: genderText,
-			nongli: buildNongli(lunar, solar, solar, ziweiLunar, baziLunar),
+			nongli: buildNongli(lunar, solar, solar, ziweiLunar, clockFrameLunar(rawSolarLite, params && params.zone, southFlip), rawSolarLite),
 			fourColumns,
 		},
 		gender: genderText,

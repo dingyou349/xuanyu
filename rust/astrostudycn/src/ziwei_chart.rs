@@ -17,10 +17,7 @@ use crate::shared_bazi::{nayin_of, get};
 use serde_json::Value;
 use std::sync::OnceLock;
 
-const BRANCHES: [&str; 12] = [
-    "子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥",
-];
-const STEMS: [&str; 10] = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+use xuanyu_core::shared_primitives::{BRANCHES, STEMS};
 
 const ZIWEI_ZU: &str = include_str!("../data/ziweizu.json");
 const ZIWEI_DOU: &str = include_str!("../data/ziweidou.json");
@@ -110,7 +107,7 @@ fn suitutong_changsheng(element: &str) -> Option<String> {
     let table = T.get_or_init(|| {
         serde_json::from_str(include_str!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../rust/horosa-bazi/resources/bazi/wuxingphase.json"
+            "/../../rust/xuanyu-bazi/resources/bazi/wuxingphase.json"
         )))
         .expect("wuxingphase.json")
     });
@@ -259,11 +256,27 @@ pub fn compute_life_body(
     })
 }
 
-/// 命主/身主（`StarsLifeMaster/StarsBodyMaster` ← `ziweizu.json`）。
-pub fn life_body_master(year_zi: &str) -> (String, String) {
+const MONTH_NAMES: [&str; 12] = [
+    "正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "冬月", "腊月",
+];
+
+/// v3.16.0 ZiWeiChart.starMonthName: 闰月初一至十五归本月，十六起归下月；
+/// 归月后的月份同时用于定命身、五行局、按月布的星（月系星）与斗君。
+pub fn resolved_month_name(nongli: &Value) -> &'static str {
+    let mut month = nongli.get("monthInt").and_then(Value::as_i64).unwrap_or(1);
+    let day = nongli.get("dayInt").and_then(Value::as_i64).unwrap_or(1);
+    let leap = nongli.get("leap").and_then(Value::as_bool).unwrap_or(false);
+    if leap && day >= 16 {
+        month += 1;
+    }
+    MONTH_NAMES[((month - 1).rem_euclid(12)) as usize]
+}
+
+/// 命主/身主（v3.16.0: 命主按命宫地支取《紫微斗数全书》卷二「安命主」，身主按生年支取）。
+pub fn life_body_master(life_zi: &str, year_zi: &str) -> (String, String) {
     let zu = zu_table();
     let life = zu
-        .pointer(&format!("/life/{year_zi}"))
+        .pointer(&format!("/life/{life_zi}"))
         .and_then(Value::as_str)
         .unwrap_or_default()
         .to_string();
@@ -275,12 +288,9 @@ pub fn life_body_master(year_zi: &str) -> (String, String) {
     (life, body)
 }
 
-/// 子斗 `zidou = getDouJun(nongli.month, timeZi)`，`doujun = Branches[(zidouIdx + yearZiIdx) % 12]`。
+/// 子斗 `zidou = getDouJun(starMonthName(), timeZi)`，`doujun = Branches[(zidouIdx + yearZiIdx) % 12]`。
 pub fn zidou_doujun(nongli: &Value, year_zi: &str) -> (String, String) {
-    let month = nongli
-        .get("month")
-        .and_then(Value::as_str)
-        .unwrap_or_default();
+    let month = resolved_month_name(nongli);
     let time_zi = nongli
         .get("time")
         .and_then(Value::as_str)
@@ -318,7 +328,12 @@ pub fn chart_core(args: &Value, nongli: &Value, gender_male: bool) -> Result<Val
     let year_polar = stem_polar(&year_gan);
 
     let core = compute_life_body(nongli, &year_gan, &year_zi, gender_male)?;
-    let (life_master, body_master) = life_body_master(&year_zi);
+    let life_zi = core.house_ganzi[core.life_house_index]
+        .chars()
+        .nth(1)
+        .map(|c| c.to_string())
+        .unwrap_or_default();
+    let (life_master, body_master) = life_body_master(&life_zi, &year_zi);
     let (zidou, doujun) = zidou_doujun(nongli, &year_zi);
 
     let _ = get(args, "gender");

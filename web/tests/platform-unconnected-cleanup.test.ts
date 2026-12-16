@@ -77,22 +77,22 @@ describe("写域外降级文案（E4a 第四批防回潮）", () => {
   });
 
   it("技法目录/常量同口径：xianqin 只剩域外农历月桥缺口，不再声称事盘存档缺失", () => {
-    const dir = source("components/moduleForm/completeModuleDirectory.ts");
-    const consts = source("components/moduleForm/moduleConstants.ts");
+    const dir = source("components/module-form/completeModuleDirectory.ts");
+    const consts = source("components/module-form/moduleConstants.ts");
     expect(dir).not.toContain("事盘存档回写");
-    expect(dir).toContain("域外（BC/万年后）农历月桥未取数");
+    expect(dir).toContain("公元前与万年后的超范围农历月暂不提供");
     // 常量表侧复用目录条目（P1-3 单一源），故只剩引用、无独立覆盖说明
     expect(consts).not.toContain("事盘存档回写");
     expect(consts).toContain('sharedEntry("xianqin")');
   });
 
-  it("AI 进阶面板把「未接线能力」改称本版未提供的能力，仍不提供假开关", () => {
+  it("AI 进阶面板已移除内部未提供能力说明卡，且不包含「未接线」或假开关", () => {
     const panel = source("ai/AiAdvancedPanel.tsx");
     expect(panel).not.toContain("未接线");
     expect(panel).not.toContain("UNWIRED_CAPABILITIES");
-    expect(panel).toContain("UNSUPPORTED_CAPABILITIES");
-    expect(panel).toContain("本版未提供的能力（需原生 / 后端）");
-    expect(panel).toContain("不提供可点击的假开关");
+    expect(panel).not.toContain("UNSUPPORTED_CAPABILITIES");
+    expect(panel).not.toContain("本版未提供的能力（需原生 / 后端）");
+    expect(panel).not.toContain("需原生/后端");
   });
 
   it("天文馆来源文案与巴比伦入口注释不再沿用旧口径", () => {

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import XuanShiView, { SUBPAGES } from "../src/xuanshi/XuanShiView";
+import { XuanShiView, SUBPAGES } from "../src/xuanshi/XuanShiView";
 import {
   getBackendDriver,
   setBackendDriver,
@@ -13,10 +13,6 @@ import {
   fetchFacets,
   fetchDaily,
 } from "../src/xuanshi/xuanshiBackendEngine";
-import {
-  getAllowedChartKinds,
-  inspectUniversalHub,
-} from "../src/platform/pythonBackendHub";
 import * as tauriBridge from "../src/platform/tauriBridge";
 
 describe("中国玄学史 (XuanShi) Rust 后端重构替代、多套主题风格与移动端尺寸适配", () => {
@@ -27,13 +23,13 @@ describe("中国玄学史 (XuanShi) Rust 后端重构替代、多套主题风格
   });
 
   afterEach(() => {
-    delete window.HOROSA_API_BASE_URL;
+    delete window.XUANYU_API_BASE_URL;
   });
 
   describe("1. Rust 后端引擎替代与 Tauri 2 RPC 兼容性", () => {
     describe("rust-service HTTP 驱动", () => {
       it("即使在 Tauri 环境也向配置的本机服务发送原始 payload 并返回原始 JSON", async () => {
-        window.HOROSA_API_BASE_URL = "http://127.0.0.1:8092/";
+        window.XUANYU_API_BASE_URL = "http://127.0.0.1:8092/";
         vi.spyOn(tauriBridge, "isTauri").mockReturnValue(true);
         const ipc = vi.spyOn(tauriBridge, "invokeXuanShiRpc");
         const fetchSpy = vi.spyOn(window, "fetch").mockResolvedValue(
@@ -74,7 +70,7 @@ describe("中国玄学史 (XuanShi) Rust 后端重构替代、多套主题风格
         await expect(postXuanShi("summary", {})).rejects.toMatchObject({
           status: 503,
           code: "XUANSHI_DATA_UNAVAILABLE",
-          message: expect.stringContaining("database unavailable"),
+          message: "玄学史资料读取失败，请重试",
         });
         expect(fetchSpy).toHaveBeenCalledTimes(1);
       });
@@ -101,8 +97,8 @@ describe("中国玄学史 (XuanShi) Rust 后端重构替代、多套主题风格
           .mockResolvedValueOnce(new Response("not json", { status: 200 }));
         setBackendDriver("rust-service");
 
-        await expect(postXuanShi("summary", {})).rejects.toThrow(/connection refused/i);
-        await expect(postXuanShi("summary", {})).rejects.toThrow(/JSON/i);
+        await expect(postXuanShi("summary", {})).rejects.toThrow(/玄学史资料读取失败，请重试/);
+        await expect(postXuanShi("summary", {})).rejects.toThrow(/玄学史资料读取失败，请重试/);
         expect(fetchSpy).toHaveBeenCalledTimes(2);
       });
 
@@ -110,10 +106,10 @@ describe("中国玄学史 (XuanShi) Rust 后端重构替代、多套主题风格
         const fetchSpy = vi.spyOn(window, "fetch").mockResolvedValue(new Response(
           JSON.stringify({ source: "rust-service" }), { status: 200 },
         ));
-        window.HOROSA_API_BASE_URL = "http://127.0.0.1:8092";
+        window.XUANYU_API_BASE_URL = "http://127.0.0.1:8092";
         setBackendDriver("rust-service");
         const pending = postXuanShi("summary", {});
-        window.HOROSA_API_BASE_URL = "http://127.0.0.1:8093";
+        window.XUANYU_API_BASE_URL = "http://127.0.0.1:8093";
         setBackendDriver("local-fast");
 
         await expect(pending).resolves.toEqual({ source: "rust-service" });
@@ -175,144 +171,11 @@ describe("中国玄学史 (XuanShi) Rust 后端重构替代、多套主题风格
           .mockResolvedValueOnce(new Response(JSON.stringify({ source: "first" }), { status: 200 }))
           .mockResolvedValueOnce(new Response(JSON.stringify({ source: "second" }), { status: 200 }));
         setBackendDriver("rust-service");
-        window.HOROSA_API_BASE_URL = "http://127.0.0.1:8092";
+        window.XUANYU_API_BASE_URL = "http://127.0.0.1:8092";
         await expect(fetchSummary()).resolves.toEqual({ source: "first" });
-        window.HOROSA_API_BASE_URL = "http://127.0.0.1:8093";
+        window.XUANYU_API_BASE_URL = "http://127.0.0.1:8093";
         await expect(fetchSummary()).resolves.toEqual({ source: "second" });
         expect(fetchSpy).toHaveBeenCalledTimes(2);
-      });
-
-      it("服务健康探测允许耗时数秒的真实查询成功", async () => {
-        vi.useFakeTimers();
-        try {
-          vi.spyOn(window, "fetch").mockImplementation((_input, init) => new Promise<Response>((resolve, reject) => {
-            const timer = setTimeout(() => resolve(new Response(JSON.stringify({ counts: {} }), { status: 200 })), 5000);
-            init?.signal?.addEventListener("abort", () => {
-              clearTimeout(timer);
-              reject(new DOMException("The operation was aborted", "AbortError"));
-            }, { once: true });
-          }));
-          setBackendDriver("rust-service");
-          const pending = inspectUniversalHub();
-          await Promise.resolve();
-          await vi.advanceTimersByTimeAsync(5000);
-
-          const status = await pending;
-          expect(status.services[0]).toMatchObject({ driverMode: "rust-service", isAvailable: true });
-        } finally {
-          vi.useRealTimers();
-        }
-      });
-
-      it("服务健康探测在截止时间内无响应时中止请求并报告不可用", async () => {
-        vi.useFakeTimers();
-        try {
-          let aborted = false;
-          vi.spyOn(window, "fetch").mockImplementation((_input, init) => new Promise<Response>((_resolve, reject) => {
-            init?.signal?.addEventListener("abort", () => {
-              aborted = true;
-              reject(new DOMException("The operation was aborted", "AbortError"));
-            }, { once: true });
-          }));
-          setBackendDriver("rust-service");
-          let completed = false;
-          const pending = inspectUniversalHub().then((status) => {
-            completed = true;
-            return status;
-          });
-          await Promise.resolve();
-          await vi.advanceTimersByTimeAsync(14999);
-          expect(completed).toBe(false);
-          expect(aborted).toBe(false);
-
-          await vi.advanceTimersByTimeAsync(1);
-          const status = await pending;
-          expect(aborted).toBe(true);
-          expect(status.services[0]).toMatchObject({ driverMode: "rust-service", isAvailable: false });
-        } finally {
-          vi.useRealTimers();
-        }
-      });
-
-      it("原生健康探测实际查询摘要，并在数据库错误或原生错误信封时标记不可用", async () => {
-        vi.spyOn(tauriBridge, "isTauri").mockReturnValue(true);
-        const invoke = vi.spyOn(tauriBridge, "invokeXuanShiRpc")
-          .mockResolvedValueOnce({ counts: { xuanxue_events: 7 } })
-          .mockRejectedValueOnce(new Error("database unavailable"))
-          .mockResolvedValueOnce({ err: "database unavailable" });
-        setBackendDriver("tauri-rust");
-
-        const available = await inspectUniversalHub();
-        expect(available.services[0]).toMatchObject({ driverMode: "tauri-rust", isAvailable: true });
-        expect(invoke).toHaveBeenLastCalledWith("summary", {});
-        const missing = await inspectUniversalHub();
-        expect(missing.services[0]).toMatchObject({ driverMode: "tauri-rust", isAvailable: false });
-        const rejected = await inspectUniversalHub();
-        expect(rejected.services[0]).toMatchObject({ driverMode: "tauri-rust", isAvailable: false });
-        expect(invoke).toHaveBeenCalledTimes(3);
-      });
-
-      it("原生健康探测允许数秒内完成的真实查询", async () => {
-        vi.useFakeTimers();
-        try {
-          vi.spyOn(tauriBridge, "isTauri").mockReturnValue(true);
-          vi.spyOn(tauriBridge, "invokeXuanShiRpc").mockImplementation(() => new Promise((resolve) => {
-            setTimeout(() => resolve({ counts: {} }), 5000);
-          }));
-          setBackendDriver("tauri-rust");
-          let completed = false;
-          const pending = inspectUniversalHub().then((status) => { completed = true; return status; });
-          await Promise.resolve();
-          await vi.advanceTimersByTimeAsync(4999);
-          expect(completed).toBe(false);
-          await vi.advanceTimersByTimeAsync(1);
-          expect((await pending).services[0]).toMatchObject({ driverMode: "tauri-rust", isAvailable: true });
-        } finally {
-          vi.useRealTimers();
-        }
-      });
-
-      it("原生健康探测在截止时间仍未响应时返回不可用，迟到结果不改变本次状态", async () => {
-        vi.useFakeTimers();
-        try {
-          vi.spyOn(tauriBridge, "isTauri").mockReturnValue(true);
-          let finish!: (result: unknown) => void;
-          vi.spyOn(tauriBridge, "invokeXuanShiRpc").mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
-          setBackendDriver("tauri-rust");
-          let completed = false;
-          const pending = inspectUniversalHub().then((status) => { completed = true; return status; });
-          await Promise.resolve();
-          await vi.advanceTimersByTimeAsync(14999);
-          expect(completed).toBe(false);
-          await vi.advanceTimersByTimeAsync(1);
-          const result = await pending;
-          expect(result.services[0]).toMatchObject({ driverMode: "tauri-rust", isAvailable: false });
-          finish({ counts: {} });
-          await Promise.resolve();
-          expect(result.services[0].isAvailable).toBe(false);
-        } finally {
-          vi.useRealTimers();
-        }
-      });
-
-      it("能力登记在非 Tauri 环境不把 Tauri 驱动标为可用", async () => {
-        vi.spyOn(tauriBridge, "isTauri").mockReturnValue(false);
-        setBackendDriver("tauri-rust");
-        const status = await inspectUniversalHub();
-        expect(status.services[0]).toMatchObject({ driverMode: "tauri-rust", isAvailable: false });
-      });
-
-      it("能力登记通过真实请求报告 Rust 服务是否可用", async () => {
-        vi.spyOn(window, "fetch")
-          .mockResolvedValueOnce(new Response(JSON.stringify({ counts: {} }), { status: 200 }))
-          .mockResolvedValueOnce(new Response(JSON.stringify({ code: "unavailable", message: "missing database" }), { status: 503 }));
-        setBackendDriver("rust-service");
-
-        const available = await inspectUniversalHub();
-        expect(available.driver).toBe("rust-service");
-        expect(available.services[0]).toMatchObject({ driverMode: "rust-service", isAvailable: true });
-        const unavailable = await inspectUniversalHub();
-        expect(unavailable.services[0]).toMatchObject({ driverMode: "rust-service", isAvailable: false });
       });
     });
 
@@ -396,27 +259,6 @@ describe("中国玄学史 (XuanShi) Rust 后端重构替代、多套主题风格
       setBackendDriver("tauri-rust");
 
       await expect(postXuanShi("daily", {})).rejects.toThrowError(/未接入|not available/i);
-    });
-
-    it("后端能力登记中心与 XuanShi 驱动同源，allowedcharts 只能显式取且不虚报原生能力", async () => {
-      // 2026-10-18 T12：原 universalPost / setGlobalBackendMode / serviceHandlers 为全仓零调用的
-      // 死扇出，已删除（它制造了第二套「看起来能用」的入口，也是能力表漂移的根因）。
-      // 驱动切换的唯一真值仍是 xuanshiBackendEngine.setBackendDriver。
-      setBackendDriver("tauri-rust");
-      expect(getBackendDriver()).toBe("tauri-rust");
-
-      const hubStatus = await inspectUniversalHub();
-      // 状态里的 driver 就是真实驱动，不再有独立的「全局模式」幻影变量。
-      expect(hubStatus.driver).toBe("tauri-rust");
-      expect(hubStatus.services[0].driverMode).toBe("tauri-rust");
-      expect(hubStatus.registeredEndpoints).toContain("allowedcharts");
-
-      // allowedcharts 的唯一活路径：非 Tauri 环境返回离线真值表，绝不虚报原生建盘能力。
-      // （原生「能建盘」的 kind 由 Rust KIND_CAPABILITIES 决定，不能在这里被离线表冒名。）
-      const allowed = await getAllowedChartKinds();
-      expect(allowed.bazi).toBe(true);
-      expect(allowed.natal).not.toBe(true);
-      expect(allowed.chart3d).not.toBe(true);
     });
   });
 

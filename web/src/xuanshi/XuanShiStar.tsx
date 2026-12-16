@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Star } from 'lucide-react';
 import { Button as ShadcnButton } from '@/components/ui/button';
 import { isBookmarked, toggleBookmark, subscribeBookmarks, type BookmarkRecord } from './xuanshiBookmarks';
 
@@ -13,7 +14,7 @@ export interface XuanShiStarProps {
 }
 
 // 收藏星 ☆/★ —— 详情页右上角;点击切换私藏,跨案头实时同步。
-export const XuanShiStar: React.FC<XuanShiStarProps> = ({ item, className = '' }) => {
+const XuanShiStar: React.FC<XuanShiStarProps> = ({ item, className = '' }) => {
   const [on, setOn] = useState<boolean>(() => {
     return item && item.ref ? isBookmarked(item.kind, item.ref) : false;
   });
@@ -44,14 +45,14 @@ export const XuanShiStar: React.FC<XuanShiStarProps> = ({ item, className = '' }
   };
 
   return (
-    <ShadcnButton unstyled type="button"
+    <ShadcnButton variant={on ? 'gold' : 'outline'} size="icon-sm" type="button"
       className={`xuanshi-star${on ? ' is-on' : ''} ${className}`.trim()}
       title={on ? '已收藏 · 点击取消' : '收藏到案头'}
       aria-label={on ? '已收藏 · 点击取消' : '收藏到案头'}
       aria-pressed={on}
       onClick={handleToggle}
     >
-      {on ? '★' : '☆'}
+      <Star size={15} fill={on ? 'currentColor' : 'none'} strokeWidth={1.75} aria-hidden="true" />
     </ShadcnButton>
   );
 };

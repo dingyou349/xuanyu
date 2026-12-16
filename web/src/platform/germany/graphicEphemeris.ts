@@ -10,7 +10,7 @@ export const NATAL_LINE_IDS = new Set<string>([
 
 export const GEPHEM_BASES = [90, 45, 22.5] as const;
 export const GEPHEM_STORE_KEY = 'horosa.uranian.gephem.v1';
-export const GEPHEM_DISPLAY_EVENT = 'horosa:uranian-graphic-ephemeris-display-changed';
+export const GEPHEM_DISPLAY_EVENT = 'xuanyu:uranian-graphic-ephemeris-display-changed';
 
 type GephemBase = typeof GEPHEM_BASES[number];
 export type NatalPoint = { id: string; lon: number };
@@ -42,13 +42,19 @@ export function graphicEphemerisPlanets(includeMoon: boolean | undefined): strin
 
 export const fold = (lon: number, base: number): number => (((Number(lon) % base) + base) % base);
 
-export function natalLines(chartRoot: any): NatalPoint[] {
-  const chart = chartRoot?.chart ?? chartRoot ?? {};
+export function natalLines(chartRoot: unknown): NatalPoint[] {
+  const root = chartRoot && typeof chartRoot === 'object' ? (chartRoot as { chart?: unknown; objects?: unknown; angles?: unknown }) : {};
+  const chart = (root.chart && typeof root.chart === 'object' ? root.chart : root) as { objects?: unknown; angles?: unknown };
   const points = new Map<string, NatalPoint>();
-  for (const point of [...(chart.objects || []), ...(chart.angles || [])]) {
+  const objects = Array.isArray(chart.objects) ? chart.objects : [];
+  const angles = Array.isArray(chart.angles) ? chart.angles : [];
+  for (const raw of [...objects, ...angles]) {
+    if (!raw || typeof raw !== 'object') continue;
+    const point = raw as { id?: unknown; lon?: unknown };
+    const id = typeof point.id === 'string' ? point.id : '';
     const lon = Number(point.lon);
-    if (NATAL_LINE_IDS.has(point.id) && Number.isFinite(lon) && !points.has(point.id)) {
-      points.set(point.id, { id: point.id, lon });
+    if (NATAL_LINE_IDS.has(id) && Number.isFinite(lon) && !points.has(id)) {
+      points.set(id, { id, lon });
     }
   }
   points.set('AriesPoint', { id: 'AriesPoint', lon: 0 });

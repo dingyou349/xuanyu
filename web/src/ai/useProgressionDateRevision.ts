@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type DependencyList } from 'react';
 import { CLASSICAL_GLOBALS_EVENT, CLASSICAL_GLOBALS_STORAGE_KEY } from '../renderers/astroClassical/classicalChartGlobals.js';
 import { URANIAN_DISPLAY_EVENT } from './original/astro/UranianDialStyle';
 import { GEPHEM_DISPLAY_EVENT, GEPHEM_STORE_KEY } from '../platform/germany/graphicEphemeris';
@@ -22,7 +22,7 @@ import { subscribeAuxiliaryLabSettings } from '../renderers/auxiliary/labCalcula
 import { withDerivedMountDependencies } from './derivedMountKeys';
 import {eastAsiaSettingsStore,zhufangSettingsStore,subscribeArtsFlowYear} from '../platform/eastasia/settings';
 import {nextArtsClockBoundary} from '../platform/eastasia/artsClock';
-import {artsSourceParams} from '../platform/eastasia/artsFingerprint';
+import {artsSourceParams} from '../renderers/arts/artsFingerprint';
 import {indiaTableSettingsStore} from '../platform/india/indiaTableSettings';
 import {mundaneCycleSettingsStore,subscribeMundaneCycleYears} from '../platform/mundane/mundaneCycleSettings';
 import {babylonPageSettingsStore} from '../platform/babylon/babylonPageSettings';
@@ -41,16 +41,68 @@ function nextMidnight(zone: unknown, now: number): number | null {
   return (Math.floor(localTime / dayMs) + 1) * dayMs - localTime + 50;
 }
 
-/** Re-evaluate default target moments when their chart-local clock advances. */
-export function useProgressionDateRevision(self: any, partner: any, keys: string[]): number {
-  const [revision, setRevision] = useState(0);
+function nextLocalMidnightMs(now = Date.now()): number {
+  const tomorrow = new Date(now);
+  tomorrow.setHours(24, 0, 0, 50);
+  return Math.max(50, tomorrow.getTime() - now);
+}
+
+function useRevisionSubscription(
+  active: boolean,
+  onBump: () => void,
+  opts: {
+    events?: readonly string[];
+    storageKeys?: readonly string[];
+    throttleClassical?: boolean;
+    visibility?: boolean;
+    focusWake?: boolean;
+    delayMs?: number | null;
+    subscribe?: (changed: () => void) => Array<() => void>;
+  },
+  deps: DependencyList,
+) {
   useEffect(() => {
-    const changed = () => setRevision(value => value + 1);
-    const storage = (event: StorageEvent) => { if (!event.key || event.key === TECHNIQUE_PROVIDER_KEY) changed(); };
-    window.addEventListener(TECHNIQUE_PROVIDER_EVENT, changed);
-    window.addEventListener('storage', storage);
-    return () => { window.removeEventListener(TECHNIQUE_PROVIDER_EVENT, changed); window.removeEventListener('storage', storage); };
-  }, []);
+    if (!active) return;
+    let later: number | undefined;
+    const wake = () => { if (document.visibilityState === 'visible') onBump(); };
+    const storage = (event: StorageEvent) => {
+      if (opts.storageKeys?.some(key => event.key === key || event.key === null)) onBump();
+      if (opts.throttleClassical && (event.key === CLASSICAL_GLOBALS_STORAGE_KEY || event.key === null)) {
+        // The classical store throttles detection of cross-tab writes.
+        window.clearTimeout(later);
+        later = window.setTimeout(onBump, 1100);
+      }
+    };
+    const unsubs = opts.subscribe ? opts.subscribe(onBump) : [];
+    for (const ev of opts.events ?? []) window.addEventListener(ev, onBump);
+    if (opts.storageKeys?.length || opts.throttleClassical) window.addEventListener('storage', storage);
+    if (opts.visibility) document.addEventListener('visibilitychange', wake);
+    if (opts.focusWake) window.addEventListener('focus', wake);
+    const timer = opts.delayMs != null ? window.setTimeout(onBump, opts.delayMs) : undefined;
+    return () => {
+      for (const fn of unsubs) fn();
+      for (const ev of opts.events ?? []) window.removeEventListener(ev, onBump);
+      if (opts.storageKeys?.length || opts.throttleClassical) window.removeEventListener('storage', storage);
+      if (opts.visibility) document.removeEventListener('visibilitychange', wake);
+      if (opts.focusWake) window.removeEventListener('focus', wake);
+      if (timer !== undefined) window.clearTimeout(timer);
+      window.clearTimeout(later);
+    };
+  }, deps);
+}
+
+const asSourceRec = (value: Record<string, unknown> | object | null | undefined): Record<string, unknown> | null =>
+  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+
+/** Re-evaluate default target moments when their chart-local clock advances. */
+export function useProgressionDateRevision(self: Record<string, unknown> | object | null | undefined, partner: Record<string, unknown> | object | null | undefined, keys: string[]): number {
+  const selfRec = asSourceRec(self);
+  const partnerRec = asSourceRec(partner);
+  const activePairSources = [selfRec, partnerRec].filter((source): source is Record<string, unknown> => source !== null);
+  const [revision, setRevision] = useState(0);
+  const bump = () => setRevision(value => value + 1);
+  useRevisionSubscription(true, bump, { events: [TECHNIQUE_PROVIDER_EVENT], storageKeys: [TECHNIQUE_PROVIDER_KEY] }, []);
+
   const activeRelative = Boolean(self && partner && keys.includes('relative'));
   useEffect(() => {
     if (!activeRelative) return;
@@ -59,36 +111,41 @@ export function useProgressionDateRevision(self: any, partner: any, keys: string
       const next = ashtakootaPreferenceForSources(self, partner);
       if (next === previous) return;
       previous = next;
-      setRevision(value => value + 1);
+      bump();
     });
   }, [activeRelative, self, partner]);
-  const activeMundane=keys.includes('mundane'),activeBabylonSettings=keys.includes('babylon');
-  useEffect(()=>{
-    const changed=()=>setRevision(n=>n+1),cleanup:(()=>void)[]=[];
-    if(activeMundane)cleanup.push(mundaneCycleSettingsStore.subscribe(changed),subscribeMundaneCycleYears(changed));
-    if(activeBabylonSettings)cleanup.push(babylonPageSettingsStore.subscribe(changed));
-    return()=>cleanup.forEach(fn=>fn());
-  },[activeMundane,activeBabylonSettings]);
-  const activeArts=keys.includes('dongya')||keys.includes('zhufang');
-  const artsClock=keys.includes('dongya'),artsSources=JSON.stringify([self?.params,partner?.params]);
-  useEffect(()=>{
-    if(!activeArts)return;
-    const changed=()=>setRevision(value=>value+1);
-    const cleanup=[eastAsiaSettingsStore.subscribe(changed),zhufangSettingsStore.subscribe(changed),subscribeArtsFlowYear(changed),subscribeAuxiliaryLabSettings(changed)];
-    let timer:ReturnType<typeof setTimeout>;
-    const schedule=()=>{
-      clearTimeout(timer);if(!artsClock)return;
-      const now=Date.now(),sources=[self,partner].filter(Boolean);
-      const next=Math.min(...sources.map(source=>nextArtsClockBoundary(artsSourceParams(source),now)));
-      timer=setTimeout(()=>{changed();schedule();},Math.max(5,Math.min(dayMs,next-now)));
-    };
-    const wake=()=>{changed();schedule();};schedule();window.addEventListener('focus',wake);document.addEventListener('visibilitychange',wake);
-    return()=>{cleanup.forEach(fn=>fn());clearTimeout(timer);window.removeEventListener('focus',wake);document.removeEventListener('visibilitychange',wake);};
-  },[activeArts,artsClock,artsSources]);
-  const activeAuxiliaryLab = withDerivedMountDependencies(keys).some(key => key === 'transformchart' || key === 'zodiacsystems');
+
+  const activeMundane = keys.includes('mundane'), activeBabylonSettings = keys.includes('babylon');
+  useRevisionSubscription(activeMundane || activeBabylonSettings, bump, {
+    subscribe: changed => [
+      ...(activeMundane ? [mundaneCycleSettingsStore.subscribe(changed), subscribeMundaneCycleYears(changed)] : []),
+      ...(activeBabylonSettings ? [babylonPageSettingsStore.subscribe(changed)] : []),
+    ],
+  }, [activeMundane, activeBabylonSettings]);
+
+  const activeArts = keys.includes('dongya') || keys.includes('zhufang');
+  const artsClock = keys.includes('dongya'), artsSources = JSON.stringify([selfRec?.params, partnerRec?.params]);
   useEffect(() => {
-    if (activeAuxiliaryLab) return subscribeAuxiliaryLabSettings(() => setRevision(value => value + 1));
-  }, [activeAuxiliaryLab]);
+    if (!activeArts) return;
+    const cleanup = [eastAsiaSettingsStore.subscribe(bump), zhufangSettingsStore.subscribe(bump), subscribeArtsFlowYear(bump), subscribeAuxiliaryLabSettings(bump)];
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!artsClock) return;
+      const now = Date.now();
+      const next = Math.min(...activePairSources.map(source => nextArtsClockBoundary(artsSourceParams(source), now)));
+      timer = setTimeout(() => { bump(); schedule(); }, Math.max(5, Math.min(dayMs, next - now)));
+    };
+    const wake = () => { bump(); schedule(); };
+    schedule();
+    window.addEventListener('focus', wake);
+    document.addEventListener('visibilitychange', wake);
+    return () => { cleanup.forEach(fn => fn()); clearTimeout(timer); window.removeEventListener('focus', wake); document.removeEventListener('visibilitychange', wake); };
+  }, [activeArts, artsClock, artsSources]);
+
+  const activeAuxiliaryLab = withDerivedMountDependencies(keys).some(key => key === 'transformchart' || key === 'zodiacsystems');
+  useRevisionSubscription(activeAuxiliaryLab, bump, { subscribe: changed => [subscribeAuxiliaryLabSettings(changed)] }, [activeAuxiliaryLab]);
+
   const activeDate = keys.includes('prog') || keys.includes('vedicprog') || keys.includes('jaynesprog') || keys.includes('returntimeline') || keys.includes('ephemeris') || keys.includes('solarreturn') || keys.includes('lunarreturn') || keys.includes('givenyear');
   const activeArc = keys.includes('planetaryarc');
   const activeEphemeris = keys.includes('ephemeris');
@@ -110,201 +167,84 @@ export function useProgressionDateRevision(self: any, partner: any, keys: string
   const activeIndia = keys.some(key => ['indiachart', 'vedic', 'nakshatra', 'dasha'].includes(key));
   const activeZiwei = keys.some(key => key === 'ziwei' || key === 'sihua');
   const activeAstro = keys.some(key => ['astrochart', 'natal', 'aspects', 'dignities', 'relocation'].includes(key));
-  useEffect(() => {
-    if (!activeGuolao) return;
-    const changed = () => setRevision(value => value + 1);
-    let later: number | undefined;
-    const storage = (event: StorageEvent) => {
-      if (event.key === QIZHENG_DISPLAY_KEY || event.key === null) changed();
-      if (event.key === CLASSICAL_GLOBALS_STORAGE_KEY || event.key === null) {
-        // The classical store checks external writes at most once per second.
-        window.clearTimeout(later);
-        later = window.setTimeout(changed, 1100);
-      }
-    };
-    window.addEventListener(QIZHENG_DISPLAY_EVENT, changed);
-    window.addEventListener(CLASSICAL_GLOBALS_EVENT, changed);
-    window.addEventListener('storage', storage);
-    return () => {
-      window.removeEventListener(QIZHENG_DISPLAY_EVENT, changed);
-      window.removeEventListener(CLASSICAL_GLOBALS_EVENT, changed);
-      window.removeEventListener('storage', storage);
-      window.clearTimeout(later);
-    };
+
+  useRevisionSubscription(activeGuolao, bump, {
+    events: [QIZHENG_DISPLAY_EVENT, CLASSICAL_GLOBALS_EVENT], storageKeys: [QIZHENG_DISPLAY_KEY], throttleClassical: true,
   }, [activeGuolao]);
-  useEffect(() => {
-    if (!activeZiwei) return;
-    const changed = () => setRevision(value => value + 1);
-    const storage = (event: StorageEvent) => {
-      if (event.key === null || event.key === ZIWEI_SIHUA_CUSTOM_STORAGE_KEY || event.key === ZIWEI_BRIGHTNESS_CUSTOM_STORAGE_KEY) changed();
-    };
-    const wake = () => { if (document.visibilityState === 'visible') changed(); };
-    window.addEventListener(ZIWEI_CUSTOM_SETTINGS_EVENT, changed);
-    window.addEventListener('storage', storage);
-    window.addEventListener('focus', wake);
-    return () => {
-      window.removeEventListener(ZIWEI_CUSTOM_SETTINGS_EVENT, changed);
-      window.removeEventListener('storage', storage);
-      window.removeEventListener('focus', wake);
-    };
+  useRevisionSubscription(activeZiwei, bump, {
+    events: [ZIWEI_CUSTOM_SETTINGS_EVENT], storageKeys: [ZIWEI_SIHUA_CUSTOM_STORAGE_KEY, ZIWEI_BRIGHTNESS_CUSTOM_STORAGE_KEY], focusWake: true,
   }, [activeZiwei]);
-  useEffect(() => {
-    if (!activeIndia) return;
-    const changed = () => setRevision(value => value + 1);
-    const unsubscribe=indiaTableSettingsStore.subscribe(changed);
-    const wake = () => { if (document.visibilityState === 'visible') changed(); };
-    const now = Date.now();
-    const timer = window.setTimeout(changed, 60_000 - now % 60_000 + 50);
-    document.addEventListener('visibilitychange', wake);
-    window.addEventListener('focus', wake);
-    return () => {
-      unsubscribe();
-      window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', wake);
-      window.removeEventListener('focus', wake);
-    };
+  useRevisionSubscription(activeIndia, bump, {
+    subscribe: changed => [indiaTableSettingsStore.subscribe(changed)],
+    delayMs: 60_000 - Date.now() % 60_000 + 50, visibility: true, focusWake: true,
   }, [activeIndia, revision]);
-  useEffect(() => {
-    if (!activeAstro) return;
-    const changed = () => setRevision(value => value + 1);
-    const storage = (event: StorageEvent) => {
-      if (event.key === EGYPT_SCHOOL_STORAGE_KEY || event.key === CHART_DETAIL_SETTINGS_KEY || event.key === null) changed();
-      if (event.key === CLASSICAL_GLOBALS_STORAGE_KEY || event.key === null) {
-        // The classical store throttles detection of cross-tab writes.
-        window.clearTimeout(later);
-        later = window.setTimeout(changed, 1100);
-      }
-    };
-    const wake = () => { if (document.visibilityState === 'visible') changed(); };
-    let later: number | undefined;
-    window.addEventListener(CLASSICAL_GLOBALS_EVENT, changed);
-    window.addEventListener(CHART_DETAIL_SETTINGS_EVENT, changed);
-    window.addEventListener('horosa:egypt-school-changed', changed);
-    window.addEventListener('storage', storage);
-    document.addEventListener('visibilitychange', wake);
-    return () => {
-      window.clearTimeout(later);
-      window.removeEventListener(CLASSICAL_GLOBALS_EVENT, changed);
-      window.removeEventListener(CHART_DETAIL_SETTINGS_EVENT, changed);
-      window.removeEventListener('horosa:egypt-school-changed', changed);
-      window.removeEventListener('storage', storage);
-      document.removeEventListener('visibilitychange', wake);
-    };
+  useRevisionSubscription(activeAstro, bump, {
+    events: [CLASSICAL_GLOBALS_EVENT, CHART_DETAIL_SETTINGS_EVENT, 'xuanyu:egypt-school-changed'],
+    storageKeys: [EGYPT_SCHOOL_STORAGE_KEY, CHART_DETAIL_SETTINGS_KEY], throttleClassical: true, visibility: true,
   }, [activeAstro]);
-  useEffect(() => {
-    if (!activeDraconic) return;
-    const changed = () => setRevision(value => value + 1);
-    const storage = (event: StorageEvent) => { if (event.key === DRACONIC_HOUSE_SETTINGS_KEY || event.key === null) changed(); };
-    window.addEventListener(DRACONIC_HOUSE_SETTINGS_EVENT, changed);
-    window.addEventListener('storage', storage);
-    return () => { window.removeEventListener(DRACONIC_HOUSE_SETTINGS_EVENT, changed); window.removeEventListener('storage', storage); };
+  useRevisionSubscription(activeDraconic, bump, {
+    events: [DRACONIC_HOUSE_SETTINGS_EVENT], storageKeys: [DRACONIC_HOUSE_SETTINGS_KEY],
   }, [activeDraconic]);
-  useEffect(() => {
-    if (!activePrimary && !activeDivisional) return;
-    const changed = () => setRevision(value => value + 1);
-    const storage = (event: StorageEvent) => { if (event.key === PD_CUSTOM_TERMS_STORAGE || event.key === null) changed(); };
-    const wake = () => { if (document.visibilityState === 'visible') changed(); };
-    window.addEventListener(PD_CUSTOM_TERMS_EVENT, changed);
-    window.addEventListener('storage', storage);
-    document.addEventListener('visibilitychange', wake);
-    return () => {
-      window.removeEventListener(PD_CUSTOM_TERMS_EVENT, changed);
-      window.removeEventListener('storage', storage);
-      document.removeEventListener('visibilitychange', wake);
-    };
+  useRevisionSubscription(activePrimary || activeDivisional, bump, {
+    events: [PD_CUSTOM_TERMS_EVENT], storageKeys: [PD_CUSTOM_TERMS_STORAGE], visibility: true,
   }, [activePrimary, activeDivisional]);
-  useEffect(() => {
-    if (!activeCetian) return;
-    const changed = () => setRevision(value => value + 1);
-    const storage = (event: StorageEvent) => { if (event.key === CETIAN_SETTINGS_KEY || event.key === null) changed(); };
-    const wake = () => { if (document.visibilityState === 'visible') changed(); };
-    // Defaults use the local calendar year; wake daily to invalidate it at New Year.
-    const tomorrow = new Date(); tomorrow.setHours(24, 0, 0, 50);
-    const timer = window.setTimeout(changed, Math.max(50, tomorrow.getTime() - Date.now()));
-    window.addEventListener(CETIAN_SETTINGS_EVENT, changed);
-    window.addEventListener('storage', storage);
-    document.addEventListener('visibilitychange', wake);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener(CETIAN_SETTINGS_EVENT, changed);
-      window.removeEventListener('storage', storage);
-      document.removeEventListener('visibilitychange', wake);
-    };
+  useRevisionSubscription(activeCetian, bump, {
+    events: [CETIAN_SETTINGS_EVENT], storageKeys: [CETIAN_SETTINGS_KEY], visibility: true, delayMs: nextLocalMidnightMs(),
   }, [activeCetian, revision]);
-  useEffect(() => {
-    if (!activeXianqin) return;
-    return subscribeYanqin(() => setRevision(value => value + 1));
-  }, [activeXianqin]);
-  useEffect(() => {
-    if (!activeSuzhan) return;
-    return subscribeSuzhanAscRaMode(() => setRevision(value => value + 1));
-  }, [activeSuzhan]);
-  useEffect(() => {
-    if (!activeQizhengkin && !activeGuolao) return;
-    const now = Date.now();
-    const tomorrow = new Date(now); tomorrow.setHours(24, 0, 0, 50);
-    const delay = activeGuolao || [self, partner].some(qizhengkinUsesNow)
-      ? 60_000 - now % 60_000 + 50 : tomorrow.getTime() - now;
-    const changed = () => setRevision(value => value + 1);
-    const wake = () => { if (document.visibilityState === 'visible') changed(); };
-    const timer = window.setTimeout(changed, Math.max(50, delay));
-    document.addEventListener('visibilitychange', wake);
-    return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', wake); };
-  }, [activeQizhengkin, activeGuolao, self, partner, revision]);
-  useEffect(() => {
-    if (!activeKinastro && !activeAstro && !activeGuolao) return;
-    const changed = () => setRevision(value => value + 1);
-    const storage = (event: StorageEvent) => { if (event.key === GLOBAL_SETUP_STORAGE_KEY || event.key === null || (activeDivisional && event.key === 'horosa.lifespan.method')) changed(); };
-    window.addEventListener(GLOBAL_SETTINGS_EVENT, changed);
-    window.addEventListener('storage', storage);
-    return () => { window.removeEventListener(GLOBAL_SETTINGS_EVENT, changed); window.removeEventListener('storage', storage); };
+  useRevisionSubscription(activeXianqin, bump, { subscribe: changed => [subscribeYanqin(changed)] }, [activeXianqin]);
+  useRevisionSubscription(activeSuzhan, bump, { subscribe: changed => [subscribeSuzhanAscRaMode(changed)] }, [activeSuzhan]);
+
+  const now = Date.now();
+  const qzDelay = Math.max(50, activeGuolao || [selfRec, partnerRec].some(qizhengkinUsesNow) ? 60_000 - now % 60_000 + 50 : nextLocalMidnightMs(now));
+  useRevisionSubscription(activeQizhengkin || activeGuolao, bump, { visibility: true, delayMs: qzDelay }, [activeQizhengkin, activeGuolao, self, partner, revision]);
+
+  useRevisionSubscription(activeKinastro || activeAstro || activeGuolao, bump, {
+    events: [GLOBAL_SETTINGS_EVENT],
+    storageKeys: activeDivisional ? [GLOBAL_SETUP_STORAGE_KEY, 'horosa.lifespan.method'] : [GLOBAL_SETUP_STORAGE_KEY],
   }, [activeKinastro, activeDivisional, activeAstro, activeGuolao]);
-  useEffect(() => {
-    if (!activeDate && !activeArc && !activeTimed && !activeBabylon && !activeGermany && !activeDivisional && !activePrimaryTable) return;
-    const delays = (activeDate ? [self, partner].filter(Boolean) : []).map(source => nextMidnight(source?.params?.zone, Date.now()))
-      .filter((value): value is number => value !== null);
-    if (activeArc && [self, partner].some(usesDefaultPlanetaryArcMoment)) delays.push(60_000 - Date.now() % 60_000 + 50);
-    if (activeTimed && timedKeys.split(',').some(key => [self, partner].some(source => usesDefaultTimedMoment(source, key))))
-      delays.push(60_000 - Date.now() % 60_000 + 50);
-    if (activePrimaryTable) delays.push(60_000 - Date.now() % 60_000 + 50);
-    const timer = delays.length ? window.setTimeout(() => setRevision(value => value + 1), Math.min(...delays)) : null;
-    const wake = () => { if (document.visibilityState === 'visible') setRevision(value => value + 1); };
-    const changed = () => setRevision(value => value + 1);
-    document.addEventListener('visibilitychange', wake);
-    if (activeArc || activeEphemeris || activeTimed || activeReturn || activeBabylon || activeGermany || activeDivisional) window.addEventListener(CLASSICAL_GLOBALS_EVENT, changed);
-    return () => {
-      if (timer !== null) window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', wake);
-      if (activeArc || activeEphemeris || activeTimed || activeReturn || activeBabylon || activeGermany || activeDivisional) window.removeEventListener(CLASSICAL_GLOBALS_EVENT, changed);
-    };
-  }, [activeDate, activeArc, activeEphemeris, activeTimed, activeReturn, activeBabylon, activeGermany, activeDivisional, activePrimaryTable, timedKeys, self, partner, revision]);
+
+  const timedDelays = (activeDate ? activePairSources : []).map(source => nextMidnight((source.params as Record<string, unknown> | undefined)?.zone, now))
+    .filter((value): value is number => value !== null);
+  if (activeArc && [selfRec, partnerRec].some(usesDefaultPlanetaryArcMoment)) timedDelays.push(60_000 - now % 60_000 + 50);
+  if (activeTimed && timedKeys.split(',').some(key => [selfRec, partnerRec].some(source => usesDefaultTimedMoment(source, key))))
+    timedDelays.push(60_000 - now % 60_000 + 50);
+  if (activePrimaryTable) timedDelays.push(60_000 - now % 60_000 + 50);
+  const listenClassicalTimed = activeArc || activeEphemeris || activeTimed || activeReturn || activeBabylon || activeGermany || activeDivisional;
+  useRevisionSubscription(
+    activeDate || activeArc || activeTimed || activeBabylon || activeGermany || activeDivisional || activePrimaryTable,
+    bump,
+    {
+      events: listenClassicalTimed ? [CLASSICAL_GLOBALS_EVENT] : [],
+      visibility: true,
+      delayMs: timedDelays.length ? Math.min(...timedDelays) : null,
+    },
+    [activeDate, activeArc, activeEphemeris, activeTimed, activeReturn, activeBabylon, activeGermany, activeDivisional, activePrimaryTable, timedKeys, self, partner, revision],
+  );
+
   useEffect(() => {
     if (!activeBabylon && !activeGermany && !activeDivisional) return;
-    const changed = () => setRevision(value => value + 1);
     let later: number | undefined;
     const storage = (event: StorageEvent) => {
-      if (activeGermany && (event.key === 'horosa.uranian.dial.v1' || event.key === GEPHEM_STORE_KEY || event.key === 'horosa.astro.customTerms.v1' || event.key === null)) changed();
-      if (activeGermany && (event.key === ARCHIVE_REVISION_KEY || event.key === null) && [self, partner].some(germanyUsesExternalPartner)) changed();
+      if (activeGermany && (event.key === 'horosa.uranian.dial.v1' || event.key === GEPHEM_STORE_KEY || event.key === 'horosa.astro.customTerms.v1' || event.key === null)) bump();
+      if (activeGermany && (event.key === ARCHIVE_REVISION_KEY || event.key === null) && [selfRec, partnerRec].some(germanyUsesExternalPartner)) bump();
       if (event.key === CLASSICAL_GLOBALS_STORAGE_KEY || event.key === null) {
-        // The classical store throttles its raw-storage self-heal for one second.
-        // Wake again after that window so a cross-tab edit cannot retain old values.
         window.clearTimeout(later);
-        later = window.setTimeout(changed, 1100);
+        later = window.setTimeout(bump, 1100);
       }
     };
-    const archiveChanged = () => { if ([self, partner].some(germanyUsesExternalPartner)) changed(); };
-    const wakeArchive = () => { if ([self, partner].some(germanyUsesExternalPartner)) { refreshArchiveRevision(); changed(); } };
+    const archiveChanged = () => { if ([selfRec, partnerRec].some(germanyUsesExternalPartner)) bump(); };
+    const wakeArchive = () => { if ([selfRec, partnerRec].some(germanyUsesExternalPartner)) { refreshArchiveRevision(); bump(); } };
     if (activeGermany) {
-      window.addEventListener(URANIAN_DISPLAY_EVENT, changed);
-      window.addEventListener(GEPHEM_DISPLAY_EVENT, changed);
+      window.addEventListener(URANIAN_DISPLAY_EVENT, bump);
+      window.addEventListener(GEPHEM_DISPLAY_EVENT, bump);
       window.addEventListener(ARCHIVE_CHANGED_EVENT, archiveChanged);
       window.addEventListener('focus', wakeArchive);
     }
     window.addEventListener('storage', storage);
     return () => {
       if (activeGermany) {
-        window.removeEventListener(URANIAN_DISPLAY_EVENT, changed);
-        window.removeEventListener(GEPHEM_DISPLAY_EVENT, changed);
+        window.removeEventListener(URANIAN_DISPLAY_EVENT, bump);
+        window.removeEventListener(GEPHEM_DISPLAY_EVENT, bump);
         window.removeEventListener(ARCHIVE_CHANGED_EVENT, archiveChanged);
         window.removeEventListener('focus', wakeArchive);
       }

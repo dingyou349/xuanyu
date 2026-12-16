@@ -1,0 +1,21 @@
+{
+  "revision": "b4c252f0d8aa7844c2983baf4bc727f72e2670fc",
+  "compilerVersion": "javac 17.0.10",
+  "classes": {
+    "lib/astrostudy-1.0.0.jar!/spacex/astrostudy/helper/AstroHelper$1.class": {
+      "packagedSha256": "03d9e776b678787b1c31b4aef8a11e00ece8a52f80f5c185f68d369fdb479bd5",
+      "rebuiltSha256": "178ccf4867a07f6b5d74382895716760e814dde8177dd7f95345060127cda84c",
+      "reason": "Only synthetic constructor debug names differ: initialCapacity/loadFactor/accessOrder versus arg0/arg1/arg2."
+    },
+    "lib/boundless-1.2.1.2.jar!/boundless/security/SimpleWebSocketSecUtility$1.class": {
+      "packagedSha256": "116a923cdb457f21f4a8977f31642463c9175a7a8da795c13c8c2429eb29cbc5",
+      "rebuiltSha256": "10fda6e0cd6a7971213bdb1e84c3e8bccc79ab8a7a3d9a70e852a07c563a22f1",
+      "reason": "Only synthetic constructor debug names differ: initialCapacity/loadFactor/accessOrder versus arg0/arg1/arg2."
+    },
+    "lib/boundless-1.2.1.2.jar!/boundless/types/wsclient/WSClient$1.class": {
+      "packagedSha256": "d4e62e98fde433e9aa93e1499eec4b1b1e30d51bab8304f2d31706d127719d51",
+      "rebuiltSha256": "0b43ab31a14d4367bc06d15970a9e0a6d5890c4051290350fc15a3faa5200945",
+      "reason": "Only the synthetic constructor debug name differs: serverUri versus arg0."
+    }
+  }
+}

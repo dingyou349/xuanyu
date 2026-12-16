@@ -7,14 +7,14 @@ import { Button as ShadcnButton } from "@/components/ui/button";
  * nearestRowIndexByAge and AstroPDSphere.handleTimelineUp (300ms).
  */
 import React,{useEffect,useMemo,useRef,useState} from "react";
-import {XQSelect} from "../components/xq-ui/XQSelect";
+import {FieldSelect} from "../components/shared/FieldSelect";
 import type {PdEventRow} from "./primaryDirectionEngine";
 import type {PdQueryParams} from "./primaryDirectionEngine";
 import {AstroPrimaryTimelineTrack} from "./AstroPrimaryTimelineTrack";
 import {TL_YEAR_OPTIONS} from "./astroPrimaryTimelineLayout";
 const YEAR_MS=365.2425*86400000;
 export const ORIGINAL_PRIMARY_TIMELINE_DEBOUNCE_MS=300;
-export function primaryRowDateMs(text:string):number{
+function primaryRowDateMs(text:string):number{
  const raw=String(text||"").trim().replace(/\//g,"-");
  return raw?Date.parse(raw):NaN;
 }
@@ -54,10 +54,14 @@ type Props={
  onAxisYearsChange?:(years:number|null)=>void;
  disabled?:boolean;
  onSelect:(row:PdEventRow,play?:boolean)=>void;
+ collapsible?:boolean;
+ collapsed?:boolean;
+ onToggleCollapsed?:()=>void;
 };
 export function AstroPrimaryEventTimeline({
  rows,selectedSeq,params,axisYears,baseYears=axisYears,
- axisYearsOverride=null,onAxisYearsChange,disabled=false,onSelect
+ axisYearsOverride=null,onAxisYearsChange,disabled=false,onSelect,
+ collapsible=false,collapsed=false,onToggleCollapsed,
 }:Props){
  const birthMs=useMemo(()=>originalPrimaryBirthMs(params),[params]);
  const [age,setAge]=useState(0);
@@ -96,62 +100,76 @@ export function AstroPrimaryEventTimeline({
  const previous=selected?ordered.findIndex(r=>r.seq===selected.seq):current;
  const disabledControl=disabled||ordered.length===0;
  return <section aria-label="主限真实事件生命时间轴"
-  className="primary-sky-timeline"
-  style={{padding:"10px 12px",border:"1px solid #4c596b",
-   borderRadius:8,margin:"10px 0"}}>
-  <div style={{display:"flex",justifyContent:"space-between",flexWrap:"wrap",gap:8}}>
-   <strong>主限生命时间轴</strong>
-   <span>{ordered.length} 条已计算事件 · {ageMax} 年</span>
+  className={`primary-sky-timeline${collapsed?" is-collapsed":""}`}>
+  <div className="pd-timeline-head">
+   <div className="pd-timeline-head-main">
+    <strong>主限生命时间轴</strong>
+    <span className="pd-timeline-count xy-telemetry-num">{ordered.length} 条已计算事件 · {ageMax} 年</span>
+    {onAxisYearsChange&&<div className="primary-sky-axis-label">
+     <span>年龄轴 0–</span>
+     <FieldSelect ariaLabel="主限年龄轴真实计算上限" disabled={disabled}
+      value={axisYearsOverride===null?"follow":String(axisYearsOverride)}
+      onChange={value=>onAxisYearsChange(value==="follow"?null:Number(value))}
+      options={[
+       {value:"follow",label:`跟随主限（${baseYears}）`},
+       ...(axisYearsOverride!==null&&!TL_YEAR_OPTIONS.some(y=>y===axisYearsOverride)
+        ?[{value:String(axisYearsOverride),label:`${axisYearsOverride}（已保存）`}]:[]),
+       ...TL_YEAR_OPTIONS.map(year=>({value:String(year),label:String(year)}))
+      ]}/>
+     <span>岁</span>
+    </div>}
+    {onAxisYearsChange&&<small className="pd-timeline-axis-note">更改年限重新运行主限原生计算。</small>}
+   </div>
+   <div className="pd-timeline-head-actions">
+    <div className="primary-sky-step-buttons">
+     <ShadcnButton unstyled type="button" className="pd-timeline-step-btn" disabled={disabledControl||previous<=0}
+      onClick={()=>ordered[previous-1]&&commit(ordered[previous-1])}>
+      上一实际事件
+     </ShadcnButton>
+     <ShadcnButton unstyled type="button" className="pd-timeline-step-btn" disabled={disabledControl||
+      previous>=ordered.length-1}
+      onClick={()=>ordered[previous+1]&&commit(ordered[previous+1])}>
+      下一实际事件
+     </ShadcnButton>
+    </div>
+    {collapsible&&onToggleCollapsed&&<ShadcnButton variant="outline" size="compact" type="button"
+     className="pd-timeline-collapse-btn"
+     aria-expanded={!collapsed}
+     aria-label={collapsed?"展开主限时间轴":"收起主限时间轴"}
+     onClick={onToggleCollapsed}>
+     {collapsed?"展开时间轴":"收起"}
+    </ShadcnButton>}
+   </div>
   </div>
-  {onAxisYearsChange&&<><div className="primary-sky-axis-label">
-   <span>年龄轴 0–</span>
-   <XQSelect ariaLabel="主限年龄轴真实计算上限" disabled={disabled}
-    value={axisYearsOverride===null?"follow":String(axisYearsOverride)}
-    onChange={value=>onAxisYearsChange(value==="follow"?null:Number(value))}
-    options={[
-     {value:"follow",label:`跟随主限（${baseYears}）`},
-     ...(axisYearsOverride!==null&&!TL_YEAR_OPTIONS.some(y=>y===axisYearsOverride)
-      ?[{value:String(axisYearsOverride),label:`${axisYearsOverride}（已保存）`}]:[]),
-     ...TL_YEAR_OPTIONS.map(year=>({value:String(year),label:String(year)}))
-    ]}/>
-   <span>岁</span>
-  </div><small>更改年限重新运行主限原生计算。</small></>}
-  <div style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:8}}>
-   年龄定位（约 {age.toFixed(2)} 岁）
-   <Slider thumbLabel="主限真实事件年龄定位" min={0} max={ageMax} step={0.01}
-    value={age} disabled={disabledControl} style={{flex:1,minWidth:70}}
-    onValueChange={chooseAge}/>
+  <div className="pd-timeline-status-row">
+   <div aria-label="主限时间轴最近真实事件" role="status" className="pd-timeline-preview xy-telemetry-num">
+    {preview?<>最近已计算应期：{preview.date}（
+     {originalPrimaryRowAge(preview,birthMs).toFixed(2)} 岁） ·
+     {preview.isConverse?"逆向":"顺向"} · {preview.promittorId}
+     {" → "}{preview.significatorId} · 弧 {preview.degree.toFixed(6)}°
+    </>:"当前尚无可定位的真实主限事件。"}
+   </div>
+   {disabled&&<span role="status" className="pd-timeline-stale-note">参数已变化或正在计算，请先刷新真实年表。</span>}
   </div>
-  <div aria-label="主限时间轴最近真实事件" role="status">
-   {preview?<>最近已计算应期：{preview.date}（
-    {originalPrimaryRowAge(preview,birthMs).toFixed(2)} 岁） ·
-    {preview.isConverse?"逆向":"顺向"} · {preview.promittorId}
-    {" → "}{preview.significatorId} · 弧 {preview.degree.toFixed(6)}°
-   </>:"当前尚无可定位的真实主限事件。"}
-  </div>
-  <AstroPrimaryTimelineTrack
-   rows={rows} birthMs={birthMs} axisYears={ageMax}
-   selectedSeq={selectedSeq} disabled={disabledControl}
-   age={age} onAge={chooseAge} onPreviewAge={next=>{
-    if(timer.current){clearTimeout(timer.current);timer.current=null;}
-    setAge(next);
-   }}
-   ageOf={originalPrimaryRowAge}
-   onSelect={commit}/>
-  <div className="primary-sky-step-buttons" style={{display:"flex",gap:10,marginTop:6}}>
-   <ShadcnButton unstyled type="button" disabled={disabledControl||previous<=0}
-    onClick={()=>ordered[previous-1]&&commit(ordered[previous-1])}>
-    上一实际事件
-   </ShadcnButton>
-   <ShadcnButton unstyled type="button" disabled={disabledControl||
-    previous>=ordered.length-1}
-    onClick={()=>ordered[previous+1]&&commit(ordered[previous+1])}>
-    下一实际事件
-   </ShadcnButton>
-   {disabled&&<span role="status">参数已变化或正在计算，请先刷新真实年表。</span>}
-  </div>
-  <small>按应期日期与出生时刻计算年龄（365.2425天/年）；
-   拖动年龄滑杆、用鼠标拖动或点击轨道后，停顿300ms定位到最近真实事件；
-   触屏横滑用于浏览轨道。不对年份、主限弧或星体位置插值。</small>
+  {!collapsed&&<div className="pd-timeline-body">
+   <div className="pd-timeline-scrubber">
+    <span className="pd-timeline-scrubber-label xy-telemetry-num">年龄定位（约 {age.toFixed(2)} 岁）</span>
+    <Slider thumbLabel="主限真实事件年龄定位" min={0} max={ageMax} step={0.01}
+     value={age} disabled={disabledControl} className="pd-timeline-age-slider"
+     onValueChange={chooseAge}/>
+   </div>
+   <AstroPrimaryTimelineTrack
+    rows={rows} birthMs={birthMs} axisYears={ageMax}
+    selectedSeq={selectedSeq} disabled={disabledControl}
+    age={age} onAge={chooseAge} onPreviewAge={next=>{
+     if(timer.current){clearTimeout(timer.current);timer.current=null;}
+     setAge(next);
+    }}
+    ageOf={originalPrimaryRowAge}
+    onSelect={commit}/>
+   <small className="pd-timeline-footer-note">按应期日期与出生时刻计算年龄（365.2425天/年）；
+    拖动年龄滑杆、用鼠标拖动或点击轨道后，停顿300ms定位到最近真实事件；
+    触屏横滑用于浏览轨道。不对年份、主限弧或星体位置插值。</small>
+  </div>}
  </section>;
 }

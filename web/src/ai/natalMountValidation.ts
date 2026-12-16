@@ -1,8 +1,9 @@
 import { civilInputDateKey, civilInputMomentWallMs } from '../platform/calendar/civilCalendar';
-import { zodiacalCode } from '../renderers/astroOriginalRadixParams';
+import { zodiacalCode } from '../renderers/astro/astroOriginalRadixParams';
 import { getIndiaSchoolDefaults, normalizeIndiaAyanamsa, normalizeIndiaHouseSystem } from './original/eastern/AstroConst';
 
-type Data = Record<string, any>;
+type Data = Record<string, unknown>;
+const asRec = (value: unknown): Data => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Data) : {});
 const REQUIRED_POINTS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Asc', 'MC'];
 
 /** Match the reference headless India chart defaults, independently of western settings. */
@@ -54,17 +55,18 @@ function matchesCoordinate(value: unknown, expected: number, axis: 'lat' | 'lon'
 
 /** A returned chart must belong to this source before its text can be mounted. */
 export function validateNatalMount(result: Data, requested: Data, kind: 'astrology' | 'india'): void {
-  const actual = result?.params;
-  const chart = result?.chart;
-  const actualMoment = moment(actual?.birth, actual?.ad);
+  const actual = asRec(result?.params);
+  const chart = asRec(result?.chart);
+  const geo = asRec(chart.geo);
+  const actualMoment = moment(actual.birth, actual.ad);
   const requestedMoment = moment(`${requested.date} ${requested.time}`, requested.ad);
   const expectedZone = zoneMinutes(requested.zone);
-  if (!actual || !Number.isFinite(actualMoment) || actualMoment !== requestedMoment ||
+  if (!result?.params || !Number.isFinite(actualMoment) || actualMoment !== requestedMoment ||
       !Number.isFinite(expectedZone) || zoneMinutes(actual.zone) !== expectedZone ||
       !matchesCoordinate(actual.lat, Number(requested.lat), 'lat') ||
       !matchesCoordinate(actual.lon, Number(requested.lon), 'lon') ||
-      !matchesCoordinate(chart?.geo?.lat, Number(requested.lat), 'lat') ||
-      !matchesCoordinate(chart?.geo?.lon, Number(requested.lon), 'lon')) {
+      !matchesCoordinate(geo.lat, Number(requested.lat), 'lat') ||
+      !matchesCoordinate(geo.lon, Number(requested.lon), 'lon')) {
     throw Error('本命盘来源时间、时区或地点与当前命盘不一致');
   }
   if (kind === 'astrology' && (actual.hsys == null || Number(actual.hsys) !== Number(requested.hsys) ||
@@ -80,13 +82,16 @@ export function validateNatalMount(result: Data, requested: Data, kind: 'astrolo
       zodiacalCode(actual.zodiacal) !== 1)) {
     throw Error('印度占星分盘、宫制、岁差或交点与当前设置不一致');
   }
-  const objects = chart?.objects, houses = chart?.houses;
+  const objects = chart.objects, houses = chart.houses;
   if (!Array.isArray(objects) || !Array.isArray(houses) || houses.length !== 12 ||
-      new Set(houses.map((house: Data) => house?.id)).size !== 12 ||
-      houses.some((house: Data) => !/^House(?:[1-9]|1[0-2])$/.test(String(house?.id)) ||
-        typeof house.lon !== 'number' || !Number.isFinite(house.lon)) ||
+      new Set(houses.map((house: unknown) => asRec(house).id)).size !== 12 ||
+      houses.some((rawHouse: unknown) => {
+        const house = asRec(rawHouse);
+        return !/^House(?:[1-9]|1[0-2])$/.test(String(house.id)) ||
+          typeof house.lon !== 'number' || !Number.isFinite(house.lon);
+      }) ||
       !REQUIRED_POINTS.every(id => {
-        const matches = objects.filter((item: Data) => item?.id === id);
+        const matches = objects.map(asRec).filter((item) => item.id === id);
         return matches.length === 1 && typeof matches[0].lon === 'number' && Number.isFinite(matches[0].lon);
       })) {
     throw Error('本命盘缺少完整星体或十二宫');

@@ -1,6 +1,11 @@
 import { chooseSelectValue } from "./helpers/select";
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import * as computeModule from "../src/platform/liuyao/compute";
 import { computeLiuyaoCase } from "../src/platform/liuyao/compute";
@@ -19,7 +24,7 @@ const exParams = { ...params, date: "2026-10-17", time: "12:00:00", lines: "1,1,
 const saved = (settings: object) => JSON.stringify({ version: 1, settings });
 const inputWith = (settings: object, p = params) => ({ ...chart, params: { ...p, options: { liuyaoSettings: saved(settings) } } });
 
-beforeEach(() => { localStorage.clear(); __resetTechniqueSnapshots(); });
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); });
 afterEach(() => { vi.restoreAllMocks(); __resetTechniqueSnapshots(); });
 
 it("参考盘十看诀以折叠次第展示空爻、动变、用神及伏神真实命中", async () => {
@@ -65,7 +70,7 @@ it("盲派预设自动展开十看诀，禁用神煞后显示无命中，切回�
 it("关闭或损坏断诀时，二看冲说明真实状态而不伪称无命中", async () => {
   const computed = computeLiuyaoCase(params);
   vi.spyOn(computeModule, "computeLiuyaoCase").mockReturnValue({
-    ...computed, analysis: { ...computed.analysis, duanJue: { ...computed.analysis.duanJue, anDong: [6] } },
+    ...computed, analysis: { ...computed.analysis, duanJue: { ...computed.analysis!.duanJue, anDong: [6] } },
   });
   render(<LiuYaoNativeBoard chart={chart} />);
   await screen.findByRole("list", { name: "本卦六爻 雷山小过" });
@@ -73,7 +78,7 @@ it("关闭或损坏断诀时，二看冲说明真实状态而不伪称无命中"
   const card = screen.getByRole("region", { name: "盲派十看诀次第" });
   fireEvent.click(within(card).getByText(/断卦次第/));
   const chong = within(card).getByRole("listitem", { name: "二看冲" });
-  expect(chong).toHaveTextContent("断诀未取数或与本盘不一致");
+  expect(chong).toHaveTextContent("断诀暂无数据或与本盘不一致");
   expect(chong).not.toHaveTextContent("第6爻暗动");
 });
 
@@ -89,16 +94,16 @@ it("断诀关闭时保留十看诀，并标明冲断未启用", async () => {
 it("基础神煞缺失或来自另一盘时，十看诀不显示旧盘的神煞名称", async () => {
   const current = computeLiuyaoCase(params);
   const other = computeLiuyaoCase({ ...params, nongli: { ...params.nongli, dayGanZi: "乙酉" } });
-  expect(other.analysis.shenSha.shaMap).not.toEqual(current.analysis.shenSha.shaMap);
+  expect(other.analysis!.shenSha!.shaMap).not.toEqual(current.analysis!.shenSha!.shaMap);
   const spy = vi.spyOn(computeModule, "computeLiuyaoCase");
-  spy.mockReturnValue({ ...current, analysis: { ...current.analysis, shenSha: other.analysis.shenSha } });
+  spy.mockReturnValue({ ...current, analysis: { ...current.analysis, shenSha: other.analysis!.shenSha } });
   const view = render(<LiuYaoNativeBoard chart={chart} />);
   await screen.findByRole("list", { name: "本卦六爻 雷山小过" });
   fireEvent.click(screen.getByRole("tab", { name: "断诀" }));
   let card = screen.getByRole("region", { name: "盲派十看诀次第" });
   fireEvent.click(within(card).getByText(/断卦次第/));
   let sha = within(card).getByRole("listitem", { name: "五看神煞凶不凶" });
-  expect(sha).toHaveTextContent("基础神煞未取数或与本盘不一致");
+  expect(sha).toHaveTextContent("基础神煞暂无数据或与本盘不一致");
   expect(sha).not.toHaveTextContent("天乙贵人");
   view.unmount();
   spy.mockReturnValue({ ...current, analysis: { ...current.analysis, shenSha: null } });
@@ -108,13 +113,13 @@ it("基础神煞缺失或来自另一盘时，十看诀不显示旧盘的神煞�
   card = screen.getByRole("region", { name: "盲派十看诀次第" });
   fireEvent.click(within(card).getByText(/断卦次第/));
   sha = within(card).getByRole("listitem", { name: "五看神煞凶不凶" });
-  expect(sha).toHaveTextContent("基础神煞未取数或与本盘不一致");
+  expect(sha).toHaveTextContent("基础神煞暂无数据或与本盘不一致");
 });
 
 it("扩展神煞在概览、装卦和断诀显示同一盘逐爻结果，关闭或无命中时隐藏", async () => {
   const settings = { shenshaEx: { on: true, set: ["天医"] } };
   const computed = computeLiuyaoCase({ ...exParams, liuyaoSettings: settings });
-  const visible = computed.analysis.shenShaEx.perYao.filter((row: any) => row.shensha.length);
+  const visible = computed.analysis!.shenShaEx!.perYao!.filter((row: any) => row.shensha.length);
   expect(visible.length).toBeGreaterThan(0);
   render(<LiuYaoNativeBoard chart={inputWith(settings, exParams)} />);
   await screen.findByRole("list", { name: "本卦六爻 地天泰" });
@@ -123,7 +128,7 @@ it("扩展神煞在概览、装卦和断诀显示同一盘逐爻结果，关闭�
     const section = screen.getByRole("region", { name: "扩展神煞 · 月令神煞（逐爻）" });
     for (const row of visible) {
       expect(section).toHaveTextContent(`第${row.pos}爻`);
-      expect(section).toHaveTextContent(row.zhi);
+      expect(section).toHaveTextContent(row.zhi!);
       for (const name of row.shensha) expect(section).toHaveTextContent(name);
     }
   }
@@ -138,18 +143,18 @@ it("扩展神煞缺失或来自另一月建时提示未取数，不显示旧盘�
   const settings = { shenshaEx: { on: true, set: ["天医"] } };
   const current = computeLiuyaoCase({ ...exParams, liuyaoSettings: settings });
   const other = computeLiuyaoCase({ ...exParams, nongli: { ...exParams.nongli, monthGanZi: "己卯", monthInt: 2 }, liuyaoSettings: settings });
-  expect(other.analysis.shenShaEx).not.toEqual(current.analysis.shenShaEx);
+  expect(other.analysis!.shenShaEx).not.toEqual(current.analysis!.shenShaEx);
   const spy = vi.spyOn(computeModule, "computeLiuyaoCase");
-  spy.mockReturnValue({ ...current, analysis: { ...current.analysis, shenShaEx: other.analysis.shenShaEx } });
+  spy.mockReturnValue({ ...current, analysis: { ...current.analysis, shenShaEx: other.analysis!.shenShaEx } });
   const view = render(<LiuYaoNativeBoard chart={inputWith(settings, exParams)} />);
   await screen.findByRole("list", { name: "本卦六爻 地天泰" });
-  expect(screen.getByRole("status", { name: "扩展神煞结果" })).toHaveTextContent("扩展神煞未取数或与本盘不一致");
+  expect(screen.getByRole("status", { name: "扩展神煞结果" })).toHaveTextContent("扩展神煞暂无数据，或与当前卦盘不一致");
   expect(screen.queryByRole("region", { name: "扩展神煞 · 月令神煞（逐爻）" })).toBeNull();
   view.unmount();
   spy.mockReturnValue({ ...current, analysis: { ...current.analysis, shenShaEx: null } });
   render(<LiuYaoNativeBoard chart={inputWith(settings, exParams)} />);
   await screen.findByRole("list", { name: "本卦六爻 地天泰" });
-  expect(screen.getByRole("status", { name: "扩展神煞结果" })).toHaveTextContent("扩展神煞未取数或与本盘不一致");
+  expect(screen.getByRole("status", { name: "扩展神煞结果" })).toHaveTextContent("扩展神煞暂无数据，或与当前卦盘不一致");
 });
 
 it("扩展神煞已启用但选中项为空时不显示空卡片", async () => {

@@ -22,12 +22,12 @@
 // 流程：
 //   1. 从 rust/server-rs/tests/goldens/*.json.gz 取请求（每 kind 默认最多 40 例），写 .artifacts/abi-parity/requests.jsonl；
 //   2. native：target/abi/examples/dump_native.exe（--profile abi）或 cargo run 兜底；
-//   3. wasm32：WebAssembly.instantiate 加载 horosa_core_abi.wasm，horosa_alloc 写请求 → horosa_calculate_json → free；
-//   4. 两侧注入同一个「现在」（HOROSA_ABI_NOW / horosa_set_now_rfc3339），calculatedAt 也必须相等；
-//   5. 星历：宿主用 horosa_ephemeris_add 把 6 个文件注册成 fmemopen 内存文件，注册数与 horosa_ephemeris_count() 必须一致；
+//   3. wasm32：WebAssembly.instantiate 加载 xuanyu_core_abi.wasm，xuanyu_alloc 写请求 → xuanyu_calculate_json → free；
+//   4. 两侧注入同一个「现在」（XUANYU_ABI_NOW / xuanyu_set_now_rfc3339），calculatedAt 也必须相等；
+//   5. 星历：宿主用 xuanyu_ephemeris_add 把 6 个文件注册成 fmemopen 内存文件，注册数与 xuanyu_ephemeris_count() 必须一致；
 //      缺文件导致的 ENGINE_ERROR 单列 ephemeris-blocked，不算通过；
 //   6. 新鲜度（判据 = mtime，不是 git 状态）：取 rust/ 下所有 .rs/.c/.h/.toml 的**最大** mtime 作为 newestSource，
-//      取两个产物（dump_native.exe / horosa_core_abi.wasm）的**较小** mtime 作为 olderArtifact；
+//      取两个产物（dump_native.exe / xuanyu_core_abi.wasm）的**较小** mtime 作为 olderArtifact；
 //      newestSource > olderArtifact 即判 stale，计入失败项（exit 1），失败消息直接打印重建命令。理由：产物若旧于源码，
 //      两侧比的就不是同一份实现，数字没有意义；脚本不自动重建，避免在一次校验里偷偷换实现。
 //   7. 负例：跨例比较必须不相等、篡改请求响应必须变化、换一个 now 后响应必须变化。
@@ -49,7 +49,7 @@ const REPO = resolve(HERE, "..", "..");
 const ARTIFACTS = join(REPO, ".artifacts", "abi-parity");
 const RUST_ROOT = join(REPO, "rust");
 const GOLDENS = join(RUST_ROOT, "server-rs", "tests", "goldens");
-const DEFAULT_WASM = join(REPO, "target", "wasm32-unknown-unknown", "abi", "horosa_core_abi.wasm");
+const DEFAULT_WASM = join(REPO, "target", "wasm32-unknown-unknown", "abi", "xuanyu_core_abi.wasm");
 const NATIVE_EXAMPLE = join(REPO, "target", "abi", "examples", process.platform === "win32" ? "dump_native.exe" : "dump_native");
 const BASELINE_PATH = join(HERE, "libm-drift-baseline.json");
 
@@ -132,7 +132,7 @@ function fileMtime(path) {
 }
 
 function runNative(requestsText, prebuiltPath) {
-  const env = Object.assign({}, process.env, { HOROSA_ABI_TODAY: PINNED_TODAY, HOROSA_ABI_NOW: PINNED_NOW });
+  const env = Object.assign({}, process.env, { XUANYU_ABI_TODAY: PINNED_TODAY, XUANYU_ABI_NOW: PINNED_NOW });
   if (prebuiltPath) {
     if (!existsSync(prebuiltPath)) throw new Error("找不到 --native-dump 文件：" + prebuiltPath);
     return { text: readFileSync(prebuiltPath, "utf8"), via: "file", path: prebuiltPath };
@@ -142,7 +142,7 @@ function runNative(requestsText, prebuiltPath) {
     return { text: output, via: "binary", path: NATIVE_EXAMPLE };
   }
   const cargo = process.env.CARGO || (process.platform === "win32" ? join(process.env.USERPROFILE || "", ".cargo", "bin", "cargo.exe") : "cargo");
-  const output = execFileSync(cargo, ["run", "--quiet", "--profile", "abi", "-p", "horosa-core-abi", "--example", "dump_native"], {
+  const output = execFileSync(cargo, ["run", "--quiet", "--profile", "abi", "-p", "xuanyu-core-abi", "--example", "dump_native"], {
     cwd: REPO, env, input: requestsText, encoding: "utf8", maxBuffer: 1 << 29,
   });
   return { text: output, via: "cargo", path: NATIVE_EXAMPLE };
@@ -169,8 +169,8 @@ function createBridge(instance) {
   const view = () => new Uint8Array(exports.memory.buffer);
   function writeString(text) {
     const bytes = encoder.encode(text);
-    const pointer = exports.horosa_alloc(bytes.length);
-    if (pointer === 0) throw new Error("horosa_alloc 返回 0");
+    const pointer = exports.xuanyu_alloc(bytes.length);
+    if (pointer === 0) throw new Error("xuanyu_alloc 返回 0");
     view().set(bytes, pointer);
     view()[pointer + bytes.length] = 0;
     return { pointer, length: bytes.length };
@@ -184,17 +184,17 @@ function createBridge(instance) {
   }
   function setNow(text) {
     const buffer = writeString(text);
-    const ok = exports.horosa_set_now_rfc3339(buffer.pointer);
-    exports.horosa_free_buffer(buffer.pointer, buffer.length);
+    const ok = exports.xuanyu_set_now_rfc3339(buffer.pointer);
+    exports.xuanyu_free_buffer(buffer.pointer, buffer.length);
     return ok;
   }
   function calculate(requestText) {
     const input = writeString(requestText);
-    const outPointer = exports.horosa_calculate_json(input.pointer);
-    if (outPointer === 0) throw new Error("horosa_calculate_json 返回空指针");
+    const outPointer = exports.xuanyu_calculate_json(input.pointer);
+    if (outPointer === 0) throw new Error("xuanyu_calculate_json 返回空指针");
     const response = readCString(outPointer);
-    exports.horosa_free_string(outPointer);
-    exports.horosa_free_buffer(input.pointer, input.length);
+    exports.xuanyu_free_string(outPointer);
+    exports.xuanyu_free_buffer(input.pointer, input.length);
     return response;
   }
   // 星历注册：宿主把字节写进 wasm 线性内存，再按 basename 注册成 fmemopen 内存文件。
@@ -202,18 +202,18 @@ function createBridge(instance) {
     let ok = 0;
     for (const file of files) {
       const nameBuffer = writeString(file.name);
-      const pointer = exports.horosa_alloc(file.bytes.length);
-      if (pointer === 0) throw new Error("horosa_alloc 返回 0（星历 " + file.name + "）");
+      const pointer = exports.xuanyu_alloc(file.bytes.length);
+      if (pointer === 0) throw new Error("xuanyu_alloc 返回 0（星历 " + file.name + "）");
       view().set(file.bytes, pointer);
-      const status = exports.horosa_ephemeris_add(nameBuffer.pointer, pointer, file.bytes.length);
-      exports.horosa_free_buffer(pointer, file.bytes.length);
-      exports.horosa_free_buffer(nameBuffer.pointer, nameBuffer.length);
+      const status = exports.xuanyu_ephemeris_add(nameBuffer.pointer, pointer, file.bytes.length);
+      exports.xuanyu_free_buffer(pointer, file.bytes.length);
+      exports.xuanyu_free_buffer(nameBuffer.pointer, nameBuffer.length);
       if (status === 0) ok += 1;
-      else throw new Error("horosa_ephemeris_add 拒绝 " + file.name + "（status=" + status + "）");
+      else throw new Error("xuanyu_ephemeris_add 拒绝 " + file.name + "（status=" + status + "）");
     }
     return ok;
   }
-  return { version: () => exports.horosa_abi_version(), ephemerisCount: () => exports.horosa_ephemeris_count(), addEphemerisFiles, setNow, calculate };
+  return { version: () => exports.xuanyu_abi_version(), ephemerisCount: () => exports.xuanyu_ephemeris_count(), addEphemerisFiles, setNow, calculate };
 }
 
 function firstDifference(left, right) {
@@ -510,11 +510,11 @@ async function main() {
   const registered = bridge.addEphemerisFiles(ephemeris.files);
   const ephemerisCount = bridge.ephemerisCount();
   if (registered !== ephemeris.files.length || ephemerisCount !== ephemeris.files.length) {
-    console.error("[abi-parity] 星历注册数不符：注册 " + registered + " / horosa_ephemeris_count() " + ephemerisCount + " / 期望 " + ephemeris.files.length);
+    console.error("[abi-parity] 星历注册数不符：注册 " + registered + " / xuanyu_ephemeris_count() " + ephemerisCount + " / 期望 " + ephemeris.files.length);
     process.exit(2);
   }
   if (bridge.setNow(PINNED_NOW) === 0) {
-    console.error("[abi-parity] horosa_set_now_rfc3339(" + PINNED_NOW + ") 失败");
+    console.error("[abi-parity] xuanyu_set_now_rfc3339(" + PINNED_NOW + ") 失败");
     process.exit(2);
   }
   const wasmLines = cases.map((item) => bridge.calculate(item.request));
@@ -673,7 +673,7 @@ async function main() {
   if (negative.crossDistinct.ok < negative.crossDistinct.checked) failures.push("负例失败：跨例响应有相等（比较器可能没在比较）");
   if (negative.tamper === null || negative.tamper.responseChanged !== true) failures.push("负例失败：篡改请求后响应没有变化");
   if (negative.nowSensitive === null || negative.nowSensitive.changed !== true) failures.push("负例失败：换 now 后响应没有变化");
-  if (freshness.stale) failures.push("产物过期（rust/ 源 mtime > 产物 mtime，判定口径见文件头 §6）：先重建再对拍 —— cargo build --offline --profile abi -p horosa-core-abi --example dump_native && node scripts/abi/build-wasm.mjs");
+  if (freshness.stale) failures.push("产物过期（rust/ 源 mtime > 产物 mtime，判定口径见文件头 §6）：先重建再对拍 —— cargo build --offline --profile abi -p xuanyu-core-abi --example dump_native && node scripts/abi/build-wasm.mjs");
 
   if (removedDifferent.length > 0) warnings.push("容忍差异例减少 " + removedDifferent.length + " 例（改善）：" + removedDifferent.slice(0, 6).join(", ") + "，可 --write-baseline 重钉");
   if (removedIso.length > 0) warnings.push("ISO 差异例减少 " + removedIso.length + " 例（改善）：" + removedIso.slice(0, 6).join(", "));
@@ -716,7 +716,7 @@ async function main() {
   console.log("[abi-parity] 政策   L1 结构硬红（仅登记边界例例外）· L2 abs<=" + tolerances.numericAbsolute + " OR rel<=" + tolerances.numericRelative + " · ISO |Δ|<=" + tolerances.isoInstantSeconds + "s · L3 只增不减");
   console.log("[abi-parity] native " + nativeRun.path + "（" + nativeRun.via + "，0 字节说明未统计）");
   console.log("[abi-parity] wasm   " + options.wasm + "（" + wasmInfo.bytes + " B，imports " + wasmInfo.imports.length + "）");
-  console.log("[abi-parity] 星历   " + ephemeris.files.length + " 文件 " + ephemeris.totalBytes + " B 全部注册（horosa_ephemeris_count=" + ephemerisCount + "）");
+  console.log("[abi-parity] 星历   " + ephemeris.files.length + " 文件 " + ephemeris.totalBytes + " B 全部注册（xuanyu_ephemeris_count=" + ephemerisCount + "）");
   console.log("[abi-parity] 用例   " + results.length + " 例 / " + observedKinds.length + " kinds（--per-kind " + options.perKind + (options.limit > 0 ? "，--limit " + options.limit : "") + "）");
   console.log("[abi-parity] 判定   逐字节 " + equalCases.length + " · 星历阻塞 " + blockedCases.length + " · 边界例 " + boundaryCases.length + " · L2 容忍 " + tolerated.length + "（含 ISO " + isoCases.length + "）" + " · L1 " + l1Cases.length + " · L2 超界 " + l2FailCases.length + " · ISO 超界 " + isoFailCases.length);
   console.log("[abi-parity] 包络   数值 abs<=" + maxAbsolute + " / rel<=" + maxRelative + "（边界例不计）；ISO Δ<=" + maxIsoDelta + "s");

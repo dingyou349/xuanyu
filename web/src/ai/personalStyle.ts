@@ -3,8 +3,9 @@ export interface PersonalStyleSettings {
   enabled: boolean;
 }
 
-export const PERSONAL_STYLE_KEY = 'horosa.ai.personalStyle.v2';
-export const LEGACY_PERSONAL_STYLE_KEY = 'horosa.ai.personalStyle.v1';
+export const PERSONAL_STYLE_KEY = 'xuanyu.ai.personalStyle.v2';
+export const PERSONAL_STYLE_EVENT = 'xuanyu:personal-style-changed';
+export const LEGACY_PERSONAL_STYLE_KEY = 'xuanyu.ai.personalStyle.v1';
 export const PERSONAL_STYLE_LIMIT = 6000;
 
 /** An invalid new record fails closed; only a missing record falls back to the old format. */
@@ -31,4 +32,7 @@ export function savePersonalStyle(settings: PersonalStyleSettings): void {
     text: settings.text.slice(0, PERSONAL_STYLE_LIMIT),
     enabled: settings.enabled,
   }));
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(PERSONAL_STYLE_EVENT));
+  }
 }

@@ -71,8 +71,9 @@ function encodeGeminiTurns(messages: Array<ModelText | ToolResult[]>) {
 }
 
 export function buildPiNativeRequest(config: CustomApiConfig, messages: PiModelMessage[], tools: PiToolDefinition[],
-  extra: Parameters<typeof buildNativeRequest>[2], sampling: ChatSampling): ReturnType<typeof buildNativeRequest> {
-  const request = buildNativeRequest(config, messages.filter(message => message.role !== 'tool'), extra, sampling, true);
+  extra: Parameters<typeof buildNativeRequest>[2], sampling: ChatSampling,
+  upstreamMeta?: Parameters<typeof buildNativeRequest>[5]): ReturnType<typeof buildNativeRequest> {
+  const request = buildNativeRequest(config, messages.filter(message => message.role !== 'tool'), extra, sampling, true, upstreamMeta);
   const conversation = groupNativeMessages(messages);
   if (config.providerPreset === 'anthropic') {
     request.body.messages = conversation.map(encodeAnthropicTurn);
@@ -166,7 +167,7 @@ async function readAnthropicTools(response: Response, controls: ModelStreamContr
   });
   if (!terminal || !reason) throw new Error('模型连接中断，请重试');
   if (reason === 'max_tokens') throw new Error('模型达到输出上限，回答未完成');
-  if (!['end_turn', 'stop_sequence', 'tool_use'].includes(reason)) throw new Error('模型未正常完成回答，请检查接口或重试');
+  if (!['end_turn', 'stop_sequence', 'tool_use'].includes(reason)) throw new Error('模型未正常完成回答，请检查模型服务或重试');
   const content = [...blocks.entries()].sort(([left], [right]) => left - right).map(([, block]) => block);
   const calls = content.filter(block => block.type === 'tool_use').map(block => ({ id: block.id, name: block.name, arguments: block.input }));
   if ((reason === 'tool_use') !== (calls.length > 0)) throw invalidPiToolCall();
@@ -224,7 +225,7 @@ async function readGeminiTools(response: Response, controls: ModelStreamControls
   });
   if (!reason) throw new Error('模型连接中断，请重试');
   if (reason === 'MAX_TOKENS') throw new Error('模型达到输出上限，回答未完成');
-  if (reason !== 'STOP') throw new Error('模型未正常完成回答，请检查接口或重试');
+  if (reason !== 'STOP') throw new Error('模型未正常完成回答，请检查模型服务或重试');
   if (calls.length) geminiParts.set(calls[0], parts);
   return calls;
 }

@@ -33,7 +33,7 @@ def assemble(output, files):
     for source, relative in checked:
         destination = output / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, destination)
+        shutil.copy2(source, destination)
         digest = hashlib.sha256(destination.read_bytes()).hexdigest()
         if digest != hashlib.sha256(source.read_bytes()).hexdigest():
             raise ValueError(f"Source changed while packaging: {source}")
@@ -47,8 +47,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--profile", choices=["debug", "release"], default="release")
     args = parser.parse_args()
-    binary_name = "horosa-service.exe" if __import__("os").name == "nt" else "horosa-service"
-    data = REPO / "rust/horosa-core/resources/xuanshi"
+    binary_name = "xuanyu-service.exe" if __import__("os").name == "nt" else "xuanyu-service"
+    data = REPO / "rust/xuanyu-core/resources/xuanshi"
     source_manifest = json.loads((data / "source-manifest.json").read_text(encoding="utf-8"))
     for entry in source_manifest["files"]:
         path = data / entry["path"]
@@ -57,8 +57,8 @@ def main():
     files = [(REPO / "target" / args.profile / binary_name, binary_name)]
     files += [(path, "resources/xuanshi/" + path.name) for path in sorted(data.iterdir()) if path.is_file()]
     files += [
-        (REPO / "rust/horosa-core/src/xuanshi/opencc/LICENSE.txt", "licenses/OpenCC-APACHE-2.0.txt"),
-        (REPO / "rust/horosa-core/src/xuanshi/opencc/README.md", "licenses/OpenCC-SOURCE.md"),
+        (REPO / "rust/xuanyu-core/src/xuanshi/opencc/LICENSE.txt", "licenses/OpenCC-APACHE-2.0.txt"),
+        (REPO / "rust/xuanyu-core/src/xuanshi/opencc/README.md", "licenses/OpenCC-SOURCE.md"),
         (REPO / "web/public/data/planetarium/bsc5-LICENSE.txt", "licenses/BSC5-MIT.txt"),
         (REPO / "OPEN_SOURCE_NOTICES.md", "licenses/OPEN_SOURCE_NOTICES.md"),
         (REPO / "docs/deployment/native-service-resources.md", "README.md"),
@@ -67,6 +67,11 @@ def main():
     if not ephe.is_dir():
         raise FileNotFoundError("Packaged Swiss ephemeris directory is missing")
     files += [(path, "resources/ephe/" + path.relative_to(ephe).as_posix()) for path in sorted(ephe.rglob("*")) if path.is_file()]
+    bundle = REPO / "target" / args.profile / "ai-material-runtime"
+    java_name = "java.exe" if __import__("os").name == "nt" else "java"
+    if not (bundle / "material-extractor.jar").is_file() or not (bundle / "java/bin" / java_name).is_file():
+        parser.error("run scripts/build-ai-material-runtime.py for this profile before packaging")
+    files += [(path, path.relative_to(bundle.parent)) for path in sorted(bundle.rglob("*")) if path.is_file()]
     receipt = assemble(args.output, files)
     print(json.dumps({"output": str(args.output.absolute()), "files": len(receipt)}, ensure_ascii=False))
 

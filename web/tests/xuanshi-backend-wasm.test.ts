@@ -234,7 +234,7 @@ describe("XuanShi Virtual Python Backend & WASM Multi-Driver Engine", () => {
 
       // 验证出生年份严格升序
       for (let i = 0; i < firstWithBirth.length - 1; i++) {
-        expect(firstWithBirth[i].birth_year).toBeLessThanOrEqual(firstWithBirth[i + 1].birth_year);
+        expect(firstWithBirth[i].birth_year!).toBeLessThanOrEqual(firstWithBirth[i + 1].birth_year!);
       }
 
       // 验证朝代排列对齐宏历史时间轴（西周、春秋、战国...在唐、宋、明之前）
@@ -391,33 +391,6 @@ describe("XuanShi Virtual Python Backend & WASM Multi-Driver Engine", () => {
       expect(eventRes).toBeDefined();
       expect(eventRes.event_id).toBe("SHIJI-CQ-001");
       expect(eventRes.title).toContain("周西伯");
-    });
-  });
-
-  describe("7. 后端能力登记中心（死扇出删除后的唯一入口）", () => {
-    it("驱动状态直接读真实驱动；能力表只能显式取，且不含虚假原生能力", async () => {
-      const { getAllowedChartKinds, inspectUniversalHub } = await import(
-        "../src/platform/pythonBackendHub"
-      );
-      // 2026-10-18 T12：universalPost/setGlobalBackendMode/serviceHandlers 是零调用的死扇出，已删除。
-      // 驱动切换的唯一真值是 xuanshiBackendEngine.setBackendDriver。
-      setBackendDriver("wasm-sqlite");
-      expect(getBackendDriver()).toBe("wasm-sqlite");
-      setBackendDriver("local-fast");
-      expect(getBackendDriver()).toBe("local-fast");
-
-      // allowedcharts 的唯一活路径：网页端返回离线真值表（只承认本地 TS 引擎真实能算的技法）
-      const allowed = await getAllowedChartKinds();
-      expect(allowed.bazi).toBe(true);
-      expect(allowed.natal, "网页端不得声称能算 natal（原生建盘能力）").not.toBe(true);
-
-      const hubStatus = await inspectUniversalHub();
-      expect(hubStatus.driver).toBe("local-fast");
-      expect(hubStatus.services.length).toBeGreaterThanOrEqual(3);
-      // 能力清单派生自单一真值表（不是第二份手写清单）
-      expect(hubStatus.nativeBuildKinds).toContain("bazi");
-      expect(hubStatus.offlineKinds.sort()).toEqual(["bazi", "guazhan", "liureng-gods", "qimen", "taiyi", "ziwei"].sort());
-      expect(hubStatus.registeredEndpoints).toContain("allowedcharts");
     });
   });
 });

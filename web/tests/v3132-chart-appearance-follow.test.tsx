@@ -1,5 +1,5 @@
 import React from "react";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import * as AstroConst from "../src/renderers/astroClassical/astroConst.js";
 import { AstroColor as light } from "../src/renderers/astroClassical/astroColor0.js";
@@ -8,7 +8,7 @@ import { subscribeAppearance } from "../src/platform/acg/appearance.js";
 import UranianDial from "../src/renderers/germany/uranian/UranianDial.jsx";
 import UranianModulusDial from "../src/renderers/germany/uranian/UranianModulusDial.jsx";
 import UranianCosmogram from "../src/renderers/germany/uranian/UranianCosmogram.jsx";
-import { SuzhanBoard } from "../src/platform/suzhan/SuzhanBoard";
+import { SuzhanBoard } from "../src/renderers/suzhan/SuzhanBoard";
 import { buildSuzhanFields } from "../src/platform/suzhan/fieldsAdapter";
 import { Su28 } from "../src/platform/suzhan/Su28Helper.js";
 
@@ -18,7 +18,6 @@ beforeEach(() => {
   AstroConst.setColorTheme(0);
 });
 afterEach(() => {
-  cleanup();
   root().removeAttribute("data-horosa-appearance");
   AstroConst.setColorTheme(0);
 });
@@ -55,11 +54,11 @@ describe("3.13.2 盘面跟随外观", () => {
     root().setAttribute("data-horosa-appearance", "dark");
     render(<Component base={90} size={420} points={[]} orb={1} />);
     const svg = screen.getByRole("img", { name: label as string });
-    expect(svg.querySelector(`text[fill="${dark.Aries}"]`)).not.toBeNull();
+    expect(svg.querySelector(`[data-zodiac-sign="Aries"] [fill="${dark.Aries}"]`)).not.toBeNull();
     root().setAttribute("data-horosa-appearance", "light");
-    await waitFor(() => expect(svg.querySelector(`text[fill="${light.Aries}"]`)).not.toBeNull());
+    await waitFor(() => expect(svg.querySelector(`[data-zodiac-sign="Aries"] [fill="${light.Aries}"]`)).not.toBeNull());
     root().setAttribute("data-horosa-appearance", "dark");
-    await waitFor(() => expect(svg.querySelector(`text[fill="${dark.Aries}"]`)).not.toBeNull());
+    await waitFor(() => expect(svg.querySelector(`[data-zodiac-sign="Aries"] [fill="${dark.Aries}"]`)).not.toBeNull());
   });
 
   it("两个不同盘式的宿盘首次绘制与切换主题后均重画，且保留各自盘式", async () => {

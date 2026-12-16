@@ -86,8 +86,9 @@ describe("星运 Valens 十年大运：Windows 四层真实独立金标",()=>{
     [l2.sublevel.at(-1),entry.l3last],
     [l3.sublevel.at(-1),entry.l4last]
    ] as const){
-    expect(node.startText).toBe(g[0]);expect(node.endText).toBe(g[1]);
-    expect(node.startOffsetMinutes).toBe(g[2]);expect(node.endOffsetMinutes).toBe(g[3]);
+    expect(node).toBeDefined();
+    expect(node?.startText).toBe(g[0]);expect(node?.endText).toBe(g[1]);
+    expect(node?.startOffsetMinutes).toBe(g[2]);expect(node?.endOffsetMinutes).toBe(g[3]);
    }
    expect(l1.sublevel).toHaveLength(7);expect(l2.sublevel).toHaveLength(7);
    expect(l3.sublevel).toHaveLength(7);expect(l4.sublevel).toHaveLength(0);

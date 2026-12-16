@@ -87,7 +87,7 @@ function clonePlain(value: unknown, copies: Map<object, unknown>): unknown {
   if (copies.has(object)) return copies.get(object);
   const proto = Object.getPrototypeOf(object);
   if (!Array.isArray(object) && proto !== Object.prototype && proto !== null) throw new Error('Unsupported calculation value');
-  const copy: any = Array.isArray(object) ? new Array(object.length) : Object.create(proto);
+  const copy: object = Array.isArray(object) ? new Array(object.length) : Object.create(proto);
   copies.set(object, copy);
   for (const key of Reflect.ownKeys(object)) {
     if (Array.isArray(object) && key === 'length') continue;
@@ -180,9 +180,7 @@ export function loadDirectionCalculation<T>(
     flights.delete(key);
   }
 
-  let resolveShared!: (value: T) => void;
-  let rejectShared!: (reason: unknown) => void;
-  const shared = new Promise<T>((resolve, reject) => { resolveShared = resolve; rejectShared = reject; });
+  const { promise: shared, resolve: resolveShared, reject: rejectShared } = Promise.withResolvers<T>();
   const flight: Flight = {promise: shared};
   flights.set(key, flight);
   const ownsFlight = () => source === sourceId && generation === scope && flights.get(key) === flight;

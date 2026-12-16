@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const web = resolve(fileURLToPath(new URL("../web", import.meta.url)));
-const usage = "用法：pnpm --filter horosa-web test:shard 1/4 [测试筛选或 Vitest 参数]。完整覆盖需运行并检查全部分片。";
+const usage = "用法：pnpm --filter xuanyu-web test:shard 1/4 [测试筛选或 Vitest 参数]。完整覆盖需运行并检查全部分片。";
 
 export function parseShardArgs(args) {
   const match = /^(\d+)\/(\d+)$/.exec(args[0] || "");

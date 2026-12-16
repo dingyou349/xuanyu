@@ -63,12 +63,25 @@ export const ZIWEI_VERBATIM_SOURCES: readonly ZiWeiVerbatimSource[] = [
  * 这里只做**字段搬运**（把 houses 挂到 chart 上，因为原版 builder 从 `result.chart.houses` 取宫位），
  * 不新增、不补默认值。
  */
-export function asOriginalZiWeiResult(result: any): any {
-  if (!result || typeof result !== "object") return null;
-  const chart = result.chart;
-  if (!chart || typeof chart !== "object") return null;
-  const houses = Array.isArray(result.houses) && result.houses.length
-    ? result.houses
+type UnknownRecord = Record<string, unknown>;
+
+function asRecord(value: unknown): UnknownRecord | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as UnknownRecord) : null;
+}
+
+export interface NormalizedZiWeiResult {
+  chart: UnknownRecord;
+  houses: unknown[];
+  patterns: unknown;
+}
+
+export function asOriginalZiWeiResult(result: unknown): NormalizedZiWeiResult | null {
+  const resultRec = asRecord(result);
+  if (!resultRec) return null;
+  const chart = asRecord(resultRec.chart);
+  if (!chart) return null;
+  const houses = Array.isArray(resultRec.houses) && resultRec.houses.length
+    ? resultRec.houses
     : Array.isArray(chart.houses)
       ? chart.houses
       : [];
@@ -76,7 +89,7 @@ export function asOriginalZiWeiResult(result: any): any {
   return {
     chart: { ...chart, houses: Array.isArray(chart.houses) && chart.houses.length ? chart.houses : houses },
     houses,
-    patterns: result.patterns ?? chart.patterns,
+    patterns: resultRec.patterns ?? chart.patterns,
   };
 }
 
@@ -90,33 +103,34 @@ import { ZWBrightnessCustom, normalizeBrightnessCustomTable, resetBrightnessCust
  * 逐字版快照（面板用）。守卫语义同原版 async 包装：
  * 取不到真实结果 → 返回 `''`（`saveTechniqueSnapshot` 对空串不覆盖旧快照）。
  */
-export function buildZiWeiVerbatimGuarded(params: any, result: any): string {
+export function buildZiWeiVerbatimGuarded(params: unknown, result: unknown): string {
   const normalized = asOriginalZiWeiResult(result);
   if (!normalized) return "";
-  const sihuaState: any = ZWSihuaCustom;
-  const brightnessState: any = ZWBrightnessCustom;
-  const engine: any = ZWEngineOptions;
+  const p = asRecord(params);
+  const sihuaState = ZWSihuaCustom as { override?: unknown };
+  const brightnessState = ZWBrightnessCustom as { override?: unknown };
+  const engine = ZWEngineOptions as { taiSuiRelatives?: unknown };
   const previousSihua = sihuaState.override;
   const previousBrightness = brightnessState.override;
   const previousRelatives = engine.taiSuiRelatives;
   try {
     // Match the reference's per-record overrides without writing localStorage.
     // The caller has already scoped the selected school and engine switches.
-    const customSihua = ZWSchool.school === "custom" && params?.sihuaCustomTable
-      ? normalizeSihuaCustomTable(params.sihuaCustomTable) : null;
+    const customSihua = ZWSchool.school === "custom" && p?.sihuaCustomTable
+      ? normalizeSihuaCustomTable(p.sihuaCustomTable) : null;
     if (customSihua) sihuaState.override = customSihua;
-    const customBrightness = params?.brightnessCustomTable
-      ? normalizeBrightnessCustomTable(params.brightnessCustomTable) : null;
+    const customBrightness = p?.brightnessCustomTable
+      ? normalizeBrightnessCustomTable(p.brightnessCustomTable) : null;
     if (customBrightness) brightnessState.override = customBrightness;
-    if (typeof params?.taiSuiRelatives === "string" && params.taiSuiRelatives.trim()) {
-      engine.taiSuiRelatives = params.taiSuiRelatives.trim().split(/[,，\s]+/)
+    if (typeof p?.taiSuiRelatives === "string" && p.taiSuiRelatives.trim()) {
+      engine.taiSuiRelatives = p.taiSuiRelatives.trim().split(/[,，\s]+/)
         .filter(Boolean).map((branch: string) => ({ branch }));
     }
     // Four-hua lookup caches are shared between snapshots; rebuild against this
     // chart's active school and custom table before formatting any star.
     resetHuaMap();
     resetBrightnessCustomCache();
-    const text = `${buildZiWeiSnapshotText(params || {}, normalized) || ""}`.trim();
+    const text = `${buildZiWeiSnapshotText(p || {}, normalized) || ""}`.trim();
     // 原版排版会在入参缺字段时把 `undefined` / `NaN` 直接写进正文（JS 模板串语义）。
     // 这种文本对 AI 是噪声、对外是失真，故视为「逐字版不可用」→ 返回空串由调用方回退字段对齐版。
     if (!text || /undefined|NaN/.test(text)) return "";

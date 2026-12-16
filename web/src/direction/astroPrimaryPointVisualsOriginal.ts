@@ -5,6 +5,7 @@
 // @ts-expect-error the reference font/translation tables are JavaScript
 import {AstroMsg,AstroMsgCN} from "../renderers/astroClassical/astroText";
 import {originalSignificatorBaseId} from "./astroPrimarySphereGeometry";
+import type {PrimarySphereThemeId} from "./primarySphereTheme";
 export const ORIGINAL_PD_POINT_COLORS:Record<string,string>={
  "Sun":"#ffd24d","Moon":"#e8ecf2","Mercury":"#9db4d8",
  "Venus":"#f2e6c9","Mars":"#e05a4e","Jupiter":"#e8a04c",
@@ -15,6 +16,24 @@ export const ORIGINAL_PD_POINT_COLORS:Record<string,string>={
  "Syzygy":"#d0d6de","Asc":"#ffd700","Desc":"#ffd700",
  "MC":"#ffd700","IC":"#ffd700",
 };
+const LIGHT_PD_POINT_COLORS:Record<string,string>={
+ "Sun":"#9A6808","Moon":"#3A4A5C","Mercury":"#2B5884",
+ "Venus":"#1A6B54","Mars":"#A63426","Jupiter":"#8E5316",
+ "Saturn":"#5E4A24","Uranus":"#0F6872","Neptune":"#265196",
+ "Pluto":"#683E88","Chiron":"#6A4D85",
+ "Dark Moon":"#6A4D85","Purple Clouds":"#5B487E",
+ "North Node":"#3E587A","South Node":"#525D58",
+ "Syzygy":"#4A535C","Asc":"#0B4D40","Desc":"#0B4D40",
+ "MC":"#755218","IC":"#755218",
+};
+const SNOW_PD_POINT_COLORS:Record<string,string>={
+ ...LIGHT_PD_POINT_COLORS,
+ "Asc":"#0B5245","Desc":"#0B5245","MC":"#7B591B","IC":"#7B591B",
+ "Mars":"#B83227","Neptune":"#17528A","Venus":"#0F5D56",
+};
+export function primaryPointColorMap(theme:PrimarySphereThemeId="ink"):Record<string,string>{
+ return theme==="snow"?SNOW_PD_POINT_COLORS:theme==="paper"?LIGHT_PD_POINT_COLORS:ORIGINAL_PD_POINT_COLORS;
+}
 export function originalPrimaryAspectGlyph(id:string):string|null{
  const match=/^[DSN]_.+_(\d+)$/.exec(id);
  return match&&match[1]!=="0"?
@@ -37,15 +56,17 @@ export function originalPrimaryBodyGlyph(id:string):{text:string;astroFont:boole
 }
 export type OriginalPointVisual={id:string;kind:string;text:string;
  color:string;size:number;isVirtual:boolean;astroFont:boolean;};
-export function originalPrimaryPointVisual(id:string,kind:string):
+export function originalPrimaryPointVisual(id:string,kind:string,theme:PrimarySphereThemeId="ink"):
  OriginalPointVisual{
  const raw=id.trim(),base=originalSignificatorBaseId(raw);
  const virtual=["aspect","antiscia","term"].includes(kind);
  const glyph=originalPrimaryBodyGlyph(raw),aspect=originalPrimaryAspectGlyph(raw);
  const text=kind==="star"?"★"+glyph.text:
   kind==="aspect"&&glyph.astroFont&&aspect?glyph.text+aspect:glyph.text;
- const color=virtual?"#8a8a8a":
-  ORIGINAL_PD_POINT_COLORS[base]??"#ffff00";
+ const palette=primaryPointColorMap(theme);
+ const virtualColor=theme==="ink"?"#8a8a8a":"#636368";
+ const fallbackColor=theme==="ink"?"#e3c17a":theme==="snow"?"#0b5245":"#0b4d40";
+ const color=virtual?virtualColor:palette[base]??fallbackColor;
  return {id:raw,kind,text,color,astroFont:glyph.astroFont,
   size:kind==="aspect"?.04:kind==="antiscia"||kind==="term"?.008:
    kind==="star"?.045:.058,isVirtual:virtual};

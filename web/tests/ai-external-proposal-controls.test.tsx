@@ -16,7 +16,7 @@ it('only submits proposal fields explicitly checked by the user', async () => {
   send.mockImplementation(async (url: string) => ({ ok: true, json: async () => ({ ok: true, data:
     url.endsWith('/proposals') ? { proposals: [proposal] } : url.endsWith('/actions') ? { actions: [] } : {} }) }));
   render(<AiExternalProposalPanel endpoint="http://127.0.0.1:1234" token="fixture-token" />);
-  fireEvent.change(screen.getByLabelText('本机审批凭据'), { target: { value: 'fixture-admin' } });
+  fireEvent.change(screen.getByLabelText('本机审批口令'), { target: { value: 'fixture-admin' } });
   fireEvent.click(screen.getByRole('button', { name: '读取提案与操作记录' }));
   const article = await screen.findByRole('article', { name: '示例档案的变更提案' });
   const name = within(article).getByRole('checkbox', { name: '采纳姓名' });

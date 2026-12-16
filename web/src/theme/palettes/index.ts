@@ -3,8 +3,6 @@ import { INK_THEME } from "./ink";
 import { PAPER_THEME } from "./paper";
 
 export * from "./types";
-export { INK_THEME } from "./ink";
-export { PAPER_THEME } from "./paper";
 export { normalizeThemeTokens } from "./normalize";
 
 /**

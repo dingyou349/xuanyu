@@ -5,7 +5,7 @@ import "/src/styles/entry.ts";
 import "/src/planetarium/planetarium.css";
 import {applyThemeCssVariables} from "/src/theme/themeConfig.ts";
 import {applyPaperTone} from "/src/shell/appearance.ts";
-import {GeoCoordModal} from "/src/planetarium/geoCoordModal.tsx";
+import GeoCoordModal from "/src/planetarium/geoCoordModal.tsx";
 
 const doc=globalThis.document,root=createRoot(doc.getElementById("fixture"));
 const pause=(ms=400)=>new Promise(resolve=>setTimeout(resolve,ms));

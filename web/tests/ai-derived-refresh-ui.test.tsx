@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { openAiTechniqueDetails } from './helpers/aiWorkspaceNavigation';
 import { AIPanel } from '../src/AIPanel';
 import { pairComputationSignature } from '../src/ai/pairContext';
 import { writeOnlyRulerExaltReception } from '../src/renderers/astroSettings/astroInfoDisplayStore';
@@ -24,14 +25,13 @@ describe('派生盘预览刷新', () => {
     const signature = sourceSignature(chart);
     saveLabSnapshot('zodiacsystems', '黄道制旧快照正文', chart.params, signature);
     render(<AIPanel currentChart={chart} requiredSourceSignature={signature} />);
-    fireEvent.click(screen.getByRole('button', { name: '打开技法与命盘设置' }));
-    const dialog = screen.getByRole('dialog', { name: '技法与排盘设置' });
+    const dialog = await openAiTechniqueDetails(false);
     const select = within(dialog).getByRole('combobox', { name: '选择命盘技法' });
     fireEvent.mouseDown(select);
     fireEvent.click(select);
     fireEvent.click(screen.getByRole('option', { name: /^十三分盘 \/ 派生盘/ }));
     fireEvent.keyDown(select, { key: 'Escape' });
-    const preview = within(dialog).getByRole('region', { name: '本轮挂载上下文预览' });
+    const preview = within(dialog).getByRole('region', { name: '本轮参考资料预览' });
     expect(preview).toHaveTextContent('黄道制旧快照正文');
     await act(async () => saveZodiacSettings({ version: 'z14' }));
     expect(preview).not.toHaveTextContent('黄道制旧快照正文');
@@ -45,9 +45,7 @@ describe('派生盘预览刷新', () => {
     }));
     render(<AIPanel currentChart={chart} />);
     await waitFor(() => expect(pending.length).toBeGreaterThan(0));
-    fireEvent.click(screen.getByRole('button', { name: '打开技法与命盘设置' }));
-    const dialog = screen.getByRole('dialog', { name: '技法与排盘设置' });
-    fireEvent.click(within(dialog).getByRole('button', { name: /选择挂载技法下拉列表|选择技法详情与扩展选项/ }));
+    const dialog = await openAiTechniqueDetails(true);
     fireEvent.click(within(dialog).getByRole('checkbox', { name: '十三分盘' }));
     await waitFor(() => expect(pending.some(item => item.keys.includes('hellenastro'))).toBe(true));
     const previous = [...pending].reverse().find(item => item.keys.includes('hellenastro'))!;
@@ -60,7 +58,7 @@ describe('派生盘预览刷新', () => {
       self: { hellenastro: { status: 'ready', content } }, partner: {}, relationships: [] });
     await act(async () => current.resolve(result(current, '新口径十三分盘')));
     await act(async () => previous.resolve(result(previous, '旧口径迟到结果')));
-    const preview = within(dialog).getByRole('region', { name: '本轮挂载上下文预览' });
+    const preview = within(dialog).getByRole('region', { name: '本轮参考资料预览' });
     expect(preview).toHaveTextContent('新口径十三分盘');
     expect(preview).not.toHaveTextContent('旧口径迟到结果');
   });

@@ -1,7 +1,7 @@
 import { partnersFromChartParams } from "./relativeMobile";
 
 export type RelativeOrbSettings = { orbs?: Record<string, number> | null; orbScale?: number | null };
-const SESSION_KEY = "horosa.relative.settings.v1";
+const SESSION_KEY = "xuanyu.relative.settings.v1";
 
 /** Same identity used by the relationship workbench, excluding display names. */
 export function relativePairIdentity(params: unknown): string {

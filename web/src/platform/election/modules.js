@@ -16,7 +16,7 @@ import { receptionsOf } from './reception.js';
 import { SIGNS } from '../../renderers/astroClassical/signs.js';
 import { PLANETS } from '../../renderers/astroClassical/planets.js';
 import { FIXED_STARS, starLonAt, starOrbFor } from './fixedStars.js';
-import { angularDist, norm360 } from '../../renderers/astroClassical/chartUtils.js';
+import { angularDist, norm360, chartYearFromFacts } from '../../renderers/astroClassical/chartUtils.js';
 import { PLANETARY_HOURS, DAY_RULERS } from './planetaryHours.js';
 import { mansionOf, MANSION_ELECTION_SETS, TOPIC_MANSION_MAP } from './lunarMansions.js';
 import { paransAt } from './paransLocal.js';
@@ -281,7 +281,7 @@ function receptionModule(facts, topic){
 
 function fixedStarsModule(facts, topic){
 	const findings = [];
-	const year = getChartYear(facts);
+	const year = chartYearFromFacts(facts);
 	const points = { 命度: facts.meta.ascLon, 天顶: facts.meta.mcLon, 太阳: facts.planets.sun && facts.planets.sun.lon, 月亮: facts.planets.moon && facts.planets.moon.lon };
 	// 命主星
 	const l1 = lord1Of(facts);
@@ -499,7 +499,7 @@ function mansionModule(facts, topic){
 	}
 	const eff = effOf(facts);
 	const anchor = (eff && eff.mansionAnchor) || 'equal_aries0';
-	const m = mansionOf(moon.lon, anchor, getChartYear(facts));
+	const m = mansionOf(moon.lon, anchor, chartYearFromFacts(facts));
 	findings.push(mkFinding('neutral', `月在第 ${m.n} 宿 ${m.name}（${m.alt}）：${m.nature}。用途：${m.use}`, 1));
 	const map = TOPIC_MANSION_MAP[topic && topic.topic_id];
 	if(map){
@@ -568,7 +568,7 @@ function paransModule(facts, topic){
 		findings.push(mkFinding('neutral', '缺地理纬度，无法计算恒星交映', 1));
 		return { key: 'parans', title: '恒星交映（parans）', verdict: 'neutral', score: 60, findings, detail_md: '' };
 	}
-	const year = getChartYear(facts);
+	const year = chartYearFromFacts(facts);
 	const stars = FIXED_STARS.slice(0, 10).map((st) => ({
 		name_cn: st.name_cn, lon: starLonAt(st.lon_1995, year), dec: st.declination,
 		avoid: !!(st.election && st.election.avoid), meaning: st.meaning,
@@ -600,7 +600,7 @@ function radicalityModule(facts){
 	const findings = [];
 	let r = null;
 	const eff = effOf(facts);
-	try{ r = radicality(facts, eff ? { viaCombustaVariant: eff.viaCombustaVariant } : undefined); }catch(e){ r = null; }
+	try{ r = radicality(facts, { ...(eff ? { viaCombustaVariant: eff.viaCombustaVariant } : {}), ...(vocOptsOf(facts) || {}) }); }catch(e){ r = null; }
 	if(r){
 		(r.ok || []).forEach((t) => findings.push(mkFinding('positive', t, 1)));
 		(r.warnings || []).forEach((w) => findings.push(mkFinding('negative', w.text, 1)));

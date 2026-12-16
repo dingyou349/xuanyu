@@ -1,9 +1,21 @@
 import { chooseSelectOption } from "./helpers/select";
-import { describe, test, expect, vi } from "vitest";
+import { beforeEach, describe, test, expect, vi } from "vitest";
 import React from "react";
-import { render, screen, fireEvent, within } from "@testing-library/react";
-import { ZiWeiStudio } from "../src/components/result/ZiWeiStudio";
+import { render as rtlRender, screen, fireEvent, within } from "@testing-library/react";
+import { ZiWeiStudio } from "../src/renderers/ziwei/ZiWeiStudio";
 import type { Chart } from "../src/types";
+
+const render = (ui: React.ReactElement) => {
+  const res = rtlRender(ui);
+  const allTab = screen.queryByRole("tab", { name: "全部" });
+  if (allTab) fireEvent.click(allTab);
+  return res;
+};
+
+beforeEach(() => {
+  localStorage.setItem("xuanyu:ziwei-view-mode", "pro");
+  localStorage.setItem("xuanyu:ziwei-pin-settings", "1");
+});
 
 /**
  * 紫微斗数「死开关」诚实化回归测试
@@ -183,7 +195,11 @@ describe("紫微设置·传本参数已接入本地 TS 引擎", () => {
     chooseSelectOption("岁首定年界线", /立春交节/);
 
     expect(container.querySelector('[data-ziwei-engine="local-ts"]')).not.toBeNull();
-    expect(screen.getAllByText("甲辰").length).toBeGreaterThan(0);
+    expect(
+      Array.from(container.querySelectorAll(".ziwei-pillar-gz")).some(
+        (node) => node.textContent === "甲辰",
+      ),
+    ).toBe(true);
   });
 
   test("缺出生地经度时真太阳时置灰，并明确说明原因", () => {
@@ -558,20 +574,16 @@ describe("契约：设置面板不得出现可点击但无效果的开关", () =
     expect(overlays.getAllByRole("checkbox")).toHaveLength(6);
   });
 
-  test("星曜悬浮提示开关真实控制悬浮窗：关闭后悬浮不再弹出", () => {
+  test("星曜悬浮提示开关真实控制读星卡：关闭后点击星曜不再展开", () => {
     render(<ZiWeiStudio chart={mockChart} />);
     const starNode = lifeCell().querySelector(".star-col.main-star")!;
-    fireEvent.mouseEnter(starNode, { clientX: 200, clientY: 200 });
-    expect(
-      screen.getByRole("tooltip", { name: /星曜详细信息/ })
-    ).toBeInTheDocument();
-    fireEvent.mouseLeave(starNode);
+    fireEvent.click(starNode);
+    expect(screen.getByTestId("ziwei-star-inspector-card")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "关闭星曜释义卡" }));
 
     toggleCheckbox("星曜悬浮提示");
-    fireEvent.mouseEnter(starNode, { clientX: 200, clientY: 200 });
-    expect(
-      screen.queryByRole("tooltip", { name: /星曜详细信息/ })
-    ).not.toBeInTheDocument();
+    fireEvent.click(starNode);
+    expect(screen.queryByTestId("ziwei-star-inspector-card")).not.toBeInTheDocument();
   });
 
   test("设置面板下拉：真实计算/显示项可操作；缺输入项必须置灰并说明原因", () => {
@@ -587,7 +599,7 @@ describe("契约：设置面板不得出现可点击但无效果的开关", () =
       "星曜庙旺体系",
       ...CALC_SELECT_LABELS,
     ];
-    const sidebar = document.querySelector(".pc-ziwei-settings-sidebar")!;
+    const sidebar = document.querySelector(".ziwei-settings-sidebar")!;
     const selects = Array.from(sidebar.querySelectorAll('[role="combobox"]')) as HTMLButtonElement[];
     expect(selects.length).toBe(LIVE_SELECTS.length);
     for (const sel of selects) {
@@ -666,7 +678,7 @@ describe("流派叠层：六开关均有真实渲染消费点", () => {
 
     const row = container.querySelector(".zhongxian-row");
     expect(row).not.toBeNull();
-    expect(row?.querySelectorAll(".horosa-ziwei-luck-chip").length).toBe(4);
+    expect(row?.querySelectorAll(".xuanyu-ziwei-luck-chip").length).toBe(4);
     expect(row?.textContent).toContain("中限1");
     expect(row?.textContent).toContain("2.5岁");
   });
@@ -681,7 +693,7 @@ describe("流派叠层：六开关均有真实渲染消费点", () => {
     // 金四局 → 1~3 岁共 3 段童限
     const row = container.querySelector(".child-limit-row");
     expect(row).not.toBeNull();
-    expect(row?.querySelectorAll(".horosa-ziwei-luck-chip").length).toBe(3);
+    expect(row?.querySelectorAll(".xuanyu-ziwei-luck-chip").length).toBe(3);
   });
 
   test("活盘：开启后点宫设太极点，该宫出「太极」角标且人事宫名按太极点重排", () => {

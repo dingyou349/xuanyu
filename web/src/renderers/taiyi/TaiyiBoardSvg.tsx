@@ -1,7 +1,9 @@
 import { TAIYI_GONG_INFO, shenMeaning } from "../../platform/taiyi/taiyiDuanfa.js";
+import { situationPositions } from "../../platform/taiyi/taiyiGeju.js";
+import { asTaiyiPan, type TaiyiGejuItem, type TaiyiPanData } from "./taiyiTypes";
 
 const LAYER2_NUMS = ["二", "七", "六", "一", "八", "三", "四", "九"];
-const LAYER3_BRANCH_GUA = ["午", "未", "坤", "申", "酉", "戌", "乾", "亥", "子", "丑", "艮", "寅", "卯", "辰", "巽", "巳"];
+export const LAYER3_BRANCH_GUA = ["午", "未", "坤", "申", "酉", "戌", "乾", "亥", "子", "丑", "艮", "寅", "卯", "辰", "巽", "巳"];
 const LAYER4_FIXED = [
   "大威", "天道", "大武", "武德", "太簇", "阴主", "阴德", "大义",
   "地主", "阳德", "和德", "吕申", "高丛", "太阳", "大炅", "大神",
@@ -14,16 +16,34 @@ const PALACE_ROLES = [
   { field: "jigod", name: "计神", mark: "计", color: "var(--xy-text-secondary)" },
   { field: "se", name: "定目", mark: "定", color: "var(--xy-text-secondary)" },
   { field: "homeGeneralPalace", name: "主大将", mark: "主", color: "var(--xy-accent)" },
+  { field: "homeVGenPalace", name: "主参将", mark: "", color: "var(--xy-accent)" },
   { field: "awayGeneralPalace", name: "客大将", mark: "客", color: "var(--taiyi-cool)" },
+  { field: "awayVGenPalace", name: "客参将", mark: "", color: "var(--taiyi-cool)" },
 ] as const;
 export const TAIYI_MARK_LEGEND = PALACE_ROLES.filter(role => role.mark);
 export const TAIYI_FONT = "var(--xy-font-ui)";
 
-function palacePositions(pan: any): Record<string, string> {
-  return Object.fromEntries(PALACE_ROLES.map(({ field, name }) => [name, pan[field]]));
+function palacePositions(pan: TaiyiPanData | null): Record<string, string> {
+  const sp = (situationPositions(pan || {}) ?? {}) as Record<string, string | undefined>;
+  return {
+    太乙: pan?.taiyiPalace || "",
+    文昌: sp.文昌 || pan?.skyeyes || "",
+    始击: sp.始擊 || pan?.sf || "",
+    计神: pan?.jigod || "",
+    定目: pan?.se || "",
+    主大将: sp.主大將 || pan?.homeGeneralPalace || "",
+    主参将: sp.主參將 || pan?.homeVGenPalace || "",
+    客大将: sp.客大將 || pan?.awayGeneralPalace || "",
+    客参将: sp.客參將 || pan?.awayVGenPalace || "",
+  };
 }
 
-export function taiyiPalaceDetails(pan: any, index: number, patterns: any[]) {
+export function taiyiPalaceDetails(
+  rawPan: TaiyiPanData | Record<string, unknown> | null | undefined,
+  index: number,
+  patterns: readonly TaiyiGejuItem[],
+) {
+  const pan = asTaiyiPan(rawPan);
   const palace = LAYER3_BRANCH_GUA[index];
   const number = PALACE_NUMBERS[palace];
   const info = (TAIYI_GONG_INFO as Record<number, { gua: string; men: string; zhou: string; qi: string }>)[number];
@@ -34,13 +54,15 @@ export function taiyiPalaceDetails(pan: any, index: number, patterns: any[]) {
     kind: number ? `正宫 · ${number}宫` : "间神",
     fenye: info && [info.gua, info.men, info.zhou, info.qi].join(" · "),
     meaning: shenMeaning(palace),
-    occupants: (pan.palace16 || []).find((row: any) => row.palace === palace)?.items,
-    roles: Object.keys(positions).filter(role => positions[role] === palace),
-    patterns: patterns.filter(pattern => positions[pattern.from] === palace || positions[pattern.to] === palace).map(pattern => pattern.name),
+    occupants: (pan?.palace16 || []).find((row) => row.palace === palace)?.items,
+    roles: Object.keys(positions).filter((role) => positions[role] === palace),
+    patterns: patterns
+      .filter((pattern) => (pattern.from && positions[pattern.from] === palace) || (pattern.to && positions[pattern.to] === palace))
+      .map((pattern) => String(pattern.name ?? "")),
   };
 }
 
-export function polarPoint(cx: number, cy: number, r: number, angleDeg: number) {
+function polarPoint(cx: number, cy: number, r: number, angleDeg: number) {
   const rad = (angleDeg * Math.PI) / 180;
   return {
     x: cx + r * Math.cos(rad),
@@ -68,10 +90,11 @@ export function formatTaiyiDisplayValue(value: unknown): string {
   return `${value}`.replace(/得None/g, "未得").replace(/None/g, "未得");
 }
 
-export function taiyiSectionValue(pan: any, sourceKey: string, fallback = "—"): string {
-  const sections = pan && pan.sections ? pan.sections : [];
+export function taiyiSectionValue(rawPan: unknown, sourceKey: string, fallback = "—"): string {
+  const pan = asTaiyiPan(rawPan);
+  const sections = pan && Array.isArray(pan.sections) ? pan.sections : [];
   for (let i = 0; i < sections.length; i += 1) {
-    const rows = sections[i].rows || [];
+    const rows = Array.isArray(sections[i]?.rows) ? sections[i].rows! : [];
     for (let j = 0; j < rows.length; j += 1) {
       if (rows[j].sourceKey === sourceKey || rows[j].label === sourceKey) {
         return formatTaiyiDisplayValue(rows[j].value);
@@ -82,18 +105,18 @@ export function taiyiSectionValue(pan: any, sourceKey: string, fallback = "—")
 }
 
 export interface TaiyiBoardSvgProps {
-  pan?: any;
+  pan?: TaiyiPanData | Record<string, unknown> | null;
   showBoardMark?: boolean;
   selectedPalace?: number | null;
   onSelectPalace?: (idx: number | null, trigger: SVGElement) => void;
-  gejuList?: any[];
+  gejuList?: readonly TaiyiGejuItem[];
 }
 
 export function TaiyiBoardSvg(props: TaiyiBoardSvgProps) {
   const gejuList = props.gejuList ?? [];
-  const pan = props.pan;
+  const pan = asTaiyiPan(props.pan);
   if (!pan) {
-    return <div className="horosa-taiyi-empty horosa-taiyi-board-empty">暂无太乙盘数据</div>;
+    return <div className="xuanyu-taiyi-empty xuanyu-taiyi-board-empty">暂无太乙盘数据</div>;
   }
   const centerX = 0;
   const centerY = 0;
@@ -106,7 +129,7 @@ export function TaiyiBoardSvg(props: TaiyiBoardSvgProps) {
   const textColor = "var(--xy-text)";
   const textWeight = "500";
   const palaceInfo: Record<string, string[]> = {};
-  (pan.palace16 || pan.palaces || []).forEach((p: any) => {
+  (pan.palace16 || pan.palaces || []).forEach((p) => {
     palaceInfo[p.palace] = p.items || [];
   });
   const layer5 = LAYER3_BRANCH_GUA.map((p) => (palaceInfo[p] ? palaceInfo[p].slice(0) : []));
@@ -132,10 +155,10 @@ export function TaiyiBoardSvg(props: TaiyiBoardSvgProps) {
   };
 
   return (
-    <div className="horosa-taiyi-board-canvas">
-      <div className="horosa-taiyi-board-svg-wrap">
+    <div className="xuanyu-taiyi-board-canvas">
+      <div className="xuanyu-taiyi-board-svg-wrap">
         <svg
-          className="horosa-taiyi-board-svg"
+          className="xuanyu-taiyi-board-svg"
           viewBox={`${-extent} ${-extent} ${extent * 2} ${extent * 2}`}
           preserveAspectRatio="xMidYMid meet"
           role={props.showBoardMark ? "group" : "img"}
@@ -304,6 +327,19 @@ export function TaiyiBoardSvg(props: TaiyiBoardSvgProps) {
           })}
 
 
+          {!props.showBoardMark && props.selectedPalace !== null && props.selectedPalace !== undefined && props.selectedPalace >= 0 && props.selectedPalace < LAYER3_BRANCH_GUA.length ? (
+            <path
+              aria-hidden="true"
+              data-taiyi-selected-palace={LAYER3_BRANCH_GUA[props.selectedPalace]}
+              d={sectorPath(-90 + props.selectedPalace * 22.5)}
+              fill="var(--xy-accent)"
+              fillOpacity={0.18}
+              stroke="var(--xy-accent)"
+              strokeWidth={2.5}
+              pointerEvents="none"
+            />
+          ) : null}
+
           {props.showBoardMark && <>
             {Object.entries(PALACE_NUMBERS).map(([palace, number]) => {
               const angle = palaceAngle(palace)!;
@@ -334,14 +370,16 @@ export function TaiyiBoardSvg(props: TaiyiBoardSvgProps) {
                 });
               })}
               {gejuList.map((pattern, index) => {
-                const from = palaceAngle(positions[pattern.from]), to = palaceAngle(positions[pattern.to]);
+                const from = pattern.from ? palaceAngle(positions[pattern.from]) : null;
+                const to = pattern.to ? palaceAngle(positions[pattern.to]) : null;
                 if (from === null || to === null) return null;
                 const a = polarPoint(centerX, centerY, (r1 + r2) / 2, from);
                 const b = polarPoint(centerX, centerY, (r1 + r2) / 2, to);
-                return from === to
-                  ? <circle key={index} cx={a.x} cy={a.y} r="28" fill="none" stroke="var(--xy-danger)" strokeWidth="2" strokeDasharray="4 3" />
+                const samePalace = from === to || pattern.kind === "qiu" || pattern.kind === "yan" || pattern.kind === "guan";
+                return samePalace && from === to
+                  ? <circle key={index} cx={a.x} cy={a.y} r="28" fill="none" stroke="var(--xy-danger)" strokeWidth="2" strokeDasharray="4 3" data-geju-kind={pattern.kind} />
                   : <line key={index} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--xy-danger)" strokeWidth="2"
-                    strokeDasharray={pattern.kind === "dui" ? "9 5" : "4 3"} />;
+                    strokeDasharray={pattern.kind === "dui" || pattern.kind === "ge" ? "9 5" : "4 3"} data-geju-kind={pattern.kind} />;
               })}
               <text x={centerX} y={centerY + 56} textAnchor="middle" dominantBaseline="middle"
                 fill="var(--xy-text-muted)" fontSize="13" fontFamily={TAIYI_FONT}>考治不居</text>
@@ -364,4 +402,3 @@ export function TaiyiBoardSvg(props: TaiyiBoardSvgProps) {
     </div>
   );
 }
-export default TaiyiBoardSvg;

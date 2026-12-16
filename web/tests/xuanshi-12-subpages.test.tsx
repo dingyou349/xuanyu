@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { chooseSelectValue } from "./helpers/select";
 import { XuanShiView, SUBPAGES } from "../src/xuanshi/XuanShiView";
 import {
   getCoreBundle,
@@ -97,20 +98,24 @@ describe("中国玄学史 (XuanShi) 12 大子馆与全部功能对齐测试", ()
   });
 
   it("手机可直接选择任意子馆，并从新内容顶部开始阅读", async () => {
+    const prevMatchMedia = window.matchMedia;
     vi.stubGlobal("matchMedia", vi.fn((query: string) => ({
       matches: query === "(max-width: 767px)", media: query,
       addEventListener: vi.fn(), removeEventListener: vi.fn(),
     })));
-    const { container } = render(<XuanShiView theme="obsidian" />);
-    const chooser = screen.getByRole("combobox", { name: "玄学史分馆" });
-    expect(chooser).toHaveValue("overview");
-    const stage = container.querySelector<HTMLElement>(".xuanshi-stage")!;
-    stage.scrollTop = 300;
-    fireEvent.change(chooser, { target: { value: "map" } });
-    expect(chooser).toHaveValue("map");
-    expect(stage.scrollTop).toBe(0);
-    await waitFor(() => expect(screen.getByText("按朝代查看史料地点 · 48 座城市")).toBeInTheDocument());
-    vi.unstubAllGlobals();
+    try {
+      const { container } = render(<XuanShiView theme="obsidian" />);
+      const chooser = screen.getByRole("combobox", { name: "玄学史分馆" });
+      expect(chooser).toHaveAttribute("data-value", "overview");
+      const stage = container.querySelector<HTMLElement>(".xuanshi-stage")!;
+      stage.scrollTop = 300;
+      chooseSelectValue("玄学史分馆", "map");
+      expect(chooser).toHaveAttribute("data-value", "map");
+      expect(stage.scrollTop).toBe(0);
+      await waitFor(() => expect(screen.getByText("按朝代查看史料地点 · 48 座城市")).toBeInTheDocument());
+    } finally {
+      vi.stubGlobal("matchMedia", prevMatchMedia);
+    }
   });
 
   it("总览页 (overview) 应展示 Hero、多维检索面板、预设模板、甄选与工具卡片", async () => {

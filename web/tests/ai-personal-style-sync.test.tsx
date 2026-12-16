@@ -12,7 +12,7 @@ const account: Session = { accessToken: 'token', refreshToken: 'refresh', expire
   user: { id: 'style-owner', email: 'owner@example.test', displayName: 'owner', role: 'USER', status: 'ACTIVE' } };
 const initial = { id: 'cloud-style', title: '云会话', createdAt: 1, updatedAt: 2,
   messages: [{ id: 'u', role: 'user', content: '原问题', createdAt: 1 }] };
-beforeEach(() => { localStorage.clear(); sessionStorage.clear(); setSession(account); localStorage.setItem('horosa.ai.mode', 'server'); });
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); setSession(account); localStorage.setItem('xuanyu.ai.mode', 'server'); });
 afterEach(() => { setSession(null); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 it('会话口径随账号对话保存，并可由另一个客户端从服务端恢复', async () => {
@@ -33,7 +33,7 @@ it('会话口径随账号对话保存，并可由另一个客户端从服务端�
   fireEvent.click(screen.getByRole('button', { name: '保存会话口径' }));
   await waitFor(() => expect(remote.session.persona).toBe('只对这个会话生效'));
   panel.unmount();
-  localStorage.removeItem('horosa.ai.sessions.account.v1.style-owner');
+  localStorage.removeItem('xuanyu.ai.sessions.account.v1.style-owner');
   render(<AIPanel session={account} currentChart={null} />);
   await openAiHistory();
   fireEvent.click(await screen.findByRole('button', { name: '云会话' }));
@@ -44,11 +44,16 @@ it('会话口径随账号对话保存，并可由另一个客户端从服务端�
 
 it('账号本地缓存写入失败时，不会发送尚未保存的会话口径', async () => {
   const remote = { revision: 1, session: { ...initial, persona: '原会话口径' } };
-  localStorage.setItem('horosa.ai.personalStyle.v2', JSON.stringify({ text: '', enabled: true }));
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+  let sentSystemPrompt = '';
+  localStorage.setItem('xuanyu.ai.personalStyle.v2', JSON.stringify({ text: '', enabled: true }));
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     if (url.endsWith('/ai/mode')) return Response.json({ mode: 'legacy', paused: false });
     if (url.includes('/ai/status')) return Response.json({ configured: true, model: 'test', models: ['test'] });
     if (url.endsWith('/ai/conversations')) return Response.json([remote]);
+    if (url.endsWith('/ai/agent/turn')) {
+      sentSystemPrompt = String(init?.body || '');
+      return new Response('event: done\ndata: {}\n\n', { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    }
     return Response.json([]);
   }));
   vi.mocked(streamChatCompletion).mockClear();
@@ -60,7 +65,7 @@ it('账号本地缓存写入失败时，不会发送尚未保存的会话口径'
   fireEvent.change(screen.getByRole('textbox', { name: '会话口径' }), { target: { value: '尚未保存的新口径' } });
   const realSet = Storage.prototype.setItem;
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
-    if (key.startsWith('horosa.ai.sessions.account.v1.style-owner.pending.')) throw new Error('quota');
+    if (key.startsWith('xuanyu.ai.sessions.account.v1.style-owner.pending.')) throw new Error('quota');
     return realSet.call(this, key, value);
   });
   fireEvent.click(screen.getByRole('button', { name: '保存会话口径' }));
@@ -70,9 +75,9 @@ it('账号本地缓存写入失败时，不会发送尚未保存的会话口径'
   await closeAiSettings();
   fireEvent.change(screen.getByRole('textbox', { name: '输入研判问题' }), { target: { value: '之后的问题' } });
   await waitFor(() => expect(screen.getByRole('button', { name: '发送消息' })).not.toBeDisabled());
-  await act(async () => fireEvent.click(screen.getByRole('button', { name: '发送消息' })));
-  const system = vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages[0].content;
-  expect(system).toContain('原会话口径'); expect(system).not.toContain('尚未保存的新口径');
+  fireEvent.click(screen.getByRole('button', { name: '发送消息' }));
+  await waitFor(() => expect(sentSystemPrompt).toContain('原会话口径'));
+  expect(sentSystemPrompt).not.toContain('尚未保存的新口径');
 });
 
 it('索引失败但恢复记录写入成功时，明确提示并在重新打开后保留会话口径', async () => {
@@ -91,7 +96,7 @@ it('索引失败但恢复记录写入成功时，明确提示并在重新打开�
   fireEvent.change(screen.getByRole('textbox', { name: '会话口径' }), { target: { value: '保存在恢复记录中的口径' } });
   const realSet = Storage.prototype.setItem;
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
-    if (key === 'horosa.ai.sessions.account.v1.style-owner') throw new Error('quota');
+    if (key === 'xuanyu.ai.sessions.account.v1.style-owner') throw new Error('quota');
     return realSet.call(this, key, value);
   });
   fireEvent.click(screen.getByRole('button', { name: '保存会话口径' }));

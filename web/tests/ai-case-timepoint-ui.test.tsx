@@ -1,3 +1,4 @@
+import { closeAiTechniqueDetails, openAiTechniqueDetails } from './helpers/aiWorkspaceNavigation';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AIPanel } from '../src/AIPanel';
@@ -63,13 +64,12 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 async function openMountPreview() {
-  fireEvent.click(screen.getByRole('button', { name: /^挂载设置(?: \(\d+\))?$/ }));
-  const sheet = await screen.findByRole('dialog', { name: '挂载设置' });
-  return within(sheet).getByRole('region', { name: '本轮挂载上下文预览' });
+  const sheet = screen.queryByRole('dialog', { name: '技法与排盘设置' }) ?? await openAiTechniqueDetails(false);
+  return within(sheet).getByRole('region', { name: '本轮参考资料预览' });
 }
 
 async function selectSheetTechniques(names: string[]) {
-  const sheet = screen.getByRole('dialog', { name: '挂载设置' });
+  const sheet = screen.getByRole('dialog', { name: '技法与排盘设置' });
   const menu = within(sheet).getByLabelText('选择事盘技法');
   fireEvent.mouseDown(menu);
   fireEvent.click(menu);
@@ -77,16 +77,22 @@ async function selectSheetTechniques(names: string[]) {
   fireEvent.keyDown(menu, { key: 'Escape' });
 }
 
+async function mountQuickEvent(date: string, time: string, lon: string, lat: string) {
+  const sheet = await openAiTechniqueDetails(false);
+  fireEvent.click(within(sheet).getByRole('button', { name: '起课时间' }));
+  const form = within(sheet).getByRole('region', { name: '起课时间' });
+  fireEvent.change(within(form).getByLabelText('日期'), { target: { value: date } });
+  fireEvent.change(within(form).getByLabelText('时间'), { target: { value: time } });
+  fireEvent.change(within(form).getByLabelText('经度'), { target: { value: lon } });
+  fireEvent.change(within(form).getByLabelText('纬度'), { target: { value: lat } });
+  fireEvent.click(within(form).getByRole('button', { name: '挂载此时间' }));
+  return sheet;
+}
 
 it('AI 页面选择起课时间后同时挂载六壬、金口诀、奇门与太乙，并在挂载设置展示各项当前上下文', async () => {
   render(<AIPanel />);
-  fireEvent.click(screen.getByRole('button', { name: '起课时间' }));
-  const form = screen.getByRole('region', { name: '起课时间' });
-  fireEvent.change(within(form).getByLabelText('日期'), { target: { value: '2001-02-03' } });
-  fireEvent.change(within(form).getByLabelText('时间'), { target: { value: '04:05:06' } });
-  fireEvent.change(within(form).getByLabelText('经度'), { target: { value: '116e24' } });
-  fireEvent.change(within(form).getByLabelText('纬度'), { target: { value: '39n54' } });
-  fireEvent.click(within(form).getByRole('button', { name: '挂载此时间' }));
+  const sheet = await mountQuickEvent('2001-02-03', '04:05:06', '116e24', '39n54');
+  expect(within(sheet).getAllByText(/事盘.*即时起课/)[0]).toBeVisible();
   const preview = await openMountPreview();
   await waitFor(() => expect(preview).toHaveTextContent('[三传]'));
   await selectSheetTechniques(['奇门遁甲', '太乙', '金口诀']);
@@ -99,13 +105,7 @@ it('AI 页面选择起课时间后同时挂载六壬、金口诀、奇门与太�
 
 it('添加较慢的技法时，已完成的事盘上下文保持可见', async () => {
   render(<AIPanel />);
-  fireEvent.click(screen.getByRole('button', { name: '起课时间' }));
-  const form = screen.getByRole('region', { name: '起课时间' });
-  fireEvent.change(within(form).getByLabelText('日期'), { target: { value: '2001-02-03' } });
-  fireEvent.change(within(form).getByLabelText('时间'), { target: { value: '04:05:06' } });
-  fireEvent.change(within(form).getByLabelText('经度'), { target: { value: '116e24' } });
-  fireEvent.change(within(form).getByLabelText('纬度'), { target: { value: '39n54' } });
-  fireEvent.click(within(form).getByRole('button', { name: '挂载此时间' }));
+  await mountQuickEvent('2001-02-03', '04:05:06', '116e24', '39n54');
   const preview = await openMountPreview();
   await waitFor(() => expect(preview).toHaveTextContent('[三传]'));
   const previousCalculate = calculate.getMockImplementation()!;
@@ -137,20 +137,8 @@ it('添加较慢的技法时，已完成的事盘上下文保持可见', async (
 
 it('即时六爻随全局日界变化重算，并更新同一页面的挂载预览', async () => {
   render(<AIPanel />);
-  fireEvent.click(screen.getByRole('button', { name: '起课时间' }));
-  const form = screen.getByRole('region', { name: '起课时间' });
-  fireEvent.change(within(form).getByLabelText('日期'), { target: { value: '2026-11-06' } });
-  fireEvent.change(within(form).getByLabelText('时间'), { target: { value: '23:05:00' } });
-  fireEvent.change(within(form).getByLabelText('经度'), { target: { value: '120e00' } });
-  fireEvent.change(within(form).getByLabelText('纬度'), { target: { value: '30n00' } });
-  fireEvent.click(within(form).getByRole('button', { name: '挂载此时间' }));
-  const bar = screen.getByRole('region', { name: '案例与技法选择' });
-  const techniqueMenu = within(bar).getByLabelText('选择事盘技法');
-  fireEvent.mouseDown(techniqueMenu);
-  fireEvent.click(techniqueMenu);
-  fireEvent.click(await screen.findByRole('option', { name: '六爻' }));
-  fireEvent.click(screen.getByRole('option', { name: '飞宫小奇门' }));
-  fireEvent.keyDown(techniqueMenu, { key: 'Escape' });
+  await mountQuickEvent('2026-11-06', '23:05:00', '120e00', '30n00');
+  await selectSheetTechniques(['六爻', '飞宫小奇门']);
   const preview = await openMountPreview();
   await waitFor(() => expect(preview).toHaveTextContent('干支：年丙午 月戊戌 日乙酉 时丙子'));
   await waitFor(() => expect(preview).toHaveTextContent('主(日干乙)'));
@@ -163,26 +151,13 @@ it('即时六爻随全局日界变化重算，并更新同一页面的挂载预�
 
 it('即时小六壬和小成图可从菜单挂载，修改时间后预览切换为新盘', async () => {
   render(<AIPanel />);
-  fireEvent.click(screen.getByRole('button', { name: '起课时间' }));
-  const form = screen.getByRole('region', { name: '起课时间' });
-  fireEvent.change(within(form).getByLabelText('日期'), { target: { value: '2026-02-17' } });
-  fireEvent.change(within(form).getByLabelText('时间'), { target: { value: '11:00:00' } });
-  fireEvent.change(within(form).getByLabelText('经度'), { target: { value: '120e00' } });
-  fireEvent.change(within(form).getByLabelText('纬度'), { target: { value: '30n00' } });
-  fireEvent.click(within(form).getByRole('button', { name: '挂载此时间' }));
-  const bar = screen.getByRole('region', { name: '案例与技法选择' });
-  const techniqueMenu = within(bar).getByLabelText('选择事盘技法');
-  fireEvent.mouseDown(techniqueMenu);
-  fireEvent.click(techniqueMenu);
-  fireEvent.click(await screen.findByRole('option', { name: '小六壬' }));
-  fireEvent.click(screen.getByRole('option', { name: '小成图' }));
-  fireEvent.keyDown(techniqueMenu, { key: 'Escape' });
+  const sheet = await mountQuickEvent('2026-02-17', '11:00:00', '120e00', '30n00');
+  await selectSheetTechniques(['小六壬', '小成图']);
   let preview = await openMountPreview();
   await waitFor(() => expect(preview).toHaveTextContent('三数:1、1、6'));
   await waitFor(() => expect(preview).toHaveTextContent('下卦:15 配数'));
-  fireEvent.click(within(screen.getByRole('dialog', { name: '挂载设置' })).getByRole('button', { name: '完成' }));
-  fireEvent.click(within(bar).getByRole('button', { name: '编辑时间' }));
-  const nextForm = screen.getByRole('region', { name: '起课时间' });
+  fireEvent.click(within(sheet).getByRole('button', { name: '编辑时间' }));
+  const nextForm = within(sheet).getByRole('region', { name: '起课时间' });
   fireEvent.change(within(nextForm).getByLabelText('时间'), { target: { value: '13:00:00' } });
   fireEvent.click(within(nextForm).getByRole('button', { name: '挂载此时间' }));
   preview = await openMountPreview();
@@ -193,20 +168,8 @@ it('即时小六壬和小成图可从菜单挂载，修改时间后预览切换�
 
 it('即时黄历和通书可从菜单挂载，通书设置变动时更新当前预览', async () => {
   render(<AIPanel />);
-  fireEvent.click(screen.getByRole('button', { name: '起课时间' }));
-  const form = screen.getByRole('region', { name: '起课时间' });
-  fireEvent.change(within(form).getByLabelText('日期'), { target: { value: '2026-11-06' } });
-  fireEvent.change(within(form).getByLabelText('时间'), { target: { value: '23:05:00' } });
-  fireEvent.change(within(form).getByLabelText('经度'), { target: { value: '120e00' } });
-  fireEvent.change(within(form).getByLabelText('纬度'), { target: { value: '30n00' } });
-  fireEvent.click(within(form).getByRole('button', { name: '挂载此时间' }));
-  const bar = screen.getByRole('region', { name: '案例与技法选择' });
-  const techniqueMenu = within(bar).getByLabelText('选择事盘技法');
-  fireEvent.mouseDown(techniqueMenu);
-  fireEvent.click(techniqueMenu);
-  fireEvent.click(await screen.findByRole('option', { name: '老黄历日课' }));
-  fireEvent.click(screen.getByRole('option', { name: '通书择日' }));
-  fireEvent.keyDown(techniqueMenu, { key: 'Escape' });
+  await mountQuickEvent('2026-11-06', '23:05:00', '120e00', '30n00');
+  await selectSheetTechniques(['老黄历日课', '通书择日']);
   const preview = await openMountPreview();
   await waitFor(() => expect(preview).toHaveTextContent('[今日宜忌]'));
   await waitFor(() => expect(preview).toHaveTextContent('流派：董公'));
@@ -218,19 +181,8 @@ it('即时黄历和通书可从菜单挂载，通书设置变动时更新当前�
 
 it('即时三式合一展示同课三盘，并在日界不支持时清除旧盘', async () => {
   render(<AIPanel />);
-  fireEvent.click(screen.getByRole('button', { name: '起课时间' }));
-  const form = screen.getByRole('region', { name: '起课时间' });
-  fireEvent.change(within(form).getByLabelText('日期'), { target: { value: '2001-02-03' } });
-  fireEvent.change(within(form).getByLabelText('时间'), { target: { value: '04:05:06' } });
-  fireEvent.change(within(form).getByLabelText('经度'), { target: { value: '116e24' } });
-  fireEvent.change(within(form).getByLabelText('纬度'), { target: { value: '39n54' } });
-  fireEvent.click(within(form).getByRole('button', { name: '挂载此时间' }));
-  const bar = screen.getByRole('region', { name: '案例与技法选择' });
-  const techniqueMenu = within(bar).getByLabelText('选择事盘技法');
-  fireEvent.mouseDown(techniqueMenu);
-  fireEvent.click(techniqueMenu);
-  fireEvent.click(await screen.findByRole('option', { name: '三式合一' }));
-  fireEvent.keyDown(techniqueMenu, { key: 'Escape' });
+  await mountQuickEvent('2001-02-03', '04:05:06', '116e24', '39n54');
+  await selectSheetTechniques(['三式合一']);
   const preview = await openMountPreview();
   await waitFor(() => expect(preview).toHaveTextContent('[大六壬]'));
   expect(preview).toHaveTextContent('[奇门九宫方盘]');
@@ -242,19 +194,8 @@ it('即时三式合一展示同课三盘，并在日界不支持时清除旧盘'
 
 it('即时神易数可从菜单挂载，并随日界设置重算', async () => {
   render(<AIPanel />);
-  fireEvent.click(screen.getByRole('button', { name: '起课时间' }));
-  const form = screen.getByRole('region', { name: '起课时间' });
-  fireEvent.change(within(form).getByLabelText('日期'), { target: { value: '2001-02-03' } });
-  fireEvent.change(within(form).getByLabelText('时间'), { target: { value: '04:05:06' } });
-  fireEvent.change(within(form).getByLabelText('经度'), { target: { value: '116e24' } });
-  fireEvent.change(within(form).getByLabelText('纬度'), { target: { value: '39n54' } });
-  fireEvent.click(within(form).getByRole('button', { name: '挂载此时间' }));
-  const bar = screen.getByRole('region', { name: '案例与技法选择' });
-  const techniqueMenu = within(bar).getByLabelText('选择事盘技法');
-  fireEvent.mouseDown(techniqueMenu);
-  fireEvent.click(techniqueMenu);
-  fireEvent.click(await screen.findByRole('option', { name: '神易数' }));
-  fireEvent.keyDown(techniqueMenu, { key: 'Escape' });
+  await mountQuickEvent('2001-02-03', '04:05:06', '116e24', '39n54');
+  await selectSheetTechniques(['神易数']);
   const preview = await openMountPreview();
   await waitFor(() => expect(preview).toHaveTextContent('[干支与五行]'));
   expect(preview).toHaveTextContent('总数：267');
@@ -265,20 +206,8 @@ it('即时神易数可从菜单挂载，并随日界设置重算', async () => {
 
 it('即时荆诀与太玄可从菜单挂载，太玄随日界设置重算', async () => {
   render(<AIPanel />);
-  fireEvent.click(screen.getByRole('button', { name: '起课时间' }));
-  const form = screen.getByRole('region', { name: '起课时间' });
-  fireEvent.change(within(form).getByLabelText('日期'), { target: { value: '2001-02-03' } });
-  fireEvent.change(within(form).getByLabelText('时间'), { target: { value: '04:05:06' } });
-  fireEvent.change(within(form).getByLabelText('经度'), { target: { value: '116e24' } });
-  fireEvent.change(within(form).getByLabelText('纬度'), { target: { value: '39n54' } });
-  fireEvent.click(within(form).getByRole('button', { name: '挂载此时间' }));
-  const bar = screen.getByRole('region', { name: '案例与技法选择' });
-  const techniqueMenu = within(bar).getByLabelText('选择事盘技法');
-  fireEvent.mouseDown(techniqueMenu);
-  fireEvent.click(techniqueMenu);
-  fireEvent.click(await screen.findByRole('option', { name: '荆诀' }));
-  fireEvent.click(screen.getByRole('option', { name: '太玄筮法' }));
-  fireEvent.keyDown(techniqueMenu, { key: 'Escape' });
+  await mountQuickEvent('2001-02-03', '04:05:06', '116e24', '39n54');
+  await selectSheetTechniques(['荆诀', '太玄筮法']);
   const preview = await openMountPreview();
   await waitFor(() => expect(preview).toHaveTextContent('干卦：寅'));
   await waitFor(() => expect(preview).toHaveTextContent('[玄首]'));
@@ -291,23 +220,13 @@ it('即时荆诀与太玄可从菜单挂载，太玄随日界设置重算', asyn
 
 it('即时五兆从菜单显示六位，并随日界设置重算', async () => {
   render(<AIPanel />);
-  fireEvent.click(screen.getByRole('button', { name: '起课时间' }));
-  const form = screen.getByRole('region', { name: '起课时间' });
-  fireEvent.change(within(form).getByLabelText('日期'), { target: { value: '2001-02-03' } });
-  fireEvent.change(within(form).getByLabelText('时间'), { target: { value: '04:05:06' } });
-  fireEvent.change(within(form).getByLabelText('经度'), { target: { value: '116e24' } });
-  fireEvent.change(within(form).getByLabelText('纬度'), { target: { value: '39n54' } });
-  fireEvent.click(within(form).getByRole('button', { name: '挂载此时间' }));
-  const bar = screen.getByRole('region', { name: '案例与技法选择' });
-  const techniqueMenu = within(bar).getByLabelText('选择事盘技法');
-  fireEvent.mouseDown(techniqueMenu);
-  fireEvent.click(techniqueMenu);
-  fireEvent.click(await screen.findByRole('option', { name: '五兆' }));
-  fireEvent.keyDown(techniqueMenu, { key: 'Escape' });
+  await mountQuickEvent('2001-02-03', '04:05:06', '116e24', '39n54');
+  await selectSheetTechniques(['五兆']);
   const preview = await openMountPreview();
   await waitFor(() => expect(preview).toHaveTextContent('[水乡]'));
   expect(preview).toHaveTextContent('起盘方式：干支起盘');
   act(() => { writeGlobalSettings({ dayBoundary: 'after24', lateZiHourMode: 'today' }); });
   await waitFor(() => expect(preview).toHaveTextContent('24 时换日、晚子时随日柱'));
   expect(preview).toHaveTextContent('[水乡]');
+  await closeAiTechniqueDetails();
 });

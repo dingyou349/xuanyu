@@ -3,6 +3,8 @@ import { Input as ShadcnInput } from "@/components/ui/input";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import React,{useEffect,useMemo,useState} from "react";
 import {invokeQizhengElectionRpc} from "./qizhengElectionRpc";
+import {asRecord,extractChartFromRoot} from "./qizhengRecordHelpers";
+import type {QizhengParams,QizhengRecord,QizhengRootResult} from "./qizhengTypes";
 
 const LABELS={
  body_in_gong:"曜星落地支宫",body_in_xiu:"曜星落二十八宿",
@@ -27,7 +29,7 @@ const TARGET_RULES=new Set<Method>(["body_in_gong","body_in_xiu","dignity","dign
 const BODY_RULES=new Set<Method>(["body_in_gong","body_in_xiu","dignity","dignity_seven","deg_lord","speed_state","combust","body_rel"]);
 type OneBody={lon:number;speed?:number;xiu?:string};
 const finite=(v:unknown):v is number=>typeof v==="number"&&Number.isFinite(v);
-export function QiZhengElectionSnapshotPanel({rootValue,params}:{rootValue:any;params?:any}){
+export function QiZhengElectionSnapshotPanel({rootValue,params}:{rootValue:QizhengRootResult|QizhengRecord|null|undefined;params?:QizhengParams|QizhengRecord}){
  const [method,setMethod]=useState<Method>("body_in_gong");
  const [body,setBody]=useState("日");
  const [other,setOther]=useState("月");
@@ -39,13 +41,15 @@ export function QiZhengElectionSnapshotPanel({rootValue,params}:{rootValue:any;p
  const [pass,setPass]=useState<boolean|null>(null);
  const [error,setError]=useState("");
  const [working,setWorking]=useState(false);
- const chart=rootValue?.qizheng?.chart??rootValue?.chart??rootValue?.qizheng??{};
+ const chart=extractChartFromRoot(rootValue);
  const snapshot=useMemo(()=>{
-  const raw=chart?.objects??chart?.planets??[];
+  const raw=chart.objects??chart.planets??[];
   const objects:Record<string,OneBody>={};
-  const pairs=Array.isArray(raw)?raw.map((x:any)=>[x?.id??x?.label,x]):Object.entries(raw??{});
+  const pairs:Array<[unknown,unknown]>=Array.isArray(raw)
+   ?raw.map((item)=>{const rec=asRecord(item);return [rec?.id??rec?.label,item];})
+   :Object.entries(asRecord(raw)??{});
   for(const [identifier,record] of pairs){
-   const x=record as any;
+   const x=asRecord(record);
    const name=NAME_BY_ID[String(identifier)]??NAME_BY_ID[String(x?.label)]??NAME_BY_ID[String(x?.name)];
    const lon=x?.lon??x?.longitude;
    if(!name||!finite(lon))continue;
@@ -57,10 +61,10 @@ export function QiZhengElectionSnapshotPanel({rootValue,params}:{rootValue:any;p
    if(typeof mansion==="string"&&ALL_MANSIONS.includes(mansion))value.xiu=mansion;
    objects[name]=value;
   }
-  const sourceAsc=chart?.ascLon??chart?.asc?.lon;
-  const ascGong=typeof chart?.ascGong==="string"?chart.ascGong:
+  const sourceAsc=chart.ascLon??asRecord(chart.asc)?.lon;
+  const ascGong=typeof chart.ascGong==="string"?chart.ascGong:
    finite(sourceAsc)?GONG[Math.floor(((sourceAsc%360)+360)%360/30)]:undefined;
-  const sunAltitude=chart?.sunAltitude??chart?.sunAlt;
+  const sunAltitude=chart.sunAltitude??chart.sunAlt;
   return {objects,ascGong,sunAltitude,lat:params?.latitude??params?.gpsLat,
    fuOrb:params?.fuOrb??3,combustOrb:params?.combustOrb??8};
  },[chart,params]);
@@ -114,15 +118,14 @@ export function QiZhengElectionSnapshotPanel({rootValue,params}:{rootValue:any;p
    const result=await invokeQizhengElectionRpc<boolean>("qizheng/election/snapshot",{
     method,params:param,snapshot
    },{incompleteFlag:"completeQizhengElectionScanAvailable"});
-   if(typeof result!=="boolean")throw new Error("取数失败：原生判据输出格式不完整。");
+   if(typeof result!=="boolean")throw new Error("计算暂未完成：判据结果格式异常。");
    setPass(result);
   }catch(e){setError(e instanceof Error?e.message:String(e));}
   finally{setWorking(false);}
  }
- return <section aria-label="七政择日单时刻原生判据" style={{display:"grid",gap:10,padding:12}}>
+ return <section aria-label="七政择日单时刻判据" style={{display:"grid",gap:10,padding:12}}>
   <h3 style={{margin:0}}>七政择日 · 单时刻判据</h3>
-  <p style={{margin:0,fontSize:12}}>仅判断当前实际排盘快照是否满足条件，不等于已完成未来时段择日搜索；
-   未取得原版所需的真实星体参数时拒绝计算。</p>
+  <p style={{margin:0,fontSize:12}}>仅判断当前时刻盘面是否满足条件，需先具备完整星体参数。</p>
   <label>判据类别<ShadcnNativeSelect unstyled aria-label="择日判据类别" value={method} onChange={e=>onMethod(e.target.value as Method)}>
    {(Object.keys(LABELS) as Method[]).map(k=><option value={k} key={k}>{LABELS[k]}</option>)}
   </ShadcnNativeSelect></label>
@@ -153,9 +156,9 @@ export function QiZhengElectionSnapshotPanel({rootValue,params}:{rootValue:any;p
    onChange={e=>setDay(e.target.value)}><option value="day">昼</option><option value="night">夜</option>
   </ShadcnNativeSelect></label>}
   <ShadcnButton unstyled type="button" disabled={working} onClick={()=>{void calculate();}}>
-   {working?"原生判断中…":"判断当前盘面征象"}
+   {working?"判断中…":"判断当前盘面征象"}
   </ShadcnButton>
   {error&&<p role="alert">{error}</p>}
-  {pass!==null&&<p aria-label="择日原生判据结果">{pass?"条件成立":"条件不成立"}</p>}
+  {pass!==null&&<p aria-label="择日判据结果">{pass?"条件成立":"条件不成立"}</p>}
  </section>;
 }

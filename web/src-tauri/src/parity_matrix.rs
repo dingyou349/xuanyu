@@ -91,7 +91,7 @@ fn ziwei_school_options_survive_native_parameter_normalization(){
     assert!(invalid.is_err(),"invalid school option must fail closed");
 }
 
-/// `chart_parameters` 已迁入 `horosa-ephe`；此处保留它和真实 Swiss 盘联动的集成断言。
+/// `chart_parameters` 已迁入 `xuanyu-ephe`；此处保留它和真实 Swiss 盘联动的集成断言。
 #[test]
 fn native_western_sidm_user_actually_changes_real_swiss_planet_longitude() {
     let base = json!({"date":"2000/01/01","time":"12:00:00",
@@ -127,7 +127,7 @@ fn native_western_sidm_user_actually_changes_real_swiss_planet_longitude() {
     );
 }
 
-/// `western_time_lords` 已迁入 `horosa-western`；此处保留它和原生 RPC 的集成断言。
+/// `western_time_lords` 已迁入 `xuanyu-western`；此处保留它和原生 RPC 的集成断言。
 #[test]
 fn western_time_lords_native_rpc_has_real_dynamic_state_and_rejects_invalid_methods() {
     let a = json!({"method":"firdaria","jd":2451545.,"zone":"+00:00","diurnal":true});
@@ -140,5 +140,5 @@ fn western_time_lords_native_rpc_has_real_dynamic_state_and_rejects_invalid_meth
     assert_eq!(night["Result"][0]["mainDirect"], "Moon");
     assert_ne!(day["Result"], night["Result"]);
     assert!(!day["completeWesternTimingAvailable"].as_bool().unwrap_or(true));
-    assert!(horosa_western::western_time_lords::compute_western_time_lord("invented", &a).is_err());
+    assert!(xuanyu_western::western_time_lords::compute_western_time_lord("invented", &a).is_err());
 }

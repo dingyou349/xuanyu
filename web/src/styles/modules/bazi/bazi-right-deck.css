@@ -1,0 +1,123 @@
+@layer components {
+/* The original Windows BaZi auxiliary right-deck sections.
+ * Scoped to the mobile BaZi info deck; all values inherit current app theme. */
+.xuanyu-bazi-info-deck-container .xuanyu-bazi-mangpai-card h3,
+.xuanyu-bazi-info-deck-container .xuanyu-bazi-nayin-card h3,
+.xuanyu-bazi-info-deck-container .xuanyu-bazi-fenye-card h3,
+.xuanyu-bazi-info-deck-container .xuanyu-bazi-bian-zage-card h3,
+.xuanyu-bazi-info-deck-container [aria-label="八字三元宫位"] h3,
+.xuanyu-bazi-info-deck-container [aria-label="八字流运神煞"] h3,
+.bazi-pro-tabbed-deck .xuanyu-bazi-info-card h3 {
+ margin: 0 0 12px;
+ font-size: 14px;
+ font-weight: 700;
+ color: var(--xy-text);
+}
+.xuanyu-bazi-mp-tag,.xuanyu-bazi-flow-tag {
+ font-size:11px;font-style:normal;font-weight:500;
+ color:var(--xy-text-secondary);
+}
+.xuanyu-bazi-mp-cells {
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
+}
+.xuanyu-bazi-mp-cell {
+ min-width:0;display:flex;flex-direction:column;align-items:center;
+ gap:5px;padding:8px 3px;border-radius:8px;
+ background:var(--xy-surface-sunken);
+ border:1px solid var(--xy-border);
+}
+.xuanyu-bazi-mp-cell.is-zhu {
+ border-color:var(--xy-accent);
+ background:var(--xy-accent-soft);
+}
+.xuanyu-bazi-mp-role,.xuanyu-bazi-mp-cell em {
+ color:var(--xy-text-secondary);font-size:11px;
+ white-space:normal;text-align:center;font-style:normal;
+}
+.xuanyu-bazi-mp-cell strong {font-size:16px;letter-spacing:1px;color:var(--xy-text);}
+.xuanyu-bazi-mp-block {margin-top:12px;display:flex;flex-direction:column;gap:6px;}
+.xuanyu-bazi-mp-head,.xuanyu-bazi-bge-head {
+ font-size:12px;font-weight:700;color:var(--xy-text);
+}
+.xuanyu-bazi-mp-gong {
+ display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+ font-size:12px;padding:6px 8px;border-radius:8px;
+ background:var(--xy-surface-sunken);
+}
+.xuanyu-bazi-mp-gong i,.xuanyu-bazi-nayin-chain-seg i {
+ font-style:normal;color:var(--xy-accent);
+}
+.xuanyu-bazi-mp-empty,.xuanyu-bazi-mp-fei,.xuanyu-bazi-mp-note {
+ font-size:11px;line-height:1.6;margin-top:8px;color:var(--xy-text-secondary);
+}
+.xuanyu-bazi-nayin-zhu {
+ display:grid;gap:5px;padding:9px;border-radius:8px;
+ background:var(--xy-accent-soft);border:1px solid var(--xy-border);
+}
+.xuanyu-bazi-nayin-zhu span,.xuanyu-bazi-nayin-zhu em {
+ font-size:11px;color:var(--xy-text-secondary);font-style:normal;
+}
+.xuanyu-bazi-nayin-zhu strong {font-size:17px;}
+.xuanyu-bazi-nayin-rows {display:grid;gap:5px;margin-top:10px;}
+.xuanyu-bazi-nayin-row {
+ display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.5fr);
+ gap:5px;align-items:center;padding:5px 6px;
+ border-bottom:1px solid var(--xy-border);
+}
+.xuanyu-bazi-nayin-label,.xuanyu-bazi-nayin-row em {
+ color:var(--xy-text-secondary);font-size:11px;font-style:normal;
+}
+.xuanyu-bazi-nayin-row strong {font-size:12px;}
+.xuanyu-bazi-nayin-chain {display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:10px;}
+.xuanyu-bazi-nayin-chain-label {font-size:11px;color:var(--xy-text-secondary);width:100%;}
+.xuanyu-bazi-nayin-chain-seg {display:flex;gap:5px;align-items:center;font-size:12px;}
+.xuanyu-bazi-fenye-ruler {
+ display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+ padding:9px;border-radius:8px;background:var(--xy-surface-sunken);
+}
+.xuanyu-bazi-fenye-ruler span,.xuanyu-bazi-fenye-ruler em {
+ font-size:11px;color:var(--xy-text-secondary);font-style:normal;
+}
+.xuanyu-bazi-fenye-ruler strong {font-size:15px;color:var(--xy-accent);}
+.xuanyu-bazi-fenye-segs {display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;}
+.xuanyu-bazi-fenye-seg {
+ display:flex;gap:5px;align-items:center;border-radius:7px;
+ padding:5px 8px;font-size:11px;
+ background:var(--xy-surface-sunken);
+ border:1px solid var(--xy-border);
+}
+.xuanyu-bazi-fenye-seg i {font-size:11px;font-style:normal;color:var(--xy-text-secondary);}
+.xuanyu-bazi-fenye-seg.is-active {border-color:var(--xy-accent);background:var(--xy-accent-soft);}
+.xuanyu-bazi-fenye-seg.is-active b {color:var(--xy-accent);}
+.xuanyu-bazi-bge {margin-top:10px;display:grid;gap:7px;}
+.xuanyu-bazi-bge-item {
+ display:grid;gap:4px;border-radius:8px;padding:9px;
+ background:var(--xy-surface-sunken);font-size:11px;
+}
+.xuanyu-bazi-bge-name {font-weight:700;color:var(--xy-text);}
+.xuanyu-bazi-bge-item em,.xuanyu-bazi-bge-note,.xuanyu-bazi-bge-yong {
+ font-style:normal;color:var(--xy-text-secondary);
+}
+.xuanyu-bazi-zage-q {margin-left:6px;}
+.xuanyu-bazi-zage-q.is-zhen {color:var(--xy-accent);}
+.xuanyu-bazi-zage-q.is-jia {color:var(--xy-danger);}
+.xuanyu-bazi-info-mini-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+.xuanyu-bazi-info-mini-grid>div {
+ display:flex;justify-content:space-between;gap:5px;align-items:center;
+ background:var(--xy-surface-sunken);padding:8px;border-radius:7px;
+}
+.xuanyu-bazi-info-mini-grid span {font-size:11px;color:var(--xy-text-secondary);}
+.xuanyu-bazi-info-mini-grid strong {font-size:13px;color:var(--xy-text);}
+.xuanyu-bazi-flow-lines {display:grid;gap:7px;}
+.xuanyu-bazi-flow-lines p {margin:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;
+ padding:7px;background:var(--xy-surface-sunken);border-radius:7px;}
+.xuanyu-bazi-flow-key {font-size:11px;color:var(--xy-text-secondary);}
+.xuanyu-bazi-flow-key b {margin-left:6px;font-size:13px;color:var(--xy-text);}
+.xuanyu-bazi-flow-gods {font-size:11px;color:var(--xy-accent);line-height:1.5;}
+.xuanyu-bazi-flow-empty {font-size:11px;color:var(--xy-text-secondary);}
+@media(max-width:420px) {
+ .xuanyu-bazi-mp-cells {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .xuanyu-bazi-nayin-row {grid-template-columns:minmax(0,.8fr) minmax(0,1fr);}
+ .xuanyu-bazi-nayin-row em {grid-column:2;}
+}
+}

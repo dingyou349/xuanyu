@@ -8,7 +8,7 @@ import { originalDefaults, readNativeStarque, sourceDeck } from '../../src/rende
 import { buildManticVerbatimSnapshot } from '../../src/ai/original/mantic';
 import { computeQimenFull } from '../../src/platform/qimen/qimenAdapter';
 import { publicApi } from '../../src/api';
-import { liurenEventRequests, optionsFrom } from '../../src/renderers/liureng/liurenSource';
+import { liurenEventRequests, optionsFrom } from '../../src/renderers/liuren/liurenSource';
 
 /** Fixed manual inputs and real native outputs. No model requests or random recasts. */
 export async function savedCasesV314() {

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 function fixture(t) {
-  const cwd = mkdtempSync(join(tmpdir(), 'horosa-reference-process-'));
+  const cwd = mkdtempSync(join(tmpdir(), 'xuanyu-reference-process-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   mkdirSync(join(cwd, 'report'));
   return { cwd, outputDir: join(cwd, 'report'), file(name, content) { writeFileSync(join(cwd, name), content); return name; } };

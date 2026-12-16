@@ -128,7 +128,7 @@ function browseViews(xuanshi: typeof import('../xuanshi/xuanshiBackendEngine'),
     },
     map: async ({ period, limit = 80 }) => {
       const map = await xuanshi.fetchMap(period);
-      const places = map.points.slice().sort((a, b) => b.count - a.count).slice(0, limit)
+      const places = map.points.toSorted((a, b) => b.count - a.count).slice(0, limit)
         .map(({ modern, count, ancient_names: names, lng, lat }) => ({ place: modern, events: count, lng, lat,
           ancientNames: (names ?? []).slice(0, 8), ...(names?.length > 8 ? { ancientNameCount: names.length } : {}) }));
       return { period: period || '全部时期', total: map.total, ...(map.all_total === null ? { partial: true } : {}), places };

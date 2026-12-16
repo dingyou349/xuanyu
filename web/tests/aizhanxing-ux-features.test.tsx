@@ -1,10 +1,11 @@
+import { useState } from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
-import { AstroResultStudio } from "../src/components/result/AstroResultStudio";
-import { AstroMobileDataDeck } from "../src/components/result/AstroMobileDataDeck";
+import { AstroStudio } from "../src/renderers/astro/AstroStudio";
+import { AstroMobileDataDeck } from "../src/renderers/astro/AstroMobileDataDeck";
 import { QuickProfileDrawer } from "../src/profile/QuickProfileDrawer";
 import { DateTimePickerModal } from "../src/components/DateTimePickerModal";
-import { DEFAULT_ASTRO_SETTINGS } from "../src/renderers/AstroSettingsSidebar";
+import { DEFAULT_ASTRO_SETTINGS } from "../src/renderers/astro/AstroSettingsSidebar";
 import type { Chart } from "../src/types";
 
 const mockChart: Chart = {
@@ -100,30 +101,31 @@ describe("爱占星成熟交互落地集成验证 (AiZhanXing UX Features Suite)
   describe("1. 参考端快捷功能与既有工作台入口", () => {
     it("快捷入口交给现有星运模块处理，不在本命工作台重复挂载推运", () => {
       const onOpenDirection = vi.fn(), onRecalculate = vi.fn();
-      const { container } = render(<AstroResultStudio chart={mockChart} theme="ink"
+      const { container } = render(<AstroStudio chart={mockChart} theme="ink"
         astroSettings={DEFAULT_ASTRO_SETTINGS} setAstroSettings={vi.fn()}
         showMobileSettingsDrawer={false} setShowMobileSettingsDrawer={vi.fn()}
         onOpenDirection={onOpenDirection} onRecalculate={onRecalculate}
         astroWorkspaceDims={{ panelHeight: 600, wheelSize: 500, wheelWidth: 516 }}
         shown={mockShown} planetSymbols={mockSymbols} names={mockNames} />);
-      const quick = screen.getByRole("group", { name: "占星快捷功能" });
-      fireEvent.click(within(quick).getByRole("button", { name: "法达" }));
-      expect(onOpenDirection).toHaveBeenCalledExactlyOnceWith("firdaria");
-      expect(container.querySelector(".pc-astro-workspace-grid")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("radio", { name: "本命×流年推运" }));
+      fireEvent.click(screen.getByRole("button", { name: "打开星运推运" }));
+      expect(onOpenDirection).toHaveBeenCalledTimes(1);
+      expect(container.querySelector(".xy-studio-body")).toBeInTheDocument();
       expect(container.querySelector('[data-stepper-state="panel-owned"]')).toBeNull();
       expect(onRecalculate).not.toHaveBeenCalled();
     });
 
     it("合盘交给现有多盘工作台，不另建一套内外盘状态", () => {
       const onOpenMulti = vi.fn();
-      render(<AstroResultStudio chart={mockChart} theme="ink"
+      render(<AstroStudio chart={mockChart} theme="ink"
         astroSettings={DEFAULT_ASTRO_SETTINGS} setAstroSettings={vi.fn()}
         showMobileSettingsDrawer={false} setShowMobileSettingsDrawer={vi.fn()}
         onOpenMulti={onOpenMulti}
         astroWorkspaceDims={{ panelHeight: 600, wheelSize: 500, wheelWidth: 516 }}
         shown={mockShown} planetSymbols={mockSymbols} names={mockNames} />);
-      fireEvent.click(within(screen.getByRole("group", { name: "占星快捷功能" })).getByRole("button", { name: "合盘" }));
-      expect(onOpenMulti).toHaveBeenCalledExactlyOnceWith(DEFAULT_ASTRO_SETTINGS);
+      fireEvent.click(screen.getByRole("radio", { name: "双人合盘" }));
+      fireEvent.click(screen.getByRole("button", { name: "进入双人合盘" }));
+      expect(onOpenMulti).toHaveBeenCalledWith(DEFAULT_ASTRO_SETTINGS, expect.anything());
     });
   });
 
@@ -205,39 +207,38 @@ describe("爱占星成熟交互落地集成验证 (AiZhanXing UX Features Suite)
   describe("4. 本命盘视图、星曜聚焦与盘面样式", () => {
     it("切换视图、用行星速览聚焦盘面，并在参数栏选择盘面样式", async () => {
       const setAstroSettings = vi.fn();
-      const { container } = render(
-        <AstroResultStudio
-          chart={mockChart}
-          theme="obsidian"
-          astroSettings={DEFAULT_ASTRO_SETTINGS}
-          setAstroSettings={setAstroSettings}
-          showMobileSettingsDrawer={false}
-          setShowMobileSettingsDrawer={vi.fn()}
-          onRecalculate={vi.fn()}
-          astroWorkspaceDims={{ panelHeight: 600, wheelSize: 500, wheelWidth: 516 }}
-          shown={mockShown}
-          planetSymbols={mockSymbols}
-          names={mockNames}
-        />
-      );
+      function Fixture() {
+        const [drawerOpen, setDrawerOpen] = useState(false);
+        return (
+          <AstroStudio
+            chart={mockChart}
+            theme="obsidian"
+            astroSettings={DEFAULT_ASTRO_SETTINGS}
+            setAstroSettings={setAstroSettings}
+            showMobileSettingsDrawer={drawerOpen}
+            setShowMobileSettingsDrawer={setDrawerOpen}
+            onRecalculate={vi.fn()}
+            astroWorkspaceDims={{ panelHeight: 600, wheelSize: 500, wheelWidth: 516 }}
+            shown={mockShown}
+            planetSymbols={mockSymbols}
+            names={mockNames}
+          />
+        );
+      }
+      render(<Fixture />);
 
-      // Verify the mutually exclusive mobile view modes
-      const mobileViews = screen.getByRole("radiogroup", { name: "占星移动端视图切换" });
-      expect(mobileViews).toBeDefined();
-      fireEvent.click(screen.getByRole("radio", { name: "深度数据表" }));
-      expect(container.querySelector(".pc-astro-workspace-grid")?.classList.contains("astro-mobile-mode-data_focus")).toBe(true);
+      // Verify mutually exclusive studio view modes (简明解读 / 专业研盘)
+      const viewGroup = screen.getByRole("radiogroup", { name: "占星视图模式" });
+      expect(viewGroup).toBeDefined();
+      fireEvent.click(within(viewGroup).getByRole("radio", { name: "专业研盘" }));
+      expect(screen.getByRole("region", { name: "命盘资料" })).toBeVisible();
 
-      fireEvent.click(screen.getByRole("radio", { name: "星盘与速查" }));
-      expect(container.querySelector(".pc-astro-workspace-grid")?.classList.contains("astro-mobile-mode-wheel_deck")).toBe(true);
+      fireEvent.click(within(viewGroup).getByRole("radio", { name: "简明解读" }));
+      expect(screen.getByRole("region", { name: "简明解读舱" })).toBeVisible();
 
-      const planetCards = container.querySelectorAll(".planet-row-card");
-      expect(planetCards.length).toBeGreaterThan(0);
-      fireEvent.click(planetCards[0]);
-      expect(planetCards[0]).toHaveAttribute("aria-pressed", "true");
-      expect(container.querySelector('[data-natal-point="Sun"]')).toHaveAttribute("aria-pressed", "true");
-      expect(screen.queryByRole("status", { name: "当前聚焦星曜详情" })).not.toBeInTheDocument();
-
-      fireEvent.click(screen.getByRole("combobox", { name: "盘面美术" }));
+      fireEvent.click(screen.getByRole("button", { name: "命盘参数" }));
+      const drawer = screen.getByRole("dialog", { name: "命盘参数设置抽屉" });
+      fireEvent.click(within(drawer).getByRole("combobox", { name: "盘面美术" }));
       const greekWheel = await screen.findByRole("option", { name: "希腊盘" });
       fireEvent.pointerDown(greekWheel, { pointerType: "mouse" });
       fireEvent.click(greekWheel);

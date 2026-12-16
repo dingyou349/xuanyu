@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * 离线计算引擎 - 西洋占星盘 (Western Natal Chart)
  *
@@ -11,9 +10,9 @@
  */
 import { offlineTechniqueUnavailable } from "./offlineUnavailable";
 
-export function computeWesternChart(_params: any): any {
-  offlineTechniqueUnavailable(
+export function computeWesternChart(_params?: unknown): never {
+  return offlineTechniqueUnavailable(
     "astrology",
-    "本命盘需要瑞士星历（原生 Rust 引擎）或正式后端，离线近似公式会产生错误星位"
+    "西洋占星需调用高精度星历核心，当前离线环境暂不可用"
   );
 }

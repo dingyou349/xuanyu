@@ -7,8 +7,8 @@ import { applyPaperTone } from "/src/shell/appearance.ts";
 import { ShuSuanTechniqueRail } from "/src/renderers/shusuan/ShuSuanTechniqueRail.tsx";
 import { Tabs } from "/src/components/ui/tabs.tsx";
 import { useTechniqueRail } from "/src/components/workbench/TechniqueRail.tsx";
-import { XQTabs } from "/src/components/xq-ui/XQTabs.tsx";
-import "/src/renderers/shusuan/NanjiWorkbench.css";
+import { TabPanelGroup } from "/src/components/shared/TabPanelGroup.tsx";
+import "/src/renderers/shusuan/nanji-workbench.css";
 
 const doc=globalThis.document, root=createRoot(doc.getElementById("fixture"));
 const pause=(ms=250)=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -27,7 +27,7 @@ function Fixture(){
       {layout.placement==="right" && navigation}
     </Tabs>
     <section className="nanji-inspector" style={{width:"min(100%, 280px)"}}>
-      <XQTabs aria-label="鬼谷信息页签" size="small"
+      <TabPanelGroup aria-label="鬼谷信息页签" size="small"
         items={["概览", "四柱", "两头钳", "命格", "断语"].map(label=>({key:label,label}))} />
     </section>
     <output id="state" style={{display:"none"}}>{JSON.stringify({school,calls})}</output>

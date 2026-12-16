@@ -1,10 +1,10 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import React, { useState, useEffect, useRef } from 'react';
-import { fetchFacets, formatCount, getFacetsData, type FacetsData } from './dataService';
+import { fetchFacets, formatCount, getFacetsData, type FacetOptionItem } from './dataService';
 
-export const TRAD_ZHENGSHI = '正史';
-export const TRAD_YEZAI = '野载';
+const TRAD_ZHENGSHI = '正史';
+const TRAD_YEZAI = '野载';
 
 export interface FacetSelection {
   tradition: string;
@@ -22,7 +22,7 @@ const EMPTY_SEL = (): { dynasty: string[]; technique: string[]; history: string[
   evidence: '',
 });
 
-export const EXAMPLES: { label: string; cfg: Partial<FacetSelection> }[] = [
+const EXAMPLES: { label: string; cfg: Partial<FacetSelection> }[] = [
   { label: '袁天纲', cfg: { q: '袁天纲' } },
   { label: '扶乩', cfg: { q: '扶乩' } },
   { label: '彗孛', cfg: { q: '彗孛' } },
@@ -40,7 +40,7 @@ export interface XuanShiFacetSearchProps {
   onSearch?: (sel: FacetSelection) => void;
 }
 
-export const XuanShiFacetSearch: React.FC<XuanShiFacetSearchProps> = ({
+const XuanShiFacetSearch: React.FC<XuanShiFacetSearchProps> = ({
   tradition: initialTradition = TRAD_ZHENGSHI,
   q: initialQ = '',
   sel: initialSel,
@@ -70,7 +70,7 @@ export const XuanShiFacetSearch: React.FC<XuanShiFacetSearchProps> = ({
   const [loading, setLoading] = useState<boolean>(true);
 
   const reqSeq = useRef(0);
-  const timerRef = useRef<any>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isYezai = tradition === TRAD_YEZAI;
   const groupLabel = isYezai ? '语料' : '朝代';
@@ -95,7 +95,7 @@ export const XuanShiFacetSearch: React.FC<XuanShiFacetSearchProps> = ({
       if (r) {
         if (r.traditions) setTraditions(r.traditions);
         if (r.options) {
-          const norm = (arr: any[]) =>
+          const norm = (arr?: FacetOptionItem[]) =>
             (arr || []).map((item) => ({
               name: item.name || item.value || '',
               count: typeof item.count === 'number' ? item.count : 0,
@@ -226,16 +226,19 @@ export const XuanShiFacetSearch: React.FC<XuanShiFacetSearchProps> = ({
         <span className="xuanshi-facet-key">{label}</span>
         <div className={`xuanshi-facet-chips${scroll ? ' is-scroll' : ''}`}>
           {(opts || []).map((o) => {
-            const active = isEvidence ? sel.evidence === o.name : (((sel as any)[dim] || []).indexOf(o.name) >= 0);
+            const active =
+              dim === 'evidence'
+                ? sel.evidence === o.name
+                : (sel[dim] || []).indexOf(o.name) >= 0;
             const zero = o.count === 0 && !active;
             const lbl = dim === 'history' ? `《${o.name}》` : isEvidence ? `${o.name}证据` : o.name;
             return (
               <ShadcnButton unstyled
                 type="button"
                 key={dim + '-' + o.name}
-                className={`xuanshi-fchip${active ? ' is-active' : ''}${zero ? ' is-zero' : ''}`}
+                className={`xuanshi-fchip${active ? ' is-active xy-solid-primary' : ''}${zero ? ' is-zero' : ''}`}
                 aria-pressed={active}
-                onClick={() => (isEvidence ? handleSetEvidence(o.name) : toggleFacet(dim as any, o.name))}
+                onClick={() => (dim === 'evidence' ? handleSetEvidence(o.name) : toggleFacet(dim, o.name))}
               >
                 <span className="xuanshi-fchip-label">{lbl}</span>
                 <span className="xuanshi-fchip-n">{o.count}</span>
@@ -269,7 +272,7 @@ export const XuanShiFacetSearch: React.FC<XuanShiFacetSearchProps> = ({
           autoComplete="off"
           onChange={(e) => handleSetQ(e.target.value)}
         />
-        <ShadcnButton unstyled type="submit" className="xuanshi-search-go">检索</ShadcnButton>
+        <ShadcnButton unstyled type="submit" className="xuanshi-search-go xy-solid-primary">检索</ShadcnButton>
       </form>
 
       {/* Facet 面板 */}
@@ -282,7 +285,7 @@ export const XuanShiFacetSearch: React.FC<XuanShiFacetSearchProps> = ({
               <ShadcnButton unstyled
                 type="button"
                 key={'trad-' + t.key}
-                className={`xuanshi-fchip is-trad${tradition === t.key ? ' is-active' : ''}`}
+                className={`xuanshi-fchip is-trad${tradition === t.key ? ' is-active xy-solid-primary' : ''}`}
                 aria-pressed={tradition === t.key}
                 onClick={() => handleSetTradition(t.key)}
               >
@@ -312,7 +315,7 @@ export const XuanShiFacetSearch: React.FC<XuanShiFacetSearchProps> = ({
             <ShadcnButton unstyled type="button" className="xuanshi-clear-btn" onClick={clearAll}>清空</ShadcnButton>
           ) : null}
         </div>
-        <ShadcnButton unstyled type="button" className="xuanshi-btn-ink" onClick={() => submitSearch()}>去检索 →</ShadcnButton>
+        <ShadcnButton unstyled type="button" className="xuanshi-btn-ink xy-solid-primary" onClick={() => submitSearch()}>去检索 →</ShadcnButton>
       </div>
 
       {/* 示例 */}

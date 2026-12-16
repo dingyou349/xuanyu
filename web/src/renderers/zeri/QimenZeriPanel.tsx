@@ -1,19 +1,26 @@
 import { TRUE_DIRECT_TIME_OPTIONS as TIME_ALG_OPTIONS } from "../../components/time/civilTimeOptions";
-import { Button as ShadcnButton } from "@/components/ui/button";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import * as QMSE from "../../platform/zeri/qimenScanEngine.js";
 import * as QMCT from "../../platform/zeri/qimenConditionTypes.js";
 import * as QMSNAP from "../../platform/zeri/qimenZeriSnapshot.js";
 import { qimenZeriSchemeStore } from "../../platform/zeri/schemeStore.js";
-import { buildQimenWangShuai, PAIPAN_OPTIONS, QIJU_METHOD_OPTIONS, SCHOOL_OPTIONS,
+import { buildQimenWangShuai, PAIPAN_OPTIONS, QIJU_METHOD_SHIJIA_OPTIONS, SCHOOL_OPTIONS,
   ZHISHI_OPTIONS, YUEJIA_QIJU_OPTIONS, KONG_MODE_OPTIONS, MA_MODE_OPTIONS, YIXING_OPTIONS, DAY_SWITCH_OPTIONS,
-  qijuMethodOptionsFor, qijuMethodSelectValue } from "../../platform/qimen/DunJiaCalc.js";
+  qijuMethodOptionsFor, qijuMethodSelectValue, qijuMethodOptionPatch } from "../../platform/qimen/DunJiaCalc.js";
 import { JIGONG_MODE_OPTIONS, ZHIRUN_LEAP_OPTIONS } from "../../platform/qimen/DunJiaOptions.js";
 import { ConditionBuilder } from "./ConditionBuilder";
-import { ZeriScanWorkbench, type ZeriScanFrozen, type ZeriSearchArchiveControls } from "./ZeriScanWorkbench";
+import {
+  pickZeriSearchMoment,
+  ZeriScanWorkbench,
+  type ZeriScanRow,
+  type ZeriScanSchemeRecord,
+  type ZeriSearchArchiveControls,
+  type ZeriSnapshotBuilderInput,
+} from "./ZeriScanWorkbench";
 import { ZERI_CONDITION_REGISTRIES, type ZeriUiNode } from "./zeriRegistries";
-import { ZERI_C, ZeriKV, ZeriNotFetched, ZeriSection, ZeriSelect } from "./zeriUi";
-import { DEFAULT_ZERI_ZONE, notFetchedLine, useZeriAiSnapshot, useZeriConditionTree, zeriDateTimeOf, zeriGeoFromChart, zeriPreviewTime, type ZeriAdoptPayload, type ZeriPanelProps } from "./zeriPanelBits";
+import { ZERI_C, ZeriKV, ZeriNotFetched, ZeriPreviewBanner, ZeriSection, ZeriSelect } from "./zeriUi";
+import { DEFAULT_ZERI_ZONE, notFetchedLine, useZeriAiSnapshot, useZeriCompactOptions, useZeriConditionTree, useZeriPreviewContext, zeriGeoFromChart, type ZeriAdoptPayload, type ZeriPanelProps } from "./zeriPanelBits";
+import type { ZeriQimenCellLike, ZeriQimenWangShuaiPalace } from "./zeriTypes";
 
 /**
  * 奇门择日分册（原版 QimenZeriMain + QimenZeriWorkbench 的移动端等价物）。
@@ -26,7 +33,7 @@ import { DEFAULT_ZERI_ZONE, notFetchedLine, useZeriAiSnapshot, useZeriConditionT
  */
 
 interface QimenPanelOptions {
-  [key: string]: any;
+  [key: string]: unknown;
   paiPanType: number;
   school: string;
   qijuMethod: string;
@@ -39,27 +46,52 @@ const QIMEN_DEFAULT_OPTIONS: QimenPanelOptions = {
   paiPanType: 3, school: "转盘", qijuMethod: "zhirun", timeAlg: 1, after23NewDay: 1, lateZiHourUseNextDay: 1,
 };
 
+export const zeriOptionLabel = (list: Array<{ value: string | number; label: string }>, value: unknown) =>
+  list.find((o) => `${o.value}` === `${value}`)?.label || `${value ?? ""}`;
+
+export function applyQimenZeriOption<T extends Record<string, unknown>>(previous: T, key: string, value: string | number): T {
+  if (key === "paiPanType") {
+    const currentMethod = String(previous.qijuMethod ?? "");
+    const nextQiju = qijuMethodSelectValue(Number(value), currentMethod);
+    return { ...previous, paiPanType: Number(value), ...(nextQiju !== currentMethod ? qijuMethodOptionPatch("qijuMethod", nextQiju, previous) : qijuMethodOptionPatch("paiPanType", Number(value), previous)) };
+  }
+  if (key === "qijuMethod") {
+    return { ...previous, ...qijuMethodOptionPatch("qijuMethod", String(value), previous) };
+  }
+  return { ...previous, [key]: value };
+}
+
+export type QimenZeriFieldSpec = { key: string; label: string; choices: Array<{ value: string | number; label: string }>; fallback: string | number; disabled?: boolean };
+
+export function qimenZeriCompactFields(options: Record<string, unknown>, prefix = ""): QimenZeriFieldSpec[] {
+  return [
+    { key: "paiPanType", label: `${prefix}排盘`, choices: PAIPAN_OPTIONS, fallback: 3 },
+    { key: "qijuMethod", label: `${prefix}起局`, choices: qijuMethodOptionsFor(Number(options.paiPanType ?? 3)), fallback: "zhirun" },
+    { key: "zhirunLeapDays", label: `${prefix}置闰天数`, choices: ZHIRUN_LEAP_OPTIONS, fallback: 9 },
+    { key: "school", label: `${prefix}盘式`, choices: SCHOOL_OPTIONS, fallback: "转盘" },
+    { key: "zhiShiType", label: `${prefix}值使`, choices: ZHISHI_OPTIONS, fallback: 0 },
+    { key: "jiGongMode", label: `${prefix}中宫寄宫`, choices: JIGONG_MODE_OPTIONS, fallback: "kun" },
+    { key: "yueJiaQiJuType", label: `${prefix}月家起局`, choices: YUEJIA_QIJU_OPTIONS, fallback: 0, disabled: Number(options.paiPanType) !== 1 },
+    { key: "kongMode", label: `${prefix}空亡`, choices: KONG_MODE_OPTIONS, fallback: "day" },
+    { key: "yimaMode", label: `${prefix}驿马`, choices: MA_MODE_OPTIONS, fallback: "day" },
+    { key: "shiftPalace", label: `${prefix}移星`, choices: YIXING_OPTIONS, fallback: 0 },
+  ];
+}
+
 export function QimenZeriPanel(props: ZeriPanelProps & ZeriSearchArchiveControls & { compact?: boolean; initialScanOptions?: Record<string, unknown>; onPickSearch?: (payload: ZeriAdoptPayload, options: Record<string, unknown>) => void }) {
   const registry = ZERI_CONDITION_REGISTRIES.qimen;
   const { tree, setTree, outcome } = useZeriConditionTree(registry, props.initialSavedSearch?.tree as ZeriUiNode | undefined);
-  const [options, setOptions] = useState<QimenPanelOptions>(() => ({ ...QIMEN_DEFAULT_OPTIONS, ...props.initialScanOptions, ...props.initialSavedSearch?.options }));
+  const [options, setOptions] = useZeriCompactOptions<QimenPanelOptions>(
+    QIMEN_DEFAULT_OPTIONS,
+    props.initialScanOptions,
+    props.compact,
+    undefined,
+    props.initialSavedSearch?.options ?? undefined,
+  );
   const [previewMoment, setPreviewMoment] = useState<string | null>(null);
   const [scanSnap, setScanSnap] = useState<string | null>(null);
-  const initialOptionsKey = JSON.stringify(props.initialScanOptions || {});
-  const lastOptionsKey = useRef(initialOptionsKey);
-  useEffect(() => {
-    if (props.compact && lastOptionsKey.current !== initialOptionsKey) {
-      setOptions(previous => ({ ...previous, ...props.initialScanOptions }));
-    }
-    lastOptionsKey.current = initialOptionsKey;
-  }, [initialOptionsKey, props.compact]);
 
-  const hostCtx = zeriDateTimeOf(props);
-  const preview = previewMoment ? zeriPreviewTime(previewMoment) : null;
-  const ctx = useMemo(
-    () => (preview ? zeriDateTimeOf({ dateStr: preview.dateStr, timeStr: preview.timeStr, zone: props.zone }) : hostCtx),
-    [preview?.dateStr, preview?.timeStr, hostCtx, props.zone],
-  );
+  const ctx = useZeriPreviewContext(props, previewMoment);
 
   const pan = useMemo(() => {
     if (!ctx) return null;
@@ -105,42 +137,32 @@ export function QimenZeriPanel(props: ZeriPanelProps & ZeriSearchArchiveControls
     return lines.join("\n");
   }, [ctx?.dateStr, ctx?.timeStr, ctx?.zone, pan, options, outcome.ok, outcome.error, previewMoment, scanSnap]);
 
-  const optionLabel = (list: Array<{ value: string | number; label: string }>, value: unknown) =>
-    list.find((o) => `${o.value}` === `${value}`)?.label || `${value ?? ""}`;
-
   const paramSelects = (
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
       <ZeriSelect value={options.paiPanType} options={PAIPAN_OPTIONS} onChange={(v) => setOptions((o) => ({ ...o, paiPanType: Number(v) }))} width={124} />
       <ZeriSelect value={options.school} options={SCHOOL_OPTIONS} onChange={(v) => setOptions((o) => ({ ...o, school: String(v) }))} width={132} />
-      <ZeriSelect value={options.qijuMethod} options={QIJU_METHOD_OPTIONS} onChange={(v) => setOptions((o) => ({ ...o, qijuMethod: String(v) }))} width={92} />
+      <ZeriSelect value={qijuMethodSelectValue(options.paiPanType, options.qijuMethod)} options={qijuMethodOptionsFor(options.paiPanType)} onChange={(v) => setOptions((o) => ({ ...o, ...qijuMethodOptionPatch("qijuMethod", String(v), o) }))} width={118} />
       <ZeriSelect value={options.timeAlg} options={TIME_ALG_OPTIONS} onChange={(v) => setOptions((o) => ({ ...o, timeAlg: Number(v) }))} width={104} />
     </div>
   );
 
-  const pickSearchMoment = (moment: string, frozen?: ZeriScanFrozen) => {
-    const parsed = zeriPreviewTime(moment);
-    if (!parsed || !frozen || !props.onPickSearch) return;
-    const lat = Number(frozen.geo.lat), lon = Number(frozen.geo.lon);
-    props.onPickSearch({ moment, ...parsed, zone: frozen.geo.zone || props.zone || DEFAULT_ZERI_ZONE,
-      ...(frozen.geo.lat && Number.isFinite(lat) ? { latitude: lat } : {}),
-      ...(frozen.geo.lon && Number.isFinite(lon) ? { longitude: lon } : {}),
-      ...(frozen.geo.pos ? { pos: frozen.geo.pos } : {}) }, frozen.options);
+  const workbenchProps = {
+    label: "奇门择日", registry, uiTree: tree, options: options as unknown as Record<string, unknown>,
+    defaultGeo: zeriGeoFromChart(props.chart), runScan: QMSE.scanQimen, explainAt: QMSE.explainQimenAt,
+    badgeColumns: [{ label: "局", pick: (row: ZeriScanRow) => String(row.juText || "—") }],
+    schemeStore: qimenZeriSchemeStore, schemeFileLabel: "奇门择日方案",
+    onLoadScheme: (rec: ZeriScanSchemeRecord) => setOptions((o) => ({ ...o, ...(rec?.config?.options || {}) })),
+    onTreeChange: (next: ZeriUiNode) => setTree(next),
+    snapshotBuilder: (f: ZeriSnapshotBuilderInput) => QMSNAP.buildQimenZeriSnapshotExtra({
+      cfg: f.cfg, geo: f.geo, options: f.options, tree: f.uiTree,
+      results: f.results, truncated: f.truncated, explainAt: f.explainAt,
+    }),
+    onSnapshotText: setScanSnap,
   };
 
   if (props.compact) {
-    const setOption = (key: string, value: string | number) => setOptions(previous => ({ ...previous, [key]: value,
-      ...(key === "paiPanType" ? { qijuMethod: qijuMethodSelectValue(value, previous.qijuMethod) } : {}) }));
-    const fields: Array<{ key: string; label: string; choices: Array<{ value: string | number; label: string }>; fallback: string | number; disabled?: boolean }> = [
-      { key: "paiPanType", label: "排盘", choices: PAIPAN_OPTIONS, fallback: 3 },
-      { key: "qijuMethod", label: "起局", choices: qijuMethodOptionsFor(options.paiPanType), fallback: "zhirun" },
-      { key: "zhirunLeapDays", label: "置闰天数", choices: ZHIRUN_LEAP_OPTIONS, fallback: 9 },
-      { key: "school", label: "盘式", choices: SCHOOL_OPTIONS, fallback: "转盘" },
-      { key: "zhiShiType", label: "值使", choices: ZHISHI_OPTIONS, fallback: 0 },
-      { key: "jiGongMode", label: "中宫寄宫", choices: JIGONG_MODE_OPTIONS, fallback: "kun" },
-      { key: "yueJiaQiJuType", label: "月家起局", choices: YUEJIA_QIJU_OPTIONS, fallback: 0, disabled: Number(options.paiPanType) !== 1 },
-      { key: "kongMode", label: "空亡", choices: KONG_MODE_OPTIONS, fallback: "day" },
-      { key: "yimaMode", label: "驿马", choices: MA_MODE_OPTIONS, fallback: "day" },
-      { key: "shiftPalace", label: "移星", choices: YIXING_OPTIONS, fallback: 0 },
+    const fields: QimenZeriFieldSpec[] = [
+      ...qimenZeriCompactFields(options),
       { key: "timeAlg", label: "时间算法", choices: TIME_ALG_OPTIONS, fallback: 0 },
       { key: "after23NewDay", label: "日界", choices: DAY_SWITCH_OPTIONS, fallback: 1 },
       { key: "lateZiHourUseNextDay", label: "晚子时时干", choices: [{ value: 1, label: "次日时干" }, { value: 0, label: "当日时干" }], fallback: 1 },
@@ -150,48 +172,34 @@ export function QimenZeriPanel(props: ZeriPanelProps & ZeriSearchArchiveControls
         <div className="qimen-zeri-param-grid">{fields.map(field => <label key={field.key}>
           <span>{field.label}</span><ZeriSelect label={`找局${field.label}`} width="100%" disabled={field.disabled}
             value={field.key === "qijuMethod" ? qijuMethodSelectValue(options.paiPanType, options.qijuMethod) : options[field.key] ?? field.fallback}
-            options={field.choices} onChange={value => setOption(field.key, value)} />
+            options={field.choices} onChange={value => setOptions(previous => applyQimenZeriOption(previous, field.key, value))} />
         </label>)}</div>
       </details>
       <div className="tianxing-search-grid">
         <ZeriSection title="构造条件"><ConditionBuilder registry={registry} tree={tree} compact onChange={(next: ZeriUiNode) => setTree(next)} /></ZeriSection>
-        <ZeriSection title="搜索与结果"><ZeriScanWorkbench label="奇门择日" registry={registry} uiTree={tree} options={options}
-          defaultGeo={zeriGeoFromChart(props.chart)} zone={props.zone || DEFAULT_ZERI_ZONE} compact
+        <ZeriSection title="搜索与结果"><ZeriScanWorkbench {...workbenchProps} zone={props.zone || DEFAULT_ZERI_ZONE} compact
           initialSavedSearch={props.initialSavedSearch} onSavedSearchChange={props.onSavedSearchChange}
-          runScan={QMSE.scanQimen} explainAt={QMSE.explainQimenAt}
-          badgeColumns={[{ label: "局", pick: row => String(row.juText || "—") }]}
-          schemeStore={qimenZeriSchemeStore} schemeFileLabel="奇门择日方案"
-          onLoadScheme={rec => setOptions(previous => ({ ...previous, ...(rec?.config?.options || {}) }))}
-          onTreeChange={next => setTree(next)} onPreviewMoment={pickSearchMoment}
-          onAdoptMoment={(payload, frozen) => props.onPickSearch?.(payload, frozen?.options || {})}
-          snapshotBuilder={f => QMSNAP.buildQimenZeriSnapshotExtra({ cfg: f.cfg, geo: f.geo, options: f.options, tree: f.uiTree,
-            results: f.results, truncated: f.truncated, explainAt: f.explainAt })} onSnapshotText={setScanSnap} /></ZeriSection>
+          onPreviewMoment={(moment, frozen) => pickZeriSearchMoment(moment, frozen, props.zone, props.onPickSearch)}
+          onAdoptMoment={(payload, frozen) => props.onPickSearch?.(payload, frozen?.options || {})} /></ZeriSection>
       </div>
     </div>;
   }
 
   return (
     <div style={{ padding: 12 }}>
-      {previewMoment ? (
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", border: `1px solid ${ZERI_C.accent}`, background: ZERI_C.chip, borderRadius: 8, padding: "6px 10px", marginBottom: 10, fontSize: 12 }}>
-          <span style={{ color: ZERI_C.accent }}>找局预览：{previewMoment}（本面板内按该时刻起盘，未回写宿主）</span>
-          <ShadcnButton unstyled type="button" onClick={() => setPreviewMoment(null)} style={{ fontSize: 12, padding: "2px 10px", borderRadius: 8, border: `1px solid ${ZERI_C.border}`, background: "transparent", color: ZERI_C.text, cursor: "pointer" }}>
-            返回宿主时刻
-          </ShadcnButton>
-        </div>
-      ) : null}
+      <ZeriPreviewBanner moment={previewMoment} note="按该时刻临时起盘，未切换当前主盘时刻" onClear={() => setPreviewMoment(null)} />
 
-      <ZeriSection title="奇门起盘" hint="逐时辰本地引擎（calcDunJia 同源）·缺时刻整块未取数">
+      <ZeriSection title="奇门起盘" hint="即时起排奇门九宫格局">
         {!ctx ? (
-          <ZeriNotFetched label="奇门盘" reason="缺 dateStr/timeStr 参数（需提供 dateStr/timeStr 参数）" />
+          <ZeriNotFetched label="奇门盘" reason="请先填写日期与时刻" />
         ) : !pan ? (
-          <ZeriNotFetched label="奇门盘" reason="该时刻起盘返回空（lunar 域外或供数失败）" />
+          <ZeriNotFetched label="奇门盘" reason="所选日期超出支持范围或暂无法起盘" />
         ) : (
           <>
             {paramSelects}
             {options.timeAlg === 0 ? (
               <div style={{ fontSize: 11, color: ZERI_C.dim, marginBottom: 6 }}>
-                真太阳时档需经纬度；面板未提供经纬度时退化为钟表口径（baziLunarLocal 校正跳过）。
+                真太阳时档需经纬度；未提供经纬度时暂按钟表时起盘。
               </div>
             ) : null}
             <ZeriKV label="时间" value={`${ctx.dateStr} ${ctx.timeStr}（${ctx.zone}）`} />
@@ -200,15 +208,15 @@ export function QimenZeriPanel(props: ZeriPanelProps & ZeriSearchArchiveControls
             <ZeriKV label="干支" value={`年${pan.ganzhi?.year || ""} 月${pan.ganzhi?.month || ""} 日${pan.ganzhi?.day || ""} 时${pan.ganzhi?.time || ""}`} />
             <ZeriKV label="旬首/旬空/驿马" value={`${pan.xunShou || ""} / ${pan.kongWang || ""} / ${pan.yiMa || ""}`} />
             <ZeriKV label="节气" value={pan.jieqiText || ""} />
-            <ZeriKV label="参数" value={`${optionLabel(PAIPAN_OPTIONS, options.paiPanType)}·${options.school}·${optionLabel(QIJU_METHOD_OPTIONS, options.qijuMethod)}·${optionLabel(TIME_ALG_OPTIONS, options.timeAlg)}`} />
+            <ZeriKV label="参数" value={`${zeriOptionLabel(PAIPAN_OPTIONS, options.paiPanType)}·${options.school}·${zeriOptionLabel(QIJU_METHOD_SHIJIA_OPTIONS, options.qijuMethod)}·${zeriOptionLabel(TIME_ALG_OPTIONS, options.timeAlg)}`} />
           </>
         )}
       </ZeriSection>
 
       {pan ? (
-        <ZeriSection title="九宫" hint="神/星/门/天盘/地盘（cells 逐宫实值）">
+        <ZeriSection title="九宫" hint="逐宫展示八神、九星、八门与天地盘">
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: 6 }}>
-            {[...(pan.cells || [])].sort((a: any, b: any) => a.palaceNum - b.palaceNum).map((cell: any) => (
+            {[...(pan.cells || [])].sort((a: ZeriQimenCellLike, b: ZeriQimenCellLike) => a.palaceNum - b.palaceNum).map((cell: ZeriQimenCellLike) => (
               <div key={cell.palaceNum} style={{ border: `1px solid ${ZERI_C.border}`, borderRadius: 8, padding: "6px 8px", fontSize: 12, lineHeight: 1.6 }}>
                 <div style={{ color: ZERI_C.accent, fontWeight: 700 }}>
                   {cell.palaceName}宫 {cell.palaceNum}
@@ -226,7 +234,7 @@ export function QimenZeriPanel(props: ZeriPanelProps & ZeriSearchArchiveControls
           {wangShuai ? (
             <div style={{ marginTop: 8 }}>
               <ZeriKV label="旺衰（月支）" value={`${wangShuai.monthBranch}（${wangShuai.monthElem}）`} />
-              {(wangShuai.palaces || []).slice(0, 9).map((p: any) => (
+              {(wangShuai.palaces || []).slice(0, 9).map((p: ZeriQimenWangShuaiPalace) => (
                 <ZeriKV key={p.palaceNum} label={`${p.palaceName}宫`} value={`星 ${p.star}${p.starWangShuai}·门 ${p.door}${p.doorWangShuai}·干 ${p.tianGan}${p.tianGanWangShuai}·地 ${p.diGan}${p.diGanWangShuai}`} />
               ))}
             </div>
@@ -234,37 +242,21 @@ export function QimenZeriPanel(props: ZeriPanelProps & ZeriSearchArchiveControls
         </ZeriSection>
       ) : null}
 
-      <ZeriSection title="择时条件" hint="与/或/异或 · 取反 · 停用 · 条件注册表校验">
+      <ZeriSection title="择时条件" hint="支持与、或、异或与取反等条件组合">
         <ConditionBuilder registry={registry} tree={tree} onChange={(next: ZeriUiNode) => setTree(next)} />
         <div style={{ marginTop: 6, fontSize: 11, color: ZERI_C.dim }}>
-          条件类共 {Object.keys(QMCT.QIMEN_CONDITION_TYPES).length} 种（QIMEN_CONDITION_TYPES 单源）。
+          共支持 {Object.keys(QMCT.QIMEN_CONDITION_TYPES).length} 类奇门择时条件。
         </div>
       </ZeriSection>
 
-      <ZeriSection title="找局工作台" hint="时间范围/地点/参数 → 逐时辰找局（本地引擎）→ 结果表 → 点击结果行本面板内起盘预览">
+      <ZeriSection title="找局工作台" hint="设定起止时间、地点与条件，逐时辰筛选吉局并预览盘面">
         <ZeriScanWorkbench
-          label="奇门择日"
-          registry={registry}
-          uiTree={tree}
-          options={options as unknown as Record<string, unknown>}
+          {...workbenchProps}
           paramsSlot={paramSelects}
-          defaultGeo={zeriGeoFromChart(props.chart)}
           zone={ctx?.zone || props.zone || DEFAULT_ZERI_ZONE}
           seedDate={props.dateStr}
-          runScan={QMSE.scanQimen}
-          explainAt={QMSE.explainQimenAt}
-          badgeColumns={[{ label: "局", pick: (row) => String(row.juText || "—") }]}
-          schemeStore={qimenZeriSchemeStore}
-          schemeFileLabel="奇门择日方案"
-          onLoadScheme={(rec) => setOptions((o) => ({ ...o, ...(rec?.config?.options || {}) }))}
-          onTreeChange={(next) => setTree(next)}
           onPreviewMoment={(moment) => setPreviewMoment(moment)}
           onAdoptMoment={props.onAdoptMoment}
-          snapshotBuilder={(f) => QMSNAP.buildQimenZeriSnapshotExtra({
-            cfg: f.cfg, geo: f.geo, options: f.options, tree: f.uiTree,
-            results: f.results, truncated: f.truncated, explainAt: f.explainAt,
-          })}
-          onSnapshotText={setScanSnap}
         />
       </ZeriSection>
     </div>

@@ -1,3 +1,4 @@
+import "@/styles/modules/astrodata/astrodata.css";
 import { Button, buttonVariants } from "@/components/ui/button";
 import React, { useRef, useEffect, useCallback } from "react";
 import type { ThemeId } from "../theme";
@@ -5,6 +6,7 @@ import { type UserProfile, getStoredProfiles, saveProfile, setActiveProfileId } 
 import { triggerHaptic, openExternalUrl } from "../platform/tauriBridge";
 import { resolveAssetUrl } from "../utils/assetPath";
 import type { PaperTone } from "../shell/appearance";
+import { OPEN_SOURCE_META } from "../../../shared/legal/openSourceNotices";
 
 import {readFrameHostZoom,frameCounterZoom,frameMinHeight,needsCounterZoom} from "./astrodataOriginalFrame";
 
@@ -16,7 +18,7 @@ export interface AstrodataViewProps {
   notice?: (msg: string) => void;
 }
 
-export function normalizeZone(z: unknown): string {
+function normalizeZone(z: unknown): string {
   if (z === undefined || z === null || z === "") return "+08:00";
   if (typeof z === "number" || (!isNaN(Number(z)) && typeof z !== "string")) {
     const zNum = Number(z);
@@ -44,7 +46,7 @@ export function normalizeZone(z: unknown): string {
   return str.startsWith("+") || str.startsWith("-") ? str : `+${str}`;
 }
 
-export function parseCoordinate(val: unknown, dmsStr: unknown, isLat: boolean): number {
+function parseCoordinate(val: unknown, dmsStr: unknown, isLat: boolean): number {
   if (typeof val === "number" && !isNaN(val)) return Number(val.toFixed(6));
   if (val !== undefined && val !== null && val !== "" && !isNaN(Number(val))) {
     return Number(Number(val).toFixed(6));
@@ -94,6 +96,10 @@ export function AstrodataView({
   }
   const zoomRef=useRef(1);
   const counterRef=useRef(false);
+  const targetOrigin =
+    typeof window !== "undefined" && window.location.origin && window.location.origin !== "null"
+      ? window.location.origin
+      : "*";
   const syncZoom=useCallback((force=false)=>{
     const zoom=readFrameHostZoom();
     if(!force&&zoomRef.current===zoom)return;
@@ -105,8 +111,8 @@ export function AstrodataView({
       counterRef.current=needsCounterZoom(frame,zoom);
       frame.style.zoom=counterRef.current?frameCounterZoom(zoom):"";
     }catch{counterRef.current=false}
-    frame.contentWindow?.postMessage({type:"astrodata:setZoom",zoom:counterRef.current?zoom:1},"*");
-  },[]);
+    frame.contentWindow?.postMessage({type:"astrodata:setZoom",zoom:counterRef.current?zoom:1},targetOrigin);
+  },[targetOrigin]);
   const onFrameLoad=useCallback(()=>{
     syncZoom(true);
   },[syncZoom]);
@@ -129,11 +135,11 @@ export function AstrodataView({
             themeMode,
             paperTone: framePaperTone,
           },
-          "*"
+          targetOrigin
         );
       } catch {}
     }
-  }, [normalizedTheme, themeMode, framePaperTone]);
+  }, [normalizedTheme, themeMode, framePaperTone, targetOrigin]);
 
   // 处理 iframe 内部发来的导入或外链事件
   const handleMessage = useCallback(
@@ -154,7 +160,7 @@ export function AstrodataView({
           iframeRef.current.contentWindow.postMessage({
             type: "astrodata:importResult", status,
             requestId: typeof data.requestId === "string" ? data.requestId : undefined,
-          }, "*");
+          }, targetOrigin);
         };
 
         // 解析生辰
@@ -238,7 +244,7 @@ export function AstrodataView({
           reply("imported");
           setActiveProfileId(newProfile.id);
           onProfileImported?.(newProfile);
-          notice?.(`已成功导入名人【${newProfile.name}】至您的档案库，并激活为主命盘！`);
+          notice?.(`已成功导入名人【${newProfile.name}】至你的档案库，并激活为主命盘！`);
         }).catch((error) => {
           reply("failed");
           notice?.(error instanceof Error ? error.message : String(error));
@@ -253,7 +259,7 @@ export function AstrodataView({
         }
       }
     },
-    [onProfileImported, notice]
+    [onProfileImported, notice, targetOrigin]
   );
 
   useEffect(() => {
@@ -287,16 +293,15 @@ export function AstrodataView({
         />
       </div>
       <div className="astrodata-actions">
-        {onNavigateBack && <Button variant="ghost" size="sm" onClick={onNavigateBack} type="button">‹ 返回首页</Button>}
         <a
           className={buttonVariants({ variant: "link", size: "sm" })}
-          href="https://github.com/Horace-Maxwell/Horosa-Web-App-comprehensively-improved-Windows"
+          href={OPEN_SOURCE_META.xingqueRepoUrl}
           target="_blank"
           rel="noopener noreferrer"
           onClick={(event) => {
             event.preventDefault();
             triggerHaptic("medium");
-            openExternalUrl("https://github.com/Horace-Maxwell/Horosa-Web-App-comprehensively-improved-Windows");
+            openExternalUrl(OPEN_SOURCE_META.xingqueRepoUrl);
           }}
         >致谢开源项目「星阙」↗</a>
       </div>

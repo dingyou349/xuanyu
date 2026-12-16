@@ -1,0 +1,375 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ============================================================================
+ * 特殊牌阵祭台与古法加乘槽样式（Act 5）：
+ * 1) 开钥五操作交互祭台（YHVH 四界定位、分步器、可点击计数链与尊位配对）
+ * 2) 36 张大牌阵（Grand Tableau）透视高亮栏与牌位聚焦/压暗状态
+ * 3) 切牌（心态）与牌底牌（基调）独立 3D 翻牌槽
+ * ============================================================================ */
+
+/* ---------- 开钥五操作交互祭台 ---------- */
+.tarot-ook-anchor-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: var(--xy-radius-lg);
+  border: 1px solid var(--tarot-foil-gold-line);
+  background: var(--tarot-altar-well);
+}
+
+.tarot-ook-anchor-thumb {
+  width: 44px;
+  height: 70px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid var(--tarot-foil-gold-line);
+  flex-shrink: 0;
+}
+
+.tarot-ook-anchor-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tarot-ook-anchor-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.tarot-ook-anchor-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--tarot-foil-gold);
+}
+
+.tarot-ook-anchor-copy strong {
+  font-family: var(--xy-font-display);
+  font-size: 16px;
+  color: var(--tarot-altar-text);
+}
+
+.tarot-ook-stepper {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.tarot-ook-inline-advance {
+  margin-left: auto;
+}
+
+.tarot-ook-step-tab {
+  padding: 5px 11px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--tarot-altar-border);
+  background: var(--tarot-altar-ghost-bg);
+  color: var(--tarot-altar-text-secondary);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color var(--xy-fast) var(--xy-ease), background-color var(--xy-fast) var(--xy-ease);
+}
+
+.tarot-ook-step-tab.is-active {
+  border-color: var(--tarot-foil-gold);
+  background: var(--tarot-foil-gold-soft);
+  color: var(--tarot-foil-gold);
+  font-weight: 600;
+}
+
+.tarot-ook-step-tab.is-locked {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.tarot-ook-op-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tarot-ook-op-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tarot-ook-op-badge {
+  padding: 2px 8px;
+  border-radius: var(--xy-radius-full);
+  background: var(--tarot-foil-gold-soft);
+  border: 1px solid var(--tarot-foil-gold-line);
+  color: var(--tarot-foil-gold);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tarot-ook-pile-pill {
+  font-size: 11.5px;
+  color: var(--tarot-altar-text-secondary);
+}
+
+.tarot-ook-yhvh-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tarot-ook-yhvh-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--tarot-altar-border);
+  background: var(--tarot-altar-ghost-bg);
+  text-align: center;
+  opacity: 0.65;
+}
+
+.tarot-ook-yhvh-cell.is-hit {
+  opacity: 1;
+  border-color: var(--tarot-foil-gold);
+  background: var(--tarot-foil-gold-soft);
+  box-shadow: 0 0 14px var(--tarot-fan-glow);
+}
+
+.tarot-ook-yhvh-letter {
+  font-family: var(--xy-font-display);
+  font-size: 18px;
+  color: var(--tarot-foil-gold);
+}
+
+.tarot-ook-yhvh-cell strong {
+  font-size: 12px;
+  color: var(--tarot-altar-text);
+}
+
+.tarot-ook-yhvh-cell small {
+  font-size: 10.5px;
+  color: var(--tarot-altar-text-secondary);
+}
+
+.tarot-ook-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tarot-ook-section-label {
+  font-size: 11px;
+  color: var(--tarot-altar-text-muted);
+}
+
+.tarot-ook-chain-btn {
+  cursor: pointer;
+  transition: border-color var(--xy-fast) var(--xy-ease), translate 0.2s var(--xy-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tarot-ook-chain-btn:hover:not(:disabled) {
+    border-color: var(--tarot-foil-gold);
+    translate: 0 -2px;
+  }
+}
+
+.tarot-ook-pairs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tarot-ook-pair-chip {
+  padding: 3px 9px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--tarot-altar-border);
+  background: var(--tarot-altar-ghost-bg);
+  color: var(--tarot-altar-text-secondary);
+  font-size: 11.5px;
+}
+
+.tarot-ook-pair-chip b {
+  color: var(--tarot-altar-text);
+}
+
+.tarot-ook-footer-actions {
+  margin-top: 12px;
+  justify-content: center;
+}
+
+/* ---------- 36 张大牌阵（Grand Tableau）透视高亮栏 ---------- */
+.tarot-gt-lens-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--tarot-altar-border);
+  background: var(--tarot-altar-well);
+}
+
+.tarot-gt-lens-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tarot-foil-gold);
+}
+
+.tarot-gt-lens-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tarot-gt-lens-btn {
+  padding: 3px 9px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--tarot-altar-border);
+  background: var(--tarot-altar-ghost-bg);
+  color: var(--tarot-altar-text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color var(--xy-fast) var(--xy-ease), background-color var(--xy-fast) var(--xy-ease);
+}
+
+.tarot-gt-lens-btn.is-active {
+  border-color: var(--tarot-foil-gold);
+  background: var(--tarot-foil-gold-soft);
+  color: var(--tarot-foil-gold);
+  font-weight: 600;
+}
+
+.tarot-gt-anchor-meta {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--tarot-altar-text-muted);
+}
+
+.tarot-card-slot.is-gt-focus .tarot-card-body {
+  border-color: var(--tarot-foil-gold);
+  box-shadow: 0 0 18px var(--tarot-fan-glow);
+}
+
+.tarot-card-slot.is-gt-dim {
+  opacity: 0.34;
+  transition: opacity 0.22s var(--xy-ease);
+}
+
+/* ---------- 切牌（心态）与牌底牌（基调）独立翻牌槽 ---------- */
+.tarot-special-cards-tray {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--tarot-altar-border);
+  background: var(--tarot-altar-well);
+}
+
+.tarot-special-slot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 8px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--tarot-altar-border);
+  background: var(--tarot-altar-ghost-bg);
+  color: var(--tarot-altar-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--xy-fast) var(--xy-ease), translate 0.2s var(--xy-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tarot-special-slot-btn:hover {
+    border-color: var(--tarot-foil-gold);
+    translate: 0 -1px;
+  }
+}
+
+.tarot-special-slot-btn.is-sealed {
+  border-style: dashed;
+  border-color: var(--tarot-foil-gold-line);
+}
+
+.tarot-special-slot-card {
+  display: block;
+  width: 38px;
+  height: 60px;
+  flex-shrink: 0;
+}
+
+.tarot-special-slot-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--tarot-foil-gold-line);
+}
+
+.tarot-special-slot-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tarot-special-slot-face.is-reversed img {
+  transform: rotate(180deg);
+}
+
+.tarot-special-slot-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tarot-special-slot-role {
+  font-size: 10.5px;
+  color: var(--tarot-foil-gold);
+  font-weight: 600;
+}
+
+.tarot-special-slot-copy strong {
+  font-size: 12.5px;
+  color: var(--tarot-altar-text);
+}
+
+.tarot-special-slot-copy small {
+  font-size: 10.5px;
+  color: var(--tarot-altar-text-secondary);
+}
+
+@media (max-width: 767px) {
+  .tarot-ook-yhvh-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tarot-gt-anchor-meta {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarot-ook-step-tab,
+  .tarot-ook-chain-btn,
+  .tarot-gt-lens-btn,
+  .tarot-card-slot.is-gt-dim,
+  .tarot-special-slot-btn {
+    transition: none;
+  }
+}
+}

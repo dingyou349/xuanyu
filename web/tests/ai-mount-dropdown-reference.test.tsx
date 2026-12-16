@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { closeAiTechniqueDetails, openAiTechniqueDetails } from './helpers/aiWorkspaceNavigation';
 import { expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { AIPanel } from '../src/AIPanel';
@@ -108,24 +109,21 @@ it('关闭后重新打开显示完整目录，不保留上次搜索', async () =
 
 it('高级设置和主栏使用同一份目录与挂载状态', async () => {
   render(<AIPanel currentChart={chart} />);
-  fireEvent.click(screen.getByLabelText('打开技法与命盘设置'));
-  const advanced = screen.getByRole('dialog', { name: '技法与排盘设置' });
+  const advanced = await openAiTechniqueDetails(false);
   open(within(advanced).getByRole('combobox', { name: '选择命盘技法' }));
   expect(screen.getByRole('option', { name: '星盘' })).toHaveAttribute('aria-selected', 'true');
   expect(screen.getByRole('option', { name: '星运-演进推运' })).not.toHaveAttribute('aria-disabled', 'true');
   fireEvent.click(screen.getByRole('option', { name: '星运-星历' }));
   fireEvent.keyDown(document, { key: 'Escape' });
-  fireEvent.click(within(advanced).getByRole('button', { name: '完成' }));
-  const bar = screen.getByRole('region', { name: '案例与技法选择' });
-  open(within(bar).getByRole('combobox', { name: '选择命盘技法' }));
+  await closeAiTechniqueDetails();
+  const reopened = await openAiTechniqueDetails(false);
+  open(within(reopened).getByRole('combobox', { name: '选择命盘技法' }));
   await waitFor(() => expect(screen.getByRole('option', { name: '星运-星历' })).toHaveAttribute('aria-selected', 'true'));
 });
 
 it('技法详情使用参考端名称，细分扩展保留所属技法和可区分的名称', async () => {
   render(<AIPanel currentChart={chart} />);
-  fireEvent.click(screen.getByLabelText('打开技法与命盘设置'));
-  const advanced = screen.getByRole('dialog', { name: '技法与排盘设置' });
-  fireEvent.click(within(advanced).getByRole('button', { name: '选择技法详情与扩展选项' }));
+  const advanced = await openAiTechniqueDetails(true);
   const list = within(advanced).getByRole('group', { name: '技法详情与扩展选项' });
   for (const name of ['星盘', '八字', '紫微斗数', '印度占星', '星运-法达星限', '星运-小限法',
     '星运-太阳返照', '星运-黄道星释', '六爻', '奇门遁甲', '太乙', '金口诀', '七政四余']) {
@@ -137,13 +135,13 @@ it('技法详情使用参考端名称，细分扩展保留所属技法和可区�
     expect(within(list).getByRole('checkbox', { name })).toBeVisible();
   }
   expect(within(list).getByRole('checkbox', { name: '星盘' })).toBeChecked();
-  expect(within(advanced).getByRole('button', { name: '卸载技法 星盘' })).toBeVisible();
+  expect(within(advanced).getAllByRole('button', { name: '移除技法 星盘' })[0]).toBeVisible();
   fireEvent.click(within(list).getByRole('checkbox', { name: '星运-法达星限' }));
   expect(within(list).getByRole('checkbox', { name: '星运-法达星限' })).toBeChecked();
   fireEvent.click(within(advanced).getByRole('button', { name: '选择技法详情与扩展选项' }));
-  fireEvent.click(within(advanced).getByRole('button', { name: '完成' }));
-  const bar = screen.getByRole('region', { name: '案例与技法选择' });
-  open(within(bar).getByRole('combobox', { name: '选择命盘技法' }));
+  await closeAiTechniqueDetails();
+  const reopened = await openAiTechniqueDetails(false);
+  open(within(reopened).getByRole('combobox', { name: '选择命盘技法' }));
   await waitFor(() => expect(screen.getByRole('option', { name: '星运-法达星限' })).toHaveAttribute('aria-selected', 'true'));
 });
 

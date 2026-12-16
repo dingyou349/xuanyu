@@ -1,13 +1,12 @@
-// @ts-nocheck
 import { referenceEquationOfTimeMinutes } from "../calendar/solarTime";
 /**
  * 离线计算引擎 - 天文与球面几何数学核心 (Astronomical & Spherical Math)
  */
-export const DEG2RAD = Math.PI / 180.0;
-export const RAD2DEG = 180.0 / Math.PI;
+const DEG2RAD = Math.PI / 180.0;
+const RAD2DEG = 180.0 / Math.PI;
 
 // 二十八宿 (古法四象七宿)
-export const LUNAR_MANSIONS_28 = [
+const LUNAR_MANSIONS_28 = [
   "角", "亢", "氐", "房", "心", "尾", "箕", // 东方青龙
   "斗", "牛", "女", "虚", "危", "室", "壁", // 北方玄武
   "奎", "娄", "胃", "昴", "毕", "觜", "参", // 西方白虎
@@ -15,25 +14,25 @@ export const LUNAR_MANSIONS_28 = [
 ];
 
 // 阿拉伯 28 月宿名
-export const ARABIC_MANSIONS = [
+const ARABIC_MANSIONS = [
   "Al-Sharatain", "Al-Butain", "Al-Thurayya", "Al-Dabaran", "Al-Haqah", "Al-Hanah", "Al-Dhirah",
   "Al-Nathrah", "Al-Tarf", "Al-Jabhah", "Al-Zubrah", "Al-Sarfah", "Al-Awwa", "Al-Simak",
   "Al-Ghafr", "Al-Zubana", "Al-Iklil", "Al-Qalb", "Al-Shawlah", "Al-Naam", "Al-Baldah",
   "Al-Dhabih", "Saad Bula", "Saad al-Suud", "Saad al-Akhbiyah", "Al-Fargh al-Mukdim", "Al-Fargh al-Thani", "Batn al-Hut",
 ];
 
-export const ZODIAC_SIGNS = [
+const ZODIAC_SIGNS = [
   "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
   "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces",
 ];
 
-export function norm360(d: number): number {
+function norm360(d: number): number {
   let v = d % 360.0;
   if (v < 0) v += 360.0;
   return v;
 }
 
-export function parseCoordinate(s: any): number {
+function parseCoordinate(s: unknown): number {
   if (typeof s === "number") return s;
   if (!s || typeof s !== "string") return 0.0;
   const trimmed = s.trim();
@@ -66,7 +65,7 @@ export function parseCoordinate(s: any): number {
   return sign * (deg + min / 60.0 + sec / 3600.0);
 }
 
-export function parseZoneOffset(zone: any): number {
+function parseZoneOffset(zone: unknown): number {
   if (typeof zone === "number") return zone;
   if (!zone || typeof zone !== "string") return 8.0;
   const z = zone.trim();
@@ -78,7 +77,7 @@ export function parseZoneOffset(zone: any): number {
   return sign * (hours + mins / 60.0);
 }
 
-export function calculateJd(
+function calculateJd(
   year: number,
   month: number,
   day: number,
@@ -129,24 +128,24 @@ export function calculateJd(
   return { jd, jdn };
 }
 
-export function obliquityOfEcliptic(jd: number): number {
+function obliquityOfEcliptic(jd: number): number {
   const t = (jd - 2451545.0) / 36525.0;
   return 23.43929111 - (46.8150 * t + 0.00059 * t * t - 0.001813 * t * t * t) / 3600.0;
 }
 
-export function greenwichSiderealTime(jd: number): number {
+function greenwichSiderealTime(jd: number): number {
   const t = (jd - 2451545.0) / 36525.0;
   let theta = 280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * t * t - (t * t * t) / 38710000.0;
   return norm360(theta);
 }
 
-export function getAntiscia(lon: number): { antiscia: number; contra: number } {
+function getAntiscia(lon: number): { antiscia: number; contra: number } {
   const antiscia = norm360(180.0 - lon);
   const contra = norm360(antiscia + 180.0);
   return { antiscia, contra };
 }
 
-export function getSignAndLon(lon: number): { sign: string; signIndex: number; signLon: number } {
+function getSignAndLon(lon: number): { sign: string; signIndex: number; signLon: number } {
   const norm = norm360(lon);
   const signIndex = Math.floor(norm / 30.0);
   const sign = ZODIAC_SIGNS[signIndex % 12];
@@ -154,7 +153,7 @@ export function getSignAndLon(lon: number): { sign: string; signIndex: number; s
   return { sign, signIndex, signLon };
 }
 
-export function getMansions(lon: number): { su: string; su28: string; arabicMansion: number } {
+function getMansions(lon: number): { su: string; su28: string; arabicMansion: number } {
   const norm = norm360(lon);
   const idx28 = Math.floor((norm / 360.0) * 28.0) % 28;
   const su = LUNAR_MANSIONS_28[(idx28 + 14) % 28];

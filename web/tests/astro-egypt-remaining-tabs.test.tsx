@@ -77,7 +77,7 @@ describe("埃及页签导航：与AstroEgypt 13 个 TabPane 对齐", () => {
     expect(ring.querySelectorAll("[title]")).toHaveLength(36);
     const rising = ring.querySelector("[data-asc]");
     expect(rising?.querySelector('[data-zodiac-sign="Cancer"]')).toBeInTheDocument();
-    expect(rising).toHaveTextContent("♀"); // 上升旬（第10旬）旬主 Venus glyph
+    expect(rising?.querySelector('[data-planet-id="Venus"]')).toBeInTheDocument(); // 上升旬（第10旬）旬主 Venus bespoke glyph
   });
 });
 
@@ -164,7 +164,7 @@ describe("E10 度数细分页签（只读回显后端已算的古典度级字段
       result: { chart: { objects: [{ id: "Sun", lon: 15 }], angles: [{ id: "Asc", lon: 99 }] } },
     }} />);
     openTab("度数细分");
-    expect(screen.getByText(/本盘无度级细分数据/)).toBeTruthy();
+    expect(screen.getByText(/本盘[暂无度数]+级细分数据/)).toBeTruthy();
     expect(screen.queryByLabelText("埃及度数细分表")).toBeNull();
   });
 });
@@ -280,13 +280,13 @@ it("参考度数细分保留已算的度质并以原版符号展示点和主星"
   const mars = rows.find(row => within(row).queryAllByRole("cell").some(cell => cell.textContent?.includes("陷度")))!;
   const cells = within(mars).getAllByRole("cell");
   expect(cells[0]).toHaveTextContent("火");
-  expect(cells[0].querySelector('span[style*="font-family"]')).not.toBeNull();
+  expect(cells[0].querySelector('[data-planet-id="Mars"]')).not.toBeNull();
   expect(cells[1]).toHaveTextContent("第36旬 双鱼3");
-  expect(cells[2].querySelector('span[style*="font-family"]')).not.toBeNull();
+  expect(cells[2].querySelector('[data-planet-id]')).not.toBeNull();
   expect(cells[3]).toHaveTextContent("金");
-  expect(cells[3].querySelector('span[style*="font-family"]')).not.toBeNull();
+  expect(cells[3].querySelector('[data-planet-id="Venus"]')).not.toBeNull();
   expect(cells[4]).toHaveTextContent("火");
-  expect(cells[4].querySelector('span[style*="font-family"]')).not.toBeNull();
+  expect(cells[4].querySelector('[data-planet-id="Mars"]')).not.toBeNull();
   expect(cells[6]).toHaveTextContent("陷度");
   expect(table.closest(".egypt-reference-card")).not.toBeNull();
 });
@@ -329,7 +329,7 @@ it("参考共升星保留原版命中与可调整容许度，并以点位符号�
   const rows = within(table).getAllByRole("row");
   const expected = PANEL_POINTS.reduce((n, lon) => n + frozenParanCount(lon, 1.5), 0);
   expect(rows).toHaveLength(expected + 1);
-  expect(within(rows[1]).getAllByRole("cell")[0].querySelector('span[style*="font-family"]')).not.toBeNull();
+  expect(within(rows[1]).getAllByRole("cell")[0].querySelector('[data-planet-id]')).not.toBeNull();
   expect(table.closest(".egypt-reference-card")).not.toBeNull();
   fireEvent.change(select, { target: { value: "0.5" } });
   const expected05 = PANEL_POINTS.reduce((n, lon) => n + frozenParanCount(lon, 0.5), 0);

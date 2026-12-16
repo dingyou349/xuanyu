@@ -11,14 +11,13 @@ interface Props {
 
 export function SectionHeading({ eyebrow, title, lead, index, action, align = "split" }: Props) {
   return (
-    <div className={`section-heading section-heading--${align}`}>
-      <div className="section-heading__meta">
-        <span className="eyebrow">{eyebrow}</span>
-        {index ? <span className="section-heading__index">{index}</span> : null}
-      </div>
-      <div className="section-heading__grid">
-        <h2>{title}</h2>
-        {lead ? <p>{lead}</p> : null}
+    <div className={`section-heading section-heading--${align}`} data-section={eyebrow}>
+      <div className="section-heading__copy">
+        <div className="section-heading__title-row">
+          <h2>{title}</h2>
+          {index ? <span className="section-heading__index">{index}</span> : null}
+        </div>
+        {lead ? <p className="section-heading__lead">{lead}</p> : null}
       </div>
       {action ? <div className="section-heading__action">{action}</div> : null}
     </div>

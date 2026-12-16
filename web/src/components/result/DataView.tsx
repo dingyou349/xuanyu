@@ -79,9 +79,9 @@ const titles: Record<string, string> = {
   ganzhi: "干支",
   lunarDate: "农历",
   history: "历史",
-  raw: "核心原始字段",
-  value: "值",
-  qijuMethod: "核心局法",
+  raw: "详细数据",
+  value: "数值",
+  qijuMethod: "起局方式",
   number: "起数",
   name: "名称",
   time: "时间",
@@ -99,8 +99,75 @@ const titles: Record<string, string> = {
   selectedKey: "所选经典",
   sections: "经典章节",
   title: "标题",
+  status: "状态",
+  type: "类型",
+  score: "评分",
+  desc: "说明",
+  description: "说明",
+  summary: "摘要",
+  notes: "备注",
+  code: "编码",
+  result: "结果",
+  info: "信息",
+  detail: "详情",
+  details: "详情",
+  count: "数量",
+  index: "序号",
+  start: "起始",
+  end: "结束",
+  duration: "时长",
+  age: "岁数",
+  grade: "等级",
+  strength: "旺度",
+  weight: "权重",
+  angle: "夹角",
+  orb: "容许度",
+  speed: "速度",
+  retrograde: "逆行",
+  dignity: "尊贵状态",
+  ruler: "守护星",
+  lord: "主星",
+  planet: "行星",
+  planets: "行星",
+  star: "星曜",
+  stars: "星曜",
+  shensha: "神煞",
+  wuxing: "五行",
+  dayMaster: "日主",
+  gender: "性别",
+  zone: "时区",
+  latitude: "纬度",
+  longitude: "经度",
+  cityName: "地点",
+  place: "地点",
+  pillar: "柱位",
+  stem: "天干",
+  tenGod: "十神",
+  hiddenStems: "藏干",
+  nayin: "纳音",
+  stage: "十二长生",
+  xunKong: "旬空",
+  direction: "方位",
+  advice: "建议",
+  comment: "评注",
+  text: "正文",
+  message: "提示",
+  category: "分类",
+  group: "分组",
+  tag: "标签",
+  tags: "标签",
+  total: "总计",
+  source: "来源",
 };
-const label = (key: string) => titles[key] || key;
+function formatFallbackKey(key: string): string {
+  if (/[\u3400-\u9fff]/.test(key)) return key;
+  const spaced = key
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .trim();
+  return spaced ? spaced[0].toUpperCase() + spaced.slice(1) : "项目";
+}
+const label = (key: string) => titles[key] || formatFallbackKey(key);
 const excluded = /svg|html|snapshot|ai.?prompt/i;
 
 export function LazyData({ value, title }: { value: unknown; title: string }) {
@@ -126,7 +193,7 @@ export function DataView({
     return <span className="meta">未提供</span>;
   if (typeof value !== "object")
     return <span className="literal">{literal(value)}</span>;
-  if (depth > 4) return <LazyData value={value} title="展开更多字段" />;
+  if (depth > 4) return <LazyData value={value} title="展开更多详情" />;
   if (Array.isArray(value)) {
     if (!value.length) return <span className="meta">无条目</span>;
     const rows = value.slice(0, 20),
@@ -191,9 +258,9 @@ export function DataView({
   );
   return entries.length ? (
     <>
-      <SharedTable containerProps={{"className":"table-scroll xy-table-scroll","tabIndex":0,"role":"group","aria-label":scopeLabel ? `${scopeLabel}字段表，可横向滚动` : "字段表，可横向滚动"}} density="compact"
+      <SharedTable containerProps={{"className":"table-scroll xy-table-scroll","tabIndex":0,"role":"group","aria-label":scopeLabel ? `${scopeLabel}详情表，可横向滚动` : "详情表，可横向滚动"}} density="compact"
         className="field-table xy-result-table"
-        aria-label={scopeLabel ? `${scopeLabel}字段表` : undefined}
+        aria-label={scopeLabel ? `${scopeLabel}详情表` : undefined}
       >
         <tbody>
           {entries.slice(0, 24).map(([k, v]) => (
@@ -208,12 +275,12 @@ export function DataView({
       </SharedTable>
       {entries.length > 24 && (
         <LazyData
-          title={`展开剩余 ${entries.length - 24} 个字段`}
+          title={`展开剩余 ${entries.length - 24} 项`}
           value={Object.fromEntries(entries.slice(24))}
         />
       )}
     </>
   ) : (
-    <span className="meta">无字段</span>
+    <span className="meta">暂无内容</span>
   );
 }

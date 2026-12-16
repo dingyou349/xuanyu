@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { getSession, isSessionCurrent } from '../api';
 import { scheduledOwner } from './scheduledTaskRuntime';
-import { SCHEDULED_TASK_CHANNEL, SCHEDULED_TASK_EVENT, type ScheduledTaskStore } from './scheduledTaskStore';
-import { GOAL_TASK_CHANNEL, GOAL_TASK_EVENT, type GoalTaskStore } from './goalTaskStore';
+import { SCHEDULED_TASK_CHANNEL_SPEC, type ScheduledTaskStore } from './scheduledTaskStore';
+import { GOAL_TASK_CHANNEL_SPEC, type GoalTaskStore } from './goalTaskStore';
+import { subscribeTaskChannels } from './taskStoreBase';
 
 export function useScheduledNoticeCount(store: ScheduledTaskStore, owner: string, generation?: number, goalStore?: GoalTaskStore): number {
   const [value, setValue] = useState({ owner, scheduled: 0, goals: 0 });
@@ -22,14 +23,11 @@ export function useScheduledNoticeCount(store: ScheduledTaskStore, owner: string
     };
     const changed = () => { void refresh(); };
     changed();
-    window.addEventListener(SCHEDULED_TASK_EVENT, changed);
-    if (goalStore) window.addEventListener(GOAL_TASK_EVENT, changed);
-    const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(SCHEDULED_TASK_CHANNEL);
-    if (channel) channel.onmessage = changed;
-    const goalChannel = goalStore && typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(GOAL_TASK_CHANNEL) : null;
-    if (goalChannel) goalChannel.onmessage = changed;
-    return () => { active = false; revision++; window.removeEventListener(SCHEDULED_TASK_EVENT, changed);
-      window.removeEventListener(GOAL_TASK_EVENT, changed); channel?.close(); goalChannel?.close(); };
+    const unsubscribe = subscribeTaskChannels(
+      goalStore ? [SCHEDULED_TASK_CHANNEL_SPEC, GOAL_TASK_CHANNEL_SPEC] : [SCHEDULED_TASK_CHANNEL_SPEC],
+      changed,
+    );
+    return () => { active = false; revision++; unsubscribe(); };
   }, [store, owner, generation, goalStore]);
   return value.owner === owner ? value.scheduled + value.goals : 0;
 }

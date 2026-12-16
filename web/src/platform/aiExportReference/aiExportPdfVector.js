@@ -1,4 +1,4 @@
-// aiExportPdfVector.js — 可选中文字 PDF 矢量导出（pdf-lib + 内嵌中文子集字体 HorosaCJK-subset.ttf）。
+// aiExportPdfVector.js — 可选中文字 PDF 矢量导出（pdf-lib + 内嵌中文子集字体 XuanyuCJK-subset.ttf）。
 // ★字体必须 TrueType(glyf) 且整嵌：OTF/CFF 经 pdf-lib 产出非法内嵌文件→Preview/poppler 拒渲=乱码;
 //   见 buildExportPdfVectorBlob 内 embedFont 处「血泪根因」注释与 aiExportPdfVector.test.js 守卫。
 //
@@ -10,8 +10,9 @@
 //
 // 铁律：任何缺依赖/取字体失败/异常 → 抛出，由 exportPdf 包装层回退打印式→栅格（绝不因新路径失败而无产物）。
 import { parseAiExportDocument, mdInlineSegments } from './aiExportDocModel';
-import regularFontUrl from '../../assets/fonts/HorosaCJK-subset.ttf?url';
-import boldFontUrl from '../../assets/fonts/HorosaCJK-Bold-subset.ttf?url';
+import { resolveAssetUrl } from '../../utils/assetPath';
+import regularFontUrl from '../../assets/fonts/XuanyuCJK-subset.ttf?url';
+import boldFontUrl from '../../assets/fonts/XuanyuCJK-Bold-subset.ttf?url';
 import hebrewFontUrl from '../../assets/fonts/NotoSansHebrew-Regular.ttf?url';
 import symbolsFontUrl from '../../assets/fonts/NotoSansSymbols-Regular.ttf?url';
 import symbols2FontUrl from '../../assets/fonts/NotoSansSymbols2-Regular.ttf?url';
@@ -26,7 +27,7 @@ const BOLD_FONT_URLS = [boldFontUrl];
 const BOLD_STROKE = 0.028;
 let _fontBytesPromise = null;
 let _boldFontBytesPromise = null;
-const FALLBACK_FONT_URLS = [latinFontUrl, hebrewFontUrl, symbolsFontUrl, symbols2FontUrl];
+const FALLBACK_FONT_URLS = [latinFontUrl, hebrewFontUrl, symbolsFontUrl, symbols2FontUrl, '/fonts/horosa-rare-cjk.ttf'];
 const fallbackBytes = new Map();
 
 async function fetchFirstFont(urls){
@@ -59,10 +60,11 @@ async function loadBoldFontBytes(){
 }
 
 function loadFallbackFontBytes(url){
-	if(!fallbackBytes.has(url)){
-		fallbackBytes.set(url, fetchFirstFont([url]).catch((error)=>{ fallbackBytes.delete(url); throw error; }));
+	const resolved = typeof url === 'string' && url.startsWith('/fonts/') ? resolveAssetUrl(url) : url;
+	if(!fallbackBytes.has(resolved)){
+		fallbackBytes.set(resolved, fetchFirstFont([resolved]).catch((error)=>{ fallbackBytes.delete(resolved); throw error; }));
 	}
-	return fallbackBytes.get(url);
+	return fallbackBytes.get(resolved);
 }
 
 // CJK 感知换行：拉丁词/数字整体不断，CJK 与其它字符逐字可断；显式 \n 强制换行。

@@ -25,7 +25,7 @@ export function VedicPlanetAction({ planetId, label, selected, onPlanetClick, cl
         render={(triggerProps, state) => (
           <Button {...triggerProps} unstyled type="button" aria-describedby={state.open ? tooltipId : undefined} />
         )}
-        className={['horosa-india-planet-action', className].filter(Boolean).join(' ')}
+        className={['xuanyu-india-planet-action', className].filter(Boolean).join(' ')}
         style={style}
         aria-label={`${label}，相映照见`}
         aria-pressed={selected}
@@ -34,8 +34,8 @@ export function VedicPlanetAction({ planetId, label, selected, onPlanetClick, cl
         {children}
       </Tooltip.Trigger>
       <Tooltip.Portal>
-        <Tooltip.Positioner className="horosa-india-planet-tooltip-positioner" sideOffset={6} collisionPadding={8}>
-          <Tooltip.Popup id={tooltipId} role="tooltip" className="horosa-india-planet-tooltip">
+        <Tooltip.Positioner className="xuanyu-india-planet-tooltip-positioner" sideOffset={6} collisionPadding={8}>
+          <Tooltip.Popup id={tooltipId} role="tooltip" className="xuanyu-india-planet-tooltip">
             <strong>{label}</strong>
             <span>{selected ? '再次点击取消高亮' : '点击查看相映照见'}</span>
           </Tooltip.Popup>

@@ -26,7 +26,7 @@ export const NATIVE_PANEL_KINDS: ReadonlySet<string> = DERIVED_NATIVE_PANEL_KIND
  * 再由面板调用 `/predict/native` 或 `/api/v1/chart-rpc` 取真实结果。
  * 未列入的 panel 行（如太阳弧/推运）仍走正式后端建盘链路。
  */
-export const WEB_PANEL_KINDS: ReadonlySet<string> = new Set([
+const WEB_PANEL_KINDS: ReadonlySet<string> = new Set([
   "heluo",
   "zhengchuan",
   "guice",

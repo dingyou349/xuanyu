@@ -19,18 +19,21 @@ type Io = {
   synthesize: (question:string, results:OrchestrationSubtask[], signal:AbortSignal) => Promise<string>;
 };
 
-function parseJson(text:string): any {
+function parseJson(text:string): Record<string, unknown> | null {
   const clean=text.replace(/```(?:json)?/gi,'').trim();
-  try { return JSON.parse(clean); } catch {
+  let parsed: unknown = null;
+  try { parsed = JSON.parse(clean); } catch {
     const start=clean.indexOf('{'),end=clean.lastIndexOf('}');
-    try { return start>=0&&end>start ? JSON.parse(clean.slice(start,end+1)) : null; } catch { return null; }
+    try { parsed = start>=0&&end>start ? JSON.parse(clean.slice(start,end+1)) : null; } catch { return null; }
   }
+  return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
 }
 function parsePlan(text:string,candidates:OrchestrationCandidate[]):OrchestrationPlan|null {
   const value=parseJson(text), allowed=new Set(candidates.map(item=>item.key)), seen=new Set<string>();
   if(!value || !Array.isArray(value.subtasks))return null;
   const subtasks:OrchestrationPlanItem[]=[];
-  for(const item of value.subtasks){
+  for(const rawItem of value.subtasks){
+    const item = rawItem && typeof rawItem === 'object' ? (rawItem as Record<string, unknown>) : null;
     if(!item || typeof item.technique!=='string' || typeof item.question!=='string')continue;
     const technique=item.technique.trim(), question=item.question.trim().slice(0,500);
     if(!allowed.has(technique)||!question||seen.has(technique))continue;
@@ -72,7 +75,7 @@ export async function runOrchestration({question,candidates,io,signal,onProgress
   const selected=[...new Map(candidates.filter(c=>c.key&&c.label&&c.context.trim()).map(c=>[c.key,c])).values()].slice(0,4);
   if(!question.trim()||!selected.length)throw Error('请填写问题并选择至少一项有真实结果的技法。');
   const data:OrchestrationData={question:question.trim().slice(0,2000),status:'planning',plan:null,subtasks:[],synthesis:null,content:''};
-  const publish=()=>onProgress?.(JSON.parse(JSON.stringify(data)) as OrchestrationData);
+  const publish=()=>onProgress?.(structuredClone(data));
   const stopped=()=>{data.status='stopped';data.subtasks=data.subtasks.map(item=>item.status==='queued'||item.status==='running'?{...item,status:'stopped'}:item);publish();return data;};
   publish();
   if(signal.aborted)return stopped();

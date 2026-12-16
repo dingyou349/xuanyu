@@ -14,11 +14,7 @@
 //! 差异正是「合并成 rem_euclid/norm 等价式」造成的，此处禁止合并。
 use serde_json::{json, Map, Value};
 
-const SEVEN: [&str; 7] = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"];
-const SIGNS: [&str; 12] = [
-    "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius",
-    "Capricorn", "Aquarius", "Pisces",
-];
+use crate::dignities::{SEVEN_PLANETS as SEVEN, SIGN_LIST as SIGNS};
 const ASPECT_LIST: [i32; 8] = [-120, -90, -60, 0, 60, 90, 120, 180];
 const WEAK_HOUSES: [&str; 4] = ["House3", "House6", "House8", "House12"];
 const SIGN_RULERS: [&str; 12] = [

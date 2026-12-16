@@ -1,6 +1,7 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { chooseSelectValue } from "./helpers/select";
 import * as d3 from "d3";
 import oracle from "./fixtures/acg-original-source-oracle.json";
 import { AcgPanel } from "../src/renderers/acg/AcgPanel";
@@ -47,22 +48,21 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  cleanup();
   vi.unstubAllGlobals();
 });
 
 describe("AcgPanel · 缺参数 fail-closed", () => {
-  it("缺经纬度/时刻时显式「未取数」且不画图", () => {
+  it("缺经纬度/时刻时显式「暂无数据」且不画图", () => {
     const { container } = render(<AcgPanel chart={chartWith({ acg: DATA })} dateStr={birthProps.dateStr} timeStr={birthProps.timeStr} zone={birthProps.zone} />);
-    expect(screen.getAllByText(/未取数/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/暂无数据/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/经度/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/纬度/).length).toBeGreaterThan(0);
     expect(container.querySelector(".horosa-acg-d3-map svg")).toBeNull();
   });
 
-  it("参数齐全但 chart 未携带后端 ACG 响应 → 未取数并说明需后端，不画图", () => {
+  it("参数齐全但 chart 未携带后端 ACG 响应 → 暂无数据并说明实时计算，不画图", () => {
     const { container } = render(<AcgPanel chart={chartWith({})} {...birthProps} />);
-    expect(screen.getAllByText(/未取数/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/暂无数据/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/实时计算/).length).toBeGreaterThan(0);
     expect(container.querySelector(".horosa-acg-d3-map svg")).toBeNull();
     expect(collectAiSnapshots().some((s) => s.id === "acg.map")).toBe(false);
@@ -141,7 +141,7 @@ describe("AcgPanel · 真实线数值渲染", () => {
     svg.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 100, clientY: 100 }));
     await waitFor(() => expect(screen.getAllByText(/目标点/).length).toBeGreaterThan(0));
     expect(screen.getAllByText(/落点/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/未取数/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/暂无数据/).length).toBeGreaterThan(0);
   });
 });
 
@@ -186,8 +186,8 @@ describe("AcgPanel · 原生端点 /location/acg 取数", () => {
       throw new Error("Swiss Ephemeris body 15: ephemeris file not found");
     });
     const { container } = render(<AcgPanel chart={chartWith({})} {...birthProps} />);
-    await waitFor(() => expect(screen.getAllByText(/取数失败/).length).toBeGreaterThan(0));
-    expect(screen.getAllByText(/未取数/).length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.getAllByText(/计算暂未完成/).length).toBeGreaterThan(0));
+    expect(screen.getAllByText(/暂无 ACG 线数据/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Swiss Ephemeris body 15/)).toBeTruthy();
     expect(container.querySelector(".horosa-acg-d3-map svg")).toBeNull();
     expect(collectAiSnapshots().some((s) => s.id === "acg.map")).toBe(false);
@@ -261,7 +261,7 @@ describe("AcgPanel · 落点分析端点 /location/acgpoint", () => {
     container.querySelector(".horosa-acg-d3-map svg")!.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 200, clientY: 160 }));
     await waitFor(() => expect(screen.getAllByText((t) => t.includes("目标点")).length).toBeGreaterThan(0));
     expect(nativeInvoke).not.toHaveBeenCalled();
-    expect(screen.getAllByText(/未取数/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/暂无数据/).length).toBeGreaterThan(0);
   });
 });
 
@@ -288,7 +288,7 @@ describe("AcgPanel · 世运事件端点 /location/acgevent", () => {
       return { ResultCode: 0, Result: EVENT, completeAcgAvailable: false };
     });
     render(<AcgPanel chart={chartWith({ acg: DATA })} {...birthProps} />);
-    fireEvent.change(screen.getByLabelText("世运事件种类"), { target: { value: "aries_ingress" } });
+    chooseSelectValue("世运事件种类", "aries_ingress");
     const box = await screen.findByLabelText("世运事件结果");
     // 命中渲染端点返回的真值（不显示任何本地推算日期）
     expect(box.textContent).toContain("2026/03/20");
@@ -300,7 +300,7 @@ describe("AcgPanel · 世运事件端点 /location/acgevent", () => {
   it("{err:'not found'} → 显式未命中提示，不显示任何日期", async () => {
     nativeInvoke.mockImplementation(async () => ({ ResultCode: 0, Result: { err: "not found" }, completeAcgAvailable: false }));
     render(<AcgPanel chart={chartWith({ acg: DATA })} {...birthProps} />);
-    fireEvent.change(screen.getByLabelText("世运事件种类"), { target: { value: "newmoon" } });
+    chooseSelectValue("世运事件种类", "newmoon");
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("未命中");
     expect(alert.textContent).toContain("无该世运事件");
@@ -315,9 +315,9 @@ describe("AcgPanel · 世运事件端点 /location/acgevent", () => {
       throw new Error("swe_sol_eclipse_when_glob: ephemeris file not found");
     });
     render(<AcgPanel chart={chartWith({ acg: DATA })} {...birthProps} />);
-    fireEvent.change(screen.getByLabelText("世运事件种类"), { target: { value: "solar_eclipse" } });
+    chooseSelectValue("世运事件种类", "solar_eclipse");
     const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toContain("取数失败");
+    expect(alert.textContent).toContain("计算暂未完成");
     expect(alert.textContent).toContain("ephemeris file not found");
     expect(screen.queryByLabelText("世运事件结果")).toBeNull();
     expect(document.body.textContent).not.toMatch(/\d{4}\/\d{2}\/\d{2}/);
@@ -331,9 +331,9 @@ describe("AcgPanel · 世运事件端点 /location/acgevent", () => {
     }) as any;
     try {
       render(<AcgPanel chart={chartWith({ acg: DATA })} {...birthProps} />);
-      fireEvent.change(screen.getByLabelText("世运事件种类"), { target: { value: "fullmoon" } });
+      chooseSelectValue("世运事件种类", "fullmoon");
       const alert = await screen.findByRole("alert");
-      expect(alert.textContent).toMatch(/ECONNREFUSED|Failed to fetch|取数/);
+      expect(alert.textContent).toMatch(/ECONNREFUSED|Failed to fetch|本机排盘引擎暂未响应|计算暂未完成/);
       expect(nativeInvoke).not.toHaveBeenCalled();
       expect(screen.queryByLabelText("世运事件结果")).toBeNull();
     } finally {
@@ -344,13 +344,12 @@ describe("AcgPanel · 世运事件端点 /location/acgevent", () => {
   it("回包缺 date/time/jd → 未取数，不以残缺结构渲染日期", async () => {
     nativeInvoke.mockImplementation(async () => ({ ResultCode: 0, Result: { kind: "newmoon", date: "2026/03/19" }, completeAcgAvailable: false }));
     render(<AcgPanel chart={chartWith({ acg: DATA })} {...birthProps} />);
-    fireEvent.change(screen.getByLabelText("世运事件种类"), { target: { value: "newmoon" } });
+    chooseSelectValue("世运事件种类", "newmoon");
     const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toContain("暂未取到该事件时刻");
+    expect(alert.textContent).toContain("暂未查到该事件时刻");
     expect(screen.queryByLabelText("世运事件结果")).toBeNull();
   });
 });
-
 
 describe("ACG · shared presentation contract", () => {
   it("keeps birth summary in a row and uses theme-aware event controls", () => {
@@ -358,6 +357,6 @@ describe("ACG · shared presentation contract", () => {
     const summary = container.querySelector(".acg-birth");
     expect(summary?.getAttribute("data-slot")).toBe("card");
     expect(summary?.className).toContain("flex-row");
-    expect(screen.getByRole("combobox", {name: "世运事件种类"}).getAttribute("data-solid-glass")).toBe("field");
+    expect(screen.getByRole("combobox", {name: "世运事件种类"}).getAttribute("data-slot")).toBe("select-trigger");
   });
 });

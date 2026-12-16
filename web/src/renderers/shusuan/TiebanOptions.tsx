@@ -1,6 +1,6 @@
 import { FieldRow } from "../../components/shared/FieldLayout";
 import React from "react";
-import { XQInput } from "../../components/xq-ui";
+import { TextInput } from "../../components/shared";
 export const TIEBAN_KE_LABELS = ["初刻","二刻","三刻","四刻","五刻","六刻","七刻","八刻","九刻","十刻","十一刻","十二刻"];
 export const tiebanKeIndex = (value: string) => TIEBAN_KE_LABELS.indexOf(value) + 1 || Number(value) || 1;
 export const TIEBAN_WITNESS_YEAR_MAX = 16799;
@@ -13,7 +13,7 @@ export const TIEBAN_WITNESS_YEAR_FIELDS = [
 ] as const;
 export const TIEBAN_WITNESS_FIELDS = [...TIEBAN_WITNESS_YEAR_FIELDS, ["siblingsInfo", "兄弟信息"], ["maritalStatus", "婚姻状况"], ["childrenInfo", "子女信息"]] as const;
 export type TiebanMainSettings = Record<"startAge" | "dayunSteps" | typeof TIEBAN_WITNESS_FIELDS[number][0], string>;
-export function readTiebanMainSettings(options: Record<string, any>): TiebanMainSettings {
+export function readTiebanMainSettings(options: Record<string, unknown>): TiebanMainSettings {
   return {startAge:String(options.startAge ?? 0),dayunSteps:String(options.dayunSteps ?? 8),...Object.fromEntries(TIEBAN_WITNESS_FIELDS.map(([k])=>[k,String(options[k] ?? "")]))} as TiebanMainSettings;
 }
 export function tiebanMainOptions(settings: TiebanMainSettings): {options: Record<string,string|number>; error: string} {
@@ -35,7 +35,7 @@ export function TiebanMainOptions({settings,setSettings,method}: {settings:Tieba
   const field = ([key, label]: readonly [keyof TiebanMainSettings, string]) => {
     const witnessYear = key.endsWith("Year");
     return <FieldRow key={key} label={label} htmlFor={`tieban-${key}`}>
-      <XQInput
+      <TextInput
         id={`tieban-${key}`}
         type={witnessYear || key === "startAge" || key === "dayunSteps" ? "number" : "text"}
         min={witnessYear ? 1 : undefined}
@@ -56,7 +56,7 @@ export function TiebanMainOptions({settings,setSettings,method}: {settings:Tieba
   </>;
 }
 
-export function readTiebanFrameworkSettings(options: Record<string, any>) {
+export function readTiebanFrameworkSettings(options: Record<string, unknown>) {
   const school=options.tiebanSchool === "north" || String(options.tiebanSchool).includes("北") ? "北派(中州)" : "南派(岭南)";
   const systems: Record<string,string> = {qing8:"清八刻",ming100:"明百刻",dou12:"十二刻斗宫"};
   const keSystem=systems[String(options.tiebanKeSystem)] || String(options.tiebanKeSystem || "清八刻");

@@ -1,14 +1,14 @@
 import React, { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { IDBFactory } from "fake-indexeddb";
 import { createArchiveRepository } from "../src/archive/repository";
 import { loadTechniqueSnapshot, removeTechniqueSnapshot } from "../src/ai/techniqueSnapshots";
 import { YiZhangJingPanel } from "../src/renderers/yizhangjing/YiZhangJingPanel";
 
-vi.mock("../src/renderers/liuyao/LiuYaoTimePlace", () => ({
-  liuyaoCoordinate: (value: unknown) => typeof value === "number" ? value : undefined,
-  LiuYaoTimePlace: ({ value, onChange, onApply, showLocation }: any) => <div>
+vi.mock("../src/components/time/TimePlaceControls", () => ({
+  parseCoordinateDegrees: (value: unknown) => typeof value === "number" ? value : undefined,
+  TimePlaceControls: ({ value, onChange, onApply, showLocation }: any) => <div>
     <span data-testid="一掌经地点显示">{String(showLocation)}</span>
     <button onClick={() => onChange({ ...value, date: "1990-01-02" }, "edit")}>修改一掌经时间</button>
     <button onClick={() => onApply ? onApply(value) : onChange(value, "confirm")}>确定时地</button>
@@ -30,13 +30,11 @@ const choose = async (label: string, value: string) => {
 };
 
 beforeEach(() => {
-  localStorage.removeItem("horosa.yizhangjing.settings.v1");
+  localStorage.removeItem("xuanyu.yizhangjing.settings.v1");
   localStorage.removeItem("horosa.sidebar.collapse.v1");
   removeTechniqueSnapshot("yizhangjing");
-  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
 });
 afterEach(() => {
-  cleanup();
   removeTechniqueSnapshot("yizhangjing");
   vi.unstubAllGlobals();
 });
@@ -116,7 +114,7 @@ describe("一掌经工作台设置", () => {
     const view = render(<YiZhangJingPanel chart={chart} repository={repo()} onRecalculate={vi.fn()} />);
     expect(loadTechniqueSnapshot("yizhangjing")?.invalidated).not.toBe(true);
     view.rerender(<YiZhangJingPanel chart={{ ...chart, params: { ...chart.params, date: "" } }} repository={repo()} onRecalculate={vi.fn()} />);
-    expect(screen.getByTestId("yizhangjing-center")).toHaveTextContent("未取数");
+    expect(screen.getByTestId("yizhangjing-center")).toHaveTextContent("暂无数据");
     expect(loadTechniqueSnapshot("yizhangjing")?.invalidated).toBe(true);
   });
 

@@ -1,3 +1,4 @@
+import { openAiHistory } from "./helpers/aiWorkspaceNavigation";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { AIPanel } from "../src/AIPanel";
@@ -18,9 +19,10 @@ const conversation = (id: string, title: string): ChatSession => ({
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); exportFile.mockReset(); });
 afterEach(() => { setSession(null); vi.unstubAllGlobals(); });
 
-it("only applies a batch to selected conversations still visible after filtering", () => {
+it("only applies a batch to selected conversations still visible after filtering", async () => {
   saveChatSessions([conversation("one", "甲"), conversation("two", "乙")]);
   render(<AIPanel session={null} currentChart={null} />);
+  await openAiHistory();
   const history = within(screen.getByRole("navigation", { name: "本机对话历史" }));
   fireEvent.click(history.getByRole("button", { name: "批量管理" }));
   fireEvent.click(history.getByRole("checkbox", { name: "全选当前结果" }));
@@ -35,16 +37,18 @@ it("exports only the selected conversations using their latest stored contents",
   saveChatSessions([conversation("one", "甲"), conversation("two", "乙")]);
   exportFile.mockResolvedValue("download");
   render(<AIPanel session={null} currentChart={null} />);
+  await openAiHistory();
   const history = within(screen.getByRole("navigation", { name: "本机对话历史" }));
   fireEvent.click(history.getByRole("button", { name: "批量管理" }));
   fireEvent.click(history.getByRole("checkbox", { name: "选择对话 甲" }));
   saveChatSessions([{ ...conversation("one", "甲"), messages: [{ id: "latest", role: "user", content: "新内容", createdAt: 3 }] }, conversation("two", "乙")]);
   fireEvent.click(history.getByRole("button", { name: "批量导出" }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "导出 JSON" }));
   await waitFor(() => expect(exportFile).toHaveBeenCalledOnce());
   const [data, , filename] = exportFile.mock.calls[0];
-  expect(data).toMatchObject({ format: "horosa.ai.conversations", version: 1,
+  expect(data).toMatchObject({ format: "xuanyu.ai.conversations", version: 1,
     sessions: [{ id: "one", messages: [{ content: "新内容" }] }] });
-  expect(filename).toMatch(/^horosa-ai-conversations-.*\.json$/);
+  expect(filename).toMatch(/^xuanyu-ai-conversations-.*\.json$/);
 });
 
 it("persists a batch through account synchronization without replacing message content", async () => {
@@ -66,6 +70,7 @@ it("persists a batch through account synchronization without replacing message c
   });
   setSession(account);
   render(<AIPanel session={account} currentChart={null} />);
+  await openAiHistory();
   const history = within(await screen.findByRole("navigation", { name: "账号对话历史" }));
   await history.findByRole("button", { name: "one" });
   fireEvent.click(history.getByRole("button", { name: "批量管理" }));

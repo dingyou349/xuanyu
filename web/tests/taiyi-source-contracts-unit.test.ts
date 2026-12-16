@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import oracle from "./fixtures/taiyi-original-source-oracle.json";
 import { restoreProjectDisplaySource } from "./helpers/restoreProjectDisplaySource";
+import { restoreV3161Source } from "./helpers/restoreV3161Source";
 import * as School from "../src/platform/taiyi/taiyiSchool.js";
 import * as Duanfa from "../src/platform/taiyi/taiyiDuanfa.js";
 import * as Shuli from "../src/platform/taiyi/taiyiShuli.js";
@@ -85,6 +86,10 @@ const KNOWN_DIVERGENT = new Set([
   // ② 换日口径差异（23:30 站点）
   "s1-style2-tn0-m", "s1-style2-tn1-m", "s1-style2-tn2-m", "s1-style2-tn3-m",
   "s1-style3-tn2-m",
+  // ③ v3.16.1 积月同步后暴露的原版 Python vs 原版 JS `fivewind` 整除 29 分歧：
+  //    accNum=23262553 = 29 * 802157；原版 Python config.py:916-918 取 fv % 29 = 27（超 1..9 返回空），
+  //    原版 JS TaiYiCore.js:457-458 取 (fv % 9) || 9 = 5（中宫）。
+  "s0-style1-tn1-m",
 ]);
 
 const toMap = (rows: Row[]): Map<string, Set<string>> => {
@@ -97,32 +102,22 @@ const toMap = (rows: Row[]): Map<string, Set<string>> => {
   return map;
 };
 
-/** 对宫（阴遁落宫修正用）。 */
-const OPPOSITE: Record<string, string> = {
-  乾: "巽", 巽: "乾", 子: "午", 午: "子", 艮: "坤", 坤: "艮", 卯: "酉", 酉: "卯", 中: "中",
-};
-
 /**
- * 把本地引擎盘归一化到「与后端可比」的口径，只动这三类**已查明的原版前端固有差异**：
+ * 把本地引擎盘归一化到「与后端可比」的口径，只动这两类**已查明的原版前端固有差异**：
  *   ① 飞符 —— 原版前端会列出该神，后端十六宫不列；
  *   ② 定大 / 定参 —— 原版 marks 清单漏登记；
- *   ③ 阴遁 —— 原版落宫用固定阳遁九宫表，须取对宫。
+ * （原版 v3.16.1 已修复 `kintaiyi.py:ty_gong()` 阴遁 72 局落宫，不再需要旧的对宫翻转。）
  * 任何**新**差异都会原样保留下来并被下面的断言抓住。
  */
 function normalizeLocalPan(pan: Record<string, any>): Map<string, Set<string>> {
   const map = toMap((pan.palace16 as Row[]) ?? []);
-  const isYin = String(pan.kook?.yinYang ?? "") === "阴";
-  const rawTaiyi = String(pan.taiyiPalace ?? "");
-  const localTaiyi = isYin ? (OPPOSITE[rawTaiyi] ?? rawTaiyi) : rawTaiyi;
   const setGeneralPalace = String(pan.setGeneralPalace ?? "");
   const setVGenPalace = String(pan.setVGenPalace ?? "");
   for (const [, items] of map) {
     items.delete("飞符");
-    items.delete("太乙");
     items.delete("定大");
     items.delete("定参");
   }
-  if (map.has(localTaiyi)) map.get(localTaiyi)!.add("太乙");
   if (map.has(setGeneralPalace)) map.get(setGeneralPalace)!.add("定大");
   if (map.has(setVGenPalace)) map.get(setVGenPalace)!.add("定参");
   return map;
@@ -222,11 +217,6 @@ const toMap = (rows: Row[], key: "palace" | "branch"): Map<string, Set<string>> 
 
 const sorted = (set: Set<string>) => [...set].sort();
 
-/** 对宫（阴遁落宫修正用）。 */
-const OPPOSITE: Record<string, string> = {
-  乾: "巽", 巽: "乾", 子: "午", 午: "子", 艮: "坤", 坤: "艮", 卯: "酉", 酉: "卯", 中: "中",
-};
-
 describe("太乙前端装配 · 与后端逐项一致", () => {
   it("金标本身可读且结构完整", () => {
     expect(golden.cases.length).toBeGreaterThanOrEqual(6);
@@ -247,14 +237,11 @@ describe("太乙前端装配 · 与后端逐项一致", () => {
       const backend16 = toMap(c.palace16, "palace");
       const local16 = toMap((p.palace16 as Row[]) ?? [], "palace");
 
-      // 本地兜底的 3 处固有差异（属原版 JS 本身；移植文件逐字一致，不得改）：
+      // 本地兜底的 2 处固有差异（属原版 JS 本身；移植文件逐字一致，不得改）：
       //   ① 飞符 —— 后端十六宫不列该神（marks 里宫位为空）
       //   ② 定大 / 定参 —— 原版 marks 清单漏登记
-      //   ③ 阴遁 —— 原版落宫用固定阳遁九宫表，须取对宫
-      // 仅在此处归一化这三类；任何**新增**差异都会失败。
-      const isYin = String((p.kook as { yinYang?: string })?.yinYang ?? "") === "阴";
-      const rawTaiyi = String(p.taiyiPalace ?? "");
-      const localTaiyi = isYin ? (OPPOSITE[rawTaiyi] ?? rawTaiyi) : rawTaiyi;
+      // （v3.16.1 起原版 `kintaiyi.py:ty_gong()` 已按阴遁太乙数落宫，不再对「太乙」做对宫翻转。）
+      // 仅在此处归一化这两类；任何**新增**差异都会失败。
       const setGeneralPalace = String(p.setGeneralPalace ?? "");
       const setVGenPalace = String(p.setVGenPalace ?? "");
 
@@ -262,16 +249,14 @@ describe("太乙前端装配 · 与后端逐项一致", () => {
       for (const [palace, backendItems] of backend16) {
         const localItems = new Set(local16.get(palace) ?? []);
         localItems.delete("飞符");
-        if (palace === rawTaiyi && rawTaiyi !== localTaiyi) localItems.delete("太乙");
-        if (palace === localTaiyi) localItems.add("太乙");
         if (palace === setGeneralPalace) localItems.add("定大");
         if (palace === setVGenPalace) localItems.add("定参");
         expect(sorted(localItems), `${c.id} 第「${palace}」宫与后端不一致`).toEqual(sorted(backendItems));
       }
 
-      // 十二支：与 palace16 同源（都由 marks 派生），故同样只归一化那三类标签。
+      // 十二支：与 palace16 同源（都由 marks 派生），故同样只归一化这两类标签。
       // 用「(支, 神位) 对」集合比对，避免在测试里重复实现 宫→支 映射。
-      const IGNORED_LABELS = new Set(["飞符", "太乙", "定大", "定参"]);
+      const IGNORED_LABELS = new Set(["飞符", "定大", "定参"]);
       const pairsOf = (map: Map<string, Set<string>>) =>
         [...map]
           .flatMap(([key, items]) => [...items].filter((x) => !IGNORED_LABELS.has(x)).map((x) => `${key}:${x}`))
@@ -283,12 +268,11 @@ describe("太乙前端装配 · 与后端逐项一致", () => {
       void backendLabels;
       expect(pairsOf(local12)).toEqual(pairsOf(backend12));
 
-      // 神位表：同样归一化那三类（原版清单漏 定大/定参；飞符后端宫位为空）。
+      // 神位表：同样归一化这两类（原版清单漏 定大/定参；飞符后端宫位为空）。
       const built = buildPalaceMarks(p) as { marks?: Array<{ label: string; palace?: string }> };
       const localMarks: Record<string, string> = {};
       for (const mark of built?.marks ?? []) if (mark?.label) localMarks[mark.label] = mark.palace ?? "";
       localMarks["飞符"] = "";
-      localMarks["太乙"] = localTaiyi;
       localMarks["定大"] = setGeneralPalace;
       localMarks["定参"] = setVGenPalace;
       expect(localMarks).toEqual(c.marks);
@@ -301,7 +285,7 @@ describe("taiyi-original-source-parity", () => {
 /**
  * 太乙核心逐字移植验收：
  * 6 个原版 core 文件 + dateStrSafe 副本；金标由原版文件独立执行生成
- * （346 组、25 个函数：五计类 × 四积年 + 命法 + 流派六轴 + 断法/数理/格局/纳音/快照 + 立成表 144 局）。
+ * （346 组、25 个函数：五计类 × 四积年 + 命法 + 流派五轴 + 断法/数理/格局/纳音/快照 + 立成表 144 局）。
  */
 const fake = (date: string, time: string) => ({
   date: { value: { format: (f: string) => (f === "YYYY-MM-DD" ? date : `${date} ${time}`) } },
@@ -363,7 +347,16 @@ describe("太乙神数 · 原版源码逐字移植", () => {
     const normalized = oracle.meta.normalizedFiles as Record<string, string>;
     expect(Object.keys(normalized).length).toBe(7);
     for (const [name, expected] of Object.entries(normalized)) {
-      const bytes = restoreProjectDisplaySource(await readFile(path.join(root, name)), path.join(root, name));
+      if (name === "dateStrSafe.js") {
+        const shim = (await readFile(path.join(root, name), "utf8")).replace(/\r\n/g, "\n");
+        expect(shim, `${name} 必须为规范重导出 shim`).toBe('export * from "../qimen/dateStrSafe.js";\n');
+        const canonical = path.resolve(root, "../qimen/dateStrSafe.js");
+        const canonicalBytes = restoreProjectDisplaySource(await readFile(canonical), canonical);
+        expect(createHash("sha256").update(canonicalBytes).digest("hex"), `${name} 规范来源必须与原版一致`).toBe(expected);
+        continue;
+      }
+      const filePath = path.join(root, name);
+      const bytes = restoreProjectDisplaySource(restoreV3161Source(await readFile(filePath), filePath), filePath);
       expect(createHash("sha256").update(bytes).digest("hex"), `${name} 必须与原版一致`).toBe(expected);
     }
   });
@@ -391,7 +384,7 @@ describe("太乙神数 · 原版源码逐字移植", () => {
     const computed = computeTaiyiPan({ date: sample.args[0].date, time: sample.args[0].time, style: 3, tn: 0 });
     expect(computed.ok).toBe(true);
     expect(computed.pan).toEqual(sample.expected);
-    expect(computed.pan.palaces?.length ?? computed.pan.palace16?.length ?? 16).toBeGreaterThan(0);
+    expect((computed.pan as { palaces?: unknown[] } | undefined)?.palaces?.length ?? computed.pan?.palace16?.length ?? 16).toBeGreaterThan(0);
   });
 
   it("缺日期/时间时明确拒绝，不返回示例盘", () => {

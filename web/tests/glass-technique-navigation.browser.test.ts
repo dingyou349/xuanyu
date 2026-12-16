@@ -41,15 +41,14 @@ function expectIconWithin(icon: any, input: any) {
 
 function sampledCards(sample: Record<string, any>) {
   return [sample.libraryInkHover, sample.libraryPaperHover, sample.wanxiang.featuredHover,
-    sample.home.favoriteMotion, sample.home.recentMotion, sample.home.profileInkMotion, sample.home.profilePaperMotion,
     sample.lidian.entryHover, sample.profile.tabHover, sample.picker.tileHover, sample.picker.searchHover];
 }
 
 describe.skipIf(!browser)("technique navigation glass in Chromium", () => {
   beforeAll(async () => {
-    profile = mkdtempSync(join(tmpdir(), "horosa-technique-browser-"));
+    profile = mkdtempSync(join(tmpdir(), "xuanyu-technique-browser-"));
     const root = process.platform === "win32" ? realpathSync(resolve("node_modules")) : realpathSync(tmpdir());
-    cacheDirectory = mkdtempSync(join(root, "horosa-technique-vite-"));
+    cacheDirectory = mkdtempSync(join(root, "xuanyu-technique-vite-"));
     server = await createServer({cacheDir:cacheDirectory, configFile:"vite.config.ts", logLevel:"error", clearScreen:false,
       optimizeDeps:{entries:["tests/fixtures/glass-technique-navigation-browser.jsx"], include:["use-sync-external-store/shim"]},
       server:{host:"127.0.0.1", port:0, hmr:false,watch:null},
@@ -87,12 +86,12 @@ describe.skipIf(!browser)("technique navigation glass in Chromium", () => {
     if (cacheDirectory && existsSync(cacheDirectory)) {
       const root = process.platform === "win32" ? realpathSync(resolve("node_modules")) : realpathSync(tmpdir());
       const actual = realpathSync(cacheDirectory);
-      if (dirname(actual) !== root || !basename(actual).startsWith("horosa-technique-vite-")) throw Error("Unexpected cache path: " + actual);
+      if (dirname(actual) !== root || !basename(actual).startsWith("xuanyu-technique-vite-")) throw Error("Unexpected cache path: " + actual);
       rmSync(actual, {recursive:true, force:true});
     }
     if (profile && existsSync(profile)) {
       const base = resolve(realpathSync(tmpdir())), actual = resolve(realpathSync(profile));
-      if (!actual.startsWith(base + sep) || !basename(actual).startsWith("horosa-technique-browser-")) throw Error("Unexpected profile path: " + actual);
+      if (!actual.startsWith(base + sep) || !basename(actual).startsWith("xuanyu-technique-browser-")) throw Error("Unexpected profile path: " + actual);
       rmSync(actual, {recursive:true, force:true});
     }
   }, 30000);
@@ -163,8 +162,6 @@ describe.skipIf(!browser)("technique navigation glass in Chromium", () => {
     expect(mobile.libraryPaper.orientation).toBe("horizontal");
     expect(mobile.libraryPaper.tiles[0].rect.height).toBeGreaterThanOrEqual(44);
     expect(mobile.libraryPaper.subtab.rect.height).toBeGreaterThanOrEqual(44);
-    expect(mobile.home.favorite.rect.height).toBeGreaterThanOrEqual(44);
-    expect(mobile.home.recentMotion.restingCard.rect.height).toBeGreaterThanOrEqual(44);
   });
 
   it("tilts and lights shared cards on mouse hover and touch with a steady hit area", () => {
@@ -175,8 +172,7 @@ describe.skipIf(!browser)("technique navigation glass in Chromium", () => {
         expect(hover.card.bg).toBe(rest.cards[1].bg);
         expect(hover.card.image).toBe(rest.cards[1].image);
       }
-      for (const hover of [sample.wanxiang.featuredHover, sample.picker.tileHover, sample.picker.searchHover,
-        sample.home.favoriteMotion, sample.home.recentMotion, sample.home.profileInkMotion, sample.home.profilePaperMotion]) {
+      for (const hover of [sample.wanxiang.featuredHover, sample.picker.tileHover, sample.picker.searchHover]) {
         const { bg, image, shadow } = hover.restingCard;
         expect(hover.cssHover).toMatchObject({bg, image, shadow});
       }
@@ -209,7 +205,7 @@ describe.skipIf(!browser)("technique navigation glass in Chromium", () => {
         expect(foil.opacity).toBeGreaterThan(restingFoil.opacity);
         expect(foil.transform).not.toBe(restingFoil.transform);
       }
-      for (const material of [wanxiang.material, sample.picker.tileMaterial, sample.picker.resultMaterial, ...sample.home.material]) {
+      for (const material of [wanxiang.material, sample.picker.tileMaterial, sample.picker.resultMaterial]) {
         expect(material).toEqual({ink:sample.libraryInk.material, paper:sample.libraryPaper.material});
       }
       expect(libraryPaperHover.restingFoil.opacity).toBeGreaterThan(libraryInkHover.restingFoil.opacity);
@@ -219,8 +215,6 @@ describe.skipIf(!browser)("technique navigation glass in Chromium", () => {
         expect(foil).toMatchObject({display:"block", pointerEvents:"none", opacity:0.028});
       }
       expect(libraryInkHover.foil.image).not.toBe(libraryPaperHover.foil.image);
-      expect(sample.home.profileInkMotion.foil.image).toBe(libraryInkHover.foil.image);
-      expect(sample.home.profilePaperMotion.foil.image).toBe(libraryPaperHover.foil.image);
       expect(wanxiang.lidianFoil).toBeNull();
       expect(sample.reduced.foil.display).toBe("none");
     }
@@ -231,14 +225,10 @@ describe.skipIf(!browser)("technique navigation glass in Chromium", () => {
     expect(forced.libraryPaper.icon.image).toBe("none");
     expect(forced.libraryPaper.subtab.image).toBe("none");
     expect(forced.wanxiang.featuredHover.foil.display).toBe("none");
-    for (const material of [forced.wanxiang.material, forced.picker.tileMaterial, forced.picker.resultMaterial, ...forced.home.material]) {
+    for (const material of [forced.wanxiang.material, forced.picker.tileMaterial, forced.picker.resultMaterial]) {
       expect(material.paper.face).toMatchObject({backgroundImage:"none", boxShadow:"none"});
       expect(material.paper.icon).toMatchObject({backgroundImage:"none", boxShadow:"none"});
     }
-    expect(forced.home.favoriteMotion.foil.display).toBe("none");
-    expect(forced.home.recentMotion.foil.display).toBe("none");
-    expect(forced.home.profileInkMotion.foil.display).toBe("none");
-    expect(forced.home.profilePaperMotion.foil.display).toBe("none");
     expect(forced.lidian.entryHover.foil.display).toBe("none");
     expect(forced.profile.tabHover.foil.display).toBe("none");
     expect(forced.picker.tileHover.foil.display).toBe("none");
@@ -250,40 +240,16 @@ describe.skipIf(!browser)("technique navigation glass in Chromium", () => {
       expect(sample.lidian.buttonHover.bg).toBe(sample.lidian.button.bg);
       expect(sample.profile.hoverFill).toBe(sample.profile.tabHover.restingCard.bg);
       expect(sample.profile.sagesSelected).toBe(true);
-      expect(sample.home.favoriteHover.borderColor).toBe(sample.home.favorite.borderColor);
-      expect(sample.modalInfo.choiceHover.borderColor).not.toBe(sample.modalInfo.choice.borderColor);
-      for (const hovered of [sample.libraryInkHover.tile, sample.libraryPaperHover.tile, sample.home.favoriteHover, sample.modalInfo.choiceHover]) {
+      for (const hovered of [sample.libraryInkHover.tile, sample.libraryPaperHover.tile]) {
         expect(hovered.image).not.toContain("radial-gradient");
       }
     }
     expect(mobile.profile.buttonHeight).toBeGreaterThanOrEqual(44);
     expect(forced.libraryPaperHover.tile.image).toBe("none");
-    expect(forced.home.favoriteHover.image).toBe("none");
-    expect(forced.modalInfo.choiceHover.image).toBe("none");
   });
 
-  it("toggles real shortcut checkboxes, discards the draft on Escape and saves on request", () => {
+  it("gives 万象 the public landing sections without legacy home controls", () => {
     for (const sample of [desktop, mobile]) {
-      expect(sample.modalInfo.title).toBe(true);
-      expect(sample.modalInfo.portaled).toBe(true);
-      expect(sample.modalInfo.dialog.rect.left).toBeGreaterThanOrEqual(0);
-      expect(sample.modalInfo.dialog.rect.right).toBeLessThanOrEqual(sample.modalInfo.width);
-      expect(sample.modalEscape).toEqual({closed:true, focusReturned:true, saves:0});
-      expect(sample.modalSave).toEqual({initialChoice:"false", edited:"true", restored:"false",
-        saved:["astrology", "bazi", "ziwei"], closed:true, focusReturned:true, shortcutAdded:true});
-    }
-  });
-
-  it("gives 观象 the personal flows and 万象 the public landing sections", () => {
-    for (const sample of [desktop, mobile]) {
-      expect(sample.home.recent).toBe(true);
-      expect(sample.home.hasLibrarySearch).toBe(false);
-      expect(sample.home.duplicateNavigation).toBe(false);
-      expect(sample.home.target).toBe("history");
-      expect(sample.home.profileControls).toHaveLength(2);
-      for (const control of sample.home.profileControls) {
-        expect(control.rect.height).toBeGreaterThanOrEqual(44);
-      }
       expect(sample.libraryPaper.subtab.shadow).toBe("none");
       expect(sample.wanxiang.shortcuts).toBe(false);
       expect(sample.wanxiang.profile).toBe(false);
@@ -408,15 +374,6 @@ describe.skipIf(!browser)("technique navigation glass in Chromium", () => {
         expect(surface.image).toBe("none");
         expect(surface.shadow).toBe("none");
       }
-    }
-    for (const surface of [desktop.reduced.dialog, mobile.reduced.dialog, forced.modalInfo.dialog]) {
-      expect(surface.blur).toBe("none");
-      expect(surface.bg).toMatch(/^rgb\(\d+, \d+, \d+\)$/);
-      expect(surface.shadow).toBe("none");
-    }
-    for (const surface of [desktop.reduced.home, mobile.reduced.home, forced.home.card]) {
-      expect(surface.blur).toBe("none");
-      expect(surface.shadow).toBe("none");
     }
   });
 });

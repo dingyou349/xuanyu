@@ -3,51 +3,7 @@ use astrostudycn::bazi_birth;
 
 use serde_json::Value;
 use std::io::Read;
-
-fn difference(expected: &Value, actual: &Value, path: &str) -> Option<String> {
-    match (expected, actual) {
-        (Value::Object(expected), Value::Object(actual)) => {
-            for key in expected.keys().chain(actual.keys()) {
-                if !expected.contains_key(key) || !actual.contains_key(key) {
-                    return Some(format!("{path}.{key}: key missing on one side"));
-                }
-                if let Some(diff) =
-                    difference(&expected[key], &actual[key], &format!("{path}.{key}"))
-                {
-                    return Some(diff);
-                }
-            }
-            None
-        }
-        (Value::Array(expected), Value::Array(actual)) => {
-            if expected.len() != actual.len() {
-                return Some(format!(
-                    "{path}: expected {} items, got {}",
-                    expected.len(),
-                    actual.len()
-                ));
-            }
-            expected
-                .iter()
-                .zip(actual)
-                .enumerate()
-                .find_map(|(index, (a, b))| difference(a, b, &format!("{path}[{index}]")))
-        }
-        // JSON numbers do not carry an integer/float type distinction. Compare
-        // their numerical value exactly (no rounding tolerance), so 0 and 0.0
-        // cannot hide the next genuinely different field.
-        (Value::Number(expected), Value::Number(actual))
-            if expected
-                .as_f64()
-                .zip(actual.as_f64())
-                .is_some_and(|(a, b)| a == b) =>
-        {
-            None
-        }
-        _ if expected == actual => None,
-        _ => Some(format!("{path}: expected {expected}, got {actual}")),
-    }
-}
+use xuanyu_core::shared_primitives::json_first_difference;
 
 #[test]
 fn birth_matches_original_java_service() {
@@ -72,7 +28,7 @@ fn birth_matches_original_java_service() {
             }
             (Some(error), Ok(_)) => failures.push(format!("{id}: expected error {error}")),
             (None, Ok(actual)) => {
-                if let Some(diff) = difference(&case["expected"], &actual, "result") {
+                if let Some(diff) = json_first_difference(&case["expected"], &actual, "result", Some(0.0)) {
                     failures.push(format!("{id}: {diff}"));
                 }
             }
@@ -84,4 +40,25 @@ fn birth_matches_original_java_service() {
         "reference differences:\n{}",
         failures.join("\n")
     );
+}
+
+#[test]
+fn out_of_range_birth_and_luck_match_original_java() {
+    let capture = include_bytes!("../../xuanyu-contract/test-data/historical-technique-boundaries-v315.json.gz");
+    let source: Value = serde_json::from_reader(flate2::read::GzDecoder::new(&capture[..])).unwrap();
+    let mut seen = Vec::new();
+    for case in source["cases"].as_array().unwrap() {
+        let result = match case["endpoint"].as_str() {
+            Some("/bazi/birth") => bazi_birth::legacy(&case["input"]),
+            Some("/bazi/direct") => astrostudycn::bazi::reference_direct(&case["input"]),
+            _ => continue,
+        };
+        let id = case["id"].as_str().unwrap();
+        let actual = result.unwrap_or_else(|error| panic!("{id}: {error}"));
+        let expected = &case["expected"]["data"]["Result"];
+        assert!(case["expected"]["status"] == 200 && case["expected"]["data"]["ResultCode"] == 0);
+        assert_eq!(json_first_difference(expected, &actual, "Result", Some(0.0)), None, "{id}");
+        seen.push(id);
+    }
+    assert_eq!(seen, ["java-bazi-birth-ce", "java-bazi-birth-bc", "java-bazi-direct-ce", "java-bazi-direct-bc"]);
 }

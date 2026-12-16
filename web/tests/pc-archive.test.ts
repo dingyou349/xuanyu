@@ -3,7 +3,7 @@ import { IDBFactory, IDBDatabase as FakeDatabase, IDBObjectStore } from "fake-in
 import complete from "../../pc-contract/fixtures/complete-natal.json";
 import type { Chart, SavedCalculation } from "../src/types";
 import type { PcChart } from "../src/pc/contract";
-import { encodePcContext } from "../src/pc/codec";
+import { encodePcContext } from "../../pc-contract/codec";
 import { createArchiveRepository } from "../src/archive/repository";
 import { exportBackup, importBackup } from "../src/archive/backup";
 import { fromCloud, toCloudSave } from "../src/archive/cloudDto";
@@ -21,7 +21,7 @@ const normalizedFixture: Chart = {
 const repository = (indexedDB = new IDBFactory()) => createArchiveRepository({ indexedDB });
 const makePcArchiveFixture = () => cloneJson(createArchiveRecord(pcFixture));
 const backupText = (records: unknown[]) => JSON.stringify({
-  format: "horosa-archive", version: 1, exportedAt: "2026-10-03T00:00:00Z", records,
+  format: "xuanyu-archive", version: 1, exportedAt: "2026-10-03T00:00:00Z", records,
 });
 afterEach(() => vi.restoreAllMocks());
 

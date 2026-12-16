@@ -3,7 +3,7 @@
 //! 旧核心在 `NongliHelper.getNongli` 里查 `jieqiYearData.byDate.get(date)`：出生**真太阳时日期**
 //! 落在某节气当天就写入 `jieqi/jieqiTime/jieqiJdn`（`NongliHelper.java:661-667`）。
 //!
-//! 节气时刻统一复用共享层 `horosa_bazi::traditional_solar_terms::compute_solar_terms`
+//! 节气时刻统一复用共享层 `xuanyu_bazi::traditional_solar_terms::compute_solar_terms`
 //! （Swiss 2.10.03，与本 crate 的 `ephemeris` 同源同版本），**按年取表并缓存**，
 //! 避免逐案重建 ephemeris 会话（会话有进程级互斥锁）。
 //! 时刻格式化沿用旧 `JdnHelper.getDateFromJdn` 的 `floor` 秒口径（已在 b03 `23:18:44` 逐秒验证）。
@@ -57,7 +57,7 @@ fn year_terms(year: i32, zone: &str) -> Result<Vec<(String, f64, String)>, Strin
         }
     }
     let params = serde_json::json!({ "year": year, "zone": zone });
-    let value: Value = horosa_bazi::traditional_solar_terms::compute_solar_terms(&params)?;
+    let value: Value = xuanyu_bazi::traditional_solar_terms::compute_solar_terms(&params)?;
     let terms = value
         .pointer("/fenzhi/terms")
         .and_then(Value::as_array)

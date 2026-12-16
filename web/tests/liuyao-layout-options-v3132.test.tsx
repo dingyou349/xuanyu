@@ -1,6 +1,11 @@
 import { chooseSelectValue } from "./helpers/select";
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { readLiuyaoCaseSettings } from "../src/platform/liuyao/caseSettings";
@@ -15,7 +20,7 @@ const chart = { kind: "guazhan", params };
 const orderedPositions = (table: HTMLElement) => within(table).getAllByRole("row").slice(1).map(row => row.getAttribute("aria-label"));
 const chartLines = () => within(screen.getByRole("list", { name: "本卦六爻 雷山小过" })).getAllByRole("listitem").map(row => row.getAttribute("aria-label"));
 
-beforeEach(() => { localStorage.clear(); __resetTechniqueSnapshots(); });
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); });
 afterEach(() => __resetTechniqueSnapshots());
 
 it("书写方向仅改变装卦表行序，切派后与事盘回放仍保持选择", async () => {

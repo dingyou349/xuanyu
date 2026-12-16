@@ -12,217 +12,78 @@
  * 由面板显式「未取数」；绝不返回估算时刻或空结果冒充成功。
  */
 import { invokeAstroPredictiveNative } from "../../direction/astroPredictiveNativeRpc";
+import { yieldToMain } from "../yieldToMain";
 import { buildFacts } from "../../renderers/astroClassical/chartFacts.js";
 import { fetchReturnSet } from "./returnCharts.js";
 import { generateCandidates, rankResults } from "./workflow.js";
 import { runElection } from "./electionEngine.js";
 import moment from "./adapters/momentCompat.js";
-import { validateSiderealAyanamsa } from "../../renderers/astroSettings/astroCustomAyanamsa";
-import {
-  ElectionAstroUnavailableError,
-  calculateElectionChart,
-  chartAtMoment,
-} from "./adapters/nativeAstro";
+import { ElectionAstroUnavailableError, chartAtMoment } from "./adapters/nativeAstro";
 import { fetchMundaneEvents } from "../mundane/momentPipeline.js";
 import { fetchPreciseJieqiSeed } from "../mundane/nativeRequest";
-import { civilInputDateToSlash, parseCivilInputDate } from "../calendar/civilCalendar";
-import type { ZeriSavedSearchRange } from "../zeri/zeriCase";
+import { parseCivilInputDate } from "../calendar/civilCalendar";
+import {
+  addDaysToYmd,
+  asRecord,
+  calculateElectionChartForMoment,
+  calculateTianxingSelectedChart,
+  electionChartParams,
+  firstPresent,
+  momentKey,
+  momentOfResult,
+  natalParamsOf,
+  normalizeDateText,
+  normalizeTimeText,
+  tianxingSearchRequest,
+  type ElectionFacts,
+  type ElectionGeo,
+  type ElectionNatalParams,
+  type MundaneSetResult,
+  type PdHit,
+  type ReturnSetResult,
+  type ScanResult,
+  type ScanRow,
+  type UnknownRecord,
+} from "./electionNativeParams";
 
-export type ElectionGeo = {
-  zone: string;
-  lat: string | number;
-  lon: string | number;
-  gpsLat?: string | number;
-  gpsLon?: string | number;
-  hsys?: number;
-  zodiacal?: number;
-  siderealAyanamsa?: string;
-  userAyanT0?: number;
-  userAyanDeg?: number;
-  tradition?: number;
-  backendOverrides?: Record<string, unknown>;
+export {
+  calculateElectionChartForMoment,
+  calculateTianxingSelectedChart,
+  electionChartParams,
+  momentKey,
+  momentOfResult,
+  natalParamsOf,
+  normalizeDateText,
+  normalizeTimeText,
+  tianxingSearchRequest,
+  type ElectionGeo,
+  type ElectionNatalParams,
+  type MundaneSetResult,
+  type PdHit,
+  type ReturnSetResult,
+  type ScanResult,
+  type ScanRow,
 };
 
-export type ScanRow = {
+interface MundaneEventItem {
+  phase?: string;
+  localTime?: string;
+}
+
+interface ScanCandidate {
   label: string;
-  moment: string;
   idx: number;
-  score: number;
-  grade: string;
-  crit: number;
-  high: number;
-};
-
-export type ScanResult = {
-  rows: ScanRow[];
-  errors: Array<{ label: string; moment: string; message: string }>;
-  done: number;
-  total: number;
-  cancelled: boolean;
-};
-
-export type ReturnSetResult = {
-  solar: { momentStr: string; facts: any } | null;
-  lunar: { momentStr: string; facts: any } | null;
-};
-
-export type PdHit = {
-  promissor: string;
-  significator: string;
-  method: string;
-  date: string;
-  deltaDays: number;
-};
-
-export type MundaneSetResult = {
-  set: { ingress: any; newMoon: any; fullMoon: any; eclipse: any };
-  missing: string[];
-  events: { newMoon: string | null; fullMoon: string | null; eclipse: string | null; ingress: string | null };
-};
-
-const p2 = (value: number | string) => String(value).padStart(2, "0");
-
-function firstPresent(...values: any[]): any {
-  return values.find((value) => value !== undefined && value !== null && String(value).trim() !== "");
+  dt: { format(pattern: string): string };
 }
 
-export function normalizeDateText(raw: any): string {
-  const m = /^(-?\d{1,6})[-/](\d{1,2})[-/](\d{1,2})/.exec(String(raw == null ? "" : raw).trim());
-  if (!m) return "";
-  return `${m[1]}-${p2(m[2])}-${p2(m[3])}`;
-}
-
-export function normalizeTimeText(raw: any): string {
-  const m = /^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/.exec(String(raw == null ? "" : raw).trim());
-  if (!m) return "";
-  return `${p2(m[1])}:${p2(m[2])}:${p2(m[3] || "0")}`;
-}
-
-/** 盘面参数里的真实起盘时刻（date/birth + time）；缺则 null。 */
-export function momentOfResult(result: any): string | null {
-  const p = (result && result.params) || {};
-  const birth = String(p.birth || "").trim().split(/[ T]/);
-  const date = normalizeDateText(firstPresent(p.date, birth[0]));
-  const time = normalizeTimeText(firstPresent(p.time, birth[1]));
-  if (!date || !time) return null;
-  return `${date} ${time}`;
-}
-
-export function momentKey(dateStr: string, timeStr: string): string | null {
-  const date = normalizeDateText(dateStr);
-  const time = normalizeTimeText(timeStr);
-  return date && time ? `${date} ${time}` : null;
-}
-
-/** 原版 fetchChart 请求包口径：本命出生参数（缺任一真实地点/时区 → null，绝不填默认地点）。 */
-export function natalParamsOf(
-  result: any,
-  fallback?: Record<string, any>,
-): Record<string, any> | null {
-  const p: Record<string, any> = { ...(fallback || {}) };
-  // 盘面 params 优先，但空串不覆盖调用方传入的真实地点（Rust 回传的 params 常把 lat/lon 留空）。
-  Object.entries((result && result.params) || {}).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && String(value).trim() !== "") p[key] = value;
-  });
-  const birth = String(p.birth || "").trim().split(/[ T]/);
-  const date = normalizeDateText(firstPresent(p.date, birth[0]));
-  const time = normalizeTimeText(firstPresent(p.time, birth[1]));
-  const zone = firstPresent(p.zone);
-  const lat = firstPresent(p.lat, p.latitude, p.gpsLat);
-  const lon = firstPresent(p.lon, p.longitude, p.gpsLon);
-  if (!date || !time || !zone || lat === undefined || lon === undefined) return null;
-  const out: Record<string, any> = {
-    ad: date.startsWith('-') ? -1 : p.ad != null ? p.ad : 1,
-    date: civilInputDateToSlash(date),
-    time,
-    zone,
-    lat,
-    lon,
-    hsys: p.hsys != null ? p.hsys : 0,
-    zodiacal: p.zodiacal != null ? p.zodiacal : 0,
-    siderealAyanamsa: p.siderealAyanamsa != null ? p.siderealAyanamsa : "",
-    tradition: 1,
-  };
-  if (p.gpsLat != null) out.gpsLat = p.gpsLat;
-  if (p.gpsLon != null) out.gpsLon = p.gpsLon;
-  // The custom sidereal frame belongs to the natal chart; retain it when
-  // requesting primary directions, including the legacy options shape.
-  if (String(p.siderealAyanamsa || "").toLowerCase() === "user") {
-    for (const key of ["userAyanT0", "userAyanDeg"]) {
-      const value = p[key] !== undefined ? p[key] : p.options?.[key];
-      if (value !== undefined && value !== null) out[key] = value;
-    }
-  }
-  for (const key of ["termsVariant", "leoBoundFirst", "geminiBoundEmended", "triplicity", "sectBuffer", "lotReversal", "houseCuspAdvance", "voidClassical"]) {
-    if (p[key] !== undefined && p[key] !== null) out[key] = p[key];
-  }
-  return out;
-}
-
-/** 择日时刻起盘参数（与点「按择日时刻排盘」一致）。 */
-export function electionChartParams(dateText: string, timeText: string, geo: ElectionGeo): Record<string, any> {
-  const date = normalizeDateText(dateText);
-  const time = normalizeTimeText(timeText);
-  if (!date || !time) throw new ElectionAstroUnavailableError("择日日期/时刻无效（需 YYYY-MM-DD 与 HH:mm:ss）");
-  if (!geo || !geo.zone || firstPresent(geo.lat) === undefined || firstPresent(geo.lon) === undefined) {
-    throw new ElectionAstroUnavailableError("择日盘缺少真实时区/经纬度");
-  }
-  const custom = validateSiderealAyanamsa(geo.zodiacal, geo.siderealAyanamsa, geo.userAyanT0, geo.userAyanDeg);
-  return {
-    ad: date.startsWith('-') ? -1 : 1,
-    date: civilInputDateToSlash(date),
-    time,
-    zone: geo.zone,
-    lat: geo.lat,
-    lon: geo.lon,
-    hsys: geo.hsys != null ? geo.hsys : 0,
-    zodiacal: geo.zodiacal != null ? geo.zodiacal : 0,
-    siderealAyanamsa: geo.siderealAyanamsa || "",
-    tradition: geo.tradition != null ? geo.tradition : 1,
-    predictive: 0,
-    pdaspects: [0, 60, 90, 120, 180],
-    ...(geo.backendOverrides || {}),
-    ...(custom || {}),
-  };
-}
-
-/** 本命盘起盘参数（合参四段共用；结果带原始 params，保证 natalIntegration 可读出生日期）。 */
-export async function calculateElectionChartForMoment(
-  dateText: string,
-  timeText: string,
-  geo: ElectionGeo,
-  name = "择日盘",
-): Promise<any> {
-  return await calculateElectionChart(electionChartParams(dateText, timeText, geo), name);
-}
-
-/** PerChart runs the full point roster for the selected Tianxing chart. */
-export function calculateTianxingSelectedChart(date: string, time: string, geo: ElectionGeo): Promise<any> {
-  return calculateElectionChartForMoment(date, time, { ...geo, tradition: 0 }, "天星择日");
-}
-
-/** Use the full first and last selected minutes for an election search. */
-export function tianxingSearchRequest(
-  cfg: ZeriSavedSearchRange,
-  geo: { gpsLat?: unknown; gpsLon?: unknown; lat?: unknown; lon?: unknown; zone?: string },
-  options: Record<string, unknown> | undefined,
-  conditions: unknown,
-) {
-  const gpsLat = Number(geo.gpsLat ?? geo.lat), gpsLon = Number(geo.gpsLon ?? geo.lon);
-  if (!Number.isFinite(gpsLat) || !Number.isFinite(gpsLon)) {
-    throw new Error("请填写搜索地点的经纬度后重试。");
-  }
-  const asSeconds = (value: string, seconds: string) => /^\d{2}:\d{2}$/.test(value) ? `${value}:${seconds}` : value;
-  return {
-    ...options, startDate: cfg.startDate, startTime: asSeconds(cfg.startTime || "00:00", "00"),
-    endDate: cfg.endDate, endTime: asSeconds(cfg.endTime || "23:59", "59"),
-    zone: geo.zone || "+08:00", gpsLat, gpsLon, conditions,
-  };
+interface ElectionReportLike {
+  overall?: { score?: unknown; gradeCn?: unknown; grade?: unknown };
+  hard_flags?: Array<{ severity?: string }>;
 }
 
 /** 回归盘（日返/月返）：自择日时刻回推最近一次精确回归。 */
 export async function fetchElectionReturnSet(
-  natalResult: any,
+  natalResult: unknown,
   electionMomentStr: string,
   fieldsLike: ElectionGeo,
 ): Promise<ReturnSetResult> {
@@ -236,9 +97,9 @@ export async function fetchElectionReturnSet(
   if (natalFacts.planets.sun.lon == null || natalFacts.planets.moon.lon == null) {
     throw new ElectionAstroUnavailableError("本命盘缺太阳/月亮黄经，无法求回归时刻");
   }
-  const result: any = await fetchReturnSet(natalFacts, electionMomentStr, fieldsLike);
+  const result = (await fetchReturnSet(natalFacts, electionMomentStr, fieldsLike)) as ReturnSetResult | null;
   if (!result || (!result.solar && !result.lunar)) {
-    throw new ElectionAstroUnavailableError("回归盘求根未返回日返/月返（真实排盘未取数）");
+    throw new ElectionAstroUnavailableError("回归盘暂无数据，请重试");
   }
   return result;
 }
@@ -250,7 +111,7 @@ export async function fetchElectionReturnSet(
  * 与 vendored fetchPdHitsNearElection 的差别：端点失败/结构缺失抛错，不静默返回 []。
  */
 export async function fetchElectionPdHits(
-  natalParams: Record<string, any>,
+  natalParams: UnknownRecord,
   electionDateStr: string,
   opts?: { pdMethod?: string; pdTimeKey?: string; windowDays?: number; limit?: number },
 ): Promise<PdHit[]> {
@@ -273,32 +134,37 @@ export async function fetchElectionPdHits(
     pdTerms: 0,
     pdaspects: [0, 60, 90, 120, 180],
   };
-  let envelope: any;
+  let envelope: UnknownRecord;
   try {
-    envelope = await invokeAstroPredictiveNative<any>("astro_predictive_native", {
+    const raw = await invokeAstroPredictiveNative<unknown>("astro_predictive_native", {
       method: "primary_direction",
       params,
     });
+    envelope = asRecord(raw);
   } catch (reason) {
     const detail = reason instanceof Error ? reason.message : String(reason);
-    throw new ElectionAstroUnavailableError(`主限端点失败（astro_predictive_native·primary_direction）：${detail}`);
+    throw new ElectionAstroUnavailableError(`主限计算暂未完成：${detail}`);
   }
-  const code = envelope && envelope.ResultCode;
+  const code = envelope.ResultCode;
   if (code !== undefined && code !== null && Number(code) !== 0) {
     throw new ElectionAstroUnavailableError(
-      `主限端点返回错误（astro_predictive_native·primary_direction）：${envelope.message || envelope.code || `ResultCode ${code}`}`,
+      typeof envelope.message === "string" && envelope.message ? envelope.message : "主限计算暂未完成，请稍后重试",
     );
   }
-  const R = envelope && envelope.Result !== undefined ? envelope.Result : envelope;
-  const rows = Array.isArray(R?.pd) ? R.pd : Array.isArray(R?.pdlist) ? R.pdlist : null;
+  const resultObj = envelope.Result !== undefined ? asRecord(envelope.Result) : envelope;
+  const rows = Array.isArray(resultObj.pd)
+    ? resultObj.pd
+    : Array.isArray(resultObj.pdlist)
+      ? resultObj.pdlist
+      : null;
   if (!rows) {
-    throw new ElectionAstroUnavailableError("主限端点未返回 pd 或 pdlist 行（真实主限未取数）");
+    throw new ElectionAstroUnavailableError("主限端点未返回有效数据，请稍后重试");
   }
   const elec = moment(normalizeDateText(electionDateStr), "YYYY-MM-DD");
   if (!elec.isValid()) throw new ElectionAstroUnavailableError(`择日日期无效：${electionDateStr}`);
   const win = o.windowDays || 240;
   const out: PdHit[] = [];
-  rows.forEach((row: any) => {
+  rows.forEach((row: unknown) => {
     if (!Array.isArray(row) || !row[4]) return;
     const d = moment(String(row[4]).split(/[ T]/)[0], "YYYY-MM-DD");
     if (!d.isValid()) return;
@@ -308,17 +174,11 @@ export async function fetchElectionPdHits(
       promissor: String(row[1] || ""),
       significator: String(row[2] || ""),
       method: String(row[3] || ""),
-      date: String(row[4]).split(/[ T]/)[0],
+      date: String(row[4]).split(/[ T]/)[0]!,
       deltaDays: delta,
     });
   });
   return out.sort((a, b) => Math.abs(a.deltaDays) - Math.abs(b.deltaDays)).slice(0, o.limit || 8);
-}
-
-function addDaysToYmd(dateText: string, days: number): string {
-  const d = moment(normalizeDateText(dateText), "YYYY-MM-DD");
-  if (!d.isValid()) return "";
-  return d.add(days, "days").format("YYYY-MM-DD");
 }
 
 /**
@@ -342,34 +202,36 @@ export async function fetchElectionMundaneSet(
     gpsLat: geo.gpsLat != null ? geo.gpsLat : geo.lat,
     gpsLon: geo.gpsLon != null ? geo.gpsLon : geo.lon,
   };
-  const lunations = await fetchMundaneEvents({
+  const lunations = (await fetchMundaneEvents({
     startDate: addDaysToYmd(baseDate, -45),
     endDate: baseDate,
     ...common,
     kinds: ["lunations"],
-  });
+  })) as { err?: unknown; lunations?: MundaneEventItem[] };
   if (lunations.err) {
-    throw new ElectionAstroUnavailableError("时势星历端点失败（astroextra/ephemeris·lunations）");
+    console.error("[electionNative] 时势星历端点失败: astroextra/ephemeris·lunations", lunations.err);
+    throw new ElectionAstroUnavailableError("朔望星历数据暂未就绪，请稍后重试");
   }
-  const newMoons = (lunations.lunations || []).filter((item: any) => item.phase === "New Moon");
-  const fullMoons = (lunations.lunations || []).filter((item: any) => item.phase === "Full Moon");
+  const newMoons = (lunations.lunations || []).filter((item) => item.phase === "New Moon");
+  const fullMoons = (lunations.lunations || []).filter((item) => item.phase === "Full Moon");
   const lastNew = newMoons[newMoons.length - 1];
   const lastFull = fullMoons[fullMoons.length - 1];
 
-  const eclipses = await fetchMundaneEvents({
+  const eclipses = (await fetchMundaneEvents({
     startDate: addDaysToYmd(baseDate, -220),
     endDate: baseDate,
     ...common,
     kinds: ["eclipses"],
-  });
+  })) as { err?: unknown; eclipses?: MundaneEventItem[] };
   if (eclipses.err) {
-    throw new ElectionAstroUnavailableError("时势星历端点失败（astroextra/ephemeris·eclipses）");
+    console.error("[electionNative] 时势星历端点失败: astroextra/ephemeris·eclipses", eclipses.err);
+    throw new ElectionAstroUnavailableError("日月食星历数据暂未就绪，请稍后重试");
   }
   const eclipseList = eclipses.eclipses || [];
   const lastEclipse = eclipseList[eclipseList.length - 1];
 
   const missing: string[] = [];
-  const factsAt = async (label: string, momentStr: string | undefined): Promise<any> => {
+  const factsAt = async (label: string, momentStr: string | undefined): Promise<ElectionFacts | null> => {
     if (!momentStr) {
       missing.push(`${label}（星历未返回该事件时刻）`);
       return null;
@@ -378,7 +240,7 @@ export async function fetchElectionMundaneSet(
       const result = await chartAtMoment(momentStr, geo);
       const facts = buildFacts(result);
       if (!facts) {
-        missing.push(`${label}（该时刻排盘未返回可判读 facts）`);
+        missing.push(`${label}（该时刻排盘数据不完整）`);
         return null;
       }
       return facts;
@@ -395,7 +257,7 @@ export async function fetchElectionMundaneSet(
     factsAt("前一次日/月食图", lastEclipse && lastEclipse.localTime),
   ]);
 
-  let ingressF: any = null;
+  let ingressF: ElectionFacts | null = null;
   let ingressMoment: string | null = null;
   try {
     const year = parseCivilInputDate(baseDate)?.year;
@@ -415,7 +277,7 @@ export async function fetchElectionMundaneSet(
       ingressMoment = String(hit.time);
       ingressF = await factsAt("当年春分入宫盘", ingressMoment);
     } else {
-      missing.push("当年春分入宫盘（jieqi/24-real-swiss 未返回春分时刻）");
+      missing.push("当年春分入宫盘（暂未获取到春分时刻）");
     }
   } catch (reason) {
     const detail = reason instanceof Error ? reason.message : String(reason);
@@ -424,7 +286,7 @@ export async function fetchElectionMundaneSet(
 
   const set = { ingress: ingressF, newMoon: newMoonF, fullMoon: fullMoonF, eclipse: eclipseF };
   if (!set.ingress && !set.newMoon && !set.fullMoon && !set.eclipse) {
-    throw new ElectionAstroUnavailableError(`时势盘全部事件未取数：${missing.join("；") || "无事件"}`);
+    throw new ElectionAstroUnavailableError(`时势盘暂无可用事件数据：${missing.join("；") || "无事件"}`);
   }
   return {
     set,
@@ -443,9 +305,9 @@ export type ScanOptions = {
   baseMoment: string;
   geo: ElectionGeo;
   topicId: string;
-  runOpts?: Record<string, any>;
-  natalFacts?: ReturnType<typeof buildFacts>;
-  castChart?: (moment: string, geo: ElectionGeo) => Promise<any>;
+  runOpts?: UnknownRecord;
+  natalFacts?: ElectionFacts;
+  castChart?: (moment: string, geo: ElectionGeo) => Promise<unknown>;
   concurrency?: number;
   isCancelled?: () => boolean;
   onProgress?: (progress: { done: number; total: number }) => void;
@@ -462,11 +324,11 @@ export async function runElectionScan(options: ScanOptions): Promise<ScanResult>
   if (!geo || !geo.zone || firstPresent(geo.lat) === undefined || firstPresent(geo.lon) === undefined) {
     throw new ElectionAstroUnavailableError("择优扫描缺少真实时区/经纬度");
   }
-  const candidates: any[] = generateCandidates(
+  const candidates = generateCandidates(
     base,
     mode,
     mode === "hours" ? { startHour: 6, endHour: 22 } : { days: 14 },
-  );
+  ) as ScanCandidate[];
   if (!candidates.length) throw new ElectionAstroUnavailableError("候选时刻生成失败");
   if (candidates.length > 24) throw new ElectionAstroUnavailableError(`候选时刻超过上限（${candidates.length} > 24）`);
 
@@ -484,17 +346,17 @@ export async function runElectionScan(options: ScanOptions): Promise<ScanResult>
       const index = cursor;
       cursor += 1;
       if (index >= total) return;
-      const candidate = candidates[index];
+      const candidate = candidates[index]!;
       const momentStr = candidate.dt.format("YYYY-MM-DD HH:mm:ss");
       try {
         const chart = await castChart(momentStr, geo);
         if (cancelled()) return;
-        let report: any;
+        let report: ElectionReportLike | null;
         try {
-          report = runElection(chart, topicId, natalFacts || null, null, runOpts || {});
+          report = runElection(chart, topicId, natalFacts || null, null, runOpts || {}) as ElectionReportLike | null;
         } catch (reason) {
           const detail = reason instanceof Error ? reason.message : String(reason);
-          throw new Error(`判定引擎异常：${detail}`);
+          throw new Error(`判定引擎异常：${detail}`, { cause: reason });
         }
         if (!report || !report.overall) throw new Error("判定引擎未返回总评");
         rows.push({
@@ -503,8 +365,8 @@ export async function runElectionScan(options: ScanOptions): Promise<ScanResult>
           idx: candidate.idx,
           score: Number(report.overall.score),
           grade: String(report.overall.gradeCn || report.overall.grade || ""),
-          crit: (report.hard_flags || []).filter((flag: any) => flag.severity === "critical").length,
-          high: (report.hard_flags || []).filter((flag: any) => flag.severity === "high").length,
+          crit: (report.hard_flags || []).filter((flag) => flag.severity === "critical").length,
+          high: (report.hard_flags || []).filter((flag) => flag.severity === "high").length,
         });
       } catch (reason) {
         if (cancelled()) return;
@@ -516,12 +378,13 @@ export async function runElectionScan(options: ScanOptions): Promise<ScanResult>
       }
       done += 1;
       onProgress?.({ done, total });
+      await yieldToMain();
     }
   };
 
   await Promise.all(Array.from({ length: concurrency }, () => worker()));
   return {
-    rows: rankResults(rows),
+    rows: rankResults(rows) as ScanRow[],
     errors,
     done,
     total,

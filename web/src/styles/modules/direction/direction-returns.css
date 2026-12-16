@@ -1,0 +1,301 @@
+@reference "tailwindcss";
+@layer components {
+/* Solar/lunar returns & given-year transit panels */
+.direction-return { display: flex; flex-direction: column; }
+.direction-return-side, .direction-return-result, .direction-return-details { min-width: 0; }
+.direction-return-result { order: 1; }
+.direction-return-wheel { width: 100%; max-width: 650px; aspect-ratio: 1 / 1; margin: 0 auto 14px; }
+.direction-return-side { order: 2; }
+.direction-return-details { order: 3; }
+.direction-return-side .xuanyu-pd-toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
+.direction-return-side .pd-tool-group { min-width: 0; flex: 1 1 120px; }
+.direction-return-side .pd-tool-group[aria-label="返照分项日期"], .direction-return-side .pd-tool-group[aria-label="返照分项时间"] {
+  display: grid;
+  flex: 1 1 100%;
+  gap: 6px;
+}
+.direction-return-side .pd-tool-group[aria-label="返照分项日期"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.direction-return-side .pd-tool-group[aria-label="返照分项时间"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.direction-return-side .pd-tool-group[aria-label="返照分项日期"] .pd-label, .direction-return-side .pd-tool-group[aria-label="返照分项时间"] .pd-label {
+  grid-column: 1 / -1;
+}
+.direction-return-side .pd-tool-group[aria-label="返照分项日期"] input, .direction-return-side .pd-tool-group[aria-label="返照分项日期"] select, .direction-return-side .pd-tool-group[aria-label="返照分项时间"] select {
+  width: 100%;
+  padding-inline: 4px;
+}
+.direction-return-side .return-direct-input { flex: 1 1 100%; min-width: 0; }
+.direction-return-side .return-direct-input summary { cursor: pointer; font-size: 12px; }
+.direction-return-side .return-direct-input[open] .pd-tool-group { display: flex; flex-wrap: wrap; margin-top: 6px; }
+.direction-return-side input, .direction-return-side select { max-width: 100%; min-width: 0; }
+.direction-return-side .pd-tool-group[aria-label="返照步进控制"] {
+  display: grid;
+  flex: 1 1 100%;
+  grid-template-columns: 44px minmax(56px, 1fr) 44px minmax(52px, auto);
+  gap: 6px;
+}
+.direction-return-side .pd-tool-group[aria-label="返照步进控制"] .pd-label { grid-column: 1 / -1; }
+.direction-return-side .pd-tool-group[aria-label="返照步进控制"] button, .direction-return-side .pd-tool-group[aria-label="返照步进控制"] select {
+  width: 100%;
+  min-width: 0;
+}
+.direction-return-advanced { margin: 20px 0; }
+.direction-return-advanced > summary { cursor: pointer; font-size: 13px; }
+.direction-return-advanced .return-direct-input { margin: 10px 0; }
+.direction-return-advanced .pd-tool-group > .min-w-0 { flex: 1 1 62px; min-width: 0; }
+.direction-return-advanced [data-slot="select-trigger"] { width: 100%; min-width: 0; min-height: 34px; }
+.direction-return-advanced .pd-tool-group[aria-label="返照分项时间"] [data-slot="select-trigger"] { padding-inline: 8px; gap: 4px; }
+.direction-return-advanced .xuanyu-pd-toolbar [data-slot="select-trigger"] { height: auto; padding-block: 8px; text-align: left; }
+.direction-return-advanced .xuanyu-pd-toolbar [data-slot="select-trigger"] > span:first-child {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+@media (min-width: 1024px) {
+  .xy-shell-direction .xy-technique:has(.direction-return), .xy-shell-direction .xy-technique-body:has(.direction-return) { max-width: none; }
+  .xy-shell-direction .xuanyu-direction-super-board:has(.direction-return) { padding: 8px 0 0; }
+  .direction-return {
+    display: grid;
+    grid-template-columns: minmax(0,17fr) minmax(260px,7fr);
+    align-items: start;
+    gap: 6px;
+    padding-right: 12px;
+  }
+  .direction-return:has(.pc-astro-svg) { grid-template-columns: minmax(0,17fr) minmax(0,7fr); }
+  .direction-return > .sub-panel-banner { display: none; }
+  .direction-return-result { grid-column: 1; grid-row: 1; }
+  .direction-return-side { grid-column: 2; grid-row: 1; height: 100%; max-height: 100%; overflow-y: auto; overscroll-behavior: auto; }
+  .direction-return-details { grid-column: 1 / -1; }
+  .direction-return-wheel { max-width: none; height: calc(100vh - 156px); aspect-ratio: auto; margin: 0; }
+  .direction-return-wheel .pc-astro-wheel-container { height: 100%; padding: 8px 10px; box-shadow: var(--xy-shadow-instrument); border-radius: var(--xy-radius-lg); }
+  .direction-return-wheel .wheel-svg-viewport { width: min(100%, calc(100dvh - 196px), var(--xy-wheel-max-size, 760px)); max-width: none; max-height: 100%; transform: none; }
+  .direction-return-wheel .wheel-toolbar { position: relative; top: auto; right: auto; width: 100%; }
+  .direction-return-wheel .wheel-aspect-legend { position: absolute; bottom: 4px; left: 8px; }
+  .direction-return-wheel:has(.pc-astro-svg) { height: calc(100vh - 154px); }
+  .direction-return-wheel:has(.pc-astro-svg) .wheel-aspect-legend { display: none; }
+  .direction-return-comparison .reference-fill-desktop-canvas { height: auto; max-height: calc(100vh - 190px); }
+  .direction-return-side > .xuanyu-pd-toolbar {
+    padding: 0;
+    gap: 0;
+    background: transparent;
+    border: 0;
+    backdrop-filter: none;
+  }
+  .direction-return-side > .xuanyu-pd-toolbar .pd-tool-group[aria-label="返照分项日期"] { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0; }
+  .direction-return-side > .xuanyu-pd-toolbar .pd-tool-group[aria-label="返照步进控制"] { grid-template-columns: 20fr 25fr 20fr 35fr; gap: 0; }
+  .direction-return-side > .xuanyu-pd-toolbar .pd-tool-group[aria-label="返照分项日期"] > .pd-label, .direction-return-side > .xuanyu-pd-toolbar .pd-tool-group[aria-label="返照步进控制"] > .pd-label {
+    display: none;
+  }
+  .direction-return-side > .xuanyu-pd-toolbar select, .direction-return-side > .xuanyu-pd-toolbar input, .direction-return-side > .xuanyu-pd-toolbar button, .direction-return-side .return-coordinate-fields select, .direction-return-side .return-coordinate-fields input, .direction-return-side .return-location-actions button {
+    height: 34px;
+    min-height: 34px;
+    margin: 0;
+    border-radius: 4px;
+  }
+  .direction-return-side > .xuanyu-pd-toolbar button { padding: 0 4px; white-space: nowrap; }
+  .direction-return-side .return-coordinate-fields { gap: 8px; margin: 8px 0 0; }
+  .direction-return-side .return-coordinate-row {
+    grid-template-columns: minmax(74px, 1.15fr) minmax(56px, 0.8fr) auto minmax(68px, 0.9fr) auto;
+    gap: 5px;
+  }
+  .direction-return-side .return-coordinate-row > span:first-child { display: none; }
+  .direction-return-side .return-location-actions { margin-top: 6px; } }
+@media (max-width: 1023px) {
+  .direction-return-result { display: flex; flex-direction: column; }
+  .direction-return-wheel:has(.pc-astro-svg) { aspect-ratio: auto; }
+  .direction-return-moment { order: -2; }
+  .direction-return-method-note { order: -1; } }
+@media (max-width: 767px) {
+  .direction-return-advanced [data-slot="select-trigger"], .direction-return-side .pd-tool-group[aria-label="返照步进控制"] button, .direction-return-side .return-location-actions button {
+    min-height: 44px;
+  }
+  .direction-return-advanced > summary, .direction-return-advanced .return-direct-input > summary, .direction-return .return-mobile-positions > summary {
+    min-height: 44px;
+    padding: 10px 0;
+    box-sizing: border-box;
+  }
+  .direction-givenyear [aria-label="提交流年设置"], .direction-givenyear [aria-label="流年地点选择"], .direction-givenyear [aria-label="流年星盘视图"] [role="tab"] {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  } }
+@media (min-width: 1024px) {
+  .direction-return:has(.reference-wheelart) { grid-template-columns: minmax(0,17fr) minmax(0,7fr); }
+  .direction-return-wheel:has(.reference-wheelart) { height: calc(100vh - 142px); }
+  .direction-return-wheel:has(.reference-wheelart) .pc-astro-wheel-container {
+    background: var(--xy-surface);
+    border-color: var(--xy-border-strong);
+    border-radius: 6px;
+    box-shadow: none;
+  }
+  :root[data-theme="paper"] .direction-return-wheel:has(.reference-wheelart) .pc-astro-wheel-container {
+    background: var(--xy-surface);
+    border-color: var(--xy-border-strong);
+  }
+  .direction-return-wheel:has(.reference-wheelart) .wheel-svg-viewport {
+    width: 100%;
+    height: 100%;
+    @apply max-w-none max-h-none flex-none;
+    aspect-ratio: auto;
+    transform: none;
+  }
+  .direction-return-wheel:has(.reference-wheelart) .wheel-toolbar, .direction-return-wheel:has(.reference-wheelart) .wheel-aspect-legend { display: none; }
+  .direction-return-wheel .reference-wheelart .wheelart-board {
+    width: min(max(900px,86vh),calc(100% - min(44px,7%)),calc(100vh - 126px - min(44px,7%)));
+    height: auto;
+  } }
+.direction-givenyear .givenyear-side, .direction-solar-lunar .return-v3132-side, .givenyear-workbench-overlay .givenyear-side, .return-workbench-overlay .return-v3132-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  color: var(--xy-text);
+}
+.givenyear-settings label, .givenyear-option, .return-v3132-settings label, .return-v3132-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--xy-text-muted);
+  font-size: 12px;
+}
+.givenyear-settings .givenyear-orb, .return-v3132-settings .return-v3132-orb { grid-column: 1 / -1; }
+.givenyear-settings [data-slot="select-trigger"], .return-v3132-settings [data-slot="select-trigger"] { padding-inline: 6px; gap: 4px; }
+.givenyear-settings select, .return-v3132-settings select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 7px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-sm);
+  color: var(--xy-text);
+  background: var(--xy-surface-raised);
+  font: inherit;
+}
+.givenyear-settings select:disabled, .return-v3132-settings select:disabled { opacity: .55; }
+.direction-givenyear .return-coordinate-fields, .direction-solar-lunar .return-coordinate-fields { margin: 0; }
+.direction-givenyear .return-coordinate-row [data-slot="select-trigger"], .direction-solar-lunar .return-coordinate-row [data-slot="select-trigger"] {
+  padding-inline: 5px;
+  gap: 2px;
+}
+.direction-givenyear .return-location-actions, .direction-solar-lunar .return-location-actions { margin-top: 6px; }
+.direction-solar-lunar .direction-return-advanced { margin: 10px 0; }
+.givenyear-workbench-overlay .timed-predictive-content, .return-workbench-overlay .timed-predictive-content { margin-top: 0; }
+.return-workbench-overlay .direction-return-details { margin-top: 12px; }
+.givenyear-timebar {
+  @apply relative grid min-w-0 gap-1 rounded-lg border p-2;
+  color: var(--xy-text);
+  border-color: var(--xy-border);
+  background: var(--xy-surface);
+}
+.givenyear-timebar .civil-time-group {
+  @apply flex flex-wrap items-end gap-1;
+}
+.givenyear-timebar .civil-time-heading { flex: 1 0 100%; }
+.givenyear-timebar .civil-time-heading > span:first-child { font-weight: 600; }
+.givenyear-timebar .civil-time-group > .divination-time-field { flex: 1 1 186px; min-width: 0; }
+.givenyear-timebar .civil-time-group > .civil-time-stepper { flex: 1 1 240px; }
+.givenyear-timebar .givenyear-moment, .givenyear-timebar .givenyear-coordinates {
+  @apply m-0 text-xs tabular-nums;
+  color: var(--xy-text-secondary);
+}
+@media (min-width: 1024px) {
+  .direction-return.direction-givenyear, .direction-return.direction-givenyear:has(.pc-astro-svg), .direction-return.direction-solar-lunar, .direction-return.direction-solar-lunar:has(.pc-astro-svg), .direction-return.direction-solar-lunar:has(.reference-wheelart) {
+    grid-template-columns: var(--xy-workbench-chart-columns, minmax(0, 56fr) minmax(320px, 44fr));
+  }
+  .direction-return.direction-givenyear .direction-return-wheel {
+    --givenyear-wheel-height: max(320px, calc(100dvh - 238px));
+    height: var(--givenyear-wheel-height);
+  }
+  .direction-givenyear .direction-return-wheel .wheel-svg-viewport { width: min(100%, var(--givenyear-wheel-height)); }
+  .direction-solar-lunar .return-coordinate-fields { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .direction-solar-lunar .return-location-actions { grid-column: 1 / -1; } }
+@media (max-width: 767px) {
+  .direction-givenyear .givenyear-workbench-feedback, .direction-solar-lunar .return-workbench-feedback { order: -3; }
+  .givenyear-workbench-overlay .return-coordinate-fields, .return-workbench-overlay .return-coordinate-fields { margin: 0; }
+  .givenyear-workbench-overlay .return-coordinate-row [data-slot="select-trigger"], .return-workbench-overlay .return-coordinate-row [data-slot="select-trigger"] {
+    padding-inline: 5px;
+    gap: 2px;
+    min-height: 44px;
+  }
+  .givenyear-workbench-overlay .return-location-actions, .return-workbench-overlay .return-location-actions { margin-top: 6px; }
+  .givenyear-workbench-overlay .return-location-actions button, .return-workbench-overlay .return-location-actions button { min-height: 44px; }
+  .return-workbench-overlay .direction-return-details .desktop-table-container { display: block; } }
+.direction-return .direction-return-moment {
+  margin: 8px 0 4px;
+  font-size: 12px;
+  color: var(--xy-text-secondary);
+}
+.direction-return .direction-return-method-note {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+.direction-return-lots {
+  margin-top: 12px;
+}
+.direction-return-lots-toggle {
+  display: inline-flex;
+  margin-bottom: 8px;
+}
+.direction-return-second {
+  margin-top: 14px;
+}
+.direction-return-second h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--xy-accent);
+}
+.direction-return-second p {
+  margin: 4px 0;
+  font-size: 12px;
+  color: var(--xy-text-secondary);
+}
+.direction-return .direction-return-advanced-fields {
+  margin-bottom: 12px;
+}
+@media (min-width: 1024px) and (min-height: 700px) {
+  .direction-givenyear .givenyear-side {
+    height: 100%;
+    max-height: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+    gap: 8px;
+    padding-right: 4px;
+  }
+  .givenyear-side .timed-predictive-content { flex: 0 0 auto; min-height: 0; }
+  .direction-solar-lunar .return-v3132-side { height: 100%; max-height: none; overflow-y: auto; padding-right: 4px; }
+  .return-v3132-side .timed-predictive-content { flex: 0 0 auto; min-height: 0; }
+  .givenyear-side .timed-predictive-card, .return-v3132-side .timed-predictive-card { flex: 0 0 auto; min-height: 0; }
+  .givenyear-side .timed-predictive-table-scroll, .return-v3132-side .timed-predictive-table-scroll {
+    max-height: clamp(240px, 36vh, 380px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  } }
+@media (max-width: 639px) {
+  .givenyear-settings select, .direction-givenyear .return-location-actions button, .return-v3132-settings select, .direction-solar-lunar .return-location-actions button {
+    min-height: 44px;
+  } }
+.givenyear-timebar {
+  border-color: var(--xy-hairline);
+  box-shadow: var(--xy-shadow-instrument);
+}
+.givenyear-timebar .givenyear-moment, .givenyear-timebar .givenyear-coordinates {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+@media (max-width: 767px) {
+  .direction-return-side :is(button, select, input:not([type="checkbox"]), [data-slot="select-trigger"]),
+  .givenyear-settings :is(select, [data-slot="select-trigger"]),
+  .return-v3132-settings :is(select, [data-slot="select-trigger"]),
+  .givenyear-timebar :is(button, [role="combobox"]) {
+    min-height: 44px;
+  }
+  .givenyear-timebar .civil-time-group > .divination-time-field,
+  .givenyear-timebar .civil-time-group > .civil-time-stepper {
+    flex: 1 1 min(100%, 240px);
+    max-width: 100%;
+  }
+}
+}

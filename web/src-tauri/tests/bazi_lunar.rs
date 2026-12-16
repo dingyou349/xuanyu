@@ -1,4 +1,4 @@
-use horosa_bazi::bazi_lunar;
+use xuanyu_bazi::bazi_lunar;
 use serde_json::Value;
 use std::sync::OnceLock;
 
@@ -6,11 +6,11 @@ fn oracle() -> &'static Value {
     static DATA: OnceLock<Value> = OnceLock::new();
     DATA.get_or_init(|| {
         use sha2::{Digest,Sha256};
-        let old=include_bytes!("../test-data/bazi-lunar-oracle.json");
+        let old=include_bytes!("../../../rust/xuanyu-shusuan/test-data/bazi-lunar-oracle.json");
         let current=include_bytes!("../test-data/bazi-lunar-current-source-oracle.json");
         let sha=|bytes:&[u8]|Sha256::digest(bytes).iter().map(|b|format!("{b:02x}")).collect::<String>();
         assert_eq!(sha(old),"1cf845acb449c53f2abcfc8a6f9bbaec03601783c0b4186e4323d9c9be0cb59e");
-        assert_eq!(sha(current),"1bbf73616fa8ed09ea9bcfe18e1059d53c82a52cca1834e9dde463c7c952f658");
+        assert_eq!(sha(current),"ab5bb92bbee7828ec6aa16dcc5e8e3ef4c6c255d1bd1a8b2e721d0a97be1261e");
         let old:Value=serde_json::from_slice(old).unwrap();let current:Value=serde_json::from_slice(current).unwrap();
         let a=old["cases"].as_array().unwrap();let b=current["cases"].as_array().unwrap();
         assert_eq!(a.len(),958);assert_eq!(b.len(),958);

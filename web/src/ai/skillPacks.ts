@@ -2,7 +2,7 @@ import {SKILL_MAX_TRIGGERS,SKILL_MAX_TEMPLATE,SKILL_MAX_SYSTEM_PROMPT} from './s
 import { findCommand } from './commands';
 import { createAiWorkspaceId } from './aiWorkspaceStore';
 
-export const SKILL_PACK_KEY = 'horosa.ai.skills.v1';
+const SKILL_PACK_KEY = 'xuanyu.ai.skills.v1';
 export type SkillRequirement = 'any' | 'chart' | 'two-charts' | 'timepoint';
 export interface SkillArg { name: string; label: string; default: string; type?: 'year' }
 export interface SkillDefinition {
@@ -140,9 +140,20 @@ function normalizeYear(value: string, now: Date): string {
 export function exportSkillPack(pack: SkillPack): string {
   return JSON.stringify({ format: 'horosa-skill', version: 1, pack: { name: pack.name, skill: pack.skill, defaultTechniqueKeys: pack.skill.techniqueKeys, defaultSystemPrompt: pack.systemPrompt || '', materials: [] } }, null, 2);
 }
+interface ImportedSkillPackPayload {
+  format?: unknown;
+  version?: unknown;
+  pack?: {
+    skill?: unknown;
+    name?: string;
+    defaultTechniqueKeys?: string[];
+    defaultSystemPrompt?: unknown;
+  };
+}
+
 export function parseSkillImport(contents: string, existing: SkillPack[]): SkillPack {
   if (contents.length > 100000) throw Error('技能文件过大。');
-  let data: any; try { data = JSON.parse(contents); } catch { throw Error('技能文件不是有效 JSON。'); }
+  let data: ImportedSkillPackPayload; try { data = JSON.parse(contents) as ImportedSkillPackPayload; } catch { throw Error('技能文件不是有效 JSON。'); }
   if (data?.format !== 'horosa-skill' || !data.pack || typeof data.pack !== 'object') throw Error('不是可识别的技能包文件。');
   if (data.version !== undefined && data.version !== 1) throw Error('不支持此技能文件版本。');
   const skill = normalizeSkill(data.pack.skill); const name = text(data.pack.name, 120);
@@ -151,7 +162,7 @@ export function parseSkillImport(contents: string, existing: SkillPack[]): Skill
   if (previous && previous.skill.version >= skill.version) throw Error('同名技能版本不低于导入版本，未覆盖。');
   if (Array.isArray(data.pack.defaultTechniqueKeys) && data.pack.defaultTechniqueKeys.length > 12) throw Error('技能技法超过 12 个。');
   const rawSkill = data.pack.skill as SkillDefinition;
-  const rawPack: SkillPack = { id: previous?.id || createAiWorkspaceId('skill'), name: data.pack.name,
+  const rawPack: SkillPack = { id: previous?.id || createAiWorkspaceId('skill'), name: data.pack.name || name,
     skill: { ...rawSkill, techniqueKeys: Array.isArray(data.pack.defaultTechniqueKeys) && data.pack.defaultTechniqueKeys.length ? data.pack.defaultTechniqueKeys : rawSkill.techniqueKeys || [] },
     systemPrompt: typeof data.pack.defaultSystemPrompt === 'string' ? data.pack.defaultSystemPrompt : '',
     history: previous ? [...previous.history, previous.skill].slice(-5) : [] };

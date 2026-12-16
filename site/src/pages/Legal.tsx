@@ -3,17 +3,18 @@ import type { Locale, SiteCopy } from "../content/types";
 import { ExternalIcon } from "../components/Icons";
 import { PageHero } from "../components/PageHero";
 import { TOC } from "../components/TOC";
+import "./Docs.css";
 
 interface Props {
   locale: Locale;
   copy: SiteCopy;
 }
 
-export function Legal({ locale, copy }: Props) {
+export function Legal({ copy }: Props) {
   const page = copy.legal;
   return (
     <div className="page page--legal">
-      <PageHero eyebrow={page.eyebrow} title={page.title} lead={page.lead} index="07">
+      <PageHero eyebrow={page.eyebrow} title={page.title} lead={page.lead}>
         <p className="legal-updated">
           {page.updatedLabel}: <time dateTime={SITE_LAST_UPDATED}>{SITE_LAST_UPDATED}</time>
         </p>
@@ -28,21 +29,28 @@ export function Legal({ locale, copy }: Props) {
 
         <article className="doc-body doc-body--legal">
           {page.sections.map((section, index) => (
-            <section key={section.id} id={section.id} className="legal-section" aria-labelledby={`legal-${section.id}-title`}>
+            <section
+              key={section.id}
+              id={section.id}
+              className="legal-section"
+              aria-labelledby={`legal-${section.id}-title`}
+            >
               <div className="legal-section__head">
-                <span>{String(index + 1).padStart(2, "0")}</span>
+                <span className="doc-section__index">{String(index + 1).padStart(2, "0")}</span>
                 <h2 id={`legal-${section.id}-title`}>{section.title}</h2>
               </div>
-              {section.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-              {section.bullets ? (
-                <ul className="legal-bullets">
-                  {section.bullets.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              ) : null}
+              <div className="doc-prose">
+                {section.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+                {section.bullets ? (
+                  <ul className="legal-bullets">
+                    {section.bullets.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
             </section>
           ))}
 

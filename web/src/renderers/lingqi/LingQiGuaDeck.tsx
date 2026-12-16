@@ -23,13 +23,37 @@ const CATEGORY_KEYWORDS: Record<string, string[]> = {
   lawsuit: ["官事", "讼", "狱", "囚", "系者", "刑"], home: ["家宅", "居家", "居宅", "宅", "移徙", "起造", "门户"],
 };
 
+interface SanCaiLayer {
+  key: string;
+  label: string;
+  role: string;
+  realm: string;
+  value: number;
+  xing: string;
+}
+
+interface SanCaiRelation {
+  between: string;
+  kind: string | null;
+  label: string;
+  gloss: string;
+}
+
+interface SanCaiStructure {
+  layers: SanCaiLayer[];
+  relations: SanCaiRelation[];
+  yang: number;
+  yin: number;
+  tendency: string;
+}
+
 export function LingQiGuaDeck({ guaData, activeTab, setActiveTab, counts, visible, textMode, category, timeRows, wuDay, conclusionText }: {
   guaData: GuaInfo | null; activeTab: LingQiTab; setActiveTab: (tab: LingQiTab) => void;
   counts: number[]; visible: LingQiVisibility; textMode: "simplified" | "original"; category: string;
   timeRows: { label: string; value: string }[]; wuDay: boolean; conclusionText: string;
 }) {
   const t = (value: string) => textMode === "simplified" ? lingqiToSimp(value) : value;
-  const structure = guaData ? sanCaiOf(counts) : null;
+  const structure: SanCaiStructure | null = guaData ? (sanCaiOf(counts) as SanCaiStructure) : null;
   const card = (title: string, text: ReactNode, poetry = false) => <InspectorSection title={title} key={title}>
     <div className={poetry ? "lingqi-poetry" : "lingqi-reading-prose"}>{text || "本卦原书无此项内容。"}</div>
   </InspectorSection>;
@@ -68,8 +92,8 @@ export function LingQiGuaDeck({ guaData, activeTab, setActiveTab, counts, visibl
             {guaData.note && <p className="lingqi-reading-note">原书小注：{guaData.note}</p>}
           </InspectorSection>
           <InspectorSection title="三才结构" description="刘基后序口径">
-            {structure.layers.map((layer: any) => <KeyValueRow key={layer.label} label={<>{layer.label} {layer.role} · {layer.realm}</>} value={<>{layer.value} 枚 · {t(layer.xing)}</>} />)}
-            {structure.relations.filter((relation: any) => relation.kind).map((relation: any) => <p className="lingqi-reading-note" key={relation.between}>{relation.between} 成 {t(relation.label)} —— {t(relation.gloss)}</p>)}
+            {structure.layers.map((layer) => <KeyValueRow key={layer.label} label={<>{layer.label} {layer.role} · {layer.realm}</>} value={<>{layer.value} 枚 · {t(layer.xing)}</>} />)}
+            {structure.relations.filter((relation) => relation.kind).map((relation) => <p className="lingqi-reading-note" key={relation.between}>{relation.between} 成 {t(relation.label)} —— {t(relation.gloss)}</p>)}
             <p className="lingqi-reading-note">阳数 {structure.yang} 层 · 阴数 {structure.yin} 层 {t(structure.tendency)}</p>
           </InspectorSection>
           <InspectorSection title="占时">

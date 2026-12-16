@@ -3,13 +3,30 @@
  * northPointOf, greatCircleThrough and CIRCLE_KIND_RENDER.
  * Pure functions make the geometry testable without a WebGL context.
  */
+import {
+  LABEL_SPOT_CANDIDATES,
+  LABEL_SPOT_CLEAR,
+  pickLabelSpot,
+  pointObstacles,
+  type PdLabelPointsInput,
+  type PdLabelSpotPoint,
+} from "./pdLabelSpot";
+export {
+  LABEL_SPOT_CANDIDATES,
+  LABEL_SPOT_CLEAR,
+  pickLabelSpot,
+  pointObstacles,
+  type PdLabelPointsInput,
+  type PdLabelSpotPoint,
+};
+
 export type Vec3={x:number;y:number;z:number};
 export type EqPoint={ra:number;decl:number};
 export type PrimaryCircleType=
  "horizon-east"|"meridian"|"prime-vertical"|"position-circle"|
  "ecliptic-meridian"|"hour-circle"|"sampled";
 const rad=(v:number)=>v*Math.PI/180;
-export const norm360=(v:number)=>(v%360+360)%360;
+const norm360=(v:number)=>(v%360+360)%360;
 export const spherical=(ra:number,decl:number):Vec3=>({
  x:Math.cos(rad(decl))*Math.cos(rad(ra)),
  y:Math.sin(rad(decl)),
@@ -51,7 +68,7 @@ export function originalEquatorialHourCircles():Vec3[][]{
   return {x:w.x*Math.sin(a),y:Math.cos(a),z:w.z*Math.sin(a)};
  }));
 }
-export const ORIGINAL_EQUATOR_DECLINATIONS=[-60,-30,30,60] as const;
+const ORIGINAL_EQUATOR_DECLINATIONS=[-60,-30,30,60] as const;
 export function originalEquatorialDeclinationCircles():Vec3[][]{
  return ORIGINAL_EQUATOR_DECLINATIONS.map(decl=>
   Array.from({length:121},(_,i)=>spherical(i*3,decl)));
@@ -89,12 +106,21 @@ export const northOf=(armc:number,phi:number)=>
  normalize(cross(zenithOf(armc,phi),eastOf(armc)));
 /** Fixed observer-frame labels from PDSphereEngine._buildHorizonFrame.
  * Positions are unit vectors; the renderer applies the source's radial offsets. */
-export function originalPrimaryFrameAnnotations(armc:number,phi:number){
+export function originalEclipticLabelLon(trueEps:number,points?:PdLabelPointsInput):number{
+ const eclUnit=(deg:number)=>originalEclipticPoint(deg,trueEps);
+ return pickLabelSpot(eclUnit,[...pointObstacles(points),eclUnit(0),eclUnit(180)],100);
+}
+export function originalEquatorLabelRa(armc:number,points?:PdLabelPointsInput):number{
+ const obs=[...pointObstacles(points),spherical(0,0),spherical(180,0)];
+ if(Number.isFinite(armc))obs.push(spherical(armc+90,0),spherical(armc-90,0));
+ return pickLabelSpot(deg=>spherical(deg,0),obs,100);
+}
+export function originalPrimaryFrameAnnotations(armc:number,phi:number,points?:PdLabelPointsInput){
  const zen=zenithOf(armc,phi),east=eastOf(armc),north=northOf(armc,phi);
  if(!north)return [];
  const mid=(a:Vec3,b:Vec3)=>normalize({x:a.x+b.x,y:a.y+b.y,z:a.z+b.z})!;
  return [
-  {text:"天赤道",point:spherical(100,0),layer:"equator" as const,color:"#7fb2e0"},
+  {text:"天赤道",point:spherical(originalEquatorLabelRa(armc,points),0),layer:"equator" as const,color:"#7fb2e0"},
   {text:"天顶",point:zen,layer:"meridian" as const,color:"#d7e3f4",mark:true},
   {text:"东点",point:east,layer:"primeVertical" as const,color:"#d7e3f4",mark:true},
   {text:"北点",point:north,layer:"horizon" as const,color:"#d7e3f4",mark:true},
@@ -172,7 +198,7 @@ export function primaryPositionCircle(kind:PrimaryCircleType,armc:number,
 }
 /** Windows pdSphereMath.greatCircleThrough with identical cross order. */
 export type OriginalGreatBasis={u:Vec3;w:Vec3;n:Vec3};
-export function originalGreatCircleBasis(a:Vec3,b:Vec3):OriginalGreatBasis|null{
+function originalGreatCircleBasis(a:Vec3,b:Vec3):OriginalGreatBasis|null{
  const n=normalize(cross(a,b));
  if(!n)return null;
  const u=normalize(a);

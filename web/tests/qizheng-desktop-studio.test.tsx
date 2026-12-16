@@ -5,8 +5,10 @@ import * as bridge from "../src/platform/tauriBridge";
 import { guolaoFullFixture } from "./fixtures/qizheng-full-v3132-fixture";
 import { QiZhengStudio } from "../src/renderers/qizheng/QiZhengStudio";
 import { QiZhengMoiraWheel } from "../src/renderers/qizheng/QiZhengMoiraWheel";
+import { QiZhengClassicWheel } from "../src/renderers/qizheng/QiZhengClassicWheel";
 import { QiZhengSettingsSidebar } from "../src/renderers/qizheng/QiZhengSettingsSidebar";
 import { QiZhengMoiraPanel } from "../src/renderers/qizheng/QiZhengMoiraPanel";
+import { geoCaption } from "../src/renderers/qizheng/qizhengWheelCaptions";
 import { QIZHENG_DISPLAY_KEY, readQizhengDisplay } from "../src/renderers/qizheng/qizhengDisplayStore";
 import {
   deriveGuolaoMasters,
@@ -17,11 +19,17 @@ import {
   guolaoShenShaTip,
 } from "../src/renderers/qizheng/qizhengMoiraTables";
 import { applyThemeCssVariables } from "../src/theme/themeConfig";
+import { APP_THEMES } from "../src/design/tokens";
+import { resolveThemeCssToken } from "./helpers/cssThemeTokens";
 import { collectMountedAiSnapshots } from "../src/ai/snapshotRegistry";
 
 afterEach(() => {
   vi.restoreAllMocks();
   localStorage.removeItem(QIZHENG_DISPLAY_KEY);
+  localStorage.removeItem("xuanyu:qizheng-view-mode");
+  localStorage.removeItem("xuanyu:qizheng-pin-settings");
+  localStorage.removeItem("xuanyu.studio.qizheng.viewMode");
+  localStorage.removeItem("xuanyu.studio.qizheng.pinnedSidebar");
 });
 
 describe("七政四余 (果老星宗) PC 星阙端 移植还原测试集", () => {
@@ -82,8 +90,8 @@ describe("七政四余 (果老星宗) PC 星阙端 移植还原测试集", () =>
     });
     expect(facts.masters.lifeMaster).toBeDefined();
     expect(facts.helperRows.length).toBeGreaterThan(0);
-    expect(facts.limits).toBeDefined();
-    expect(facts.limits.items.length).toBeGreaterThan(0);
+    expect(facts.limits).not.toBeNull();
+    expect(facts.limits?.items.length).toBeGreaterThan(0);
   });
 
   it("2. 算法层：洞微大限、小限与童限纯前端计算验证", () => {
@@ -156,6 +164,9 @@ describe("七政四余 (果老星宗) PC 星阙端 移植还原测试集", () =>
     expect(date).toHaveAttribute("data-solid-glass", "field");
     fireEvent.change(date, { target: { value: "2000-01-02" } });
     expect(handleFieldsChange).toHaveBeenCalledWith({ date: "2000-01-02" });
+
+    // 切换到「全部」段验证仪制与显示选项完整可见
+    fireEvent.click(screen.getByRole("tab", { name: "全部" }));
     expect(screen.getByRole("button", { name: /^日 · / })).toHaveAttribute("data-size", "field");
 
     // 宿度制选择器检查
@@ -196,29 +207,32 @@ describe("七政四余 (果老星宗) PC 星阙端 移植还原测试集", () =>
     expect(screen.getByText("命身与限度")).toBeDefined();
 
     // 切换到 [星度]
-    fireEvent.click(screen.getByText("星度"));
+    fireEvent.click(screen.getByRole("tab", { name: "星度" }));
     expect(screen.getByText("本命星点动态（庙旺所属 · 速度）")).toBeDefined();
 
-    // 切换到 [宫限]
-    fireEvent.click(screen.getByText("宫限"));
+    // 切换到 [宫限]（先选主类 宫限流年）
+    fireEvent.click(screen.getByRole("tab", { name: "宫限流年" }));
+    fireEvent.click(screen.getByRole("tab", { name: "宫限" }));
     expect(screen.getByText("十二宫位与分野")).toBeDefined();
 
-    // 切换到 [神煞]
-    fireEvent.click(screen.getByText("神煞"));
+    // 切换到 [神煞]（先选主类 神煞宿度）
+    fireEvent.click(screen.getByRole("tab", { name: "神煞宿度" }));
+    fireEvent.click(screen.getByRole("tab", { name: "神煞" }));
     expect(screen.getByText("神煞全表（吉 / 凶 / 平）")).toBeDefined();
 
-    // 切换到 [格局]（星阙同款：只列本盘命中）
-    fireEvent.click(screen.getByText("格局"));
+    // 切换到 [格局]（先选主类 格局相位）
+    fireEvent.click(screen.getByRole("tab", { name: "格局相位" }));
+    fireEvent.click(screen.getByRole("tab", { name: "格局" }));
     expect(screen.getByText("政余格局")).toBeDefined();
     expect(screen.queryByText(/条文参考/)).toBeNull();
     expect(screen.queryByText(/未接线（本盘格局自动判定尚未接入真实算法/)).toBeNull();
 
     // 切换到 [相位]
-    fireEvent.click(screen.getByText("相位"));
+    fireEvent.click(screen.getByRole("tab", { name: "相位" }));
     expect(screen.getByText("曜间相位列表（容许度误差）")).toBeDefined();
   });
 
-  it("6. 三栏专业工作台整体架构与联动验证", async () => {
+  it("6. 双模式全景工作台整体架构与联动验证", async () => {
     vi.spyOn(bridge, "calculateChartNative").mockResolvedValue({ result: guolaoFullFixture(mockChart.result.qizheng.chart.objects) } as any);
     const handleRecalculate = vi.fn();
     const { container } = render(
@@ -229,16 +243,16 @@ describe("七政四余 (果老星宗) PC 星阙端 移植还原测试集", () =>
       />
     );
 
-    // 检查三栏主体
-    expect(container.querySelector(".qizheng-sidebar-pane")).toBeDefined();
-    expect(container.querySelector(".qizheng-wheel-stage-pane")).toBeDefined();
-    expect(container.querySelector(".qizheng-deck-pane")).toBeDefined();
+    // 检查双栏主体与紧贴盘底流年条
+    expect(container.querySelector(".qizheng-command-bar")).toBeTruthy();
+    expect(container.querySelector(".qizheng-board-stage")).toBeTruthy();
+    expect(container.querySelector(".qizheng-reading-deck")).toBeTruthy();
 
-    // 检查快捷徽章
+    // 检查顶栏命度徽章（两位小数）
     expect(await screen.findByText(/胃土 7\.00°/)).toBeDefined();
 
-    // 检查年份步进
-    const plusYearBtn = screen.getByText("›");
+    // 检查年份步进（紧贴盘底流年条）
+    const plusYearBtn = screen.getByRole("button", { name: "下一流年" });
     fireEvent.click(plusYearBtn);
   });
 
@@ -263,10 +277,15 @@ describe("七政四余 (果老星宗) PC 星阙端 移植还原测试集", () =>
       params: expect.objectContaining({ date: mockChart.params.date }),
       transitChartObj: expect.objectContaining({ chart: expect.any(Object) }),
     })));
+    // 切换至专业研盘（自动展开全环双神煞环与专业右栏）
+    fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
     const rings = container.querySelector(".moira-star-tables");
     expect(rings).toHaveTextContent("天刑");
     expect(rings).toHaveTextContent("阴杀");
-    fireEvent.click(screen.getByRole("button", { name: "神煞与容许度筛选" }));
+    fireEvent.click(screen.getByRole("button", { name: "七政参数设置" }));
+    const drawer = await screen.findByRole("dialog", { name: "七政参数设置抽屉" });
+    fireEvent.click(within(drawer).getByRole("tab", { name: "显示" }));
+    fireEvent.click(within(drawer).getByRole("button", { name: "神煞与容许度筛选" }));
     const dialog = await screen.findByRole("dialog", { name: "盘面显示与神煞筛选" });
     const natal = within(within(dialog).getByRole("group", { name: "本命神煞" }));
     const transit = within(within(dialog).getByRole("group", { name: "流年神煞" }));
@@ -284,6 +303,7 @@ describe("七政四余 (果老星宗) PC 星阙端 移植还原测试集", () =>
     expect(rings).toHaveTextContent("天刑");
     fireEvent.click(within(dialog).getByRole("radio", { name: "子平称谓" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "完成" }));
+    fireEvent.click(within(drawer).getByRole("button", { name: "关闭抽屉" }));
     fireEvent.click(screen.getByRole("tab", { name: "星度" }));
     for (const name of ["本命年曜", "流年年曜"]) {
       const section = within(screen.getByRole("region", { name }));
@@ -323,7 +343,7 @@ describe("七政四余 (果老星宗) PC 星阙端 移植还原测试集", () =>
         result={mockChart.result}
       />
     );
-    await waitFor(() => expect(c2.querySelector(".horosa-guolao-moira-pick-wheel")).toBeTruthy());
+    await waitFor(() => expect(c2.querySelector(".xuanyu-guolao-moira-pick-wheel")).toBeTruthy());
     expect(screen.getByRole("heading", { name: "天星择日" })).toBeDefined();
     expect(screen.getByRole("img", { name: "Moira天星择日盘" })).toBeDefined();
     unmountPick();
@@ -339,7 +359,7 @@ describe("七政四余 (果老星宗) PC 星阙端 移植还原测试集", () =>
         result={mockChart.result}
       />
     );
-    expect(c3.querySelector(".horosa-qizheng-vertical-wheel")).toBeTruthy();
+    expect(c3.querySelector(".qizheng-vertical-wheel")).toBeTruthy();
     expect(screen.getByText(/坚七政 · 四兽周天盘/)).toBeDefined();
   });
 
@@ -352,18 +372,22 @@ describe("七政四余 (果老星宗) PC 星阙端 移植还原测试集", () =>
       document.body.appendChild(containerEl);
       applyThemeCssVariables(theme, containerEl);
 
-      // 验证七政核心 CSS 变量成功注入
-      expect(containerEl.style.getPropertyValue("--horosa-bg-root")).toBeDefined();
-      expect(containerEl.style.getPropertyValue("--horosa-astro-gold")).toBeDefined();
-      expect(containerEl.style.getPropertyValue("--moira-bg")).toBeDefined();
-      expect(containerEl.style.getPropertyValue("--classic-board-bg")).toBeDefined();
-      expect(containerEl.style.getPropertyValue("--qz-bg-panel")).toBeDefined();
+      // 验证七政核心纯 CSS 令牌可正确解析
+      expect(resolveThemeCssToken(containerEl, "--horosa-bg-root")).toBeTruthy();
+      expect(resolveThemeCssToken(containerEl, "--horosa-astro-gold")).toBeTruthy();
+      expect(resolveThemeCssToken(containerEl, "--moira-bg")).toBeTruthy();
+      expect(resolveThemeCssToken(containerEl, "--classic-board-bg")).toBeTruthy();
+      expect(resolveThemeCssToken(containerEl, "--qizheng-bg-panel")).toBeTruthy();
 
       if (theme === "moonlit") {
+        expect(containerEl.getAttribute("data-theme")).toBe("paper");
+        expect(containerEl.getAttribute("data-horosa-appearance")).toBe("light");
         expect(containerEl.style.getPropertyValue("color-scheme")).toBe("light");
-        expect(containerEl.style.getPropertyValue("--moira-bg")).toBe("#ffffff");
-        expect(containerEl.style.getPropertyValue("--classic-board-bg")).toBe("#ffffff");
+        expect(resolveThemeCssToken(containerEl, "--moira-bg")).toBe(APP_THEMES.paper.colors.surfaceRaised);
+        expect(resolveThemeCssToken(containerEl, "--classic-board-bg")).toBe(APP_THEMES.paper.colors.surfaceRaised);
       } else {
+        expect(containerEl.getAttribute("data-theme")).toBe("ink");
+        expect(containerEl.getAttribute("data-horosa-appearance")).toBe("dark");
         expect(containerEl.style.getPropertyValue("color-scheme")).toBe("dark");
       }
 
@@ -411,6 +435,135 @@ describe("七政四余 (果老星宗) PC 星阙端 移植还原测试集", () =>
       id: "qizhengkin.chart", text: result.snapshot,
     }));
     expect(western).not.toHaveBeenCalled();
+  });
+
+  it("简明解读四标签、点击星盘弹出停靠读星卡与专业模式三档环层切换", async () => {
+    vi.spyOn(bridge, "calculateChartNative").mockResolvedValue({
+      result: guolaoFullFixture(mockChart.result.qizheng.chart.objects.map((o) => ({ ...o, ra: o.lon }))),
+    } as any);
+    const { container } = render(<QiZhengStudio chart={mockChart} result={mockChart.result} />);
+    await waitFor(() => expect(container.querySelector(".xuanyu-guolao-moira-wheel")).toBeTruthy());
+
+    // 默认简明解读：命度画像 + 恩难仇用罗盘
+    expect(screen.getByTestId("qizheng-plain-deck")).toBeVisible();
+    expect(screen.getByText("恩难仇用 · 四大星曜角色罗盘")).toBeVisible();
+
+    // 切换其余 3 个小白标签并展开 1 分钟术语词典
+    fireEvent.click(screen.getByRole("tab", { name: "星曜格局" }));
+    expect(screen.getByText("高频宫位速查")).toBeVisible();
+    fireEvent.click(screen.getByRole("tab", { name: "大限流年" }));
+    expect(screen.getByRole("button", { name: "一键对齐今年流年" })).toBeVisible();
+    fireEvent.click(screen.getByRole("tab", { name: "问策指南" }));
+    fireEvent.click(screen.getByRole("button", { name: /1 分钟看懂七政四余/ }));
+    expect(screen.getByText("七政与四余")).toBeVisible();
+
+    // 点击圆盘星曜触发停靠释义卡并高亮相位
+    const sunNode = container.querySelector('[data-qizheng-planet="Sun"]:not([data-qizheng-transit]) .moira-hover-zone') as Element;
+    expect(sunNode).toBeTruthy();
+    fireEvent.click(sunNode);
+    const inspector = screen.getByTestId("qizheng-inspector-card");
+    expect(inspector).toBeVisible();
+    expect(inspector).toHaveTextContent("太阳");
+    expect(within(inspector).getByRole("button", { name: /AI 深解此曜/ })).toBeVisible();
+    fireEvent.click(within(inspector).getByRole("button", { name: "关闭七政释义卡" }));
+    expect(screen.queryByTestId("qizheng-inspector-card")).toBeNull();
+
+    // 切换专业研盘：三档环层快切（净盘 / 标准 / 全环）与格局内嵌档位滑块
+    fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
+    expect(container.querySelector(".qizheng-studio")).toHaveAttribute("data-qizheng-density", "full");
+    fireEvent.click(screen.getByRole("radio", { name: "净盘" }));
+    expect(container.querySelector(".qizheng-studio")).toHaveAttribute("data-qizheng-density", "clean");
+    fireEvent.click(screen.getByRole("tab", { name: "格局相位" }));
+    expect(screen.getByText("格局档位")).toBeVisible();
+  });
+
+  it("四角经纬度保留两位小数，经典原盘中宫展示姓名、经纬度与两位小数命度", () => {
+    expect(geoCaption({ longitude: 120.16666666666667, latitude: 30.25123456789 })).toBe("经:120.17°E 纬:30.25°N");
+    const { container } = render(
+      <QiZhengClassicWheel
+        chartName="西湖样例"
+        rootValue={{ solarDate: "2000-01-01", solarTime: "12:00:00", chart: { mingDuMansion: "井木", mingDuDegree: 31.687820554603625 } }}
+        chart={{ mingDuMansion: "井木", mingDuDegree: 31.687820554603625 }}
+        params={{ longitude: 120.16666666666667, latitude: 30.25123456789 }}
+      />,
+    );
+    const text = container.textContent || "";
+    expect(text).toContain("西湖样例");
+    expect(text).toContain("120.17°E");
+    expect(text).toContain("30.25°N");
+    expect(text).toContain("31.69°");
+    expect(text).not.toContain("31.687820554603625");
+  });
+
+  it("全盘式深度适配：顶栏随盘快切（方/圆盘、地平/黄道、本命/流时）与经典圆盘/坚七政点击联动停靠卡", async () => {
+    vi.spyOn(bridge, "calculateChartNative").mockResolvedValue({
+      result: guolaoFullFixture(mockChart.result.qizheng.chart.objects.map((o) => ({ ...o, ra: o.lon }))),
+    } as any);
+
+    // 1) 经典原盘：顶栏提供「方盘 | 圆盘」快切，且圆盘支持点击星曜弹出停靠详情卡并展示姓名与经纬
+    const { container: cClassic, unmount: uClassic } = render(
+      <QiZhengStudio
+        chart={{ ...mockChart, name: "钱塘测试", params: { ...mockChart.params, chartStyle: "classic" } }}
+        result={mockChart.result}
+      />,
+    );
+    await waitFor(() => expect(cClassic.querySelector(".classic-square-board")).toBeTruthy());
+    expect(screen.getByRole("combobox", { name: "星盘样式快切" })).toBeVisible();
+    fireEvent.click(screen.getByRole("radio", { name: "圆盘" }));
+    await waitFor(() => expect(cClassic.querySelector(".classic-circle-board")).toBeTruthy());
+    expect(cClassic.textContent).toContain("钱塘测试");
+    expect(cClassic.textContent).toContain("116.40°E");
+    const circleSun = cClassic.querySelector('.classic-circle-planet[data-id="Sun"]') as Element;
+    expect(circleSun).toBeTruthy();
+    fireEvent.click(circleSun);
+    const classicInspector = screen.getByTestId("qizheng-inspector-card");
+    expect(classicInspector).toBeVisible();
+    expect(classicInspector).toHaveTextContent("太阳");
+    uClassic();
+
+    // 2) 天星择日：顶栏提供「地平 | 黄道」快切
+    const { unmount: uPick } = render(
+      <QiZhengStudio
+        chart={{ ...mockChart, params: { ...mockChart.params, chartStyle: "pick" } }}
+        result={mockChart.result}
+      />,
+    );
+    await waitFor(() => expect(screen.getByRole("radio", { name: "地平" })).toBeVisible());
+    expect(screen.getByRole("radio", { name: "黄道" })).toBeVisible();
+    uPick();
+
+    // 3) 坚七政：顶栏提供「本命 | 流时」快切，盘底提供流时模式条，点击盘面星曜弹出停靠卡且断语含 AI 深解
+    const kinResult = {
+      dateStr: "1990-05-18", timeStr: "10:00:00", gender: "男", timezone: 8,
+      qizheng: {
+        chart: { mingGongBranchName: "午", limingText: "95.88°", midheavenText: "27.65°", mingDuMansion: "井木", mingDuDegree: 12.3456789 },
+        bazi: { year_pillar: "庚午", month_pillar: "辛巳", day_pillar: "癸未", hour_pillar: "丁巳" },
+        planets: [{ name: "太阳", longitude: 56.8859, signDegree: 26.88, mansionText: "毕12.00°", status: "顺行" }],
+        houses: [{ index: 0, name: "命宫", branch: 6, branchName: "午" }],
+        shensha: { branchMap: { 子: ["岁驾"] } },
+        dasha: { currentIndex: 0, periods: [{ branch: 5, start_year: 2009 }], current: { palace_name: "财帛宫", start_age: 19, end_age: 38, lord: "水星" } },
+        zhangguo: { readings: [{ star: "日", branch: "午", reading_type: "合格", description: "日居午位" }] },
+      },
+      sections: [
+        { title: "起盘", rows: [{ label: "命宫地支", value: "午" }] },
+        { title: "张果断语", rows: [{ label: "日临午", value: "合格｜日居午位，正阳得地" }] },
+      ],
+      snapshot: "[坚七政]\n命宫地支：午",
+    };
+    const { container: cKin } = render(
+      <QiZhengStudio
+        chart={{ ...mockChart, params: { ...mockChart.params, chartStyle: "qizhengkin" }, result: kinResult }}
+        result={kinResult}
+      />,
+    );
+    expect(screen.getByRole("radio", { name: "流时" })).toBeVisible();
+    expect(screen.getByRole("group", { name: "坚七政流时模式" })).toBeVisible();
+    const kinPlanet = cKin.querySelector(".qizheng-wheel-planets > g") as Element;
+    expect(kinPlanet).toBeTruthy();
+    fireEvent.click(kinPlanet);
+    expect(screen.getByTestId("qizheng-inspector-card")).toHaveTextContent("太阳");
+    fireEvent.click(screen.getByRole("tab", { name: "断语" }));
+    expect(within(screen.getByRole("tabpanel", { name: "断语" })).getByRole("button", { name: "AI 深解" })).toBeVisible();
   });
 });
 

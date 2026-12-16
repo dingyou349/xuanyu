@@ -1,0 +1,321 @@
+@layer components {
+/* ==========================================================================
+   Engine 3: 极简 5 类 Apple 通用几何原语兜底骨架 (wheel / grid / table / cards / reading)
+   复用 skeleton.css 唯一 oklab 令牌与 SwiftUI 静谧同相呼吸
+   ========================================================================== */
+
+.technique-skeleton {
+  box-sizing: border-box;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(14px, 2vw, 24px);
+  background-color: var(--xy-skel-surface);
+  border: 1px solid var(--xy-skel-border);
+  border-radius: var(--xy-radius-lg);
+}
+
+.technique-skeleton *,
+.technique-skeleton *::before,
+.technique-skeleton *::after {
+  box-sizing: border-box;
+}
+
+.technique-skeleton__body {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  opacity: 0;
+  animation: xy-skel-appear 180ms var(--xy-ease-snap, ease-out) 120ms forwards;
+}
+
+.technique-skeleton[data-skeleton-preview="true"] .technique-skeleton__body {
+  opacity: 1;
+  animation: none;
+}
+
+.technique-skeleton__body--workbench {
+  grid-template-columns: minmax(140px, 0.62fr) minmax(0, 2fr) minmax(170px, 0.85fr);
+}
+
+.technique-skeleton__body--sidebar {
+  grid-template-columns: minmax(150px, 0.58fr) minmax(0, 2fr);
+}
+
+.technique-skeleton__stage {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  min-height: 320px;
+  padding: 16px;
+  border: 1px solid var(--xy-skel-border);
+  border-radius: var(--xy-radius-md);
+  background-color: var(--xy-surface-sunken);
+}
+
+.technique-skeleton__stage--wheel {
+  place-items: center;
+  align-content: center;
+}
+
+.technique-skeleton[data-skeleton-scope="stage"] {
+  align-self: start;
+}
+
+.technique-skeleton[data-skeleton-scope="stage"] .technique-skeleton__stage {
+  padding: 8px;
+  border: 0;
+  background-color: transparent;
+}
+
+/* 共享侧栏与原子行 */
+.xy-skel-aside,
+.xy-skel-inspector {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-width: 0;
+}
+
+.xy-skel-field,
+.xy-skel-reading-block {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
+.xy-skel-field b {
+  display: block;
+  height: 34px;
+  border-radius: var(--xy-radius-sm);
+  background-color: var(--xy-skel-tone);
+}
+
+.xy-skel-tabs {
+  display: flex;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--xy-skel-border);
+}
+
+.xy-skel-tabs i {
+  width: 26%;
+  height: 22px;
+  border-radius: var(--xy-radius-full);
+  background-color: var(--xy-skel-tone-subtle);
+}
+
+.xy-skel-line {
+  display: block;
+  width: 100%;
+  height: 10px;
+  border-radius: var(--xy-radius-full);
+  background-color: var(--xy-skel-tone);
+}
+
+.xy-skel-line--title {
+  width: 44%;
+  height: 13px;
+  background-color: var(--xy-skel-tone-strong);
+}
+
+.xy-skel-line--short {
+  width: 68%;
+}
+
+/* Primitive 1: Wheel */
+.xy-skel-wheel {
+  display: grid;
+  place-items: center;
+  width: min(100%, 380px);
+  aspect-ratio: 1;
+  border: 12px solid var(--xy-skel-tone-strong);
+  border-radius: 50%;
+}
+
+.xy-skel-wheel > i,
+.xy-skel-wheel > span {
+  grid-area: 1 / 1;
+  border-radius: 50%;
+}
+
+.xy-skel-wheel > i {
+  width: 72%;
+  height: 72%;
+  border: 1px solid var(--xy-skel-border);
+}
+
+.xy-skel-wheel > span {
+  width: 40%;
+  height: 40%;
+  background-color: var(--xy-skel-tone-subtle);
+}
+
+/* Primitive 2: Adaptive Grid (4-pillar / 6-palace / 9-palace / 12-palace ring / 7x5 calendar / 4x4) */
+.xy-skel-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--xy-skel-cols, 4), minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.xy-skel-grid--ring {
+  grid-template-rows: repeat(4, minmax(76px, 1fr));
+  aspect-ratio: 1;
+}
+
+.xy-skel-cell {
+  display: grid;
+  align-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  min-height: 68px;
+  padding: 12px;
+  border: 1px solid var(--xy-skel-border);
+  border-radius: var(--xy-radius-sm);
+  background-color: var(--xy-skel-surface);
+}
+
+.xy-skel-cell--center {
+  grid-area: 2 / 2 / 4 / 4;
+  align-content: center;
+  padding: 20px;
+}
+
+/* Primitive 3: Table */
+.xy-skel-table {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+}
+
+.xy-skel-table-row {
+  display: grid;
+  grid-template-columns: repeat(var(--xy-skel-cols, 6), minmax(0, 1fr));
+  gap: 14px;
+  padding: 16px 8px;
+  border-bottom: 1px solid var(--xy-skel-border);
+}
+
+.xy-skel-table-row:first-child {
+  border-radius: var(--xy-radius-sm);
+  background-color: var(--xy-skel-tone-subtle);
+}
+
+.xy-skel-table-row .xy-skel-line {
+  width: 78%;
+}
+
+/* Primitive 4: Bento Cards & Lists */
+.xy-skel-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+.xy-skel-cards--list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.xy-skel-card {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--xy-skel-border);
+  border-radius: var(--xy-radius-md);
+  background-color: var(--xy-skel-surface);
+}
+
+/* Primitive 5: Reading / Editorial / Chat */
+.xy-skel-reading {
+  display: grid;
+  gap: 26px;
+  width: 100%;
+}
+
+.xy-skel-composer {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--xy-skel-border);
+  border-radius: var(--xy-radius-md);
+  background-color: var(--xy-skel-surface);
+}
+
+/* Apple SwiftUI 同步呼吸 */
+@media (prefers-reduced-motion: no-preference) {
+  .xy-skel-line,
+  .xy-skel-field b,
+  .xy-skel-tabs i,
+  .xy-skel-wheel {
+    animation: xy-skel-breathe var(--xy-skel-duration) var(--xy-skel-ease) infinite;
+  }
+}
+
+@container (max-width: 740px) {
+  .technique-skeleton__body--workbench,
+  .technique-skeleton__body--sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .xy-skel-aside,
+  .xy-skel-inspector {
+    display: none;
+  }
+
+  .technique-skeleton__stage {
+    min-height: 260px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .technique-skeleton__body--workbench,
+  .technique-skeleton__body--sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .xy-skel-aside,
+  .xy-skel-inspector {
+    display: none;
+  }
+
+  .technique-skeleton__stage {
+    min-height: 260px;
+    padding: 10px;
+  }
+
+  .xy-skel-grid {
+    gap: 6px;
+  }
+
+  .xy-skel-cell {
+    min-height: 54px;
+    padding: 8px 6px;
+  }
+
+  .xy-skel-table-row {
+    gap: 8px;
+    padding-inline: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .technique-skeleton__body {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .xy-skel-line,
+  .xy-skel-field b,
+  .xy-skel-tabs i,
+  .xy-skel-wheel {
+    forced-color-adjust: none;
+    animation: none;
+  }
+}
+}

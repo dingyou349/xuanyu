@@ -1,0 +1,160 @@
+@layer components {
+/* ============================================================================
+   Synastry / Relative Compare Cards & Legacy Deck Styles
+   ============================================================================ */
+
+.relative-legacy-name-field {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.relative-legacy-name-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  padding: 3px 7px;
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text);
+  font-size: 12px;
+}
+
+.relative-legacy-wheel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px;
+}
+
+.relative-legacy-wheel-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--xy-accent);
+}
+
+.relative-legacy-wheel-hint {
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+.relative-legacy-info-deck { gap: 10px; padding: 12px; }
+
+.relative-legacy-aspect-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--xy-accent);
+}
+
+.relative-legacy-aspect-head small {
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
+.relative-compare-group-head {
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.relative-compare-orb {
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+}
+
+.relative-compare-section-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.relative-compare-section-list.is-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 8px;
+}
+
+.relative-compare-row-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised, var(--xy-surface));
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.relative-compare-row-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--xy-text);
+}
+
+.relative-compare-row-label {
+  color: var(--xy-text-secondary);
+  font-size: 11.5px;
+}
+
+.relative-compare-row-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 12px;
+}
+
+.relative-compare-row-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: var(--xy-text);
+}
+
+.relative-compare-row-empty {
+  padding-left: 12px;
+  font-size: 12px;
+  color: var(--xy-text-muted);
+}
+
+.relative-ashtakoota-summary p { color: var(--xy-text-secondary); font-size: 12px; }
+.relative-ashtakoota-summary .relative-settings-field { max-width: 200px; }
+.relative-ashtakoota-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.relative-ashtakoota-doshas { grid-column: 1 / -1; }
+.relative-ashtakoota-progress { margin: 0 0 10px; font-size: 12px; }
+.relative-ashtakoota-progress > div { display: flex; justify-content: space-between; gap: 8px; }
+.relative-ashtakoota-progress progress {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3px;
+  background: var(--xy-border);
+}
+.relative-ashtakoota-progress progress::-webkit-progress-bar { background: var(--xy-border); }
+.relative-ashtakoota-progress progress::-webkit-progress-value,
+.relative-ashtakoota-progress progress::-moz-progress-bar { background: var(--xy-accent); }
+.relative-ashtakoota-details table:not([data-slot="table"]) { font-size: 12px; border-collapse: collapse; }
+.relative-ashtakoota-details table { width: 100%; }
+.relative-ashtakoota-details th,
+.relative-ashtakoota-details td { padding: 5px; text-align: left; }
+
+@media (max-width: 767px) {
+  .relative-compare-section-list.is-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .relative-ashtakoota-details {
+    grid-template-columns: 1fr;
+  }
+}
+}

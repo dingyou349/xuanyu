@@ -11,7 +11,7 @@ const FUNCTIONS: Record<string, FunctionSpec> = {
 const CONSTANTS: Record<string, number> = { pi: Math.PI, e: Math.E };
 
 /** A small arithmetic grammar; input is never executed as JavaScript. */
-export function evaluateSmallExpression(expression: string, variables: Record<string, number> = {}): number {
+function evaluateSmallExpression(expression: string, variables: Record<string, number> = {}): number {
   if (!expression.trim() || expression.length > 1000) throw new Error("请输入不超过 1000 字的表达式。");
   const tokens = expression.match(/(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z_0-9]*|\s+|./g) || [];
   const words = tokens.filter(token => !/^\s+$/.test(token));

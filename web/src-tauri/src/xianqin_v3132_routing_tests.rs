@@ -25,7 +25,7 @@ fn tieban_routes_witnesses_and_rejects_missing_fields() {
 #[test]
 fn cetian_mount_routes_reference_body_and_rejects_missing_birth() {
     let fixture: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../rust/horosa-cnyibu/test-data/ai-cetian-reference-v3132.json"
+        "../../../rust/xuanyu-cnyibu/test-data/ai-cetian-reference-v3132.json"
     )).unwrap();
     let case = &fixture["cases"][0];
     let response = super::universal_backend_rpc(

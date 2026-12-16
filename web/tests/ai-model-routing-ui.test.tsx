@@ -28,6 +28,6 @@ describe('模型方案设置', () => {
   });
   it('明确服务端模型不可由本机方案覆盖', () => {
     render(<AiModelRoutesPanel mode="server" disabled={false} />);
-    expect(screen.getByText(/服务端.*固定模型/)).toBeVisible();
+    expect(screen.getByText(/当前模式不会应用自定义模型路由/)).toBeVisible();
   });
 });

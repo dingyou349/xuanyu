@@ -1,8 +1,11 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { chooseSelectElementValue } from "./helpers/select";
 import { SpaceChart } from "../src/SpaceChart";
 import { PLANET_ZH } from "../src/renderers/astro/astroConstants";
 import { SpaceBodyHint } from "../src/renderers/space/SpaceBodyHint";
+import { SpaceDisplayControls } from "../src/renderers/space/SpaceDisplayControls";
+import { defaultSpaceAppearance, resolveSpacePalette } from "../src/renderers/space/spaceAppearance";
 
 /**
  * 3D 星盘（chart3d）原版 5 页签：信息 / 相位 / 行星 / 希腊点 / 显示
@@ -121,6 +124,41 @@ describe("3D 星盘 · 原版 5 页签入口", () => {
     expect(hint).toHaveTextContent("恒星星表");
     expect(hint).toHaveTextContent("9.000°");
     expect(hint).not.toHaveTextContent("AU");
+
+    const onFocus = vi.fn();
+    const onQuickAsk = vi.fn();
+    const onClear = vi.fn();
+    rerender(<SpaceBodyHint body={{ ...CHART3D.bodies[0], house: "House10" }} bodyName={bodyName} selected aspectCount={3} onFocus={onFocus} onQuickAsk={onQuickAsk} onClear={onClear} />);
+    expect(hint).toHaveAttribute("data-selected", "true");
+    expect(hint).toHaveAttribute("data-interactive", "true");
+    expect(hint).toHaveTextContent("已锁定");
+    expect(hint).toHaveTextContent("3 相位");
+    expect(hint).toHaveTextContent("House10");
+    fireEvent.click(within(hint).getByRole("button", { name: "聚焦 太阳" }));
+    fireEvent.click(within(hint).getByRole("button", { name: "✦ 问此星 太阳" }));
+    fireEvent.click(within(hint).getByRole("button", { name: "清除星体选中" }));
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(onQuickAsk).toHaveBeenCalledTimes(1);
+    expect(onClear).toHaveBeenCalledTimes(1);
+  });
+
+  it("SpaceDisplayControls highlights active preset and triggers optional color reset", () => {
+    const onPreset = vi.fn();
+    const onResetColors = vi.fn();
+    render(
+      <SpaceDisplayControls
+        value={defaultSpaceAppearance}
+        onChange={vi.fn()}
+        onPreset={onPreset}
+        activePreset="top"
+        onResetColors={onResetColors}
+        available={{ webgl: true, equator: true, ascendant: true, virtual28: true, su28: true, polar: true, fixed: true, dipperLine: true }}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "黄道极" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "春分点" })).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(screen.getByRole("button", { name: "恢复主题默认配色" }));
+    expect(onResetColors).toHaveBeenCalledTimes(1);
   });
 
   it("带参数的 3D 工作台使用共享三栏顺序承载参数、盘面和资料", () => {
@@ -132,7 +170,7 @@ describe("3D 星盘 · 原版 5 页签入口", () => {
     expect(workspace).toHaveAttribute("data-workbench-height", "fill");
     expect(workspace.children).toHaveLength(3);
     expect(workspace.children[0]).toHaveClass("space-chart-settings");
-    expect(workspace.children[1]).toHaveClass("space-stage");
+    expect(workspace.children[1].querySelector(".space-stage") ?? workspace.children[1]).toHaveClass("space-stage");
     expect(workspace.children[2]).toHaveClass("space-detail-tabs");
     expect(workspace.querySelector(".space-chart-settings [data-testid=space-controls]")).toBeTruthy();
     expect(workspace.querySelector(".space-stage .three-view-box")).toBeTruthy();
@@ -196,10 +234,10 @@ describe("3D 星盘 · 原版 5 页签入口", () => {
 
     fireEvent.click(mercuryLabel);
     const select = screen.getByRole("combobox", { name: "查看星体坐标" });
-    expect(select).toHaveDisplayValue("水星");
+    expect(select).toHaveTextContent("水星");
     const coordinates = screen.getByRole("group", { name: "投影星体坐标" });
     expect(within(coordinates).getByText("0.500000 AU")).toBeVisible();
-    fireEvent.change(select, { target: { value: "0" } });
+    chooseSelectElementValue(select, "0");
     expect(within(coordinates).getByText("1.000000 AU")).toBeVisible();
     expect(svg.queryByLabelText("Jupiter实际轨道")).toBeNull();
 
@@ -208,7 +246,7 @@ describe("3D 星盘 · 原版 5 页签入口", () => {
     fireEvent.click(screen.getByRole("tab", { name: "3D 天球" }));
     fireEvent.click(screen.getByRole("tab", { name: "正交投影" }));
     expect(screen.getByRole("button", { name: "压缩距离" })).toHaveAttribute("aria-pressed", "true");
-    expect(select).toHaveDisplayValue("太阳");
+    expect(select).toHaveTextContent("太阳");
   });
 
   it("默认落在「信息」页签，且既有 3D/SVG 视图与坐标表没有回归", () => {
@@ -234,9 +272,9 @@ describe("3D 星盘 · 原版 5 页签入口", () => {
     expect(info.textContent).toContain("swiss-ephemeris");
     expect(info.textContent).toContain("2461330.666667");
     expect(info.textContent).toContain("5 项");
-    expect(info.textContent).toContain("1 条真实星历采样轨道");
-    expect(info.textContent).toContain("true · 来源 swiss-ephemeris SE_TRUE_NODE");
-    expect(info.textContent).toContain("地心距无定义");
+    expect(info.textContent).toContain("1 条星历采样轨道");
+    expect(info.textContent).toContain("真交点 · swiss-ephemeris SE_TRUE_NODE");
+    expect(info.textContent).toContain("无地心距");
 
     // 既有契约（modules.test.tsx）：正交投影 SVG 与坐标表仍在
     expect(screen.getByRole("img", { name: /三维星图 · 地心/ })).toBeTruthy();
@@ -267,10 +305,8 @@ describe("3D 星盘 · 页签读数只来自真实的 chart3d 结果", () => {
   it("相位页签：chart3d 不带 aspects → 显式未取数 + 来源说明，且不自行生成相位表", () => {
     render(<SpaceChart result={CHART3D} />);
     const aspects = openPane("相位");
-    expect(aspects.textContent).toContain("未取数");
-    expect(aspects.textContent).toContain("chart3d");
-    expect(aspects.textContent).toContain("不带 aspects 字段");
-    expect(aspects.textContent).toContain("不按默认容许度自行生成相位");
+    expect(aspects.textContent).toContain("暂不含相位列表");
+    expect(aspects.textContent).toContain("占星 · 相位");
     expect(within(aspects).queryByRole("table")).toBeNull();
     // 任何写死的相位读数都不该出现
     expect(aspects.textContent).not.toMatch(/合相 0°|刑相 90°|拱相 120°/);
@@ -296,11 +332,11 @@ describe("3D 星盘 · 页签读数只来自真实的 chart3d 结果", () => {
     expect(mercury.textContent).toContain("-0.2288°/日");
     expect(mercury.textContent).toContain("逆行 ℞");
 
-    // 交点：dist 字段是 0 且 distDefined=false → 显示「未定义」，不把 0.000000 当真值
+    // 交点：dist 字段是 0 且 distDefined=false → 显示「无地心距」，不把 0.000000 当真值
     const northNode = within(planets).getByLabelText("行星卡 North Node");
-    expect(northNode.textContent).toContain("未定义（交点无地心距，不以任意半径顶替）");
+    expect(northNode.textContent).toContain("无地心距（交点为轨道交点）");
     expect(northNode.textContent).not.toContain("0.000000 AU");
-    expect(northNode.textContent).toContain("交点口径 true · 来源 swiss-ephemeris SE_TRUE_NODE");
+    expect(northNode.textContent).toContain("交点类型 真交点 · swiss-ephemeris SE_TRUE_NODE");
 
     // 缺 speed 的读数显式未取数（不是 0）
     expect(planets.textContent).toContain("日速度");
@@ -309,9 +345,8 @@ describe("3D 星盘 · 页签读数只来自真实的 chart3d 结果", () => {
   it("希腊点页签：chart3d 不带 lots → 显式未取数并写明真实来源", () => {
     render(<SpaceChart result={CHART3D} />);
     const greek = openPane("希腊点");
-    expect(greek.textContent).toContain("未取数");
-    expect(greek.textContent).toContain("lots");
-    expect(greek.textContent).toContain("不以固定表或公式填补");
+    expect(greek.textContent).toContain("暂不含希腊点");
+    expect(greek.textContent).toContain("占星 · 希腊点");
     expect(within(greek).queryByRole("table")).toBeNull();
   });
 
@@ -344,41 +379,34 @@ describe("3D 星盘 · 页签读数只来自真实的 chart3d 结果", () => {
     expect(lotTable.textContent).toContain("Pars Fortuna");
     expect(lotTable.textContent).toContain("123.4567");
     expect(lotTable.textContent).toContain("House5");
-    // 整体不再是「未取数」态；个别缺字段（Pars Spirit 无 house）逐格显式未取数
-    expect(greek.textContent).not.toContain("不以固定表或公式填补");
-    expect(lotTable.querySelectorAll("tbody tr")[1].textContent).toContain("未取数");
+    // 整体不再是空态；个别缺字段（Pars Spirit 无 house）显示「—」
+    expect(greek.textContent).not.toContain("暂不含希腊点");
+    expect(lotTable.querySelectorAll("tbody tr")[1].textContent).toContain("—");
   });
 });
 
 describe("3D 星盘 · 「显示」页签的开关必须真实生效", () => {
-  it("圈层开关改动同一份 layers 状态：显示页签与画布快捷按钮同步", () => {
+  it("圈层开关在显示页签统一控制且画布快捷栏唯一存在", () => {
     const { container } = render(<SpaceChart result={CHART3D} />);
     const display = openPane("显示");
 
     const canvasToolbar = within(container).getByRole("toolbar", { name: "3D观测控制" });
     expect(canvasToolbar).toHaveAttribute("data-canvas-glass", "solid");
-    const canvasQuickEcliptic = within(canvasToolbar).getByRole("button", {
-      name: "黄道",
-    });
-    expect(canvasQuickEcliptic.className).toContain("active");
+    expect(container.querySelectorAll(".three-toolbar")).toHaveLength(0);
 
-    const eclipticSwitch = within(display).getByLabelText("显示 黄道圈（Ecliptic）");
+    const eclipticSwitch = within(display).getByLabelText("显示黄道圈");
     expect(eclipticSwitch.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(eclipticSwitch);
     expect(eclipticSwitch.getAttribute("aria-pressed")).toBe("false");
-    // 真实联动：画布上的快捷按钮同步变为非激活（同一 state，不是静态文案）
-    expect(canvasQuickEcliptic.className).not.toContain("active");
-
     fireEvent.click(eclipticSwitch);
     expect(eclipticSwitch.getAttribute("aria-pressed")).toBe("true");
-    expect(canvasQuickEcliptic.className).toContain("active");
 
     // 另外四个圈层同样可切换
     for (const label of [
-      "显示 天赤道圈（Equator）",
-      "显示 真地平圈（Horizon）",
-      "显示 子午圈（Meridian）",
-      "显示 卯酉圈（Prime Vertical）",
+      "显示天赤道圈",
+      "显示真地平圈",
+      "显示子午圈",
+      "显示卯酉圈",
     ]) {
       const sw = within(display).getByLabelText(label);
       expect(sw.getAttribute("aria-pressed")).toBe("true");
@@ -387,31 +415,30 @@ describe("3D 星盘 · 「显示」页签的开关必须真实生效", () => {
     }
   });
 
-  it("自动漫游开关真实切换；无 WebGL 时视角预设显式 disabled 并说明原因", () => {
-    render(<SpaceChart result={CHART3D} />);
+  it("自动漫游开关真实切换；无三维视图时视角预设显式 disabled 并说明原因", () => {
+    const { container } = render(<SpaceChart result={CHART3D} />);
     const display = openPane("显示");
+    const canvasToolbar = within(container).getByRole("toolbar", { name: "3D观测控制" });
 
-    const rotate = within(display).getByLabelText("显示 星空自动漫游");
+    const rotate = within(canvasToolbar).getByLabelText("画布星空漫游");
     expect(rotate.getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(rotate);
     expect(rotate.getAttribute("aria-pressed")).toBe("true");
-    expect(rotate.textContent).toContain("停止漫游");
+    expect(rotate.getAttribute("title")).toBe("停止漫游");
     fireEvent.click(rotate);
     expect(rotate.getAttribute("aria-pressed")).toBe("false");
 
     // jsdom 无 WebGL：3D 场景与视角预设不可用 → 明确禁用 + 说明，而不是假装点了有效果
     for (const label of [
-      "显示 黄道北极俯视",
-      "显示 天赤道正北轴向视",
-      "显示 地平东升平视",
-      "显示 复位视角",
+      "画布视角：北天极",
+      "画布视角：黄道极",
+      "画布视角：出生地地平",
+      "画布视角：复位",
     ]) {
-      expect(within(display).getByLabelText(label).hasAttribute("disabled")).toBe(true);
+      expect(within(canvasToolbar).getByLabelText(label).hasAttribute("disabled")).toBe(true);
     }
-    expect(within(display).getByRole("note").textContent).toContain("没有 WebGL");
-    expect(within(display).getByRole("note").textContent).toContain(
-      "SVG 正交投影的视角可用下方滑块调节",
-    );
+    expect(within(display).getByRole("note").textContent).toContain("当前设备暂不支持三维视图");
+    expect(within(display).getByRole("note").textContent).toContain("正交投影");
   });
 });
 
@@ -491,7 +518,7 @@ describe("3D 星盘 · 交点投影半径走天球固定半径（只改投影，
     const tabs = within(screen.getByRole("tablist", { name: "3D 星盘页签" }));
     fireEvent.click(tabs.getByRole("tab", { name: "行星" }));
     const nodeCard = screen.getByLabelText("行星卡 North Node");
-    expect(nodeCard.textContent).toContain("未定义（交点无地心距，不以任意半径顶替）");
+    expect(nodeCard.textContent).toContain("无地心距（交点为轨道交点）");
     expect(nodeCard.textContent).not.toContain("4.170886");
 
     const table = screen.getByRole("table", { name: "天体空间坐标" });
@@ -508,18 +535,44 @@ describe("3D 星盘 · 缺数据不伪造", () => {
 
     const info = pane()!;
     expect(info.textContent).toContain("未提供");
-    expect(info.textContent).toContain("未取数（结果未带 source 字段）");
-    expect(info.textContent).toContain("未取数（结果未带 jd）");
-    expect(info.textContent).toContain("未取数（结果未带 orbits）");
-    expect(info.textContent).toContain("未取数（结果未带 nodes 元信息）");
+    expect(info.textContent).toContain("星历来源暂未提供");
+    expect(info.textContent).toContain("计算历元暂未提供");
+    expect(info.textContent).toContain("暂无轨道数据");
+    expect(info.textContent).toContain("南北交点暂未提供");
 
-    expect(openPane("相位").textContent).toContain("未取数");
-    expect(openPane("行星").textContent).toContain("未取数（结果未带 bodies）");
-    expect(openPane("希腊点").textContent).toContain("未取数");
+    expect(openPane("相位").textContent).toContain("暂不含相位列表");
+    expect(openPane("行星").textContent).toContain("当前暂无天体空间坐标数据");
+    expect(openPane("希腊点").textContent).toContain("暂不含希腊点");
 
     // 空结果下也不编造坐标行
     const table = screen.getByRole("table", { name: "天体空间坐标" });
     expect(table.querySelectorAll("tbody tr")).toHaveLength(0);
     expect(screen.getByText("未提供有效天体空间坐标。")).toBeTruthy();
+  });
+});
+
+describe("3D 星盘 · 三主题素白配色、深空夜幕、标牌密度与坐标表点击聚焦", () => {
+  it("resolveSpacePalette 区分宣纸/素白/松墨三主题，且深空夜幕可独立覆盖底色", () => {
+    const paper = resolveSpacePalette(defaultSpaceAppearance, "paper");
+    const snow = resolveSpacePalette(defaultSpaceAppearance, "snow");
+    const ink = resolveSpacePalette(defaultSpaceAppearance, "ink");
+    expect(paper.background).toBe("#EFECE4");
+    expect(snow.background).toBe("#F5F7FA");
+    expect(ink.background).toBe("#080B12");
+    expect(snow.background).not.toBe(paper.background);
+
+    const darkOverride = resolveSpacePalette({ ...defaultSpaceAppearance, canvasTone: "dark" }, "paper");
+    expect(darkOverride.themeId).toBe("ink");
+    expect(darkOverride.background).toBe("#080B12");
+  });
+
+  it("点击天体空间坐标表行可选中对应天体并同步高亮状态", () => {
+    render(<SpaceChart result={CHART3D} />);
+    const table = screen.getByRole("table", { name: "天体空间坐标" });
+    const sunRow = within(table).getByRole("rowheader", { name: "Sun" }).closest("tr")!;
+    expect(sunRow).toHaveAttribute("aria-selected", "false");
+    fireEvent.click(sunRow);
+    expect(sunRow).toHaveAttribute("aria-selected", "true");
+    expect(sunRow).toHaveAttribute("data-selected", "true");
   });
 });

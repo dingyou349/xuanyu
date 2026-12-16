@@ -1,8 +1,9 @@
-import { describe, test, expect, vi } from "vitest";
+import { beforeEach, describe, test, expect, vi } from "vitest";
 import React from "react";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
-import { ZiWeiStudio } from "../src/components/result/ZiWeiStudio";
+import { ZiWeiStudio } from "../src/renderers/ziwei/ZiWeiStudio";
 import type { Chart } from "../src/types";
+import { buildPalaceMinorStars } from "../src/renderers/ziwei/ziweiStarDedupe";
 import {
   buildDaxianItems,
   buildLiunianItems,
@@ -17,7 +18,7 @@ import {
   type LuckSelection,
 } from "../src/renderers/ziwei/ziweiLuck";
 import { detectPatterns } from "../src/renderers/ziwei/ziweiPatterns";
-import { TechniqueQuickFunctionsProvider } from "../src/components/result/TechniqueQuickFunctions";
+import { TechniqueQuickFunctionsProvider } from "../src/components/workbench/TechniqueQuickFunctions";
 import { chooseSelectOption } from "./helpers/select";
 
 vi.mock("../src/components/CityPickerModal", () => ({
@@ -153,8 +154,35 @@ const mockChart: Chart = {
   },
 };
 
-describe("ZiWeiStudio PC 全屏三栏式工作台集成测试", () => {
-  test("快捷栏对齐当前流年、清除运限并打开本盘笔记", async () => {
+describe("ZiWeiStudio 双模式与 PC 宽适两栏工作台集成测试", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  const openSettings = () => {
+    const btn = screen.queryByRole("button", { name: "紫微参数设置" });
+    if (btn) fireEvent.click(btn);
+  };
+
+  test("默认进入简明解读四页签，点星停靠展示读星卡，支持盘下运限快选条", () => {
+    render(<ZiWeiStudio chart={mockChart} />);
+    expect(screen.getByTestId("ziwei-plain-deck")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "命宫画像" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "三方格局" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "今年运势" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "问策解读" })).toBeInTheDocument();
+    expect(screen.getByTestId("ziwei-luck-strip")).toBeInTheDocument();
+
+    // 点击命宫主星展开停靠读星卡而非遮挡大浮窗
+    const lifeBtn = screen.getByRole("button", { name: "命宫，地支子" });
+    fireEvent.click(within(lifeBtn).getByText("紫微"));
+    expect(screen.getByTestId("ziwei-star-inspector-card")).toBeInTheDocument();
+    expect(screen.queryByRole("tooltip", { name: /星曜详细信息/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "关闭星曜释义卡" }));
+    expect(screen.queryByTestId("ziwei-star-inspector-card")).toBeNull();
+  });
+
+  test("快捷栏保留笔记与 AI 助手，盘下运限条完成对齐今时与复位本命", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-16T04:00:00Z"));
     try {
@@ -162,15 +190,18 @@ describe("ZiWeiStudio PC 全屏三栏式工作台集成测试", () => {
       render(<TechniqueQuickFunctionsProvider kind="ziwei" onOpenAi={ai}>
         <ZiWeiStudio chart={mockChart} />
       </TechniqueQuickFunctionsProvider>);
+      fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
       const quick = screen.getByRole("group", { name: "紫微快捷功能" });
-      expect(within(quick).getAllByRole("button").map(button => button.textContent)).toEqual(["运限对齐今天", "清除运限", "笔记", "AI助手"]);
-      expect(within(quick).getByRole("button", { name: "清除运限" })).toBeDisabled();
-      fireEvent.click(within(quick).getByRole("button", { name: "运限对齐今天" }));
+      expect(within(quick).getAllByRole("button").map(button => button.textContent)).toEqual(["笔记", "AI助手"]);
+      const luckStrip = screen.getByTestId("ziwei-luck-strip");
+      expect(within(luckStrip).queryByRole("button", { name: "复位本命" })).toBeNull();
+      fireEvent.click(within(luckStrip).getByRole("button", { name: "今时" }));
       expect(screen.getByRole("tab", { name: "运限" })).toHaveAttribute("aria-selected", "true");
       expect(screen.getByText(/2026年 · 37虚岁/)).toBeInTheDocument();
-      expect(within(quick).getByRole("button", { name: "清除运限" })).toBeEnabled();
-      fireEvent.click(within(quick).getByRole("button", { name: "清除运限" }));
-      expect(within(quick).getByRole("button", { name: "清除运限" })).toBeDisabled();
+      const resetBtn = within(luckStrip).getByRole("button", { name: "复位本命" });
+      expect(resetBtn).toBeEnabled();
+      fireEvent.click(resetBtn);
+      expect(within(luckStrip).queryByRole("button", { name: "复位本命" })).toBeNull();
       fireEvent.click(within(quick).getByRole("button", { name: "AI助手" }));
       expect(ai).toHaveBeenCalledOnce();
       fireEvent.click(within(quick).getByRole("button", { name: "笔记" }));
@@ -178,31 +209,32 @@ describe("ZiWeiStudio PC 全屏三栏式工作台集成测试", () => {
     } finally { vi.useRealTimers(); }
   });
 
-  test("正确渲染三栏式工作台骨架结构与案主信息", () => {
+  test("专业研盘骨架结构：宽适两栏、抽屉参数与去重四页签", () => {
     render(<ZiWeiStudio chart={mockChart} />);
+    fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
 
     // 案主信息顶栏
     expect(screen.getAllByText("张三的命盘")[0]).toBeInTheDocument();
-    // 「乾造 · 阳男」与「五行局」原在上方元数据横条里，该横条已按用户要求移除
-    // （与右栏「基本信息」重复）。命式改在右栏「基本信息 · 命局」读：
-    // 格式为「<阳/阴><男/女> <五行局>」。
     expect(screen.getAllByText(/阳男\s*金四局/).length).toBeGreaterThan(0);
     expect(screen.getAllByText("破军").length).toBeGreaterThan(0);
-
-    // 左栏设置面板
-    expect(screen.getByText("紫微设置")).toBeInTheDocument();
-    expect(screen.getByText("生辰时空与步进")).toBeInTheDocument();
-    expect(screen.getByText("流派与传本算法")).toBeInTheDocument();
-    expect(screen.getByText("盘面显示与标记")).toBeInTheDocument();
 
     // 中栏方阵盘
     expect(screen.getByRole("heading", { name: "命盘核心总览" })).toBeInTheDocument();
 
-    // 右栏研学页签
-    expect(screen.getByRole("tab", { name: "命盘" })).toBeInTheDocument();
+    // 右栏专业四页签（首屏宫位详表已去重基本信息大卡）
+    expect(screen.getByRole("tab", { name: "宫位详表" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "运限" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "格局" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "资料参考" })).toBeInTheDocument();
+
+    // 打开参数抽屉：默认显示顶部分区导航（时空/流派/盘面/全部）
+    openSettings();
+    expect(screen.getByText("紫微设置")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "时空" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("生辰时空与步进")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "全部" }));
+    expect(screen.getByText("流派与传本算法")).toBeInTheDocument();
+    expect(screen.getByText("盘面显示与标记")).toBeInTheDocument();
   });
 
   test("晚子时双盘切换：当日盘与次日盘联动", () => {
@@ -212,11 +244,8 @@ describe("ZiWeiStudio PC 全屏三栏式工作台集成测试", () => {
     expect(nextDayBtn).toBeInTheDocument();
     fireEvent.click(nextDayBtn);
     expect(nextDayBtn).toHaveClass("is-active");
-
-    // 次日盘中五行局应更新为水二局（读右栏「基本信息 · 命局」；上方元数据横条已按用户要求移除）
     expect(screen.getAllByText(/水二局/).length).toBeGreaterThan(0);
 
-    // 切换回当日盘
     const dayBtn = screen.getByRole("radio", { name: "当日盘" });
     fireEvent.click(dayBtn);
     expect(dayBtn).toHaveClass("is-active");
@@ -233,8 +262,9 @@ describe("ZiWeiStudio PC 全屏三栏式工作台集成测试", () => {
     expect(screen.getAllByText(/水二局/).length).toBeGreaterThan(0);
   });
 
-  test("右栏研学页签切换：命盘、运限、格局与资料", () => {
+  test("专业右栏研学页签切换：宫位详表、运限、格局与资料", () => {
     render(<ZiWeiStudio chart={mockChart} />);
+    fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
 
     // 切换到运限
     const luckTab = screen.getByRole("tab", { name: "运限" });
@@ -255,9 +285,10 @@ describe("ZiWeiStudio PC 全屏三栏式工作台集成测试", () => {
     expect(screen.getByText("天干四化")).toBeInTheDocument();
   });
 
-  test("设置面板微调步进器与性别切换触发重新排盘回调", () => {
+  test("设置抽屉微调步进器与性别切换触发重新排盘回调", () => {
     const handleRecalculate = vi.fn();
     render(<ZiWeiStudio chart={mockChart} onRecalculate={handleRecalculate} />);
+    openSettings();
 
     // 切换性别到女命
     const femaleBtn = screen.getByRole("radio", { name: "女命" });
@@ -278,6 +309,7 @@ describe("ZiWeiStudio PC 全屏三栏式工作台集成测试", () => {
   test("默认四分钟步进，弹层编辑先暂存，确认时使用最新日期和时区", () => {
     const recalculate = vi.fn();
     render(<ZiWeiStudio chart={mockChart} onRecalculate={recalculate} />);
+    openSettings();
     expect(screen.getByRole("combobox", { name:"时间微调步进" })).toHaveTextContent("四分钟");
     fireEvent.click(screen.getByRole("button", { name:"出生日期与时间" }));
     chooseSelectOption("月份", "6月");
@@ -291,6 +323,7 @@ describe("ZiWeiStudio PC 全屏三栏式工作台集成测试", () => {
   test("紫微本命可改出生地，保留墙钟时间并提交新时区和坐标", () => {
     const recalculate = vi.fn();
     render(<ZiWeiStudio chart={mockChart} onRecalculate={recalculate} />);
+    openSettings();
     fireEvent.click(screen.getByRole("button", {name:"紫微选择地点"}));
     fireEvent.click(screen.getByRole("button", {name:"选择伦敦"}));
     expect(recalculate).toHaveBeenCalledWith(expect.objectContaining({
@@ -302,6 +335,7 @@ describe("ZiWeiStudio PC 全屏三栏式工作台集成测试", () => {
     const recalculate = vi.fn();
     render(<ZiWeiStudio chart={{...mockChart,params:{...mockChart.params,
       date:"-0001-12-31",time:"23:59:15",zone:"-05:00",gender:0} as unknown as Chart["params"]}} onRecalculate={recalculate} />);
+    openSettings();
     expect(screen.getByRole("radio",{name:"女命"})).toHaveAttribute("aria-checked","true");
     fireEvent.click(screen.getByRole("button",{name:"时间向后"}));
     fireEvent.click(screen.getByRole("button",{name:"时间向后"}));
@@ -317,6 +351,7 @@ describe("ZiWeiStudio PC 全屏三栏式工作台集成测试", () => {
     try {
       const recalculate = vi.fn();
       render(<ZiWeiStudio chart={{...mockChart,params:{...mockChart.params,zone:"+02:00"}}} onRecalculate={recalculate} />);
+      openSettings();
       fireEvent.click(screen.getByRole("button",{name:"此刻"}));
       expect(recalculate).toHaveBeenLastCalledWith(expect.objectContaining({
         date:"2026-11-16",time:"01:30:45",zone:"+02:00",
@@ -331,6 +366,28 @@ describe("ZiWeiStudio PC 全屏三栏式工作台集成测试", () => {
       fireEvent.keyDown(quick,{key:"Escape"});
       expect(screen.getByRole("button",{name:"出生日期与时间"})).toHaveTextContent("2026-11-16 01:30:45");
     } finally { vi.useRealTimers(); }
+  });
+});
+
+describe("ziweiStarDedupe 同宫重复杂曜与神系消歧测试", () => {
+  test("合并杂曜与十二神重名/异体（咸池/蜚廉+飞廉），并为双神系小耗加短前缀消歧", () => {
+    const out = buildPalaceMinorStars({
+      starsOthersGood: [{ name: "天德" }, { name: "华盖" }],
+      starsOthersBad: [{ name: "咸池" }, { name: "蜚廉" }],
+      starsSmall: [
+        { name: "小耗" },
+        { name: "小耗" },
+        { name: "咸池" },
+        { name: "飞廉" },
+        { name: "华盖" },
+      ],
+      showOthers: true,
+      showSmall: true,
+    });
+    expect(out.othersGood.map((s) => s.displayName)).toEqual(["天德", "华盖"]);
+    expect(out.othersBad.map((s) => s.displayName)).toEqual(["咸池", "蜚廉"]);
+    expect(out.othersBad.find((s) => s.name === "蜚廉")?.mergedSystems).toContain("博士十二神");
+    expect(out.small.map((s) => s.displayName)).toEqual(["博·小耗", "岁·小耗"]);
   });
 });
 
@@ -436,24 +493,22 @@ describe("E7 结论字段：紫微 chart.lifeHouseIndex / bodyHouseIndex", () =>
   });
 });
 
-describe("顶部横条：无内容时不得只剩空壳", () => {
-  /**
-   * 该横条上原有一排元数据（性别/盘名/五行局/农历…），与右栏「基本信息」重复已删；
-   * 留下的空 `-copy` 占位节点会让整条渲染成一个空边框（用户截图指出）。
-   * 桌面端「⚙️ 参数设置」触发键本身是 `display:none`，故无子时双盘时整条由
-   * `ziwei.css` 的 `@media (min-width: 1081px)` 规则收起；此处钉住标记形状这一半。
-   */
-  test("无子时双盘时，横条内不再有空的元数据占位节点", () => {
-    const { container } = render(<ZiWeiStudio chart={mockChart} />);
-    expect(container.querySelector(".horosa-ziwei-summary-copy")).toBeNull();
-    const inner = container.querySelector(".horosa-ziwei-summary-inner");
-    expect(inner).not.toBeNull();
-    // 唯一内容只应是动作区（移动端触发键 / 子时双盘）
-    expect(inner!.children).toHaveLength(1);
-    expect(inner!.firstElementChild!.className).toContain("horosa-ziwei-summary-actions");
+describe("顶栏命令条：紧凑实用且无空白占位壳", () => {
+  test("无子时双盘时，顶栏不再出现旧空白元数据占位壳，并正常展示模式与参数控制", () => {
+    const base = mockChart.result as any;
+    const chartWithoutDual = {
+      ...mockChart,
+      result: { ...base, chart: { ...base.chart, dualAlt: undefined } },
+    } as any;
+    const { container } = render(<ZiWeiStudio chart={chartWithoutDual} />);
+    expect(container.querySelector(".xuanyu-ziwei-summary-copy")).toBeNull();
+    expect(container.querySelector(".ziwei-command-bar")).not.toBeNull();
+    expect(screen.getByRole("radio", { name: "简明解读" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "紫微参数设置" })).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "次日盘" })).toBeNull();
   });
 
-  test("有真实 dualAlt 时横条仍保留子时双盘切换（不被空壳收敛误伤）", () => {
+  test("有真实 dualAlt 时顶栏保留子时双盘切换", () => {
     const base = mockChart.result as any;
     const chart = {
       ...mockChart,
@@ -463,7 +518,96 @@ describe("顶部横条：无内容时不得只剩空壳", () => {
       },
     } as any;
     const { container } = render(<ZiWeiStudio chart={chart} />);
-    expect(container.querySelector(".horosa-ziwei-dual-toggle-bar")).not.toBeNull();
+    expect(container.querySelector(".xuanyu-ziwei-dual-toggle-bar")).not.toBeNull();
     expect(screen.getByRole("radio", { name: "当日盘" })).toBeInTheDocument();
+  });
+});
+
+describe("设置抽屉与四大子面板深度重构回归", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  test("简明设置分层：默认展示常用设置与清晰度三档，支持一键展开专业分段", () => {
+    render(<ZiWeiStudio chart={mockChart} />);
+    fireEvent.click(screen.getByRole("button", { name: "紫微参数设置" }));
+
+    expect(screen.getByText("常用设置")).toBeInTheDocument();
+    expect(screen.getByText("盘面清晰度")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /展开专业流派与传本算法/ })).toBeInTheDocument();
+    // 简明常用态不直接倾泻流派分段
+    expect(screen.queryByRole("tab", { name: "流派" })).toBeNull();
+
+    // 一键展开专业分段直接进入「流派」区
+    fireEvent.click(screen.getByRole("button", { name: /展开专业流派与传本算法/ }));
+    expect(screen.getByRole("tab", { name: "流派" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("流派与传本算法")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "返回常用" })).toBeInTheDocument();
+  });
+
+  test("简明四大页签：四化罗盘跳宫、6 项高频宫位速查、顺逆清单与 1 分钟术语词典", () => {
+    render(<ZiWeiStudio chart={mockChart} />);
+
+    // 1. 命宫画像 2×2 生年四化罗盘
+    expect(screen.getByTestId("ziwei-plain-sihua-compass")).toBeInTheDocument();
+
+    // 2. 三方格局 6 项高频生活议题速查条
+    fireEvent.click(screen.getByRole("tab", { name: "三方格局" }));
+    const topicStrip = screen.getByTestId("ziwei-plain-topic-pills");
+    expect(within(topicStrip).getByRole("button", { name: /事业/ })).toBeInTheDocument();
+    expect(within(topicStrip).getByRole("button", { name: /财富/ })).toBeInTheDocument();
+    expect(within(topicStrip).getByRole("button", { name: /感情/ })).toBeInTheDocument();
+    fireEvent.click(within(topicStrip).getByRole("button", { name: /财富/ }));
+    expect(screen.getByRole("heading", { name: /财帛宫/ })).toBeInTheDocument();
+
+    // 3. 问策解读 1 分钟看懂紫微术语折叠词典
+    fireEvent.click(screen.getByRole("tab", { name: "问策解读" }));
+    const glossary = screen.getByTestId("ziwei-plain-glossary");
+    const toggle = within(glossary).getByRole("button", { name: /1 分钟看懂紫微术语/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(within(glossary).getByText("十四主星")).toBeInTheDocument();
+    expect(within(glossary).getByText("生年四化")).toBeInTheDocument();
+  });
+
+  test("专业四大子面板：十二宫速切、运限结果置顶与精细折叠、格局筛选、资料参考动态四化与星曜搜索", () => {
+    render(<ZiWeiStudio chart={mockChart} />);
+    fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
+
+    // 1. 宫位详表：12 宫快捷速切条
+    const quickStrip = screen.getByRole("group", { name: "十二宫速切" });
+    expect(within(quickStrip).getAllByRole("button")).toHaveLength(12);
+    fireEvent.click(within(quickStrip).getByRole("button", { name: "官禄" }));
+    expect(screen.getByRole("heading", { level: 3, name: "官禄宫" })).toBeInTheDocument();
+
+    // 2. 运限：默认折叠精细推演（流月/流日/流时），选大限后激活结果卡置顶渲染
+    fireEvent.click(screen.getByRole("tab", { name: "运限" }));
+    const fineToggle = screen.getByRole("button", { name: /精细推演（流月 · 流日 · 流时）/ });
+    expect(fineToggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("radiogroup", { name: "流月" })).toBeNull();
+    fireEvent.click(fineToggle);
+    expect(fineToggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("radiogroup", { name: "流月" })).toBeInTheDocument();
+
+    const daxianGroup = screen.getByRole("radiogroup", { name: "大限" });
+    fireEvent.click(within(daxianGroup).getAllByRole("radio")[0]);
+    expect(screen.getByTestId("ziwei-luck-active-results")).toBeInTheDocument();
+
+    // 3. 格局：分类筛选与 AI 深解入口
+    fireEvent.click(screen.getByRole("tab", { name: "格局" }));
+    expect(screen.getByRole("group", { name: "格局分类筛选" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /AI 深解此格/ }).length).toBeGreaterThan(0);
+
+    // 4. 资料参考：动态同步所选四化流派 + 生年干高亮 + 主辅星情搜索过滤
+    fireEvent.click(screen.getByRole("tab", { name: "资料参考" }));
+    expect(screen.getByTestId("ziwei-rule-sihua-school")).toHaveTextContent("通用飞星派");
+    expect(document.querySelector('[data-birth-gan="true"]')?.textContent).toContain("庚干");
+    fireEvent.click(screen.getByRole("radio", { name: "主辅星情" }));
+    expect(screen.getByText("十四正曜（14）")).toBeInTheDocument();
+    const searchInput = screen.getByLabelText("搜索星曜名称或司职");
+    fireEvent.change(searchInput, { target: { value: "紫微" } });
+    expect(screen.queryByText("十四正曜（14）")).toBeNull();
+    expect(screen.getByText(/十四正曜（[1-9]）/)).toBeInTheDocument();
   });
 });

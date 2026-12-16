@@ -7,15 +7,15 @@
  *
  * 契约（2026-10-21 更新）：掷骰三元组（行星/星座/宫位）与释义全部本地实算；**天象盘**
  * 由面板经本机 `calculate_chart(astrology)` 真算后按原版盘面结构组装；**骰子盘**由本机
- * Rust `horosa_western::dice_chart` 按原版 `getDiceChart` 整盘重定位真算（浏览器
+ * Rust `xuanyu_western::dice_chart` 按原版 `getDiceChart` 整盘重定位真算（浏览器
  * `POST /api/v1/predict/dice`，Tauri `universal_backend_rpc("predict/dice")` 同一实现）。
  * 缺输入/取数失败一律显式「未取数」，不以近似盘冒充。`buildDiceCastSnapshot` 仅供
  * 无盘面场景（未投掷/端点不可用）的兜底快照。
  */
 export {
-  ALL_PLANETS, TRAD_PLANETS, DiceRollCore,
-  msg, splitDegree, buildChartObjectLines, buildChartAspectLines, buildDiceSnapshotText,
-  randomNum, randomNumWithSource, rollDice,
+    
+  msg,  buildChartObjectLines, buildChartAspectLines, buildDiceSnapshotText,
+    rollDice,
 } from "./diceCore.js";
 
 import { ALL_PLANETS, TRAD_PLANETS, buildDiceSnapshotText, rollDice } from "./diceCore.js";
@@ -51,7 +51,7 @@ export interface DiceSnapshotParams {
  * 再补一行如实说明本次未取得哪一盘——不伪造任何盘面数据。
  * 面板在能取到两盘真值时改用随包 buildDiceSnapshotText 直接生成（见 DicePanel）。
  */
-export function buildDiceCastSnapshot(params: DiceSnapshotParams, cast: DiceCast, questionText: string): string {
+function buildDiceCastSnapshot(params: DiceSnapshotParams, cast: DiceCast, questionText: string): string {
   const core = buildDiceSnapshotText(
     params,
     { planet: cast.planet, sign: cast.sign, house: cast.house, diceChart: null, chart: null },
@@ -59,7 +59,7 @@ export function buildDiceCastSnapshot(params: DiceSnapshotParams, cast: DiceCast
   );
   return [
     core,
-    "（骰子盘未取数：本次未取得 /predict/dice 的 diceChart（端点不可用或缺输入）；本快照只有本地实算的投掷三元组与问句。）",
+    "（骰子盘暂无数据：本次未生成骰子星盘，仅记录投掷结果与占问。）",
   ].join("\n");
 }
 
@@ -89,20 +89,21 @@ export interface PredictDiceParams {
  *
  * 失败一律抛错（含后端 400 的真实原因），绝不返回示例/近似盘。
  */
-export async function predictDiceNative<T = any>(params: PredictDiceParams): Promise<T> {
+export async function predictDiceNative<T = unknown>(params: PredictDiceParams): Promise<T> {
   if (!isTauri()) {
     const response = await apiFetch("/predict/dice", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(params),
     });
-    const data = await response.json().catch(() => null);
+    const data = (await response.json().catch(() => null)) as { message?: unknown } | null;
     if (!response.ok) {
-      const message = data && typeof data.message === "string" ? data.message : `HTTP ${response.status}`;
-      throw new Error(`[Dice] /predict/dice 取数失败：${message}`);
+      const message = data && typeof data.message === "string" ? data.message : "";
+      console.error("[Dice] /predict/dice 取数失败:", message || response.status);
+      throw new Error(message || "骰子排盘暂未完成，请稍后重试");
     }
     return data as T;
   }
-  const envelope = await invokeUniversalBackendRpc<any>("predict/dice", params);
+  const envelope = await invokeUniversalBackendRpc<{ Result?: unknown } | null>("predict/dice", params);
   return (envelope && envelope.Result !== undefined ? envelope.Result : envelope) as T;
 }

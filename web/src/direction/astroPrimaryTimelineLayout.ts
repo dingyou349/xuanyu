@@ -7,7 +7,7 @@ import {parsePrimaryStarPoint} from './primaryStarPoint';
 import {AstroMsg,AstroTxtMsg,AstroMsgCN} from '../renderers/astroClassical/astroText';
 export const TL_ZOOM_MIN=2;
 export const TL_ZOOM_MAX=4000;
-export const TL_CHIP_MODE_MIN=7;
+const TL_CHIP_MODE_MIN=7;
 export const TL_PAD_X=26;
 export const TL_YEAR_OPTIONS=[50,80,100,120,150,200,300,360] as const;
 /** Windows AstroPDSphere.getAxisYears: an explicit timeline override
@@ -60,7 +60,7 @@ export function packLanes<T extends TimelineEvent>(
  const n=Math.max(1,laneCount);
  const ends=new Array<number>(n).fill(-Infinity);
  const out:Array<T&{lane:number;overflow:boolean}>=[];
- [...events].sort((a,b)=>a.x-b.x).forEach(ev=>{
+ events.toSorted((a,b)=>a.x-b.x).forEach(ev=>{
   const left=ev.x-ev.w/2;
   let lane=-1;
   for(let i=0;i<n;i++){
@@ -145,7 +145,7 @@ export function estSegsWidth(segs:GlyphSegment[],
   (s?.astro ? .72 : 1);
  return Math.ceil(w+padPx);
 }
-export function dotSpecOf(id:string){
+function dotSpecOf(id:string){
  const prefix=String(id||"");
  if(/^[TACDS]_/.test(prefix))return {r:2.4,op:.42};
  const base=prefix.includes("_")?prefix.split("_")[1]:prefix;
@@ -194,7 +194,7 @@ export function layoutPrimaryTimeline(rows:PdEventRow[],birthMs:number,
    c:Array<Array<typeof sized[number]>>}={
    d:[[],[],[]],c:[[],[],[]]
   };
-  [...sized].sort((a,b)=>b.r-a.r).forEach(ev=>{
+  sized.toSorted((a,b)=>b.r-a.r).forEach(ev=>{
    const lanes=laneRows[ev.conv?"c":"d"];
    let lane=lanes.length-1;
    for(let i=0;i<lanes.length;i++){

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { AIPanel } from "../src/AIPanel";
 import { AiConversationHistory } from "../src/ai/AiConversationHistory";
@@ -19,17 +19,16 @@ const sessions: ChatSession[] = [
 ];
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
-afterEach(() => { localStorage.clear(); sessionStorage.clear(); });
 
 it("filters recorded providers, models and mounted cases without inventing metadata for old conversations", () => {
   render(<AiConversationHistory sessions={sessions} activeId={null} onNew={() => {}} onSelect={() => {}} onSetFlags={() => {}} />);
   const history = within(screen.getByRole("navigation", { name: "本机对话历史" }));
   fireEvent.click(history.getByText("更多筛选"));
-  fireEvent.change(history.getByLabelText("接口筛选"), { target: { value: "custom" } });
+  fireEvent.change(history.getByLabelText("服务来源"), { target: { value: "custom" } });
   expect(history.getByRole("button", { name: "甲的分析" })).toBeInTheDocument();
   expect(history.queryByRole("button", { name: "丙的分析" })).not.toBeInTheDocument();
   expect(history.queryByRole("button", { name: "旧对话" })).not.toBeInTheDocument();
-  fireEvent.change(history.getByLabelText("接口筛选"), { target: { value: "" } });
+  fireEvent.change(history.getByLabelText("服务来源"), { target: { value: "" } });
   fireEvent.change(history.getByLabelText("模型筛选"), { target: { value: "beta" } });
   expect(history.getByRole("button", { name: "丙的分析" })).toBeInTheDocument();
   expect(history.queryByRole("button", { name: "甲的分析" })).not.toBeInTheDocument();
@@ -45,5 +44,5 @@ it("records the source and model of a completed local response for future histor
   fireEvent.click(screen.getByTitle("发送消息"));
   await waitFor(() => expect(getChatSessions()[0]?.messages.some(message => message.role === "assistant")).toBe(true));
   expect(getChatSessions()[0].messages.find(message => message.role === "assistant")?.modelInfo)
-    .toEqual({ provider: "platform", model: "本机规则引擎" });
+    .toMatchObject({ provider: "platform", providerName: "本地指南", model: "本地指南 · 无需联网" });
 });

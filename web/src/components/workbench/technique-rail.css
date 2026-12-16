@@ -1,86 +1,433 @@
 @reference "tailwindcss";
+@layer components {
 
-:root { --xy-technique-rail-width: clamp(7rem, 10vw, 8.25rem); }
+:root {
+  --xy-technique-rail-width: clamp(7rem, 10vw, 8.25rem);
+}
+
+/* ==========================================================================
+   Flat Apple HIG TechniqueRail
+   - Desktop (<= 7): single-row flat Apple segmented bar (all items visible)
+   - Desktop (>= 8): all items flat in smooth scrollable strip + overview Popover
+   - Mobile (>= 5): tactile swipeable single pill + flat iOS BottomSheet
+   Zero raw #hex, zero !important, strict pointer-fine hover & reduced-motion.
+   ========================================================================== */
 
 .xy-technique-rail-layout {
   @apply flex min-h-0 min-w-0 flex-col;
-  gap: var(--xy-space-2);
+  gap: 6px;
 }
 
-.xy-technique-rail-layout[data-rail-placement="right"] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--xy-technique-rail-width);
+[data-technique-rail-slot] {
+  min-inline-size: 0;
 }
 
 .xy-technique-rail {
-  @apply flex min-h-0 min-w-0 flex-col;
-  --xy-tab-target: 38px;
-  --xy-tab-padding: 6px var(--xy-space-2);
-  border: 1px solid var(--xy-border);
-  border-radius: var(--xy-radius-lg);
+  @apply flex min-h-0 min-w-0 items-center;
+  gap: 6px;
+  padding: 3px 5px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: 12px;
   background: var(--xy-surface);
-  padding: var(--xy-space-1);
+  box-shadow: var(--xy-shadow-instrument);
   overscroll-behavior: contain;
 }
 
-[data-technique-rail-slot] { min-inline-size: 0; }
-
-/* Center within the visible workbench even when its results scroll much farther. */
-[data-technique-rail-slot="right"] {
-  @apply flex flex-col justify-center self-center;
-  position: sticky;
-  inset-block: var(--xy-space-2);
-  block-size: 100%;
-  max-block-size: calc(100dvh - var(--xy-header-h) - var(--xy-safe-bottom) - var(--xy-space-5) - 2 * var(--xy-space-2));
+/* Active semantic group tag (Desktop >= 7 items) */
+.xy-technique-rail-group-tag {
+  @apply inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap select-none;
+  height: 28px;
+  padding: 0 10px 0 9px;
+  border-inline-end: 1px solid var(--xy-hairline);
+  color: var(--xy-text-muted);
+  font-family: var(--xy-font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
-.xy-technique-rail[data-workbench-rail] > .xy-technique-tab-list {
-  border-color: transparent !important;
-  background: transparent !important;
+.xy-technique-rail-caption-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-accent);
 }
 
-.xy-technique-rail[data-workbench-rail="right"] > .xy-technique-tab-list {
-  min-block-size: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: var(--xy-space-1);
+.xy-technique-rail-strip {
+  @apply flex min-w-0 flex-1 items-center;
 }
 
-.xy-technique-rail[data-workbench-rail="top"] > .xy-technique-tab-list {
-  padding-inline: var(--xy-space-1);
+/* Segmented track inside the rail */
+.xy-technique-rail .xy-technique-tab-list {
+  @apply relative flex min-w-0 items-center overflow-x-auto overscroll-x-contain;
+  --xy-tab-list-border-bottom: 0;
+  --xy-tab-track-border: 0;
+  --xy-tab-track-bg: transparent;
+  --xy-tab-target: 28px;
+  --xy-tab-padding: 2px 11px;
+  width: 100%;
+  padding: 2px;
+  gap: 2px;
+  border: 0;
+  border-radius: var(--xy-tab-rounded-track-radius, 10px);
+  background: var(--xy-control-track, var(--xy-surface-sunken));
+  box-shadow: var(--xy-control-shadow-well);
+  scrollbar-width: none;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: 16px;
 }
 
-.xy-technique-rail[data-workbench-rail="top"] {
-  --xy-tab-target: var(--xy-touch);
-  --xy-tab-padding: 6px var(--xy-space-3);
+.xy-technique-rail.is-flat-scrollable .xy-technique-tab-list {
+  width: 100%;
+  max-width: 100%;
 }
 
-.xy-technique-rail-caption {
-  padding: var(--xy-space-1) var(--xy-space-2);
+.xy-technique-rail.is-mobile-swipe {
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.xy-rail-swipe-pill {
+  @apply flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 outline-none select-none;
+  min-height: var(--xy-touch, 44px);
+  padding: 6px 12px 6px 14px;
+  border: 1px solid var(--xy-hairline-strong);
+  border-radius: 14px;
+  background: var(--xy-surface);
+  color: var(--xy-text);
+  box-shadow:
+    inset 0 1px 0 var(--xy-specular-top),
+    var(--xy-shadow-instrument);
+  touch-action: pan-y;
+  transition:
+    transform 180ms var(--xy-ease-spring),
+    border-color var(--xy-fast) var(--xy-ease-spring),
+    background-color var(--xy-fast) var(--xy-ease-spring);
+}
+
+.xy-rail-swipe-pill[data-swiping="true"] {
+  transition: none;
+}
+
+.xy-rail-swipe-pill:active {
+  transform: scale(0.985);
+}
+
+.xy-rail-swipe-pill:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.xy-rail-swipe-copy {
+  @apply flex min-w-0 flex-1 items-baseline gap-2;
+}
+
+.xy-rail-swipe-label {
+  @apply truncate;
+  font-family: var(--xy-font-ui);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--xy-text);
+}
+
+.xy-rail-swipe-hint {
+  @apply shrink-0;
+  font-family: var(--xy-font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--xy-text-muted);
+}
+
+.xy-rail-swipe-trail {
+  @apply inline-flex shrink-0 items-center gap-1.5;
+  padding: 4px 9px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--xy-hairline);
+  background: var(--xy-surface-sunken);
   color: var(--xy-text-secondary);
-  font-size: var(--xy-text-sm);
+  font-family: var(--xy-font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.xy-rail-swipe-count {
+  white-space: nowrap;
+}
+
+@supports not (scrollbar-width: none) {
+  .xy-technique-rail .xy-technique-tab-list::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.xy-technique-rail .xy-technique-tab-list[data-fade-start="true"][data-fade-end="true"] {
+  mask-image: linear-gradient(90deg, transparent 0, black 18px, black calc(100% - 18px), transparent 100%);
+}
+
+.xy-technique-rail .xy-technique-tab-list[data-fade-start="true"]:not([data-fade-end="true"]) {
+  mask-image: linear-gradient(90deg, transparent 0, black 18px, black 100%);
+}
+
+.xy-technique-rail .xy-technique-tab-list[data-fade-end="true"]:not([data-fade-start="true"]) {
+  mask-image: linear-gradient(90deg, black 0, black calc(100% - 18px), transparent 100%);
+}
+
+/* Individual segmented pills */
+.xy-technique-rail .xy-technique-tab-list.xy-shared-tab-list > button.xy-technique-tab.xy-shared-tab {
+  @apply relative z-1 inline-flex shrink-0 cursor-pointer items-center justify-center text-center whitespace-nowrap outline-none select-none;
+  min-height: var(--xy-tab-target, 32px);
+  padding: var(--xy-tab-padding, 4px 13px);
+  border: 1px solid transparent;
+  border-radius: var(--xy-tab-rounded-thumb-radius, 7px);
+  background: transparent;
+  color: var(--xy-text-secondary);
+  font-family: var(--xy-font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  scroll-snap-align: start;
+  transition:
+    color var(--xy-fast) var(--xy-ease-spring),
+    background-color var(--xy-fast) var(--xy-ease-spring),
+    transform 110ms var(--xy-ease-snap);
+}
+
+.xy-technique-rail .xy-technique-tab[hidden] {
+  display: none;
+}
+
+.xy-technique-rail .xy-technique-tab:active:not([aria-disabled="true"]) {
+  transform: scale(0.97);
+}
+
+.xy-technique-rail .xy-technique-tab:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 1px;
+}
+
+.xy-technique-rail .xy-technique-tab[aria-selected="true"] {
+  color: var(--xy-accent);
   font-weight: 600;
 }
 
-.xy-technique-rail[data-workbench-rail="right"] > .xy-technique-rail-caption {
-  border-bottom: 1px solid var(--xy-border);
-  font-size: var(--xy-text-xs);
+/* Elevated Apple glass thumb driven by Base UI Tabs.Indicator */
+.xy-technique-rail .xy-technique-tab-list > .xy-tab-indicator > .xy-tab-indicator-surface {
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--xy-tab-rounded-thumb-radius, 7px);
+  background: var(--xy-surface-raised);
+  box-shadow:
+    inset 0 1px 0 var(--xy-specular-top),
+    var(--xy-tab-thumb-shadow, var(--xy-control-shadow-raised));
 }
 
-.xy-technique-rail[data-rail-picker] {
-  @apply grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center;
-  gap: var(--xy-space-2);
+/* Right-docked "全部 N 项 ⌄" Overflow Trigger (outside tablist) */
+.xy-rail-overflow-trigger {
+  @apply inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap outline-none select-none;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--xy-hairline-strong);
+  border-radius: 9px;
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  font-family: var(--xy-font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px 0 var(--xy-specular-top);
+  transition:
+    border-color var(--xy-fast) var(--xy-ease-spring),
+    background-color var(--xy-fast) var(--xy-ease-spring),
+    color var(--xy-fast) var(--xy-ease-spring),
+    transform 110ms var(--xy-ease-snap);
 }
 
-.xy-technique-rail[data-rail-picker] [data-slot="select-trigger"] {
-  min-height: var(--xy-touch);
-  width: 100%;
+.xy-rail-overflow-trigger svg {
+  color: var(--xy-text-muted);
+  transition: color var(--xy-fast) var(--xy-ease), transform var(--xy-fast) var(--xy-ease-spring);
 }
 
-@media (max-width: 599px) {
-  .xy-technique-rail[data-workbench-rail="top"] { --xy-tab-padding: 6px var(--xy-space-2); }
+.xy-rail-overflow-trigger:active {
+  transform: scale(0.96);
+}
+
+.xy-rail-overflow-trigger:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.xy-rail-overflow-trigger[aria-expanded="true"] {
+  border-color: color-mix(in oklab, var(--xy-accent) 48%, var(--xy-hairline-strong));
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+.xy-rail-overflow-trigger[aria-expanded="true"] svg {
+  color: var(--xy-accent);
+}
+
+/* Desktop Grouped Sub-Technique Popover */
+.xy-rail-popover {
+  @apply flex flex-col overflow-hidden outline-none;
+  width: min(580px, calc(100vw - 24px));
+  max-height: min(72dvh, 560px);
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--xy-border-strong);
+  border-radius: 20px;
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  box-shadow:
+    inset 0 1px 0 var(--xy-specular-top),
+    var(--xy-shadow-floating);
+  overscroll-behavior: contain;
+  animation: xy-rail-pop-in 170ms var(--xy-ease-spring);
+}
+
+@keyframes xy-rail-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.xy-rail-popover-head {
+  @apply flex shrink-0 items-center justify-between gap-3;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--xy-hairline);
+  background: var(--xy-surface);
+}
+
+.xy-rail-popover-title {
+  @apply m-0;
+  font-family: var(--xy-font-ui);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--xy-text);
+}
+
+.xy-rail-popover-sub {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+.xy-rail-popover-close {
+  @apply inline-flex shrink-0 cursor-pointer items-center justify-center outline-none;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text-secondary);
+  transition: background-color var(--xy-fast) var(--xy-ease), border-color var(--xy-fast) var(--xy-ease), color var(--xy-fast) var(--xy-ease);
+}
+
+.xy-rail-popover-close:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 1px;
+}
+
+.xy-rail-popover-scroll {
+  max-height: min(56dvh, 430px);
+}
+
+/* Mobile Grouped Sheet */
+.xy-rail-sheet .xy-overlay-body {
+  padding: 0;
+}
+
+/* Pointer-fine hover rules */
+@media (hover: hover) and (pointer: fine) {
+  .xy-technique-rail .xy-technique-tab:hover:not([aria-selected="true"]) {
+    color: var(--xy-text);
+  }
+
+  .xy-rail-overflow-trigger:hover:not([aria-expanded="true"]) {
+    border-color: color-mix(in oklab, var(--xy-accent) 42%, var(--xy-hairline-strong));
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+
+  .xy-rail-overflow-trigger:hover:not([aria-expanded="true"]) svg {
+    color: var(--xy-accent);
+  }
+
+  .xy-rail-popover-close:hover {
+    background: var(--xy-surface-raised);
+    color: var(--xy-text);
+  }
+}
+
+/* Mobile 390px compact single-row adaptive rail */
+@media (max-width: 767px) {
+  .xy-technique-rail {
+    gap: 6px;
+    padding: 4px 5px;
+    border-radius: 12px;
+  }
+
+  .xy-technique-rail .xy-technique-tab-list {
+    --xy-tab-target: 36px;
+    --xy-tab-padding: 4px 11px;
+  }
+
+  .xy-rail-overflow-trigger {
+    min-height: 38px;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
 }
 
 @media (pointer: coarse) {
-  .xy-technique-rail[data-workbench-rail] { --xy-tab-target: var(--xy-touch); }
+  .xy-technique-rail .xy-technique-tab-list {
+    --xy-tab-target: 40px;
+  }
+
+  .xy-rail-overflow-trigger {
+    min-height: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-technique-rail .xy-technique-tab,
+  .xy-rail-overflow-trigger,
+  .xy-rail-overflow-trigger svg,
+  .xy-rail-swipe-pill,
+  .xy-rail-popover-close {
+    transition: none;
+  }
+
+  .xy-rail-popover {
+    animation: none;
+  }
+
+  .xy-technique-rail .xy-technique-tab:active:not([aria-disabled="true"]),
+  .xy-rail-overflow-trigger:active,
+  .xy-rail-swipe-pill:active {
+    transform: none;
+  }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .xy-technique-rail,
+  .xy-technique-rail .xy-technique-tab-list > .xy-tab-indicator > .xy-tab-indicator-surface {
+    box-shadow: none;
+  }
+}
 }

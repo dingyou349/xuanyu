@@ -3,7 +3,10 @@ import type { Chart } from "../../types";
 import { buildBackendQimenParams } from "./route";
 import { parseZoneHours } from "../zeri/beijingTimeShift.js";
 import { isDiurnalLocal } from "../zeri/liurengLocal.js";
-import { computeQimenFull, qimenMoment, qimenTimeOptions, type ComputeQimenParams, type QimenCalendarResult, type QimenCalendarSource } from "./qimenAdapter";
+import { computeQimenFull } from "./qimenAdapter";
+import { qimenMoment, qimenTimeOptions, type ComputeQimenParams, type QimenCalendarResult, type QimenCalendarSource } from "./qimenFormat";
+
+export { computeQimenFull };
 
 /** The original workspace uses the same calendar for both JavaScript and service charts. */
 export async function resolveQimenCalendar(params: ComputeQimenParams): Promise<QimenCalendarSource> {
@@ -47,7 +50,7 @@ export async function calculateQimenWorkspace(name: string, params: ComputeQimen
   const resolved = { ...params, ...core, gender: params.gender === "female" ? "female" : "male",
     options: { ...params.options, ...core.options, timeAlg, ...boundaries } };
   const result = JSON.parse(JSON.stringify(computeQimenFull(resolved, { ...calendar, backendPan })));
-  return { kind: "qimen", name, params: resolved, result, coreVersion: "horosa-reference-qimen", calculatedAt: new Date().toISOString() };
+  return { kind: "qimen", name, params: resolved, result, coreVersion: "xuanyu-reference-qimen", calculatedAt: new Date().toISOString() };
 }
 
 /** The selected election chart uses its own location and time to mark the day/night spirits. */

@@ -1,7 +1,7 @@
 /** Model routes contain model IDs and parameters only; endpoints and credentials stay in the current API configuration. */
 import type { ThinkingLevel } from '../aiModelService';
 export const MODEL_ROUTING_KEY = 'horosa.ai.mobile-model-routing.v1';
-export const MODEL_ROUTING_EVENT = 'horosa:mobile-model-routing-changed';
+export const MODEL_ROUTING_EVENT = 'xuanyu:mobile-model-routing-changed';
 export const MODEL_ROUTE_SLOTS = ['final', 'judge', 'review', 'utility', 'planner', 'subagent'] as const;
 export type ModelRouteSlot = typeof MODEL_ROUTE_SLOTS[number];
 export type ModelRoute = { model?: string; temperature?: number; maxTokens?: number; thinkingLevel?: ThinkingLevel };
@@ -28,7 +28,7 @@ function normalizeRoute(value: unknown): ModelRoute {
     route.maxTokens = value.maxTokens;
   }
   if (value.thinkingLevel !== undefined && value.thinkingLevel !== null && value.thinkingLevel !== '') {
-    if (typeof value.thinkingLevel !== 'string' || !['default', 'low', 'medium', 'high', 'xhigh', 'max'].includes(value.thinkingLevel)) throw Error('思考档无效');
+    if (typeof value.thinkingLevel !== 'string' || !['off', 'default', 'low', 'medium', 'high', 'xhigh', 'max'].includes(value.thinkingLevel)) throw Error('思考档无效');
     route.thinkingLevel = value.thinkingLevel as ThinkingLevel;
   }
   return route;

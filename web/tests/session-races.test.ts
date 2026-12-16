@@ -8,7 +8,7 @@ const account = (id: string): Session => ({
   expiresIn: 900,
   user: {
     id,
-    email: `${id}@horosa.test`,
+    email: `${id}@xuanyu.test`,
     displayName: id,
     role: "USER",
     status: "ACTIVE",
@@ -192,7 +192,6 @@ it("GitHub 绑定状态可用同账号的刷新会话重试", async () => {
     providers: ["github"],
     linked: { github: true, google: false, discord: false, qq: false, linuxdo: false },
     oauthBrowserOrigin: undefined,
-    googleBrowserOrigin: undefined,
     desktopOAuthReturn: false,
   });
   expect(tokens).toEqual(["Bearer access-A", "Bearer renewed-A"]);
@@ -202,7 +201,7 @@ it("GitHub 绑定状态可用同账号的刷新会话重试", async () => {
 it.each(["start", "finish"] as const)("GitHub 绑定 %s 保留原授权请求并用同账号的新令牌重试", async (step) => {
   setSession(a);
   const startInput = { intent: "link" as const, challenge: "fixture-challenge", password: "synthetic-password" };
-  const finishInput = { attemptId: "fixture-attempt", verifier: "fixture-verifier", completionCode: "ABCD3456EFGH" };
+  const finishInput = { attemptId: "fixture-attempt", verifier: "fixture-verifier", returnTicket: "A".repeat(43) };
   const startResult = { attemptId: "fixture-attempt", authorizationUrl: "https://github.com/login/oauth/authorize", expiresIn: 300 };
   const finishResult = { status: "linked" };
   const sent: (string | null)[] = [];
@@ -314,7 +313,7 @@ it("确认刷新凭据失效后清理当前账号", async () => {
 });
 
 it("无法辨认的本地会话以匿名状态加载，账号请求不携带旧凭据也不进入 HTTP 缓存", async () => {
-  sessionStorage.setItem("horosa.session", JSON.stringify({ accessToken: "stale" }));
+  sessionStorage.setItem("xuanyu.session", JSON.stringify({ accessToken: "stale" }));
   expect(getSession()).toBeNull();
   setSession(a);
   const sent: { path: string; auth: string | null; cache?: RequestCache }[] = [];

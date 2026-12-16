@@ -20,7 +20,7 @@ describe("portless Tauri development configuration", () => {
   it("keeps the listener-based legacy browser tests out of the default test run", () => {
     const output = execFileSync(process.execPath, ["--input-type=module", "-e",
       "import {loadConfigFromFile} from 'vite'; const x=await loadConfigFromFile({command:'serve',mode:'test'},'vite.config.ts'); console.log(JSON.stringify(x.config.test?.exclude ?? []));"],
-      { cwd: process.cwd(), encoding: "utf8", env: { ...process.env, HOROSA_RUN_LISTENING_TESTS: "0" } });
+      { cwd: process.cwd(), encoding: "utf8", env: { ...process.env, XUANYU_RUN_LISTENING_TESTS: "0" } });
     const excluded = JSON.parse(output);
     expect(excluded).toContain("**/*.browser.test.ts");
     expect(excluded).toContain("**/*-browser.test.ts");

@@ -86,6 +86,7 @@ export function buildFacts(result, opts){
 			aboveHorizon: !!o.aboveHorizon,
 			peregrine: !!o.isPeregrining,
 			isVOC: !!o.isVOC,
+			vocModes: (o.vocModes && typeof o.vocModes === 'object') ? o.vocModes : null,
 			selfDignity: o.selfDignity || [],
 			dignities: o.dignities || {},
 			dignityScore: scoreSelfDignity(o.selfDignity),

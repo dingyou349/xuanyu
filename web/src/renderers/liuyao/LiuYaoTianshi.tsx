@@ -4,7 +4,7 @@ export function LiuYaoTianshi({ analysis }: { analysis: unknown }) {
   if (!analysis) return null;
   const result = readTianshi(analysis);
   if (result.status === "off") return null;
-  if (result.status === "invalid") return <p role="status">天时古法结果未取数或与本盘不一致。</p>;
+  if (result.status === "invalid") return <p role="status">天时古法结果暂无数据，或与当前卦盘不一致。</p>;
   const { houses, disclaimer, notImplemented } = result.value;
   if (!houses.length) return null;
   return (

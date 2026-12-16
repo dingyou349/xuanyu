@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { invokeQizhengElectionRpc } from "./qizhengElectionRpc";
+import type { QizhengBody } from "./qizhengTypes";
 
 export interface QizhengElectionPanInput {
   enabled: boolean;
@@ -14,7 +15,7 @@ export interface QizhengElectionPanInput {
   eleLifeCustomTime?: string;
   nodeType?: string;
   lilithType?: string;
-  transitObjects?: readonly any[] | null;
+  transitObjects?: readonly QizhengBody[] | null;
 }
 
 export interface QizhengElectionPlanet {
@@ -80,7 +81,7 @@ function numeric(value: unknown): number | null {
   return Number.isFinite(result) ? result : null;
 }
 
-function electionExtraBodies(objects: readonly any[] | null | undefined) {
+function electionExtraBodies(objects: readonly QizhengBody[] | null | undefined) {
   const rows = Array.isArray(objects) ? objects : [];
   const extras: { id: string; label: string; lon: number; lat: number; speed: number }[] = [];
   for (const [id, label] of [["PurpleClouds", "炁"], ["Uranus", "天"], ["Neptune", "海"], ["Pluto", "冥"]]) {

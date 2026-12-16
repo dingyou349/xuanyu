@@ -3,31 +3,30 @@ resolver = "2"
 # 日常开发只需后端服务；旧的 engine/server-rs 等不再被裸 `cargo build` 连带编译。
 # 全量校验请显式用 `cargo build/test --workspace`。
 default-members = [
-  "rust/horosa-service",
+  "rust/xuanyu-service",
 ]
 members = [
-  "rust/horosa-bazi",
-  "rust/horosa-contract",
-  "rust/horosa-core",
-  "rust/horosa-cnyibu",
-  "rust/horosa-ephe",
-  "rust/horosa-india",
-  "rust/horosa-qimen",
-  "rust/horosa-qizheng",
-  "rust/horosa-secondary",
-  "rust/horosa-service",
-  # 跨平台 C ABI 门面（task-72）：只做 JSON in/out，复用 horosa-service 的 calculate 分派。
-  "rust/horosa-core-abi",
-  "rust/horosa-shusuan",
-  "rust/horosa-tarot",
-  "rust/horosa-western",
+  "rust/xuanyu-bazi",
+  "rust/xuanyu-contract",
+  "rust/xuanyu-core",
+  "rust/xuanyu-cnyibu",
+  "rust/xuanyu-ephe",
+  "rust/xuanyu-india",
+  "rust/xuanyu-qimen",
+  "rust/xuanyu-qizheng",
+  "rust/xuanyu-secondary",
+  "rust/xuanyu-service",
+  # 跨平台 C ABI 门面（task-72）：只做 JSON in/out，复用 xuanyu-service 的 calculate 分派。
+  "rust/xuanyu-core-abi",
+  "rust/xuanyu-shusuan",
+  "rust/xuanyu-tarot",
+  "rust/xuanyu-western",
   "rust/kintaiyi",
   "rust/kinjinkou",
   "rust/kintieban",
   "rust/kinperchart",
   "rust/astrostudycn",
   "rust/kinwuzhao",
-  "rust/horosa-engine",
   "rust/server-rs",
   "rust/xtask",
   # 桌面壳与 service 共用同一依赖图与 target 目录：依赖只编译一份，产物与 sccache 命中共享。
@@ -39,7 +38,7 @@ members = [
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.94"
-license = "AGPL-3.0-or-later"
+license = "AGPL-3.0-only"
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
@@ -49,11 +48,43 @@ serde_json = { version = "1.0", features = ["float_roundtrip", "preserve_order",
 # 这样链接扫描的对象/PDB 体积大幅下降，同时不改变任何计算代码的优化级别。
 [profile.dev]
 debug = "line-tables-only"
-# 默认不保留增量编译缓存以控制磁盘占用；需要时可临时设置 CARGO_INCREMENTAL=1。
-incremental = false
+incremental = true
 
 [profile.dev.package."*"]
 debug = false
+opt-level = 2
+
+[profile.dev.package.xuanyu-ephe]
+opt-level = 2
+
+# 限制大型本地包在开发构建中的增量缓存占用（实测单包多会话可达 1~4 GB）。
+[profile.dev.package.xuanyu]
+incremental = false
+
+[profile.dev.package.xuanyu-contract]
+incremental = false
+
+[profile.dev.package.xuanyu-western]
+incremental = false
+
+[profile.dev.package.xuanyu-service]
+incremental = false
+
+[profile.dev.package.xuanyu-india]
+incremental = false
+
+[profile.dev.package.xuanyu-qimen]
+incremental = false
+
+[profile.dev.package.xuanyu-bazi]
+incremental = false
+
+# 测试构建：默认关闭调试符号与增量缓存，避免大量集成测试各自产出百 MB 级 PDB 与多份增量会话。
+# 单次排障需要回溯行号时可临时覆盖：
+#   CARGO_PROFILE_TEST_DEBUG=line-tables-only cargo test ...
+[profile.test]
+debug = 0
+incremental = false
 
 # 发布构建（桌面壳 + service 共用）：与原先 Tauri 独立 workspace 的口径一致。
 [profile.release]
@@ -63,7 +94,7 @@ codegen-units = 1
 panic = "abort"
 strip = true
 
-# 跨平台 ABI 产物专用（`cargo build -p horosa-core-abi --profile abi`）。
+# 跨平台 ABI 产物专用（`cargo build -p xuanyu-core-abi --profile abi`）。
 # release 的 panic=abort 会让 C ABI 里的 catch_unwind 失效：panic 直接杀进程，
 # 而不是转成 {"code":"ENGINE_ERROR"}。交付 cdylib/staticlib 给桌面与移动壳时用本 profile。
 [profile.abi]

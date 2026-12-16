@@ -32,7 +32,7 @@ export const OPTIONS:Record<string,Option[]>={
 export const LABELS:Record<string,string>={method:'方法',yearType:'年长',movingYear:'年长',turnStart:'起始星',turnOrder:'次序',orbMode:'走法',
  annualDays:'子段天数',annualOrder:'子段次序',releaser:'释放星',variant:'算法',nineTime:'时间',nineReverse:'子主',
  rateKind:'速率',movingStart:'起点',devBasis:'分段',diurnalMode:'速率'};
-export const DEFAULTS:Record<string,string>={method:'turn',yearType:'solar',movingYear:'sidereal',turnStart:'asc',turnOrder:'zodiac',orbMode:'single',
+const DEFAULTS:Record<string,string>={method:'turn',yearType:'solar',movingYear:'sidereal',turnStart:'asc',turnOrder:'zodiac',orbMode:'single',
  annualDays:'tableA',annualOrder:'natal',releaser:'Moon',variant:'improved',nineTime:'degree',nineReverse:'0',rateKind:'condition',movingStart:'Asc',devBasis:'sign',diurnalMode:'five'};
 const fields:Record<string,string[]>={turn:['yearType','turnStart','turnOrder'],orb:['yearType','orbMode'],annual:['annualDays','annualOrder'],
  quarters:['yearType','releaser'],monomoiria:['yearType'],moonnine:['yearType','variant'],nineparts:['yearType','nineTime','nineReverse','variant'],
@@ -59,5 +59,5 @@ export function readTimeLordSettings(){
 }
 export function saveTimeLordSettings(settings:Record<string,string>){try{
  localStorage.setItem(TIME_LORD_STORAGE,JSON.stringify(settings));
- window.dispatchEvent(new Event('horosa:direction-settings-changed'));
+ window.dispatchEvent(new Event('xuanyu:direction-settings-changed'));
 }catch{/* Keep the in-memory selection. */}}

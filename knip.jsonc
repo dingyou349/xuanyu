@@ -1,0 +1,104 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "tags": ["-lintignore"],
+  "ignoreExportsUsedInFile": {
+    "interface": true,
+    "type": true
+  },
+  // Exclude non-JS/TS-workspace directories from root plugin auto-discovery
+  "ignore": [
+    "scripts/**"
+  ],
+  // Preserve verbatim vendored / SHA-256 parity-locked reference sources while enforcing
+  // 100% strictness on all hand-written TypeScript code across every workspace.
+  "ignoreIssues": {
+    // Re-exported by shims/astroUnavailable.js for vendored election JS modules
+    "web/src/platform/election/adapters/nativeAstro.ts": ["exports"],
+    "web/src/platform/**/*.js": ["exports", "duplicates"],
+    "web/src/platform/**/*.jsx": ["exports", "duplicates"],
+    "web/src/platform/india/indiaTableText.ts": ["exports", "duplicates"],
+    "web/src/platform/mundane/starNamesCn.ts": ["exports"],
+    "web/src/renderers/astroClassical/*.js": ["exports", "duplicates"],
+    "web/src/renderers/astroClassical/AstroExtraCommon.jsx": ["exports", "duplicates"],
+    "web/src/renderers/astroEgypt/*.js": ["exports", "duplicates"],
+    "web/src/renderers/tarot/{engine,decks}/*.js": ["exports", "duplicates"],
+    "web/src/locale/scriptMode.js": ["exports"],
+    "web/src/locale/scriptConvert/hantConverter.{js,d.ts}": ["duplicates"],
+    // Pre-existing uncommitted files in working tree; clean up once those separate edits land
+    "web/src/ResultPanel.tsx": ["exports"]
+  },
+  "workspaces": {
+    ".": {
+      // Cross-workspace shared modules imported by web/, site/, and scripts/
+      "entry": [
+        "shared/api/*.{mjs,d.mts}!",
+        "shared/ai/*.ts!",
+        "shared/design/tokens.ts!"
+      ],
+      "project": [
+        "shared/**/*.{ts,mts,mjs,js}!"
+      ]
+    },
+    "web": {
+      "paths": {
+        "/src/*": ["./src/*"]
+      },
+      "entry": [
+        // Production runtime & build entrypoints (marked with ! for --production)
+        "src/database/AstrodataControls.tsx!",
+        "src/platform/browserCalculation.worker.ts!",
+        "src/offline.ts!",
+        "src/platform/webRelease.ts!",
+        // Used by scripts/abi/{replay-formula-wasm,smoke-browser}.mjs in addition to web runtime
+        "src/platform/wasmCore.ts!",
+        // Referenced by scripts/generators/generate-{liuyao-original-source,liureng-panels}-oracle.cjs
+        "src/platform/liuyao/data/liuyaoJiangRef.js",
+        "src/platform/qimen/QimenXiangDoc.js",
+        // Platform parity barrels consumed dynamically via barrel[case.fn] in *-original-source-parity.test.ts
+        "src/platform/*/index.ts",
+        // Tooling, build, and Vitest harness entrypoints (non-production)
+        "vitest.settings.ts",
+        "vitest.runtime.ts",
+        "tests/setup.ts",
+        "tests/setup.fetch.ts",
+        "tests/**/*.test.{ts,tsx,js,mjs}",
+        // Browser test harnesses loaded dynamically by Vite URL from tests/*.browser.test.ts
+        "tests/fixtures/**/*.{ts,tsx,js,jsx}",
+        "scripts/*.{ts,mjs}"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx,mjs,cjs,css}!",
+        "tests/**/*.{ts,tsx,js,jsx,mjs}",
+        "scripts/**/*.{ts,mjs}"
+      ],
+      "ignore": [
+        // Auto-generated OpenAPI TS client (verified by scripts/contract/gen-ts-client.mjs --check)
+        "src/platform/contract/api.v1.ts",
+        // Verbatim reference-ported AI snapshot sources (hash-checked by scripts/ai-oracle/check-astro-port-parity.mjs)
+        "src/ai/original/**"
+      ],
+      "ignoreDependencies": [
+        // Resolved dynamically via createRequire.resolve in web/scripts/typecheck.mjs
+        "@typescript/native"
+      ],
+      "ignoreUnresolved": [
+        // Optional runtime fallback require() inside verbatim vendored astroClassical reference JS
+        "./customCalibreStores",
+        "../../utils/customCalibreStores"
+      ],
+      "ignoreBinaries": [
+        "python.exe"
+      ]
+    },
+    "site": {
+      "entry": [
+        "src/entry-server.tsx!",
+        "scripts/*.mjs"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,css}!",
+        "scripts/**/*.mjs"
+      ]
+    }
+  }
+}

@@ -1,22 +1,26 @@
 import { civilBirthLocalDate, civilDateAfterBirthDays } from "../platform/calendar/civilBirthMoment";
+import { asOptionalRecord, asRecord, extractRawChart, isRecord, type AstroPointObject, type DirectionChartLike } from "./directionTypes";
 /** Desktop's natal request defaults guolaoLifeMode to asc. Older local
  * calculate-contract charts omit the setting and contain the backend's
  * different default. Preserve explicit modes and never mutate the source. */
-export function persianReferenceNatal(chartObj:any):any {
- const params=chartObj?.result?.params||chartObj?.params||{};
- const mode=chartObj?.params?.guolaoLifeMode??chartObj?.params?.options?.guolaoLifeMode??params.guolaoLifeMode;
- if(mode!==undefined&&mode!==null&&mode!=='')return chartObj;
- const chart=chartObj?.result?.chart||chartObj?.chart;
- const rows=chart?.objects;
- if(!Array.isArray(rows)||!rows.some((o:any)=>o?.id==='LifeMasterDeg74'))return chartObj;
- const asc=rows.find((o:any)=>o?.id==='Asc');
- if(!asc||!Number.isFinite(Number(asc.lon)))return chartObj;
- const objects=rows.filter((o:any)=>o?.id!=='LifeMasterDeg74');
- const master={...asc,id:'LifeMasterDeg74',type:'GenericCN'};
- const index=objects.findIndex((o:any)=>Number(o?.lon)>Number(asc.lon));
- objects.splice(index<0?objects.length:index,0,master);
- const replacement={...chart,objects};
- return chartObj.result?.chart?{...chartObj,result:{...chartObj.result,chart:replacement}}:{...chartObj,chart:replacement};
+export function persianReferenceNatal<T extends DirectionChartLike>(chartObj: T): T {
+  const rec = asRecord(chartObj);
+  const resRec = asOptionalRecord(rec.result);
+  const ownParams = asRecord(rec.params);
+  const params = asOptionalRecord(resRec?.params) || ownParams;
+  const mode = ownParams.guolaoLifeMode ?? asRecord(ownParams.options).guolaoLifeMode ?? params.guolaoLifeMode;
+  if (mode !== undefined && mode !== null && mode !== '') return chartObj;
+  const chart = extractRawChart(chartObj);
+  const rows = chart?.objects;
+  if (!Array.isArray(rows) || !rows.some((o) => o?.id === 'LifeMasterDeg74')) return chartObj;
+  const asc = rows.find((o) => o?.id === 'Asc');
+  if (!asc || !Number.isFinite(Number(asc.lon))) return chartObj;
+  const objects = rows.filter((o) => o?.id !== 'LifeMasterDeg74');
+  const master: AstroPointObject = { ...asc, id: 'LifeMasterDeg74', type: 'GenericCN' };
+  const index = objects.findIndex((o) => Number(o?.lon) > Number(asc.lon));
+  objects.splice(index < 0 ? objects.length : index, 0, master);
+  const replacement = { ...chart, objects };
+  return (resRec?.chart ? { ...rec, result: { ...resRec, chart: replacement } } : { ...rec, chart: replacement }) as T;
 }
 /**
  * Exact Windows astropy/astrostudy/symbolicdir.py:9–94.
@@ -37,48 +41,61 @@ export function persianYearDays(key:unknown):number {
 }
 export type PersianArcRate=keyof typeof RATES|'periodic';
 export type PersianArcDirection="direct"|"converse";
-export const persianNorm=(lon:number)=>((lon%360)+360)%360;
+const persianNorm=(lon:number)=>((lon%360)+360)%360;
 export interface PersianPoint {id:string;lon:number;[key:string]:unknown}
 export interface PersianAspectHit {natalId:string;aspect:number;delta:number}
 export interface PersianResult {arc:number|null;rate:PersianArcRate;direction:PersianArcDirection;
  objects:PersianPoint[];aspects:Array<{directId:string;objects:PersianAspectHit[]}>;
  natal:PersianPoint[];axes:PersianPoint[]}
-export function originalPersianDirection(chartObj:any,opts:{
- age:number;rate:PersianArcRate;direction:PersianArcDirection;
- orb:number;nodeRetrograde:boolean;
-}):PersianResult|null{
- const c=chartObj?.result?.chart||chartObj?.chart;
- if(!c||!Array.isArray(c.objects)||!Array.isArray(c.angles))return null;
- const n=opts.age;
- if(!Number.isFinite(n)||n<0||n>140||!Number.isFinite(opts.orb)||opts.orb<0||opts.orb>15)return null;
- const birth=chartObj?.params?.date||chartObj?.params?.birth;
- if(!birth)return null;
- const objs=c.objects.filter((o:any)=>o?.id&&Number.isFinite(Number(o.lon))&&o.lon!==null&&o.lon!==undefined);
- if(objs.length===0)return null;
- const natal=[...objs,...c.angles.filter((o:any)=>o?.id&&o?.lon!=null&&Number.isFinite(Number(o.lon)))];
- const sign=opts.direction==="converse"?-1:1;
- const arc=opts.rate==='periodic'?null:n*RATES[opts.rate]*sign;
- const directed=objs.filter((o:any)=>opts.rate!=='periodic'||PERSIAN_PERIODIC_YEARS[o.id]!==undefined).map((o:any)=>({
-  ...o,lon:persianNorm(Number(o.lon)+
-   (arc===null?n*360/PERSIAN_PERIODIC_YEARS[o.id]*sign:
-    opts.nodeRetrograde&&["North Node","South Node","NorthNode","SouthNode"].includes(o.id)?-arc:arc))
- }));
- const aspects=directed.map((o:any)=>{
-  const matches=natal.flatMap((p:any)=>{
-   const delta=Math.abs(o.lon-persianNorm(Number(p.lon)));
-   for(const angle of [0,45,90,135,180]){
-    const error=angle===0?Math.min(delta,360-delta):
-     angle===180?Math.abs(delta-180):
-     Math.min(Math.abs(delta-angle),Math.abs(delta-(360-angle)));
-    const orb=opts.orb<0?1:opts.orb;
-    if(error<orb)return [{natalId:p.id,aspect:angle,delta:error}];
-   }
-   return [];
+export function originalPersianDirection(chartObj: DirectionChartLike, opts: {
+  age: number; rate: PersianArcRate; direction: PersianArcDirection;
+  orb: number; nodeRetrograde: boolean;
+}): PersianResult | null {
+  const c = extractRawChart(chartObj);
+  if (!c || !Array.isArray(c.objects) || !Array.isArray(c.angles)) return null;
+  const n = opts.age;
+  if (!Number.isFinite(n) || n < 0 || n > 140 || !Number.isFinite(opts.orb) || opts.orb < 0 || opts.orb > 15) return null;
+  const ownParams = asRecord(asRecord(chartObj).params);
+  const birth = ownParams.date || ownParams.birth;
+  if (!birth) return null;
+  const toPoint = (o: AstroPointObject): PersianPoint | null =>
+    typeof o?.id === 'string' && o.id && o.lon !== null && o.lon !== undefined && Number.isFinite(Number(o.lon))
+      ? { ...o, id: o.id, lon: Number(o.lon) }
+      : null;
+  const objs = c.objects.map(toPoint).filter((p): p is PersianPoint => p !== null);
+  if (objs.length === 0) return null;
+  const anglePts = c.angles.map(toPoint).filter((p): p is PersianPoint => p !== null);
+  const natal: PersianPoint[] = [...objs, ...anglePts];
+  const sign = opts.direction === "converse" ? -1 : 1;
+  const arc = opts.rate === 'periodic' ? null : n * RATES[opts.rate] * sign;
+  const directed: PersianPoint[] = objs
+    .filter((o) => opts.rate !== 'periodic' || PERSIAN_PERIODIC_YEARS[o.id] !== undefined)
+    .map((o) => ({
+      ...o,
+      lon: persianNorm(
+        o.lon +
+          (arc === null
+            ? (n * 360) / PERSIAN_PERIODIC_YEARS[o.id] * sign
+            : opts.nodeRetrograde && ["North Node", "South Node", "NorthNode", "SouthNode"].includes(o.id)
+              ? -arc
+              : arc),
+      ),
+    }));
+  const aspects = directed.map((o) => {
+    const matches = natal.flatMap((p) => {
+      const delta = Math.abs(o.lon - persianNorm(p.lon));
+      for (const angle of [0, 45, 90, 135, 180]) {
+        const error = angle === 0 ? Math.min(delta, 360 - delta)
+          : angle === 180 ? Math.abs(delta - 180)
+          : Math.min(Math.abs(delta - angle), Math.abs(delta - (360 - angle)));
+        const orb = opts.orb < 0 ? 1 : opts.orb;
+        if (error < orb) return [{ natalId: p.id, aspect: angle, delta: error }];
+      }
+      return [];
+    });
+    return { directId: o.id, objects: matches };
   });
-  return {directId:o.id,objects:matches};
- });
- return {arc,rate:opts.rate,direction:opts.direction,
-  objects:directed,aspects,natal,axes:c.angles};
+  return { arc, rate: opts.rate, direction: opts.direction, objects: directed, aspects, natal, axes: anglePts };
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -92,7 +109,7 @@ export function originalPersianDirection(chartObj:any,opts:{
  *  - 日期 = 出生民用日 + 四舍五入后的 age × 365.2421904 天。
  * ──────────────────────────────────────────────────────────────────────────── */
 const MOVERS = ["Sun","Moon","Mercury","Venus","Mars","Jupiter","Saturn"];
-export const PERSIAN_HIT_ASPECTS = [0, 60, 90, 120, 180] as const;
+const PERSIAN_HIT_ASPECTS = [0, 60, 90, 120, 180] as const;
 export const PERSIAN_MAX_YEARS_OPTIONS = [50, 90, 120, 150, 200] as const;
 
 export interface PersianHit {
@@ -103,19 +120,20 @@ export interface PersianHit {
   date: string;
 }
 
-function birthMoment(chartObj: any): Date | null {
-  const p = chartObj?.params || {};
+function birthMoment(chartObj: DirectionChartLike): Date | null {
+  const p = asRecord(asRecord(chartObj).params);
   const raw = p.birth || (p.date ? `${p.date} ${p.time || "12:00:00"}` : null);
   if (!raw) return null;
-  return civilBirthLocalDate({params:{birth:raw,ad:p.ad??p.options?.ad}});
+  const ad = (p.ad ?? asRecord(p.options).ad) as string | number | null | undefined;
+  return civilBirthLocalDate({ params: { birth: String(raw), ad } });
 }
 
 /** 原版 buildPersianHits(chartObj, rateKey, maxAge, direction) 的完整移植。 */
 export function buildPersianHits(
-  chartObj: any,
+  chartObj: DirectionChartLike,
   opts: { rateKey: PersianArcRate; maxYears?: number; direction: PersianArcDirection; persianYear?: PersianYear },
 ): PersianHit[] {
-  const chart = chartObj?.result?.chart || chartObj?.chart;
+  const chart = extractRawChart(chartObj);
   if (!chart || !Array.isArray(chart.objects)) return [];
   const periodic=opts.rateKey==='periodic';
   const baseRate=opts.rateKey==='periodic'?1:RATES[opts.rateKey]??1;
@@ -130,8 +148,8 @@ export function buildPersianHits(
     }
   }
   const targets: Array<{ id: string; lon: number }> = Object.keys(byId).map((id) => ({ id, lon: byId[id] }));
-  (Array.isArray(chart.houses) ? chart.houses : []).forEach((h: any, i: number) => {
-    const lon = Number(h?.lon);
+  (Array.isArray(chart.houses) ? chart.houses : []).forEach((h, i: number) => {
+    const lon = isRecord(h) ? Number(h.lon) : NaN;
     if (Number.isFinite(lon)) targets.push({ id: `${i + 1}宫头`, lon });
   });
 

@@ -4,15 +4,14 @@
  * 数据来源与单技法导出完全一致——ai/techniqueSnapshots.ts 里真实保存的判读快照，按模块名
  * 排序合并；没有任何快照时如实返回空结果，由调用方提示"暂无"，绝不生成占位判读。
  */
-import { copyAiExportText, downloadAiExportText } from "../platform/aiExport";
-import type { AiExportDocument } from "../platform/aiExport";
+import { copyAiExportText, downloadAiExportText, type AiExportDocument } from "../platform/aiExportIO";
 import { listTechniqueSnapshots, renderTechniqueSnapshotSection } from "../ai/techniqueSnapshots";
 import { sourceSignature } from "../ai/sourceIdentity";
 import type { Chart } from "../types";
 
 export type AiExportScope = { chart: Chart | null; requireMatchingChart: true };
 
-export const AI_EXPORT_ALL_EMPTY_TEXT = "（本机尚未保存任何技法判读快照：先排一次盘，再导出全部。）";
+const AI_EXPORT_ALL_EMPTY_TEXT = "（本机尚未保存任何盘面摘要：先排一次盘，再导出全部。）";
 
 function pad2(value: number): string {
   return String(value).padStart(2, "0");
@@ -39,7 +38,7 @@ export function buildAllSnapshotsDocument(now: Date = new Date(), scope?: AiExpo
   const body = renderTechniqueSnapshotSection(records).trim();
   const lines = [
     "玄语 · 全部技法判读",
-    "快照数量：" + records.length + " 段",
+    "摘要数量：" + records.length + " 段",
     "导出时间：" + now.toISOString(),
     "",
     "──────── 判读文本 ────────",

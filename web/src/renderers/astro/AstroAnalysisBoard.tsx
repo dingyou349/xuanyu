@@ -1,3 +1,4 @@
+import "@/styles/modules/astro/astro-styles";
 import { Card as SharedCard } from "@/components/ui/card";
 import { INFO_CARD } from "@/components/shared/surfaces";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -25,7 +26,7 @@ function Block({ title, value }: { title: string; value: unknown }) {
   );
 }
 
-function factRows(result: Record<string, any>): Array<[string, string]> {
+function factRows(result: Record<string, unknown>): Array<[string, string]> {
   const rows: Array<[string, string]> = [];
   for (const item of list(result.patterns)) {
     const pattern = object(item);
@@ -64,23 +65,23 @@ function factRows(result: Record<string, any>): Array<[string, string]> {
   return rows;
 }
 
-export function AstroAnalysisBoard({ chart, result }: { chart?: unknown; result: Record<string, any> }) {
+export function AstroAnalysisBoard({ chart, result }: { chart?: unknown; result: Record<string, unknown> }) {
   void chart;
   const rows = factRows(result);
   if (!rows.length) {
     return (
-      <ResultShell kind="analysis" as="main" rootClassName="horosa-kinastro-board" ariaLabel="分析盘结果">
+      <ResultShell kind="analysis" as="main" rootClassName="xuanyu-kinastro-board" ariaLabel="分析盘结果">
         <SharedCard as="section" size="sm" className={`${INFO_CARD} result-block xy-result-block`} data-testid="analysis-conclusion">
-          <SectionHeader title="分析盘结果未取数" titleAs="h3" />
+          <SectionHeader title="分析盘暂无数据" titleAs="h3" />
           <p role="status">
-            当前盘结果没有 patterns / almutem / extraLots / fixedStarHits 段；不显示示例格局或占星判词。
+            当前星盘尚未生成格局、尊贵主星、阿拉伯点或恒星分析数据，请先完成本命排盘后查看。
           </p>
         </SharedCard>
       </ResultShell>
     );
   }
   return (
-    <ResultShell kind="analysis" as="main" rootClassName="horosa-kinastro-board" ariaLabel="分析盘结果">
+    <ResultShell kind="analysis" as="main" rootClassName="xuanyu-kinastro-board" ariaLabel="分析盘结果">
       <SharedCard as="section" size="sm"
         className={`${INFO_CARD} result-block xy-result-block`}
         aria-label="分析盘结论"

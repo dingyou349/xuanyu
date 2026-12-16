@@ -44,8 +44,8 @@ export function deriveCoreFallback(source) {
 export function deriveMapPoints(source) {
   const points = Array.isArray(source && source.points) ? source.points : [];
   return points
-    .slice()
-    .sort((a, b) => (b.count || 0) - (a.count || 0))
+    
+    .toSorted((a, b) => (b.count || 0) - (a.count || 0))
     .slice(0, XUANSHI_FALLBACK_SLICES.mapPoints)
     .map((p) => ({
       modern: p.modern,
@@ -58,4 +58,3 @@ export function deriveMapPoints(source) {
     }));
 }
 
-export default { XUANSHI_FALLBACK_SLICES, deriveCoreFallback, deriveMapPoints };

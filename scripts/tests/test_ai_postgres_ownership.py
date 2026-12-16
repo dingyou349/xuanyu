@@ -20,7 +20,7 @@ def quote(value):
 @unittest.skipUnless(POWERSHELL, 'PowerShell is required')
 class PostgresOwnershipTest(unittest.TestCase):
     def test_initialization_schema_matches_account_and_session_baseline(self):
-        baseline = (SCRIPTS.parent / 'backend' / 'cloud-node' / 'migrations' / '1700000000000_baseline.sql').read_text(encoding='utf-8')
+        baseline = (SCRIPTS.parent / 'backend' / 'cloud-go' / 'migrations' / '1700000000000_baseline.sql').read_text(encoding='utf-8')
         initialization = (SCRIPTS / 'initialize-ai-postgres.sql').read_text(encoding='utf-8')
         def table(sql, name):
             match = re.search(rf'CREATE TABLE(?: IF NOT EXISTS)?\s+{name}\s*\((.*?)\)\s*;', sql, re.I | re.S)
@@ -30,8 +30,8 @@ class PostgresOwnershipTest(unittest.TestCase):
             self.assertEqual(table(initialization, name), table(baseline, name))
         self.assertNotRegex(initialization.upper(), r'\b(?:DROP|TRUNCATE|DELETE|ALTER)\b')
 
-    def run_script(self, script, *, container=None, volume=False, engine='fixture-engine', mount='horosa-ai-chat_ai_pgdata', secrets=True,
-                   volume_owner='horosa-ai-chat', volume_logical='ai_pgdata', oneoff='False', config_hash='fixture-hash',
+    def run_script(self, script, *, container=None, volume=False, engine='fixture-engine', mount='xuanyu-ai-chat_ai_pgdata', secrets=True,
+                   volume_owner='xuanyu-ai-chat', volume_logical='ai_pgdata', oneoff='False', config_hash='fixture-hash',
                    extra_consumer=False, endpoint='npipe:////./pipe/dockerDesktopLinuxEngine', initialization_fails=False,
                    host_env='', context_env='', shell=POWERSHELL):
         with tempfile.TemporaryDirectory() as temporary:
@@ -48,7 +48,7 @@ class PostgresOwnershipTest(unittest.TestCase):
             runtime = root / '.runtime'
             runtime.mkdir()
             if secrets:
-                (runtime / 'ai-postgres.env').write_text('HOROSA_AI_PG_PASSWORD=fixture\nHOROSA_AI_PG_PORT=55432\n', encoding='utf-8')
+                (runtime / 'ai-postgres.env').write_text('XUANYU_AI_PG_PASSWORD=fixture\nXUANYU_AI_PG_PORT=55432\n', encoding='utf-8')
             container_dir = root / 'deploy' / 'ai-postgres' if container == 'own' else root.parent / 'other' / 'deploy' / 'ai-postgres'
             program = f"""
 $ErrorActionPreference = 'Stop'
@@ -69,8 +69,8 @@ $global:fixtureInitFailure = {str(initialization_fails).lower().replace('true', 
 $global:fixtureContextChanged = $false
 $env:DOCKER_HOST = {quote(host_env)}
 $env:DOCKER_CONTEXT = {quote(context_env)}
-$env:HOROSA_AI_PG_PASSWORD = 'ambient-fixture'
-$env:HOROSA_AI_PG_PORT = '59999'
+$env:XUANYU_AI_PG_PASSWORD = 'ambient-fixture'
+$env:XUANYU_AI_PG_PORT = '59999'
 $env:COMPOSE_REMOVE_ORPHANS = 'true'
 function global:docker {{
   $global:LASTEXITCODE = 0
@@ -96,7 +96,7 @@ function global:docker {{
     if (($a -join ' ') -match 'Mounts') {{ return ('[{{"Type":"volume","Name":"' + $global:fixtureMount + '","Destination":"/var/lib/postgresql/data"}}]') }}
     if (($a -join ' ') -match 'Config.Labels') {{
       return (ConvertTo-Json -Compress -InputObject @{{
-        'com.docker.compose.project'='horosa-ai-chat'; 'com.docker.compose.project.working_dir'=$global:fixtureDirectory;
+        'com.docker.compose.project'='xuanyu-ai-chat'; 'com.docker.compose.project.working_dir'=$global:fixtureDirectory;
         'com.docker.compose.service'='ai-postgres'; 'com.docker.compose.oneoff'=$global:fixtureOneoff;
         'com.docker.compose.config-hash'=$global:fixtureConfigHash
       }})
@@ -107,13 +107,13 @@ function global:docker {{
   if ($a[0] -eq 'volume') {{
     if ($a[1] -eq 'inspect') {{ return (ConvertTo-Json -Compress -InputObject @{{'com.docker.compose.project'=$global:fixtureVolumeOwner; 'com.docker.compose.volume'=$global:fixtureVolumeLogical}}) }}
     if ($global:fixtureVolume) {{
-      if (($a -join ' ') -match 'label=com.docker.compose.project=' -and $global:fixtureVolumeOwner -ne 'horosa-ai-chat') {{ return }}
-      return 'horosa-ai-chat_ai_pgdata'
+      if (($a -join ' ') -match 'label=com.docker.compose.project=' -and $global:fixtureVolumeOwner -ne 'xuanyu-ai-chat') {{ return }}
+      return 'xuanyu-ai-chat_ai_pgdata'
     }}
     return
   }}
   if ($a[0] -eq 'compose') {{
-    $global:trace.Add('compose-env-safe=' + [string](-not $env:HOROSA_AI_PG_PASSWORD -and -not $env:HOROSA_AI_PG_PORT -and $env:COMPOSE_REMOVE_ORPHANS -eq 'false'))
+    $global:trace.Add('compose-env-safe=' + [string](-not $env:XUANYU_AI_PG_PASSWORD -and -not $env:XUANYU_AI_PG_PORT -and $env:COMPOSE_REMOVE_ORPHANS -eq 'false'))
     if ($a -contains 'up') {{ $global:fixtureContainer=$true; $global:fixtureVolume=$true; $global:fixtureDirectory=$global:fixtureOwnDirectory }}
     return
   }}
@@ -127,7 +127,7 @@ function global:docker {{
 }}
 $failure = ''
 try {{ & {quote(scripts / script)} }} catch {{ $failure = $_.Exception.Message }}
-$result = @{{ failure=$failure; calls=@($global:trace); secretExists=(Test-Path -LiteralPath {quote(runtime / 'ai-postgres.env')}); envRestored=($env:HOROSA_AI_PG_PASSWORD -eq 'ambient-fixture' -and $env:HOROSA_AI_PG_PORT -eq '59999' -and $env:COMPOSE_REMOVE_ORPHANS -eq 'true' -and [string]$env:DOCKER_HOST -eq {quote(host_env)} -and [string]$env:DOCKER_CONTEXT -eq {quote(context_env)}) }}
+$result = @{{ failure=$failure; calls=@($global:trace); secretExists=(Test-Path -LiteralPath {quote(runtime / 'ai-postgres.env')}); envRestored=($env:XUANYU_AI_PG_PASSWORD -eq 'ambient-fixture' -and $env:XUANYU_AI_PG_PORT -eq '59999' -and $env:COMPOSE_REMOVE_ORPHANS -eq 'true' -and [string]$env:DOCKER_HOST -eq {quote(host_env)} -and [string]$env:DOCKER_CONTEXT -eq {quote(context_env)}) }}
 Write-Output ('RESULT:' + (ConvertTo-Json -InputObject $result -Compress -Depth 5))
 """
             result = subprocess.run([shell, '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', program],
@@ -279,13 +279,13 @@ if a[:2] != ["--host", "npipe:////./pipe/dockerDesktopLinuxEngine"]: sys.exit(8)
 a = a[2:]
 if a[0] == "info": print("fixture-engine")
 elif a[0] == "ps": print("a" * 64)
-elif a[:2] == ["volume", "ls"]: print("horosa-ai-chat_ai_pgdata")
+elif a[:2] == ["volume", "ls"]: print("xuanyu-ai-chat_ai_pgdata")
 elif a[:2] == ["volume", "inspect"] and a[3] == "{{json .Labels}}":
-    print(json.dumps({"com.docker.compose.project": "horosa-ai-chat", "com.docker.compose.volume": "ai_pgdata"}))
+    print(json.dumps({"com.docker.compose.project": "xuanyu-ai-chat", "com.docker.compose.volume": "ai_pgdata"}))
 elif a[0] == "inspect" and a[2] == "{{json .Config.Labels}}":
-    print(json.dumps({"com.docker.compose.project.working_dir": os.path.join(os.environ["HOROSA_TEST_ROOT"], "deploy", "ai-postgres"), "com.docker.compose.project": "horosa-ai-chat", "com.docker.compose.service": "ai-postgres", "com.docker.compose.oneoff": "False", "com.docker.compose.config-hash": "fixture-hash"}))
+    print(json.dumps({"com.docker.compose.project.working_dir": os.path.join(os.environ["XUANYU_TEST_ROOT"], "deploy", "ai-postgres"), "com.docker.compose.project": "xuanyu-ai-chat", "com.docker.compose.service": "ai-postgres", "com.docker.compose.oneoff": "False", "com.docker.compose.config-hash": "fixture-hash"}))
 elif a[0] == "inspect" and a[2] == "{{json .Mounts}}":
-    print(json.dumps([{"Type": "volume", "Name": "horosa-ai-chat_ai_pgdata", "Destination": "/var/lib/postgresql/data"}]))
+    print(json.dumps([{"Type": "volume", "Name": "xuanyu-ai-chat_ai_pgdata", "Destination": "/var/lib/postgresql/data"}]))
 else: sys.exit(7)
 ''', encoding='utf-8')
                 program = f"""
@@ -296,10 +296,10 @@ $env:DOCKER_HOST = $null
 $env:DOCKER_CONTEXT = $null
 function global:docker {{ & $global:fixturePython $global:fixtureScript @args }}
 . {quote(SCRIPTS / 'ai-postgres-ownership.ps1')}
-try {{ $endpoint = Get-HorosaDockerEndpoint; if (Test-HorosaAiPostgresOwner -Workspace {quote(root)} -Endpoint $endpoint) {{ 'RESULT:owned' }} else {{ 'RESULT:missing' }} }}
+try {{ $endpoint = Get-XuanyuDockerEndpoint; if (Test-XuanyuAiPostgresOwner -Workspace {quote(root)} -Endpoint $endpoint) {{ 'RESULT:owned' }} else {{ 'RESULT:missing' }} }}
 catch {{ 'RESULT:error:' + $_.Exception.Message }}
 """
-                env = dict(os.environ, HOROSA_TEST_ROOT=str(root), PYTHONIOENCODING='utf-8')
+                env = dict(os.environ, XUANYU_TEST_ROOT=str(root), PYTHONIOENCODING='utf-8')
                 result = subprocess.run([shell, '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', program], env=env,
                                         capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=30)
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -326,14 +326,14 @@ if a[:2] != ["--host", "npipe:////./pipe/dockerDesktopLinuxEngine"]: sys.exit(8)
 a = a[2:]
 if a[0] == "info": print("fixture-engine")
 elif a[0] == "ps": print("a" * 64)
-elif a[:2] == ["volume", "ls"]: print("horosa-ai-chat_ai_pgdata")
-elif a[:2] == ["volume", "inspect"]: print(json.dumps({"com.docker.compose.project": "horosa-ai-chat", "com.docker.compose.volume": "ai_pgdata"}))
+elif a[:2] == ["volume", "ls"]: print("xuanyu-ai-chat_ai_pgdata")
+elif a[:2] == ["volume", "inspect"]: print(json.dumps({"com.docker.compose.project": "xuanyu-ai-chat", "com.docker.compose.volume": "ai_pgdata"}))
 elif a[0] == "inspect" and a[2] == "{{json .Config.Labels}}":
-    print(json.dumps({"com.docker.compose.project.working_dir": os.path.join(os.environ["HOROSA_TEST_ROOT"], "deploy", "ai-postgres"), "com.docker.compose.project": "horosa-ai-chat", "com.docker.compose.service": "ai-postgres", "com.docker.compose.oneoff": "False", "com.docker.compose.config-hash": "fixture-hash"}))
-elif a[0] == "inspect" and a[2] == "{{json .Mounts}}": print(json.dumps([{"Type": "volume", "Name": "horosa-ai-chat_ai_pgdata", "Destination": "/var/lib/postgresql/data"}]))
+    print(json.dumps({"com.docker.compose.project.working_dir": os.path.join(os.environ["XUANYU_TEST_ROOT"], "deploy", "ai-postgres"), "com.docker.compose.project": "xuanyu-ai-chat", "com.docker.compose.service": "ai-postgres", "com.docker.compose.oneoff": "False", "com.docker.compose.config-hash": "fixture-hash"}))
+elif a[0] == "inspect" and a[2] == "{{json .Mounts}}": print(json.dumps([{"Type": "volume", "Name": "xuanyu-ai-chat_ai_pgdata", "Destination": "/var/lib/postgresql/data"}]))
 elif a[0] == "exec":
     sql = sys.stdin.read()
-    with open(os.environ["HOROSA_TEST_MARKER"], "w", encoding="utf-8") as output:
+    with open(os.environ["XUANYU_TEST_MARKER"], "w", encoding="utf-8") as output:
         json.dump({"valid_sql": "CREATE TABLE IF NOT EXISTS ai_chat_conversations" in sql and "COMMIT;" in sql, "valid_id": a[2] == "a" * 64, "error_stop": "ON_ERROR_STOP=1" in a}, output)
 else: sys.exit(7)
 ''', encoding='utf-8')
@@ -346,7 +346,7 @@ $env:DOCKER_CONTEXT = $null
 function global:docker {{ if ($args -contains 'exec') {{ $input | & $global:fixturePython $global:fixtureScript @args }} else {{ & $global:fixturePython $global:fixtureScript @args }} }}
 try {{ & {quote(scripts / 'initialize-ai-postgres.ps1')}; 'RESULT:ok' }} catch {{ 'RESULT:error:' + $_.Exception.Message }}
 """
-                env = dict(os.environ, HOROSA_TEST_ROOT=str(root), HOROSA_TEST_MARKER=str(marker), PYTHONIOENCODING='utf-8')
+                env = dict(os.environ, XUANYU_TEST_ROOT=str(root), XUANYU_TEST_MARKER=str(marker), PYTHONIOENCODING='utf-8')
                 result = subprocess.run([shell, '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', program], env=env,
                                         capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=30)
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -364,7 +364,7 @@ try {{ & {quote(scripts / 'initialize-ai-postgres.ps1')}; 'RESULT:ok' }} catch {
         kernel.WaitForSingleObject.restype = wintypes.DWORD
         kernel.ReleaseMutex.argtypes = [wintypes.HANDLE]
         kernel.CloseHandle.argtypes = [wintypes.HANDLE]
-        mutex = kernel.CreateMutexW(None, False, 'Global\\HorosaAiPostgresCompose')
+        mutex = kernel.CreateMutexW(None, False, 'Global\\XuanyuAiPostgresCompose')
         self.assertTrue(mutex)
         try:
             if kernel.WaitForSingleObject(mutex, 0) != 0:

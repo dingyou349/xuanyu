@@ -1,19 +1,21 @@
-import react from "@vitejs/plugin-react";
+import babel from "@rolldown/plugin-babel";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { shellWorkerSource } from "./src/offline";
-import { WEB_RELEASE_FILE, webReleaseStamp } from "./src/platform/webRelease";
+import { shellWorkerSource } from "./src/offline.ts";
+import { WEB_RELEASE_FILE, webReleaseHtmlStamps } from "./src/platform/webRelease.ts";
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, loadEnv, type UserConfig } from 'vite';
-import { astrodataDevelopment } from './scripts/astrodata-development';
+import { defineConfig, loadEnv, type Plugin, type UserConfig } from 'vite';
+import { astrodataDevelopment } from './scripts/astrodata-development.ts';
+import { dianjiAssetsPlugin } from './scripts/dianji-assets.ts';
 import type { IncomingMessage } from 'node:http';
 import { HttpsProxyAgent } from 'https-proxy-agent';
 // @ts-expect-error Reviewed fallback for the pinned Base UI focus manager.
 import { baseUiFocusOptimizePlugin, baseUiFocusVitePlugin } from './scripts/baseUiFocusCompat.mjs';
 // @ts-expect-error The local host supervisor also runs in the Node script suite.
-import { localBackendPlugin } from './scripts/local-backend.mjs';
+import { localBackendPlugin, loopbackPort } from './scripts/local-backend.mjs';
 // @ts-expect-error The publishing helper is shared with the Node build tools.
-import { browserCalculationBuild } from './scripts/browser-calculation.mjs';
+import { browserCalculationBuild, browserCalculationDev } from './scripts/browser-calculation.mjs';
 // @ts-expect-error Also used by the standalone Astrodata build command.
 import { astrodataProduction } from './scripts/build-astrodata-ui.mjs';
 // @ts-expect-error Shared with the plain Node release verifier.
@@ -23,18 +25,28 @@ import { publicWebFiles } from './scripts/public-web-files.mjs';
 import { publicCloudV2Route } from '../shared/api/public-cloud-v2.mjs';
 const taskWebDirectory = path.dirname(fileURLToPath(import.meta.url));
 
-// 默认通过本机统一网关；旧服务地址仅在显式配置时保留兼容。
+// 渐进启用 React Compiler 19：对已重构且通过 rules-of-hooks 验证的现代 UI 与高频互动切片生效，
+// 通过顶层 include 在 Rolldown 侧精准过滤，保持构建轻量并消除高频重渲染。
+const REACT_COMPILER_SLICES =
+  /[/\\]src[/\\](?:dianji|archive|xuanshi|verify|planetarium|space-chart|components[/\\](?:workbench|ui|shared|glyph)|app|shell|profile|direction|hooks|design|pages[/\\](?:home|observatory|lidian|technique)|ai[/\\](?!original[/\\])|renderers[/\\](?:ziwei|bazi|qimen|liuyao|liuren|qizheng|vedic|astro|tarot|auxiliary|relative|deck|germany|shusuan|calendar|divination|acg|astroEgypt|astroSettings|arts|babylon|dice|election|geomancy|horary|mundane|planetarium|space|fenzhi|jinkou|luopan|sanshi|suzhan|taiyi|tongshefa|xianqin|yizhangjing|zeri|cetian|eastasia|lingqi|mingother|zhufang))[/\\].+\.tsx?$/;
+
+// 默认直连单一业务后端 xuanyu-cloud (127.0.0.1:18090 / 8091)；如需旧 gateway (8092) + Rust 联调可显式设置 XUANYU_GATEWAY_TARGET。
+// 当 XUANYU_LOCAL_CLOUD_DEV=1 时强制走本机后端，避免被 web/.env.development.local 里的远程地址覆盖。
 function apiProxy(env: Record<string, string>, gatewayTarget: string) {
-  const apiTarget = env.HOROSA_API_TARGET?.trim() || gatewayTarget;
-  const accountApiTarget = env.HOROSA_ACCOUNT_API_TARGET?.trim() || env.HOROSA_API_TARGET?.trim() || gatewayTarget;
-  // The legacy Java stack already selects HOROSA_API_TARGET; keep its old
+  const forceLocalCloud = (process.env.XUANYU_LOCAL_CLOUD_DEV ?? env.XUANYU_LOCAL_CLOUD_DEV)?.trim() === "1";
+  const apiTarget = env.XUANYU_API_TARGET?.trim() || gatewayTarget;
+  const accountApiTarget = forceLocalCloud
+    ? gatewayTarget
+    : env.XUANYU_ACCOUNT_API_TARGET?.trim() || env.XUANYU_API_TARGET?.trim() || gatewayTarget;
+  // The legacy Java stack already selects XUANYU_API_TARGET; keep its old
   // companion predict service unless a separate target is explicitly set.
-  const predictTarget = env.HOROSA_PREDICT_TARGET?.trim() || (env.HOROSA_API_TARGET?.trim() ? "http://127.0.0.1:19089" : gatewayTarget);
+  const predictTarget = env.XUANYU_PREDICT_TARGET?.trim() || (env.XUANYU_API_TARGET?.trim() ? "http://127.0.0.1:19089" : gatewayTarget);
   // HTTPS virtual hosts require their own Host header; keep local defaults unchanged.
-  const tunnel = env.HOROSA_ACCOUNT_HTTPS_PROXY?.trim();
+  const tunnel = forceLocalCloud ? "" : env.XUANYU_ACCOUNT_HTTPS_PROXY?.trim();
   const accountProxy = accountApiTarget.startsWith('https://')
     ? { target: accountApiTarget, changeOrigin: true, ...(tunnel ? { agent: new HttpsProxyAgent(tunnel) } : {}) }
     : accountApiTarget;
+  const isLoopbackAccountTarget = /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(?:\/|$)/i.test(accountApiTarget);
   const v2Proxy = {
     ...(typeof accountProxy === 'string' ? { target: accountProxy, changeOrigin: true } : accountProxy),
     bypass(request: IncomingMessage): false | void {
@@ -42,7 +54,8 @@ function apiProxy(env: Record<string, string>, gatewayTarget: string) {
       const method = request.method === 'OPTIONS'
         ? String(request.headers['access-control-request-method'] ?? '').toUpperCase()
         : request.method;
-      if (!publicCloudV2Route(method, requestPath)) return false;
+      const isLocalDevSandboxPay = isLoopbackAccountTarget && method === 'POST' && /^\/api\/v2\/orders\/[^/]+\/dev-pay$/.test(requestPath);
+      if (!publicCloudV2Route(method, requestPath) && !isLocalDevSandboxPay) return false;
     },
   };
   return {
@@ -58,19 +71,53 @@ function apiProxy(env: Record<string, string>, gatewayTarget: string) {
   };
 }
 export default defineConfig(async ({ command, mode, isPreview }): Promise<UserConfig> => {
-  const env = loadEnv(mode, taskWebDirectory, 'HOROSA_');
+  const env = loadEnv(mode, taskWebDirectory, 'XUANYU_');
   const repoRoot = path.resolve(taskWebDirectory, '..');
-  const browserCalculation = command === "build" ? browserCalculationBuild(repoRoot, env) : null;
+  const gatewayTarget = env.XUANYU_GATEWAY_TARGET?.trim() || "http://127.0.0.1:8091";
+  const isVitest = command === "serve" && !isPreview && (mode === "test" || process.env.VITEST === "true");
+  const isTauriDev = Boolean(process.env.TAURI_ENV_PLATFORM || process.env.TAURI_ENV_ARCH);
+  const gatewayPort = loopbackPort(gatewayTarget);
+  const singleCloudBackend = (gatewayPort === 8091 || gatewayPort === 18090) && env.XUANYU_LOCAL_BACKEND_MODE !== "legacy-gateway";
+  const browserCalculation = command === "build"
+    ? browserCalculationBuild(repoRoot, env)
+    : (!isPreview && !isVitest && !isTauriDev
+        ? browserCalculationDev(repoRoot, env, { auto: singleCloudBackend })
+        : null);
   const publicSource = browserCalculation?.assets.sourceUrl;
-  const gatewayTarget = env.HOROSA_GATEWAY_TARGET?.trim() || "http://127.0.0.1:8092";
   const proxy = apiProxy(env, gatewayTarget);
   // Test discovery reads the Web source graph. Load it only for Vitest.
-  const test = command === "serve" && !isPreview && (mode === "test" || process.env.VITEST === "true")
-    ? (await import("./vitest.settings")).webTestConfig(taskWebDirectory)
+  const test = isVitest
+    ? (await import("./vitest.settings.ts")).webTestConfig(taskWebDirectory)
+    : undefined;
+  const piAiBrowserEnvPlugin: Plugin = {
+    name: "xuanyu-pi-ai-browser-env",
+    enforce: "pre",
+    resolveId(source, importer) {
+      if (
+        importer &&
+        importer.replace(/\\/g, "/").includes("/@earendil-works/pi-ai/") &&
+        (source.endsWith("/provider-env.js") || source === "./provider-env.js")
+      ) {
+        return path.resolve(taskWebDirectory, "src/platform/piAiProviderEnvBrowser.ts");
+      }
+      return null;
+    },
+  };
+  const missingDevWasmHint = command === "serve" && !isPreview && !isVitest && !isTauriDev &&
+    singleCloudBackend && !browserCalculation && env.XUANYU_BROWSER_CALCULATION !== "0"
+    ? {
+        name: "xuanyu-browser-calculation-dev-hint",
+        apply: "serve" as const,
+        configureServer(server: { config: { logger: { info: (msg: string) => void } } }) {
+          server.config.logger.info(
+            '[xuanyu] Browser WASM engine not built yet; run "node scripts/abi/build-wasm.mjs" to enable local WASM calculation in dev.',
+          );
+        },
+      }
     : undefined;
   return {
   base: "./",
-  define: browserCalculation ? { __HOROSA_BROWSER_CALCULATION__: JSON.stringify(browserCalculation.assets) } : {},
+  define: browserCalculation ? { __XUANYU_BROWSER_CALCULATION__: JSON.stringify(browserCalculation.assets) } : {},
   resolve: { alias: [{find:"@",replacement:path.resolve(taskWebDirectory, "src")}], dedupe:['react','react-dom'] },
   optimizeDeps: {
     rolldownOptions: { plugins: [baseUiFocusOptimizePlugin()] },
@@ -78,14 +125,18 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
   plugins: [
     astrodataDevelopment(),
     astrodataProduction(),
+    dianjiAssetsPlugin(repoRoot),
     publicSource ? publicWebFiles(repoRoot) : undefined,
     localBackendPlugin(repoRoot, env, proxy, gatewayTarget),
+    piAiBrowserEnvPlugin,
     baseUiFocusVitePlugin(),
     tailwindcss(),
     react(),
+    babel({ include: REACT_COMPILER_SLICES, presets: [reactCompilerPreset({ target: "19" })] }),
     browserCalculation?.plugin,
+    missingDevWasmHint,
     {
-      name: "horosa-web-minify",
+      name: "xuanyu-web-minify",
       apply: "build",
       config(config) {
         // Honor Vite's --minify false for build checks and portless Tauri dev.
@@ -103,7 +154,7 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
       },
     },
     {
-      name: "horosa-static-shell",
+      name: "xuanyu-static-shell",
       apply: "build",
       enforce: "post",
       generateBundle: {
@@ -127,8 +178,19 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
             if (!html || html.type !== "asset" || typeof html.source !== "string" || !/<\/head>/i.test(html.source)) {
               throw new Error("Public release HTML is missing its head tag");
             }
-            html.source = html.source.replace(/<\/head>/i, `  ${webReleaseStamp(version)}\n  </head>`);
-            const versionInfo = JSON.stringify({ version }) + "\n";
+            html.source = html.source.replace(/<\/head>/i, `  ${webReleaseHtmlStamps(version)}\n  </head>`);
+            const versionPayload = browserCalculation
+              ? {
+                  version,
+                  engine: {
+                    engineVersion: browserCalculation.assets.engineVersion,
+                    catalogVersion: browserCalculation.assets.catalogVersion,
+                    wasm: browserCalculation.assets.wasm,
+                    ephemeris: browserCalculation.assets.ephemeris,
+                  },
+                }
+              : { version };
+            const versionInfo = JSON.stringify(versionPayload) + "\n";
             const manifest = validateReleaseManifest({ schema: 1, version, source: publicSource, sourceFile: browserCalculation?.sourceFile, files: {
               ...descriptions,
               "index.html": describeReleaseFile(html.source),
@@ -150,36 +212,26 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
     minify: "oxc",
     rolldownOptions: {
       output: {
-        manualChunks(id) {
-          // 1. Vendor core (React & DOM)
-          if (id.includes("node_modules/react") || id.includes("node_modules/react-dom")) {
-            return "vendor-core";
-          }
-          // 2. Vendor 3D / Graphics (Three.js)
-          if (id.includes("node_modules/three")) {
-            return "vendor-gfx";
-          }
-          // 3. Vendor Data visualization (Echarts & D3)
-          if (id.includes("node_modules/echarts") || id.includes("node_modules/zrender")) {
-            return "vendor-echarts";
-          }
-          if (id.includes("node_modules/d3") || id.includes("node_modules/d3-")) {
-            return "vendor-d3";
-          }
-          // 4. Vendor UI primitives & Icons (Base UI, Lucide)
-          if (
-            id.includes("node_modules/@base-ui") ||
-            id.includes("node_modules/lucide-react")
-          ) {
-            return "vendor-ui";
-          }
-          // 5. Vendor Utilities (lunar-javascript, marked, qrcode)
-          if (id.includes("node_modules/lunar-javascript")) {
-            return "vendor-lunar";
-          }
-          if (id.includes("node_modules/marked") || id.includes("node_modules/qrcode")) {
-            return "vendor-utils";
-          }
+        codeSplitting: {
+          groups: [
+            // 1. Eager core vendors (isolated so lazy vendors never leak into initial load)
+            { name: "vendor-core", test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/, priority: 40 },
+            { name: "vendor-motion", test: /node_modules[\\/](?:motion|motion-dom|motion-utils|framer-motion)[\\/]/, priority: 35 },
+            { name: "vendor-ui", test: /node_modules[\\/](?:@base-ui|lucide-react|@floating-ui|aria-hidden|tabbable)[\\/]/, priority: 30 },
+            { name: "vendor-query", test: /node_modules[\\/]@tanstack[\\/]/, priority: 25 },
+            // 2. Heavy lazy-only vendors (must remain strictly separated from initial entry)
+            { name: "vendor-gfx", test: /node_modules[\\/]three[\\/]/, priority: 30 },
+            { name: "vendor-echarts", test: /node_modules[\\/](?:echarts|zrender)[\\/]/, priority: 30 },
+            { name: "vendor-d3", test: /node_modules[\\/]d3(?:-|[\\/])/, priority: 30 },
+            { name: "vendor-lunar", test: /node_modules[\\/]lunar-javascript[\\/]/, priority: 30 },
+            { name: "vendor-utils", test: /node_modules[\\/](?:marked|qrcode)[\\/]/, priority: 25 },
+            { name: "vendor-pdf-lib", test: /node_modules[\\/]@?pdf-lib[\\/]/, priority: 30 },
+            { name: "vendor-pdfjs", test: /node_modules[\\/]pdfjs-dist[\\/]/, priority: 30 },
+            { name: "vendor-doc", test: /node_modules[\\/](?:docx|mammoth|jszip)[\\/]/, priority: 30 },
+            { name: "vendor-opencc-cn2t", test: /node_modules[\\/]opencc-js[\\/].*cn2t/, priority: 35 },
+            { name: "vendor-opencc-t2cn", test: /node_modules[\\/]opencc-js[\\/].*t2cn/, priority: 35 },
+            { name: "vendor-opencc", test: /node_modules[\\/]opencc-js[\\/]/, priority: 30 },
+          ],
         },
         // 采用匿名哈希文件命名，避免暴露内部组件与业务逻辑模块命名
         chunkFileNames: "assets/[hash].js",
@@ -187,9 +239,8 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
         assetFileNames: "assets/[hash].[ext]",
       },
     },
-    // Android's supported system WebView includes Chromium 83. Lower newer
-    // syntax in every lazy chunk as well as the application entry point.
-    target: "chrome83",
+    // Baseline 2024+ modern browser & Tauri v2 WebView target (retires legacy Chromium 83).
+    target: ["chrome121", "edge121", "firefox128", "safari17.4"],
     chunkSizeWarningLimit: 1500,
   },
   ...(test ? { test } : {}),

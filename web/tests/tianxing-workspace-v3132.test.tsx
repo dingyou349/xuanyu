@@ -12,7 +12,7 @@ vi.mock("../src/platform/election/electionNative", async (load) => ({
 vi.mock("../src/renderers/relative/ReferenceSingleWheel", () => ({
   ReferenceSingleWheel: ({ chartData, placeholder }: any) => <div aria-label="天星星盘">{chartData?.result?.marker || placeholder}</div>,
 }));
-vi.mock("../src/renderers/AstroInfoDeck", () => ({
+vi.mock("../src/renderers/astro/AstroInfoDeck", () => ({
   AstroInfoDeck: ({ chartData }: any) => <div aria-label="天星信息">{chartData.result.marker}</div>,
 }));
 vi.mock("../src/components/CityPickerModal", () => ({

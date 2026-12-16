@@ -1,13 +1,18 @@
 import { useBoundedFloating } from "@/components/shared/floatingPosition";
+import { ZodiacIcon } from "../../components/shared/ZodiacIcon";
+import { PlanetIcon } from "../../components/shared/PlanetIcon";
+import { AspectIcon, MotionIcon } from "../../components/shared/AspectIcon";
 import React, { useRef } from "react";
 import { UNICODE_FALLBACK, HOUSE_ZH_NAMES, formatRulership } from "./astroConstants";
+import { formatSignDms } from "../shared/angleFormat";
 import type { AspectLineItem } from "./astroWheelMath";
+import type { AstroWheelPlanet } from "./astroTypes";
 
 export interface AstroWheelPopoverProps {
   activeHover: string | null;
   hoverPos: { x: number; y: number } | null;
   containerRef: React.RefObject<HTMLDivElement | null>;
-  sortedPlanets: any[];
+  sortedPlanets: AstroWheelPlanet[];
   aspectsList: AspectLineItem[];
 }
 
@@ -41,25 +46,34 @@ export function AstroWheelPopover({
         <div className="popover-title-row">
           <span
             className="popover-glyph"
-            style={{
-              color: p.signColor,
-              fontFamily: displayGlyph.length > 1 ? "var(--font-mono), sans-serif" : "ywastrochart, sans-serif",
-              fontSize: displayGlyph.length > 1 ? "14px" : "18px",
-              fontWeight: displayGlyph.length > 1 ? "700" : "normal",
-            }}
+            style={{ color: p.signColor }}
           >
-            {displayGlyph}
+            <PlanetIcon
+              planet={p.id}
+              size={18}
+              fallback={
+                <span
+                  style={{
+                    fontFamily: displayGlyph.length > 1 ? "var(--font-mono), sans-serif" : "ywastrochart, sans-serif",
+                    fontSize: displayGlyph.length > 1 ? "14px" : "18px",
+                    fontWeight: displayGlyph.length > 1 ? "700" : "normal",
+                  }}
+                >
+                  {displayGlyph}
+                </span>
+              }
+            />
           </span>
           <span className="popover-title">
             {p.zh} <small className="popover-latin">({p.id})</small>
           </span>
         </div>
         {p.motionState === "retrograde" ? (
-          <span className="popover-retro">℞ 逆行</span>
+          <span className="popover-retro"><MotionIcon motion="retrograde" size={12} /> 逆行</span>
         ) : p.motionState === "direct" ? (
           <span className="popover-direct">顺行</span>
         ) : p.motionState === "stationary" ? (
-          <span>留驻</span>
+          <span><MotionIcon motion="stationary" size={12} /> 留驻</span>
         ) : (
           <span>运行状态未提供</span>
         )}
@@ -67,8 +81,9 @@ export function AstroWheelPopover({
       <div className="popover-body">
         <div className="popover-kv">
           <span className="kv-label">落座</span>
-          <span className="kv-val" style={{ color: p.signColor }}>
-            {p.signZh || p.sign} {p.deg}° {p.min}'
+          <span className="kv-val inline-flex items-center gap-1" style={{ color: p.signColor }}>
+            <ZodiacIcon sign={p.sign || p.signZh} size={13} />
+            <span>{formatSignDms(p.lon)}</span>
           </span>
         </div>
         <div className="popover-kv">
@@ -77,9 +92,9 @@ export function AstroWheelPopover({
         </div>
         <div className="popover-kv">
           <span className="kv-label">黄经</span>
-          <span className="kv-val mono">{p.lon.toFixed(2)}°</span>
+          <span className="kv-val mono">{p.lon.toFixed(4)}°</span>
         </div>
-        {p.rulership && (
+        {Boolean(p.rulership) && (
           <div className="popover-kv">
             <span className="kv-label">尊贵</span>
             <span className="kv-val dignity">{formatRulership(p.rulership)}</span>
@@ -98,7 +113,7 @@ export function AstroWheelPopover({
                     style={{ borderColor: asp.color }}
                   >
                     <span style={{ color: asp.color, marginRight: 3, fontWeight: "bold" }}>
-                      {asp.sym}
+                      <AspectIcon aspect={asp.aspDeg} size={12} fallback={asp.sym} />
                     </span>
                     <span>{other.zh}</span>
                     <small style={{ marginLeft: 3, opacity: 0.8 }}>{asp.aspDeg}°</small>

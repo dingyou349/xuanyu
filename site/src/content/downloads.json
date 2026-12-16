@@ -1,47 +1,47 @@
 {
   "schemaVersion": 1,
   "releaseState": "unpublished",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publishedAt": null,
   "platforms": [
     {
       "id": "windows",
-      "labelZh": "Windows 10 / 11 x64",
-      "labelEn": "Windows 10 / 11 x64",
+      "labelZh": "Windows 10 / 11（64 位）",
+      "labelEn": "Windows 10 / 11 (64-bit)",
       "status": "pending",
-      "requirementsZh": "Windows 10 或 Windows 11，64 位；建议至少 2 GB 可用空间。",
-      "requirementsEn": "Windows 10 or Windows 11, 64-bit; at least 2 GB of free space recommended.",
-      "installZh": "安装包尚未发布。发布后将提供签名状态、安装目录与 SmartScreen 说明。",
-      "installEn": "No installer is published yet. Signing state, install location and SmartScreen guidance will be published with the artifact.",
-      "notesZh": "当前仅有本机开发构建；未列入下载站。",
-      "notesEn": "Only local development builds exist today; none are listed on this site."
+      "requirementsZh": "Windows 10 或 Windows 11（64 位），建议预留至少 2 GB 可用空间。",
+      "requirementsEn": "Windows 10 or Windows 11 (64-bit); at least 2 GB of free space recommended.",
+      "installZh": "桌面安装包正在进行安全签名与发布测试，正式上线后将在此提供官方直链与安全校验信息。",
+      "installEn": "The desktop installer is undergoing signing and release checks. Official download links and verification details will appear here upon release.",
+      "notesZh": "上线前请先使用免安装的网页版，排盘能力与界面体验保持同步。",
+      "notesEn": "Before the installer is released, you can use the web edition right away with the same full workbench."
     },
     {
       "id": "android",
       "labelZh": "Android",
       "labelEn": "Android",
       "status": "pending",
-      "requirementsZh": "Android 8.0（API 26）或更高版本。",
-      "requirementsEn": "Android 8.0 (API 26) or later.",
-      "installZh": "APK 尚未发布。未来手动安装时将需要允许当前文件管理器安装未知来源应用。",
-      "installEn": "No APK is published yet. A future manual install will require allowing the current file manager to install unknown apps.",
-      "notesZh": "调试包不属于公开构建，本站不提供链接、大小或校验值。",
-      "notesEn": "Debug packages are not public builds. This site provides no link, size or checksum for them."
+      "requirementsZh": "Android 8.0 及以上系统。",
+      "requirementsEn": "Android 8.0 or later.",
+      "installZh": "正式版安装包正在筹备与验证中，上线后将提供官方直链与安装指引。",
+      "installEn": "The official installer is in preparation and testing. Download links and setup guidance will be published here upon release.",
+      "notesZh": "手机端网页版已针对触屏操作做好适配，打开浏览器即可直接排盘与读典；本站暂不提供任何测试安装包。",
+      "notesEn": "The mobile web edition is touch-friendly for charting and reading on your phone; no test packages are distributed here."
     },
     {
       "id": "harmony",
       "labelZh": "HarmonyOS",
       "labelEn": "HarmonyOS",
       "status": "pending",
-      "requirementsZh": "HarmonyOS NEXT；应用兼容 API 12，当前工程使用 API 22 SDK。",
-      "requirementsEn": "HarmonyOS NEXT; compatible with API 12 and built with the API 22 SDK.",
-      "installZh": "HAP 尚未发布。发布前仍需开发者签名、真机验证与受限来源安装说明。",
-      "installEn": "No HAP is published yet. Developer signing, physical-device verification and restricted-source installation guidance are still required.",
-      "notesZh": "现有本机包为未签名调试 HAP，不对外分发。",
-      "notesEn": "The existing local package is an unsigned debug HAP and is not distributed."
+      "requirementsZh": "适用于鸿蒙原生系统（HarmonyOS NEXT）。",
+      "requirementsEn": "For HarmonyOS NEXT.",
+      "installZh": "官方安装包正在进行真机适配与安全认证，就绪后即开放下载。",
+      "installEn": "The official package is undergoing device testing and security verification, and will open for download once ready.",
+      "notesZh": "上线前可先在浏览器中打开玄语网页版使用完整功能。",
+      "notesEn": "In the meantime, open the web edition in your browser for the full experience."
     }
   ],
   "history": [],
-  "notesZh": "本站初始状态不列出任何安装包链接、文件大小或 SHA256。只有真实发布记录写入 downloads.json 后，页面才会显示对应字段。",
-  "notesEn": "This site initially lists no installer links, file sizes or SHA256 values. Those fields appear only after a real release record is added to downloads.json."
+  "notesZh": "玄语网页版已于 xuanyu.app/app/ 正式上线，免安装、打开即可在设备本地离线排盘与查阅 186 部古籍。Windows、Android 与 HarmonyOS 官方客户端将在完成安全签名与防篡改校验后开放下载。",
+  "notesEn": "The web edition is live at xuanyu.app/app/—no installation needed, with local offline charting and 186 classical texts built in. Official Windows, Android and HarmonyOS apps will open for download once signing and verification are complete."
 }

@@ -9,9 +9,11 @@ vi.mock("../src/platform/tauriBridge", () => ({
   isTauri: () => false,
 }));
 
-import { AuxiliaryChartBoard } from "../src/renderers/AuxiliaryChartBoard";
+import { AuxiliaryChartBoard } from "../src/renderers/auxiliary/AuxiliaryChartBoard";
+import { resetStudioPreferencesForTest } from "../src/hooks/useStudioPreferences";
 
-afterEach(() => { cleanup(); vi.resetAllMocks(); });
+resetStudioPreferencesForTest({ auxiliary: { mode: "pro", pinned: true } });
+afterEach(() => { cleanup(); vi.resetAllMocks(); resetStudioPreferencesForTest({ auxiliary: { mode: "pro", pinned: true } }); });
 
 describe("辅盘量化的真实本命位置", () => {
   it("补取本命后用真实星位绘制转盘，跨 0° 的中点仍可被游标选中", async () => {

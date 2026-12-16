@@ -1,0 +1,283 @@
+@layer components {
+/* ==========================================================================
+   RouteTransitionVeil — 五大主栏目星轨日蚀缓冲过渡层
+   - 高雾化磨砂画布（松墨 / 宣纸 / 素白三态语义令牌自适应，零硬编码色）
+   - 顶栏底缘 2px 同步细光进度条 + 精密星轨日蚀微旋徽章
+   - 位于导航栏下方，不遮挡顶栏与移动端底栏交互
+   ========================================================================== */
+.xy-route-veil {
+  position: fixed;
+  inset: var(--xy-rail-h, 44px) 0 0 0;
+  z-index: calc(var(--xy-z-navigation, 80) - 2);
+  display: grid;
+  place-items: center;
+  background: color-mix(in oklab, var(--xy-bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.12);
+  backdrop-filter: blur(14px) saturate(1.12);
+  pointer-events: auto;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 120ms var(--xy-ease-snap, cubic-bezier(0.16, 1, 0.3, 1));
+  will-change: opacity;
+}
+
+.xy-route-veil[data-surface="compact"] {
+  inset: calc(var(--xy-header-h, 44px) + var(--xy-safe-top, 0px)) 0 0 0;
+  padding-bottom: calc(var(--xy-tabbar-h, 64px) + var(--xy-safe-bottom, 0px));
+}
+
+.xy-route-veil[data-phase="active"] {
+  opacity: 1;
+  animation: xy-route-veil-in 120ms var(--xy-ease-snap, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+.xy-route-veil[data-phase="exiting"] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+/* 顶栏底缘 2px 同步细光进度条 */
+.xy-route-progress-track {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 2px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--xy-hairline) 55%, transparent);
+  pointer-events: none;
+}
+
+.xy-route-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--xy-accent) 28%, transparent) 0%,
+    var(--xy-accent) 62%,
+    var(--xy-gold, var(--xy-accent)) 100%
+  );
+  box-shadow: 0 0 10px color-mix(in oklab, var(--xy-accent) 52%, transparent);
+  transform: scaleX(0.14);
+  will-change: transform, opacity;
+}
+
+.xy-route-veil[data-phase="active"] .xy-route-progress-fill {
+  animation: xy-route-progress-advance 280ms var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
+}
+
+.xy-route-veil[data-phase="active"][data-waiting-chunk="true"] .xy-route-progress-fill {
+  animation:
+    xy-route-progress-advance 280ms var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1)) forwards,
+    xy-route-progress-crawl 2.6s ease-out 280ms forwards;
+}
+
+.xy-route-veil[data-phase="exiting"] .xy-route-progress-fill {
+  transform: scaleX(1);
+  transition: transform 140ms var(--xy-ease-snap, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* 居中精密星轨日蚀徽章与栏目字标 */
+.xy-route-emblem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 28px;
+  border-radius: var(--xy-radius-xl, 24px);
+  border: 1px solid color-mix(in oklab, var(--xy-hairline-strong) 72%, transparent);
+  background: color-mix(in oklab, var(--xy-surface-raised) 76%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--xy-specular-top),
+    var(--xy-shadow-instrument);
+  transform: scale(1) translate3d(0, 0, 0);
+  transition:
+    transform 220ms var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 200ms var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.xy-route-veil[data-phase="active"] .xy-route-emblem {
+  animation: xy-route-emblem-in 190ms var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.xy-route-veil[data-phase="exiting"] .xy-route-emblem {
+  transform: scale(1.03) translate3d(0, -4px, 0);
+  opacity: 0;
+}
+
+.xy-route-orbit-wrap {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+}
+
+.xy-route-orbit-svg {
+  display: block;
+  overflow: visible;
+}
+
+.xy-route-ring-outer {
+  color: var(--xy-text-muted);
+  opacity: 0.48;
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  animation: xy-route-spin-cw 12s linear infinite;
+}
+
+.xy-route-ring-track {
+  color: var(--xy-hairline-strong);
+  opacity: 0.55;
+}
+
+.xy-route-orbit-arm {
+  color: var(--xy-accent);
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  animation: xy-route-spin-cw 1.35s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.xy-route-star-bead {
+  color: var(--xy-gold, var(--xy-accent));
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--xy-accent) 65%, transparent));
+}
+
+.xy-route-inner-arm {
+  color: var(--xy-text-secondary);
+  opacity: 0.58;
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  animation: xy-route-spin-ccw 2.1s linear infinite;
+}
+
+.xy-route-eclipse-halo {
+  color: color-mix(in oklab, var(--xy-accent) 42%, var(--xy-hairline-strong));
+}
+
+.xy-route-eclipse-crescent {
+  color: var(--xy-accent);
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  animation: xy-route-eclipse-breathe 1.8s ease-in-out infinite;
+}
+
+.xy-route-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.xy-route-label {
+  font-family: var(--xy-font-display);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  line-height: 1.2;
+  color: var(--xy-text);
+}
+
+.xy-route-caption {
+  font-family: var(--xy-font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  line-height: 1.2;
+  color: var(--xy-text-muted);
+}
+
+:root[data-theme="paper"] .xy-route-veil {
+  background: color-mix(in oklab, var(--xy-bg) 86%, transparent);
+}
+
+:root[data-theme="paper"] .xy-route-emblem {
+  background: color-mix(in oklab, var(--xy-surface-raised) 88%, transparent);
+}
+
+@keyframes xy-route-veil-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes xy-route-emblem-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes xy-route-progress-advance {
+  from { transform: scaleX(0.14); }
+  to { transform: scaleX(0.8); }
+}
+
+@keyframes xy-route-progress-crawl {
+  from { transform: scaleX(0.8); }
+  to { transform: scaleX(0.94); }
+}
+
+@keyframes xy-route-spin-cw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes xy-route-spin-ccw {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes xy-route-eclipse-breathe {
+  0%, 100% {
+    opacity: 0.88;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .xy-route-veil {
+    background: var(--xy-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .xy-route-emblem {
+    background: var(--xy-surface-raised);
+    box-shadow: none;
+  }
+  .xy-route-progress-fill,
+  .xy-route-star-bead {
+    box-shadow: none;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-route-veil,
+  .xy-route-emblem,
+  .xy-route-progress-fill,
+  .xy-route-ring-outer,
+  .xy-route-orbit-arm,
+  .xy-route-inner-arm,
+  .xy-route-eclipse-crescent {
+    animation: none;
+    transition-duration: 90ms;
+  }
+  .xy-route-veil[data-phase="active"] .xy-route-progress-fill {
+    transform: scaleX(0.75);
+  }
+  .xy-route-veil[data-phase="exiting"] .xy-route-emblem {
+    transform: none;
+  }
+}
+}

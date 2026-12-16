@@ -6,7 +6,7 @@ export function PanelFrame({
   actions,
   children,
   status,
-  legacy = true,
+  legacy = false,
 }: {
   title: string;
   /** 是否渲染面板自身页头。技法页已把标题与动作并入顶部工作台页头，故传 false 避免两行。 */

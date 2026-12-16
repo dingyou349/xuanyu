@@ -202,7 +202,7 @@ test('typed PC operations preserve original JSON bytes and compare both envelope
     const inner = mode === 'response' ? recordedResponse.replace('["a","b"]', '["b","a"]') : recordedResponse;
     const timestamp = mode === 'timestamp' ? 'invalid' : '2026-11-17T00:00:00.000Z';
     const version = mode === 'version' ? '2' : '1';
-    const core = mode === 'core' ? 'other' : 'horosa-rust-pc-0.3';
+    const core = mode === 'core' ? 'other' : 'xuanyu-rust-pc-0.3';
     const extra = mode === 'extra' ? ',"extra":true' : '';
     response.writeHead(mode === 'status' ? 503 : 200, { 'content-type': 'application/json' });
     response.end(`{"version":${version},"operation":"${operation}","input":${echoed},"response":${inner},` +
@@ -220,7 +220,7 @@ test('typed PC operations preserve original JSON bytes and compare both envelope
     events[1] = { ...events[1], suite, request };
     events[2] = { ...events[2], suite }; events[3] = { ...events[3], suite };
     const mappings = [{ suite, id: 'D1', sourceKind: 'java-direct', method: 'POST', endpoint,
-      candidateEndpoint: '/api/v1/pc/operations', adapter: 'pc-operation-v1', operation, coreVersion: 'horosa-rust-pc-0.3' }];
+      candidateEndpoint: '/api/v1/pc/operations', adapter: 'pc-operation-v1', operation, coreVersion: 'xuanyu-rust-pc-0.3' }];
     const mappingBytes = Buffer.from(JSON.stringify(mappings));
     return { text: jsonl(events), candidateOrigin, mappings, mappingBytes, expectedMappingSha256: hash(mappingBytes) };
   }
@@ -290,7 +290,7 @@ test('unmapped or incomplete final recordings never trigger a candidate request'
 
 test('loads plain and gzip recordings with independent container and decoded content hashes', async (t) => {
   const { readFinalRecording } = await import('../reference-test-workflow/adapters/reference-replay.mjs');
-  const directory = mkdtempSync(join(tmpdir(), 'horosa-reference-gzip-'));
+  const directory = mkdtempSync(join(tmpdir(), 'xuanyu-reference-gzip-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const bytes = Buffer.from(jsonl(recording({ decodedText: '{"n":9007199254740993}' })));
   const compressed = gzipSync(bytes);
@@ -308,7 +308,7 @@ test('loads plain and gzip recordings with independent container and decoded con
 
 test('the checked-in JDN mapping covers each recorded Java request and no PC-shaped input', async () => {
   const { validateFinalRecording, validateCaseMapping } = await import('../reference-test-workflow/adapters/reference-final.mjs');
-  const bytes = readFileSync('rust/horosa-contract/test-data/reference-final-jdn-pc-analysis-astrology.jsonl');
+  const bytes = readFileSync('rust/xuanyu-contract/test-data/reference-final-jdn-pc-analysis-astrology.jsonl');
   const recorded = validateFinalRecording({ text: bytes, expectedSha256: '2c4beb72aaf8eefe87434f1ca1b66164aa0855a56e76ea3081e3f8fd04661701' });
   assert.equal(recorded.ok, true, JSON.stringify(recorded.issues));
   const mappings = JSON.parse(readFileSync('scripts/reference-test-workflow/mappings/jdn-java.json', 'utf8'));

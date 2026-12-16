@@ -1,14 +1,14 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { useMemo, useState, type ReactNode } from 'react';
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox';
-import { ChevronDownIcon, XIcon } from 'lucide-react';
+import { ChevronDownIcon, Clock3, Settings2, XIcon } from 'lucide-react';
 import type { Chart } from '../types';
 import { ORIGINAL_COVERED_BY_CORE, SUPPORTED_TECHNIQUES } from '../aiTechniqueContext';
 import { ANALYSIS_CASE_TECHNIQUES, ANALYSIS_CHART_TECHNIQUES, TIME_CASTABLE_DIVINATION, originalTechniqueLabel } from './originalTechniqueRegistry';
-import { XQSelect } from '../components/xq-ui/XQSelect';
+import { FieldSelect } from '../components/shared/FieldSelect';
 import { Combobox, ComboboxCollection, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxItem, ComboboxLabel, ComboboxList } from '../components/ui/combobox';
 import { matchesUserQuery } from '../locale/scriptMode';
-import type { PairSourceOption } from './pairSources';
+import { getChartAiSource, type PairSourceOption } from './pairSources';
 import { TIMEPOINT_COMPUTABLE_TECHNIQUES } from './caseTechniqueComputation';
 import { mountTechniqueDisplayName } from './mountTechniqueNames';
 
@@ -26,7 +26,7 @@ type TechniqueGroup = { value: string; items: TechniqueOption[] };
 
 export function mountTechniqueGroups(chart: Chart): TechniqueGroup[] {
   const isCase = chart.recordType === 'case';
-  const isTimepoint = isCase && (chart as any).aiSource?.namespace === 'quick';
+  const isTimepoint = isCase && getChartAiSource(chart)?.namespace === 'quick';
   const keys = isTimepoint ? TIMEPOINT_TECHNIQUES : isCase ? ANALYSIS_CASE_TECHNIQUES : ANALYSIS_CHART_TECHNIQUES;
   const groups: TechniqueGroup[] = ['西方占星', '星运推运', '中式命理', '占卜术数'].map(value => ({ value, items: [] }));
   for (const value of keys) {
@@ -105,10 +105,10 @@ export function AiMountToolbar({ chart, choices, sourceKey, disabled, selectedTe
   onSource: (key: string) => void; onToggleTechnique: (key: string) => void; onClearTechniques?: () => void; onOpenSettings: () => void; onEditTime: () => void;
   details?: ReactNode;
 }) {
-  const quick = (chart as any)?.aiSource?.namespace === 'quick';
+  const quick = getChartAiSource(chart)?.namespace === 'quick';
   const currentKey = quick ? (chart?.recordType === 'case' ? 'quick:event' : 'quick:natal') : sourceKey;
   const sourceOptions = [
-    { value: '', label: '不挂载案例' },
+    { value: '', label: '不关联案例' },
     { value: 'quick:event', label: '起课时间（此刻 / 自定义）' },
     { value: 'quick:natal', label: '命盘时间（此刻 / 自定义）' },
     ...choices.map(item => ({ value: item.key, label: `${item.name} · ${item.label} · ${item.recordType === 'case' ? '事盘' : '命盘'}${item.birth ? ` · ${item.birth}` : ''}`, shortLabel: item.name })),
@@ -119,14 +119,22 @@ export function AiMountToolbar({ chart, choices, sourceKey, disabled, selectedTe
   const place = params?.cityName || `${coordinate(params?.latitude ?? params?.lat)}, ${coordinate(params?.longitude ?? params?.lon)}`;
 
   return <section className="ai-mount-toolbar" aria-label="案例与技法选择">
+    <span className="ai-mount-label" aria-hidden="true">案例</span>
     <div className="ai-mount-source-select">
-      <XQSelect value={currentKey} options={sourceOptions} onChange={onSource} disabled={disabled} searchable ariaLabel="选择案例" searchPlaceholder="搜索案例" />
+      <FieldSelect value={currentKey} options={sourceOptions} onChange={onSource} disabled={disabled} searchable ariaLabel="选择案例" searchPlaceholder="搜索案例" />
     </div>
     {chart && <div className="ai-mount-technique-select">
       <AiTechniqueMenu chart={chart} disabled={disabled} selectedTechniques={selectedTechniques} onToggleTechnique={onToggleTechnique} onClearTechniques={onClearTechniques} />
     </div>}
-    {quick && <ShadcnButton unstyled type="button" className="ai-workspace-btn" disabled={disabled} onClick={onEditTime}>编辑时间</ShadcnButton>}
-    <ShadcnButton type="button" variant="ghost" size="sm" onClick={onOpenSettings}>挂载设置{chart ? ` (${selectedTechniques.length})` : ''}</ShadcnButton>
+    {quick && <ShadcnButton unstyled type="button" className="ai-workspace-btn ai-mount-action" disabled={disabled}
+      aria-label="编辑时间" title="编辑时间" onClick={onEditTime}>
+      <Clock3 size={14} aria-hidden="true" /><span className="ai-mount-action-text">编辑时间</span>
+    </ShadcnButton>}
+    <ShadcnButton type="button" variant="ghost" size="sm" className="ai-mount-action"
+      aria-label={chart ? `关联设置 (${selectedTechniques.length})` : "关联设置"}
+      title="关联设置：案例、技法与参考资料" onClick={onOpenSettings}>
+      <Settings2 size={14} aria-hidden="true" /><span className="ai-mount-action-text">关联设置{chart ? ` (${selectedTechniques.length})` : ''}</span>
+    </ShadcnButton>
     {details}
     {quick && params && <small className="ai-mount-source-detail">{params.date} {params.time} · {params.zone} · {place}</small>}
   </section>;

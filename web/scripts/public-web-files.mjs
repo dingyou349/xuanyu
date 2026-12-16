@@ -17,7 +17,7 @@ function checkoutPublicFiles(repoRoot, publicDir) {
 export function publicWebFiles(repoRoot) {
   const publicDir = path.join(repoRoot, "web/public");
   return {
-    name: "horosa-public-web-files",
+    name: "xuanyu-public-web-files",
     apply: "build",
     buildStart() {
       const root = realpathSync(publicDir);

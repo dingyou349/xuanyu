@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.ssr/
+target/
+web/src/solid-glass.css
+site/src/styles/theme-colors.css
+shared/design/tailwind-colors.css
+shared/design/tailwind-design-tokens.css

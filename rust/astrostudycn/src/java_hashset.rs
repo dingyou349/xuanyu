@@ -31,7 +31,7 @@ fn spread(h: i32) -> u32 {
 }
 
 /// Java `HashMap` 的桶下标：`spread(hash) & (cap-1)`。
-/// 供 `horosa-engine` 等外部调用方复用（`pub`，`nongli` 线已按此口径对齐 b06）。
+/// 供 `xuanyu-engine` 等外部调用方复用（`pub`，`nongli` 线已按此口径对齐 b06）。
 pub fn java_hash_bucket(hash: i32, cap: usize) -> u32 {
     spread(hash) & ((cap.max(1) - 1) as u32)
 }
@@ -68,27 +68,6 @@ pub fn hashset_order(names: &[String]) -> Vec<String> {
         .collect();
     keyed.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));
     keyed.into_iter().map(|(_, _, n)| n).collect()
-}
-
-/// 对 JSON 数组按 Java `HashSet` 顺序重排（仅字符串元素；其它类型原样返回）。
-pub fn reorder_json_array(value: &Value, rank: &dyn Fn(&str) -> usize) -> Value {
-    let Some(list) = value.as_array() else {
-        return value.clone();
-    };
-    if !list.iter().all(Value::is_string) {
-        return value.clone();
-    }
-    let names: Vec<String> = list
-        .iter()
-        .filter_map(Value::as_str)
-        .map(str::to_string)
-        .collect();
-    Value::Array(
-        hashset_order_ranked(&names, rank)
-            .into_iter()
-            .map(Value::String)
-            .collect(),
-    )
 }
 
 #[cfg(test)]

@@ -1,4 +1,4 @@
-export const TECHNIQUE_SNAPSHOT_PREPARE_EVENT = 'horosa:prepare-module-snapshot';
+export const TECHNIQUE_SNAPSHOT_PREPARE_EVENT = 'xuanyu:prepare-module-snapshot';
 export type TechniqueSnapshotPreparation = {
   module: string;
   sourceSignature: string;

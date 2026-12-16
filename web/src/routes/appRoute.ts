@@ -13,15 +13,19 @@ export interface Route {
   subtab?: string;
   /** Target view inside 量化盘. */
   view?: QuantifiedView;
+  /** Date carried from 观象 to the matching workbench in browser history. */
+  referenceDate?: string;
   /** Selected engine on the input form; retained in this history entry. */
   inputKind?: string;
   viewId?: string;
   localId?: string;
+  communityPostId?: string;
+  inviteCode?: string;
   modal?: "save" | "auth";
   save?: boolean;
 }
 
-const MENU_IDS = new Set(TECHNIQUE_MENU.map((item) => item.id));
+const MENU_IDS = new Set<string>(TECHNIQUE_MENU.map((item) => item.id));
 
 /** Bottom navigation tab ids. 历典 is the content root for the reference library. */
 export type BottomTab = "home" | "technique" | "ai" | "lidian" | "profile";
@@ -29,15 +33,19 @@ export type BottomTab = "home" | "technique" | "ai" | "lidian" | "profile";
 export const APP_PAGES = new Set([
   "home",
   "chart",
+  "community",
   "direction",
   "history",
   "ai",
   "member",
+  "payment-return",
   "profile",
   "techniques",
   "lidian",
   "astrodata",
   "xuanshi",
+  "dianji",
+  "verify",
   "planetarium",
   "horary",
   "election",
@@ -57,7 +65,12 @@ function chartModeFor(menu?: string): RouteMode | undefined {
 
 export function readRoute(): Route {
   const hash = location.hash.replace(/^#/, "");
-  if (!hash) return { page: "home", step: "input" };
+  if (!hash) {
+    if (/\/payment-return\/?$/.test(location.pathname)) {
+      return { page: "payment-return", step: "input" };
+    }
+    return { page: "home", step: "input" };
+  }
 
   const parts = hash.split("/");
   const rawPage = parts[0] === "database" ? "astrodata" : parts[0];
@@ -129,6 +142,16 @@ export function readRoute(): Route {
     return { page: "lidian", step: "input", ...(subtab ? { subtab } : {}) };
   }
 
+  if (rawPage === "community") {
+    if (parts[1] === "post" && parts[2]) {
+      return { page: "community", step: "input", communityPostId: decodeURIComponent(parts[2]) };
+    }
+    if (parts[1] === "invite" && parts[2]) {
+      return { page: "community", step: "input", inviteCode: decodeURIComponent(parts[2]) };
+    }
+    return { page: "community", step: "input" };
+  }
+
   if (!APP_PAGES.has(rawPage)) return { page: "home", step: "input" };
   return { page: rawPage, step: "input" };
 }
@@ -137,7 +160,7 @@ export function readRoute(): Route {
 export function readInitialRoute(): Route {
   const fallback = readRoute();
   try {
-    const saved = history.state?.horosa as Route | undefined;
+    const saved = history.state?.xuanyu as Route | undefined;
     if (saved && APP_PAGES.has(saved.page) && (saved.step === "input" || saved.step === "result") && routeHash(saved) === location.hash) {
       // Modal payloads live in memory and cannot be reconstructed after reload.
       return { ...saved, modal: undefined, save: undefined };
@@ -160,6 +183,11 @@ export function routeHash(route: Route): string {
   if (route.page === "lidian") {
     return route.subtab ? `#lidian/${route.subtab}` : "#lidian";
   }
+  if (route.page === "community") {
+    if (route.communityPostId) return `#community/post/${encodeURIComponent(route.communityPostId)}`;
+    if (route.inviteCode) return `#community/invite/${encodeURIComponent(route.inviteCode)}`;
+    return "#community";
+  }
   return `#${route.page}`;
 }
 
@@ -176,11 +204,14 @@ export function bottomTabForPage(page: string): BottomTab {
     case "lidian":
     case "astrodata":
     case "xuanshi":
+    case "dianji":
+    case "verify":
     case "planetarium":
       return "lidian";
     case "profile":
     case "history":
     case "member":
+    case "payment-return":
       return "profile";
     default:
       return "profile";
@@ -192,7 +223,14 @@ export function bottomTabForPage(page: string): BottomTab {
  * 纯判定函数，供 App 壳层传入 `hideBottomBar`；不读 hash、不改历史记录。
  */
 export function isPushStackRoute(route: Pick<Route, "page" | "step">): boolean {
-  return route.page === "chart" || route.page === "planetarium";
+  return (
+    route.page === "chart" ||
+    route.page === "planetarium" ||
+    route.page === "xuanshi" ||
+    route.page === "astrodata" ||
+    route.page === "dianji" ||
+    route.page === "verify"
+  );
 }
 
 export const ASTRO_HOUSE_SYSTEMS = [

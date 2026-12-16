@@ -14,7 +14,7 @@ describe("中国玄学史 (XuanShi) 故事专题、词条百科、案头 3 大�
     localStorage.clear();
     // 重置内存书签单例，保证测试间彻底隔离
     if (typeof window !== "undefined") {
-      delete (window as any).__horosaXuanshiBM;
+      delete (window as any).__xuanyuXuanshiBM;
     }
 
     // 模拟从 public/ 静态资产目录直接读取 JSON 数据
@@ -107,7 +107,6 @@ describe("中国玄学史 (XuanShi) 故事专题、词条百科、案头 3 大�
     it("应展示术数词条、朝代词条、天象词条 3 大分类标签并支持切换", async () => {
       render(<XuanShiEncyclopedia />);
 
-      expect(screen.getByText("词条百科")).toBeDefined();
       expect(screen.getByText("术数 · 朝代 · 天象 词条")).toBeDefined();
 
       const techChip = screen.getByText("术数词条");

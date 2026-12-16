@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import App from "../src/App";
-import { COMPLETE_MODULE_DIRECTORY } from "../src/components/moduleForm/completeModuleDirectory";
+import { COMPLETE_MODULE_DIRECTORY } from "../src/components/module-form/completeModuleDirectory";
 import { setSession } from "../src/api";
 import { archiveRepository } from "../src/archive/repository";
 import { saveWorkbenchDraft, saveWorkbenchView } from "../src/routes/workbenchSession";
+import { loadRecentTechniqueVisits } from "../src/routes/recentTechniques";
 import { clearSubTabMemory, rememberSubTab } from "../src/design/subTabMemory";
 import { getActiveProfile } from "../src/profile/profileManager";
 import { isCloudSummaries } from "./helpers/cloudArchiveResponses";
@@ -49,15 +50,24 @@ beforeEach(() => {
         return Response.json({ coreVersion: "test", receivedAt: "2026-11-03T00:00:00Z",
           response: { ResultCode: 0, Result: { midpoints: [] } } });
       }
-      return Response.json({ coreVersion: "horosa-rust-pc-0.3", receivedAt: "2026-11-03T00:00:00Z", response: { ResultCode: 0, Result: {
+      return Response.json({ coreVersion: "xuanyu-rust-pc-0.3", receivedAt: "2026-11-03T00:00:00Z", response: { ResultCode: 0, Result: {
         marker: "single-result",
         params: { zodiacal: lastCalculation.params.zodiacal, siderealAyanamsa: lastCalculation.params.siderealAyanamsa },
         chart: { objects: [{ id: "Sun", lon: 20 }] },
       } } });
     }
     if (url.endsWith("/calculate")) {
-      calculations++;
       const request = JSON.parse(String(init?.body));
+      if (request.kind === "india") {
+        // Ignore background idle prewarm of India chart (1.2s timer in useTechniqueCalculation).
+        return Response.json({
+          ...request,
+          result: { chart: {}, jyotish: {} },
+          coreVersion: "test",
+          calculatedAt: "2026-11-03T00:00:00Z",
+        });
+      }
+      calculations++;
       lastCalculation = request;
       return Response.json({
         ...request,
@@ -77,11 +87,11 @@ it("从分盘进入多盘时恢复本标签页最近的合盘与子技法", asyn
   saveWorkbenchView("current-aux", { chart: makeChart("germany", "当前辅盘"), provenance: { origin: "anonymous" } });
   rememberSubTab("relativechart", "Marks");
   const route = { page: "chart", step: "result", viewId: "current-aux", menu: "auxchart", subtab: "hellenastro" };
-  history.replaceState({ horosa: route }, "", "/#chart/result/auxchart/hellenastro");
+  history.replaceState({ xuanyu: route }, "", "/#chart/result/auxchart/hellenastro");
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: "打开多盘" }));
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("旧合盘 · marks");
-  expect(history.state.horosa).toMatchObject({ viewId: "previous-relative", menu: "relativechart", subtab: "Marks" });
+  expect(history.state.xuanyu).toMatchObject({ viewId: "previous-relative", menu: "relativechart", subtab: "Marks" });
   expect(calculations).toBe(0);
 });
 afterEach(() => {
@@ -139,13 +149,57 @@ it("未命名地点与提交的地点一致，不回退为档案城市", async (
   expect(lastCalculation.params).not.toHaveProperty("cityName");
 });
 
+it("直接刷新八字结果时，最近打开只记录已恢复的八字工作台", async () => {
+  saveWorkbenchView("restored-bazi", {
+    chart: { kind: "bazi", name: "刷新前的八字", coreVersion: "test", calculatedAt: "2026-11-03T00:00:00Z",
+      params: { date: "1990-01-01", time: "12:00:00", zone: "+08:00", latitude: 30, longitude: 120, gender: "male" },
+      result: { marker: "saved" } },
+    provenance: { origin: "anonymous" },
+  });
+  history.replaceState({ xuanyu: { page: "chart", step: "result", viewId: "restored-bazi" } }, "", "/#chart/result");
+  render(<App />);
+  expect(await screen.findByTestId("restored-result")).toHaveTextContent("刷新前的八字");
+  expect(loadRecentTechniqueVisits()).toEqual([{ menuId: "bazi" }]);
+  expect(calculations).toBe(0);
+});
+
+it("本地档案读取期间不记录上一个盘面的默认子技法", async () => {
+  const chart = { kind: "germany", name: "调波旧盘", coreVersion: "test", calculatedAt: "2026-11-03T00:00:00Z",
+    params: { date: "1990-01-01", time: "12:00:00", zone: "+08:00", latitude: 30, longitude: 120, gender: "male" },
+    result: { marker: "old" } };
+  saveWorkbenchView("old-aux", { chart, provenance: { origin: "anonymous" } });
+  history.replaceState({ xuanyu: { page: "chart", step: "result", viewId: "old-aux", menu: "auxchart", subtab: "harmonic" } },
+    "", "/#chart/result/auxchart/harmonic");
+  let finishLoad!: (record: Awaited<ReturnType<typeof archiveRepository.getLocal>>) => void;
+  const load = vi.spyOn(archiveRepository, "getLocal").mockImplementation(() => new Promise(resolve => { finishLoad = resolve; }));
+  render(<App />);
+  expect(await screen.findByTestId("restored-result")).toHaveTextContent("调波旧盘");
+  act(() => {
+    history.pushState(null, "", "/#chart/local/new-bazi");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  expect(load).toHaveBeenCalledWith("new-bazi");
+  expect(loadRecentTechniqueVisits()).toEqual([{ menuId: "auxchart", subtabId: "harmonic" }]);
+  await act(async () => {
+    finishLoad({ id: "new-bazi", name: "本地八字", chart: { ...chart, kind: "bazi", name: "本地八字" } } as Awaited<ReturnType<typeof archiveRepository.getLocal>>);
+  });
+  expect(await screen.findByTestId("restored-result")).toHaveTextContent("本地八字");
+  expect(loadRecentTechniqueVisits()).toEqual([{ menuId: "bazi" }, { menuId: "auxchart", subtabId: "harmonic" }]);
+});
+
+it("技法目录中独立页面也会记入最近打开", async () => {
+  history.replaceState(null, "", "/#planetarium");
+  render(<App />);
+  await waitFor(() => expect(loadRecentTechniqueVisits()).toEqual([{ menuId: "planetarium" }]));
+});
+
 it("刷新后恢复匿名结果及所选辅盘子技法，不重算或混入其他命盘", async () => {
   history.replaceState(null, "", "/#chart/input/auxchart/hellenastro");
   const first = render(<App />);
   fireEvent.change(screen.getByLabelText("出生日期"), { target: { value: "1987-03-15" } });
   fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("1987-03-15 · computed-result · thirteen");
-  const viewId = history.state.horosa.viewId;
+  const viewId = history.state.xuanyu.viewId;
   fireEvent.click(within(screen.getByTestId("technique-subtabs")).getByRole("tab", { name: "十二分盘" }));
   expect(screen.getByTestId("restored-result")).toHaveTextContent("twelve");
   first.unmount();
@@ -153,7 +207,7 @@ it("刷新后恢复匿名结果及所选辅盘子技法，不重算或混入其�
   render(<App />);
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("1987-03-15 · computed-result · twelve");
   expect(within(screen.getByTestId("technique-subtabs")).getByRole("tab", { name: "十二分盘" })).toHaveAttribute("aria-selected", "true");
-  expect(history.state.horosa.viewId).toBe(viewId);
+  expect(history.state.xuanyu.viewId).toBe(viewId);
   expect(calculations).toBe(1);
 });
 
@@ -166,16 +220,16 @@ it("从辅盘通过快捷入口切换占星后，刷新不会恢复旧辅盘路�
     history.pushState(null, "", "/#techniques");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
-  const shortcuts = await screen.findByRole("region", { name: "常用技法" });
+  const shortcuts = await screen.findByRole("region", { name: "择象启盘" });
   fireEvent.click(within(shortcuts).getByRole("button", { name: "占星" }));
   await waitFor(() => expect(calculations).toBe(2));
-  await waitFor(() => expect(history.state.horosa.menu).not.toBe("auxchart"));
+  await waitFor(() => expect(history.state.xuanyu.menu).not.toBe("auxchart"));
   expect(screen.getByTestId("restored-result")).not.toHaveTextContent("twelve");
   first.unmount();
 
   render(<App />);
   expect(await screen.findByTestId("restored-result")).not.toHaveTextContent("twelve");
-  expect(history.state.horosa.menu).not.toBe("auxchart");
+  expect(history.state.xuanyu.menu).not.toBe("auxchart");
 });
 
 it("万象搜索量化盘子视图后，排盘和刷新都保留准确的视图", async () => {
@@ -195,16 +249,15 @@ it("万象搜索量化盘子视图后，排盘和刷新都保留准确的视图"
 });
 
 it.each([
-  ["行星弧", "planetaryarc", "目标日期"],
-  ["重定位盘", "relocation", "重定位纬度"],
-  ["组合盘（独立计算）", "composite", "第二人出生日期"],
-])("万象点击 %s 先进入必填参数页", async (label, kind, field) => {
+  ["比较盘", "Comp", "第二人出生日期"],
+  ["组合盘", "Composite", "第二人出生日期"],
+])("万象点击 %s 先进入必填参数页", async (label, subtab, field) => {
   history.replaceState(null, "", "/#techniques");
   render(<App />);
   const library = await screen.findByRole("region", { name: "技法库" });
-  fireEvent.click(within(library).getByRole("button", { name: label }));
+  fireEvent.click(within(within(library).getByRole("group", { name: "合盘子技法" })).getByRole("button", { name: label }));
   expect(await screen.findByLabelText(field)).toBeVisible();
-  expect(history.state.horosa).toMatchObject({ page: "chart", step: "input", inputKind: kind });
+  expect(history.state.xuanyu).toMatchObject({ page: "chart", step: "input", menu: "relativechart", subtab });
   expect(calculations).toBe(0);
 });
 
@@ -223,15 +276,14 @@ it("刷新输入页保留合盘第二人的未提交资料", async () => {
 });
 
 it("仅修改选择项后刷新，保留双方性别", async () => {
-  history.replaceState(null, "", "/#chart/input/relativechart/Comp");
+  history.replaceState(null, "", "/#chart/input/relativechart/Ashtakoota");
   const first = render(<App />);
-  fireEvent.click(screen.getByText("手动时空参数"));
-  await chooseFormOption("性别", "女");
+  fireEvent.click(within(await screen.findByRole("group", { name: "性别" })).getByRole("button", { name: "女" }));
   await chooseFormOption("第二人性别", "女");
   first.unmount();
   render(<App />);
-  fireEvent.click(screen.getByText("手动时空参数"));
-  expect(await screen.findByRole("combobox", { name: "性别" })).toHaveTextContent("女");
+  const genderGroup = await screen.findByRole("group", { name: "性别" });
+  expect(within(genderGroup).getByRole("button", { name: "女" })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByRole("combobox", { name: "第二人性别" })).toHaveTextContent("女");
 });
 
@@ -333,15 +385,16 @@ it("打开合盘档案后回到输入页，性别回填与提交内容一致", a
   vi.spyOn(archiveRepository, "getLocal").mockResolvedValue({
     id: "restore-input", name: chart.name, recordType: "chart", notes: "", settings: {}, chart,
   } as any);
+  rememberSubTab("relativechart", "Ashtakoota");
   history.replaceState(null, "", "/#chart/local/restore-input");
   render(<App />);
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("restore-input");
   act(() => {
-    history.pushState(null, "", "/#chart/input/relativechart/Comp");
+    history.pushState(null, "", "/#chart/input/relativechart/Ashtakoota");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
-  fireEvent.click(screen.getByText("手动时空参数"));
-  expect(await screen.findByRole("combobox", { name: "性别" })).toHaveTextContent("女");
+  const genderGroup = await screen.findByRole("group", { name: "性别" });
+  expect(within(genderGroup).getByRole("button", { name: "女" })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByRole("combobox", { name: "第二人性别" })).toHaveTextContent("女");
   const form = screen.getByRole("button", { name: "开始排盘" }).closest("form")!;
   expect(new FormData(form).get("gender")).toBe("female");
@@ -359,11 +412,11 @@ it("刷新本地档案时保留历史条目中的子技法", async () => {
     id: "local-test", name: chart.name, recordType: "chart", notes: "", settings: {}, chart,
   } as any);
   const route = { page: "chart", step: "result", localId: "local-test", menu: "relativechart", subtab: "Composite" };
-  history.replaceState({ horosa: route }, "", "/#chart/local/local-test");
+  history.replaceState({ xuanyu: route }, "", "/#chart/local/local-test");
 
   render(<App />);
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("local-result · composite");
-  expect(history.state.horosa).toMatchObject(route);
+  expect(history.state.xuanyu).toMatchObject(route);
 });
 
 it("从恒星黄道合盘返回单盘时沿用参考端的黄道与宫制", async () => {
@@ -376,7 +429,7 @@ it("从恒星黄道合盘返回单盘时沿用参考端的黄道与宫制", asyn
   vi.spyOn(archiveRepository, "getLocal").mockResolvedValue({
     id: "relative-case", name: chart.name, recordType: "chart", notes: "", settings: {}, chart,
   } as any);
-  history.replaceState({ horosa: { page: "chart", step: "result", localId: "relative-case", menu: "relativechart", subtab: "Marks" } }, "", "/#chart/local/relative-case");
+  history.replaceState({ xuanyu: { page: "chart", step: "result", localId: "relative-case", menu: "relativechart", subtab: "Marks" } }, "", "/#chart/local/relative-case");
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: "打开单盘" }));
   await waitFor(() => expect(lastCalculation?.operation).toBe("astro.chart"));
@@ -400,12 +453,12 @@ it("从合盘切到单盘计算期间不显示旧合盘", async () => {
     if (String(input).endsWith("/pc/operations")) return new Promise<Response>(resolve => { finish = resolve; });
     return Response.json([]);
   });
-  history.replaceState({ horosa: { page: "chart", step: "result", localId: "relative-pending", menu: "relativechart", subtab: "Marks" } }, "", "/#chart/local/relative-pending");
+  history.replaceState({ xuanyu: { page: "chart", step: "result", localId: "relative-pending", menu: "relativechart", subtab: "Marks" } }, "", "/#chart/local/relative-pending");
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: "打开单盘" }));
   expect(screen.queryByTestId("restored-result")).not.toBeInTheDocument();
   expect(screen.getByRole("status", { busy: true })).toBeInTheDocument();
-  await act(async () => finish(Response.json({ coreVersion: "horosa-rust-pc-0.3", receivedAt: "2026-11-03T00:00:00Z",
+  await act(async () => finish(Response.json({ coreVersion: "xuanyu-rust-pc-0.3", receivedAt: "2026-11-03T00:00:00Z",
     response: { ResultCode: 0, Result: { marker: "new-single", params: { zodiacal: 1, siderealAyanamsa: "fagan_bradley" },
       chart: { objects: [{ id: "Sun", lon: 20 }] } } } })));
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("new-single");
@@ -549,14 +602,14 @@ it("同一生辰的不同塔罗档案分配独立工作台，内部更新保留�
   saveWorkbenchView("tarot-first",{chart:chart("first"),provenance:{origin:"anonymous"}});
   saveWorkbenchView("tarot-second",{chart:chart("second"),provenance:{origin:"anonymous"}});
   const route={page:"chart",step:"result",viewId:"tarot-first"};
-  history.replaceState({horosa:route},"","/#chart/result");
+  history.replaceState({xuanyu:route},"","/#chart/result");
   render(<App/>);
   const first=await screen.findByTestId("restored-result");
   const identity=first.getAttribute("data-view-identity");
   fireEvent.click(screen.getByRole("button",{name:"更新塔罗"}));
   await waitFor(()=>expect(screen.getByTestId("restored-result")).toHaveAttribute("data-view-identity",identity));
   act(()=>{
-    history.pushState({horosa:{...route,viewId:"tarot-second"}},"","/#chart/result");
+    history.pushState({xuanyu:{...route,viewId:"tarot-second"}},"","/#chart/result");
     window.dispatchEvent(new PopStateEvent("popstate",{state:history.state}));
   });
   await waitFor(()=>expect(screen.getByTestId("restored-result")).toHaveTextContent("second"));
@@ -567,7 +620,7 @@ it("塔罗快捷保存使用已确认的事盘时地，计算中不能保存旧�
   const chart = { kind:"tarot", name:"合成案例", coreVersion:"test", calculatedAt:"2026-11-03T00:00:00Z",
     params:{date:"1990-01-01",time:"12:00:00",zone:"+08:00",latitude:30,longitude:120,gender:"unknown"}, result:{} } as any;
   saveWorkbenchView("tarot-case", {chart, provenance:{origin:"anonymous"}});
-  history.replaceState({horosa:{page:"chart",step:"result",viewId:"tarot-case"}},"","/#chart/result");
+  history.replaceState({xuanyu:{page:"chart",step:"result",viewId:"tarot-case"}},"","/#chart/result");
   const saveLocal = vi.spyOn(archiveRepository, "saveLocal").mockResolvedValue({ id:"test-case" } as any);
   render(<App/>);
   fireEvent.click(await screen.findByRole("button", {name:"完成塔罗抽牌"}));
@@ -593,7 +646,7 @@ it("金口诀切到其他子技法再返回，恢复当前课的专题、出生�
     params: { date: "1990-01-01", time: "12:00:00", zone: "+08:00", latitude: 30, longitude: 120,
       gender: "male", options: {} }, result: { marker: "original-jinkou" } } as any;
   saveWorkbenchView("jinkou-case", { chart, provenance: { origin: "anonymous" } });
-  history.replaceState({ horosa: { page: "chart", step: "result", menu: "cnyibu", subtab: "jinkou", viewId: "jinkou-case" } },
+  history.replaceState({ xuanyu: { page: "chart", step: "result", menu: "cnyibu", subtab: "jinkou", viewId: "jinkou-case" } },
     "", "/#chart/result/cnyibu/jinkou");
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: "修改金口设置" }));
@@ -621,7 +674,7 @@ it.each([
   render(<App />);
   expect(await screen.findByTestId("restored-result")).toHaveTextContent(`zeri-event · ${subtab}`);
   expect(within(screen.getByTestId("technique-subtabs")).getByRole("tab", { name: label })).toHaveAttribute("aria-selected", "true");
-  expect(history.state.horosa).toMatchObject({ menu: "zeri", subtab });
+  expect(history.state.xuanyu).toMatchObject({ menu: "zeri", subtab });
 });
 
 it("从本地列表打开奇门择日事件时切换分册", async () => {

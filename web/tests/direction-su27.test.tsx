@@ -6,8 +6,9 @@ import {DEFAULT_ASTRO_SETTINGS} from '../src/renderers/astroSettings/astroSettin
 import {AstroSolarLunarReturnOriginalPanel} from '../src/direction/AstroSolarLunarReturnOriginalPanel';
 import {referenceSingleWheelGeometry} from '../src/renderers/astro/astroWheelMath';
 import {ResultPanel} from '../src/ResultPanel';
-import {AstroWheel} from '../src/renderers/AstroWheel';
+import {AstroWheel} from '../src/renderers/astro/AstroWheel';
 import {chooseSelectOption} from './helpers/select';
+import {writeAstroWheelVisualStyle} from '../src/renderers/astro/astroWheelVisualStore';
 
 const rpc=vi.hoisted(()=>vi.fn());
 vi.mock('../src/direction/astroPredictiveNativeRpc',()=>({invokeAstroPredictiveNative:rpc}));
@@ -23,7 +24,7 @@ const objects=[{id:'Sun',lon:10},{id:'Moon',lon:70},{id:'Asc',lon:0},{id:'MC',lo
 const natal={params:{date:'1990/01/01',time:'12:00:00',zone:'+08:00',lat:'30n00',lon:'120e00'},result:{chart:{objects,houses},lots:[],guoStarSect:guo('角','和善','意')}};
 const result={date:'2026-01-01 12:00:00',chart:{aspects:[]},dirParams:{date:'2026-01-01',time:'12:00:00',zone:'+08:00'},dirChart:{chart:{objects,houses},lots:[],guoStarSect:guo('胃','急速','事')}};
 
-beforeEach(()=>{localStorage.clear();sessionStorage.clear();rpc.mockReset();});
+beforeEach(()=>{localStorage.clear();sessionStorage.clear();writeAstroWheelVisualStyle('classical');rpc.mockReset();});
 
 describe('返照二十七宿环',()=>{
  it('显示设置控制单盘三层并按本盘资料切换，双盘不显示',async()=>{
@@ -36,9 +37,9 @@ describe('返照二十七宿环',()=>{
   const count=(layer:string)=>document.querySelectorAll(`[data-su27-layer="${layer}"] [data-su27-sector]`).length;
   expect([count('category'),count('name'),count('relation')]).toEqual([27,27,27]);
   expect(document.querySelector('[data-su27-layer="category"] [data-su27-sector="胃"]')?.textContent).toBe('急速(事)');
-  expect(document.querySelector('[data-su27-layer="category"] [data-su27-sector="胃"] path')?.getAttribute('fill')).toBe('var(--horosa-accent)');
+  expect(document.querySelector('[data-su27-layer="category"] [data-su27-sector="胃"] path')?.getAttribute('fill')).toBe('var(--xy-accent)');
   expect(document.querySelector('[data-su27-layer="category"] [data-su27-sector="胃"] path')?.getAttribute('fill-opacity')).toBe('0.2');
-  expect(document.querySelector('[data-su27-layer="category"] [data-su27-sector="胃"] text')?.getAttribute('fill')).toBe('var(--theme-ring-stroke, #C2A05A)');
+  expect(document.querySelector('[data-su27-layer="category"] [data-su27-sector="胃"] text')?.getAttribute('fill')).toBe('var(--theme-ring-stroke, #C6A772)');
   expect(document.querySelector('[data-su27-layer="relation"] [data-su27-sector="胃"]')?.textContent).toBe('命');
   const list=screen.getByLabelText('二十七宿清单');
   expect(list.querySelectorAll('li')).toHaveLength(27);
@@ -55,7 +56,7 @@ describe('返照二十七宿环',()=>{
  });
 
  it('缺少完整本盘宿资料时不虚构命宿关系',async()=>{
-  localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,4,8192]));
+  localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,4,8192]));
   rpc.mockResolvedValue({...result,dirChart:{...result.dirChart,guoStarSect:{houses:[{id:'胃',category:'急速'}]}}});
   render(<AstroSolarLunarReturnOriginalPanel type="solar" chart={natal}/>);
   await screen.findByText('精确返照：');
@@ -79,8 +80,8 @@ describe('返照二十七宿环',()=>{
  it('统一配色突出六宫与命业胎扇区，不影响透明扇区',()=>{
   render(<AstroWheel chartData={natal} settings={{showSu27:true,referencePalette:true,referenceAspects:{enabled:[],includeOuter:false}}}/>);
   const sector=(layer:string,name:string)=>document.querySelector(`[data-su27-layer="${layer}"] [data-su27-sector="${name}"] path`)?.getAttribute('fill');
-  expect(sector('category','角')).toBe('var(--horosa-accent)');
-  expect(sector('relation','角')).toBe('var(--horosa-accent)');
+  expect(sector('category','角')).toBe('var(--xy-accent)');
+  expect(sector('relation','角')).toBe('var(--xy-accent)');
   expect(sector('category','亢')).toBe('transparent');
   expect(sector('relation','亢')).toBe('transparent');
  });
@@ -103,9 +104,9 @@ describe('返照二十七宿环',()=>{
  it('共享设置在本命页也能打开并关闭本命宿环',async()=>{
   render(<ResultPanel chart={{...natal,kind:'astrology'} as any} onSave={()=>{}}/>);
   expect(document.querySelector('[data-su27-layer]')).toBeNull();
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,4,8192]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,4,8192]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   await waitFor(()=>expect(document.querySelector('[data-su27-layer="relation"] [data-su27-sector="角"]')?.textContent).toBe('命'));
-  act(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,8192]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));});
+  act(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,8192]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));});
   await waitFor(()=>expect(document.querySelector('[data-su27-layer]')).toBeNull());
  });
 });

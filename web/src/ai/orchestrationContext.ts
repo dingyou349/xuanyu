@@ -6,7 +6,7 @@ import type { OrchestrationCandidate } from './orchestration';
 
 /** Never attach a snapshot that cannot be attributed to the active chart. */
 export function orchestrationCandidates({chart,partner,keys,computed,snapshots,requiredSourceSignature,singleComputed,singleKeys}: {
-  chart:any; partner:any; keys:string[]; computed:PairComputedResults|null;
+  chart:object | null | undefined; partner:object | null | undefined; keys:string[]; computed:PairComputedResults|null;
   snapshots?:TechniqueSnapshotRecord[]; requiredSourceSignature?:string; singleComputed?:PairComputedResults|null; singleKeys?:string[];
 }): { candidates:OrchestrationCandidate[]; unavailable:string[] } {
   if(!chart || (requiredSourceSignature!==undefined && requiredSourceSignature!==sourceSignature(chart)))

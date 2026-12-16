@@ -1,0 +1,71 @@
+@layer tokens {
+/* 五行与四元素语义色唯一真值源：跨八字、紫微、大六壬、奇门、六爻、七政、东亚及西占共用。
+ * 土（暖赭琥珀）与金（冷银灰铁）在 ink / paper / snow 三套主题下均保持鲜明色相分离，
+ * 同时通过 --wuxing-* 与 --horosa-bazi-* 统一映射，彻底消除三处五行色板漂移。 */
+
+:root,
+:root[data-theme="ink"] {
+  --xy-wuxing-wood: #6BC79A;
+  --xy-wuxing-wood-soft: rgba(107, 199, 154, 0.14);
+  --xy-wuxing-fire: #F27B58;
+  --xy-wuxing-fire-soft: rgba(242, 123, 88, 0.14);
+  --xy-wuxing-earth: #D4A455;
+  --xy-wuxing-earth-soft: rgba(212, 164, 85, 0.14);
+  --xy-wuxing-metal: #CBD4E0;
+  --xy-wuxing-metal-soft: rgba(203, 212, 224, 0.14);
+  --xy-wuxing-water: #6EB2EC;
+  --xy-wuxing-water-soft: rgba(110, 178, 236, 0.14);
+  --xy-zodiac-fire: #EF7B5A;
+  --xy-zodiac-earth: #D4AE6A;
+  --xy-zodiac-air: #6CC4C4;
+  --xy-zodiac-water: #85ACE4;
+  --wuxing-wood: var(--xy-wuxing-wood);
+  --wuxing-fire: var(--xy-wuxing-fire);
+  --wuxing-earth: var(--xy-wuxing-earth);
+  --wuxing-metal: var(--xy-wuxing-metal);
+  --wuxing-water: var(--xy-wuxing-water);
+  --horosa-bazi-wood: var(--xy-wuxing-wood);
+  --horosa-bazi-fire: var(--xy-wuxing-fire);
+  --horosa-bazi-earth: var(--xy-wuxing-earth);
+  --horosa-bazi-metal: var(--xy-wuxing-metal);
+  --horosa-bazi-water: var(--xy-wuxing-water);
+  --horosa-bazi-interaction: var(--xy-text-muted);
+  --horosa-liureng-stem-wood: var(--xy-wuxing-wood);
+  --horosa-liureng-stem-fire: var(--xy-wuxing-fire);
+  --horosa-liureng-stem-earth: var(--xy-wuxing-earth);
+}
+
+:root[data-theme="paper"] {
+  --xy-wuxing-wood: #1B6E4C;
+  --xy-wuxing-wood-soft: rgba(27, 110, 76, 0.11);
+  --xy-wuxing-fire: #B83B1D;
+  --xy-wuxing-fire-soft: rgba(184, 59, 29, 0.11);
+  --xy-wuxing-earth: #905614;
+  --xy-wuxing-earth-soft: rgba(144, 86, 20, 0.11);
+  --xy-wuxing-metal: #49576B;
+  --xy-wuxing-metal-soft: rgba(73, 87, 107, 0.11);
+  --xy-wuxing-water: #1C598C;
+  --xy-wuxing-water-soft: rgba(28, 89, 140, 0.11);
+  --xy-zodiac-fire: #B83D1F;
+  --xy-zodiac-earth: #865A18;
+  --xy-zodiac-air: #166668;
+  --xy-zodiac-water: #25568E;
+}
+
+:root[data-theme="paper"][data-xuanyu-tone="snow"] {
+  --xy-wuxing-wood: #156747;
+  --xy-wuxing-wood-soft: rgba(21, 103, 71, 0.11);
+  --xy-wuxing-fire: #BC3B1E;
+  --xy-wuxing-fire-soft: rgba(188, 59, 30, 0.11);
+  --xy-wuxing-earth: #8C5312;
+  --xy-wuxing-earth-soft: rgba(140, 83, 18, 0.11);
+  --xy-wuxing-metal: #475468;
+  --xy-wuxing-metal-soft: rgba(71, 84, 104, 0.11);
+  --xy-wuxing-water: #19558E;
+  --xy-wuxing-water-soft: rgba(25, 85, 142, 0.11);
+  --xy-zodiac-fire: #BC3C22;
+  --xy-zodiac-earth: #7E5A1B;
+  --xy-zodiac-air: #14657A;
+  --xy-zodiac-water: #29529A;
+}
+}

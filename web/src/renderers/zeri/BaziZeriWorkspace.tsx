@@ -1,32 +1,32 @@
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { CityPickerModal } from "../../components/CityPickerModal";
-import { XQInput, XQModal, XQTextArea, XQToastNotice } from "../../components/xq-ui";
-import { BaZiResultSection } from "../../components/result/BaZiResultSection";
-import { archiveRepository } from "../../archive/repository";
+import { ToastNotice } from "../../components/shared";
+import { BaZiStudio } from "../bazi/BaZiStudio";
 import { parseCivilInputDate } from "../../platform/calendar/civilCalendar";
 import { buildLocalBaziResult } from "../../platform/zeri/baziLunarLocal.js";
-import { zeriCaseSubtab } from "../../platform/zeri/zeriCase";
-import { chartZoneCurrentCivil } from "../astroOriginalRadixParams";
-import { buildBaZiNativeRecalculateParams } from "../baziSettings/baziCalculationInput";
-import { loadSavedBaZiOpt, type BaZiOpt } from "../baziSettings/baziSettingsConstants";
+import { chartZoneCurrentCivil } from "../shared/civilTime";
+import { buildBaZiNativeRecalculateParams, type BaZiNativeRecalculateParams } from "../bazi/settings/baziCalculationInput";
+import { loadSavedBaZiOpt, type BaZiOpt } from "../bazi/settings/baziSettingsConstants";
+import type { BaZiFourColumns, BaZiResultInput } from "../bazi/baziTypes";
 import { BaziZeriPanel } from "./BaziZeriPanel";
+import { useZeriSaveCase, ZeriSaveCaseModal } from "./ZeriSaveCaseModal";
 import { ZeriSearchDialog } from "./ZeriSearchDialog";
-import { parseZeriTime, zeriGeoFromChart, type ZeriAdoptPayload, type ZeriPanelProps } from "./zeriPanelBits";
-import "./TianxingZeriWorkspace.css";
+import { isValidLatLon, parseZeriTime, resolveZeriInitialSeed, type ZeriAdoptPayload, type ZeriPanelProps } from "./zeriPanelBits";
+import { asZeriRecord, chartResultRecord, type ZeriRecord } from "./zeriTypes";
+import "./tianxing-zeri-workspace.css";
 
-type State = { params: Record<string, any>; result: any | null; error: string };
+type BaziWorkspaceParams = BaZiNativeRecalculateParams & { techniqueScope?: string; lonDms?: string };
+type BaziWorkspaceResult = { bazi: BaZiResultInput & { fourColumns: BaZiFourColumns }; [key: string]: unknown };
+type State = { params: BaziWorkspaceParams; result: BaziWorkspaceResult | null; error: string };
 
-function calculate(params: Record<string, any>): State {
+function calculate(params: BaziWorkspaceParams): State {
   try {
     if (!parseCivilInputDate(params.date) || !parseZeriTime(params.time)) throw new Error("请选择有效的日期和时间。");
-    if (typeof params.latitude !== "number" || !Number.isFinite(params.latitude) || Math.abs(params.latitude) > 90 ||
-        typeof params.longitude !== "number" || !Number.isFinite(params.longitude) || Math.abs(params.longitude) > 180) {
-      throw new Error("请选择有效的地点和经纬度。");
-    }
+    if (!isValidLatLon(params.latitude, params.longitude)) throw new Error("请选择有效的地点和经纬度。");
     chartZoneCurrentCivil(new Date(), params.zone);
-    const result = buildLocalBaziResult({ ...params, lon: params.lonDms || params.lon });
+    const result = buildLocalBaziResult({ ...params, lon: params.lonDms || params.lon }) as BaziWorkspaceResult | null;
     if (!result?.bazi?.fourColumns) throw new Error("该时刻未能生成完整的八字盘。");
     return { params, result, error: "" };
   } catch (error) {
@@ -41,41 +41,42 @@ function modeFromBoundaries(after: unknown, late: unknown): NonNullable<BaZiOpt[
 /** The full board and the search use the same event time, location and calculation settings. */
 export function BaziZeriWorkspace({ chart, zone }: ZeriPanelProps) {
   const [initial] = useState(() => {
-    const saved = zeriCaseSubtab(chart) === "bazizeri";
-    const source = chart?.params || {};
-    const geo = zeriGeoFromChart(chart);
-    const resolvedZone = String(zone || source.zone || "+08:00");
-    let current = { date: "", time: "" };
-    try { current = chartZoneCurrentCivil(new Date(), resolvedZone); } catch { /* calculate reports invalid zone. */ }
+    const { source, saved, geo, resolvedZone, now } = resolveZeriInitialSeed(chart, "bazizeri", zone);
     const opt: BaZiOpt = { ...loadSavedBaZiOpt(), ...(saved && source.options ? source.options : {}) };
     const fields = {
-      date: saved ? String(source.date || "") : current.date,
-      time: saved ? String(source.time || "") : current.time,
+      date: saved ? String(source.date || "") : now.date,
+      time: saved ? String(source.time || "") : now.time,
       latitude: geo.lat === "" ? Number.NaN : Number(geo.lat),
       longitude: geo.lon === "" ? Number.NaN : Number(geo.lon),
       zone: resolvedZone, cityName: geo.pos,
     };
-    const params = { ...buildBaZiNativeRecalculateParams(source, fields, opt), techniqueScope: "bazizeri" };
-    const restored = saved && chart?.result?.bazi?.fourColumns ? { params, result: chart.result, error: "" } : calculate(params);
+    const params: BaziWorkspaceParams = { ...buildBaZiNativeRecalculateParams(source, fields, opt), techniqueScope: "bazizeri" };
+    const savedResult = chartResultRecord(chart);
+    const savedBazi = asZeriRecord(savedResult?.bazi);
+    const restored: State = saved && savedResult && savedBazi?.fourColumns
+      ? { params, result: savedResult as BaziWorkspaceResult, error: "" }
+      : calculate(params);
     return { opt, state: restored };
   });
   const [state, setState] = useState<State>(initial.state);
   const [opt, setOpt] = useState<BaZiOpt>(initial.opt);
   const [style, setStyle] = useState<"fine" | "simple" | "ancient">("simple");
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [caseOpen, setCaseOpen] = useState(false);
-  const [caseName, setCaseName] = useState("");
-  const [caseNotes, setCaseNotes] = useState("");
-  const [caseError, setCaseError] = useState("");
-  const [caseMessage, setCaseMessage] = useState("");
-  const [caseBusy, setCaseBusy] = useState(false);
+  const caseArchive = useZeriSaveCase({
+    schema: "zeri-bazi-v1",
+    module: "bazizeri",
+    buildPayload: () => state.result ? {
+      params: JSON.parse(JSON.stringify({ ...state.params, options: { ...state.params.options, ...opt } })),
+      result: JSON.parse(JSON.stringify(state.result)),
+    } : null,
+  });
 
-  const recalculate = (patch: Record<string, any>) => {
+  const recalculate = (patch: ZeriRecord) => {
     setState(previous => {
-      const candidate = calculate({ ...previous.params, ...patch, techniqueScope: "bazizeri" });
+      const candidate = calculate({ ...previous.params, ...patch, techniqueScope: "bazizeri" } as BaziWorkspaceParams);
       return candidate.result || !previous.result ? candidate : { ...previous, error: candidate.error };
     });
-    setCaseMessage("");
+    caseArchive.clearMessage();
   };
   const adopt = (payload: ZeriAdoptPayload, frozen: Record<string, unknown>) => {
     const nextOpt: BaZiOpt = { ...opt,
@@ -98,20 +99,6 @@ export function BaziZeriWorkspace({ chart, zone }: ZeriPanelProps) {
     setOpt(nextOpt);
     recalculate({ ...buildBaZiNativeRecalculateParams(state.params, fields, nextOpt), lonDms: payload.lonDms });
   };
-  const saveCase = async () => {
-    if (!state.result || caseBusy) return;
-    const name = caseName.trim();
-    if (!name) { setCaseError("请输入事件名称。"); return; }
-    setCaseBusy(true); setCaseError("");
-    try {
-      const params = JSON.parse(JSON.stringify({ ...state.params, options: { ...state.params.options, ...opt } }));
-      const result = JSON.parse(JSON.stringify(state.result));
-      await archiveRepository.saveLocal({ kind: "zeri", name, params, result, coreVersion: "zeri-bazi-v1", calculatedAt: new Date().toISOString() },
-        { recordType: "case", name, notes: caseNotes, settings: { schema: "zeri-bazi-v1", module: "bazizeri" } });
-      setCaseOpen(false); setCaseMessage("事盘已保存到本地档案。");
-    } catch (error) { setCaseError(error instanceof Error ? error.message : String(error)); }
-    finally { setCaseBusy(false); }
-  };
   const controls = <div className="qimen-zeri-sidebar-extra">
     <strong>八字择日</strong>
     <ZeriSearchDialog label="八字择日…" title="八字择日·择时工作台">
@@ -121,13 +108,12 @@ export function BaziZeriWorkspace({ chart, zone }: ZeriPanelProps) {
           close();
         }} />}
     </ZeriSearchDialog>
-    <Button size="sm" disabled={!state.result} onClick={() => { setCaseName(`八字 ${state.params.date} ${state.params.time}`); setCaseNotes(""); setCaseError(""); setCaseMessage(""); setCaseOpen(true); }} variant="outline" type="button">存为事盘</Button>
-    
-    {state.error && <ResultFeedback  error={<>{state.error}</>} />}
+    <Button size="sm" disabled={!state.result} onClick={() => caseArchive.openWith(`八字 ${state.params.date} ${state.params.time}`)} variant="outline" type="button">存为事盘</Button>
+    {state.error && <ResultFeedback error={<>{state.error}</>} />}
   </div>;
   return <section className="bazi-zeri-workspace" aria-label="八字择日工作台">
-    <XQToastNotice message={caseMessage} tone="success" onConsumed={() => setCaseMessage("")} />
-    {state.result ? <BaZiResultSection baziResult={state.result.bazi} columns={state.result.bazi.fourColumns}
+    <ToastNotice message={caseArchive.message} tone="success" onConsumed={caseArchive.clearMessage} />
+    {state.result ? <BaZiStudio baziResult={state.result.bazi} columns={state.result.bazi.fourColumns}
       chartName="八字择日" chartParams={state.params} baziChartStyle={style} setBaziChartStyle={setStyle}
       baziOpt={opt} setBaziOpt={setOpt} onRecalculate={recalculate} sidebarExtra={controls} onChooseLocation={() => setPickerOpen(true)} /> : <div className="qimen-zeri-unavailable">
       {controls}<Button onClick={() => setPickerOpen(true)} variant="outline" type="button">选择地点</Button>
@@ -138,13 +124,6 @@ export function BaziZeriWorkspace({ chart, zone }: ZeriPanelProps) {
         latitude: location.latitude, lat: location.latitude, longitude: location.longitude, lon: location.longitude, lonDms: undefined,
         zone: location.zone || state.params.zone, cityName: location.fullName || location.city,
       }); }} />
-    <XQModal open={caseOpen} title="存为事盘" width={420} closable={!caseBusy} onClose={() => { if (!caseBusy) setCaseOpen(false); }} footer={<>
-      <Button disabled={caseBusy} onClick={() => setCaseOpen(false)} variant="outline" type="button">取消</Button><Button variant="default" loading={caseBusy} onClick={() => void saveCase()} type="button">保存事盘</Button>
-    </>}>
-      <div className="tianxing-field"><label htmlFor="bazi-case-name">事件名称</label><XQInput id="bazi-case-name" aria-label="事件名称" value={caseName} maxLength={80} onChange={event => setCaseName(event.target.value)} /></div>
-      <div className="tianxing-field"><label htmlFor="bazi-case-notes">备注</label><XQTextArea id="bazi-case-notes" aria-label="备注" value={caseNotes} maxLength={20000} onChange={event => setCaseNotes(event.target.value)} /></div>
-      <p>{state.params.date} {state.params.time} · {state.params.cityName} · {state.params.zone}</p>
-      {caseError && <ResultFeedback  error={<>{caseError}</>} />}
-    </XQModal>
+    <ZeriSaveCaseModal controller={caseArchive} idPrefix="bazi-case" summary={`${state.params.date} ${state.params.time} · ${state.params.cityName} · ${state.params.zone}`} />
   </section>;
 }

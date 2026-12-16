@@ -7,7 +7,7 @@ import type { TechniqueMenuItem } from "../../src/design/techniqueMenu";
  * 避免在 web 侧另维护一份 kind 清单（两份清单迟早漂移）。
  * 不依赖 import.meta.url（vitest 下并非 file:// URL），改为从 cwd 向上找仓库根。
  */
-const CONTRACT_PATH = ["rust", "horosa-contract", "src", "lib.rs"] as const;
+const CONTRACT_PATH = ["rust", "xuanyu-contract", "src", "lib.rs"] as const;
 
 function repoRoot(start: string): string {
   let dir = start;
@@ -20,7 +20,7 @@ function repoRoot(start: string): string {
   throw new Error(`找不到 ${CONTRACT_PATH.join("/")}（从 ${start} 向上找了 6 层）`);
 }
 
-export function contractCatalogSource(): string {
+function contractCatalogSource(): string {
   return readFileSync(resolve(repoRoot(process.cwd()), ...CONTRACT_PATH), "utf8");
 }
 

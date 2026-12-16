@@ -1,0 +1,410 @@
+@layer components {
+.coinStage {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform-style: preserve-3d;
+  --coin-rx: 0deg;
+  --coin-ry: 0deg;
+  --sheen-x: 34%;
+  --sheen-y: 26%;
+}
+
+.coinHit {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  perspective: 760px;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.coinHit:focus-visible {
+  outline: 2px solid var(--xy-accent);
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+
+.coinHit:disabled {
+  cursor: default;
+}
+
+/* 独立动态接触投影：静止时紧实贴地，腾空时扩散淡化，落盘时收紧 */
+.coinShadow {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 78%;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.44) 0%,
+    rgba(0, 0, 0, 0.16) 54%,
+    rgba(0, 0, 0, 0) 76%
+  );
+  transform: translate3d(-50%, 0, -14px) scale(1);
+  pointer-events: none;
+  transition: transform 260ms var(--xy-ease-spring), opacity 260ms ease;
+  opacity: 0.78;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .coinHit:hover .coinShadow {
+    transform: translate3d(-50%, 2px, -14px) scale(0.92);
+    opacity: 0.62;
+  }
+
+  .coinHit:hover .coinSheen {
+    opacity: 1;
+  }
+}
+
+/* 3D 刚体容器：承载指针倾斜与双面正反材质 */
+.coinTilt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--coin-rx)) rotateY(var(--coin-ry));
+  transition: transform 200ms var(--xy-ease-spring);
+}
+
+.coinBody {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.coinFace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 50%;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+
+.coinFaceOpposite {
+  transform: rotateX(180deg);
+}
+
+.coinImg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22));
+}
+
+/* 随指针偏移的细微金属拉丝高光反射（仅在 hover 时激活，不覆盖中心方孔） */
+.coinSheen {
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    circle at var(--sheen-x) var(--sheen-y),
+    rgba(255, 248, 226, 0.24) 0%,
+    rgba(255, 240, 200, 0.06) 36%,
+    rgba(255, 255, 255, 0) 64%
+  );
+  mix-blend-mode: soft-light;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .isTossing .coinBody {
+    animation: liuyaoBronzeToss var(--liuyao-coin-duration, 380ms) var(--xy-ease-spring) var(--liuyao-coin-delay, 0ms) both;
+  }
+
+  .isTossing .coinShadow {
+    animation: liuyaoBronzeShadow var(--liuyao-coin-duration, 380ms) ease-out var(--liuyao-coin-delay, 0ms) both;
+  }
+
+  .isPreviewSpin .coinBody {
+    animation: liuyaoBronzePreviewSpin 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .isPreviewSpin .coinShadow {
+    animation: liuyaoBronzePreviewShadow 620ms ease-out both;
+  }
+
+  .isGyroWobble .coinBody {
+    animation: liuyaoBronzeGyroWobble 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .isGyroWobble .coinShadow {
+    animation: liuyaoBronzePreviewShadow 640ms ease-out both;
+  }
+
+  .isSideFlip .coinBody {
+    animation: liuyaoBronzeSideFlip 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .isSideFlip .coinShadow {
+    animation: liuyaoBronzePreviewShadow 640ms ease-out both;
+  }
+
+  .isInertialFling .coinBody {
+    animation: liuyaoBronzeInertialFling var(--coin-fling-ms, 820ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .isInertialFling .coinShadow {
+    animation: liuyaoBronzePreviewShadow var(--coin-fling-ms, 820ms) ease-out both;
+  }
+}
+
+@keyframes liuyaoBronzeToss {
+  0% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1);
+  }
+  26% {
+    transform: translate3d(0, calc(var(--liuyao-coin-lift, -28px) * 0.78), 22px) rotateX(210deg) rotateY(var(--liuyao-coin-tilt-y, 16deg)) rotateZ(var(--liuyao-coin-tilt-z, -8deg)) scale(1.09);
+  }
+  50% {
+    transform: translate3d(0, var(--liuyao-coin-lift, -28px), 34px) rotateX(380deg) rotateY(calc(var(--liuyao-coin-tilt-y, 16deg) * -0.55)) rotateZ(calc(var(--liuyao-coin-tilt-z, -8deg) * -0.45)) scale(1.13);
+  }
+  78% {
+    transform: translate3d(0, 3px, 3px) rotateX(695deg) rotateY(4deg) rotateZ(calc(var(--liuyao-coin-tilt-z, -8deg) * 0.18)) scale(0.95);
+  }
+  91% {
+    transform: translate3d(0, -3px, 4px) rotateX(726deg) rotateY(0deg) rotateZ(0deg) scale(1.02);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(720deg) rotateY(0deg) rotateZ(0deg) scale(1);
+  }
+}
+
+@keyframes liuyaoBronzeShadow {
+  0% {
+    transform: translate3d(-50%, 0, -14px) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(-50%, 6px, -14px) scale(0.64);
+    opacity: 0.24;
+  }
+  80% {
+    transform: translate3d(-50%, 0, -14px) scale(1.04);
+    opacity: 0.86;
+  }
+  100% {
+    transform: translate3d(-50%, 0, -14px) scale(1);
+    opacity: 0.78;
+  }
+}
+
+@keyframes liuyaoBronzePreviewSpin {
+  0% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+  }
+  45% {
+    transform: translate3d(0, -18px, 24px) rotateX(360deg) rotateY(14deg) scale(1.08);
+  }
+  82% {
+    transform: translate3d(0, 2px, 2px) rotateX(708deg) rotateY(-4deg) scale(0.97);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(720deg) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes liuyaoBronzePreviewShadow {
+  0% {
+    transform: translate3d(-50%, 0, -14px) scale(1);
+    opacity: 0.78;
+  }
+  45% {
+    transform: translate3d(-50%, 5px, -14px) scale(0.7);
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate3d(-50%, 0, -14px) scale(1);
+    opacity: 0.78;
+  }
+}
+
+@keyframes liuyaoBronzeGyroWobble {
+  0% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+  }
+  20% {
+    transform: translate3d(0, -10px, 14px) rotateX(34deg) rotateY(-26deg) rotateZ(120deg) scale(1.05);
+  }
+  46% {
+    transform: translate3d(0, -12px, 16px) rotateX(-28deg) rotateY(32deg) rotateZ(240deg) scale(1.06);
+  }
+  74% {
+    transform: translate3d(0, -4px, 6px) rotateX(14deg) rotateY(-12deg) rotateZ(350deg) scale(1.01);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(360deg) scale(1);
+  }
+}
+
+@keyframes liuyaoBronzeSideFlip {
+  0% {
+    transform: translate3d(0, 0, 0) rotateY(0deg) rotateZ(0deg) scale(1);
+  }
+  48% {
+    transform: translate3d(0, -16px, 22px) rotateY(360deg) rotateZ(18deg) scale(1.08);
+  }
+  84% {
+    transform: translate3d(0, 2px, 2px) rotateY(708deg) rotateZ(-4deg) scale(0.97);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateY(720deg) rotateZ(0deg) scale(1);
+  }
+}
+
+@keyframes liuyaoBronzeInertialFling {
+  0% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg) scale(1);
+  }
+  32% {
+    transform: translate3d(0, -20px, 28px) rotateX(calc(var(--coin-fling-deg, 1080deg) * 0.56)) rotateZ(14deg) scale(1.09);
+  }
+  76% {
+    transform: translate3d(0, 2px, 3px) rotateX(calc(var(--coin-fling-deg, 1080deg) * 0.96)) rotateZ(-3deg) scale(0.98);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(var(--coin-fling-deg, 1080deg)) rotateZ(0deg) scale(1);
+  }
+}
+
+@media (max-width: 767px) {
+  .coinHit {
+    width: 76px;
+    height: 76px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coinTilt,
+  .coinShadow,
+  .coinSheen,
+  .quickAskCaretOpen {
+    transition: none;
+  }
+
+  .isTossing .coinBody,
+  .isTossing .coinShadow,
+  .isPreviewSpin .coinBody,
+  .isPreviewSpin .coinShadow,
+  .isGyroWobble .coinBody,
+  .isGyroWobble .coinShadow,
+  .isSideFlip .coinBody,
+  .isSideFlip .coinShadow,
+  .isInertialFling .coinBody,
+  .isInertialFling .coinShadow {
+    animation: none;
+  }
+}
+
+/* 摇卦台扁平化（拆除 4 层嵌套描边卡，改用 1px 发丝线与高留白突出三枚 3D 古铜钱） */
+.ritualFlat.ritualFlat {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 12px 4px 20px;
+  gap: 20px;
+}
+
+.ritualFlat :global(.liuyao-ritual-intent-card) {
+  border: 0;
+  border-top: 1px solid var(--xy-hairline, var(--xy-border));
+  border-bottom: 1px solid var(--xy-hairline, var(--xy-border));
+  border-radius: 0;
+  background: transparent;
+  padding: 14px 0;
+  gap: 10px;
+}
+
+.ritualFlat :global(.liuyao-ritual-arena) {
+  gap: 24px;
+}
+
+.ritualFlat :global(.liuyao-ritual-coin-well) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 24px 8px;
+  gap: 20px;
+  min-height: 280px;
+}
+
+.ritualFlat :global(.liuyao-ritual-ladder) {
+  border: 0;
+  border-left: 1px solid var(--xy-hairline, var(--xy-border));
+  border-radius: 0;
+  background: transparent;
+  padding: 6px 0 6px 22px;
+}
+
+.ritualFlat :global(.liuyao-ritual-ladder-row) {
+  border-color: transparent;
+  background: transparent;
+  border-bottom: 1px solid var(--xy-hairline, var(--xy-border));
+  border-radius: 0;
+  padding: 8px 4px;
+}
+
+.ritualFlat :global(.liuyao-ritual-ladder-row.is-current) {
+  border-color: transparent;
+  border-bottom-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+  border-radius: var(--xy-radius-sm);
+  padding-inline: 8px;
+}
+
+.quickAskRow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quickAskToggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--xy-text-muted);
+  cursor: pointer;
+}
+
+.quickAskCaretOpen {
+  transform: rotate(180deg);
+  transition: transform 180ms var(--xy-ease-spring);
+}
+
+@media (max-width: 1023px) {
+  .ritualFlat :global(.liuyao-ritual-ladder) {
+    border-left: 0;
+    border-top: 1px solid var(--xy-hairline, var(--xy-border));
+    padding: 16px 0 0;
+  }
+}
+}

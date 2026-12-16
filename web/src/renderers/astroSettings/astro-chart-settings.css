@@ -1,0 +1,167 @@
+@reference "../../styles/tailwind.css";
+@layer components {
+.astro-settings-title {
+  @apply inline-flex items-center gap-2.5 text-base font-semibold;
+}
+.astro-settings-title > svg {
+  @apply size-8 shrink-0 rounded-lg bg-xy-accent-soft p-2 text-xy-accent;
+}
+.astro-chart-settings-layout {
+  @apply grid grid-cols-[9.5rem_minmax(0,1fr)] items-start gap-4;
+}
+.astro-chart-settings-index {
+  @apply sticky top-0 z-10 min-w-0;
+}
+.astro-chart-settings-index-wide {
+  @apply grid max-h-[calc(100dvh-7rem)] gap-3 overflow-y-auto rounded-xl border border-xy-border p-2;
+}
+.astro-chart-settings-index-group {
+  @apply grid gap-0.5;
+}
+.astro-chart-settings-index-group + .astro-chart-settings-index-group {
+  @apply border-t border-xy-border pt-2;
+}
+.astro-chart-settings-index-group p {
+  @apply px-2 pt-1 pb-0.5 text-[11px] font-semibold text-xy-text-muted;
+}
+.astro-chart-settings-index-link {
+  @apply min-h-8 w-full justify-start px-2 text-left text-[13px] text-xy-text-secondary;
+}
+.astro-chart-settings-index-link[aria-current="location"] {
+  @apply bg-xy-accent-soft font-semibold text-xy-accent;
+  box-shadow: inset 2px 0 var(--xy-accent);
+}
+.astro-chart-settings-index-compact {
+  @apply hidden;
+}
+.astro-chart-settings-content > section, .astro-chart-settings-content .relative-classical-group {
+  @apply m-0 mb-3 rounded-xl border border-xy-border p-3.5;
+}
+.astro-chart-settings-content > section[aria-label="古典计算"] {
+  @apply border-0 p-0;
+}
+.astro-chart-settings-content h4 {
+  @apply mb-3 text-[15px] font-semibold leading-6 text-xy-text;
+}
+.astro-chart-settings-content h5 {
+  @apply mb-2 text-[13px] font-semibold leading-5 text-xy-text-secondary;
+}
+.astro-chart-settings-content section { scroll-margin-block-start: 0.75rem; }
+.astro-chart-settings-content :is(h4, .relative-classical-group h5) {
+  @apply flex items-center gap-2;
+}
+.astro-chart-settings-content :is(h4, .relative-classical-group h5)::before {
+  @apply h-0.5 w-3 shrink-0 rounded-full bg-xy-accent content-[''];
+}
+.astro-chart-settings-content .astro-chart-display-fields {
+  @apply grid grid-cols-3 gap-2.5 p-2.5;
+}
+.astro-chart-settings-content .astro-wheel-art-selector {
+  @apply m-0 grid min-w-0 justify-stretch gap-1.5 text-[13px] font-medium text-xy-text-secondary;
+}
+.astro-chart-settings-content .astro-chart-display-group {
+  @apply mt-3 mb-0;
+}
+.astro-chart-settings-content .astro-chart-display-group + .astro-chart-display-group {
+  @apply border-t border-xy-border pt-3;
+}
+.astro-chart-settings-content :is(.astro-display-option, .relative-classical-switch) {
+  @apply min-w-0 rounded-lg px-2 py-1.5;
+}
+.astro-chart-settings-content :is(.astro-display-option, .relative-classical-switch) .xy-control-caption > span > span {
+  @apply text-[13px];
+}
+.astro-chart-settings-content :is(.astro-display-option, .relative-classical-switch):has([data-checked]) {
+  background-color: color-mix(in srgb, var(--xy-accent-soft) 52%, var(--xy-surface));
+}
+.astro-chart-settings-content .relative-classical-grid {
+  @apply gap-3;
+}
+.astro-chart-settings-content .relative-classical-segments {
+  @apply flex-wrap;
+}
+.astro-chart-settings-content .relative-settings-note {
+  @apply mb-3 leading-relaxed text-xy-text-secondary;
+}
+.astro-aspect-display-switch {
+  @apply min-h-16 rounded-xl border border-xy-border px-3.5 py-3;
+}
+.astro-aspect-display-switch .xy-control-caption > span:first-child > span {
+  @apply text-[14px] font-semibold;
+}
+.astro-aspect-display-switch .xy-control-caption > span + span {
+  @apply mt-1 text-[12px] leading-relaxed text-xy-text-secondary;
+}
+.astro-aspect-types-heading {
+  @apply mb-2 flex items-center justify-between gap-2;
+}
+.astro-aspect-types-heading h3 {
+  @apply text-[14px] font-semibold text-xy-text;
+}
+.astro-aspect-types-heading output {
+  @apply text-[12px] font-medium whitespace-nowrap text-xy-text-secondary;
+}
+.astro-chart-aspect-choice {
+  @apply min-h-[3.75rem] min-w-0 flex-row-reverse justify-between gap-1.5 rounded-xl border border-xy-border bg-xy-surface px-2.5 py-2;
+  transition: background-color var(--xy-fast) var(--xy-ease), border-color var(--xy-fast) var(--xy-ease);
+}
+.astro-chart-aspect-choice:has([data-checked]) {
+  border-color: color-mix(in srgb, var(--xy-accent) 45%, var(--xy-border));
+  background-color: color-mix(in srgb, var(--xy-accent-soft) 55%, var(--xy-surface));
+}
+.astro-chart-aspect-choice:has(:focus-visible) { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
+.astro-aspect-choice-caption {
+  @apply flex min-w-0 items-center gap-2;
+}
+.astro-aspect-choice-name {
+  @apply grid gap-0.5 text-[14px] font-semibold whitespace-nowrap text-xy-text;
+}
+.astro-aspect-choice-name > span {
+  @apply text-[12px] font-medium text-xy-text-secondary tabular-nums;
+}
+.astro-aspect-glyph {
+  @apply inline-grid size-8 shrink-0 place-items-center rounded-lg text-lg font-semibold;
+  color: var(--xy-aspect-tint);
+  background-color: color-mix(in srgb, var(--xy-aspect-tint) 12%, var(--xy-surface-raised));
+  border: 1px solid color-mix(in srgb, var(--xy-aspect-tint) 22%, var(--xy-border));
+}
+.astro-aspect-glyph[data-degree="0"] { --xy-aspect-tint: var(--xy-natal-aspect-0); }
+.astro-aspect-glyph[data-degree="45"] { --xy-aspect-tint: var(--xy-natal-aspect-45); }
+.astro-aspect-glyph[data-degree="60"] { --xy-aspect-tint: var(--xy-natal-aspect-60); }
+.astro-aspect-glyph[data-degree="90"] { --xy-aspect-tint: var(--xy-natal-aspect-90); }
+.astro-aspect-glyph[data-degree="120"] { --xy-aspect-tint: var(--xy-natal-aspect-120); }
+.astro-aspect-glyph[data-degree="180"] { --xy-aspect-tint: var(--xy-natal-aspect-180); }
+@media (hover: hover) and (pointer: fine) {
+  .astro-chart-aspect-choice:hover { border-color: var(--xy-accent); }
+  .astro-chart-settings-content :is(.astro-display-option, .relative-classical-switch):not(:has([data-checked])):hover {
+    background-color: var(--xy-surface-raised);
+  }
+}
+@media (max-width: 767px) {
+  .astro-chart-settings-layout {
+    @apply grid-cols-1 gap-3;
+  }
+  .astro-chart-settings-index {
+    @apply -mx-1 bg-xy-surface px-1 pb-2;
+    box-shadow: 0 -1.25rem 0 var(--xy-surface);
+  }
+  .astro-chart-settings-index-wide {
+    @apply hidden;
+  }
+  .astro-chart-settings-index-compact {
+    @apply grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-xy-border px-0.5 pb-2 text-xs font-semibold text-xy-text-secondary;
+  }
+  .astro-chart-settings-index-compact button, .astro-chart-settings-trigger { min-inline-size: var(--xy-touch); min-block-size: var(--xy-touch); }
+  .astro-chart-settings-content .astro-display-option { min-block-size: var(--xy-touch); }
+  .astro-chart-settings-content .astro-chart-display-fields {
+    @apply grid-cols-2;
+  }
+  .astro-chart-settings-content .astro-chart-display-fields > :last-child:nth-child(3) {
+    @apply col-span-2;
+  }
+  .astro-chart-settings-content section { scroll-margin-block-start: calc(var(--xy-touch) + 2.75rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .astro-chart-aspect-choice { transition: none; }
+}
+}

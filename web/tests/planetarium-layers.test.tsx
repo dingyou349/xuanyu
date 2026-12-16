@@ -109,7 +109,7 @@ describe("天文馆七图层 · 开关", () => {
   it("取数过程中显示加载中，完成前不误报图层缺失", () => {
     const { rpc } = makeRpc({ chart3d: () => new Promise(() => {}) });
     const view = render(<PlanetariumLayersPanel active rpc={rpc} chartParams={CHART_PARAMS} />);
-    expect(view.getByText("正在取真实星历…")).toBeTruthy();
+    expect(view.getByText("正在读取星历数据…")).toBeTruthy();
     expect(Array.from(view.container.querySelectorAll("[data-layer-key]")).every((el) => el.textContent?.includes("加载中"))).toBe(true);
     expect(view.container.querySelectorAll("[data-layer-hint]")).toHaveLength(0);
   });
@@ -222,7 +222,7 @@ describe("天文馆七图层 · 真实数据来源", () => {
     expect((view.container.querySelector('[data-source="houses"]') as HTMLElement).getAttribute("data-ok")).toBe("1");
     expect((view.container.querySelector('[data-source="su28"]') as HTMLElement).getAttribute("data-ok")).toBe("1");
     // Rust chart3d 只出日月与行星（无南北交点）→ 显式未取数提示，不以平均运动点代替
-    expect(view.container.querySelector('[data-node-status="missing"]')!.textContent).toContain("未取数");
+    expect(view.container.querySelector('[data-node-status="missing"]')!.textContent).toContain("暂无数据");
   });
 
   it("恒星层 =  BSC5 星表真实投影（位置与独立投影一致，地平线下不绘）", async () => {
@@ -255,8 +255,8 @@ describe("天文馆七图层 · 真实数据来源", () => {
     const view = await renderPanel(rpc);
     const hint = view.container.querySelector('[data-layer-hint="beidou"]');
     expect(hint).toBeTruthy();
-    expect(hint!.textContent).toContain("未取数");
-    expect(hint!.textContent).toContain("getBeiDou");
+    expect(hint!.textContent).toContain("暂无数据");
+    expect(hint!.textContent).toContain("北斗七星");
     expect(view.container.querySelectorAll('[data-line-name="beidou-line"]').length).toBe(0);
     expect((view.container.querySelector('[data-source="beidou"]') as HTMLElement).getAttribute("data-ok")).toBe("0");
     expect(view.container.querySelector('[data-layer-detail-row="beidou"] [data-layer-missing]')).toBeTruthy();

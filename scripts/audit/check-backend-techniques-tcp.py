@@ -2,7 +2,7 @@
 """Compare the local service over TCP with the existing source fixtures.
 
 The 15 reference selections and comparison rules mirror
-rust/horosa-service/src/reference_protocol_cases.rs. The 26 XuanShi cases
+rust/xuanyu-service/src/reference_protocol_cases.rs. The 26 XuanShi cases
 mirror xuanshi_http_tests.rs: the first case for each action in fixture order.
 This script only sends read-only requests and never starts or changes a service.
 The 24 final Java calendar cases additionally use direct, gateway and BFF HTTP.
@@ -28,25 +28,25 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = {
-    "modern_python": "rust/horosa-contract/test-data/backend-modern-relative-scoped-python-original.json.gz",
-    "modern_java": "rust/horosa-contract/test-data/backend-modern-relative-java-original.json.gz",
-    "modern_relative_current": "rust/horosa-contract/test-data/backend-modern-relative-v315-projections.json.gz",
-    "cetian": "rust/horosa-contract/test-data/backend-cetian-pan-original.json.gz",
-    "dated_java": "rust/horosa-contract/test-data/backend-predictive-java-original.json.gz",
-    "calc": "rust/horosa-western/test-data/backend-calc-python-original.json",
-    "planetarium_java": "rust/horosa-western/test-data/backend-planetarium-state-java-candidate.json",
-    "germany_python": "rust/horosa-contract/test-data/backend-germany-raw-protocol-original.json",
-    "germany_java": "rust/horosa-contract/test-data/backend-germany-java-protocol-candidate.json.gz",
-    "germany_current": "rust/horosa-contract/test-data/backend-germany-v315-delta.json",
-    "predictive_python": "rust/horosa-service/test-data/backend-predictive-protocol-python-original.json.gz",
-    "predictive_java": "rust/horosa-service/test-data/backend-predictive-protocol-java-original.json.gz",
-    "planetarium_python": "rust/horosa-western/test-data/backend-planetarium-state-original-oracle.json",
-    "calendar_java": "rust/horosa-contract/test-data/backend-calendar-final-java.json.gz",
+    "modern_python": "rust/xuanyu-contract/test-data/backend-modern-relative-scoped-python-original.json.gz",
+    "modern_java": "rust/xuanyu-contract/test-data/backend-modern-relative-java-original.json.gz",
+    "modern_relative_current": "rust/xuanyu-contract/test-data/backend-modern-relative-v315-projections.json.gz",
+    "cetian": "rust/xuanyu-contract/test-data/backend-cetian-pan-original.json.gz",
+    "dated_java": "rust/xuanyu-contract/test-data/backend-predictive-java-original.json.gz",
+    "calc": "rust/xuanyu-western/test-data/backend-calc-python-original.json",
+    "planetarium_java": "rust/xuanyu-western/test-data/backend-planetarium-state-java-candidate.json",
+    "germany_python": "rust/xuanyu-contract/test-data/backend-germany-raw-protocol-original.json",
+    "germany_java": "rust/xuanyu-contract/test-data/backend-germany-java-protocol-candidate.json.gz",
+    "germany_current": "rust/xuanyu-contract/test-data/backend-germany-v315-delta.json",
+    "predictive_python": "rust/xuanyu-service/test-data/backend-predictive-protocol-python-original.json.gz",
+    "predictive_java": "rust/xuanyu-service/test-data/backend-predictive-protocol-java-original.json.gz",
+    "planetarium_python": "rust/xuanyu-western/test-data/backend-planetarium-state-original-oracle.json",
+    "calendar_java": "rust/xuanyu-contract/test-data/backend-calendar-final-java.json.gz",
     "calendar_legacy": "rust/server-rs/tests/goldens/calendar.json.gz",
-    "xuanshi_core": "rust/horosa-core/tests/data/xuanshi-core-oracle.json",
-    "xuanshi_editorial": "rust/horosa-core/tests/data/xuanshi-editorial-oracle.json",
-    "xuanshi_celestial": "rust/horosa-core/tests/fixtures/xuanshi-celestial-oracle.json",
-    "xuanshi_events": "rust/horosa-core/tests/fixtures/xuanshi-events-original.json",
+    "xuanshi_core": "rust/xuanyu-core/tests/data/xuanshi-core-oracle.json",
+    "xuanshi_editorial": "rust/xuanyu-core/tests/data/xuanshi-editorial-oracle.json",
+    "xuanshi_celestial": "rust/xuanyu-core/tests/fixtures/xuanshi-celestial-oracle.json",
+    "xuanshi_events": "rust/xuanyu-core/tests/fixtures/xuanshi-events-original.json",
 }
 XUANSHI_ORDER = ("xuanshi_core", "xuanshi_editorial", "xuanshi_celestial", "xuanshi_events")
 PD_ENDPOINTS = {"predict/java/pd", "predict/python/pd"}

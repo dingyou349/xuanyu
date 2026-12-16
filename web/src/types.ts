@@ -42,6 +42,7 @@ export interface ModuleDefinition {
 export interface User {
   id: string;
   email: string;
+  username?: string;
   displayName: string;
   role: "USER" | "ADMIN";
   status: "ACTIVE" | "DISABLED";
@@ -58,7 +59,7 @@ export interface Params {
   zone: string;
   latitude: number;
   longitude: number;
-  gender: string;
+  gender?: string;
   cityName?: string;
   place?: string;
   lon?: number;
@@ -149,6 +150,7 @@ export interface Product {
   enabled: boolean;
 }
 export interface Order {
+  refundStatus?: "REQUESTED" | "PROCESSING" | "ABNORMAL" | "CLOSED" | "SUCCESS";
   id: string;
   productId: string;
   productName: string;

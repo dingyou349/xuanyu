@@ -39,21 +39,22 @@ describe("AstrodataView (数据库板块) 主题适配与全套主题支持测�
     const initialSrc = frame.getAttribute("src");
     expect(initialSrc).toContain("paperTone=snow");
 
+    const expectedOrigin = window.location.origin && window.location.origin !== "null" ? window.location.origin : "*";
     const postMessage = vi.spyOn(frame.contentWindow!, "postMessage");
     fireEvent.load(frame);
     expect(postMessage).toHaveBeenCalledWith({
       type: "astrodata:setTheme", theme: "moonlit", themeMode: "light", paperTone: "snow",
-    }, "*");
+    }, expectedOrigin);
 
     rerender(<AstrodataView theme="paper" paperTone="xuan" />);
     expect(postMessage).toHaveBeenLastCalledWith({
       type: "astrodata:setTheme", theme: "moonlit", themeMode: "light", paperTone: "xuan",
-    }, "*");
+    }, expectedOrigin);
 
     rerender(<AstrodataView theme="ink" paperTone="snow" />);
     expect(postMessage).toHaveBeenLastCalledWith({
       type: "astrodata:setTheme", theme: "obsidian", themeMode: "dark", paperTone: null,
-    }, "*");
+    }, expectedOrigin);
     expect(container.querySelector("iframe")).toBe(frame);
     expect(frame).toHaveAttribute("src", initialSrc);
   });
@@ -122,7 +123,7 @@ describe("AstrodataView (数据库板块) 主题适配与全套主题支持测�
     expect(badge).toBeInTheDocument();
     expect(badge).toHaveAttribute(
       "href",
-      "https://github.com/Horace-Maxwell/Horosa-Web-App-comprehensively-improved-Windows"
+      "https://github.com/Horace-Maxwell/Horosa-Windows"
     );
     expect(badge.closest(".astrodata-actions")).not.toBeNull();
   });

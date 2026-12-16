@@ -79,8 +79,8 @@ describe.skipIf(!browser)("Wheel zoom dialog in Chromium", () => {
     await server.listen(); await server.environments.client.transformRequest("/tests/fixtures/glassyui-wheel-zoom-browser.jsx"); await server.environments.client.waitForRequestsIdle();
     const addr = server.httpServer!.address(); if (!addr || typeof addr === "string") throw new Error("Vite did not open a TCP port"); origin = `http://127.0.0.1:${addr.port}`;
     desktop = await capture(["--window-size=1000,800"]); mobile = await capture(["--window-size=390,844"]); small = await capture(["--window-size=320,568"]); forced = await capture(["--window-size=390,844", "--force-high-contrast"]);
-    if (process.env.HOROSA_WHEEL_ZOOM_QA_DIR) {
-      const dir=realpathSync(process.env.HOROSA_WHEEL_ZOOM_QA_DIR);
+    if (process.env.XUANYU_WHEEL_ZOOM_QA_DIR) {
+      const dir=realpathSync(process.env.XUANYU_WHEEL_ZOOM_QA_DIR);
       await screenshot(dir,"wheel-zoom-actual-paper-20261105.png","paper","1000,800");
       await screenshot(dir,"wheel-zoom-actual-ink-20261105.png","ink","390,844");
     }

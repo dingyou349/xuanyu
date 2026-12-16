@@ -4,7 +4,7 @@ import { INFO_CARD } from "@/components/shared/surfaces";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { XQSelect } from "../../components/xq-ui";
+import { FieldSelect } from "../../components/shared";
 import {
   BARBAULT_SETS, CONJUNCTION_LAYERS, CYCLE_ASPECTS, CYCLE_PAIRS, ELEMENT_BG, ELEMENT_CN, ELEMENT_COLOR,
   GREAT_CONJ_TABLE, GREAT_YEAR_CONST, AGE_BOUNDARY_METHODS, AGE_CLAIMS, AGE_CLAIMS_RANGE,
@@ -16,8 +16,27 @@ import { astroSymbol } from "../astroClassical/AstroExtraCommon";
 
 type CycleRow = { year: number; month: number; day: number; hour: number; sign: number; lon: number };
 type Point = { year: number; month: number; index: number };
-type Series = { points: Point[]; maxIndex: number; harm?:number };
+type Series = { points: Point[]; maxIndex: number; harm?: number };
 type CycleResult = { rows: CycleRow[]; mode: "ages" | "flat" };
+type CyclePairItem = { key: string; cn: string };
+type CycleAspectItem = { v: number; cn: string };
+type BarbaultSetItem = { key: string; cn: string; planets: string[] };
+type CycleAgeItem = { epochY: number; element: string; leadingSignKey: string; leadingCn: string; dignities: unknown; conjs: CycleRow[] };
+type GreatConjStaticRow = { year: number; deg: number; sign: string; note?: string };
+type EraSegment = { element: string; elementCn: string; from: number; to: number };
+type EraMark = { year: number; element: string; elementCn: string; kind: string };
+type ConjunctionLayerItem = { key: string; cn: string; nominalYears: number; observedYears: string | number; meaning: string };
+type ParallelTriadItem = { key: string; cn: string; note: string };
+type AgeBoundaryMethodItem = { key: string; cn: string; boundary: string; how: string };
+type AgeClaimItem = { key: string; year: string | number; basis: string };
+
+function isCycleRow(raw: unknown): raw is CycleRow {
+  if (!raw || typeof raw !== "object") return false;
+  const row = raw as Record<string, unknown>;
+  return Number.isInteger(row.year) && Number.isInteger(row.month) && Number.isInteger(row.day)
+    && typeof row.hour === "number" && Number.isFinite(row.hour)
+    && typeof row.lon === "number" && Number.isFinite(row.lon) && Number.isInteger(row.sign);
+}
 
 function useTask<T>() {
   const [data, setData] = useState<T | null>(null);
@@ -54,8 +73,7 @@ function range(start: string, end: string): [number, number] {
 }
 function rowsOf(raw: unknown): CycleRow[] {
   if (!Array.isArray(raw)) throw new Error("周期计算未返回事件列表。");
-  if (raw.some(row => !Number.isInteger(row?.year) || !Number.isInteger(row?.month) || !Number.isInteger(row?.day) ||
-    !Number.isFinite(row?.hour) || !Number.isFinite(row?.lon) || !Number.isInteger(row?.sign))) throw new Error("周期事件缺少精确时刻或星位。");
+  if (!raw.every(isCycleRow)) throw new Error("周期事件缺少精确时刻或星位。");
   return raw;
 }
 function CycleEvent({ row, onCast, ageElement }: { row: CycleRow; onCast: (row: CycleRow) => void; ageElement?: string }) {
@@ -95,9 +113,12 @@ export function MundaneCyclesPanel({ active, activeTab, rulesetKey, onCast }: { 
   const [ageModel, setAgeModel] = useState("fagan");
   const cycles = useTask<CycleResult>(), mars = useTask<CycleRow[]>(), barbault = useTask<Series>();
   const cfg = rulesetConfig(rulesetKey);
-  const allowedPairs = cfg.showOuterCycles === false ? CYCLE_PAIRS.filter((p: any) => ["jupiter-saturn", "mars-saturn"].includes(p.key)) : CYCLE_PAIRS;
+  const cyclePairs = CYCLE_PAIRS as CyclePairItem[];
+  const cycleAspects = CYCLE_ASPECTS as CycleAspectItem[];
+  const barbaultSets = BARBAULT_SETS as BarbaultSetItem[];
+  const allowedPairs = cfg.showOuterCycles === false ? cyclePairs.filter(p => ["jupiter-saturn", "mars-saturn"].includes(p.key)) : cyclePairs;
   useEffect(() => {
-    if (!allowedPairs.some((item: any) => item.key === pair)) { setPair("jupiter-saturn"); cycles.invalidate(); }
+    if (!allowedPairs.some(item => item.key === pair)) { setPair("jupiter-saturn"); cycles.invalidate(); }
   }, [rulesetKey, pair, cycles.invalidate]);
   const runCycles = useCallback(() => {
     void cycles.run(async () => {
@@ -120,7 +141,7 @@ export function MundaneCyclesPanel({ active, activeTab, rulesetKey, onCast }: { 
   });
   const runBarbault = () => void barbault.run(async () => {
     const [startYear, endYear] = range(bbStart, bbEnd);
-    const selected = BARBAULT_SETS.find((item: any) => item.key === bbSet) || BARBAULT_SETS[0];
+    const selected = barbaultSets.find(item => item.key === bbSet) || barbaultSets[0];
     const span = endYear - startYear, stepMonths = span > 160 ? 12 : span > 80 ? 6 : 3;
     const response = await nativeRequest("/astroextra/barbault", { body: JSON.stringify({ startYear, endYear, stepMonths, planets: selected.planets,...(bbHarm>1?{harm:bbHarm}:{}) }), timeoutMs: 90000 });
     const result = response?.Result ?? response;
@@ -137,26 +158,26 @@ export function MundaneCyclesPanel({ active, activeTab, rulesetKey, onCast }: { 
     {activeTab === "cycles" && <>
       <Card title="行星周期 · 木土大合相·时代纪元">
         <p>慢星周期标记时代脉动。木土合每约 20 年一会、约 200 年轮转一象；其余慢星对的合/冲亦为重大历史节点。</p>
-        <div className="mundane-cycle-controls"><XQSelect ariaLabel="行星周期星对" value={pair} onChange={value => changeCycle(setPair, value)} options={allowedPairs.map((p: any) => ({ value: p.key, label: p.cn }))} />
-          <XQSelect ariaLabel="行星周期相位" value={aspect} onChange={value => { setAspect(value); cycles.invalidate(); }} options={CYCLE_ASPECTS.map((a: any) => ({ value: a.v, label: a.cn }))} />
-          <XQSelect ariaLabel="行星周期中心" value={center} onChange={value => changeCycle(setCenter, value)} options={[{ value: "geo", label: "地心" }, { value: "helio", label: "日心" }]} /></div>
+        <div className="mundane-cycle-controls"><FieldSelect ariaLabel="行星周期星对" value={pair} onChange={value => changeCycle(setPair, value)} options={allowedPairs.map(p => ({ value: p.key, label: p.cn }))} />
+          <FieldSelect ariaLabel="行星周期相位" value={aspect} onChange={value => { setAspect(value); cycles.invalidate(); }} options={cycleAspects.map(a => ({ value: a.v, label: a.cn }))} />
+          <FieldSelect ariaLabel="行星周期中心" value={center} onChange={value => changeCycle(setCenter, value)} options={[{ value: "geo", label: "地心" }, { value: "helio", label: "日心" }]} /></div>
         <div className="mundane-cycle-controls"><Range prefix="周期" start={start} end={end} onStart={v => changeCycle(setStart, v, true)} onEnd={v => changeCycle(setEnd, v, true)} />
           <ShadcnButton variant="outline" size="sm" type="button" disabled={cycles.busy} onClick={runCycles}>{cycles.busy ? "计算中…" : "计算"}</ShadcnButton><small>前3000–3000</small></div>
         {cycles.error && <p role="alert">{cycles.error}</p>}
-        {cycles.data && <div className="mundane-cycle-list">{cycles.data.mode === "ages" ? ages.map((a: any) => <div key={a.epochY} className="mundane-cycle-age" style={{ borderLeftColor: ELEMENT_COLOR[a.element] }}>
+        {cycles.data && <div className="mundane-cycle-list">{cycles.data.mode === "ages" ? (ages as CycleAgeItem[]).map(a => <div key={a.epochY} className="mundane-cycle-age" style={{ borderLeftColor: ELEMENT_COLOR[a.element] }}>
           <div className="mundane-cycle-age-head" style={{ background: ELEMENT_BG[a.element] }}><strong>{astroSymbol(SIGNS[a.leadingSignKey]?.en)} {a.leadingCn}时代</strong><span style={{ color: ELEMENT_COLOR[a.element] }}>{ELEMENT_CN[a.element]}象 · {dignityText(a.dignities)}</span></div>
           <div className="mundane-cycle-age-body">{a.conjs.map((row: CycleRow, index: number) => <div key={`${row.year}-${row.month}-${row.day}-${index}`}>
             {index % 3 === 0 && <small style={{ color: ELEMENT_COLOR[triadPhase(a.conjs.slice(index, index + 3), a.element).el] }}>{triadPhase(a.conjs.slice(index, index + 3), a.element).label}</small>}<CycleEvent row={row} ageElement={a.element} onCast={onCast} /></div>)}</div>
         </div>) : cycles.data.rows.map((row, index) => <CycleEvent key={`${row.year}-${row.month}-${row.day}-${index}`} row={row} onCast={onCast} />)}</div>}
         {cycles.data && <small>{cycles.data.rows.length ? `共 ${cycles.data.rows.length} 次；点击会合行按精确时刻起事件盘。` : "该年段内无符合条件的事件。"}</small>}
-        <details><summary>参考纪年表（1603–2100 · 静态对照）</summary>{GREAT_CONJ_TABLE.map((r: any) => <div key={r.year}>{r.year} · {r.deg}° {SIGNS[r.sign]?.cn || r.sign} · {r.note}</div>)}</details>
+        <details><summary>参考纪年表（1603–2100 · 静态对照）</summary>{(GREAT_CONJ_TABLE as GreatConjStaticRow[]).map(r => <div key={r.year}>{r.year} · {r.deg}° {SIGNS[r.sign]?.cn || r.sign} · {r.note}</div>)}</details>
       </Card>
       <Card title="历史会合分期"><p>木土会合按约 20 年、240 年、960 年三层周期分期。</p>
-        {eras?.segments.length ? <><div className="mundane-era-timeline" aria-label="历史会合分期时间轴">{eras.segments.map((s: any, index: number) => <div key={index} title={`${s.elementCn}象 ${yearLabel(s.from)}–${yearLabel(s.to)}`}
+        {eras?.segments.length ? <><div className="mundane-era-timeline" aria-label="历史会合分期时间轴">{(eras.segments as EraSegment[]).map((s, index: number) => <div key={index} title={`${s.elementCn}象 ${yearLabel(s.from)}–${yearLabel(s.to)}`}
           style={{ flex: `${Math.max(s.to - s.from, eraSpan * .02)} 0 0`, background: ELEMENT_COLOR[s.element] }}>{(s.to - s.from) / eraSpan > .12 ? `${s.elementCn} ${yearLabel(s.from)}–` : ""}</div>)}</div>
-          <div aria-label="历史会合变迁点">{eras.marks.map((m: any, index: number) => <div className="mundane-era-mark" key={`${m.year}-${index}`}><span>{yearLabel(m.year)}</span>{" "}<span style={{ color: ELEMENT_COLOR[m.element] }}>→ {m.elementCn}象</span>{" "}<span>{kindLabels[m.kind] || m.kind}</span></div>)}</div></> : <p>先计算木土会合，再按元素分期。</p>}
-        <strong>三层周期</strong>{CONJUNCTION_LAYERS.map((l: any) => <div key={l.key}>{l.cn} · 名义 {l.nominalYears} 年 / 实 {l.observedYears} · {l.meaning}</div>)}
-        <strong>平行三元</strong>{PARALLEL_TRIADS.map((t: any) => <div key={t.key}>{t.cn} · {t.note}</div>)}
+          <div aria-label="历史会合变迁点">{(eras.marks as EraMark[]).map((m, index: number) => <div className="mundane-era-mark" key={`${m.year}-${index}`}><span>{yearLabel(m.year)}</span>{" "}<span style={{ color: ELEMENT_COLOR[m.element] }}>→ {m.elementCn}象</span>{" "}<span>{kindLabels[m.kind] || m.kind}</span></div>)}</div></> : <p>先计算木土会合，再按元素分期。</p>}
+        <strong>三层周期</strong>{(CONJUNCTION_LAYERS as ConjunctionLayerItem[]).map(l => <div key={l.key}>{l.cn} · 名义 {l.nominalYears} 年 / 实 {l.observedYears} · {l.meaning}</div>)}
+        <strong>平行三元</strong>{(PARALLEL_TRIADS as ParallelTriadItem[]).map(t => <div key={t.key}>{t.cn} · {t.note}</div>)}
         <div>土火合于巨蟹 <ShadcnButton variant="outline" size="sm" type="button" disabled={mars.busy} onClick={runMars}>{mars.busy ? "计算中…" : "计算命中年"}</ShadcnButton></div>
         {mars.error && <p role="alert">{mars.error}</p>}{mars.data && <div aria-label="土火合巨蟹结果">{mars.data.length ? mars.data.map(row => `${yearLabel(row.year)}-${String(row.month).padStart(2, "0")}`).join("、") : "该年段内无土火合于巨蟹。"}</div>}
       </Card>
@@ -164,18 +185,18 @@ export function MundaneCyclesPanel({ active, activeTab, rulesetKey, onCast }: { 
     {activeTab === "barbault" && <Card title="Barbault 行星周期指数">
       {!cfg.showBarbault ? <p>当前规则集不包含外行星；切换至现代或 Barbault 周期规则集即可启用。</p> : <>
         <p>取慢星两两黄经角距之和成聚散曲线，低谷为聚集，高峰为四散。</p>
-        <div className="mundane-cycle-controls"><XQSelect ariaLabel="Barbault 星体组合" value={bbSet} onChange={value => { setBbSet(value); barbault.invalidate(); }} options={BARBAULT_SETS.map((item: any) => ({ value: item.key, label: item.cn }))} />
-          <XQSelect ariaLabel="Barbault 谐波" value={bbHarm} onChange={value=>{setBbHarm(value);barbault.invalidate();}} options={[{value:1,label:'原指数'},...[2,3,4].map(value=>({value,label:`${value} 次谐波`}))]}/>
+        <div className="mundane-cycle-controls"><FieldSelect ariaLabel="Barbault 星体组合" value={bbSet} onChange={value => { setBbSet(value); barbault.invalidate(); }} options={barbaultSets.map(item => ({ value: item.key, label: item.cn }))} />
+          <FieldSelect ariaLabel="Barbault 谐波" value={bbHarm} onChange={value=>{setBbHarm(value);barbault.invalidate();}} options={[{value:1,label:'原指数'},...[2,3,4].map(value=>({value,label:`${value} 次谐波`}))]}/>
           <Range prefix="Barbault " start={bbStart} end={bbEnd} onStart={v => { setBbStart(v); barbault.invalidate(); }} onEnd={v => { setBbEnd(v); barbault.invalidate(); }} />
           <ShadcnButton variant="outline" size="sm" type="button" disabled={barbault.busy} onClick={runBarbault}>{barbault.busy ? "计算中…" : "绘制"}</ShadcnButton></div>
         {barbault.error && <p role="alert">{barbault.error}</p>}{barbault.data ? <BarbaultGraph series={barbault.data} /> : <p>设定慢星组合与年段后点「绘制」。</p>}
       </>}
     </Card>}
     {activeTab === "greatyear" && <Card title="大年与时代"><p>岁差周期约 {GREAT_YEAR_CONST.precessionYears.toLocaleString()} 年；柏拉图月约 {GREAT_YEAR_CONST.platonicMonthYears.join("–")} 年。{AGE_SEQUENCE_NOTE}</p>
-      <div>差值体系 <XQSelect ariaLabel="大年差值体系" value={ageModel} onChange={setAgeModel} options={[{ value: "fagan", label: "Fagan/Bradley" }, { value: "lahiri", label: "Lahiri" }]} /></div>
+      <div>差值体系 <FieldSelect ariaLabel="大年差值体系" value={ageModel} onChange={setAgeModel} options={[{ value: "fagan", label: "Fagan/Bradley" }, { value: "lahiri", label: "Lahiri" }]} /></div>
       <p aria-label="当前大年时代">{currentYear()} 年春分点 · 恒星{age.signCn} {age.degInSign.toFixed(2)}° → 当前为{age.currentAgeCn}；差值 {age.ayanamsa.toFixed(3)}°</p>
-      {AGE_BOUNDARY_METHODS.map((m: any) => <div key={m.key}>{m.cn} · {m.boundary} · {m.how}</div>)}
-      <details><summary>宝瓶座时代各家定年（{AGE_CLAIMS_RANGE}）</summary>{AGE_CLAIMS.map((c: any) => <div key={c.key}>{c.year}：{c.basis}</div>)}</details><p>{TIDAL_NOTE}</p>
+      {(AGE_BOUNDARY_METHODS as AgeBoundaryMethodItem[]).map(m => <div key={m.key}>{m.cn} · {m.boundary} · {m.how}</div>)}
+      <details><summary>宝瓶座时代各家定年（{AGE_CLAIMS_RANGE}）</summary>{(AGE_CLAIMS as AgeClaimItem[]).map(c => <div key={c.key}>{c.year}：{c.basis}</div>)}</details><p>{TIDAL_NOTE}</p>
     </Card>}
   </div>;
 }

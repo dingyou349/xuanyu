@@ -1,8 +1,9 @@
+import "./picker-styles.css";
 import type { ComponentProps, ReactNode } from "react";
 import { ResponsiveDialog } from "./ui/responsive-dialog";
 import { Button } from "./ui/button";
 import { WheelMotionProvider,useWheelsMoving } from "./ui/wheel-picker-motion";
-import { useBodyScrollLock } from "./xq-ui/useBodyScrollLock";
+import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 
 interface WheelPickerDialogProps {
   open: boolean;

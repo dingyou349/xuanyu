@@ -1,0 +1,398 @@
+/* ==========================================================================
+ * 领域专用多色谱与印本令牌唯一真值源（@layer tokens）
+ *
+ * 严格遵循「组件/领域样式表零裸 #hex」规范：
+ * 所有天文星曜、相位、吠陀、巴比伦、西洋参考盘、玄史朝代/图表、藏书海报印本、
+ * 推理星轨与第三方官方按钮的精确色值统一收口至此，跨松墨 / 宣纸 / 素白三套主题集中校准。
+ * ========================================================================== */
+
+@layer tokens {
+  :root,
+  :root[data-theme="ink"] {
+    /* 1. 天文星曜 / 相位 / 月相 / 易卦动爻 */
+    --xy-aspect-0: #D7A94F;
+    --xy-aspect-60: #5DC4C1;
+    --xy-aspect-90: #E27868;
+    --xy-aspect-120: #6CC78B;
+    --xy-aspect-180: #E26B88;
+    --xy-aspect-minor: #9BA5B4;
+    --xy-motion-retro: #DF7A68;
+    --xy-motion-stat: #D6B476;
+    --xy-motion-dir: #73C1C4;
+    --xy-element-spirit: #D6B476;
+    --xy-moon-lit: #EFE4C8;
+    --xy-moon-dark: #1E1C18;
+    --xy-moon-rim: rgba(214, 180, 118, 0.56);
+    --xy-hex-moving: #DF7A68;
+
+    /* 2. 谷歌官方登录按钮中性品牌面 */
+    --xy-google-btn-bg: #FFFFFF;
+    --xy-google-btn-bg-hover: #F2F2F2;
+    --xy-google-btn-text: #1F1F1F;
+    --xy-google-btn-border: #747775;
+
+    /* 3. 汉堡/泛占星辅色 */
+    --horosa-hue-brown: #D49B6B;
+    --horosa-hue-purple: #B199DC;
+    --horosa-hue-teal: #68C2B7;
+    --horosa-warn: #D4AD65;
+
+    /* 4. 巴比伦星盘色板 */
+    --babylon-ink: #D3C49B;
+    --babylon-soft: rgba(211, 196, 155, 0.45);
+    --babylon-faint: rgba(211, 196, 155, 0.22);
+    --babylon-soft-ink: rgba(211, 196, 155, 0.82);
+    --babylon-gold: #C2A35C;
+    --babylon-glow: rgba(194, 163, 92, 0.10);
+    --babylon-band: rgba(194, 163, 92, 0.07);
+    --babylon-band-alt: rgba(194, 163, 92, 0.028);
+    --babylon-band-exalt: rgba(194, 163, 92, 0.17);
+    --babylon-planet-moon: #CFD2D6;
+    --babylon-planet-sun: #E0A93B;
+    --babylon-planet-jupiter: #73B36B;
+    --babylon-planet-venus: #D98FB0;
+    --babylon-planet-mercury: #5FB3C9;
+    --babylon-planet-saturn: #C19A57;
+    --babylon-planet-mars: #E06459;
+
+    /* 5. 印度吠陀占星矿石九曜色板 */
+    --vedic-board-bg: var(--xy-surface);
+    --vedic-board-line: #575044;
+    --vedic-board-frame: #9C865E;
+    --vedic-house-num: #EBD2A4;
+    --vedic-house-cusp: #BFB093;
+    --vedic-sign-ink: #CBB58A;
+    --vedic-drishti-fill: #2B261C;
+    --vedic-asc-fill: #221F18;
+    --vedic-selected-fill: #352D20;
+    --vedic-graha-sun: #F0A360;
+    --vedic-graha-moon: #8DC6E8;
+    --vedic-graha-mars: #EC7C76;
+    --vedic-graha-mercury: #68C7A3;
+    --vedic-graha-jupiter: #E4BE66;
+    --vedic-graha-venus: #E691B6;
+    --vedic-graha-saturn: #A99CE6;
+    --vedic-graha-node: #B4AFA6;
+    --vedic-graha-asc: #E2C282;
+
+    /* 6. 西洋深空星盘（celestial_dark）独立视觉面 */
+    --xy-celestial-surface: #0B1324;
+    --xy-celestial-surface-raised: #13213B;
+    --xy-celestial-surface-deep: #09101E;
+    --xy-celestial-surface-sunken: #070D19;
+    --xy-celestial-text: #EEF3FA;
+    --xy-celestial-text-soft: #E2EAF8;
+    --xy-celestial-text-secondary: #C7D4EA;
+    --xy-celestial-text-muted: #8FA3C4;
+    --xy-celestial-accent: #E8C680;
+    --xy-celestial-accent-ink: #F5DC9F;
+    --xy-celestial-accent-bright: #FFF4D4;
+
+    /* 7. 推理深度星轨金属/星光色标 */
+    --xy-rs-sky-top: color-mix(in srgb, var(--xy-surface-sunken) 72%, #000000 28%);
+    --xy-rs-sky-bottom: color-mix(in srgb, var(--xy-surface-sunken) 88%, #000000 12%);
+    --xy-rs-sky-edge: color-mix(in srgb, var(--xy-border-strong) 42%, transparent);
+    --xy-rs-fill-start: #4A3314;
+    --xy-rs-fill-mid: #D8AD63;
+    --xy-rs-fill-end: #F2CF91;
+    --xy-rs-fill-glow: rgb(231 189 117 / 0.42);
+    --xy-rs-star-lit: #F9DFA4;
+    --xy-rs-star-glow: rgb(231 189 117 / 0.78);
+    --xy-rs-star-dim: color-mix(in srgb, var(--xy-text-muted) 72%, transparent);
+    --xy-rs-star-dim-op: 0.52;
+    --xy-rs-thumb-hi: #FFF6DC;
+    --xy-rs-thumb-mid: #EEC87F;
+    --xy-rs-thumb-low: #B08034;
+    --xy-rs-thumb-ring: #8F6B2A;
+    --xy-rs-metal-a: #DDE1E7;
+    --xy-rs-metal-b: #A8B0BC;
+    --xy-rs-metal-c: #F4F6F9;
+    --xy-rs-metal-d: #88909D;
+    --xy-rs-metal-e: #8B93A0;
+    --xy-rs-metal-star: #FFFFFF;
+    --xy-rs-metal-glow: rgb(255 255 255 / 0.9);
+    --xy-rs-nebula-start: #341263;
+    --xy-rs-nebula-mid: #6D3BC9;
+    --xy-rs-nebula-end: #A97FFF;
+    --xy-rs-nebula-level: #9A7BEF;
+    --xy-rs-nebula-star-lit: #EFE4FF;
+    --xy-rs-nebula-thumb-hi: #F6F0FF;
+    --xy-rs-nebula-thumb-mid: #B794FF;
+    --xy-rs-nebula-thumb-low: #7B4CDD;
+    --xy-rs-nebula-thumb-ring: #4E2C9A;
+
+    /* 8. 典藏海报三款固定印本色标（独立于主题） */
+    --xy-poster-swatch-obsidian: #0B0E14;
+    --xy-poster-swatch-codex: #F5F1E8;
+    --xy-poster-swatch-vermilion: #A63426;
+    --xy-folio-obsidian-bg: #0D0C0A;
+    --xy-folio-obsidian-surface: #151310;
+    --xy-folio-obsidian-border: rgba(213, 184, 134, 0.40);
+    --xy-folio-obsidian-inner: rgba(213, 184, 134, 0.15);
+    --xy-folio-obsidian-ink: #EDE6DA;
+    --xy-folio-obsidian-secondary: #BDB4A5;
+    --xy-folio-obsidian-muted: #91887A;
+    --xy-folio-obsidian-accent: #D5B886;
+    --xy-folio-obsidian-seal: #D9624D;
+    --xy-folio-obsidian-seal-ink: #FDF8F0;
+    --xy-folio-codex-bg: #F5F1E8;
+    --xy-folio-codex-surface: #FAF8F2;
+    --xy-folio-codex-border: #B7AC98;
+    --xy-folio-codex-inner: #DDD5C6;
+    --xy-folio-codex-ink: #161E1C;
+    --xy-folio-codex-secondary: #404E49;
+    --xy-folio-codex-muted: #6A7670;
+    --xy-folio-codex-accent: #0E4D40;
+    --xy-folio-codex-seal: #A63426;
+    --xy-folio-codex-seal-ink: #FDFBF6;
+    --xy-folio-vermilion-bg: #FAF7F0;
+    --xy-folio-vermilion-surface: #FFFFFF;
+    --xy-folio-vermilion-border: #A63426;
+    --xy-folio-vermilion-inner: rgba(166, 52, 38, 0.22);
+    --xy-folio-vermilion-ink: #171A19;
+    --xy-folio-vermilion-secondary: #444847;
+    --xy-folio-vermilion-muted: #737775;
+    --xy-folio-vermilion-accent: #A63426;
+    --xy-folio-vermilion-seal: #A63426;
+    --xy-folio-vermilion-seal-ink: #FFFBF5;
+
+    /* 9. 玄学史六朝与十二术类矿物色板（松墨暗房档） */
+    --xs-seal-contrast: #FDFBF6;
+    --xs-map-land: #221E18;
+    --xs-map-border: rgba(234, 224, 206, 0.28);
+    --dyn-pre: #B8C0B6;
+    --dyn-han: #DF7A62;
+    --dyn-six: #7CB59A;
+    --dyn-tang: #D2B272;
+    --dyn-song: #8BB6CC;
+    --dyn-late: #B898B5;
+    --xs-chart-1: #D5B886;
+    --xs-chart-2: #DE6A56;
+    --xs-chart-3: #76B39B;
+    --xs-chart-4: #7FA9C4;
+    --xs-chart-5: #C88C62;
+    --xs-chart-6: #B790B0;
+    --xs-chart-7: #9BB889;
+    --xs-chart-8: #72ABB0;
+    --xs-chart-9: #B6AA82;
+    --xs-chart-10: #9399C2;
+    --xs-chart-11: #CC8588;
+    --xs-chart-12: #9A958A;
+
+    /* 10. 原版逐字节随包图表桥接令牌（保持 vendored 文件 sha256 不变并自动跟随三套主题） */
+    --horosa-surface-raised: var(--xy-surface-raised);
+    --horosa-liureng-square-jiang: var(--xy-wuxing-earth);
+    --horosa-suzhan-fill: var(--xy-accent);
+    --fs-accent: var(--xy-accent);
+    --fs-gold: var(--xy-gold);
+    --fs-gold-bg: var(--xy-accent-soft);
+    --fs-good: var(--xy-success);
+    --fs-good-bg: color-mix(in srgb, var(--xy-success) 14%, transparent);
+    --fs-good-soft: color-mix(in srgb, var(--xy-success) 14%, transparent);
+    --fs-bad: var(--xy-danger);
+    --fs-bad-bg: color-mix(in srgb, var(--xy-danger) 14%, transparent);
+    --fs-bad-soft: color-mix(in srgb, var(--xy-danger) 14%, transparent);
+    --fs-cell-hot: var(--xy-accent-soft);
+    --fs-grid: var(--xy-border);
+    --fs-muted: var(--xy-text-muted);
+    --fs-text: var(--xy-text);
+    --fs-tile: var(--xy-surface-sunken);
+    --fs-xiang: var(--xy-info);
+    --fs-zuo: var(--xy-accent);
+    --horosa-ziwei-selected-bg: var(--xy-accent-soft);
+    --horosa-ziwei-sanhe-bg: color-mix(in srgb, var(--xy-accent) 9%, transparent);
+    --horosa-ziwei-duigong-bg: color-mix(in srgb, var(--xy-info) 12%, transparent);
+    --horosa-ziwei-star-main: var(--xy-text);
+    --horosa-ziwei-star-assist: var(--xy-info);
+    --horosa-ziwei-star-evil: var(--xy-danger);
+    --horosa-ziwei-star-sixevil: var(--xy-danger);
+    --horosa-ziwei-star-others-good: var(--xy-success);
+    --horosa-ziwei-star-others-bad: var(--xy-warning);
+    --horosa-ziwei-house-name: var(--xy-text);
+    --horosa-ziwei-house-branch: var(--xy-accent);
+    --horosa-ziwei-house-age: var(--xy-text-secondary);
+    --horosa-ziwei-house-meta: var(--xy-text-muted);
+    --horosa-ziwei-house-muted: var(--xy-text-muted);
+    --horosa-ziwei-house-line: var(--xy-border);
+    --horosa-ziwei-period-year: var(--xy-info);
+    --horosa-ziwei-period-xiaoxian: var(--xy-accent);
+    --horosa-ziwei-period-month: var(--xy-success);
+    --horosa-ziwei-period-day: var(--xy-warning);
+    --horosa-ziwei-period-hour: var(--xy-text-secondary);
+  }
+
+  :root[data-theme="paper"] {
+    --xy-aspect-0: #8D6214;
+    --xy-aspect-60: #146A6B;
+    --xy-aspect-90: #B53827;
+    --xy-aspect-120: #1E6E46;
+    --xy-aspect-180: #A3284A;
+    --xy-aspect-minor: #5E6866;
+    --xy-motion-retro: #B53827;
+    --xy-motion-stat: #855B19;
+    --xy-motion-dir: #156364;
+    --xy-element-spirit: #855B19;
+    --xy-moon-lit: #C99D44;
+    --xy-moon-dark: #252E2B;
+    --xy-moon-rim: rgba(22, 30, 28, 0.34);
+    --xy-hex-moving: #B53827;
+
+    --horosa-hue-brown: #85502D;
+    --horosa-hue-purple: #7253A3;
+    --horosa-hue-teal: #16776C;
+    --horosa-warn: #876000;
+
+    --babylon-ink: #4A381C;
+    --babylon-soft: rgba(112, 86, 44, 0.45);
+    --babylon-faint: rgba(112, 86, 44, 0.20);
+    --babylon-soft-ink: rgba(112, 86, 44, 0.85);
+    --babylon-gold: var(--xy-accent);
+    --babylon-glow: rgba(154, 106, 37, 0.07);
+    --babylon-band: rgba(154, 106, 37, 0.055);
+    --babylon-band-alt: rgba(154, 106, 37, 0.022);
+    --babylon-band-exalt: rgba(154, 106, 37, 0.13);
+    --babylon-planet-moon: #5D6B7A;
+    --babylon-planet-sun: #8F6400;
+    --babylon-planet-jupiter: #3F7A38;
+    --babylon-planet-venus: #A8436F;
+    --babylon-planet-mercury: #0E7383;
+    --babylon-planet-saturn: #80602A;
+    --babylon-planet-mars: #B23A30;
+
+    --vedic-board-line: #C4B7A1;
+    --vedic-board-frame: #8F7A58;
+    --vedic-house-num: #6B4D1E;
+    --vedic-house-cusp: #5E5445;
+    --vedic-sign-ink: #5E4D32;
+    --vedic-drishti-fill: #F5E9D6;
+    --vedic-asc-fill: #F4EFE4;
+    --vedic-selected-fill: #EFE2CC;
+    --vedic-graha-sun: #9E3E14;
+    --vedic-graha-moon: #205470;
+    --vedic-graha-mars: #A82B2B;
+    --vedic-graha-mercury: #175E44;
+    --vedic-graha-jupiter: #7D4F0A;
+    --vedic-graha-venus: #912D58;
+    --vedic-graha-saturn: #453A72;
+    --vedic-graha-node: #4B4742;
+    --vedic-graha-asc: #76470F;
+
+    --xy-rs-sky-top: color-mix(in srgb, var(--xy-control-track) 72%, #7A6A4C 28%);
+    --xy-rs-sky-bottom: color-mix(in srgb, var(--xy-control-track) 88%, #8A7A5C 12%);
+    --xy-rs-fill-start: #081F1A;
+    --xy-rs-fill-mid: var(--xy-accent-fill);
+    --xy-rs-fill-end: #3A9B7D;
+    --xy-rs-fill-glow: color-mix(in srgb, var(--xy-accent-fill) 30%, transparent);
+    --xy-rs-star-lit: #F3CE85;
+    --xy-rs-star-glow: rgb(214 164 88 / 0.72);
+    --xy-rs-star-dim: color-mix(in srgb, var(--xy-text-muted) 78%, transparent);
+    --xy-rs-star-dim-op: 0.55;
+    --xy-rs-thumb-ring: color-mix(in srgb, var(--xy-gold) 70%, #000000 30%);
+
+    /* 参考端亮色古典盘配色令牌 */
+    --ref-wheel-stroke: #3B3B3B;
+    --ref-wheel-minute: #80786E;
+    --ref-wheel-retro: #8F2D2D;
+    --ref-wheel-planet: #3B3B3B;
+    --ref-wheel-su27-highlight: #CCCC00;
+    --ref-wheel-key-house: transparent;
+    --ref-wheel-house-mask: #00CCFF;
+    --ref-wheel-sign-Aries: #A01306;
+    --ref-wheel-sign-Leo: #A01306;
+    --ref-wheel-sign-Sagittarius: #A01306;
+    --ref-wheel-sign-Taurus: #948E33;
+    --ref-wheel-sign-Virgo: #948E33;
+    --ref-wheel-sign-Capricorn: #948E33;
+    --ref-wheel-sign-Gemini: #7B5CBC;
+    --ref-wheel-sign-Libra: #7B5CBC;
+    --ref-wheel-sign-Aquarius: #7B5CBC;
+    --ref-wheel-sign-Cancer: #0B0E66;
+    --ref-wheel-sign-Scorpio: #0B0E66;
+    --ref-wheel-sign-Pisces: #0B0E66;
+    --ref-wheel-aspect-0: #191970;
+    --ref-wheel-aspect-60: #25958E;
+    --ref-wheel-aspect-90: #E0485E;
+    --ref-wheel-aspect-120: #1B8C09;
+    --ref-wheel-aspect-180: #470024;
+
+    /* 宣纸档：玄学史六朝与宋画图表色板 */
+    --xs-seal-contrast: #FDFBF6;
+    --xs-map-land: #EAE3D5;
+    --xs-map-border: #BFB4A0;
+    --dyn-pre: #3B4942;
+    --dyn-han: #9E3D2F;
+    --dyn-six: #356352;
+    --dyn-tang: #866126;
+    --dyn-song: #2D5266;
+    --dyn-late: #6A445A;
+    --xs-chart-1: #0E4D40;
+    --xs-chart-2: #A63426;
+    --xs-chart-3: #8C6324;
+    --xs-chart-4: #365C73;
+    --xs-chart-5: #5E7A5F;
+    --xs-chart-6: #7D5266;
+    --xs-chart-7: #9E6542;
+    --xs-chart-8: #4A6F73;
+    --xs-chart-9: #7A7358;
+    --xs-chart-10: #55597A;
+    --xs-chart-11: #8F5656;
+    --xs-chart-12: #646D6A;
+  }
+
+  :root[data-theme="paper"][data-xuanyu-tone="snow"] {
+    --xy-aspect-0: #875C16;
+    --xy-aspect-60: #13647A;
+    --xy-aspect-90: #BD362A;
+    --xy-aspect-120: #1D6E49;
+    --xy-aspect-180: #AA2950;
+    --xy-aspect-minor: #5A6472;
+    --xy-motion-retro: #BD362A;
+    --xy-motion-stat: #7D5B1E;
+    --xy-motion-dir: #13647A;
+    --xy-element-spirit: #7D5B1E;
+    --xy-moon-lit: #C4973D;
+    --xy-moon-dark: #262E3B;
+    --xy-moon-rim: rgba(26, 33, 44, 0.34);
+    --xy-hex-moving: #BD362A;
+
+    --vedic-board-line: #B8C2CF;
+    --vedic-board-frame: #64758B;
+    --vedic-house-num: #2E4E78;
+    --vedic-house-cusp: #5F7086;
+    --vedic-sign-ink: #4F647D;
+    --vedic-drishti-fill: #E8F0F7;
+    --vedic-asc-fill: #EFF4F9;
+    --vedic-selected-fill: #DDE9F5;
+    --vedic-graha-sun: #B3451D;
+    --vedic-graha-moon: #24587C;
+    --vedic-graha-mars: #B92F38;
+    --vedic-graha-mercury: #186850;
+    --vedic-graha-jupiter: #8A5C12;
+    --vedic-graha-venus: #9B3466;
+    --vedic-graha-saturn: #45427D;
+    --vedic-graha-node: #4C5663;
+    --vedic-graha-asc: #2E4E78;
+
+    --xs-seal-contrast: #FFFFFF;
+    --xs-map-land: #E7EBF1;
+    --xs-map-border: #AEBAC8;
+    --dyn-pre: #38444B;
+    --dyn-han: #A8362B;
+    --dyn-six: #2E6454;
+    --dyn-tang: #86601F;
+    --dyn-song: #27536E;
+    --dyn-late: #6A415C;
+    --xs-chart-1: #0F564E;
+    --xs-chart-2: #B23026;
+    --xs-chart-3: #8D621F;
+    --xs-chart-4: #2F5B78;
+    --xs-chart-5: #4D785B;
+    --xs-chart-6: #7A4C6B;
+    --xs-chart-7: #A2603C;
+    --xs-chart-8: #406E76;
+    --xs-chart-9: #726E55;
+    --xs-chart-10: #4C557D;
+    --xs-chart-11: #944F54;
+    --xs-chart-12: #5D6670;
+  }
+}

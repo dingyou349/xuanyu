@@ -16,18 +16,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
-
+from _loader import load_script_module
 
 REPOSITORY = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location(
-    "cloud_backup", REPOSITORY / "deploy/cloud-account/backup.py"
-)
-backup = importlib.util.module_from_spec(SPEC)
-if os.name == "posix":
-    SPEC.loader.exec_module(backup)
-else:
-    with patch.dict(sys.modules, {"fcntl": SimpleNamespace()}):
-        SPEC.loader.exec_module(backup)
+backup = load_script_module("cloud_backup", REPOSITORY / "deploy/cloud-account/backup.py", non_posix_stubs={"fcntl": SimpleNamespace()})
 
 RECIPIENT = "age1" + "q" * 58
 CIPHERTEXT = b"age-encryption.org/v1\n" + b"encrypted test payload" * 10
@@ -58,12 +50,10 @@ READ_FIXTURE = """
 EXPECTED_FIXTURE = "backup@example.invalid|1234|4|fixture chart|fixture conversation|3|2|4"
 POSTGRES_LOCALE = ["UTF8", "c", "en_US.utf8", "en_US.utf8", None, None]
 
-
 def fixture_schema_files():
-    migrations = REPOSITORY / "backend/cloud-node/migrations"
+    migrations = REPOSITORY / "backend/cloud-go/migrations"
     return [REPOSITORY / "scripts/initialize-ai-postgres.sql",
-            migrations / "archives/001_cloud_archives.sql", *sorted((migrations / "auth").glob("*.sql"))]
-
+            *sorted((migrations / "archives").glob("*.sql")), *sorted((migrations / "auth").glob("*.sql"))]
 
 class CloudBackupTest(unittest.TestCase):
     def setUp(self):
@@ -74,17 +64,17 @@ class CloudBackupTest(unittest.TestCase):
         self.copy_dir.mkdir()
         self.key = self.root / "recipients.txt"
         self.key.write_text("# backup public key\n" + RECIPIENT + "\n", encoding="utf-8")
-        self.source = self.root / "horosa-20261125T000000Z-454702a4.dump"
+        self.source = self.root / "xuanyu-20261125T000000Z-454702a4.dump"
         self.source.write_bytes(b"PGDMP synthetic archive")
         self.environment = {
-            "HOROSA_BACKUP_ENCRYPTED_DIR": str(self.copy_dir),
-            "HOROSA_BACKUP_AGE_RECIPIENTS": str(self.key),
+            "XUANYU_BACKUP_ENCRYPTED_DIR": str(self.copy_dir),
+            "XUANYU_BACKUP_AGE_RECIPIENTS": str(self.key),
         }
 
     def test_copy_settings_are_optional_and_require_both_paths(self):
         with patch.dict(os.environ, clear=True):
             self.assertIsNone(backup.encrypted_backup_settings())
-            os.environ["HOROSA_BACKUP_ENCRYPTED_DIR"] = str(self.copy_dir)
+            os.environ["XUANYU_BACKUP_ENCRYPTED_DIR"] = str(self.copy_dir)
             with self.assertRaisesRegex(RuntimeError, "both"):
                 backup.encrypted_backup_settings()
 
@@ -160,10 +150,10 @@ class CloudBackupTest(unittest.TestCase):
                 columns = "\n".join(sorted(intact - {missing}))
                 with patch.object(backup.subprocess, "run", return_value=SimpleNamespace(stdout=columns)):
                     with self.assertRaisesRegex(RuntimeError, missing.replace("|", r"\.")):
-                        backup.verify_restored_schema("horosa_recovery_fixture")
+                        backup.verify_restored_schema("xuanyu_recovery_fixture")
         without_trial = "\n".join(sorted(line for line in intact if not line.startswith("ai_trial_usage|")))
         with patch.object(backup.subprocess, "run", return_value=SimpleNamespace(stdout=without_trial)):
-            backup.verify_restored_schema("horosa_older_fixture", include_trial=False)
+            backup.verify_restored_schema("xuanyu_older_fixture", include_trial=False)
 
     def test_preflight_dump_preserves_scheduled_backups(self):
         dump = SimpleNamespace(stdout=io.BytesIO(b"PGDMP synthetic current archive"), wait=lambda: 0, poll=lambda: 0)
@@ -229,16 +219,15 @@ class CloudBackupTest(unittest.TestCase):
                 backup.verify_candidate_restore(image, None, source)
             restore.assert_not_called()
 
-
-@unittest.skipUnless(os.environ.get("HOROSA_TEST_BACKUP_RESTORE") == "1",
+@unittest.skipUnless(os.environ.get("XUANYU_TEST_BACKUP_RESTORE") == "1",
                      "optional encrypted PostgreSQL restore in an isolated container")
 class EncryptedRestoreTest(unittest.TestCase):
     def test_encrypted_copy_restores_account_identity_archive_and_conversation(self):
-        mount = Path("/run/horosa-backup-copy")
+        mount = Path("/run/xuanyu-backup-copy")
         if os.name != "posix" or not Path("/.dockerenv").is_file() or os.geteuid() != 0 or not mount.is_mount():
             self.fail("Use the isolated PostgreSQL restore container and its temporary copy filesystem")
 
-        with tempfile.TemporaryDirectory(prefix="horosa-backup-fixture-") as directory, \
+        with tempfile.TemporaryDirectory(prefix="xuanyu-backup-fixture-") as directory, \
              tempfile.TemporaryDirectory(dir=mount) as copy:
             root, copy_dir = Path(directory), Path(copy)
             root.chmod(0o711)
@@ -274,8 +263,8 @@ class EncryptedRestoreTest(unittest.TestCase):
                 recipients = root / "public-recipients"
                 recipients.write_bytes(subprocess.check_output(["age-keygen", "-y", str(key)]))
                 settings = {
-                    "HOROSA_BACKUP_ENCRYPTED_DIR": str(copy_dir),
-                    "HOROSA_BACKUP_AGE_RECIPIENTS": str(recipients),
+                    "XUANYU_BACKUP_ENCRYPTED_DIR": str(copy_dir),
+                    "XUANYU_BACKUP_AGE_RECIPIENTS": str(recipients),
                 }
                 primary = root / "backups"
                 with patch.dict(os.environ, settings), patch.object(backup, "BACKUP_DIR", primary), \
@@ -302,7 +291,7 @@ class EncryptedRestoreTest(unittest.TestCase):
                 rejected = subprocess.run(decrypt, input=corrupted, capture_output=True)
                 self.assertNotEqual(rejected.returncode, 0)
 
-                recovery = "horosa_recovery_fixture"
+                recovery = "xuanyu_recovery_fixture"
                 subprocess.run(pg("createdb", "-U", backup.DB_USER, "-p", backup.PORT, recovery), check=True)
                 subprocess.run(pg("pg_restore", "-U", backup.DB_USER, "-p", backup.PORT, "-d", recovery,
                                   "--single-transaction", "--no-owner", "--no-privileges"),
@@ -310,13 +299,13 @@ class EncryptedRestoreTest(unittest.TestCase):
                 actual = psql(recovery, "-c", READ_FIXTURE, capture_output=True, text=True).stdout.strip()
                 self.assertEqual(actual, EXPECTED_FIXTURE)
                 temp_count = psql("postgres", "-c",
-                                  "SELECT count(*) FROM pg_database WHERE datname LIKE 'horosa_restore_check_%'",
+                                  "SELECT count(*) FROM pg_database WHERE datname LIKE 'xuanyu_restore_check_%'",
                                   capture_output=True, text=True).stdout.strip()
                 self.assertEqual(temp_count, "0")
 
                 unmounted = root / "missing-mount"
                 unmounted.mkdir(mode=0o700)
-                with patch.dict(os.environ, {**settings, "HOROSA_BACKUP_ENCRYPTED_DIR": str(unmounted)}), \
+                with patch.dict(os.environ, {**settings, "XUANYU_BACKUP_ENCRYPTED_DIR": str(unmounted)}), \
                      patch.object(backup, "BACKUP_DIR", primary), patch.object(backup, "docker", pg), \
                      patch.object(backup, "FREE_RESERVE", 0):
                     with self.assertRaisesRegex(RuntimeError, "separate filesystem"):
@@ -329,8 +318,7 @@ class EncryptedRestoreTest(unittest.TestCase):
                 subprocess.run(pg("pg_ctl", "-D", str(data), "-m", "fast", "-w", "stop"),
                                check=True, stdout=subprocess.DEVNULL)
 
-
-@unittest.skipUnless(os.environ.get("HOROSA_TEST_POSTGRES_UPGRADE_FROM"), "optional PostgreSQL minor update rehearsal")
+@unittest.skipUnless(os.environ.get("XUANYU_TEST_POSTGRES_UPGRADE_FROM"), "optional PostgreSQL minor update rehearsal")
 class PostgresUpgradeTest(unittest.TestCase):
     def docker(self, *args, check=True, input=None, timeout=90):
         return subprocess.run(["docker", *args], check=check, input=input, capture_output=True, timeout=timeout)
@@ -339,7 +327,7 @@ class PostgresUpgradeTest(unittest.TestCase):
     def start_postgres(self, image, volume, phase, nonce):
         container = f"{volume}-{phase}"
         try:
-            self.docker("run", "--rm", "--detach", "--name", container, "--label", "horosa.test=" + nonce,
+            self.docker("run", "--rm", "--detach", "--name", container, "--label", "xuanyu.test=" + nonce,
                         "--pull", "never", "--network", "none", "--security-opt", "no-new-privileges",
                         "--memory", "400m", "--pids-limit", "100", "--env", "POSTGRES_USER=" + backup.DB_USER,
                         "--env", "POSTGRES_DB=" + backup.DATABASE, "--env", "POSTGRES_HOST_AUTH_METHOD=trust",
@@ -361,7 +349,7 @@ class PostgresUpgradeTest(unittest.TestCase):
                 self.fail("Isolated PostgreSQL container did not finish starting")
             yield execute
         finally:
-            identity = self.docker("container", "inspect", "--format", '{{.Id}}|{{index .Config.Labels "horosa.test"}}',
+            identity = self.docker("container", "inspect", "--format", '{{.Id}}|{{index .Config.Labels "xuanyu.test"}}',
                                    container, check=False)
             if identity.returncode == 0:
                 container_id, label = identity.stdout.decode().strip().split("|")
@@ -374,7 +362,7 @@ class PostgresUpgradeTest(unittest.TestCase):
 
     def test_same_major_update_preserves_data_and_loads_the_old_dump(self):
         image_pattern = r"postgres(?::[0-9a-z.-]+)?@sha256:[a-f0-9]{64}"
-        previous = os.environ["HOROSA_TEST_POSTGRES_UPGRADE_FROM"]
+        previous = os.environ["XUANYU_TEST_POSTGRES_UPGRADE_FROM"]
         self.assertRegex(previous, r"^" + image_pattern + r"$")
         compose = (REPOSITORY / "deploy/cloud-account/compose.yaml").read_text(encoding="utf-8")
         images = re.findall(r"^    image: (" + image_pattern + r")$", compose, re.MULTILINE)
@@ -382,9 +370,9 @@ class PostgresUpgradeTest(unittest.TestCase):
         candidate = images[0]
         self.assertNotEqual(previous.split('@')[-1], candidate.split('@')[-1])
         nonce = uuid4().hex
-        volume = "horosa-pg-upgrade-" + nonce
+        volume = "xuanyu-pg-upgrade-" + nonce
         try:
-            self.docker("volume", "create", "--label", "horosa.test=" + nonce, volume)
+            self.docker("volume", "create", "--label", "xuanyu.test=" + nonce, volume)
             base = ("-U", backup.DB_USER, "-p", backup.PORT)
             query = ("psql", *base, "-XAt", "-v", "ON_ERROR_STOP=1", "-d")
             with self.start_postgres(previous, volume, "previous", nonce) as pg:
@@ -420,7 +408,7 @@ class PostgresUpgradeTest(unittest.TestCase):
                 self.assertGreater(new_version, old_version)
                 self.assertEqual(new_version, isolated["candidate_version"])
                 self.assertEqual(pg(*query, backup.DATABASE, "-c", READ_FIXTURE).stdout.decode().strip(), EXPECTED_FIXTURE)
-                recovery = "horosa_upgrade_restore_fixture"
+                recovery = "xuanyu_upgrade_restore_fixture"
                 pg("createdb", *base, "--template=template0", recovery)
                 pg("pg_restore", *base, "-d", recovery, "--single-transaction", "--no-owner", "--no-privileges", input=dump)
                 self.assertEqual(pg(*query, recovery, "-c", READ_FIXTURE).stdout.decode().strip(), EXPECTED_FIXTURE)
@@ -431,11 +419,10 @@ class PostgresUpgradeTest(unittest.TestCase):
                 self.assertEqual(pg(*query, backup.DATABASE, "-c", READ_FIXTURE).stdout.decode().strip(), EXPECTED_FIXTURE)
                 print(f"The same volume reopened on PostgreSQL {old_version} for rollback")
         finally:
-            label = self.docker("volume", "inspect", "--format", '{{ index .Labels "horosa.test" }}', volume, check=False)
+            label = self.docker("volume", "inspect", "--format", '{{ index .Labels "xuanyu.test" }}', volume, check=False)
             if label.returncode == 0:
                 self.assertEqual(label.stdout.decode().strip(), nonce)
                 self.docker("volume", "rm", volume)
-
 
 if __name__ == "__main__":
     unittest.main()

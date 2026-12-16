@@ -1,4 +1,4 @@
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { CivilPlaceField, CivilTimeGroup, CivilTimeStepper } from "@/components/time/CivilTimeControls";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { Input as ShadcnInput } from "@/components/ui/input";
@@ -7,38 +7,48 @@ import { CityPickerModal } from "../../components/CityPickerModal";
 import { archiveRepository } from "../../archive/repository";
 import { calculateChartNative } from "../../platform/tauriBridge";
 import { horaryBackendFields, HORARY_SCHOOLS } from "../../platform/horary/horarySchools.js";
-import { XQInput, XQModal, XQSelect, XQSideSection, XQTextArea, XQToastNotice } from "../../components/xq-ui";
+import { TextInput, AppModal, FieldSelect, SidebarSection, TextAreaField, ToastNotice } from "../../components/shared";
 import { isHoraryCase } from "../../platform/horary/horaryCase";
 import { readHoraryPageSettings, writeHoraryPageSettings } from "../../platform/horary/horaryPageSettings";
 import { sphericalMidpoint } from "../../platform/horary/horaryCore.js";
 import { buildHoraryOverlay } from "../../platform/horary/horaryOverlayData.js";
 import { civilInputMomentWallMs, formatCivilMomentWallMs } from "../../platform/calendar/civilCalendar";
 import { normalizeDateText, normalizeTimeText, momentKey } from "../../platform/election/electionNative";
-import { chartZoneCurrentCivil } from "../astroOriginalRadixParams";
-import { shiftAstroCivilTime, type AstroCivilStep } from "../astroSettings/astroCivilStep";
+import { chartZoneCurrentCivil } from "../shared/civilTime";
+import { shiftAstroCivilTime, type AstroCivilStep } from "../shared/civilTime";
 import { ASTRO_FULL_HOUSE_SYSTEMS, ASTRO_SIDEREAL_AYANAMSA_OPTIONS } from "../astroSettings/astroOriginalSettingsOptions";
 import { useWheelArt, writeWheelArt, writeRingStyle, WHEEL_ART_OPTIONS } from "../astroSettings/wheelArtStore";
 import { CLASSICAL_GLOBALS_EVENT } from "../astroClassical/classicalChartGlobals.js";
 import { divinationBackendOverrides, divinationCaseValues, HORARY_GLOBAL_KEYS, readClassicalValue, stripDivinationClassical, useDivinationClassical } from "../horary/useDivinationClassical";
 import { DIVINATION_JUDGE_EVENT } from "../../platform/horary/divinationJudgeGlobals.js";
 import { DivinationGlossary } from "../horary/DivinationGlossary";
-import { DivinationTimeField } from "../horary/DivinationTimeField";
+import { DivinationTimeField } from "../shared/DivinationTimeField";
 import { CustomAyanamsaFields, initialCustomAyanamsa } from "../horary/CustomAyanamsaFields";
 import { isSiderealZodiacal, validateSiderealAyanamsa } from "../astroSettings/astroCustomAyanamsa";
 import { HoraryPanel, type HoraryCaseState } from "../horary/HoraryPanel";
-import { AstroWheel } from "../AstroWheel";
+import { AstroWheel } from "../astro/AstroWheel";
+import { asRecord, asString, type AstroRecord } from "../astro/astroTypes";
 import { useRelativeWheelSettings, toggleRelativeAspectLines } from "../relative/useRelativeWheelSettings";
-import "./AuxiliaryHoraryPanel.css";
 
 type Moment = { date: string; time: string; zone: string; latitude: string | number; longitude: string | number };
-type RequestState = { key: string; chart?: any; error?: string };
+type HoraryChartEnvelope = AstroRecord & {
+  coreVersion?: string;
+  params?: AstroRecord;
+  result?: AstroRecord & {
+    chart?: { objects?: AstroRecord[]; houses?: AstroRecord[] };
+    params?: AstroRecord;
+  };
+  settings?: { extra?: AstroRecord };
+};
+type RequestState = { key: string; chart?: HoraryChartEnvelope; error?: string };
 
 // A restored case may have explicit school-bound values. Changing the school
 // replaces them with the selected school's preset, including explicit zeroes.
 const SCHOOL_CLASSICAL_KEYS = ["termsVariant", "geminiBoundEmended", "triplicity", "lotReversal"];
-function schoolClassicalValues(school: string, saved?: Record<string, any>) {
-  const preset = horaryBackendFields(school);
-  const baseline = { ...preset, geminiBoundEmended: HORARY_SCHOOLS[school]?.backend?.geminiBoundEmended ?? 0 };
+const horarySchools = HORARY_SCHOOLS as Record<string, { backend?: AstroRecord } | undefined>;
+function schoolClassicalValues(school: string, saved?: AstroRecord) {
+  const preset = horaryBackendFields(school) as AstroRecord;
+  const baseline: AstroRecord = { ...preset, geminiBoundEmended: horarySchools[school]?.backend?.geminiBoundEmended ?? 0 };
   return Object.fromEntries(SCHOOL_CLASSICAL_KEYS.map(key => [key, readClassicalValue(saved, key) ?? baseline[key]]));
 }
 
@@ -56,44 +66,74 @@ function coordinate(value: unknown, axis: "lat" | "lon"): number | null {
   return Number.isFinite(result) && Math.abs(result) <= (axis === "lat" ? 90 : 180) ? result : null;
 }
 
-function initialMoment(params: Record<string, any>): Moment {
+function initialMoment(params: AstroRecord): Moment {
   const zone = String(params.zone ?? "");
   let date = "", time = "";
   try { ({ date, time } = chartZoneCurrentCivil(new Date(), zone)); } catch { /* The zone can be entered below. */ }
-  return { date, time, zone, latitude: params.latitude ?? params.lat ?? "", longitude: params.longitude ?? params.lon ?? "" };
+  const latRaw = params.latitude ?? params.lat;
+  const lonRaw = params.longitude ?? params.lon;
+  return {
+    date,
+    time,
+    zone,
+    latitude: typeof latRaw === "number" || typeof latRaw === "string" ? latRaw : "",
+    longitude: typeof lonRaw === "number" || typeof lonRaw === "string" ? lonRaw : "",
+  };
 }
 
 /** An event chart is independent of the person's natal time. */
-export function AuxiliaryHoraryPanel({ params, chart, active = true }: { params: Record<string, any>; chart?: any; active?: boolean }) {
+export function AuxiliaryHoraryPanel({ params, chart, active = true }: { params: AstroRecord; chart?: unknown; active?: boolean }) {
   const controlId = useId();
   const [savedSettings] = useState(readHoraryPageSettings);
   const [caseSeed] = useState(() => {
-    if (!isHoraryCase(chart) || !chart?.result?.chart || !Array.isArray(chart.result.chart.objects) || !Array.isArray(chart.result.chart.houses)) return null;
-    const p = chart.params || {}, date = normalizeDateText(p.date), time = normalizeTimeText(p.time), zone = String(p.zone ?? "");
-    const latitude = p.lat ?? p.latitude, longitude = p.lon ?? p.longitude;
+    const seedChart = asRecord(chart) as HoraryChartEnvelope;
+    const seedBody = asRecord(asRecord(seedChart.result).chart);
+    if (!isHoraryCase(chart) || !Array.isArray(seedBody.objects) || !Array.isArray(seedBody.houses)) return null;
+    const p = asRecord(seedChart.params);
+    const date = normalizeDateText(String(p.date ?? "")), time = normalizeTimeText(String(p.time ?? "")), zone = String(p.zone ?? "");
+    const latRaw = p.lat ?? p.latitude, lonRaw = p.lon ?? p.longitude;
+    const latitude = typeof latRaw === "number" || typeof latRaw === "string" ? latRaw : "";
+    const longitude = typeof lonRaw === "number" || typeof lonRaw === "string" ? lonRaw : "";
     if (!momentKey(date, time) || !zone || coordinate(latitude, "lat") === null || coordinate(longitude, "lon") === null) return null;
-    const extra = chart.settings?.extra && typeof chart.settings.extra === "object" ? chart.settings.extra : {};
-    return { chart, extra, moment: { date, time, zone, latitude, longitude } as Moment, params: p };
+    const extra = asRecord(asRecord(seedChart.settings).extra);
+    return { chart: seedChart, extra, moment: { date, time, zone, latitude, longitude } as Moment, params: p };
   });
   const [draft, setDraft] = useState(() => caseSeed?.moment || initialMoment(params));
-  const [request, setRequest] = useState(() => ({ moment: draft,
-    school: caseSeed ? (HORARY_SCHOOLS[caseSeed.extra.horarySchool] ? caseSeed.extra.horarySchool : "classical") : savedSettings.horarySchool,
-    tradition: caseSeed?.params.tradition === 0 || caseSeed?.params.tradition === 1 ? caseSeed.params.tradition
-      : (horaryBackendFields(caseSeed ? (HORARY_SCHOOLS[caseSeed.extra.horarySchool] ? caseSeed.extra.horarySchool : "classical") : savedSettings.horarySchool).tradition ?? 1),
-    hsys: caseSeed ? (ASTRO_FULL_HOUSE_SYSTEMS.some(item => item.value === caseSeed.params.hsys) ? caseSeed.params.hsys : 2)
-      : (ASTRO_FULL_HOUSE_SYSTEMS.some(item => item.value === savedSettings.hsys) ? savedSettings.hsys : 2),
-    zodiacal: caseSeed ? (isSiderealZodiacal(caseSeed.params.zodiacal) ? 1 : 0) : savedSettings.zodiacal,
-    ayanamsa: caseSeed ? (ASTRO_SIDEREAL_AYANAMSA_OPTIONS.some(item => item.value === caseSeed.params.siderealAyanamsa) ? caseSeed.params.siderealAyanamsa : "lahiri")
-      : (ASTRO_SIDEREAL_AYANAMSA_OPTIONS.some(item => item.value === savedSettings.siderealAyanamsa) ? savedSettings.siderealAyanamsa : "lahiri"),
-    custom: initialCustomAyanamsa(caseSeed?.params ?? params, Boolean(caseSeed)), revision: 0 }));
+  const [request, setRequest] = useState(() => {
+    const seedSchool = asString(caseSeed?.extra.horarySchool);
+    const resolvedSchool = caseSeed ? (horarySchools[seedSchool] ? seedSchool : "classical") : savedSettings.horarySchool;
+    const seedHsys = typeof caseSeed?.params.hsys === "number" ? caseSeed.params.hsys : Number(caseSeed?.params.hsys);
+    const seedAyanamsa = asString(caseSeed?.params.siderealAyanamsa);
+    return {
+      moment: draft,
+      school: resolvedSchool,
+      tradition: caseSeed?.params.tradition === 0 || caseSeed?.params.tradition === 1 ? caseSeed.params.tradition
+        : Number((horaryBackendFields(resolvedSchool) as AstroRecord).tradition ?? 1),
+      hsys: caseSeed ? (ASTRO_FULL_HOUSE_SYSTEMS.some(item => item.value === seedHsys) ? seedHsys : 2)
+        : (ASTRO_FULL_HOUSE_SYSTEMS.some(item => item.value === savedSettings.hsys) ? savedSettings.hsys : 2),
+      zodiacal: caseSeed ? (isSiderealZodiacal(caseSeed.params.zodiacal) ? 1 : 0) : savedSettings.zodiacal,
+      ayanamsa: caseSeed ? (ASTRO_SIDEREAL_AYANAMSA_OPTIONS.some(item => item.value === seedAyanamsa) ? seedAyanamsa : "lahiri")
+        : (ASTRO_SIDEREAL_AYANAMSA_OPTIONS.some(item => item.value === savedSettings.siderealAyanamsa) ? savedSettings.siderealAyanamsa : "lahiri"),
+      custom: initialCustomAyanamsa(caseSeed?.params ?? params, Boolean(caseSeed)),
+      revision: 0,
+    };
+  });
   const classical = useDivinationClassical(caseSeed?.params ?? params, HORARY_GLOBAL_KEYS);
   const [schoolClassical, setSchoolClassical] = useState(() => schoolClassicalValues(request.school, caseSeed?.params));
   const backendOverrides = useMemo(() => divinationBackendOverrides({ ...classical.values, ...schoolClassical }), [classical.values, schoolClassical]);
   const caseValues = useMemo(() => divinationCaseValues(backendOverrides), [backendOverrides]);
   const key = JSON.stringify([request, backendOverrides]);
-  const [state, setState] = useState<RequestState | null>(() => caseSeed ? { key, chart: { ...caseSeed.chart,
-    result: { ...caseSeed.chart.result, params: { ...stripDivinationClassical(caseSeed.chart.result.params), ...caseSeed.params, ...caseValues } },
-  } } : null);
+  const [state, setState] = useState<RequestState | null>(() => {
+    if (!caseSeed) return null;
+    const seedResult = asRecord(caseSeed.chart.result);
+    return {
+      key,
+      chart: {
+        ...caseSeed.chart,
+        result: { ...seedResult, params: { ...stripDivinationClassical(asRecord(seedResult.params)), ...caseSeed.params, ...caseValues } },
+      },
+    };
+  });
   const restoredKey = useRef<string | null>(caseSeed ? key : null);
   const [caseSettings, setCaseSettings] = useState<HoraryCaseState | null>(null);
   const [caseOpen, setCaseOpen] = useState(false);
@@ -137,7 +177,7 @@ export function AuxiliaryHoraryPanel({ params, chart, active = true }: { params:
     catch (reason) { setState({ key, error: reason instanceof Error ? reason.message : String(reason) }); return () => { cancelled = true; }; }
     const time = /^\d{2}:\d{2}$/.test(moment.time) ? `${moment.time}:00` : moment.time;
     const inherited = stripDivinationClassical(caseSeed?.params ?? params);
-    const values: Record<string, any> = { ...inherited, ...backendOverrides,
+    const values: AstroRecord = { ...inherited, ...backendOverrides,
       tradition: request.tradition,
       hsys: request.hsys, zodiacal: request.zodiacal, siderealAyanamsa: request.zodiacal ? request.ayanamsa : "",
       date: moment.date, time, zone: moment.zone, gpsLat, gpsLon,
@@ -148,19 +188,20 @@ export function AuxiliaryHoraryPanel({ params, chart, active = true }: { params:
     delete values.cityName;
     delete values.place;
     delete values.birth;
-    if (values.options && typeof values.options === "object") {
-      values.options = { ...values.options };
-      delete values.options.birth;
-      delete values.options.cityName;
-      delete values.options.place;
-      delete values.options.userAyanT0; delete values.options.userAyanDeg;
+    if (values.options && typeof values.options === "object" && !Array.isArray(values.options)) {
+      const nextOptions: AstroRecord = { ...(values.options as AstroRecord) };
+      delete nextOptions.birth;
+      delete nextOptions.cityName;
+      delete nextOptions.place;
+      delete nextOptions.userAyanT0; delete nextOptions.userAyanDeg;
+      values.options = nextOptions;
     }
     setState(null);
-    calculateChartNative({ kind: "astrology", name: "卜卦盘", fullAstrology: true, params: values })
-      .then((chart: any) => {
-        if (!cancelled) setState({ key, chart: { ...chart,
-          params: { ...stripDivinationClassical(chart.params), ...caseValues },
-          result: { ...chart.result, params: { ...stripDivinationClassical(chart.result?.params), ...stripDivinationClassical(chart.params), ...caseValues } },
+    calculateChartNative<HoraryChartEnvelope>({ kind: "astrology", name: "卜卦盘", fullAstrology: true, params: values })
+      .then((nextChart) => {
+        if (!cancelled) setState({ key, chart: { ...nextChart,
+          params: { ...stripDivinationClassical(nextChart.params), ...caseValues },
+          result: { ...nextChart.result, params: { ...stripDivinationClassical(nextChart.result?.params), ...stripDivinationClassical(nextChart.params), ...caseValues } },
         } });
       })
       .catch(error => { if (!cancelled) setState({ key, error: error instanceof Error ? error.message : String(error) }); });
@@ -235,7 +276,6 @@ export function AuxiliaryHoraryPanel({ params, chart, active = true }: { params:
   };
 
   const controls = <section aria-label="卜卦时间与地点" className="horary-reference-time-place">
-    <h2>起卦设置</h2>
     <div className="horary-reference-time-title">时间与地点</div><div className="horary-reference-inputs">
       <CivilTimeGroup zone={draft.zone} stepper={<CivilTimeStepper label="卜卦" step={step} onStepChange={setStep} onShift={shiftMoment}
         onNow={useNow} nowAriaLabel="此刻起盘" onApply={() => recalculate(draft)} applyAriaLabel="重算卜卦盘" />}>
@@ -262,49 +302,50 @@ export function AuxiliaryHoraryPanel({ params, chart, active = true }: { params:
         setCityName(location.fullName || location.city || ""); setPickerOpen(false); setDraft(next); recalculate(next);
       }} />
   </section>;
-  const displayControls = <XQSideSection title="盘面参数" storageKey="divination.chartopts" role="region" aria-label="卜卦盘面参数"><div className="horary-reference-display">
-    <div className="horary-reference-display-select"><label htmlFor={`${controlId}-zodiac`}>黄道</label><XQSelect id={`${controlId}-zodiac`} ariaLabel="卜卦黄道" value={request.zodiacal ? `sidereal:${request.ayanamsa}` : "tropical"}
+  const displayControls = <SidebarSection title="盘面参数" storageKey="divination.chartopts" role="region" aria-label="卜卦盘面参数"><div className="horary-reference-display">
+    <div className="horary-reference-display-select"><label htmlFor={`${controlId}-zodiac`}>黄道</label><FieldSelect id={`${controlId}-zodiac`} ariaLabel="卜卦黄道" value={request.zodiacal ? `sidereal:${request.ayanamsa}` : "tropical"}
       options={[{ value: "tropical", label: "回归黄道" }, ...ASTRO_SIDEREAL_AYANAMSA_OPTIONS.map(item => ({ value: `sidereal:${item.value}`, label: `恒星黄道 · ${item.label}` }))]}
       onChange={value => {
         const zodiacal = value === "tropical" ? 0 : 1, ayanamsa = zodiacal ? value.slice(9) : request.ayanamsa;
         writeHoraryPageSettings({ zodiacal, siderealAyanamsa: ayanamsa });
         setRequest(previous => ({ ...previous, zodiacal, ayanamsa, revision: previous.revision + 1 }));
       }} /></div>
-    <div className="horary-reference-display-select"><label htmlFor={`${controlId}-houses`}>宫制</label><XQSelect id={`${controlId}-houses`} ariaLabel="卜卦宫制" value={request.hsys}
+    <div className="horary-reference-display-select"><label htmlFor={`${controlId}-houses`}>宫制</label><FieldSelect id={`${controlId}-houses`} ariaLabel="卜卦宫制" value={request.hsys}
       options={ASTRO_FULL_HOUSE_SYSTEMS.map(item => ({ value: item.value, label: item.label }))}
       onChange={hsys => { writeHoraryPageSettings({ hsys }); setRequest(previous => ({ ...previous, hsys, revision: previous.revision + 1 })); }} /></div>
-    <div className="horary-reference-display-select"><label htmlFor={`${controlId}-ring`}>外环样式</label><XQSelect id={`${controlId}-ring`} ariaLabel="卜卦外环样式" value={wheelSettings.ringStyle} disabled={wheelArt !== "classic"}
+    <div className="horary-reference-display-select"><label htmlFor={`${controlId}-ring`}>外环样式</label><FieldSelect id={`${controlId}-ring`} ariaLabel="卜卦外环样式" value={wheelSettings.ringStyle} disabled={wheelArt !== "classic"}
       options={[{ value: "current", label: "清简" }, { value: "original", label: "经典" }]} onChange={value => writeRingStyle(value === "original" ? "original" : "current")} /></div>
-    <div className="horary-reference-display-select"><label htmlFor={`${controlId}-art`}>盘面美术</label><XQSelect id={`${controlId}-art`} ariaLabel="卜卦盘面美术" value={wheelArt}
+    <div className="horary-reference-display-select"><label htmlFor={`${controlId}-art`}>盘面美术</label><FieldSelect id={`${controlId}-art`} ariaLabel="卜卦盘面美术" value={wheelArt}
       options={WHEEL_ART_OPTIONS.map(item => ({ value: item.value, label: item.label }))} onChange={writeWheelArt} /></div>
     {request.zodiacal === 1 && request.ayanamsa === "user" && <CustomAyanamsaFields label="卜卦" value={request.custom} onApply={next => setRequest(previous => ({ ...previous, custom: next, revision: previous.revision + 1 }))} />}
     <ShadcnButton unstyled type="button" onClick={() => recalculate(draft)}>重算星盘</ShadcnButton>
     <ShadcnButton unstyled type="button" onClick={() => setGlossaryOpen(true)}>术语速查</ShadcnButton>
     <ShadcnButton unstyled type="button" disabled={!canSaveCase} onClick={() => { setCaseName(`卜卦 ${draft.date} ${draft.time}`); setCaseNotes(""); setCaseError(""); setCaseMessage(""); setCaseOpen(true); }}>存为事件盘</ShadcnButton>
 
-    <XQModal open={caseOpen} title="存为事件盘" width={420} closable={!caseBusy} onClose={() => { if (!caseBusy) setCaseOpen(false); }} footer={<>
+    <AppModal open={caseOpen} title="存为事件盘" width={420} closable={!caseBusy} onClose={() => { if (!caseBusy) setCaseOpen(false); }} footer={<>
       <ShadcnButton disabled={caseBusy} onClick={() => setCaseOpen(false)} variant="outline" type="button">取消</ShadcnButton>
       <ShadcnButton variant="default" loading={caseBusy} disabled={!canSaveCase} onClick={() => void saveCase()} type="button">保存事件盘</ShadcnButton>
     </>}><div className="election-modal-content">
-      <div style={{ display: "grid", gap: 4 }}><label htmlFor={`${controlId}-case-name`}>事件名称</label><XQInput id={`${controlId}-case-name`} aria-label="事件名称" maxLength={80} value={caseName} onChange={e => setCaseName(e.target.value)} /></div>
-      <div style={{ display: "grid", gap: 4 }}><label htmlFor={`${controlId}-case-notes`}>备注</label><XQTextArea id={`${controlId}-case-notes`} aria-label="备注" maxLength={20000} value={caseNotes} onChange={e => setCaseNotes(e.target.value)} /></div>
+      <div style={{ display: "grid", gap: 4 }}><label htmlFor={`${controlId}-case-name`}>事件名称</label><TextInput id={`${controlId}-case-name`} aria-label="事件名称" maxLength={80} value={caseName} onChange={e => setCaseName(e.target.value)} /></div>
+      <div style={{ display: "grid", gap: 4 }}><label htmlFor={`${controlId}-case-notes`}>备注</label><TextAreaField id={`${controlId}-case-notes`} aria-label="备注" maxLength={20000} value={caseNotes} onChange={e => setCaseNotes(e.target.value)} /></div>
       <p>{draft.date} {draft.time} · {cityName || `${draft.longitude} / ${draft.latitude}`} · {draft.zone}</p>
       {caseError && <ResultFeedback  error={<>{caseError}</>} />}
-    </div></XQModal>
+    </div></AppModal>
     {glossaryOpen && <DivinationGlossary onClose={() => setGlossaryOpen(false)} />}
-  </div></XQSideSection>;
+  </div></SidebarSection>;
   const body = current?.chart?.result?.chart;
+  const bodyHouses = Array.isArray(body?.houses) ? body.houses : [];
   const categoryHouses: Record<string, number> = { wealth: 2, lost: 2, family: 3, message: 3, property: 4, pregnancy: 5, health: 6, marriage: 7, lawsuit: 7, theft: 7, death: 8, travel: 9, career: 10, hope: 11, enemy: 12, lost_animal: 6, trade: 7, father: 4, mother: 10 };
   let targetHouse = caseSettings ? categoryHouses[caseSettings.questionCategory] : undefined;
   if (caseSettings?.horaryOverrides.parentHousesVariant === "modern") {
     if (caseSettings.questionCategory === "father") targetHouse = 10;
     if (caseSettings.questionCategory === "mother") targetHouse = 4;
   }
-  const ruler = (house: number | undefined) => body?.houses?.find((h: any) => h.id === `House${house}`)?.ruler;
+  const ruler = (house: number | undefined) => asString(bodyHouses.find((h) => h.id === `House${house}`)?.ruler);
   const keyPlanets = caseSettings?.chartFocus ? [...new Set([ruler(1), ruler(targetHouse), "Moon"].filter(Boolean))] : [];
   const horaryOverlay = current?.chart?.result && caseSettings ? buildHoraryOverlay(current.chart.result, caseSettings) : null;
   const wheel = Array.isArray(body?.objects) && body.objects.length && Array.isArray(body?.houses) && body.houses.length
-    ? <AstroWheel showToolbar={false} showLegend={false} onToggleAspectLines={toggleRelativeAspectLines} chartData={current?.chart} settings={{ ...wheelSettings, wheelStyle: wheelArt, referencePalette: true, keyPlanets, horaryOverlay }} ariaLabel="卜卦星盘" />
+    ? <AstroWheel showToolbar={false} showLegend={false} panZoomEnabled onToggleAspectLines={toggleRelativeAspectLines} chartData={current?.chart} settings={{ ...wheelSettings, wheelStyle: wheelArt, referencePalette: true, keyPlanets, horaryOverlay }} ariaLabel="卜卦星盘" />
     : null;
   const mobileStageControls = <div className="horary-mobile-stage-controls">
     <p>起卦时间：{request.moment.date} {request.moment.time} · {request.moment.zone}</p>
@@ -315,7 +356,7 @@ export function AuxiliaryHoraryPanel({ params, chart, active = true }: { params:
     {current?.error && <ResultFeedback  error={<>卜卦盘计算失败：{current.error}</>} />}
   </div>;
   return <>
-    <XQToastNotice message={caseMessage} tone="success" onConsumed={() => setCaseMessage("")} />
+    <ToastNotice message={caseMessage} tone="success" onConsumed={() => setCaseMessage("")} />
     <HoraryPanel chart={current?.chart} dateStr={request.moment.date} timeStr={request.moment.time} zone={request.moment.zone}
     initialSchool={request.school} initialCaseState={caseSeed ? caseSeed.extra : savedSettings} onCaseStateChange={setCaseSettings} onApplyCamp={applyCamp} referenceLayout active={active} globalRevision={globalRevision} layerDisabled={wheelArt !== "classic"} termRingEnabled={wheelSettings.showBounds} timeLocationControls={controls} displayControls={displayControls} wheel={wheel} mobileStageControls={mobileStageControls}
     onSchoolChange={school => { const hsys = horaryBackendFields(school).hsys ?? request.hsys; writeHoraryPageSettings({ horarySchool: school, horaryOverrides: {}, hsys });

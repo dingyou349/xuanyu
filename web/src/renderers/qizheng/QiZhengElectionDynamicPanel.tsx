@@ -5,6 +5,7 @@ import { Button as ShadcnButton } from "@/components/ui/button";
 import React,{useEffect,useState} from "react";
 import {invokeQizhengElectionRpc} from "./qizhengElectionRpc";
 import {QiZhengElectionTreeEditor,validateElectionTree,type ElectionCondition} from "./QiZhengElectionTreeEditor";
+import type {QizhengParams,QizhengRecord} from "./qizhengTypes";
 type IntervalResult={
  intervals:[number,number][];minuteRows?:Array<{start:string;end:string;pick:string}>;truncated:boolean;
  stats:{evalPoints:number;leafCount:number};completeQizhengElectionScanAvailable:false
@@ -42,13 +43,13 @@ function localFromJd(jd:number,minutes:number):string{
 type ExplainNode={kind:"group"|"leaf";op?:string;type?:string;pass:boolean;actual?:string;children?:ExplainNode[]};
 type ExplainResult={tree:ExplainNode;completeQizhengElectionScanAvailable:false};
 function ExplainTree({node}:{node:ExplainNode}){
- return <div style={{paddingLeft:12,borderLeft:"2px solid #999",margin:"6px 0"}}>
+ return <div className="qizheng-election-explain-node">
   <strong>{node.pass?"命中":"未命中"}</strong>：{node.kind==="group"?node.op:node.type}
   {node.actual&&<span> — {node.actual}</span>}
   {node.children?.map((child,i)=><ExplainTree node={child} key={i}/>)}
  </div>;
 }
-export function QiZhengElectionDynamicPanel({params}:{params?:any}){
+export function QiZhengElectionDynamicPanel({params}:{params?:QizhengParams|QizhengRecord}){
  const [start,setStart]=useState("");
  const [end,setEnd]=useState("");
  const [zone,setZone]=useState("+08:00");
@@ -110,7 +111,7 @@ export function QiZhengElectionDynamicPanel({params}:{params?:any}){
     conditions
    },{incompleteFlag:"completeQizhengElectionScanAvailable"});
    if(!r||!Array.isArray(r.intervals)||r.completeQizhengElectionScanAvailable!==false){
-    throw new Error("取数失败：原生扫描接口返回错误或缺少范围声明");
+    throw new Error("计算暂未完成：区间扫描结果异常");
    }
    setResult(r);
   }catch(exc){setError(exc instanceof Error?exc.message:String(exc))}
@@ -132,55 +133,55 @@ export function QiZhengElectionDynamicPanel({params}:{params?:any}){
     jd,gpsLat:Number(lat),gpsLon:Number(lon),zone,su28Mode,conditions
    },{incompleteFlag:"completeQizhengElectionScanAvailable"});
    if(!r?.tree||r.completeQizhengElectionScanAvailable!==false){
-    throw new Error("取数失败：原生逐叶解释缺失有效返回");
+    throw new Error("计算暂未完成：逐项说明未返回有效结果");
    }
    setExplained(r);
   }catch(exc){setError(exc instanceof Error?exc.message:String(exc))}
   finally{setWorking(false)}
  }
  const zoneMinutes=offset(zone)??0;
- return <section aria-label="七政真实星历区间扫描" style={{display:"grid",gap:10,padding:12,borderTop:"1px solid #bbb"}}>
-  <h3 style={{margin:0}}>动态择日 · Swiss 星历时间窗</h3>
-  <p style={{margin:0,fontSize:12}}>支持全部 11 类原版择日叶判据、动态二十八宿两档、真立春化禄（最多 93 天）。已对齐原版分钟内缩与可视嵌套条件编辑、逐叶动态说明；原版 Python Swiss 整段扫描的独立真值对验仍待完成。日界和跨时区以所填 UTC 偏移计算；结果是天文 JD 半开区间，非择日吉凶结论。</p>
-  <label>开始时间（所在地）<ShadcnInput unstyled aria-label="择日开始时间" type="datetime-local" value={start} onChange={e=>setStart(e.target.value)}/></label>
-  <label>结束时间（所在地）<ShadcnInput unstyled aria-label="择日结束时间" type="datetime-local" value={end} onChange={e=>setEnd(e.target.value)}/></label>
-  <label>时区（固定 UTC 偏移）<ShadcnInput unstyled aria-label="择日时区" value={zone} onChange={e=>setZone(e.target.value)}/></label>
-  <label>纬度（北正南负）<ShadcnInput unstyled aria-label="择日纬度" inputMode="decimal" value={lat} onChange={e=>setLat(e.target.value)}/></label>
-  <label>经度（东正西负）<ShadcnInput unstyled aria-label="择日经度" inputMode="decimal" value={lon} onChange={e=>setLon(e.target.value)}/></label>
-  <label>二十八宿制<ShadcnNativeSelect unstyled aria-label="择日动态宿制" value={su28Mode} onChange={e=>setSu28Mode(Number(e.target.value)===3?3:2)}>
+ return <section aria-label="七政星历区间扫描" className="qizheng-election-panel">
+  <h3 className="qizheng-election-title">动态择日 · 星历时间窗</h3>
+  <p className="qizheng-election-desc">支持 11 类择日判据、动态二十八宿与真立春化禄（单次最多扫描 93 天）。可配置嵌套条件并查看逐项说明；结果按所填时区展示起止时间区间，供择日参考。</p>
+  <label>开始时间（所在地）<ShadcnInput aria-label="择日开始时间" type="datetime-local" value={start} onChange={e=>setStart(e.target.value)}/></label>
+  <label>结束时间（所在地）<ShadcnInput aria-label="择日结束时间" type="datetime-local" value={end} onChange={e=>setEnd(e.target.value)}/></label>
+  <label>时区（固定 UTC 偏移）<ShadcnInput aria-label="择日时区" value={zone} onChange={e=>setZone(e.target.value)}/></label>
+  <label>纬度（北正南负）<ShadcnInput aria-label="择日纬度" inputMode="decimal" value={lat} onChange={e=>setLat(e.target.value)}/></label>
+  <label>经度（东正西负）<ShadcnInput aria-label="择日经度" inputMode="decimal" value={lon} onChange={e=>setLon(e.target.value)}/></label>
+  <label>二十八宿制<ShadcnNativeSelect aria-label="择日动态宿制" value={su28Mode} onChange={e=>setSu28Mode(Number(e.target.value)===3?3:2)}>
     <option value={2}>回归今制：IAU距星实时宿界</option><option value={3}>开禧古制：动态岁差宿界</option>
    </ShadcnNativeSelect></label>
-  <label>判据<ShadcnNativeSelect unstyled aria-label="择日动态判据" value={kind} onChange={e=>{
+  <label>判据<ShadcnNativeSelect aria-label="择日动态判据" value={kind} onChange={e=>{
    const k=e.target.value;setKind(k);setValues(k==="dignity"?"庙,旺":k==="dignity_seven"?"庙,旺,垣":k==="body_in_xiu"?SU28.join(","):k==="deg_lord"?DEGREE_LORDS.join(","):k==="hua_lu"?BRANCHES.join(","):"戌");
   }}>{TYPES.map(([id,title])=><option value={id} key={id}>{title}</option>)}</ShadcnNativeSelect></label>
-  {hasBody&&<label>曜星<ShadcnNativeSelect unstyled aria-label="择日动态曜星" value={body} onChange={e=>setBody(e.target.value)}>
+  {hasBody&&<label>曜星<ShadcnNativeSelect aria-label="择日动态曜星" value={body} onChange={e=>setBody(e.target.value)}>
    {BODIES.map(id=><option key={id} value={id}>{id}</option>)}</ShadcnNativeSelect></label>}
-  {hasTarget&&<label>命中目标（逗号分隔）<ShadcnInput unstyled aria-label="择日动态目标" value={values} onChange={e=>setValues(e.target.value)}/></label>}
-  {kind==="hua_lu"&&<label>化禄判定位置<ShadcnNativeSelect unstyled aria-label="择日动态化禄位置" value={huaWhere} onChange={e=>{setHuaWhere(e.target.value);setValues(e.target.value==="xiu"?SU28.join(","):BRANCHES.join(","));}}>
+  {hasTarget&&<label>命中目标（逗号分隔）<ShadcnInput aria-label="择日动态目标" value={values} onChange={e=>setValues(e.target.value)}/></label>}
+  {kind==="hua_lu"&&<label>化禄判定位置<ShadcnNativeSelect aria-label="择日动态化禄位置" value={huaWhere} onChange={e=>{setHuaWhere(e.target.value);setValues(e.target.value==="xiu"?SU28.join(","):BRANCHES.join(","));}}>
     <option value="gong">落宫</option><option value="xiu">落宿</option></ShadcnNativeSelect></label>}
-  {kind==="speed_state"&&<label>运动状态<ShadcnNativeSelect unstyled aria-label="择日动态速度" value={state} onChange={e=>setState(e.target.value)}>
+  {kind==="speed_state"&&<label>运动状态<ShadcnNativeSelect aria-label="择日动态速度" value={state} onChange={e=>setState(e.target.value)}>
    {["retro","direct","stationary","slow","fast"].map(x=><option key={x}>{x}</option>)}</ShadcnNativeSelect></label>}
-  {kind==="combust"&&<label>伏焦类型<ShadcnNativeSelect unstyled aria-label="择日动态伏焦" value={mode} onChange={e=>setMode(e.target.value)}>
+  {kind==="combust"&&<label>伏焦类型<ShadcnNativeSelect aria-label="择日动态伏焦" value={mode} onChange={e=>setMode(e.target.value)}>
    {["combust","fu","free"].map(x=><option key={x}>{x}</option>)}</ShadcnNativeSelect></label>}
-  {kind==="day_night"&&<label>昼夜<ShadcnNativeSelect unstyled aria-label="择日动态昼夜" value={day} onChange={e=>setDay(e.target.value)}>
+  {kind==="day_night"&&<label>昼夜<ShadcnNativeSelect aria-label="择日动态昼夜" value={day} onChange={e=>setDay(e.target.value)}>
    <option value="day">昼</option><option value="night">夜</option></ShadcnNativeSelect></label>}
   {kind==="body_rel"&&<>
-   <label>第二曜星<ShadcnNativeSelect unstyled aria-label="择日动态第二曜星" value={other} onChange={e=>setOther(e.target.value)}>
+   <label>第二曜星<ShadcnNativeSelect aria-label="择日动态第二曜星" value={other} onChange={e=>setOther(e.target.value)}>
     {BODIES.map(id=><option key={id}>{id}</option>)}</ShadcnNativeSelect></label>
-   <label>关系<ShadcnNativeSelect unstyled aria-label="择日动态关系" value={relation} onChange={e=>setRelation(e.target.value)}>
+   <label>关系<ShadcnNativeSelect aria-label="择日动态关系" value={relation} onChange={e=>setRelation(e.target.value)}>
     {["same","opposite","trine"].map(x=><option key={x}>{x}</option>)}</ShadcnNativeSelect></label>
   </>}
-  <label><Checkbox aria-label="启用多条件择日树" checked={useTree} onCheckedChange={enabled=>{
+  <label className="qizheng-election-row"><Checkbox aria-label="启用多条件择日树" checked={useTree} onCheckedChange={enabled=>{
    if(enabled&&!useTree)setTree({type:"all",conditions:[activeLeaf()]});
    setUseTree(enabled);
-  }}/> 使用原版 AND / OR / NOT / XOR 多条件树</label>
+  }}/> 启用多条件组合（全部 / 任一 / 取反 / 异或）</label>
   {useTree&&<QiZhengElectionTreeEditor value={tree} onChange={setTree} newLeaf={activeLeaf}/>}
-  <ShadcnButton unstyled type="button" disabled={working} onClick={()=>{void scan()}}>{working?"实算中…":"开始原生区间扫描"}</ShadcnButton>
-  <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
-   <label>逐叶解释时刻（本地）<ShadcnInput unstyled aria-label="择日解释时刻" type="datetime-local" value={explainTime} onChange={e=>setExplainTime(e.target.value)}/></label>
-   <ShadcnButton unstyled type="button" disabled={working} onClick={()=>{void explainAt(explainTime)}}>真实 Swiss 逐叶解释</ShadcnButton>
+  <ShadcnButton variant="default" size="sm" type="button" disabled={working} onClick={()=>{void scan()}}>{working?"推算中…":"开始区间扫描"}</ShadcnButton>
+  <div className="qizheng-election-row">
+   <label>逐叶解释时刻（本地）<ShadcnInput aria-label="择日解释时刻" type="datetime-local" value={explainTime} onChange={e=>setExplainTime(e.target.value)}/></label>
+   <ShadcnButton variant="outline" size="sm" type="button" disabled={working} onClick={()=>{void explainAt(explainTime)}}>查看逐项说明</ShadcnButton>
   </div>
-  {explained&&<section aria-label="择日逐叶解释结果"><h4>逐叶实算说明</h4>
+  {explained&&<section aria-label="择日逐项解释结果"><h4>逐项说明</h4>
    <ExplainTree node={explained.tree}/></section>}
   {error&&<p role="alert">{error}</p>}
   {result&&<div aria-label="择日动态结果">
@@ -188,7 +189,7 @@ export function QiZhengElectionDynamicPanel({params}:{params?:any}){
    {result.minuteRows&&<div aria-label="择日逐分钟对齐结果">
     {result.minuteRows.map((row,i)=><p key={i}>
      {row.start} — {row.end}；候选时刻 {row.pick}
-     <ShadcnButton unstyled type="button" disabled={working} onClick={()=>{setExplainTime(row.pick.replace(" ","T"));void explainAt(row.pick);}}>查看此候选时刻解释</ShadcnButton>
+     <ShadcnButton variant="outline" size="compact" type="button" disabled={working} onClick={()=>{setExplainTime(row.pick.replace(" ","T"));void explainAt(row.pick);}}>查看此候选时刻解释</ShadcnButton>
     </p>)}
    </div>}
    {result.intervals.length===0&&<p>所选时段内没有命中窗口。</p>}

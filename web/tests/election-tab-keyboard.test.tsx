@@ -1,12 +1,11 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ElectionPanel } from "../src/renderers/election/ElectionPanel";
 
 const oracle = JSON.parse(readFileSync(path.resolve(process.cwd(), "tests/fixtures/election-original-source-oracle.json"), "utf8"));
 const chart = { kind: "astrology", result: oracle.charts.c1 };
-afterEach(cleanup);
 
 describe("择日页签键盘操作", () => {
   it("判定页签支持方向键、首尾跳转并同步判读", () => {

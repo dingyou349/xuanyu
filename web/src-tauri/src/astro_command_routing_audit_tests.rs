@@ -2,11 +2,11 @@
 //! direction module. It caught the historical missing ephemeris_events,
  //! ephemeris_observations and transit_window route registrations.
 use super::*;
-#[path = "../../../rust/horosa-contract/src/legacy_western_current.rs"]
+#[path = "../../../rust/xuanyu-contract/src/legacy_western_current.rs"]
 mod routing_current_returns;
-#[path = "../../../rust/horosa-contract/src/goldens_final_components.rs"]
+#[path = "../../../rust/xuanyu-contract/src/goldens_final_components.rs"]
 mod routing_current_components;
-#[path = "../../../rust/horosa-western/src/inline_current_source.rs"]
+#[path = "../../../rust/xuanyu-western/src/inline_current_source.rs"]
 mod routing_current_inline;
 
 #[test]
@@ -203,7 +203,7 @@ fn givenyear_command_uses_the_same_reference_contract_as_web() {
  let args=json!({"date":"1990/01/01","time":"12:00:00","zone":"+08:00","lat":"30n00","lon":"120e00",
   "hsys":1,"zodiacal":1,"siderealAyanamsa":"lahiri","datetime":"2026-10-29 12:34:56",
   "dirZone":"+09:00","dirLat":"35n00","dirLon":"139e00","asporb":3});
- let expected=horosa_contract::astro_predictive::givenyear(&args).unwrap();
+ let expected=xuanyu_contract::astro_predictive::givenyear(&args).unwrap();
  let result=astro_predictive_native("transits".into(),args).unwrap();
  assert_eq!(result,expected);
 }

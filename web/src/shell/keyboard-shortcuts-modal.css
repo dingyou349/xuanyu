@@ -1,0 +1,87 @@
+@layer components {
+.xy-shortcuts-dialog {
+  max-width: 620px;
+}
+
+.xy-shortcuts-intro {
+  margin: 0;
+  font-size: var(--xy-text-xs, 12px);
+  color: var(--xy-text-muted);
+  line-height: 1.5;
+}
+
+.xy-shortcuts-groups {
+  display: grid;
+  gap: var(--xy-space-4, 16px);
+  margin-top: var(--xy-space-3, 12px);
+}
+
+.xy-shortcuts-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.xy-shortcuts-group-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--xy-font-display);
+  font-size: var(--xy-text-xs, 12px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--xy-text-secondary);
+}
+
+.xy-shortcuts-group-dash {
+  width: 10px;
+  height: 1.5px;
+  background: var(--xy-seal);
+  border-radius: var(--xy-radius-full, 999px);
+}
+
+.xy-shortcuts-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+
+.xy-shortcuts-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-md, 8px);
+  background: var(--xy-surface);
+}
+
+.xy-shortcuts-label {
+  font-size: var(--xy-text-sm, 13px);
+  color: var(--xy-text);
+  line-height: 1.35;
+}
+
+.xy-shortcuts-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.xy-shortcuts-plus {
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
+@media (max-width: 767px) {
+  .xy-shortcuts-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .xy-shortcuts-row {
+    min-height: var(--xy-touch, 44px);
+  }
+}
+}

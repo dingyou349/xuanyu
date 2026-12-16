@@ -7,25 +7,18 @@ const bridgeOperations = [
 ] as const;
 type AuthorizationOperation = (typeof oauthProviders)[OAuthProviderName]["native"];
 type MessageType = (typeof bridgeOperations)[number] | AuthorizationOperation;
-const hosts = new Set([
-  "mapi.alipay.com",
-  "mclient.alipay.com",
-  "openapi.alipay.com",
-  "qr.alipay.com",
-  "cashier.alipay.com",
-  "render.alipay.com",
-  "wx.tenpay.com",
-  "pay.weixin.qq.com",
-]);
-export function trustedPaymentUrl(value: string) {
+export function trustedPaymentUrl(_value: string) {
+  return false;
+}
+export function trustedAlipayLaunchUrl(value: string) {
   try {
     const u = new URL(value);
     return (
-      u.protocol === "https:" &&
+      u.protocol === "alipays:" &&
+      u.hostname.toLowerCase() === "platformapi" &&
+      u.pathname === "/startapp" &&
       !u.username &&
-      !u.password &&
-      (u.port === "" || u.port === "443") &&
-      hosts.has(u.hostname)
+      !u.password
     );
   } catch {
     return false;
@@ -40,6 +33,26 @@ const pending = new Map<
     cleanup: () => void;
   }
 >();
+interface NativeBridge {
+  postMessage: (message: string) => void;
+  onmessage?: ((event: { data: unknown }) => void) | null;
+}
+
+interface BridgeWindow extends Window {
+  xuanyuReceive?: (raw: unknown) => void;
+  XuanyuNative?: NativeBridge;
+  XuanyuBridge?: NativeBridge;
+}
+
+function readBridgeErrorMessage(error: unknown): string {
+  if (typeof error === "string") return error;
+  if (error && typeof error === "object" && "message" in error) {
+    const message = (error as { message?: unknown }).message;
+    if (message) return String(message);
+  }
+  return "当前客户端暂不支持此操作";
+}
+
 function receive(raw: unknown) {
   try {
     const value = typeof raw === "string" ? JSON.parse(raw) : raw;
@@ -55,24 +68,18 @@ function receive(raw: unknown) {
     task.cleanup();
     pending.delete(r.id);
     if (r.ok) task.resolve(r.data);
-    else
-      task.reject(
-        Error(
-          typeof r.error === "string"
-            ? r.error
-            : (r.error as any)?.message || "原生操作不可用",
-        ),
-      );
+    else task.reject(Error(readBridgeErrorMessage(r.error)));
   } catch {}
 }
-(window as any).horosaReceive = receive;
-window.addEventListener("horosa:native-response", (event) =>
+(window as BridgeWindow).xuanyuReceive = receive;
+window.addEventListener("xuanyu:native-response", (event) =>
   receive((event as CustomEvent).detail),
 );
 export function hasNative() {
+  const bridgeWindow = window as BridgeWindow;
   return !!(
-    (window as any).HorosaNative?.postMessage ||
-    (window as any).HorosaBridge?.postMessage
+    bridgeWindow.XuanyuNative?.postMessage ||
+    bridgeWindow.XuanyuBridge?.postMessage
   );
 }
 export function bridgeCall(
@@ -82,16 +89,18 @@ export function bridgeCall(
 ): Promise<unknown> {
   const oauthProvider = oauthProviderNames.find((provider) => oauthProviders[provider].native === type);
   if (!oauthProvider && !(bridgeOperations as readonly string[]).includes(type))
-    return Promise.reject(Error("不支持的原生操作"));
-  const bridge = (window as any).HorosaNative || (window as any).HorosaBridge;
+    return Promise.reject(Error("当前客户端暂不支持此操作"));
+  const bridgeWindow = window as BridgeWindow;
+  const bridge = bridgeWindow.XuanyuNative || bridgeWindow.XuanyuBridge;
   if (!bridge?.postMessage)
-    return Promise.reject(Error("当前环境没有原生桥接"));
-  if (type === "openExternal" && !trustedPaymentUrl((payload as any)?.url))
+    return Promise.reject(Error("当前环境暂不支持此客户端操作"));
+  const payloadRecord = payload && typeof payload === "object" ? (payload as Record<string, unknown>) : null;
+  if (type === "openExternal" && (typeof payloadRecord?.url !== "string" || !trustedPaymentUrl(payloadRecord.url)))
     return Promise.reject(Error("支付链接不受信任"));
-  if (oauthProvider && !isOAuthAuthorizationUrl(oauthProvider, (payload as { url?: unknown } | null)?.url))
+  if (oauthProvider && !isOAuthAuthorizationUrl(oauthProvider, payloadRecord?.url))
     return Promise.reject(Error("授权链接不受信任"));
   if (options.signal?.aborted) return Promise.reject(Error("备份操作已取消。"));
-  bridge.onmessage = (event: any) => receive(event.data);
+  bridge.onmessage = (event: { data: unknown }) => receive(event.data);
   return new Promise((resolve, reject) => {
     const id =
       typeof crypto.randomUUID === "function"
@@ -102,7 +111,7 @@ export function bridgeCall(
     const archive = type.startsWith("archive");
     const cancelNative = () => {
       if (!archive || type === "archiveCancel") return;
-      try { bridge.postMessage(JSON.stringify({ id: id + "-cancel", type: "archiveCancel", payload: { requestId: id, handle: (payload as any)?.handle } })); } catch {}
+      try { bridge.postMessage(JSON.stringify({ id: id + "-cancel", type: "archiveCancel", payload: { requestId: id, handle: payloadRecord?.handle } })); } catch {}
     };
     const cleanup = () => options.signal?.removeEventListener("abort", abort);
     const rejectOperation = (message: string) => {
@@ -111,7 +120,7 @@ export function bridgeCall(
       cancelNative(); reject(Error(message));
     };
     const abort = () => rejectOperation("备份操作已取消。");
-    const timer = setTimeout(() => rejectOperation(archive ? "备份操作超时，请重新选择文件。" : type === "pay" ? "原生操作超时，请检查订单状态" : "原生操作超时，请重试。"), options.timeoutMs ?? (archive ? (type.endsWith("Start") ? 130000 : 65000) : 60000));
+    const timer = setTimeout(() => rejectOperation(archive ? "备份操作超时，请重新选择文件。" : type === "pay" ? "支付操作响应超时，请先核对订单状态" : "操作响应超时，请稍后重试。"), options.timeoutMs ?? (archive ? (type.endsWith("Start") ? 130000 : 65000) : 60000));
     pending.set(id, { resolve, reject, timer, cleanup });
     options.signal?.addEventListener("abort", abort, { once: true });
     try {
@@ -119,7 +128,7 @@ export function bridgeCall(
       if (raw.length > 65536) throw Error("oversized");
       bridge.postMessage(raw);
     } catch {
-      rejectOperation("原生桥接启动失败");
+      rejectOperation("客户端功能调用失败，请重试");
     }
   });
 }

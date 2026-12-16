@@ -7,7 +7,13 @@ import { guolaoFullFixture } from "./fixtures/qizheng-full-v3132-fixture";
 import { QiZhengMoiraWheel } from "../src/renderers/qizheng/QiZhengMoiraWheel";
 import { QiZhengStudio } from "../src/renderers/qizheng/QiZhengStudio";
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.removeItem("xuanyu:qizheng-view-mode");
+  localStorage.removeItem("xuanyu:qizheng-pin-settings");
+  localStorage.removeItem("xuanyu.studio.qizheng.viewMode");
+  localStorage.removeItem("xuanyu.studio.qizheng.pinnedSidebar");
+});
 
 /**
  * 七政 Moira 圆盘（星阙原版 full 布局）回归：
@@ -242,7 +248,7 @@ describe("七政 Moira 圆盘 · 星阙原版 full 环层", () => {
     const chart = { displayCoord: "equatorial", objects: [{ id: "Asc", lon: 242.46, ra: 242.46 }] };
     const result = { guolaoSource: "full-astrology", params, chart };
     const { container } = render(<QiZhengMoiraWheel rootValue={result} chart={chart} params={params} />);
-    expect(container.querySelector(".moira-limit-layer")?.textContent).toContain("大限未取数");
+    expect(container.querySelector(".moira-limit-layer")?.textContent).toContain("大限暂无数据");
   });
 
   it("赤仪宫位格的四轴以真实赤经定位", () => {
@@ -264,7 +270,7 @@ describe("七政 Moira 圆盘 · 星阙原版 full 环层", () => {
   it("契约真值进入 DOM：12 宫名、28 宿、神煞、大限逐岁与宫界年份", () => {
     const result = contractResult();
     const { container } = renderWheel(result);
-    const wheel = container.querySelector(".horosa-guolao-moira-wheel") as HTMLElement;
+    const wheel = container.querySelector(".xuanyu-guolao-moira-wheel") as HTMLElement;
     expect(wheel).toBeTruthy();
 
     // full 布局 10 个同心圆（相位六圆布局只有 6 个）
@@ -315,7 +321,7 @@ describe("七政 Moira 圆盘 · 星阙原版 full 环层", () => {
     expect(center.textContent).toContain("一度");
     expect(center.textContent).toContain("立命");
     expect(center.textContent).toContain("命 火");
-    expect(center.textContent).toContain("身 未取数");
+    expect(center.textContent).toContain("身 暂无数据");
     expect(center.textContent).toContain("度 水");
     expect(center.textContent).toContain("限 兄弟");
   });
@@ -340,7 +346,7 @@ describe("七政 Moira 圆盘 · 星阙原版 full 环层", () => {
     };
     const { container } = renderWheel(result, {}, transitValue);
     const godLayer = container.querySelector(".moira-star-tables") as HTMLElement;
-    expect(godLayer.textContent).not.toContain("流年神煞未取数");
+    expect(godLayer.textContent).not.toContain("流年神煞暂无数据");
     // 流年盘 ziGods 真实落环；名称照原版取「/」前段并归一（天乙贵人→天贵）
     expect(godLayer.textContent).toContain("岁");
     expect(godLayer.textContent).toContain("驾");
@@ -361,16 +367,16 @@ describe("七政 Moira 圆盘 · 星阙原版 full 环层", () => {
       mansions: [],
     });
     const { container } = renderWheel(result);
-    const wheel = container.querySelector(".horosa-guolao-moira-wheel") as HTMLElement;
+    const wheel = container.querySelector(".xuanyu-guolao-moira-wheel") as HTMLElement;
     const missing = Array.from(wheel.querySelectorAll(".moira-missing-label")).map((node) => node.textContent);
-    expect(missing).toContain("宿度未取数");
-    expect(missing).toContain("本命神煞未取数");
-    expect(missing).toContain("流年神煞未取数");
-    expect(missing).toContain("流年星曜未取数");
-    expect(wheel.querySelector(".moira-limit-layer")?.textContent).toContain("大限未取数");
+    expect(missing).toContain("宿度暂无数据");
+    expect(missing).toContain("本命神煞暂无数据");
+    expect(missing).toContain("流年神煞暂无数据");
+    expect(missing).toContain("流年星曜暂无数据");
+    expect(wheel.querySelector(".moira-limit-layer")?.textContent).toContain("大限暂无数据");
     expect(wheel.querySelector(".moira-limit-layer")?.textContent).not.toContain("1990");
     expect(wheel.querySelector(".moira-star-tables")?.textContent).not.toContain("红鸾");
-    expect(wheel.querySelector(".moira-stellar-layer")?.textContent).toContain("宿度未取数");
+    expect(wheel.querySelector(".moira-stellar-layer")?.textContent).toContain("宿度暂无数据");
   });
 
   it("Studio 未显式选样式时默认 Moira full 圆盘（不是相位六圆）", async () => {
@@ -384,12 +390,16 @@ describe("七政 Moira 圆盘 · 星阙原版 full 环层", () => {
       result,
     };
     const { container } = render(<QiZhengStudio chart={chart} result={result} />);
-    await waitFor(() => expect(container.querySelector(".horosa-guolao-moira-wheel")).toBeTruthy());
-    const wheel = container.querySelector(".horosa-guolao-moira-wheel") as HTMLElement;
+    await waitFor(() => expect(container.querySelector(".xuanyu-guolao-moira-wheel")).toBeTruthy());
+    const wheel = container.querySelector(".xuanyu-guolao-moira-wheel") as HTMLElement;
     expect(wheel).toBeTruthy();
     expect(wheel.querySelector(".moira-center")).toBeTruthy();
     expect(wheel.querySelector(".moira-limit-layer")).toBeTruthy();
     expect(wheel.querySelector(".moira-aspect-layer")).toBeNull();
+    // 简明模式默认净盘（8 个结构圆，外层双神煞环默认收起）
+    expect(wheel.querySelectorAll("circle.moira-ring-major, circle.moira-ring-minor").length).toBe(8);
+    // 切换至专业研盘恢复全环 Moira 10 圆结构
+    fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
     expect(wheel.querySelectorAll("circle.moira-ring-major, circle.moira-ring-minor").length).toBe(10);
     // 默认完整盘只显示其宿表，不混用旧契约中的神煞。
     expect(wheel.querySelector(".moira-stellar-layer")?.textContent).toContain("胃");
@@ -400,7 +410,7 @@ describe("七政 Moira 圆盘 · 星阙原版 full 环层", () => {
   it("显式相位开关仍可切回六圆布局", () => {
     const result = contractResult();
     const { container } = renderWheel(result, { showAspects: true });
-    const wheel = container.querySelector(".horosa-guolao-moira-wheel") as HTMLElement;
+    const wheel = container.querySelector(".xuanyu-guolao-moira-wheel") as HTMLElement;
     expect(wheel.querySelector(".moira-aspect-layer")).toBeTruthy();
     expect(wheel.querySelectorAll("circle.moira-ring-major, circle.moira-ring-minor").length).toBe(6);
   });

@@ -1,15 +1,15 @@
 import { TRUE_DIRECT_TIME_OPTIONS } from "../../components/time/civilTimeOptions";
-import { Button as ShadcnButton } from "@/components/ui/button";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import * as ZWSE from "../../platform/zeri/ziweiZeriScanEngine.js";
 import * as ZWSNAP from "../../platform/zeri/ziweiZeriSnapshot.js";
 import { ziweiZeriSchemeStore } from "../../platform/zeri/schemeStore.js";
 import { ConditionBuilder } from "./ConditionBuilder";
-import { ZeriScanWorkbench, type ZeriScanFrozen } from "./ZeriScanWorkbench";
+import { pickZeriSearchMoment, ZeriScanWorkbench, type ZeriScanRow, type ZeriScanSchemeRecord, type ZeriSnapshotBuilderInput } from "./ZeriScanWorkbench";
 import { restoreZeriNatalOptions, ZeriNatalSection, type ZeriNatalOptions, type ZeriNatalInput } from "./ZeriNatalSection";
 import { ZERI_CONDITION_REGISTRIES, type ZeriUiNode } from "./zeriRegistries";
-import { ZERI_C, ZeriKV, ZeriNotFetched, ZeriSection, ZeriSelect } from "./zeriUi";
-import { DEFAULT_ZERI_ZONE, notFetchedLine, useZeriAiSnapshot, useZeriConditionTree, zeriDateTimeOf, zeriGeoFromChart, zeriPreviewTime, type ZeriAdoptPayload, type ZeriPanelProps } from "./zeriPanelBits";
+import { ZERI_C, ZeriKV, ZeriNotFetched, ZeriPreviewBanner, ZeriSection, ZeriSelect } from "./zeriUi";
+import { DEFAULT_ZERI_ZONE, notFetchedLine, useZeriAiSnapshot, useZeriCompactOptions, useZeriConditionTree, useZeriPreviewContext, zeriGeoFromChart, type ZeriAdoptPayload, type ZeriPanelProps } from "./zeriPanelBits";
+import type { ZeriZiweiHouseLike, ZeriZiweiPanLike, ZeriZiweiStarLike } from "./zeriTypes";
 
 const ZHI12 = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
 const SIHUA_KEYS = ["禄", "权", "科", "忌"] as const;
@@ -26,7 +26,7 @@ const SIHUA_KEYS = ["禄", "权", "科", "忌"] as const;
  */
 
 interface ZiweiPanelOptions extends ZeriNatalOptions {
-  [key: string]: any;
+  [key: string]: unknown;
   timeAlg: number;
   yearBoundary: string;
   lateZi: string;
@@ -45,22 +45,13 @@ function resolveNatal(input: ZeriNatalInput, options: ZiweiPanelOptions) {
 export function ZiweiZeriPanel(props: ZeriPanelProps & { compact?: boolean; initialScanOptions?: Record<string, unknown>; onPickSearch?: (payload: ZeriAdoptPayload, options: Record<string, unknown>) => void }) {
   const registry = ZERI_CONDITION_REGISTRIES.ziwei;
   const { tree, setTree, outcome } = useZeriConditionTree(registry);
-  const [options, setOptions] = useState<ZiweiPanelOptions>(() => ({ ...ZIWEI_DEFAULT_OPTIONS, ...(props.initialScanOptions || {}) }));
-  const initialOptionsKey = JSON.stringify(props.initialScanOptions || {});
-  useEffect(() => {
-    if (props.compact) setOptions(previous => ({ ...previous, ...(props.initialScanOptions || {}) }));
-  }, [initialOptionsKey, props.compact]);
+  const [options, setOptions] = useZeriCompactOptions<ZiweiPanelOptions>(ZIWEI_DEFAULT_OPTIONS, props.initialScanOptions, props.compact);
   const [previewMoment, setPreviewMoment] = useState<string | null>(null);
   const [scanSnap, setScanSnap] = useState<string | null>(null);
   const natalControls = <ZeriNatalSection title="用事人本命（命宫）" options={options} resolve={input => resolveNatal(input, options)}
     onChange={patch => setOptions(previous => ({ ...previous, ...patch }))} />;
 
-  const hostCtx = zeriDateTimeOf(props);
-  const preview = previewMoment ? zeriPreviewTime(previewMoment) : null;
-  const ctx = useMemo(
-    () => (preview ? zeriDateTimeOf({ dateStr: preview.dateStr, timeStr: preview.timeStr, zone: props.zone }) : hostCtx),
-    [preview?.dateStr, preview?.timeStr, hostCtx, props.zone],
-  );
+  const ctx = useZeriPreviewContext(props, previewMoment);
 
   const pan = useMemo(() => {
     if (!ctx) return null;
@@ -87,7 +78,21 @@ export function ZiweiZeriPanel(props: ZeriPanelProps & { compact?: boolean; init
       lines.push(`生年四化：${SIHUA_KEYS.map((k) => `${k}${sh[k] || "—"}`).join(" ")}　紫微：${pan.zidou || "—"}　天府：${pan.doujun || "—"}`);
       const nl = pan.nongli || {};
       lines.push(`农历：${nl.year || ""}年${nl.month || ""}${nl.day || ""}${nl.leap ? "（闰）" : ""}（${nl.jieqi || ""} ${nl.jiedelta || ""}）`);
-      lines.push(`口径：${options.timeAlg === 0 ? "真太阳时" : "钟表时"}·年界${options.yearBoundary === "lichun" ? "立春" : "正月初一"}·晚子时${options.lateZi === "zi_zheng" ? "子正换日" : options.lateZi === "midnight_split" ? "夜子折中" : "子初换日"}·用事人${options.gender === 0 ? "女" : "男"}`);
+      if (pan.quanshuHai) {
+        lines.push("安星时辰：亥时（晚子时照《全书》：23 点段作亥时，不换日；四柱的时柱仍写子时）");
+      }
+      const lateZiText = options.lateZi === "zi_zheng"
+        ? "子正换日"
+        : options.lateZi === "midnight_split"
+          ? "夜子折中"
+          : options.lateZi === "quanshu_hai"
+            ? "照《全书》：23 点作亥时"
+            : options.lateZi === "dual"
+              ? "双盘"
+              : options.lateZi === "global"
+                ? "跟随全局"
+                : "子初换日";
+      lines.push(`口径：${options.timeAlg === 0 ? "真太阳时" : "钟表时"}·年界${options.yearBoundary === "lichun" ? "立春" : "正月初一"}·晚子时${lateZiText}·用事人${options.gender === 0 ? "女" : "男"}`);
     } else {
       lines.push(notFetchedLine("紫微盘", "该时刻起盘返回空（lunar 域外或供数失败）"));
     }
@@ -122,9 +127,10 @@ export function ZiweiZeriPanel(props: ZeriPanelProps & { compact?: boolean; init
           { value: "zi_chu", label: "晚子时·子初换日" },
           { value: "midnight_split", label: "晚子时·夜子折中" },
           { value: "zi_zheng", label: "晚子时·子正换日" },
+          { value: "quanshu_hai", label: "晚子时·照《全书》：23 点作亥时" },
         ]}
         onChange={(v) => setOptions((o) => ({ ...o, lateZi: String(v) }))}
-        width={160}
+        width={210}
       />
       <ZeriSelect
         value={options.gender}
@@ -135,16 +141,25 @@ export function ZiweiZeriPanel(props: ZeriPanelProps & { compact?: boolean; init
     </div>
   );
 
+  const workbenchProps = {
+    label: "紫微择日", registry, uiTree: tree, options: options as unknown as Record<string, unknown>,
+    defaultGeo: zeriGeoFromChart(props.chart), seedDate: props.dateStr,
+    runScan: ZWSE.scanZiwei, explainAt: ZWSE.explainZiweiAt,
+    badgeColumns: [
+      { label: "命宫", pick: (row: ZeriScanRow) => String(row.mingText || "—") },
+      { label: "局/四化", pick: (row: ZeriScanRow) => String(row.juText || "—") },
+    ],
+    schemeStore: ziweiZeriSchemeStore, schemeFileLabel: "紫微择日方案",
+    onLoadScheme: (rec: ZeriScanSchemeRecord) => setOptions(previous => ({ ...previous, ...restoreZeriNatalOptions(rec.config) })),
+    onTreeChange: (next: ZeriUiNode) => setTree(next),
+    snapshotBuilder: (f: ZeriSnapshotBuilderInput) => ZWSNAP.buildZiweiZeriSnapshotExtra({
+      cfg: f.cfg, geo: f.geo, natal: f.options._natal || null, tree: f.uiTree,
+      results: f.results, truncated: f.truncated, options: f.options, explainAt: f.explainAt,
+    }),
+    onSnapshotText: setScanSnap,
+  };
+
   if (props.compact) {
-    const pick = (moment: string, frozen?: ZeriScanFrozen) => {
-      const parsed = zeriPreviewTime(moment);
-      if (!parsed || !frozen || !props.onPickSearch) return;
-      const lat = Number(frozen.geo.lat), lon = Number(frozen.geo.lon);
-      props.onPickSearch({ moment, ...parsed, zone: frozen.geo.zone || props.zone || DEFAULT_ZERI_ZONE,
-        ...(frozen.geo.lat !== "" && Number.isFinite(lat) ? { latitude: lat } : {}),
-        ...(frozen.geo.lon !== "" && Number.isFinite(lon) ? { longitude: lon } : {}),
-        ...(frozen.geo.pos ? { pos: frozen.geo.pos } : {}) }, frozen.options);
-    };
     return <div className="ziwei-zeri-search">
       <div className="tianxing-search-options">
         <ZeriSelect label="性别" value={options.gender} options={[{ value: 1, label: "男" }, { value: 0, label: "女" }]}
@@ -155,42 +170,33 @@ export function ZiweiZeriPanel(props: ZeriPanelProps & { compact?: boolean; init
       {natalControls}
       <div className="tianxing-search-grid">
         <ZeriSection title="构造条件"><ConditionBuilder registry={registry} tree={tree} compact onChange={(next: ZeriUiNode) => setTree(next)} /></ZeriSection>
-        <ZeriSection title="搜索与结果"><ZeriScanWorkbench label="紫微择日" registry={registry} uiTree={tree} options={options}
-          defaultGeo={zeriGeoFromChart(props.chart)} zone={props.zone || DEFAULT_ZERI_ZONE} seedDate={props.dateStr} compact
-          runScan={ZWSE.scanZiwei} explainAt={ZWSE.explainZiweiAt}
-          badgeColumns={[{ label: "命宫", pick: row => String(row.mingText || "—") }, { label: "局/四化", pick: row => String(row.juText || "—") }]}
-          schemeStore={ziweiZeriSchemeStore} schemeFileLabel="紫微择日方案"
-          onLoadScheme={rec => setOptions(previous => ({ ...previous, ...restoreZeriNatalOptions(rec.config) }))}
-          onTreeChange={next => setTree(next)} onPreviewMoment={pick}
-          onAdoptMoment={(payload, frozen) => props.onPickSearch?.(payload, frozen?.options || {})}
-          snapshotBuilder={f => ZWSNAP.buildZiweiZeriSnapshotExtra({ cfg: f.cfg, geo: f.geo, natal: f.options._natal || null, tree: f.uiTree,
-            results: f.results, truncated: f.truncated, options: f.options as any, explainAt: f.explainAt })} onSnapshotText={setScanSnap} /></ZeriSection>
+        <ZeriSection title="搜索与结果"><ZeriScanWorkbench {...workbenchProps} zone={props.zone || DEFAULT_ZERI_ZONE} compact
+          onPreviewMoment={(moment, frozen) => pickZeriSearchMoment(moment, frozen, props.zone, props.onPickSearch)}
+          onAdoptMoment={(payload, frozen) => props.onPickSearch?.(payload, frozen?.options || {})} /></ZeriSection>
       </div>
     </div>;
   }
 
   return (
     <div style={{ padding: 12 }}>
-      {previewMoment ? (
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", border: `1px solid ${ZERI_C.accent}`, background: ZERI_C.chip, borderRadius: 8, padding: "6px 10px", marginBottom: 10, fontSize: 12 }}>
-          <span style={{ color: ZERI_C.accent }}>找局预览：{previewMoment}（本面板内按该时刻起盘，未回写宿主）</span>
-          <ShadcnButton unstyled type="button" onClick={() => setPreviewMoment(null)} style={{ fontSize: 12, padding: "2px 10px", borderRadius: 8, border: `1px solid ${ZERI_C.border}`, background: "transparent", color: ZERI_C.text, cursor: "pointer" }}>
-            返回宿主时刻
-          </ShadcnButton>
-        </div>
-      ) : null}
+      <ZeriPreviewBanner moment={previewMoment} note="按该时刻临时起盘，未切换当前主盘时刻" onClear={() => setPreviewMoment(null)} />
 
-      <ZeriSection title="紫微盘（本时刻）" hint="calcZiweiFromLite 本地引擎（与主紫微页同安星链）·缺时刻整块未取数">
+      <ZeriSection title="紫微盘（本时刻）" hint="按所选时刻即时起排紫微斗数命盘">
         {!ctx ? (
-          <ZeriNotFetched label="紫微盘" reason="缺 dateStr/timeStr 参数（需提供 dateStr/timeStr 参数）" />
+          <ZeriNotFetched label="紫微盘" reason="请先填写日期与时刻" />
         ) : !pan ? (
-          <ZeriNotFetched label="紫微盘" reason="该时刻起盘返回空（lunar 域外或供数失败）" />
+          <ZeriNotFetched label="紫微盘" reason="所选日期超出支持范围或暂无法起盘" />
         ) : (
           <>
             {paramSelects}
             {options.timeAlg === 0 ? (
               <div style={{ fontSize: 11, color: ZERI_C.dim, marginBottom: 6 }}>
-                真太阳时档需经纬度；面板未提供经纬度时退化为钟表口径（baziLunarLocal 校正跳过）。
+                真太阳时档需经纬度；未提供经纬度时暂按钟表时起盘。
+              </div>
+            ) : null}
+            {pan.quanshuHai ? (
+              <div className="mb-1.5 text-[11px]" style={{ color: ZERI_C.dim }} role="note">
+                晚子时照《全书》：本盘生于 23 点段，安星按亥时（不换日）；四柱的时柱仍写子时。
               </div>
             ) : null}
             <ZeriKV label="时间" value={`${ctx.dateStr} ${ctx.timeStr}（${ctx.zone}）`} />
@@ -220,64 +226,44 @@ export function ZiweiZeriPanel(props: ZeriPanelProps & { compact?: boolean; init
             />
             <ZeriKV label="节气" value={`${pan.nongli?.jieqi || ""}　${pan.nongli?.jiedelta || ""}`} />
             <div style={{ marginTop: 8, fontSize: 11, color: ZERI_C.dim }}>
-              参数区为工作台 16 键的移动端子集（时基/年界/晚子时/用事人）；其余引擎键按扫描引擎默认（Java 兼容三键：正月初一年界·日历日安星·生年支命主）。
+              此面板可调时基、年界、晚子时与用事人；其余安星规则默认按正月初一换年、日历日安星、生年支定命主。
             </div>
           </>
         )}
       </ZeriSection>
 
       {pan ? (
-        <ZeriSection title="十二宫（安星实值）" hint="houses 逐宫：宫名/宫干支/主星（含生年四化）">
+        <ZeriSection title="十二宫主星" hint="逐宫列出宫名、宫干支与主星四化">
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0,1fr))", gap: 4 }}>
-            {houses.map((h: any, i: number) => (
+            {houses.map((h: ZeriZiweiHouseLike, i: number) => (
               <div key={`${h.name}-${i}`} style={{ fontSize: 11, color: (h.starsMain || []).length ? ZERI_C.text : ZERI_C.dim }}>
                 {h.name}
                 {h.isLife ? "·命" : ""}
                 {h.isBody ? "·身" : ""}
-                ：{h.ganzi} {(h.starsMain || []).map((s: any) => `${s.name}${s.sihua ? `(${s.sihua})` : ""}`).join("") || "—"}
+                ：{h.ganzi} {(h.starsMain || []).map((s: ZeriZiweiStarLike) => `${s.name}${s.sihua ? `(${s.sihua})` : ""}`).join("") || "—"}
               </div>
             ))}
           </div>
         </ZeriSection>
       ) : null}
 
-      <ZeriSection title="择时条件" hint="局式/命身/安星/四化/庙旺/格局 · 条件注册表">
+      <ZeriSection title="择时条件" hint="局式、命身、安星、四化、庙旺与格局条件组合">
         <ConditionBuilder registry={registry} tree={tree} onChange={(next: ZeriUiNode) => setTree(next)} />
       </ZeriSection>
 
-      <ZeriSection title="找局工作台" hint="时间范围/地点/参数 → 逐时辰找局（本地引擎）→ 结果表 → 点击结果行本面板内起盘预览">
+      <ZeriSection title="找局工作台" hint="设定起止时间、地点与条件，逐时辰筛选吉局并预览盘面">
         <ZeriScanWorkbench
-          label="紫微择日"
-          registry={registry}
-          uiTree={tree}
-          options={options as unknown as Record<string, unknown>}
+          {...workbenchProps}
           paramsSlot={<>{paramSelects}{natalControls}</>}
-          defaultGeo={zeriGeoFromChart(props.chart)}
           zone={ctx?.zone || props.zone || DEFAULT_ZERI_ZONE}
-          seedDate={props.dateStr}
-          runScan={ZWSE.scanZiwei}
-          explainAt={ZWSE.explainZiweiAt}
-          badgeColumns={[
-            { label: "命宫", pick: (row) => String(row.mingText || "—") },
-            { label: "局/四化", pick: (row) => String(row.juText || "—") },
-          ]}
-          schemeStore={ziweiZeriSchemeStore}
-          schemeFileLabel="紫微择日方案"
-          onLoadScheme={rec => setOptions(previous => ({ ...previous, ...restoreZeriNatalOptions(rec.config) }))}
-          onTreeChange={(next) => setTree(next)}
           onPreviewMoment={(moment) => setPreviewMoment(moment)}
           onAdoptMoment={props.onAdoptMoment}
-          snapshotBuilder={(f) => ZWSNAP.buildZiweiZeriSnapshotExtra({
-            cfg: f.cfg, geo: f.geo, natal: f.options._natal || null, tree: f.uiTree,
-            results: f.results, truncated: f.truncated, options: f.options as any, explainAt: f.explainAt,
-          })}
-          onSnapshotText={setScanSnap}
         />
       </ZeriSection>
     </div>
   );
 }
 
-function housesOf(pan: any): any[] {
+function housesOf(pan: ZeriZiweiPanLike | null | undefined): ZeriZiweiHouseLike[] {
   return pan && Array.isArray(pan.houses) ? pan.houses : [];
 }

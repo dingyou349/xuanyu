@@ -1,0 +1,286 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ==========================================================================
+ * 七政四余 · 盘面详情浮层、单列盘底即时释义停靠层、弹层抽屉与悬浮提示
+ * ========================================================================== */
+
+.qizheng-meta-chip-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.qizheng-meta-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.qizheng-meta-chip-btn[aria-expanded="true"] {
+  background: var(--xy-accent-soft);
+  border-color: color-mix(in srgb, var(--xy-accent) 45%, var(--xy-border));
+  color: var(--xy-accent);
+}
+
+.qizheng-meta-popover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: var(--xy-z-modal-menu);
+  width: min(332px, calc(100vw - 32px));
+  padding: 10px 12px;
+  border-radius: var(--xy-radius-md, 10px);
+  border: 1px solid var(--xy-hairline-strong, var(--xy-border-strong));
+  background: color-mix(in srgb, var(--xy-surface-raised) 94%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--xy-shadow-floating, var(--xy-shadow-sheet));
+  animation: qizheng-float-in 160ms ease-out both;
+}
+
+.qizheng-meta-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--xy-hairline, var(--xy-border));
+}
+
+.qizheng-meta-popover-head strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--xy-text);
+}
+
+.qizheng-meta-popover-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--xy-text-muted);
+  cursor: pointer;
+}
+
+.qizheng-meta-popover-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  margin: 0;
+}
+
+.qizheng-meta-popover-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.qizheng-meta-popover-row dt {
+  flex: 0 0 auto;
+  color: var(--xy-text-muted);
+}
+
+.qizheng-meta-popover-row dd {
+  margin: 0;
+  text-align: right;
+  color: var(--xy-text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.qizheng-meta-chip-btn:focus-visible,
+.qizheng-meta-popover-close:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.qizheng-stage-float-inspector {
+  flex: 0 0 auto;
+  margin: 0 10px 8px;
+  animation: qizheng-float-in 180ms ease-out both;
+}
+
+/* 弹层、抽屉与星盘悬浮提示 */
+.qizheng-modal-backdrop,
+.qizheng-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  pointer-events: none;
+  z-index: var(--xy-z-modal);
+  @apply flex items-center justify-center;
+}
+
+.qizheng-modal-backdrop.technique-glass-backdrop {
+  background: transparent;
+  z-index: calc(var(--xy-z-modal) + 1);
+}
+
+.qizheng-modal-content {
+  pointer-events: auto;
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-gold);
+  border-radius: 8px;
+  width: 90%;
+  max-width: 640px;
+  overflow: hidden;
+  box-shadow: var(--xy-shadow-sheet);
+}
+
+.qizheng-modal-content .technique-glass-dialog-scroll {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.qizheng-reference-dialog.technique-glass-dialog {
+  align-self: flex-start;
+  width: min(760px, calc(100% - 20px));
+  max-width: none;
+  margin-block-start: 16px;
+}
+
+.qizheng-reference-dialog > .technique-glass-dialog-scroll {
+  display: flex;
+  flex-direction: column;
+}
+
+.qizheng-reference-dialog .xy-shared-tab {
+  min-width: 0;
+  padding-inline: 4px;
+}
+
+.qizheng-modal-body {
+  padding: 14px;
+}
+
+.qizheng-drawer-content {
+  @apply fixed bottom-0 left-0 right-0;
+  max-height: 82dvh;
+  border-top: 2px solid var(--xy-gold);
+  border-radius: 12px 12px 0 0;
+  overflow-y: auto;
+  padding: 12px;
+  box-shadow: var(--xy-shadow-sheet);
+}
+
+:is(.qizheng-modal-content, .qizheng-drawer-content).technique-glass-dialog {
+  --horosa-astro-gold: var(--xy-gold);
+  --horosa-text: var(--xy-text);
+  --horosa-muted: var(--xy-text-secondary);
+  --horosa-surface-input: var(--xy-surface-sunken);
+  --horosa-border-soft: var(--xy-border);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
+  color: var(--xy-text);
+  border-color: var(--xy-border-strong);
+  box-shadow: var(--xy-shadow-sheet);
+}
+
+.qizheng-modal-content.technique-glass-dialog {
+  background: var(--xy-surface-raised);
+}
+
+:is(.qizheng-modal-content, .qizheng-drawer-content) > .technique-glass-dialog-scroll {
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.qizheng-drawer-content.technique-glass-dialog {
+  max-height: 82dvh;
+  border-radius: 12px 12px 0 0;
+}
+
+.qizheng-drawer-content .xuanyu-guolao-input-stack {
+  height: auto;
+  overflow: visible;
+}
+
+:is(.qizheng-modal-content, .qizheng-drawer-content) :is(button, input, select):focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.xuanyu-guolao-moira-tooltip {
+  width: max-content;
+  min-width: 0;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 6px 12px;
+  border: 1px solid var(--xy-hairline-strong, var(--xy-border-strong));
+  border-radius: var(--xy-radius-md, var(--xy-radius-sm));
+  font-family: var(--xy-font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0;
+  white-space: pre-line;
+  pointer-events: none;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  box-shadow: var(--xy-shadow-floating, var(--xy-shadow-sheet));
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@keyframes qizheng-float-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .qizheng-meta-chip-btn:hover {
+    background: var(--xy-accent-soft);
+    border-color: color-mix(in srgb, var(--xy-accent) 42%, var(--xy-border));
+    color: var(--xy-accent);
+  }
+
+  .qizheng-meta-popover-close:hover {
+    background: var(--xy-surface-sunken);
+    color: var(--xy-text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qizheng-meta-chip-btn {
+    transition: none;
+  }
+
+  .qizheng-meta-popover,
+  .qizheng-stage-float-inspector {
+    animation: none;
+  }
+}
+}

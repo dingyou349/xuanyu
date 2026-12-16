@@ -3,8 +3,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import { AstrodataView } from "../src/database/AstrodataView";
 import { readRoute, routeHash, APP_PAGES } from "../src/routes/appRoute";
-import { AppSidebar } from "../src/components/AppSidebar";
-import { AppHeader } from "../src/components/AppHeader";
 import { SageCasesSection } from "../src/profile/SageCasesSection";
 import { ProfileCenter } from "../src/profile/ProfileCenter";
 import {
@@ -67,10 +65,9 @@ describe("Astrodata Celebrity Database Transplant & Integration Test Suite", () 
       expect(iframe).toBeDefined();
       expect(iframe.src).toContain("/astrodata/index.html?theme=obsidian");
 
-      // 点击返回按钮
-      const backBtn = screen.getByRole("button", { name: "‹ 返回首页" });
-      fireEvent.click(backBtn);
-      expect(handleBack).toHaveBeenCalledTimes(1);
+      // 重复的底部“‹ 返回首页”入口已收进顶栏统一返回，不再渲染
+      expect(screen.queryByRole("button", { name: /返回首页/ })).toBeNull();
+      expect(screen.getByRole("link", { name: /致谢开源项目/ })).toBeInTheDocument();
     });
 
     it("adapts iframe source theme to light for light themes", () => {
@@ -208,7 +205,7 @@ describe("Astrodata Celebrity Database Transplant & Integration Test Suite", () 
     it("accurately parses DMS string coordinates ('46n22', '12s03', '77w03') and normalizes seconds in timezones ('+01:00:00', '+00:25:26')", async () => {
       const onImported = vi.fn();
       const profileEventSpy = vi.fn();
-      window.addEventListener("horosa:active_profile_changed", profileEventSpy);
+      window.addEventListener("xuanyu:active_profile_changed", profileEventSpy);
 
       render(
         <AstrodataView
@@ -254,7 +251,7 @@ describe("Astrodata Celebrity Database Transplant & Integration Test Suite", () 
 
       // 验证广播事件触发
       expect(profileEventSpy).toHaveBeenCalled();
-      window.removeEventListener("horosa:active_profile_changed", profileEventSpy);
+      window.removeEventListener("xuanyu:active_profile_changed", profileEventSpy);
     });
 
     it("handles astrodata:openExternal by delegating to the external-url opener", () => {
@@ -288,60 +285,7 @@ describe("Astrodata Celebrity Database Transplant & Integration Test Suite", () 
     });
   });
 
-  describe("4. Navigation Integration in Sidebar, Header & Profile Sections", () => {
-    it("renders '数据库' navigation item in AppSidebar", () => {
-      const onNav = vi.fn();
-      render(
-        <AppSidebar
-          sidebarCollapsed={false}
-          onToggleSidebar={vi.fn()}
-          page="astrodata"
-          onNavigate={onNav}
-          appVersion="1.0.0"
-        />
-      );
-
-      const dbBtn = screen.getByText("数据库");
-      expect(dbBtn).toBeDefined();
-
-      fireEvent.click(dbBtn);
-      expect(onNav).toHaveBeenCalledWith("astrodata");
-    });
-
-    it("renders '名人星盘数据库' in AppHeader breadcrumb when page is astrodata", () => {
-      const activeProf = getActiveProfile();
-      render(
-        <AppHeader
-          sidebarCollapsed={false}
-          onToggleSidebar={vi.fn()}
-          page="astrodata"
-          techniqueHovered={false}
-          techniqueDismissed={false}
-          onMouseEnterTechnique={vi.fn()}
-          onMouseLeaveTechnique={vi.fn()}
-          onKeyDownTechnique={vi.fn()}
-          onCloseTechniqueHover={vi.fn()}
-          modules={[]}
-          kind="astrology"
-          theme="obsidian"
-          hasChart={false}
-          customShortcuts={[]}
-          onSaveCustomShortcuts={vi.fn()}
-          onOpenMobileSecondary={vi.fn()}
-          onSelectTechnique={vi.fn()}
-          onKindChange={vi.fn()}
-          activeProfile={activeProf}
-          onOpenProfileModal={vi.fn()}
-          onThemeChange={vi.fn()}
-          session={null}
-          onNavigate={vi.fn()}
-          onOpenAuth={vi.fn()}
-        />
-      );
-
-      expect(screen.getByText("名人星盘数据库")).toBeDefined();
-    });
-
+  describe("4. Navigation Integration in Profile Sections", () => {
     it("renders database entrance button in SageCasesSection header", () => {
       const onOpenDb = vi.fn();
       render(

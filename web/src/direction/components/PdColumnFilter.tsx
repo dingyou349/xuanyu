@@ -50,7 +50,7 @@ export function PdColumnFilter({label,options=[],selected,onApply,date=false}:Pr
    className="pd-column-filter-popup">
    {date?<ShadcnInput unstyled autoFocus aria-label={`${label}筛选年份`} placeholder="输入年份" value={draft[0]||''}
     onChange={e=>setDraft(e.target.value?[e.target.value]:[])}
-    onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();commit(draft);}}}/>:
+    onKeyDown={e=>{if(e.nativeEvent.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();commit(draft);}}}/>:
     <div className="pd-column-filter-options">{options.map(option=><label key={option.value}>
      <Checkbox nativeButton render={<button type="button"/>} aria-label={option.label} checked={draft.includes(option.value)} onCheckedChange={checked=>{
       setDraft(checked?[...draft,option.value]:draft.filter(v=>v!==option.value));

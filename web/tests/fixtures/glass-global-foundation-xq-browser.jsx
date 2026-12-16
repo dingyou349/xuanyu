@@ -13,13 +13,13 @@ import { NativeSelect, NativeSelectOption } from "/src/components/ui/native-sele
 import { ResponsiveWorkbench } from "/src/components/workbench/ResponsiveWorkbench.tsx";
 import { InspectorTabStrip } from "/src/components/workbench/InspectorTabStrip.tsx";
 import { AstroChartSettings } from "/src/renderers/astroSettings/AstroChartSettings.tsx";
-import { XQChip, XQFilterPill, XQInput, XQInputNumber, XQTextArea, XQSelect,
-  XQSegmentedControl, XQDrawer, XQSideSection, XQToastProvider, useXQToast } from "/src/components/xq-ui/index.ts";
+import { ToggleChip, FilterChip, TextInput, NumberInput, TextAreaField, FieldSelect,
+  RadioSegmentedControl, SlideDrawer, SidebarSection, AppToastProvider, useAppToast } from "/src/components/shared/index.ts";
 const doc = globalThis["document"];
 const root = createRoot(doc.getElementById("fixture"));
 const pause = () => new Promise(resolve => setTimeout(resolve, 50));
 function Notice() {
-  const toast = useXQToast();
+  const toast = useAppToast();
   return <button id="notice-trigger" onClick={() => toast("错误通知", "danger")}>通知</button>;
 }
 const readingItems = [
@@ -35,25 +35,25 @@ function NarrowReadingTabs() {
 }
 function Controls() {
   const [settingsMode, setSettingsMode] = React.useState(null);
-  return <XQToastProvider duration={60000}>
-    <XQInput id="input" defaultValue="文本" />
-    <XQInput id="invalid" aria-invalid="true" defaultValue="错误" />
-    <XQInput id="disabled-input" disabled defaultValue="不可编辑" />
-    <XQInputNumber id="number" defaultValue={2} />
-    <XQTextArea id="textarea" defaultValue="备注" />
-    <XQTextArea id="disabled-textarea" disabled defaultValue="不可编辑" />
+  return <AppToastProvider duration={60000}>
+    <TextInput id="input" defaultValue="文本" />
+    <TextInput id="invalid" aria-invalid="true" defaultValue="错误" />
+    <TextInput id="disabled-input" disabled defaultValue="不可编辑" />
+    <NumberInput id="number" defaultValue={2} />
+    <TextAreaField id="textarea" defaultValue="备注" />
+    <TextAreaField id="disabled-textarea" disabled defaultValue="不可编辑" />
     <Button id="outline-button" variant="outline">查看</Button>
     <Button id="secondary-button" variant="secondary">选项</Button>
     <Button id="surface-button" variant="solid-glass">更多</Button>
     <Button id="pressed-button" variant="outline" size="field" aria-pressed="true">已选</Button>
     <Button id="ghost-button" variant="ghost">关闭</Button>
     <Button id="danger" variant="destructive">危险操作</Button>
-    <XQChip id="chip">普通</XQChip>
-    <XQChip id="selected-chip" active>已选</XQChip>
-    <XQFilterPill className="unchecked-pill" label="未选" checked={false} onChange={() => {}} />
-    <XQFilterPill className="checked-pill" label="已选" checked onChange={() => {}} />
-    <XQSegmentedControl ariaLabel="分段" value="a" onChange={() => {}} options={[{ value:"a", label:"甲" }, { value:"b", label:"乙", disabled:true }]} />
-    <XQSelect name="selection" ariaLabel="选项" options={[{ value:"a", label:"甲" }, { value:"b", label:"乙" }]} />
+    <ToggleChip id="chip">普通</ToggleChip>
+    <ToggleChip id="selected-chip" active>已选</ToggleChip>
+    <FilterChip className="unchecked-pill" label="未选" checked={false} onChange={() => {}} />
+    <FilterChip className="checked-pill" label="已选" checked onChange={() => {}} />
+    <RadioSegmentedControl ariaLabel="分段" value="a" onChange={() => {}} options={[{ value:"a", label:"甲" }, { value:"b", label:"乙", disabled:true }]} />
+    <FieldSelect name="selection" ariaLabel="选项" options={[{ value:"a", label:"甲" }, { value:"b", label:"乙" }]} />
     <NativeSelect id="native-select" aria-label="原生选项"><NativeSelectOption value="a">甲</NativeSelectOption></NativeSelect>
     <Notice />
     <table><tbody><tr><td id="cell" style={{background:"rgb(55, 66, 77)"}}>密集内容</td></tr></tbody></table>
@@ -64,11 +64,11 @@ function Controls() {
     <NarrowReadingTabs />
     <ResponsiveWorkbench title="命盘测试" className="pc-astro-workspace-grid" desktopColumns="standard"
       settings={<aside className="pc-astro-settings-stage"><div id="settings-pane" className="pc-astro-settings-sidebar">
-        <XQSideSection title="起盘口径" className="vedic-settings-section">参数</XQSideSection>
+        <SidebarSection title="起盘口径" className="vedic-settings-section">参数</SidebarSection>
       </div></aside>}
       stage={<main id="chart-stage" className="pc-astro-wheel-stage bg-xy-surface-raised">盘面</main>}
       details={<aside className="pc-astro-info-stage"><div id="details-pane" className="pc-astro-info-deck" data-workbench-inspector="pane">
-        <XQSideSection title="相位资料" collapsible={false}>判读</XQSideSection>
+        <SidebarSection title="相位资料" collapsible={false}>判读</SidebarSection>
         <Card as="section" size="sm" id="shared-result">
           <SectionHeader titleAs="h3" title="资料简览" />
           <div><KeyValueRow label="起数" value={108} /><KeyValueRow label="止数" value={279} /></div>
@@ -88,7 +88,7 @@ function Controls() {
     <Button id="open-chart-settings" onClick={() => setSettingsMode("chart")}>打开星盘设置</Button>
     <Button id="open-aspects-settings" onClick={() => setSettingsMode("aspects")}>打开相位设置</Button>
     <AstroChartSettings mode={settingsMode} onClose={() => setSettingsMode(null)} />
-  </XQToastProvider>;
+  </AppToastProvider>;
 }
 const info = (element) => {
   if (!element) return null;
@@ -108,8 +108,8 @@ const visibleBackground = (element) => {
   return null;
 };
 const sectionSurface = (pane) => {
-  const group = pane.querySelector(".xq-side-section");
-  return [group, group.querySelector(".xq-side-section-header"), group.querySelector(".xq-side-section-body")].map(visibleBackground);
+  const group = pane.querySelector(".xy-side-section");
+  return [group, group.querySelector(".xy-side-section-header"), group.querySelector(".xy-side-section-body")].map(visibleBackground);
 };
 function inspectorSurfaces() {
   const shared = id("shared-result");
@@ -225,7 +225,7 @@ for (const sheet of Array.from(doc.styleSheets)) for (const rule of Array.from(s
 }
 const reduced = snapshot();
 for (const [rule, text] of mediaRules) rule.media.mediaText = text;
-flushSync(() => root["render"](<XQDrawer open title="命盘设置" aria-label="命盘设置抽屉" onClose={() => {}}><p>内容</p></XQDrawer>));
+flushSync(() => root["render"](<SlideDrawer open title="命盘设置" aria-label="命盘设置抽屉" onClose={() => {}}><p>内容</p></SlideDrawer>));
 await pause(); await pause();
 const popup = doc.querySelector('[data-slot="dialog-popup"], [data-slot="drawer-popup"]');
 const drawer = info(popup);

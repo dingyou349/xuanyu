@@ -1,8 +1,8 @@
-# 玄语 Horosa — 法律与隐私文档体系 / Legal & Privacy
+# 玄语 — 法律与隐私文档体系 / Legal & Privacy
 
-本目录是**玄语 · Horosa（Mobile & Web 跨平台版）**面向最终用户的官方法律与隐私文档体系。
+本目录是**玄语（Mobile & Web 跨平台版）**面向最终用户的官方法律与隐私文档体系。
 
-本项目深度借鉴并遵循上游开源项目 **[星阙 (XingQue)](https://github.com/Horace-Maxwell/Horosa-Web-App-comprehensively-improved-Windows/tree/main/docs/legal)** 的法律与隐私规范，在保持 AGPL-3.0 协议一致性与对原作者崇高敬意的基础上，结合移动端（Tauri / iOS / Android / HarmonyOS）与现代响应式 Web 架构特点进行了针对性合规与细化。
+本项目深度借鉴并遵循上游开源项目 **[星阙 (XingQue)](https://github.com/Horace-Maxwell/Horosa-Windows/tree/main/docs/legal)** 的法律与隐私规范，在保持 AGPL-3.0 协议一致性与对原作者崇高敬意的基础上，结合移动端（Tauri / iOS / Android / HarmonyOS）与现代响应式 Web 架构特点进行了针对性合规与细化。
 
 ---
 
@@ -25,4 +25,5 @@
 3. **学术交流与重大免责**：软件所提供的天象推演、星历排盘、四柱神煞与古典术数结论，**仅供传统文化研习、历史文献考据与休闲娱乐交流使用**，绝不构成任何医学、心理、法律、投资或人生决策建议。
 4. **官方正版与防假冒**：请仅从官方开源发布渠道获取代码与安装包，切勿轻信任何第三方以“破解版”、“VIP商业版”或“代充值”等名义开展的假冒诈骗行为。
 
-- **官方开源仓库**：https://github.com/Horace-Maxwell/Horosa-Web-App-comprehensively-improved-Windows
+- **玄语开源社区仓库**：https://github.com/dingyou349/xuanyu
+- **上游星阙开源仓库**：https://github.com/Horace-Maxwell/Horosa-Windows

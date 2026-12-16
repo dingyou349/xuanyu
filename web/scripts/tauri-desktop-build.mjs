@@ -11,7 +11,6 @@ export function desktopCargoEnvironment(webRoot, env = process.env) {
     ...env,
     CARGO_TARGET_DIR: targetDirectory,
     CARGO_BUILD_BUILD_DIR: targetDirectory,
-    CARGO_INCREMENTAL: env.CARGO_INCREMENTAL || '0',
   };
 }
 
@@ -76,10 +75,10 @@ export function buildDesktop({
     targetDirectory = JSON.parse(metadata.stdout).target_directory;
     if (typeof targetDirectory !== 'string' || !path.isAbsolute(targetDirectory)) throw new Error('invalid target directory');
   } catch {
-    log('构建已完成，但无法确认产物目录；请检查 horosa.exe 的完整性级别。');
+    log('构建已完成，但无法确认产物目录；请检查 xuanyu.exe 的完整性级别。');
     return 1;
   }
-  const executable = path.join(targetDirectory, ...(target ? [target] : []), profile, 'horosa.exe');
+  const executable = path.join(targetDirectory, ...(target ? [target] : []), profile, 'xuanyu.exe');
   if (!fileIsRegular(executable)) {
     log(`构建已完成，但未找到普通文件 ${executable}；请检查产物及其完整性级别。`);
     return 1;

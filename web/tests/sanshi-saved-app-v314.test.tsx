@@ -9,11 +9,11 @@ import { readSanshiWorkspace } from '../src/platform/sanshiCase';
 import * as engine from '../src/platform/sanshi/compute';
 import * as snapshots from '../src/ai/techniqueSnapshots';
 import * as aiExport from '../src/platform/aiExport';
-const base = process.env.HOROSA_MOUNT_TEST_URL;
-beforeAll(() => { if (base) window.HOROSA_API_BASE_URL = base; });
+const base = process.env.XUANYU_MOUNT_TEST_URL;
+beforeAll(() => { if (base) window.XUANYU_API_BASE_URL = base; });
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); snapshots.__resetTechniqueSnapshots(); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); history.replaceState(null, '', '/'); });
-afterAll(() => { delete window.HOROSA_API_BASE_URL; });
+afterAll(() => { delete window.XUANYU_API_BASE_URL; });
 it.runIf(Boolean(base))('keeps a complete same-parameter result across an actual App refresh, then saves that workspace from the top bar', async () => {
   const chart = { kind: 'sanshi', name: '三式刷新合成验收', recordType: 'case', coreVersion: 'test', calculatedAt: '2020-06-01T04:34:56Z',
     params: { date: '2020-06-01', time: '12:34:56', zone: '+08:00', latitude: 30, longitude: 120, gender: 'female', question: '初始问题',
@@ -21,7 +21,7 @@ it.runIf(Boolean(base))('keeps a complete same-parameter result across an actual
   const viewId = 'sanshi-complete-refresh';
   saveWorkbenchView(viewId, { chart, provenance: { origin: 'anonymous' } });
   const route = { page: 'chart', step: 'result', menu: 'sanshi', viewId };
-  history.replaceState({ horosa: route }, '', '/#chart/result/sanshi');
+  history.replaceState({ xuanyu: route }, '', '/#chart/result/sanshi');
   const first = render(<App />);
   await waitFor(() => expect(snapshots.loadTechniqueSnapshot('sanshiunited')?.meta?.sanshiWorkspace).toBeTruthy(), { timeout: 45_000 });
   fireEvent.change(screen.getByLabelText('三式占问'), { target: { value: '刷新必须保留完整三盘' } });
@@ -54,7 +54,7 @@ it.runIf(Boolean(base))('opens AI with the edited inputs while a replacement is 
       gender: 'female', question: '待计算不得用旧正文', options: { timeAlg: 1, taiyiTimeBasis: 'trueSolar', sex: 0 } }, result: {} } as any;
   const viewId = 'sanshi-pending-ai';
   expect(saveWorkbenchView(viewId, { chart, provenance: { origin: 'anonymous' } })).toBe(true);
-  history.replaceState({ horosa: { page: 'chart', step: 'result', menu: 'sanshi', viewId } }, '', '/#chart/result/sanshi');
+  history.replaceState({ xuanyu: { page: 'chart', step: 'result', menu: 'sanshi', viewId } }, '', '/#chart/result/sanshi');
   const first = render(<App />);
   await waitFor(() => expect(readSanshiWorkspace(loadWorkbenchView(viewId, getSession()?.user.id, getSessionGeneration())?.chart)).toBeTruthy(), { timeout: 45_000 });
   first.unmount(); snapshots.__resetTechniqueSnapshots();
@@ -71,10 +71,10 @@ it.runIf(Boolean(base))('opens AI with the edited inputs while a replacement is 
   expect(copied.mock.calls[0][0]).toContain('12:38:56');
   expect(copied.mock.calls[0][0]).not.toContain('【起盘信息】');
   fireEvent.click(within(screen.getByTestId('topbar-actions')).getByRole('button', { name: '问 AI' }));
-  const mountSettings = await screen.findByRole('button', { name: /^挂载设置/ }, { timeout: 30_000 });
-  await waitFor(() => expect(mountSettings).toHaveAccessibleName('挂载设置 (1)'));
+  const mountSettings = await screen.findByRole('button', { name: /^关联设置/ }, { timeout: 30_000 });
+  await waitFor(() => expect(mountSettings).toHaveAccessibleName('关联设置 (1)'));
   fireEvent.click(mountSettings);
-  const preview = within(await screen.findByRole('dialog', { name: '挂载设置' })).getByRole('region', { name: '本轮挂载上下文预览' });
+  const preview = within(await screen.findByRole('dialog', { name: '关联设置' })).getByRole('region', { name: '本轮参考资料预览' });
   await waitFor(() => expect(preview).toHaveTextContent('12:38:56'));
   await waitFor(() => expect(preview).toHaveTextContent('未提供：已存三式完整盘面缺失'));
   expect(preview).not.toHaveTextContent('【起盘信息】');

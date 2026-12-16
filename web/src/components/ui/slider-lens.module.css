@@ -1,0 +1,77 @@
+@layer components {
+.thumbHit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  cursor: grab;
+  outline: none;
+  user-select: none;
+  touch-action: none;
+}
+
+.thumbHit:active {
+  cursor: grabbing;
+}
+
+.thumbLens {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--xy-accent);
+  background: var(--xy-surface-raised);
+  box-shadow: var(--xy-control-shadow-thumb);
+  transition: background-color 140ms var(--xy-ease-press), border-color 140ms var(--xy-ease-press), box-shadow 160ms var(--xy-ease-press);
+  will-change: transform;
+}
+
+.thumbLens::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--xy-accent);
+  transform: translate(-50%, -50%);
+  transition: width 150ms var(--xy-ease-press), height 150ms var(--xy-ease-press), opacity 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .thumbHit:hover .thumbLens {
+    box-shadow: var(--xy-control-shadow-thumb), 0 0 0 4px var(--xy-accent-soft);
+  }
+}
+
+/* Magnifying optical glass lens state on press / drag */
+.thumbLens[data-lens-active="true"] {
+  border-color: color-mix(in srgb, var(--xy-accent) 72%, var(--xy-surface-raised));
+  background: color-mix(in srgb, var(--xy-surface-raised) 36%, transparent);
+  backdrop-filter: blur(2.5px) brightness(1.08) saturate(1.16);
+  -webkit-backdrop-filter: blur(2.5px) brightness(1.08) saturate(1.16);
+  box-shadow:
+    inset 0 1px 1px color-mix(in srgb, var(--xy-text) 18%, transparent),
+    0 6px 18px rgb(0 0 0 / 24%),
+    0 0 0 1px color-mix(in srgb, var(--xy-accent) 34%, transparent);
+}
+
+.thumbLens[data-lens-active="true"]::before {
+  width: 1.5px;
+  height: 9px;
+  border-radius: 999px;
+  opacity: 0.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumbLens,
+  .thumbLens::before {
+    transition: none;
+  }
+}
+}

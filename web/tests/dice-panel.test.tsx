@@ -1,6 +1,6 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { DicePanel } from "../src/renderers/dice/DicePanel";
 import { buildDiceSnapshotText, msg, rollDice } from "../src/platform/dice/index";
 import * as AstroText from "../src/renderers/astroClassical/astroText.js";
@@ -93,7 +93,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  cleanup();
   __resetTechniqueSnapshots();
   delete (window as any).__TAURI_INTERNALS__;
   vi.unstubAllGlobals();
@@ -107,9 +106,9 @@ describe("骰子面板 · 未投掷前", () => {
     expect(screen.queryByLabelText("骰子结果")).toBeNull();
     expect(collectAiSnapshots()).toHaveLength(0);
     const charts = screen.getByLabelText("骰子盘与天象盘");
-    expect(charts.textContent).toContain("未取数");
+    expect(charts.textContent).toContain("暂无数据");
     expect(charts.textContent).toContain("骰子盘");
-    expect(screen.getByLabelText("天象盘未取数").textContent).toContain("缺 ");
+    expect(screen.getByLabelText("天象盘暂无数据").textContent).toContain("缺少 ");
     expect(view.container.textContent).not.toContain("undefined");
   });
 });
@@ -142,15 +141,15 @@ describe("骰子面板 · 投掷（原版抽签段现算）", () => {
     expect(mounted).toHaveLength(1);
     expect(mounted[0].title).toContain("骰子");
     const coreText = buildDiceSnapshotText(
-      { date: "2026-10-17", time: "20:00:00", zone: "+08:00", lon: "未取数", lat: "未取数", tradition: 1 },
+      { date: "2026-10-17", time: "20:00:00", zone: "+08:00", lon: "暂无数据", lat: "暂无数据", tradition: 1 },
       { planet: expected.planet, sign: expected.sign, house: expected.house, diceChart: null, chart: null },
       "明日出行顺利吗",
     );
     expect(mounted[0].text.startsWith(coreText)).toBe(true);
     expect(mounted[0].text).toContain("明日出行顺利吗");
     expect(mounted[0].text).toContain("[骰子结果]");
-    expect(mounted[0].text).toContain("骰子盘未取数");
-    expect(mounted[0].text).toContain("天象盘未取数");
+    expect(mounted[0].text).toContain("骰子盘暂无数据");
+    expect(mounted[0].text).toContain("天象盘暂无数据");
     expect(mounted[0].text).not.toContain("undefined");
   });
 
@@ -169,7 +168,7 @@ describe("骰子面板 · 投掷（原版抽签段现算）", () => {
   it("缺起盘时地：显式未取数，不臆造「此刻」", () => {
     render(<DicePanel random={seededRandom(DRAWS)} />);
     const info = screen.getByLabelText("起盘信息");
-    expect(info.textContent).toContain("未取数");
+    expect(info.textContent).toContain("暂无数据");
     expect(info.textContent).not.toContain("undefined");
     fireEvent.click(screen.getByLabelText("投掷六面骰"));
     expect(screen.getByLabelText("骰子结果")).toBeTruthy();
@@ -201,7 +200,7 @@ describe("骰子面板 · 浏览器 /predict/dice 双通道真实取数", () => 
       tradition: 0, ad: 1,
     });
     const sky = screen.getByLabelText("天象盘");
-    expect(sky.textContent).toContain("骰子盘附带的本命盘");
+    expect(sky.textContent).toContain("骰子盘附带的起占天象盘");
     expect(sky.textContent).not.toContain("calculate_chart");
     // 探针响应的 diceChart 一律丢弃：未投掷前不出现骰子盘。
     expect(screen.queryByLabelText("骰子盘宫位与星体")).toBeNull();
@@ -225,17 +224,17 @@ describe("骰子面板 · 浏览器 /predict/dice 双通道真实取数", () => 
       planet: expected.planet, sign: expected.sign, house: expected.house,
       tradition: 1, ad: 1,
     });
-    expect(screen.queryByLabelText("骰子盘未取数")).toBeNull();
+    expect(screen.queryByLabelText("骰子盘暂无数据")).toBeNull();
   });
 
-  it("探针取数失败：天象盘显式取数失败（带后端真实原因），不画近似盘", async () => {
+  it("探针取数失败：天象盘显式计算暂未完成（带后端真实原因），不画近似盘", async () => {
     fetchMock.mockImplementation(async () => ({
       ok: false,
       status: 400,
       json: async () => ({ code: "INVALID_INPUT", message: "dice: 起盘时间非法" }),
     }));
     render(<DicePanel random={seededRandom(DRAWS)} {...BIRTH} />);
-    const alert = await screen.findByLabelText("天象盘未取数");
+    const alert = await screen.findByLabelText("天象盘暂无数据");
     await waitFor(() => expect(alert.textContent).toContain("dice: 起盘时间非法"));
     expect(screen.queryByLabelText("天象盘宫位与星体")).toBeNull();
   });
@@ -248,12 +247,12 @@ describe("骰子面板 · 浏览器 /predict/dice 双通道真实取数", () => 
     }));
     render(<DicePanel random={seededRandom(DRAWS)} {...BIRTH} />);
     fireEvent.click(screen.getByLabelText("投掷六面骰"));
-    const alert = await screen.findByLabelText("骰子盘未取数");
-    await waitFor(() => expect(alert.textContent).toContain("dice: 缺少 time"));
+    const alert = await screen.findByLabelText("骰子盘暂无数据");
+    await waitFor(() => expect(alert.textContent).toContain("dice:缺少 time"));
     expect(screen.queryByLabelText("骰子盘宫位与星体")).toBeNull();
   });
 
-  it("返回结构不可校验：显式未取数，不画残缺盘", async () => {
+  it("返回结构不可校验：显式暂无数据，不画残缺盘", async () => {
     fetchMock.mockImplementation(async () => ({
       ok: true,
       status: 200,
@@ -265,7 +264,7 @@ describe("骰子面板 · 浏览器 /predict/dice 双通道真实取数", () => 
     }));
     render(<DicePanel random={seededRandom(DRAWS)} {...BIRTH} />);
     fireEvent.click(screen.getByLabelText("投掷六面骰"));
-    const alert = await screen.findByLabelText("骰子盘未取数");
+    const alert = await screen.findByLabelText("骰子盘暂无数据");
     await waitFor(() => expect(alert.textContent).toContain("diceChart 不可用"));
     expect(screen.queryByLabelText("骰子盘宫位与星体")).toBeNull();
   });
@@ -303,7 +302,7 @@ describe("骰子面板 · 天象盘原生 calculate_chart 取数（T2/B1）", ()
     expect(aspects.textContent).toContain("120");
     expect(aspects.textContent).toContain("入相");
     // 未投掷前不臆造骰子盘：显式提示投掷后由 /predict/dice 真算。
-    expect(screen.getByLabelText("骰子盘未取数").textContent).toContain("骰子盘");
+    expect(screen.getByLabelText("骰子盘暂无数据").textContent).toContain("骰子盘");
   });
 
   it("两盘真值写入 AI 快照（天象盘 + /predict/dice 骰子盘）", async () => {
@@ -319,35 +318,35 @@ describe("骰子面板 · 天象盘原生 calculate_chart 取数（T2/B1）", ()
     const text = collectAiSnapshots().find((s) => s.id === "dice.cast")!.text;
     expect(text).toContain("[天象盘宫位与星体]");
     expect(text).toContain("[天象盘相位]");
-    expect(text).toContain("本次起盘星盘");
+    expect(text).toContain("本次起占星盘");
     expect(text).toContain("[骰子盘相位]");
     expect(text).toContain("本次投掷实算");
-    expect(text).not.toContain("骰子盘未取数");
+    expect(text).not.toContain("骰子盘暂无数据");
   });
 
-  it("原生返回结构不完整（缺 12 宫 / 缺 signlon）→ 未取数，不画残缺盘面", async () => {
+  it("原生返回结构不完整（缺 12 宫 / 缺 signlon）→ 暂无数据，不画残缺盘面", async () => {
     nativeInvoke.mockImplementation(async () => ({
       kind: "astrology",
       result: { chart: { objects: [{ id: "Sun", type: "Planet", house: "House1" }], houses: [] } },
     }));
     render(<DicePanel random={seededRandom(DRAWS)} {...BIRTH} />);
-    const alert = await screen.findByLabelText("天象盘未取数");
-    expect(alert.textContent).toMatch(/^未取数：天象盘——/);
+    const alert = await screen.findByLabelText("天象盘暂无数据");
+    expect(alert.textContent).toMatch(/^暂无数据：天象盘——/);
     expect(alert.textContent).toContain("不是 12 宫");
     expect(screen.queryByLabelText("天象盘宫位与星体")).toBeNull();
   });
 
-  it("RPC 失败 → 显式取数失败并带后端真实原因，不画近似盘", async () => {
+  it("RPC 失败 → 显式计算暂未完成并带后端真实原因，不画近似盘", async () => {
     nativeInvoke.mockImplementation(async () => {
       throw new Error("Swiss Ephemeris: ephe/ path not configured");
     });
     render(<DicePanel random={seededRandom(DRAWS)} {...BIRTH} />);
-    const alert = await screen.findByLabelText("天象盘未取数");
-    expect(alert.textContent).toMatch(/^取数失败：天象盘——/);
+    const alert = await screen.findByLabelText("天象盘暂无数据");
+    expect(alert.textContent).toMatch(/^计算暂未完成：天象盘——/);
     expect(alert.textContent).toContain("ephe/ path not configured");
     expect(screen.queryByLabelText("天象盘宫位与星体")).toBeNull();
     // 骰子盘同样不因失败而画任何近似盘
-    expect(screen.getByLabelText("骰子盘未取数")).toBeTruthy();
+    expect(screen.getByLabelText("骰子盘暂无数据")).toBeTruthy();
   });
 
   it("非原生环境：不调 Tauri calculate_chart，改走 /predict/dice 探针取真实天象盘", async () => {

@@ -21,10 +21,10 @@ function entry() {
       .concat([...document.querySelectorAll('link[rel~="stylesheet"][href], link[rel~="modulepreload"][href]')].map(node => node.href));
     let registration;
     function identify(target = registration?.active) {
-      target?.postMessage({type: 'horosa-shell-client', resources});
+      target?.postMessage({type: 'xuanyu-shell-client', resources});
     }
     navigator.serviceWorker.addEventListener('message', event => {
-      if (event.data?.type === 'horosa-shell-identify') identify(event.source);
+      if (event.data?.type === 'xuanyu-shell-identify') identify(event.source);
     });
     navigator.serviceWorker.addEventListener('controllerchange', () => parent.postMessage({type:'controlled', version}, '*'));
     window.addEventListener('message', async event => {
@@ -114,7 +114,7 @@ it.skipIf(!browser)("claims a matching first-install page only after an older un
   await new Promise<void>(resolveListen => server.listen(0, "127.0.0.1", resolveListen));
   const address = server.address();
   if (!address || typeof address === "string") throw Error("No test port");
-  const profile = mkdtempSync(join(tmpdir(), "horosa-first-install-"));
+  const profile = mkdtempSync(join(tmpdir(), "xuanyu-first-install-"));
   try {
     const {stdout} = await execFileAsync(browser!, ["--headless", "--no-first-run", "--no-default-browser-check", "--disable-background-networking", `--user-data-dir=${profile}`, "--dump-dom", `http://127.0.0.1:${address.port}/driver`], {timeout:60000, maxBuffer:2_000_000});
     const encoded = stdout.match(/<output id="result">([^<]+)<\/output>/)?.[1];
@@ -130,6 +130,6 @@ it.skipIf(!browser)("claims a matching first-install page only after an older un
   } finally {
     await new Promise<void>((done, reject) => server.close(error => error ? reject(error) : done()));
     const base = resolve(realpathSync(tmpdir())), actual = resolve(realpathSync(profile));
-    if (actual.startsWith(base + sep) && actual.slice(base.length + 1).startsWith("horosa-first-install-")) rmSync(actual, {recursive:true, force:true});
+    if (actual.startsWith(base + sep) && actual.slice(base.length + 1).startsWith("xuanyu-first-install-")) rmSync(actual, {recursive:true, force:true});
   }
 }, 90000);

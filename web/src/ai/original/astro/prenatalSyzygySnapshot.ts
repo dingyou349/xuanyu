@@ -29,27 +29,54 @@ import {
 	buildMethodNoteLines,
 } from "./astroAiSnapshot";
 
+const listSigns = (AstroConst as { LIST_SIGNS?: string[] }).LIST_SIGNS || [];
+const astroTxtMsg = (AstroText as { AstroTxtMsg?: Record<string, string> }).AstroTxtMsg || {};
+
+interface PrenatalSyzygySolution {
+	type?: string | null;
+	datetime?: string | null;
+	daysBeforeBirth?: unknown;
+	hylegBody?: unknown;
+	hylegSign?: unknown;
+	hylegSignlon?: unknown;
+}
+
+interface PrenatalSyzygyChartObject {
+	id?: unknown;
+	sign?: unknown;
+	signlon?: unknown;
+}
+
+interface PrenatalSyzygyChartPayload {
+	chart?: { objects?: PrenatalSyzygyChartObject[] };
+}
+
 // [Q-185/T-107] 黄经 → { sign, signlon }(摘要卡日月各按自身黄经取座;非法黄经返 null → fmtDegree 出 '-')
-export function signItemOfLon(lon: any): { sign: any; signlon: number } | null {
+export function signItemOfLon(lon: unknown): { sign: string; signlon: number } | null {
 	const n = Number(lon);
 	if (!Number.isFinite(n)) { return null; }
 	const norm = ((n % 360) + 360) % 360;
-	return { sign: (AstroConst as any).LIST_SIGNS[Math.floor(norm / 30)], signlon: norm % 30 };
+	return { sign: listSigns[Math.floor(norm / 30)], signlon: norm % 30 };
 }
 
 const SYZYGY_TYPE_CN: Record<string, string> = { new: '朔（日月合）', full: '望（日月冲）' };
 
-const psBirthHeaderLines = (c: any) => (typeof buildPredictiveBirthHeaderLines === 'function' ? buildPredictiveBirthHeaderLines(c) : []);
-const psCurrentMomentLines = (c: any, x: any[]) => (typeof buildCurrentMomentLines === 'function' ? buildCurrentMomentLines(c, x) : []);
-const psMethodNoteLines = (k: any) => (typeof buildMethodNoteLines === 'function' ? buildMethodNoteLines(k) : []);
-function psName(id: any): string {
+const psBirthHeaderLines = (c: unknown): string[] => (typeof buildPredictiveBirthHeaderLines === 'function' ? buildPredictiveBirthHeaderLines(c) : []);
+const psCurrentMomentLines = (c: unknown, x: unknown[]): string[] => (typeof buildCurrentMomentLines === 'function' ? buildCurrentMomentLines(c, x) : []);
+const psMethodNoteLines = (k: unknown): string[] => (typeof buildMethodNoteLines === 'function' ? buildMethodNoteLines(k) : []);
+function psName(id: unknown): string {
 	if (id === undefined || id === null || id === '') { return '-'; }
-	return (AstroText as any).AstroTxtMsg[id] || `${id}`;
+	const key = String(id);
+	return astroTxtMsg[key] || key;
 }
 
 // 产前朔望快照：syzygy = 原生 prenatal_syzygy 解（type/datetime/daysBeforeBirth/hylegBody/hylegSign/hylegSignlon）；
 // syzygyChart = 以朔望时刻排出的完整盘（原生 calculate_chart 回包，形如 { chart:{objects:[…]} }）。
-export function buildPrenatalSyzygySnapshotText(chartObj: any, syzygy: any, syzygyChart: any): string {
+export function buildPrenatalSyzygySnapshotText(
+	chartObj: unknown,
+	syzygy: PrenatalSyzygySolution | null | undefined,
+	syzygyChart: PrenatalSyzygyChartPayload | null | undefined,
+): string {
 	if (!chartObj) { return ''; }
 	const s = syzygy || null;
 	if (!s || !s.type) { return ''; }
@@ -71,7 +98,7 @@ export function buildPrenatalSyzygySnapshotText(chartObj: any, syzygy: any, syzy
 		lines.push('（以产前朔望时刻为出生时刻、出生地不变排盘。）');
 		lines.push('| 星体 | 星座 | 座内度 |');
 		lines.push('| --- | --- | --- |');
-		objs.forEach((o: any) => {
+		objs.forEach((o) => {
 			if (!o || !o.id) { return; }
 			lines.push(`| ${psName(o.id)} | ${psName(o.sign)} | ${o.signlon !== undefined && o.signlon !== null ? fmtNum(o.signlon, 2) + '°' : '-'} |`);
 		});
@@ -82,7 +109,7 @@ export function buildPrenatalSyzygySnapshotText(chartObj: any, syzygy: any, syzy
 }
 
 // 原版 :82-87（本移植未取数，故此处仅保留供调用方复用；语义逐字）
-export function splitDateTime(s: any): { date: string; time: string } | null {
+export function splitDateTime(s: unknown): { date: string; time: string } | null {
 	const str = `${s || ''}`.trim();
 	if (!str) { return null; }
 	const parts = str.replace('T', ' ').split(' ');

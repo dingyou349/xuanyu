@@ -2,14 +2,12 @@ import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
-
+from _loader import load_script_module
 
 class ServicePackageTests(unittest.TestCase):
     def module(self):
         path = Path(__file__).parents[1] / "package-rust-service.py"
-        spec = importlib.util.spec_from_file_location("package_rust_service", path)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = load_script_module("package_rust_service", path)
         return module
 
     def test_packages_exact_resources_and_licenses_without_overwriting(self):
@@ -38,7 +36,6 @@ class ServicePackageTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.assemble(output, [(source, "../escape")])
             self.assertFalse(output.exists())
-
 
 if __name__ == "__main__":
     unittest.main()

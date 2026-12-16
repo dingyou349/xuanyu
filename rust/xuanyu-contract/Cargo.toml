@@ -1,0 +1,36 @@
+[package]
+name = "xuanyu-contract"
+version = "0.1.0"
+edition = "2021"
+
+# M1 目标位置：只依赖 core/ephe/western/bazi/qimen/qizheng/india 与叶子算法库。
+# 禁止依赖 Tauri 壳、service 或 engine（check-layers 硬门）。
+[dependencies]
+serde = { workspace = true }
+chrono = "0.4.45"
+serde_json = { version = "1.0", features = ["float_roundtrip", "preserve_order", "arbitrary_precision"] }
+unicode-properties = { version = "0.1.5", default-features = false, features = ["general-category"] }
+xuanyu-bazi = { path = "../xuanyu-bazi" }
+xuanyu-core = { path = "../xuanyu-core" }
+xuanyu-ephe = { path = "../xuanyu-ephe" }
+xuanyu-india = { path = "../xuanyu-india" }
+xuanyu-qimen = { path = "../xuanyu-qimen" }
+xuanyu-qizheng = { path = "../xuanyu-qizheng" }
+xuanyu-western = { path = "../xuanyu-western" }
+astrostudycn = { path = "../astrostudycn" }
+kinperchart = { path = "../kinperchart" }
+kinwuzhao = { path = "../kinwuzhao" }
+kintaiyi = { path = "../kintaiyi" }
+kinjinkou = { path = "../kinjinkou" }
+kintieban = { path = "../kintieban" }
+xuanyu-secondary = { path = "../xuanyu-secondary" }
+xuanyu-shusuan = { path = "../xuanyu-shusuan" }
+xuanyu-cnyibu = { path = "../xuanyu-cnyibu" }
+xuanyu-tarot = { path = "../xuanyu-tarot" }
+
+[build-dependencies]
+cc = "1"
+
+[dev-dependencies]
+flate2 = "1.1.10"
+sha2 = "0.10"

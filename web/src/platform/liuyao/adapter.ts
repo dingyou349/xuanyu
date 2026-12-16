@@ -16,6 +16,7 @@ import { Gua8, Gua64, ZiList, getGua64 } from "./GuaConst.js";
 import { littleEndian } from "./helper.js";
 import { yarrowYaoFromRoll } from "./LiuYaoConst.js";
 import { analyzeLiuyao, guaFromLines } from "./liuyaoFacade.js";
+import type { LiuYaoGuFaValue } from "./gufaResult";
 
 export interface LiuyaoNongli {
   /** 年干支（立春口径），如 "乙巳" */
@@ -306,17 +307,110 @@ export function buildAnalysisContext(
   };
 }
 
+export interface LiuyaoYaoItem {
+  pos: number; yin?: boolean | number | null; zhi?: string; wuxing?: string; liuqin?: string;
+  shiYing?: string; moving?: boolean; wangShuai?: string; xunKong?: boolean; voidKind?: string;
+  yuePo?: boolean; ruMu?: boolean; changsheng?: string; anDong?: string; sanCeng?: string[];
+  yuqiStrong?: boolean; fushen?: { pos?: number; zhi?: string; wuxing?: string; liuqin?: string } | null;
+}
+export interface LiuyaoYongShenSlotResult {
+  target?: string; primary?: number | null;
+  candidates?: Array<{ pos: number; score?: number | string; flags?: string[] }>; multiple?: boolean;
+}
+export interface LiuyaoRiYueResult {
+  dayGan?: string; dayZhi?: string; monthGan?: string; monthZhi?: string;
+  perYao: Array<{
+    pos: number; gan?: string; zhi?: string; liuqin?: string;
+    day?: { tags: Array<{ t: string; tone?: string; why?: string }> };
+    month?: { tags: Array<{ t: string; tone?: string; why?: string }> };
+  }>;
+}
+export interface LiuyaoRelatedGuaResult {
+  name?: string; index?: number; settings?: Record<string, unknown>;
+  palaceType?: { palace?: string; type?: string; shi?: number; ying?: number };
+  yaos?: LiuyaoYaoItem[]; gans?: string[]; riYue?: LiuyaoRiYueResult | null;
+  guaShen?: { body?: string; onChart?: boolean } | null;
+  liuShen?: Array<{ pos?: number; liushen?: string }> | null;
+  shenSha?: { shaMap?: Record<string, string[]>; perYao?: Array<{ pos: number; zhi?: string; shensha: string[] }> } | null;
+  fushenAll?: Array<{ pos?: number; zhi?: string; wuxing?: string; liuqin?: string }> | null;
+  shiShen?: { pos?: number; zhi?: string; wuxing?: string; liuqin?: string; mode?: string } | null;
+}
+export interface LiuyaoAnalysisResult {
+  settings?: Record<string, unknown>;
+  gua?: { name?: string; index?: number; value?: number[] };
+  palaceType?: { palace?: string; type?: string; shi?: number; ying?: number } | null;
+  guaXing?: { ben?: string; bian?: string };
+  heHui?: Array<{ type?: string; zhis?: string; wuxing?: string; hasMoving?: boolean }>;
+  yaos?: LiuyaoYaoItem[];
+  guaShen?: { body?: string; onChart?: boolean; holders?: number[] } | null;
+  yongShen?: {
+    key?: string; label?: string; yong?: string; secondary?: string | null; note?: string;
+    roles?: { yuan?: string; ji?: string; chou?: string } | null;
+    located?: Partial<Record<"yong" | "secondary" | "yuan" | "ji" | "chou", LiuyaoYongShenSlotResult | null>>;
+  } | null;
+  dongBian?: {
+    movingCount?: number; bianGua?: { name?: string; index?: number; value?: number[] } | null;
+    moves?: Array<{ pos: number; [key: string]: unknown }>; guaFuYin?: boolean; guaFanYin?: boolean;
+    blindEffects?: Array<{ from: number; to: number; rel: string; toLiuqin: string }>;
+  } | null;
+  shenSha?: { shaMap?: Record<string, string[]>; perYao?: Array<{ pos: number; zhi?: string; shensha: string[] }> } | null;
+  liuShen?: Array<{ pos?: number; liushen?: string }> | null;
+  fushenAll?: Array<{ pos?: number; zhi?: string; wuxing?: string; liuqin?: string }> | null;
+  related?: Partial<Record<"bian" | "hu" | "fu" | "zong" | "cuo", LiuyaoRelatedGuaResult | null>> | null;
+  kongPair?: string; monthKong?: string; env?: Record<string, string>; gans?: string[] | null;
+  riYue?: LiuyaoRiYueResult | null; nayinDay?: { name: string; wuxing: string } | null;
+  shiShen?: { pos?: number; zhi?: string; wuxing?: string; liuqin?: string; mode?: string } | null;
+  yueLiuShenAnn?: Record<string, unknown> | null;
+  shenShaEx?: { perYao?: Array<{ pos: number; zhi?: string; shensha: string[] }> } | null;
+  duanJue?: {
+    anDong?: number[]; chongSan?: number[]; chengGang?: number[]; xinpaiYongLiuqin?: string;
+    jueSheng?: Array<{ pos: number; liuqin?: string; savers: unknown[] }>;
+    heChong?: Array<{ pos: number; liuqin?: string; by?: string; duan?: string }>;
+    suiGuan?: { hits: Array<{ kind: string; pos?: number }>; duan?: string; shaMu?: boolean } | null;
+    zhuGui?: { duan?: string } | null; wuGui?: { duan?: string } | null;
+    mieMo?: { kind?: string; duan?: string; season?: string } | null;
+    xieQi?: Array<{ pos: number; duan?: string }>;
+    suiJinFu?: Array<{ kind: string; from: number; liuqin?: string; notes: string[] }>;
+    feiFu?: Array<{ pos: number; rel?: string; duan?: string; usable?: { usable?: boolean; reasons: string[] } | null }>;
+    jinSuoShi?: Array<{ k: string; on?: boolean }> | null;
+    xinpaiShi?: { score: number | string; grade: string; parts: string[]; note?: string } | null;
+    xinpaiYong?: { score: number | string; grade: string; parts: string[]; note?: string } | null;
+  } | null;
+  gufa?: LiuYaoGuFaValue | null;
+  yingqi?: {
+    rules?: Array<{ rule?: string; targets?: string[]; scope?: string; source?: string; hint?: string }>;
+    byAsk?: Array<{ rule?: string; targets?: string[]; scope?: string; source?: string; hint?: string }>;
+    yongPos?: number;
+  } | null;
+  shiYingRel?: {
+    shiPos: number; yingPos: number; rel: string; bothVoid?: boolean; note: string;
+    shiYao: { zhi: string; wuxing: string; liuqin: string }; yingYao: { zhi: string; wuxing: string; liuqin: string };
+  } | null;
+  guaBianDuan?: { ben: string; bian: string; duan: string } | null;
+  dongTai?: { count: number; tai: string; note: string };
+  jianYao?: Array<{ pos: number; zhi: string; wuxing: string; liuqin: string; moving: boolean; tags: string[] }>;
+  tianshi?: Record<string, unknown> | null;
+  [key: string]: unknown;
+}
+interface LunarLike {
+  getPrevJieQi?: (wholeDay?: boolean) => { getName?: () => string } | null;
+  getPrevJie?: () => { getName?: () => string } | null;
+  getYearInGanZhi: () => string; getYearInGanZhiByLiChun?: () => string;
+  getMonthInGanZhi: () => string; getDayInGanZhi: () => string; getTimeInGanZhi: () => string;
+  getMonth?: () => number; getDay?: () => number;
+}
+
 /** 完整排盘：起卦结果 + 原版分析（装卦/六亲/六神/世应/神煞/动变/断诀/古法/应期/天时）。 */
 export function analyzeLiuyaoCase(
   lines: number[],
   moving: number[],
   nongli: LiuyaoNongli,
   settings?: Record<string, unknown> | null,
-): { ok: boolean; result?: any; context?: LiuyaoAnalysisContext; error?: string } {
+): { ok: boolean; result?: LiuyaoAnalysisResult; context?: LiuyaoAnalysisContext; error?: string } {
   const gua = guaFromLines(lines.map((v) => (v ? 1 : 0)));
   if (!gua) return { ok: false, error: "六爻线值无法组成有效卦" };
   const context = buildAnalysisContext(nongli, settings);
-  const result = analyzeLiuyao(gua, moving || [], context, settings ?? undefined);
+  const result = analyzeLiuyao(gua, moving || [], context, settings ?? undefined) as LiuyaoAnalysisResult | null;
   if (!result || !Array.isArray(result.yaos) || result.yaos.length !== 6) {
     return { ok: false, context, error: "六爻引擎未返回完整六爻装卦" };
   }
@@ -324,7 +418,7 @@ export function analyzeLiuyaoCase(
 }
 
 /** 由 lunar-javascript 的 Lunar 对象构造 nongli（供时间起卦/分析使用）。 */
-export function buildNongliFromLunar(lunar: any): LiuyaoNongli {
+function buildNongliFromLunar(lunar: LunarLike): LiuyaoNongli {
   const prev = lunar?.getPrevJieQi ? lunar.getPrevJieQi(false) : lunar?.getPrevJie ? lunar.getPrevJie() : null;
   return {
     year: lunar.getYearInGanZhi(),

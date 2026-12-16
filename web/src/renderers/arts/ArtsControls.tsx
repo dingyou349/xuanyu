@@ -1,10 +1,10 @@
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { Table as SharedTable } from "@/components/ui/table";
 import {useState,useSyncExternalStore,type ReactNode} from "react";
 import {Button} from "../../components/ui/button";
 import type {Chart} from "../../types";
-import {LiuYaoTimePlace,type LiuYaoTimePlaceValue} from "../liuyao/LiuYaoTimePlace";
+import {TimePlaceControls,type TimePlaceValue} from "../../components/time/TimePlaceControls";
 import {LabSelect} from "../auxiliary/LabControls";
 import {artsBirthParams} from "../../platform/eastasia/input";
 import {civilInputDateKey} from "../../platform/calendar/civilCalendar";
@@ -20,37 +20,44 @@ export function useArtsGlobals(){
   return useSyncExternalStore(subscribeAuxiliaryLabSettings,
     ()=>JSON.stringify(auxiliaryLabSettingsFingerprint(["transformchart"])),()=>"");
 }
-export function useArtsSource(chart:Chart,onRecalculate?:(params:Record<string,any>)=>void){
+export type ArtsParamsRecord = Record<string, unknown>;
+export function useArtsSource(chart:Chart,onRecalculate?:(params:ArtsParamsRecord)=>void){
   const key=sourceSignature(chart);
-  const [local,setLocal]=useState<{key:string;params:Record<string,any>}|null>(null);
-  const params=local?.key===key?local.params:chart.params;
-  const effective={...chart,params} as Chart;
+  const [local,setLocal]=useState<{key:string;params:ArtsParamsRecord}|null>(null);
+  const params:ArtsParamsRecord=local?.key===key?local.params:(chart.params as unknown as ArtsParamsRecord);
+  const effective={...chart,params} as unknown as Chart;
   const sourceKey=sourceSignature(effective);
   const [error,setError]=useState("");
-  const commit=(patch:Record<string,any>)=>{
+  const commit=(patch:ArtsParamsRecord)=>{
     const next=artsBirthParams({...params,...patch});
     if(!next){setError("请选择有效的出生日期、时间、时区与地点。");return;}
     setError("");
     const values={...params,...next,latitude:next.lat,longitude:next.lon,gender:next.gender===0?"female":"male"};
-    const payload={...values,options:{...params.options,...patch,ad:next.ad,lat:next.lat,lon:next.lon}};
+    const baseOptions=params.options&&typeof params.options==="object"&&!Array.isArray(params.options)?(params.options as ArtsParamsRecord):{};
+    const payload={...values,options:{...baseOptions,...patch,ad:next.ad,lat:next.lat,lon:next.lon}};
     if(onRecalculate)onRecalculate(payload);else setLocal({key,params:payload});
   };
   return {chart:effective,params,sourceKey,error,commit};
 }
-function placeOf(params:Record<string,any>):LiuYaoTimePlaceValue{
-  return {date:civilInputDateKey(params.date,params.ad),time:params.time??"",zone:params.zone??"",
-    latitude:params.latitude??params.lat,longitude:params.longitude??params.lon,cityName:params.cityName??params.place??""};
+function coordOf(value:unknown):string|number|undefined{
+  return typeof value==="number"||typeof value==="string"?value:undefined;
 }
-export function ArtsSourceControls({label,params,commit,error,gender=false}:{label:string;params:Record<string,any>;commit:(p:Record<string,any>)=>void;error:string;gender?:boolean}){
-  const key=JSON.stringify(params),[draft,setDraft]=useState<{key:string;value:LiuYaoTimePlaceValue}|null>(null);
+function placeOf(params:ArtsParamsRecord):TimePlaceValue{
+  return {date:civilInputDateKey(typeof params.date==="string"?params.date:"",typeof params.ad==="number"?params.ad:undefined),
+    time:typeof params.time==="string"?params.time:"",zone:typeof params.zone==="string"?params.zone:"",
+    latitude:coordOf(params.latitude??params.lat),longitude:coordOf(params.longitude??params.lon),
+    cityName:typeof params.cityName==="string"?params.cityName:typeof params.place==="string"?params.place:""};
+}
+export function ArtsSourceControls({label,params,commit,error,gender=false}:{label:string;params:ArtsParamsRecord;commit:(p:ArtsParamsRecord)=>void;error:string;gender?:boolean}){
+  const key=JSON.stringify(params),[draft,setDraft]=useState<{key:string;value:TimePlaceValue}|null>(null);
   const value=draft?.key===key?draft.value:placeOf(params);
-  const changeTimePlace=(next:LiuYaoTimePlaceValue)=>{
+  const changeTimePlace=(next:TimePlaceValue)=>{
     setDraft({key,value:next});
     commit({date:next.date,time:next.time,zone:next.zone,ad:next.date.startsWith("-")?-1:1,
       lat:next.latitude,latitude:next.latitude,lon:next.longitude,longitude:next.longitude,cityName:next.cityName,place:next.cityName});
   };
   return <>
-    <LiuYaoTimePlace label={label} value={value} referenceView className="arts-time-place" onChange={changeTimePlace} onApply={changeTimePlace}/>
+    <TimePlaceControls label={label} value={value} referenceView className="arts-time-place" onChange={changeTimePlace} onApply={changeTimePlace}/>
     {gender&&<ArtsSelect label="性别" value={artsBirthParams(params)?.gender===0?"0":"1"} choices={[["1","男"],["0","女"]]} onChange={value=>commit({gender:value==="0"?"female":"male"})}/>}
     <ResultFeedback error={error} />
   </>;

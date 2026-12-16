@@ -5,7 +5,7 @@ import responses from '../../pc-contract/fixtures/source-responses.json';
 import complete from '../../pc-contract/fixtures/complete-natal.json';
 import timestamps from '../../pc-contract/fixtures/timestamps.json';
 import { isPcChart, validatePcChart, validatePcOperation, validatePcOperationResult } from '../src/pc/contract';
-import { encodePcContext } from '../src/pc/codec';
+import { encodePcContext } from '../../pc-contract/codec';
 
 describe('shared required and optional natal preferences', () => {
   it('accepts existing seven-key archives and all eleven source-backed keys without changing bytes', () => {

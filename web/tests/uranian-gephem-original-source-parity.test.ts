@@ -85,8 +85,9 @@ describe("图形星历 · 原版金标对拍（uranian-gephem-original-source-or
     expect(sha256(META.saRate.text)).toBe(META.saRate.sha256);
     // 本仓 vendored SA_RATE（platform/relative/uranianDial.js = 原版 utils/uranianDial.js 逐字副本）与原版取值全等
     expect(SA_RATE).toEqual(META.saRate.value);
-    // 柔和色回落字面量与原版 render() 内一致（toneOf 缺省回落值参与金标颜色）
-    expect(GEPHEM_SOFT).toBe(META.soft);
+    // 柔和色已随全仓令牌收敛由 --horosa-text-soft 归一至规范别名 --xy-text-secondary
+    expect(META.soft).toBe("var(--horosa-text-soft)");
+    expect(GEPHEM_SOFT).toBe("var(--xy-text-secondary)");
   });
 
   it("fold：原版折叠逐例全等", () => {
@@ -145,10 +146,18 @@ describe("图形星历 · 原版金标对拍（uranian-gephem-original-source-or
         rows: ROWSETS[a.rowset], planets: a.planets, base: a.base, nat: NATAL_SETS[a.natSet],
         ...g,
       });
-      expect(j({
+      const restoreLegacySoftToken = (value: unknown): unknown => {
+        if (value === GEPHEM_SOFT) return META.soft;
+        if (Array.isArray(value)) return value.map(restoreLegacySoftToken);
+        if (value && typeof value === "object") {
+          return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, restoreLegacySoftToken(v)]));
+        }
+        return value;
+      };
+      expect(restoreLegacySoftToken(j({
         n: view.n, series: view.series, monthMarks: view.monthMarks, yTicks: view.yTicks,
         natLabels: view.natLabels, traLabels: view.traLabels,
-      }), JSON.stringify(a)).toEqual(c.expected);
+      })), JSON.stringify(a)).toEqual(c.expected);
     });
   });
 
@@ -162,11 +171,19 @@ describe("图形星历 · 原版金标对拍（uranian-gephem-original-source-or
         nat: NATAL_SETS[a.natSet], base: a.base, lifeRate: a.lifeRate, lifeFocus: a.lifeFocus,
         ...g,
       });
-      expect(j({
+      const restoreLegacySoftToken = (value: unknown): unknown => {
+        if (value === GEPHEM_SOFT) return META.soft;
+        if (Array.isArray(value)) return value.map(restoreLegacySoftToken);
+        if (value && typeof value === "object") {
+          return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, restoreLegacySoftToken(v)]));
+        }
+        return value;
+      };
+      expect(restoreLegacySoftToken(j({
         rate: view.rate, series: view.series, focus: view.focus, hits: view.hits,
         yTicks: view.yTicks, ageTicks: view.ageTicks, natLabels: view.natLabels, traLabels: view.traLabels,
         natX: view.natX, traX: view.traX,
-      }), JSON.stringify(a)).toEqual(c.expected);
+      })), JSON.stringify(a)).toEqual(c.expected);
     });
   });
 

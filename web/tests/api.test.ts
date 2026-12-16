@@ -29,7 +29,7 @@ it("public transport rejects private and nonmatching routes before dispatch", as
     ["/health", "POST"],
     ["/charts/calculate/", "POST"],
   ])
-    await expect(transport.publicApi(path, method)).rejects.toThrow(/公开/);
+    await expect(transport.publicApi(path, method)).rejects.toThrow(/暂不支持/);
   expect(fetcher).not.toHaveBeenCalled();
 });
 it("cloud conflict carries status and code", async () => {
@@ -102,4 +102,88 @@ it('does not let the offline fallback mask a JSON upstream error', async () => {
   await expect(
     transport.publicApi('/charts/calculate', 'POST', { kind: 'bazi', name: 'x', params: {} }),
   ).rejects.toMatchObject({ name: 'ApiError', status: 502, code: 'CORE_DOWN' });
+});
+
+it('auto-wakes the local backend and retries india calculation after transient 502/503 or proxy refusal', async () => {
+  for (const firstFailure of [
+    () => Response.json({ code: 'LOCAL_BACKEND_UNAVAILABLE', message: '本地计算服务未就绪，请重试。' }, { status: 503 }),
+    () => Response.json({ code: 'BACKEND_UNAVAILABLE', message: '后端服务暂不可用' }, { status: 502 }),
+    () => new Response('Error: connect ECONNREFUSED 127.0.0.1:8092', { status: 502, headers: { 'content-type': 'text/plain' } }),
+  ]) {
+    let calcAttempts = 0;
+    let wakeCalls = 0;
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (String(url).includes('/__xuanyu/local-backend')) {
+        wakeCalls++;
+        expect(String(url)).toContain('wait=1');
+        expect(String(url)).toContain('force=1');
+        return Response.json({ service: 'xuanyu-local-backend', status: 'ready' });
+      }
+      calcAttempts++;
+      if (calcAttempts === 1) return firstFailure();
+      return Response.json({ kind: 'india', name: 'Jyotish', result: { chart: {}, jyotish: {} } });
+    });
+
+    const chart: any = await transport.publicApi('/charts/calculate', 'POST', {
+      kind: 'india',
+      name: 'Jyotish',
+      params: { date: '1990-01-01', time: '12:00:00', zone: '+08:00', latitude: 30, longitude: 120 },
+    });
+    expect(chart.kind).toBe('india');
+    expect(wakeCalls).toBe(1);
+    expect(calcAttempts).toBe(2);
+  }
+});
+
+it('reports local backend unavailability truthfully for india instead of misleading offline-mode text on localhost', async () => {
+  vi.stubGlobal('fetch', async (url: string) => {
+    if (String(url).includes('/__xuanyu/local-backend')) {
+      return Response.json({ service: 'xuanyu-local-backend', status: 'unavailable' });
+    }
+    return Response.json({ code: 'LOCAL_BACKEND_UNAVAILABLE', message: '本地计算服务未就绪，请重试。' }, { status: 503 });
+  });
+  await expect(
+    transport.publicApi('/charts/calculate', 'POST', {
+      kind: 'india',
+      name: 'Jyotish',
+      params: { date: '1990-01-01', time: '12:00:00', zone: '+08:00', latitude: 30, longitude: 120 },
+    }),
+  ).rejects.toMatchObject({ name: 'ApiError', status: 503, code: 'LOCAL_BACKEND_UNAVAILABLE' });
+
+  // When the local loopback host itself is stopped while online, explain local service startup instead of blaming offline mode.
+  vi.stubGlobal('fetch', async () => { throw new TypeError('Failed to fetch'); });
+  await expect(
+    transport.publicApi('/charts/calculate', 'POST', {
+      kind: 'india',
+      name: 'Jyotish',
+      params: { date: '1990-01-01', time: '12:00:00', zone: '+08:00', latitude: 30, longitude: 120 },
+    }),
+  ).rejects.toThrow(/本地计算服务未启动|pnpm dev:web/);
+});
+
+it("skips local calculation backend status probes when browser WASM calculation is active", async () => {
+  vi.resetModules();
+  delete window.XUANYU_API_BASE_URL;
+  vi.stubEnv("VITE_API_BASE_URL", "");
+  vi.stubGlobal("__XUANYU_BROWSER_CALCULATION__", { wasm: { url: "engine/test.wasm" }, ephemeris: [] });
+  const fetcher = vi.fn(async (url: string) => {
+    if (String(url).includes("storage=1")) {
+      return Response.json({ service: "xuanyu-local-backend", status: "unmanaged" });
+    }
+    return Response.json({ service: "xuanyu-local-backend", status: "unavailable" });
+  });
+  vi.stubGlobal("fetch", fetcher);
+  try {
+    const statusApi = await import("../src/platform/localBackendStatus");
+    expect(await statusApi.readLocalBackendStatus(new AbortController().signal)).toBeNull();
+    expect(await statusApi.wakeLocalBackend(new AbortController().signal)).toBeNull();
+    expect(fetcher).not.toHaveBeenCalled();
+
+    expect(await statusApi.readBrowserStorageBackendStatus(new AbortController().signal)).toBe("unmanaged");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain("/__xuanyu/local-backend?storage=1&wait=1");
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
 });

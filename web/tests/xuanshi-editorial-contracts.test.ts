@@ -48,7 +48,7 @@ describe("玄学史编辑层 = 原版 editorial.sqlite 真实抽取", () => {
     expect(channels.map((c: any) => c.slug)).toEqual([
       "today", "figures", "techniques", "celestial", "stories", "dynasties",
     ]);
-    expect(channels.find((c: any) => c.slug === "stories").story_count).toBe(30);
+    expect(channels.find((c: any) => c.slug === "stories")?.story_count).toBe(30);
     // 每个频道带原版子查询的已发布故事数（真实计数，不是 0 占位）
     for (const c of channels as any[]) {
       expect(typeof c.story_count).toBe("number");
@@ -75,7 +75,7 @@ describe("玄学史编辑层 = 原版 editorial.sqlite 真实抽取", () => {
     const ok = await executeSql("SELECT * FROM xuanxue_event LIMIT 5", [], "public");
     expect(Array.isArray(ok.rows)).toBe(true);
     // 不支持的查询必须抛错，而不是返回 {status:"ok"}
-    await expect(executeSql("SELECT COUNT(*) FROM translation", [], "editorial")).rejects.toThrow(/未随包数据库|虚拟 SQLite|SQLite 引擎不可用/);
+    await expect(executeSql("SELECT COUNT(*) FROM translation", [], "editorial")).rejects.toThrow(/不支持该查询|暂不可用/);
     const state = getWasmSqliteState();
     expect(state.activeDatabases.join(",")).toContain("virtual:");
     expect(state.activeDatabases.join(",")).not.toContain("public_data.sqlite");

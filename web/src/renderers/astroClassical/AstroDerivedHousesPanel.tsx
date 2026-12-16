@@ -4,7 +4,16 @@ import { astroSymbol, SmallTable } from "./AstroExtraCommon";
 import { SIGNS } from "./signs.js";
 import { chartIdOfKey } from "./dispositorChain.js";
 import { deriveDerivedHouseRows } from "./astroClassicalDerived.js";
-import { ClassicalBlock, GOLD, MUTED, BORDER } from "./classicalCommon";
+import { ClassicalBlock, type ClassicalChartObject, GOLD, MUTED, BORDER } from "./classicalCommon";
+
+interface DerivedHouseRow {
+  k: number;
+  topic: string;
+  origin: number;
+  sign?: string;
+  planets?: string[];
+  ruler?: string;
+}
 
 /**
  * 派生宫 · 转宫 Derived Houses（components/astro/AstroDerivedHouses.js 的面板移植）。
@@ -16,17 +25,18 @@ const sn = (s: string) => (s ? (SIGNS[String(s).toLowerCase()] && SIGNS[String(s
 const symKey = (k: string) => astroSymbol(chartIdOfKey(k) || k);
 const PRESETS = [{ b: 1, label: "本命(命1)" }, { b: 4, label: "父母(田4)" }, { b: 7, label: "伴侣(夫7)" }, { b: 5, label: "子女(子5)" }, { b: 10, label: "事业(官10)" }];
 
-export function AstroDerivedHousesPanel({ value }: { value: any }) {
+export function AstroDerivedHousesPanel({ value }: { value: ClassicalChartObject | null | undefined }) {
   const [base, setBase] = useState(1);
   if (!value || !value.chart) {
     return (
       <ClassicalBlock title={<span>派生宫 · 转宫 <span style={{ opacity: 0.6, fontWeight: 400 }}>Derived Houses</span></span>}>
-        <div style={{ fontSize: 12, opacity: 0.72, padding: "4px 0" }}>未取数：本命盘（chart）</div>
+        <div style={{ fontSize: 12, opacity: 0.72, padding: "4px 0" }}>暂无数据：请先完成本命排盘</div>
       </ClassicalBlock>
     );
   }
-  const { rows, isWhole } = deriveDerivedHouseRows(value, base);
-  const hasData = rows.some((r: any) => r.sign || (r.planets && r.planets.length));
+  const { rows: rawRows, isWhole } = deriveDerivedHouseRows(value, base) as { rows: DerivedHouseRow[]; isWhole: boolean };
+  const rows = rawRows;
+  const hasData = rows.some((r) => r.sign || (r.planets && r.planets.length));
   return (
     <ClassicalBlock title={<span>派生宫 · 转宫 <span style={{ opacity: 0.6, fontWeight: 400 }}>Derived Houses</span></span>}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 6 }}>
@@ -48,20 +58,20 @@ export function AstroDerivedHousesPanel({ value }: { value: any }) {
         {isWhole ? "" : "　※ 转宫为整宫制技法，当前非整宫制下仅作话题参考。"}
       </div>
       {hasData ? (
-        <SmallTable
+        <SmallTable<DerivedHouseRow>
           scrollX
-          rowKey={(r: any) => r.k}
+          rowKey={(r) => r.k}
           rows={rows}
           columns={[
-            { key: "k", title: "派生宫", render: (v: any, r: any) => `${v}·${r.topic}` },
-            { key: "origin", title: "原宫", render: (v: any) => `${v}宫` },
-            { key: "sign", title: "星座", render: (v: any) => sn(v) },
-            { key: "planets", title: "落星", render: (v: any) => (v && v.length ? v.map((id: string, i: number) => <span key={i} style={{ marginRight: 2 }}>{symKey(id)}</span>) : "-") },
-            { key: "ruler", title: "宫主", render: (v: any) => (v ? symKey(v) : "-") },
+            { key: "k", title: "派生宫", render: (v, r) => `${String(v)}·${r.topic}` },
+            { key: "origin", title: "原宫", render: (v) => `${String(v)}宫` },
+            { key: "sign", title: "星座", render: (v) => sn(typeof v === "string" ? v : "") },
+            { key: "planets", title: "落星", render: (v) => (Array.isArray(v) && v.length ? v.map((id: string, i: number) => <span key={i} style={{ marginRight: 2 }}>{symKey(id)}</span>) : "-") },
+            { key: "ruler", title: "宫主", render: (v) => (typeof v === "string" && v ? symKey(v) : "-") },
           ]}
         />
       ) : (
-        <div style={{ fontSize: 12, opacity: 0.72, padding: "4px 0" }}>未取数：本命盘 houses（派生宫无从起算）</div>
+        <div style={{ fontSize: 12, opacity: 0.72, padding: "4px 0" }}>暂无数据：缺少宫位数据，派生宫无从起算</div>
       )}
     </ClassicalBlock>
   );

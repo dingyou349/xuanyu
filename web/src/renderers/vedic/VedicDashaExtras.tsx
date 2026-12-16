@@ -1,25 +1,24 @@
-import { INFO_CARD } from "@/components/shared/surfaces";
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { Table as SharedTable } from "@/components/ui/table";
 import React, { useState } from 'react';
-import { Card as SharedCard } from '../../components/ui/card';
-import { SectionHeader } from '../../components/shared/SectionHeader';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button as ShadcnButton } from '@/components/ui/button';
+import { VedicInfoCard as Card } from './vedicChartShared';
 import { SIGN_EN_NAMES, SIGN_NAMES } from './vedicConstants';
 import { dashaBirthClock } from './vedicDashaHelper';
 import { civilPartsFromWallMs } from '../../platform/calendar/civilCalendar';
+import {
+  asRecord,
+  asRecordArray,
+  asString,
+  type VedicFields,
+  type VedicRecalculateHandler,
+  type VedicRecord,
+} from './vedicTypes';
 
 const SIGNS: Record<string, string> = Object.fromEntries(Object.entries(SIGN_EN_NAMES).map(([i, s]) => [s, SIGN_NAMES[Number(i)]]));
 const sign = (value: unknown) => typeof value === 'string' ? (SIGNS[value] || value) : '—';
 const val = (value: unknown) => value === null || value === undefined ? '—' : String(value);
-
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
-  return <SharedCard as="section" size="sm" variant="default" className={`${INFO_CARD} horosa-info-card`}>
-    <SectionHeader title={title} titleAs="h3" className="horosa-info-card-title" />
-    {children}
-  </SharedCard>;
-}
 
 const RASI = [
   ['narayana', 'Narayana 座位大运'], ['lagnaKendradi', 'Lagna Kendrādi 大运'], ['sudasa', 'Sudaśā（Sree Lagna）'],
@@ -30,91 +29,119 @@ const RASI = [
 ] as const;
 
 export function VedicDashaExtras({ jyotish, birthDate, birthTime, birthZone, chartParams, yearLength, onRecalculate }: {
-  jyotish: any; birthDate: string; birthTime: string; birthZone?: unknown; chartParams?: Record<string, any>; yearLength: number;
-  onRecalculate?: (patch: Record<string, any>) => void;
+  jyotish: unknown; birthDate: string; birthTime: string; birthZone?: unknown; chartParams?: VedicFields; yearLength: number;
+  onRecalculate?: VedicRecalculateHandler;
 }) {
-  const natural = jyotish?.dasha?.naisargika;
-  const mula = jyotish?.dasha?.mula;
-  const sudarshana = jyotish?.dasha?.sudarshanaChakra;
-  const ayu = jyotish?.ayurdaya;
-  const final = jyotish?.ayurdayaFinal;
-  const rasi = jyotish?.rasiDasha;
-  const risk = jyotish?.sensitivePoints?.deathIndicators;
+  const root = asRecord(jyotish);
+  const dasha = asRecord(root?.dasha);
+  const natural = asRecord(dasha?.naisargika);
+  const mula = asRecord(dasha?.mula);
+  const sudarshana = asRecord(dasha?.sudarshanaChakra);
+  const ayu = asRecord(root?.ayurdaya);
+  const ayuPindayu = asRecord(ayu?.pindayu);
+  const ayuNisargayu = asRecord(ayu?.nisargayu);
+  const ayuAmsayu = asRecord(ayu?.amsayu);
+  const ayuHarana = asRecord(ayu?.harana);
+  const ayuHaranaNisarga = asRecord(ayu?.haranaNisarga);
+  const final = asRecord(root?.ayurdayaFinal);
+  const finalMethodSelection = asRecord(final?.methodSelection);
+  const finalSelected = asRecord(final?.selectedFinal);
+  const finalAyuClass = asRecord(final?.ayuClass);
+  const finalMaraka = asRecord(final?.maraka);
+  const rasi = asRecord(root?.rasiDasha);
+  const rasiParyaya = asRecord(rasi?.paryaya);
+  const sensitivePoints = asRecord(root?.sensitivePoints);
+  const risk = asRecord(sensitivePoints?.deathIndicators);
+  const riskDrekkana = asRecord(risk?.drekkana22);
+  const riskNavMoon = asRecord(risk?.navamsa64FromMoon);
+  const riskNavLagna = asRecord(risk?.navamsa64FromLagna);
   const [showRisk, setShowRisk] = useState(false);
   const birth = dashaBirthClock(birthDate, birthTime, birthZone ?? chartParams?.zone);
   const days = Number.isFinite(yearLength) && yearLength > 0 ? yearLength : 365.25;
   const dateYear = (years: number) => birth ? civilPartsFromWallMs(birth.timestamp + years * days * 86400000 + birth.offset * 60000)?.year ?? null : null;
   const age = birth ? (Date.now() - birth.timestamp) / (days * 86400000) : null;
-  const cards: Array<[string, string, any]> = RASI.map(([key, title]) => [key, title, rasi?.[key]]);
-  cards.push(['charaParyaya', 'Chara Paryāya 二轮', rasi?.paryaya?.charaParyaya], ['sthiraParyaya', 'Sthira Paryāya 二轮', rasi?.paryaya?.sthiraParyaya]);
-  return <div className="horosa-india-stack">
-    {natural?.available && Array.isArray(natural.periods) && <Card title="Naisargika 自然大运">
-      <SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="horosa-india-shad-table"><thead><tr><th>曜</th><th>年</th><th>年龄段</th><th>起 → 止</th></tr></thead><tbody>
-        {natural.periods.map((p: any, i: number) => <tr key={`${p.planet}-${i}`}><td>{val(p.planetCN ?? p.planet)}</td><td>{val(p.years)}</td><td>{val(p.startAge)}–{val(p.endAge)}</td><td>{val(p.start)} → {val(p.end)}</td></tr>)}
+  const cards: Array<[string, string, VedicRecord | null]> = RASI.map(([key, title]) => [key, title, asRecord(rasi?.[key])]);
+  cards.push(
+    ['charaParyaya', 'Chara Paryāya 二轮', asRecord(rasiParyaya?.charaParyaya)],
+    ['sthiraParyaya', 'Sthira Paryāya 二轮', asRecord(rasiParyaya?.sthiraParyaya)],
+  );
+  const mulaMahadashas = asRecordArray(mula?.mahadashas);
+  const mulaRound2 = mulaMahadashas.filter((q) => q.round === 2);
+  const haranaBlocks: Array<[string, VedicRecord | null]> = [
+    ['Piṇḍāyu', ayuHarana],
+    ['Nisargāyu', ayuHaranaNisarga],
+  ];
+  return <div className="xuanyu-india-stack">
+    {Boolean(natural?.available) && Array.isArray(natural?.periods) && <Card title="Naisargika 自然大运">
+      <SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="xuanyu-india-shad-table"><thead><tr><th>曜</th><th>年</th><th>年龄段</th><th>起 → 止</th></tr></thead><tbody>
+        {asRecordArray(natural.periods).map((p, i) => <tr key={`${String(p.planet ?? '')}-${i}`}><td>{val(p.planetCN ?? p.planet)}</td><td>{val(p.years)}</td><td>{val(p.startAge)}–{val(p.endAge)}</td><td>{val(p.start)} → {val(p.end)}</td></tr>)}
       </tbody></SharedTable>
     </Card>}
-    {ayu?.available && ayu.pindayu && <Card title="Āyurdāya 寿命 · Piṇḍāyu 基础（未施减）">
-      <div className="horosa-info-row"><span>基础年</span><strong>{val(ayu.pindayu.baseYears)} 年</strong></div>
-      {Array.isArray(ayu.pindayu.contributions) && <SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="horosa-india-shad-table"><thead><tr><th>曜</th><th>满寿</th><th>距落陷°</th><th>贡献年</th></tr></thead><tbody>
-        {ayu.pindayu.contributions.map((row: any, i: number) => <tr key={`${row.planet}-${i}`}><td>{val(row.planetCN)}</td><td>{val(row.fullYears)}</td><td>{typeof row.arcFromDebil === 'number' ? Math.round(row.arcFromDebil) : '—'}</td><td>{val(row.years)}</td></tr>)}
+    {Boolean(ayu?.available) && ayuPindayu && <Card title="Āyurdāya 寿命 · Piṇḍāyu 基础（未施减）">
+      <div className="xuanyu-info-row"><span>基础年</span><strong>{val(ayuPindayu.baseYears)} 年</strong></div>
+      {Array.isArray(ayuPindayu.contributions) && <SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="xuanyu-india-shad-table"><thead><tr><th>曜</th><th>满寿</th><th>距落陷°</th><th>贡献年</th></tr></thead><tbody>
+        {asRecordArray(ayuPindayu.contributions).map((row, i) => <tr key={`${String(row.planet ?? '')}-${i}`}><td>{val(row.planetCN)}</td><td>{val(row.fullYears)}</td><td>{typeof row.arcFromDebil === 'number' ? Math.round(row.arcFromDebil) : '—'}</td><td>{val(row.years)}</td></tr>)}
       </tbody></SharedTable>}
-      {ayu.nisargayu?.naturalYears && <p>Nisargāyu：{ayu.nisargayu.naturalYears.map((p: any) => `${p.planetCN}${p.years}`).join(' ')}</p>}
-      {ayu.amsayu && <p>Aṁśāyu：{val(ayu.amsayu.baseYears)} 年 {Array.isArray(ayu.amsayu.bharanaVariants) && ayu.amsayu.bharanaVariants.map((p: any) => `${p.label} ${p.baseYears}`).join(' · ')}</p>}
-      {ayu.methodSelection && <p className="horosa-india-card-note">{ayu.methodSelection}</p>}
-      {ayu.haranaNote && <p className="horosa-india-card-note">{ayu.haranaNote}</p>}
+      {Array.isArray(ayuNisargayu?.naturalYears) && <p>Nisargāyu：{asRecordArray(ayuNisargayu.naturalYears).map((p) => `${String(p.planetCN ?? '')}${String(p.years ?? '')}`).join(' ')}</p>}
+      {ayuAmsayu && <p>Aṁśāyu：{val(ayuAmsayu.baseYears)} 年 {Array.isArray(ayuAmsayu.bharanaVariants) && asRecordArray(ayuAmsayu.bharanaVariants).map((p) => `${String(p.label ?? '')} ${String(p.baseYears ?? '')}`).join(' · ')}</p>}
+      {Boolean(ayu?.methodSelection) && <p className="xuanyu-india-card-note">{val(ayu?.methodSelection)}</p>}
+      {Boolean(ayu?.haranaNote) && <p className="xuanyu-india-card-note">{val(ayu?.haranaNote)}</p>}
     </Card>}
-    {ayu?.harana?.available && <Card title="Āyurdāya · haraṇa 减算">
-      {[['Piṇḍāyu', ayu.harana], ['Nisargāyu', ayu.haranaNisarga]].map(([label, block]: any) => Array.isArray(block?.profiles) && <div key={label}>
-        <strong>{label}</strong>{block.profiles.map((p: any) => <div className="horosa-info-row" key={p.key}><span>{p.label}</span><strong>{val(p.savanaYears)} Savana · {val(p.solarYears)} 太阳年</strong></div>)}
+    {Boolean(ayuHarana?.available) && <Card title="Āyurdāya · haraṇa 减算">
+      {haranaBlocks.map(([label, block]) => Array.isArray(block?.profiles) && <div key={label}>
+        <strong>{label}</strong>{asRecordArray(block.profiles).map((p) => <div className="xuanyu-info-row" key={String(p.key ?? '')}><span>{val(p.label)}</span><strong>{val(p.savanaYears)} Savana · {val(p.solarYears)} 太阳年</strong></div>)}
       </div>)}
-      {Array.isArray(ayu.harana.planets) && <SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="horosa-india-shad-table"><thead><tr><th>曜</th><th>基础</th><th>敌 / 合</th><th>宫</th><th>Chakra</th><th>减后</th></tr></thead><tbody>
-        {ayu.harana.planets.map((p: any) => <tr key={p.planet}><td>{val(p.planetCN)}</td><td>{val(p.baseYears)}</td><td>{`${p.enemySign ? '敌' : ''}${p.combust ? '合' : ''}` || '—'}</td><td>{val(p.house)}</td><td>{val(p.chakrapata)}</td><td>{val(p.reducedYears)}</td></tr>)}
+      {Array.isArray(ayuHarana?.planets) && <SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="xuanyu-india-shad-table"><thead><tr><th>曜</th><th>基础</th><th>敌 / 合</th><th>宫</th><th>Chakra</th><th>减后</th></tr></thead><tbody>
+        {asRecordArray(ayuHarana.planets).map((p) => <tr key={String(p.planet ?? '')}><td>{val(p.planetCN)}</td><td>{val(p.baseYears)}</td><td>{`${p.enemySign ? '敌' : ''}${p.combust ? '合' : ''}` || '—'}</td><td>{val(p.house)}</td><td>{val(p.chakrapata)}</td><td>{val(p.reducedYears)}</td></tr>)}
       </tbody></SharedTable>}
-      <p className="horosa-india-card-note">Lagna Āyu {val(ayu.harana.lagnaAyu)} 年 · {val(ayu.harana.note)}</p>
+      <p className="xuanyu-india-card-note">Lagna Āyu {val(ayuHarana?.lagnaAyu)} 年 · {val(ayuHarana?.note)}</p>
     </Card>}
-    {final?.available && <Card title="Āyurdāya 判读（方法与因子）">
-      <div className="horosa-info-row"><span>选定方法</span><strong>{val(final.methodSelection?.selected)}</strong></div>
-      <div className="horosa-info-row"><span>并入减算总值</span><strong>{val(final.selectedFinal?.solarYears)} 太阳年 · {val(final.selectedFinal?.savanaYears)} Savana</strong></div>
-      <div className="horosa-info-row"><span>寿命档 / 三对法</span><strong>{val(final.ayuClass?.label)} · {val(final.triPairYears)} 年</strong></div>
-      {final.maraka && <div className="horosa-info-row"><span>Maraka 因子</span><strong>{(final.maraka.planets || []).join(' / ') || '—'}</strong></div>}
-      {final.disclaimer && <p className="horosa-india-card-note">{final.disclaimer}</p>}
+    {Boolean(final?.available) && <Card title="Āyurdāya 判读（方法与因子）">
+      <div className="xuanyu-info-row"><span>选定方法</span><strong>{val(finalMethodSelection?.selected)}</strong></div>
+      <div className="xuanyu-info-row"><span>并入减算总值</span><strong>{val(finalSelected?.solarYears)} 太阳年 · {val(finalSelected?.savanaYears)} Savana</strong></div>
+      <div className="xuanyu-info-row"><span>寿命档 / 三对法</span><strong>{val(finalAyuClass?.label)} · {val(final?.triPairYears)} 年</strong></div>
+      {finalMaraka && <div className="xuanyu-info-row"><span>Maraka 因子</span><strong>{(Array.isArray(finalMaraka.planets) ? finalMaraka.planets.map(String) : []).join(' / ') || '—'}</strong></div>}
+      {Boolean(final?.disclaimer) && <p className="xuanyu-india-card-note">{val(final?.disclaimer)}</p>}
     </Card>}
     <Card title="风险因子（仅标注 · 不作寿命断言）">
-      <label className="horosa-india-risk-toggle"><Checkbox aria-label="显示风险因子" checked={showRisk} onCheckedChange={setShowRisk} /> 显示风险因子</label>
+      <label className="xuanyu-india-risk-toggle"><Checkbox aria-label="显示风险因子" checked={showRisk} onCheckedChange={setShowRisk} /> 显示风险因子</label>
       {showRisk && (risk?.available ? <>
-        {risk.drekkana22 && <div className="horosa-info-row"><span>22nd Drekkana（自 Lagna）</span><strong>{val(risk.drekkana22.drekkanaSignLabel)} · 主 {val(risk.drekkana22.lordLabel)} · 落 {val(risk.drekkana22.containingSignLabel)}</strong></div>}
-        {risk.navamsa64FromMoon && <div className="horosa-info-row"><span>64th Navamsa（自 Moon）</span><strong>{val(risk.navamsa64FromMoon.navamsaSignLabel)} · 主 {val(risk.navamsa64FromMoon.lordLabel)}</strong></div>}
-        {risk.navamsa64FromLagna && <div className="horosa-info-row"><span>64th Navamsa（自 Lagna）</span><strong>{val(risk.navamsa64FromLagna.navamsaSignLabel)} · 主 {val(risk.navamsa64FromLagna.lordLabel)}</strong></div>}
-        {risk.disclaimer && <p className="horosa-india-card-note">{risk.disclaimer}</p>}
-      </> : <ResultFeedback className="horosa-india-card-note" status={<>本次排盘未返回风险因子。</>} />)}
+        {riskDrekkana && <div className="xuanyu-info-row"><span>22nd Drekkana（自 Lagna）</span><strong>{val(riskDrekkana.drekkanaSignLabel)} · 主 {val(riskDrekkana.lordLabel)} · 落 {val(riskDrekkana.containingSignLabel)}</strong></div>}
+        {riskNavMoon && <div className="xuanyu-info-row"><span>64th Navamsa（自 Moon）</span><strong>{val(riskNavMoon.navamsaSignLabel)} · 主 {val(riskNavMoon.lordLabel)}</strong></div>}
+        {riskNavLagna && <div className="xuanyu-info-row"><span>64th Navamsa（自 Lagna）</span><strong>{val(riskNavLagna.navamsaSignLabel)} · 主 {val(riskNavLagna.lordLabel)}</strong></div>}
+        {Boolean(risk.disclaimer) && <p className="xuanyu-india-card-note">{val(risk.disclaimer)}</p>}
+      </> : <ResultFeedback className="xuanyu-india-card-note" status={<>本次排盘未返回风险因子。</>} />)}
     </Card>
-    {Array.isArray(mula?.mahadashas) && <Card title="Mūla 大运"><SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="horosa-india-shad-table"><thead><tr><th>曜</th><th>宫</th><th>首轮年</th><th>次轮年</th></tr></thead><tbody>
-      {mula.mahadashas.filter((p: any) => p.round === 1).map((p: any, i: number) => <tr key={`${p.planet}-${i}`}><td>{val(p.planetCN)}</td><td>{val(p.house)}</td><td>{val(p.years)}</td><td>{val(mula.mahadashas.filter((q: any) => q.round === 2)[i]?.years)}</td></tr>)}
+    {Array.isArray(mula?.mahadashas) && <Card title="Mūla 大运"><SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="xuanyu-india-shad-table"><thead><tr><th>曜</th><th>宫</th><th>首轮年</th><th>次轮年</th></tr></thead><tbody>
+      {mulaMahadashas.filter((p) => p.round === 1).map((p, i) => <tr key={`${String(p.planet ?? '')}-${i}`}><td>{val(p.planetCN)}</td><td>{val(p.house)}</td><td>{val(p.years)}</td><td>{val(mulaRound2[i]?.years)}</td></tr>)}
     </tbody></SharedTable></Card>}
-    {Array.isArray(sudarshana?.rows) && <Card title="Sudarśana Chakra 大运"><SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="horosa-india-shad-table"><thead><tr><th>年</th><th>日轮</th><th>月轮</th><th>升轮</th></tr></thead><tbody>
-      {sudarshana.rows.map((p: any) => <tr key={p.year}><td>{val(p.year)}{p.current ? ' · 当前' : ''}</td><td>{val(p.slLabel)}</td><td>{val(p.clLabel)}</td><td>{val(p.jlLabel)}</td></tr>)}
+    {Array.isArray(sudarshana?.rows) && <Card title="Sudarśana Chakra 大运"><SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} className="xuanyu-india-shad-table"><thead><tr><th>年</th><th>日轮</th><th>月轮</th><th>升轮</th></tr></thead><tbody>
+      {asRecordArray(sudarshana.rows).map((p, i) => <tr key={`${String(p.year ?? i)}`}><td>{val(p.year)}{p.current ? ' · 当前' : ''}</td><td>{val(p.slLabel)}</td><td>{val(p.clLabel)}</td><td>{val(p.jlLabel)}</td></tr>)}
     </tbody></SharedTable></Card>}
     {cards.map(([key, title, data]) => {
-      if (!data || data.available === false || !Array.isArray(data.mahadashas) || !data.mahadashas.length) return null;
+      const mahaRows = asRecordArray(data?.mahadashas);
+      if (!data || data.available === false || !mahaRows.length) return null;
       let cursor = key === 'kalachakra' && typeof data.elapsedYears === 'number' ? -data.elapsedYears : 0;
-      const rows = data.mahadashas.map((row: any, i: number) => {
+      const rows = mahaRows.map((row, i) => {
         const years = typeof row.years === 'number' && Number.isFinite(row.years) ? row.years : null;
         const start = cursor; if (years !== null) cursor += years;
         const startYear = dateYear(start), endYear = years === null ? null : dateYear(cursor);
-        return <div className={`horosa-india-data-row${age !== null && years !== null && age >= start && age < cursor ? ' is-dasha-active' : ''}`} key={`${key}-${i}`}>
-          <strong>{sign(row.rasi)}{row.cycle === 2 ? ' · 二轮' : ''}{row.gatiCN ? ` · ${row.gatiCN}` : ''}</strong>
+        const gatiCn = asString(row.gatiCN);
+        const deityText = asString(row.deity) || (key === 'chakra' ? asString(row.lord) : '') || '';
+        return <div className={`xuanyu-india-data-row${age !== null && years !== null && age >= start && age < cursor ? ' is-dasha-active' : ''}`} key={`${key}-${i}`}>
+          <strong>{sign(row.rasi)}{row.cycle === 2 ? ' · 二轮' : ''}{gatiCn ? ` · ${gatiCn}` : ''}</strong>
           <span>{val(years)} 年{startYear !== null && endYear !== null ? ` · ${startYear}–${endYear}` : ''}</span>
-          <em>{age !== null && years !== null && age >= start && age < cursor ? '当前' : (row.deity || (key === 'chakra' ? row.lord : '') || '')}</em>
+          <em>{age !== null && years !== null && age >= start && age < cursor ? '当前' : deityText}</em>
         </div>;
       });
       return <Card key={key} title={title}>
-        {key === 'sthira' && <div className="horosa-india-dasha-start" role="group" aria-label="Sthira 起座">
+        {key === 'sthira' && <div className="xuanyu-india-dasha-start" role="group" aria-label="Sthira 起座">
           <span>起座：</span>
-          <ShadcnButton variant="outline" size="sm" type="button" aria-pressed={(chartParams?.sthiraStart || 'lagna') === 'lagna'} onClick={() => onRecalculate?.({ sthiraStart: 'lagna' })}>命宫</ShadcnButton>
+          <ShadcnButton variant="outline" size="sm" type="button" aria-pressed={(asString(chartParams?.sthiraStart) || 'lagna') === 'lagna'} onClick={() => onRecalculate?.({ sthiraStart: 'lagna' })}>命宫</ShadcnButton>
           <ShadcnButton variant="outline" size="sm" type="button" aria-pressed={chartParams?.sthiraStart === 'brahma'} onClick={() => onRecalculate?.({ sthiraStart: 'brahma' })}>Brahma</ShadcnButton>
         </div>}
-        {key === 'kalachakra' && <p className="horosa-india-card-note">Deha {sign(data.deha)} · Jiva {sign(data.jeeva)} · paramāyus {val(data.paramayush)} 年 · 起 {sign(data.startRasi)}（余 {val(data.startBalanceYears)} 年）</p>}
-        <div className="horosa-india-data-list horosa-india-rasi-scroll">{rows}</div>
+        {key === 'kalachakra' && <p className="xuanyu-india-card-note">Deha {sign(data.deha)} · Jiva {sign(data.jeeva)} · paramāyus {val(data.paramayush)} 年 · 起 {sign(data.startRasi)}（余 {val(data.startBalanceYears)} 年）</p>}
+        <div className="xuanyu-india-data-list xuanyu-india-rasi-scroll">{rows}</div>
       </Card>;
     })}
   </div>;

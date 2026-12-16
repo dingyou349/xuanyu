@@ -2,7 +2,7 @@
 
 `openapi.v1.json` 是维护中的 API 快照，最初从现已退役的 Spring 服务提取。当前 Web 通过本机统一网关（默认 `http://127.0.0.1:8092`）访问 Node 和 Rust；网关的实际路由边界见[前后端协作说明](../architecture/2026-11-08-frontend-backend-handoff.md)。该快照不覆盖全部 Rust 计算和本机档案接口。
 
-契约包含 41 个 operation、35 条 path 和 1 条历史通配代理记录。`x-pc-source-surface` 保留 162 条历史端点台账，逐项与 `endpoint-ledger.v1.json` 对照。`x-source`、控制器名称及行号是历史出处，不指向当前实现；`opaque` 表示字段没有在本契约中细化。
+操作、路径和历史通配代理的数量见 [OpenAPI 快照](openapi.v1.json) 中的 `x-contract.counts`。`x-pc-source-surface` 保留 162 条历史端点台账，逐项与 `endpoint-ledger.v1.json` 对照。`x-source`、控制器名称及行号是历史出处，不指向当前实现；`opaque` 表示字段没有在本契约中细化。
 
 修改接口时：
 

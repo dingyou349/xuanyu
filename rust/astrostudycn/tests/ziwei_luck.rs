@@ -1,35 +1,7 @@
 use astrostudycn::ziwei_luck;
 
 use serde_json::{json, Value};
-
-fn difference(expected: &Value, actual: &Value, path: &str) -> Option<String> {
-    match (expected, actual) {
-        (Value::Object(left), Value::Object(right)) => {
-            for (key, value) in left {
-                let name = format!("{path}.{key}");
-                match right.get(key) {
-                    Some(actual) => if let Some(diff) = difference(value, actual, &name) { return Some(diff); },
-                    None => return Some(format!("{name}: missing")),
-                }
-            }
-            for key in right.keys() {
-                if !left.contains_key(key) { return Some(format!("{path}.{key}: unexpected")); }
-            }
-            None
-        }
-        (Value::Array(left), Value::Array(right)) => {
-            if left.len() != right.len() {
-                return Some(format!("{path}: expected {} items, got {}", left.len(), right.len()));
-            }
-            for (i, (want, got)) in left.iter().zip(right).enumerate() {
-                if let Some(diff) = difference(want, got, &format!("{path}[{i}]")) { return Some(diff); }
-            }
-            None
-        }
-        _ if expected != actual => Some(format!("{path}: expected {expected}, got {actual}")),
-        _ => None,
-    }
-}
+use xuanyu_core::shared_primitives::json_first_difference;
 
 #[test]
 fn target_layers_match_original_java_luck_endpoint() {
@@ -41,7 +13,7 @@ fn target_layers_match_original_java_luck_endpoint() {
         let id = case["id"].as_str().unwrap();
         let request = &case["request"];
         match ziwei_luck::legacy(request, request.get("target")) {
-            Ok(actual) => if let Some(diff) = difference(&case["expected"], &actual, "result") {
+            Ok(actual) => if let Some(diff) = json_first_difference(&case["expected"], &actual, "result", None) {
                 failures.push(format!("{id}: {diff}"));
             },
             Err(err) => failures.push(format!("{id}: {err}")),
@@ -67,7 +39,7 @@ fn gender_coercions_match_the_reference_java_controller() {
     for case in fixture["cases"].as_array().unwrap() {
         let request = &case["request"];
         match ziwei_luck::legacy(request, request.get("target")) {
-            Ok(actual) => if let Some(diff) = difference(&case["expected"], &actual, "result") {
+            Ok(actual) => if let Some(diff) = json_first_difference(&case["expected"], &actual, "result", None) {
                 failures.push(format!("{} gender={}: {diff}", case["id"], request["gender"]));
             },
             Err(err) => failures.push(format!("{} gender={}: {err}", case["id"], request["gender"])),

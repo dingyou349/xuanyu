@@ -85,6 +85,9 @@ const fixture = `<!doctype html><html><head><meta charset="utf-8"><style id="fix
     <dl><dt class="text-xy-text-muted" id="space-hint-label">黄经</dt><dd>280.474°</dd></dl>
   </div>
 </div>
+<div data-liquid-glass="rail" id="liquid-rail">顶栏</div>
+<div data-liquid-glass="floating" id="liquid-floating">浮层</div>
+<div data-liquid-glass="pill" id="liquid-pill">胶囊</div>
 <div class="wheel-picker-modal-sheet city-picker-sheet" id="picker-sheet">
   <div class="wheel-picker-header"><button class="picker-btn-cancel" id="picker-cancel">取消</button><span class="picker-title" id="picker-title">出生地点选择</span></div>
   <div class="city-picker-subbar"><span class="subbar-tip-text" id="picker-tip">自定义输入经纬度坐标</span></div>
@@ -101,8 +104,8 @@ const [{ applyThemeCssVariables }, { applyPaperTone }] = await Promise.all([
 await import("/src/styles/entry.ts");
 await import("/src/planetarium/planetarium.css");
 await import("/src/renderers/space/space-workbench.css");
-const style = (id) => {
-  const element = doc.getElementById(id), s = getComputedStyle(element);
+const style = (id, pseudo) => {
+  const element = doc.getElementById(id), s = getComputedStyle(element, pseudo);
   const bounds = element.getBoundingClientRect();
   return { left: bounds.left, top: bounds.top, background: s.backgroundColor, image: s.backgroundImage, blur: s.backdropFilter,
     shadow: s.boxShadow, border: s.borderTopColor, color: s.color, fill: s.fill, opacity: s.opacity,
@@ -113,8 +116,9 @@ const ids = ["shell", "sidebar", "mobile-bar", "tabbar", "tab-active", "tab-inac
   "svg", "cell", "dialog", "sheet", "fixed-dialog", "fixed-sheet", "select-popup", "combo-popup", "menu-popup", "popover-popup", "relative-popup", "relative-arrow", "legacy-overlay", "column-popup", "pd-dialog",
   "planetarium-side", "planetarium-attribute-side", "planetarium-time", "planetarium-readout", "planetarium-status", "planetarium-fullscreen", "planetarium-view", "planetarium-other-view",
   "planetarium-number", "space-toolbar", "space-unselected", "space-selected", "space-hint", "space-hint-title", "space-hint-label",
+  "liquid-rail", "liquid-floating", "liquid-pill",
   "picker-sheet", "picker-title", "picker-cancel", "picker-tip", "picker-custom", "picker-label", "picker-field", "picker-zone", "picker-summary", "picker-coordinate"];
-const capture = () => Object.fromEntries(ids.map(id => [id, style(id)]));
+const capture = () => ({ ...Object.fromEntries(ids.map(id => [id, style(id)])), tabbarBefore: style("tabbar", "::before") });
 const root = doc.documentElement;
 const swatch = doc.createElement("span");
 swatch.hidden = true;
@@ -153,30 +157,35 @@ root.style.setProperty("--xq-bg-grouped", "rgba(20, 30, 40, .65)");
 // Activate just the reduced-transparency query to exercise its real rules even
 // when the host OS/browser does not offer a setting for this media feature.
 const transparencyRules = [];
-for (const sheet of Array.from(doc.styleSheets)) {
-  for (const rule of Array.from(sheet.cssRules)) {
+const walkMedia = (container) => {
+  for (const rule of Array.from(container.cssRules ?? [])) {
     if (rule instanceof CSSMediaRule && rule.conditionText.includes("prefers-reduced-transparency")) {
       transparencyRules.push([rule, rule.media.mediaText]);
       rule.media.mediaText = rule.conditionText.includes("prefers-reduced-transparency: reduce)") ? "all" : "not all";
     }
+    if ("cssRules" in rule && rule.cssRules) walkMedia(rule);
   }
-}
+};
+for (const sheet of Array.from(doc.styleSheets)) walkMedia(sheet);
 const reducedTransparency = capture();
 for (const [rule, original] of transparencyRules) rule.media.mediaText = original;
 // An unsupported engine ignores the enhancement @supports block. Disable that
 // same rule in this browser and observe the fallback values that remain.
-for (const sheet of Array.from(doc.styleSheets)) {
-  for (let index = sheet.cssRules.length - 1; index >= 0; index--) {
-    const rule = sheet.cssRules[index];
+const stripBackdropSupports = (container) => {
+  for (let index = (container.cssRules?.length ?? 0) - 1; index >= 0; index--) {
+    const rule = container.cssRules[index];
     if (rule instanceof CSSSupportsRule && rule.conditionText.includes("backdrop-filter")) {
       // A browser without backdrop support activates the inverse fallback and
       // skips enhancement rules. Reproduce both branches in this browser.
       const fallback = rule.conditionText.trim().startsWith("not ") ? Array.from(rule.cssRules, child => child.cssText) : [];
-      sheet.deleteRule(index);
-      for (const child of fallback.reverse()) sheet.insertRule(child, index);
+      container.deleteRule(index);
+      for (const child of fallback.reverse()) container.insertRule(child, index);
+    } else if ("cssRules" in rule && rule.cssRules) {
+      stripBackdropSupports(rule);
     }
   }
-}
+};
+for (const sheet of Array.from(doc.styleSheets)) stripBackdropSupports(sheet);
 const unsupported = capture();
 doc.getElementById("fixture-stability").remove();
 const motionCheck = style("secondary");
@@ -203,7 +212,7 @@ async function capture(flags: string[] = []) {
 describe.skipIf(!browser)("global glass foundation in the browser", () => {
   beforeAll(async () => {
     const cacheRoot = process.platform === "win32" ? realpathSync(resolve("node_modules")) : realpathSync(tmpdir());
-    cacheDirectory = mkdtempSync(join(cacheRoot, "horosa-foundation-vite-"));
+    cacheDirectory = mkdtempSync(join(cacheRoot, "xuanyu-foundation-vite-"));
     server = await createServer({
       cacheDir: cacheDirectory,
       configFile: "vite.config.ts", logLevel: "error", clearScreen: false,
@@ -238,7 +247,7 @@ describe.skipIf(!browser)("global glass foundation in the browser", () => {
     if (cacheDirectory && existsSync(cacheDirectory)) {
       const root = process.platform === "win32" ? realpathSync(resolve("node_modules")) : realpathSync(tmpdir());
       const actual = realpathSync(cacheDirectory);
-      if (dirname(actual) !== root || !basename(actual).startsWith("horosa-foundation-vite-")) {
+      if (dirname(actual) !== root || !basename(actual).startsWith("xuanyu-foundation-vite-")) {
         throw new Error("Refusing to remove an unexpected cache directory: " + actual);
       }
       rmSync(actual, { recursive: true, force: true });
@@ -246,12 +255,16 @@ describe.skipIf(!browser)("global glass foundation in the browser", () => {
   });
 
   const opaqueColor = /^(?:rgb\(\d+, \d+, \d+\)|color\(srgb [\d.]+ [\d.]+ [\d.]+\))$/;
-  const navigation = ["mobile-bar", "tabbar"];
+  const navigation = ["tabbarBefore"];
 
-  it("keeps content opaque and navigation translucent in both themes", () => {
+  it("keeps content and header chrome opaque while moving tabbar glass onto ::before", () => {
     // The mobile input form is a layout wrapper for sections.
     for (const state of [ordinary.ink, ordinary.paper]) {
       expect(state.shell.image).toBe("none");
+      expect(state["mobile-bar"].blur).toBe("none");
+      expect(state["mobile-bar"].background).toMatch(opaqueColor);
+      expect(state.tabbar.blur).toBe("none");
+      expect(state.tabbar.background).toBe("rgba(0, 0, 0, 0)");
       for (const id of navigation) expect(state[id].blur, id).toContain("blur(");
       for (const id of ["sidebar", "card", "today", "quick-card", "technique-card", "actionbar", "panel-frame",
         "select-popup", "combo-popup", "menu-popup", "popover-popup", "column-popup", "pd-dialog"]) {
@@ -305,7 +318,7 @@ describe.skipIf(!browser)("global glass foundation in the browser", () => {
     expect(ordinary.reducedTransparency.shell.image).toBe("none");
     expect(ordinary.unsupported.shell.image).toBe("none");
     for (const state of [ordinary.reducedTransparency, ordinary.unsupported]) {
-      for (const id of [...navigation, "sidebar", "card", "technique-card", "dialog", "select-popup"]) {
+      for (const id of ["mobile-bar", ...navigation, "sidebar", "card", "technique-card", "dialog", "select-popup"]) {
         expect(state[id].blur, id).toBe("none");
         expect(state[id].background, id).toMatch(opaqueColor);
       }
@@ -313,6 +326,26 @@ describe.skipIf(!browser)("global glass foundation in the browser", () => {
   });
 
   const channels = (color: string, underneath = "rgb(0, 0, 0)"): number[] => {
+    const oklab = /^oklab\(([-.\d]+) ([-.\d]+) ([-.\d]+)(?: \/ ([\d.]+))?\)$/.exec(color);
+    if (oklab) {
+      const L = Number(oklab[1]), a = Number(oklab[2]), b = Number(oklab[3]);
+      const alpha = oklab[4] === undefined ? 1 : Number(oklab[4]);
+      const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+      const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+      const s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+      const toSrgb = (c: number) => {
+        const clamped = Math.max(0, Math.min(1, c));
+        return (clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * clamped ** (1 / 2.4) - 0.055) * 255;
+      };
+      const values = [
+        toSrgb(+4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+        toSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+        toSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s),
+      ];
+      if (alpha === 1) return values;
+      const base = channels(underneath);
+      return values.map((value, index) => value * alpha + base[index] * (1 - alpha));
+    }
     const srgb = /^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)$/.exec(color);
     const rgb = /^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)$/.exec(color);
     const parts = srgb ?? rgb;
@@ -337,24 +370,24 @@ describe.skipIf(!browser)("global glass foundation in the browser", () => {
 
   it("gives the mobile dock a translucent rim with readable navigation in all palettes", () => {
     for (const state of [ordinary.ink, ordinary.paper, ordinary.snow]) {
-      expect(state.tabbar.blur).toContain("blur(");
-      expect(state.tabbar.blur).not.toBe(state["mobile-bar"].blur);
-      expect(state.tabbar.background).not.toMatch(opaqueColor);
-      expect(state.tabbar.shadow).toContain("inset");
+      expect(state.tabbarBefore.blur).toContain("blur(");
+      expect(state.tabbarBefore.blur).not.toBe(state["mobile-bar"].blur);
+      expect(state.tabbarBefore.background).not.toMatch(opaqueColor);
+      expect(state.tabbarBefore.shadow).toContain("inset");
       expect(state["tab-active"].background).not.toBe(state["tab-inactive"].background);
       for (const backdrop of ["rgb(0, 0, 0)", "rgb(255, 255, 255)"]) {
-        const dock = `rgb(${channels(state.tabbar.background, backdrop).join(", ")})`;
+        const dock = `rgb(${channels(state.tabbarBefore.background, backdrop).join(", ")})`;
         expect(ratio(state["tab-inactive"].color, dock)).toBeGreaterThanOrEqual(4.5);
         expect(ratio(state["tab-active"].color, state["tab-active"].background, dock)).toBeGreaterThanOrEqual(4.5);
       }
     }
     expect(ordinary.tabFocused.outline).not.toBe("0px");
     for (const state of [ordinary.reducedTransparency, accessible.ink, ordinary.unsupported]) {
-      expect(state.tabbar.blur).toBe("none");
-      expect(state.tabbar.background).toMatch(opaqueColor);
+      expect(state.tabbarBefore.blur).toBe("none");
+      expect(state.tabbarBefore.background).toMatch(opaqueColor);
       expect(state["tab-active"].background).not.toBe(state["tab-inactive"].background);
     }
-    expect(ordinary.reducedTransparency.tabbar.shadow).toBe("none");
+    expect(ordinary.reducedTransparency.tabbarBefore.shadow).toBe("none");
   });
 
   it("keeps picker text and editable values legible in every app theme", () => {
@@ -431,6 +464,24 @@ describe.skipIf(!browser)("global glass foundation in the browser", () => {
     }
     for (const state of [ordinary.reducedTransparency, accessible.ink, ordinary.unsupported]) {
       for (const id of overlays) {
+        expect(state[id].blur, id).toBe("none");
+        expect(state[id].background, id).toMatch(opaqueColor);
+      }
+    }
+  });
+
+  it("renders Apple Liquid Glass modifiers with oklab translucency and opaque accessibility fallbacks", () => {
+    const surfaces = ["liquid-rail", "liquid-floating", "liquid-pill"];
+    for (const state of [ordinary.ink, ordinary.paper, ordinary.snow]) {
+      for (const id of surfaces) {
+        expect(state[id].blur, id).toContain("blur(");
+        expect(state[id].blur, id).toContain("saturate(");
+        expect(state[id].background, id).not.toMatch(opaqueColor);
+        expect(state[id].shadow, id).toContain("inset");
+      }
+    }
+    for (const state of [ordinary.reducedTransparency, accessible.ink, ordinary.unsupported]) {
+      for (const id of surfaces) {
         expect(state[id].blur, id).toBe("none");
         expect(state[id].background, id).toMatch(opaqueColor);
       }

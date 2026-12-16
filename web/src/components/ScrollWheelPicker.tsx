@@ -58,6 +58,6 @@ function WheelColumnInner<T>({items,value,onChange,itemHeight=44,visibleCount=5,
 }
 export const WheelColumn=memo(WheelColumnInner) as <T,>(props:WheelColumnProps<T>)=>React.ReactElement;
 export interface ScrollWheelPickerProps { children:React.ReactNode; className?:string; }
-export function ScrollWheelPicker({children,className=""}:ScrollWheelPickerProps){
+function ScrollWheelPicker({children,className=""}:ScrollWheelPickerProps){
  return <div className={`scroll-wheel-picker-container ${className}`}>{children}</div>;
 }

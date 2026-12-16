@@ -106,7 +106,7 @@ describe("xianqin 事盘 · 保存真实输入/结果/设置（既有 ArchiveRec
 		const { repo } = setup();
 		render(<XianQinPanel repository={repo} />);
 		expect(screen.getByRole("button", { name: "存为事盘" })).toBeDisabled();
-		expect(screen.getByTestId("xianqin-case-archive").textContent).toMatch(/未取数/);
+		expect(screen.getByTestId("xianqin-case-archive").textContent).toMatch(/暂无数据/);
 	});
 });
 

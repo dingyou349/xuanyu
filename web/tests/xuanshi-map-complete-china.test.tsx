@@ -5,6 +5,7 @@ import fs from "fs/promises";
 import path from "path";
 import XuanShiMap, { MAP_MACROS, ensureChinaRegistered } from "../src/xuanshi/XuanShiMap";
 import { setBackendDriver } from "../src/xuanshi/xuanshiBackendEngine";
+import { chooseSelectOption, openSelect } from "./helpers/select";
 import chinaGeo from "../src/assets/china.geo.json";
 
 describe("中国玄学史 - 玄学地图 (XuanShiMap) 完整中国地图与功能测试", () => {
@@ -66,9 +67,11 @@ describe("中国玄学史 - 玄学地图 (XuanShiMap) 完整中国地图与功�
 
     // 朝代筛选收进一个原生选择器，桌面和手机共用。
     const filter = screen.getByRole("combobox", { name: "按朝代筛选" });
-    expect(filter).toHaveDisplayValue("全部朝代");
+    expect(filter).toHaveTextContent("全部朝代");
+    openSelect("按朝代筛选");
     expect(screen.getByRole("option", { name: "唐" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "北宋" })).toBeInTheDocument();
+    fireEvent.keyDown(filter, { key: "Escape" });
 
     // 验证城市活跃榜
     await waitFor(() => {
@@ -108,7 +111,7 @@ describe("中国玄学史 - 玄学地图 (XuanShiMap) 完整中国地图与功�
   it("切换朝代筛选应动态过滤针脚与城市榜", async () => {
     render(<XuanShiMap />);
 
-    fireEvent.change(screen.getByRole("combobox", { name: "按朝代筛选" }), { target: { value: "唐" } });
+    chooseSelectOption("按朝代筛选", "唐");
 
     await waitFor(() => {
       // 标题副文本应显示（唐）
@@ -123,7 +126,7 @@ describe("中国玄学史 - 玄学地图 (XuanShiMap) 完整中国地图与功�
     expect(await screen.findByRole("button", { name: /西安/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /洛阳/ })).not.toBeInTheDocument();
     expect(screen.getByText("48", { selector: "strong" })).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("combobox", { name: "按朝代筛选" }), { target: { value: "唐" } });
+    chooseSelectOption("按朝代筛选", "唐");
     fireEvent.click(await screen.findByRole("button", { name: /西安/ }));
     const detail = within(screen.getByRole("region", { name: "西安" }));
     expect(detail.getByText("唐 19 起事件")).toBeInTheDocument();
@@ -151,8 +154,8 @@ describe("中国玄学史 - 玄学地图 (XuanShiMap) 完整中国地图与功�
     const filter = screen.getByRole("combobox", { name: "按朝代筛选" });
     filter.focus();
     expect(filter).toHaveFocus();
-    fireEvent.change(filter, { target: { value: "唐" } });
-    expect(filter).toHaveValue("唐");
+    chooseSelectOption("按朝代筛选", "唐");
+    expect(filter).toHaveAttribute("data-value", "唐");
     const city = await screen.findByRole("button", { name: /洛阳/ });
     city.focus();
     expect(city).toHaveFocus();
@@ -163,7 +166,7 @@ describe("中国玄学史 - 玄学地图 (XuanShiMap) 完整中国地图与功�
     fireEvent.click(close);
     expect(city).toHaveFocus();
     fireEvent.click(city);
-    fireEvent.change(filter, { target: { value: "北宋" } });
+    chooseSelectOption("按朝代筛选", "北宋");
     expect(screen.queryByText(/经纬坐标：/)).not.toBeInTheDocument();
     await waitFor(() => expect(screen.getByText(/（北宋）/)).toBeInTheDocument());
   });

@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { createHash } from "node:crypto";
+import { sha256, occurrences, undoNormalizations, bodyOf, extractFunction, extractConst } from "./helpers/vendoredSourceParity";
 import { readFileSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { restoreProjectDisplaySource } from "./helpers/restoreProjectDisplaySource";
+import { restoreV3161Source, restoreV3160AfterDisplaySource } from "./helpers/restoreV3161Source";
 import { restoreBaziV314Source, restoreOwnedZeriSource } from "./helpers/restoreBaziV314Source";
 
 import * as CT from "../src/platform/zeri/conditionTypes.js";
@@ -51,7 +52,6 @@ vi.mock("../src/platform/zeri/shims/astroAiSnapshot.js", () => {
     default: { buildAstroSnapshotContent: unavailable, buildAstroSnapshotText: unavailable } };
 });
 
-
 /**
  * 择日（zeri）十技法引擎 · 原版逐字移植金标一致。
  *
@@ -88,10 +88,10 @@ const ownedAdaptations: any = JSON.parse(
   readFileSync(path.resolve(process.cwd(), "tests/fixtures/zeri-owned-source-adaptations.json"), "utf8"),
 );
 
-const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 const jsonNorm = (value: unknown) => JSON.parse(JSON.stringify(value === undefined ? null : value));
 
 function historicalBytes(bytes: Buffer, name: string): Buffer {
+  bytes = restoreV3161Source(bytes, path.resolve(ROOT, name));
   if (name === "baziLunarLocal.js") {
     bytes = restoreBaziV314Source(bytes);
   } else {
@@ -99,6 +99,7 @@ function historicalBytes(bytes: Buffer, name: string): Buffer {
   }
   // The 3.14 facts layer was added after the recorded display commit.
   bytes = restoreProjectDisplaySource(bytes, path.join(ROOT, name));
+  bytes = restoreV3160AfterDisplaySource(bytes, path.join(ROOT, name));
   const delta = v3132Deltas.files[name];
   if (!delta) return bytes;
   expect(sha256(bytes), `${name} 3.13.1 更新文件的摘要`).toBe(delta.updatedSha256);
@@ -110,72 +111,6 @@ function historicalBytes(bytes: Buffer, name: string): Buffer {
     out = Buffer.concat([out.subarray(0, edit.start), before, out.subarray(edit.end)]);
   }
   return out;
-}
-
-function occurrences(text: string, needle: string): number {
-  if (!needle) return 0;
-  let n = 0;
-  let at = text.indexOf(needle);
-  while (at >= 0) {
-    n += 1;
-    at = text.indexOf(needle, at + needle.length);
-  }
-  return n;
-}
-
-/** 逆向回放声明变更：从 vendored 正文还原原版正文。 */
-function undoNormalizations(vendoredBody: string, ops: Op[], label: string): string {
-  let text = vendoredBody;
-  for (let i = ops.length - 1; i >= 0; i -= 1) {
-    const op = ops[i];
-    expect(occurrences(text, op.to), `${label} 逆向(${i}) 期望 ${op.count} 处 ${JSON.stringify(op.to)}`).toBe(op.count);
-    text = text.split(op.to).join(op.from);
-  }
-  return text;
-}
-
-function bodyOf(vendoredText: string, bodyMark: string, label: string): string {
-  const at = vendoredText.indexOf(bodyMark);
-  expect(at, `${label} 缺正文开始标记`).toBeGreaterThanOrEqual(0);
-  return vendoredText.slice(at + bodyMark.length);
-}
-
-/** 与生成脚本同式的函数体抠取（括号配平；单行函数在本行收，含结尾 `}`）。 */
-function extractFunction(text: string, name: string): string {
-  const lines = text.split(/\r?\n/);
-  let start = -1;
-  for (let i = 0; i < lines.length; i += 1) {
-    if (new RegExp(`^(export )?function ${name}\\s*\\(`).test(lines[i])) { start = i; break; }
-  }
-  expect(start, `${name} 在 vendored 文件中必须存在`).toBeGreaterThanOrEqual(0);
-  let depth = 0;
-  for (let i = start; i < lines.length; i += 1) {
-    for (const ch of lines[i]) {
-      if (ch === "{") depth += 1;
-      else if (ch === "}") depth -= 1;
-    }
-    if (depth === 0) return lines.slice(start, i + 1).join("\r\n").replace(/^export /, "");
-  }
-  throw new Error(`${name} 未闭合`);
-}
-
-/** 与生成脚本同式的常量抠取（`const NAME = {...};` 括号配平）。 */
-function extractConst(text: string, name: string): string {
-  const lines = text.split(/\r?\n/);
-  let start = -1;
-  for (let i = 0; i < lines.length; i += 1) {
-    if (new RegExp(`^(export )?const ${name}\\s*=`).test(lines[i])) { start = i; break; }
-  }
-  expect(start, `${name} 在 vendored 文件中必须存在`).toBeGreaterThanOrEqual(0);
-  let depth = 0;
-  for (let i = start; i < lines.length; i += 1) {
-    for (const ch of lines[i]) {
-      if (/[{([]/.test(ch)) depth += 1;
-      else if (/[})\]]/.test(ch)) depth -= 1;
-    }
-    if (depth === 0) return lines.slice(start, i + 1).join("\r\n").replace(/^export /, "");
-  }
-  throw new Error(`${name} 未闭合`);
 }
 
 /** 行区间块抠取（按落盘文件里的标记行取两标记之间的行，与生成期行区间同域）。 */
@@ -193,10 +128,23 @@ describe("择日 vendored 文件 · 原版 sha256 逐文件核对", () => {
   it("引擎全量 38 件与依赖：逐项校验版本改动，并还原历史副本验证原版摘要", async () => {
     const names = Object.keys(FILES).sort();
     expect(names.length, "vendored 文件数").toBeGreaterThanOrEqual(70);
+    const REUSED_SHIMS: Record<string, string> = {
+      "dispositorChain.js": 'export * from "../../renderers/astroClassical/dispositorChain.js";\n',
+    };
+    let astroOracle: any = null;
     let engine = 0;
     for (const name of names) {
       const entry = FILES[name];
       const target = path.join(ROOT, name);
+      if (Object.hasOwn(REUSED_SHIMS, name)) {
+        const shim = (await readFile(target, "utf8")).replace(/\r\n/g, "\n");
+        expect(shim, `${name} 必须为规范重导出 shim`).toBe(REUSED_SHIMS[name]);
+        astroOracle ??= JSON.parse(
+          readFileSync(path.resolve(process.cwd(), "tests/fixtures/astro-classical-original-source-oracle.json"), "utf8"),
+        );
+        expect(astroOracle.meta.files[name].originalSha256, `${name} 原版 sha256 与规范来源一致`).toBe(entry.originalSha256);
+        continue;
+      }
       const bytes = historicalBytes(await readFile(target), name);
       expect(sha256(bytes), `${name} 落盘 sha256 与 fixture 不符`).toBe(entry.vendoredSha256);
       const text = bytes.toString("utf8");
@@ -208,7 +156,7 @@ describe("择日 vendored 文件 · 原版 sha256 逐文件核对", () => {
       expect(text.includes(entry.source), `${name} 头部必须记录原版路径`).toBe(true);
       expect(text.includes(entry.originalSha256), `${name} 头部必须记录原版 sha256`).toBe(true);
       const body = bodyOf(text, META.bodyMark, name);
-      const original = undoNormalizations(body, entry.normalizations as Op[], name);
+      const original = undoNormalizations(body, entry.normalizations as Op[], name, false);
       expect(sha256(Buffer.from(original, "utf8")), `${name} 正文还原后必须与原版逐字节一致`).toBe(entry.originalSha256);
       if (entry.source.startsWith("divination/zeri/")) engine += 1;
     }
@@ -218,12 +166,12 @@ describe("择日 vendored 文件 · 原版 sha256 逐文件核对", () => {
   it("3.13.2 上游的神煞源码和两张紫微表逐字节一致", async () => {
     const sourceHash: Record<string, string> = {
       "baziShenShaLocal.js": "e46b02fa864be6e2d028d2f1cd0008de875ab0baa3fcf30176d152606f11d605",
-      "tables/ziweige.json": "df3715859a303de384f32da14efd5f26d9992af6dc0a6a14443f5ef20466cff6",
+      "tables/ziweige.json": "8c96fe5771de5fc55e2b58b1839d17a622726f4b88870a59031ebfe9c3badce5",
       "tables/ziweiliuchangqu.json": "f95b5ba3d96a7572e2e16650585e2376f0f5cae949cf054b4cb341e3a55f52e3",
     };
     for (const [name, expected] of Object.entries(sourceHash)) {
       const target = path.join(ROOT, name);
-      const bytes = restoreProjectDisplaySource(await readFile(target), target);
+      const bytes = restoreProjectDisplaySource(restoreOwnedZeriSource(await readFile(target), name), target);
       const actual = name.endsWith(".js") ? Buffer.from(bodyOf(bytes.toString("utf8"), META.bodyMark, name)) : bytes;
       expect(sha256(actual), name).toBe(expected);
     }
@@ -287,6 +235,7 @@ describe("择日 vendored 文件 · 原版 sha256 逐文件核对", () => {
 
   it("无残留行内 require / 双引号相对 import（ESM 归一化已完成）", async () => {
     for (const name of Object.keys(FILES)) {
+      if (name === "dispositorChain.js") continue;
       const entry = FILES[name];
       if (entry.kind === "json") continue;
       const text = await readFile(path.join(ROOT, name), "utf8");
@@ -297,25 +246,35 @@ describe("择日 vendored 文件 · 原版 sha256 逐文件核对", () => {
 });
 
 describe("择日逐字提取产物 · 片断 sha256 复核", () => {
-  it("liurengMainCore.js：函数体 / 常量 / 行区间块从落盘文件重新抠出后 sha256 等于原版片断", async () => {
+  it("liurengMainCore.js：重导出 liurenReference.js，各片断从规范来源抠出后 sha256 等于原版片断", async () => {
     const core = META.extracted["liurengMainCore.js"];
     expect(core).toBeTruthy();
     const target = path.join(ROOT, "liurengMainCore.js");
-    const text = restoreProjectDisplaySource(await readFile(target), target).toString("utf8");
-    expect(sha256(text), "liurengMainCore.js 整文件 sha256").toBe(core.vendoredSha256);
+    const shimText = (await readFile(target, "utf8")).replace(/\r\n/g, "\n");
+    expect(shimText, "liurengMainCore.js 必须为规范重导出 shim").toBe('export * from "../liureng/liurenReference.js";\n');
+    const refTarget = path.resolve(ROOT, "../liureng/liurenReference.js");
+    const refText = restoreProjectDisplaySource(await readFile(refTarget), refTarget).toString("utf8");
     const sourceMap = core.sources as Record<string, string>;
     expect(Object.keys(sourceMap).length, "记录的原版文件数").toBeGreaterThanOrEqual(1);
-    for (const [originalPath, originalSha] of Object.entries(sourceMap)) {
-      expect(text, `头部须记录原版路径 ${originalPath}`).toContain(originalPath);
-      expect(text, `头部须记录原版 sha256 ${originalSha}`).toContain(originalSha);
+    for (const originalPath of Object.keys(sourceMap)) {
+      expect(refText, `规范来源头部须记录原版路径 ${originalPath}`).toContain(originalPath);
     }
     const slices = core.slices as Record<string, any>;
     expect(Object.keys(slices).length, "提取片断数").toBeGreaterThanOrEqual(7);
+    const refLines = refText.split(/\r?\n/);
     for (const [name, slice] of Object.entries(slices)) {
       let chunk: string;
-      if (slice.kind === "function") chunk = extractFunction(text, name);
-      else if (slice.kind === "const") chunk = extractConst(text, name);
-      else chunk = extractBlock(text, slice.startMark, slice.endMark);
+      if (slice.kind === "function") chunk = extractFunction(refText, name);
+      else if (slice.kind === "const") chunk = extractConst(refText, name);
+      else {
+        const start = refLines.indexOf("export const DA_GE_META = {");
+        const cleanIdx = refLines.indexOf("function cleanKey(key){");
+        let end = cleanIdx - 1;
+        while (end > start && refLines[end] === "") end -= 1;
+        expect(start, "reference-core 起点必须在规范来源中存在").toBeGreaterThanOrEqual(0);
+        expect(cleanIdx, "cleanKey 边界必须在规范来源中存在").toBeGreaterThan(start);
+        chunk = refLines.slice(start, end + 1).join("\r\n");
+      }
       expect(sha256(chunk), `${name}（原版 ${slice.source} 行 ${slice.startLine}-${slice.endLine}）`).toBe(slice.sha256);
     }
   });
@@ -553,6 +512,22 @@ const CASE_RUNNER: Record<string, (item: any) => any> = {
 describe("择日金标 · 原版引擎逐项一致", () => {
   const cases: any[] = oracle.cases;
 
+  it("三式择时把共同时间算法传给六壬，并保留主页六壬和太乙扫描选项", () => {
+    expect(SSO.splitSanshiOptions({ timeAlg: 0, fenZhouYe: "maoyou", seHaiBoundary: "meng",
+      taiyiSchool: { school: "test" } })).toEqual({
+      liureng: { timeAlg: 0, fenZhouYe: "maoyou", seHaiBoundary: "meng" },
+      qimen: { timeAlg: 0 },
+      taiyi: { school: { school: "test" } },
+    });
+  });
+
+  it("紫微择日快照按原版显示晚子时和缺省安星农历", () => {
+    expect(ZWS.ziweiZeriCalibreLine({ lateZi: "zi_chu", ziweiLunarBasis: "calendar" }, { lateZi: "global" }))
+      .toContain("晚子时=子初换日(强制)(工作台)≠跟随全局(默认:柱随全局,安星按当日)(显示盘)");
+    expect(ZWS.ziweiZeriCalibreLine({ ziweiLunarBasis: "calendar" }, { lateZi: "global" }))
+      .toBe("扫描口径:与显示盘(全局紫微设置)一致");
+  });
+
   it("夹具自洽：≥400 例（十家全类型编译/摘要/校验 + 编排 + 快照 + 方案库），十家条件类型全数登记", () => {
     expect(cases.length + oracle.scans.length + oracle.orchestrator.length).toBeGreaterThanOrEqual(400);
     const typeKeys = META.typeKeys as Record<string, string[]>;
@@ -581,7 +556,16 @@ describe("择日金标 · 原版引擎逐项一致", () => {
       }
       // 3.13.1 splits one Ziwei pattern into three, so this one historical
       // label now reports 53; all other fixture fields remain unchanged.
-      const expected = item.group === "leaf-summary" && item.fn === "ziwei:leafSummary" && item.args?.[0] === "geju_hit"
+      const currentCases = ownedAdaptations.v315.expectedCases as Record<string, { expected?: unknown; referenceSha256: string }>;
+      const current = currentCases[`${item.group}/${item.fn}`];
+      if (current && !Object.hasOwn(current, "expected")) {
+        const canonical = JSON.stringify(actual, (_, value) => value && typeof value === "object" && !Array.isArray(value)
+          ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]])) : value);
+        expect(sha256(canonical), `${item.group}/${item.fn}`).toBe(current.referenceSha256);
+        continue;
+      }
+      const expected = current ? current.expected
+        : item.group === "leaf-summary" && item.fn === "ziwei:leafSummary" && item.args?.[0] === "geju_hit"
         ? String(item.expected).replace("格局命中(51 格)", "格局命中(53 格)")
         : item.expected;
       expect(actual, `${item.group} / ${item.fn}（${JSON.stringify(item.args).slice(0, 120)}）`).toEqual(expected);

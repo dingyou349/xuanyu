@@ -21,9 +21,10 @@ vi.mock("../src/AIPanel", () => ({
     return <div data-testid="ai-chart" role="region" aria-label="AI 排盘来源">{currentChart?.name ?? "无命盘"}</div>;
   },
 }));
-vi.mock("../src/renderers/help/HelpSheet", () => ({
-  default: ({ kind }: { kind: string }) => <div data-testid="help-key">{kind}</div>,
-}));
+vi.mock("../src/renderers/help/HelpSheet", () => {
+  const HelpSheet = ({ kind }: { kind: string }) => <div data-testid="help-key">{kind}</div>;
+  return { default: HelpSheet, HelpSheet };
+});
 
 type Request = { payload: any; resolve: (chart: any) => void; reject: (error: Error) => void };
 let requests: Request[];
@@ -38,10 +39,10 @@ function result(payload: any) {
 async function complete(index: number) {
   await act(async () => { requests[index].resolve(result(requests[index].payload)); await Promise.resolve(); });
 }
-function switchProfile(name: string) {
+async function switchProfile(name: string) {
   fireEvent.click(within(screen.getByTestId("topbar-actions")).getByRole("button", { name: /切换档案/ }));
-  const item = within(screen.getByRole("dialog", {name: /档案管理/})).getByText(name).closest('[role="listitem"]')!;
-  fireEvent.click(within(item as HTMLElement).getByRole("button", { name: "选择" }));
+  const drawer = await screen.findByRole("dialog", { name: "切换档案" });
+  fireEvent.click(within(drawer).getByRole("button", { name: new RegExp(`^${name}`) }));
 }
 
 beforeEach(() => {
@@ -63,11 +64,12 @@ afterEach(() => { __resetTechniqueSnapshots(); vi.restoreAllMocks(); vi.unstubAl
 it("工作台动作位于全局顶栏，移除旧导航行并打开星运手册", async () => {
   render(<App />);
   const top = screen.getByTestId("topbar-actions");
-  for (const name of [/切换档案/, /问 AI/, /^保存$/, /开源致谢/, /打开帮助/]) {
+  for (const name of [/切换档案/, /问 AI/, /^保存$/, /^设置$/]) {
     expect(within(top).getByRole("button", { name })).toBeInTheDocument();
   }
   expect(screen.queryByLabelText("技法工作台导航")).toBeNull();
-  fireEvent.click(within(top).getByRole("button", { name: /打开帮助/ }));
+  fireEvent.click(within(top).getByRole("button", { name: /^设置$/ }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: /操作手册/ }));
   expect(await screen.findByTestId("help-key")).toHaveTextContent("direction");
 });
 
@@ -79,7 +81,7 @@ it("星运切换档案后保留子技法，等待真实新盘，旧盘不能被�
   await waitFor(() => expect(within(top).getByRole("button", { name: /^保存$/ })).toBeEnabled());
   fireEvent.click(await screen.findByTitle("福点精神点释放大运高峰年", {}, { timeout: 20000 }));
   expect(await screen.findByRole("tab", {name:"黄道星释", selected:true})).toBeInTheDocument();
-  switchProfile("好友-坤造");
+  await switchProfile("好友-坤造");
   expect(location.hash).toContain("#chart/direction");
   expect(screen.getByRole("tab", {name:"黄道星释", selected:true})).toBeInTheDocument();
   await waitFor(() => expect(requests).toHaveLength(2));
@@ -111,7 +113,7 @@ it("星运切换档案后保留子技法，等待真实新盘，旧盘不能被�
 it("失败或迟到的星运排盘不会启用旧命盘动作", async () => {
   render(<App />);
   await waitFor(() => expect(requests).toHaveLength(1));
-  switchProfile("好友-坤造");
+  await switchProfile("好友-坤造");
   await waitFor(() => expect(requests).toHaveLength(2));
   await complete(0);
   const top = screen.getByTestId("topbar-actions");
@@ -121,14 +123,16 @@ it("失败或迟到的星运排盘不会启用旧命盘动作", async () => {
   expect(within(top).getByRole("button", { name: /^保存$/ })).toBeDisabled();
 });
 
-it("重新选择当前档案会恢复手动修改过的出生输入", () => {
+it("重新选择当前档案会恢复手动修改过的出生输入", async () => {
   window.history.replaceState(null, "", "/#chart/input/astrochart");
   render(<App />);
   const birth = screen.getByLabelText("出生日期");
   fireEvent.change(birth, { target: { value: "2001-02-03" } });
   expect(birth).toHaveValue("2001-02-03");
   fireEvent.click(within(screen.getByTestId("topbar-actions")).getByRole("button", { name: "切换档案" }));
-  const modal = screen.getByRole("dialog", { name: /档案管理/ });
+  const drawer = await screen.findByRole("dialog", { name: "切换档案" });
+  fireEvent.click(within(drawer).getByRole("button", { name: "管理档案" }));
+  const modal = await screen.findByRole("dialog", { name: /档案管理/ });
   fireEvent.click(within(modal).getByText("我的命盘").closest('[role="listitem"]')!);
   expect(birth).toHaveValue("1990-01-01");
 });
@@ -143,7 +147,7 @@ it("手机快速切换更新当前技法的出生资料，并将焦点还给顶�
   fireEvent.click(opener);
   const sheet = await screen.findByRole("dialog", { name: "切换档案" });
   fireEvent.change(within(sheet).getByRole("searchbox", { name: "搜索档案" }), { target: { value: "好友" } });
-  fireEvent.click(within(sheet).getByRole("button", { name: /好友-坤造/ }));
+  fireEvent.click(within(sheet).getByRole("button", { name: /^好友-坤造/ }));
   await waitFor(() => expect(opener).toHaveTextContent("好友-坤造"));
   await waitFor(() => expect(opener).toHaveFocus());
   expect(screen.getByLabelText("出生日期")).toHaveValue("1998-08-18");
@@ -159,13 +163,13 @@ it("手机本命通过快速切换打开档案管理，关闭后回到同一盘�
     ? Response.json(result(JSON.parse(String(init?.body)))) : Response.json([]));
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
-  await screen.findByRole("main", { name: "本命星盘" });
+  await screen.findByRole("region", { name: "星盘主舞台" }, { timeout: 10000 });
   const opener = within(screen.getByTestId("topbar-actions")).getByRole("button", { name: "切换档案" });
   const chartRoute = location.hash;
   fireEvent.click(opener);
   const drawer = await screen.findByRole("dialog", { name: "切换档案" });
   fireEvent.click(within(drawer).getByRole("button", { name: "管理档案" }));
-  const modal = screen.getByRole("dialog", { name: "档案管理" });
+  const modal = await screen.findByRole("dialog", { name: "档案管理" });
   fireEvent.click(within(modal).getByRole("button", { name: "关闭档案管理" }));
   await waitFor(() => expect(opener).toHaveFocus());
   expect(location.hash).toBe(chartRoute);
@@ -191,7 +195,7 @@ it("星运及其 AI 页导出选中技法的当前来源，不借用旧父盘或
       saveTechniqueSnapshot("astrology", "旧本命判读");
       saveTechniqueSnapshot("zodialrelease", "旧星释判读", { sourceSignature: sourceSignature(old) });
     });
-    switchProfile("好友-坤造");
+    await switchProfile("好友-坤造");
     await waitFor(() => expect(requests).toHaveLength(2));
     expect(within(screen.getByTestId("topbar-actions")).getByRole("button", { name: "AI 导出更多格式" })).toBeDisabled();
     await complete(0);
@@ -230,7 +234,7 @@ it("星运及其 AI 页导出选中技法的当前来源，不借用旧父盘或
 it("同生辰的另一档案切换后，离开并返回星运也不会重新采用旧父盘", async () => {
   const first = DEFAULT_PROFILES[0];
   const second = { ...first, id: "same-birth-friend", name: "同生辰好友" };
-  localStorage.setItem("horosa.user_profiles", JSON.stringify([first, second]));
+  localStorage.setItem("xuanyu.user_profiles", JSON.stringify([first, second]));
   window.history.replaceState(null, "", "/#chart/input/astrochart");
   const old = result({ name: "自定义父盘", params: { date: first.date, time: first.time, zone: first.zone,
     latitude: first.latitude, longitude: first.longitude, gender: first.gender, cityName: first.cityName } });
@@ -243,7 +247,7 @@ it("同生辰的另一档案切换后，离开并返回星运也不会重新采�
   await waitFor(() => expect(requests).toHaveLength(1));
   await complete(0);
   await waitFor(() => expect(within(screen.getByTestId("topbar-actions")).getByRole("button", { name: "保存" })).toBeEnabled());
-  switchProfile("同生辰好友");
+  await switchProfile("同生辰好友");
   await waitFor(() => expect(requests).toHaveLength(2));
   expect(within(screen.getByTestId("topbar-actions")).getByRole("button", { name: "保存" })).toBeDisabled();
   await complete(1);
@@ -323,14 +327,14 @@ it("从临时本命盘进入星运时沿用该盘生辰，切换档案后不再�
   fireEvent.change(screen.getByLabelText("纬度"), {target:{value:"-33.8688"}});
   fireEvent.change(screen.getByLabelText("经度"), {target:{value:"151.2093"}});
   fireEvent.click(screen.getByRole("button", {name:"开始排盘"}));
-  await waitFor(() => expect(window.history.state?.horosa?.viewId).toBeTruthy());
+  await waitFor(() => expect(window.history.state?.xuanyu?.viewId).toBeTruthy());
   fireEvent.click(screen.getByRole("button", {name:"导航：切换技法与页面"}));
   fireEvent.click(await screen.findByRole("button", {name:/^星运/}));
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(requests[0].payload.params).toMatchObject({date:"2001-02-03", time:"04:05:00",
     latitude:-33.8688, longitude:151.2093});
 
-  switchProfile("好友-坤造");
+  await switchProfile("好友-坤造");
   await waitFor(() => expect(requests).toHaveLength(2));
   expect(requests[1].payload).toMatchObject({name:"好友-坤造", params:{date:"1998-08-18", latitude:31.23, longitude:121.47}});
   await complete(0);
@@ -348,14 +352,18 @@ it("从最近研习恢复临时盘，返回时归焦，继续进入星运仍使�
   fireEvent.click(screen.getByRole("button", { name: "新命盘" }));
   fireEvent.change(screen.getByLabelText("出生日期"), { target: { value: "2001-02-03" } });
   fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
-  await waitFor(() => expect(window.history.state?.horosa?.viewId).toBeTruthy());
+  await waitFor(() => expect(window.history.state?.xuanyu?.viewId).toBeTruthy());
   act(() => { window.history.pushState(null, "", "/#home"); window.dispatchEvent(new PopStateEvent("popstate")); });
-  const recent = await screen.findByRole("button", { name: /^继续上次排盘/ });
+  fireEvent.click(await screen.findByRole("tab", { name: /实盘/ }));
+  fireEvent.click(await screen.findByRole("tab", { name: "浑天观象" }));
+  const recent = await screen.findByRole("button", { name: /^继续/ });
   fireEvent.click(recent);
   await waitFor(() => expect(location.hash).toMatch(/^#chart/));
   act(() => window.history.back());
-  const restoredRecent = await screen.findByRole("button", { name: /^继续上次排盘/ });
-  await waitFor(() => expect(restoredRecent).toHaveFocus());
+  await waitFor(() => expect(location.hash).toBe("#home"));
+  fireEvent.click(await screen.findByRole("tab", { name: /实盘/ }));
+  fireEvent.click(await screen.findByRole("tab", { name: "浑天观象" }));
+  const restoredRecent = await screen.findByRole("button", { name: /^继续/ });
   fireEvent.click(restoredRecent);
   fireEvent.click(screen.getByRole("button", { name: "导航：切换技法与页面" }));
   fireEvent.click(await screen.findByRole("button", { name: /^星运/ }));
@@ -375,7 +383,7 @@ it("临时星运来源在刷新后恢复，重新选择当前档案后不会复�
   fireEvent.change(screen.getByLabelText("纬度"), {target:{value:"0"}});
   fireEvent.change(screen.getByLabelText("经度"), {target:{value:"0"}});
   fireEvent.click(screen.getByRole("button", {name:"开始排盘"}));
-  await waitFor(() => expect(window.history.state?.horosa?.viewId).toBeTruthy());
+  await waitFor(() => expect(window.history.state?.xuanyu?.viewId).toBeTruthy());
   fireEvent.click(screen.getByRole("button", {name:"导航：切换技法与页面"}));
   fireEvent.click(await screen.findByRole("button", {name:/^星运/}));
   await waitFor(() => expect(requests).toHaveLength(1));
@@ -385,11 +393,13 @@ it("临时星运来源在刷新后恢复，重新选择当前档案后不会复�
   await waitFor(() => expect(requests).toHaveLength(2));
   expect(requests[1].payload.params).toMatchObject({date:"2001-02-03", latitude:0, longitude:0});
   fireEvent.click(within(screen.getByTestId("topbar-actions")).getByRole("button", {name:/切换档案/}));
-  const modal = screen.getByRole("dialog", {name:/档案管理/});
+  const drawer = await screen.findByRole("dialog", { name: "切换档案" });
+  fireEvent.click(within(drawer).getByRole("button", { name: "管理档案" }));
+  const modal = await screen.findByRole("dialog", {name:/档案管理/});
   fireEvent.click(within(modal).getByText("我的命盘").closest('[role="listitem"]')!);
   await waitFor(() => expect(requests).toHaveLength(3));
   expect(requests[2].payload.params).toMatchObject({date:"1990-01-01", latitude:30, longitude:120});
-  expect(window.history.state?.horosa?.viewId).toBeUndefined();
+  expect(window.history.state?.xuanyu?.viewId).toBeUndefined();
   refreshed.unmount();
   render(<App />);
   await waitFor(() => expect(requests).toHaveLength(4));
@@ -398,7 +408,7 @@ it("临时星运来源在刷新后恢复，重新选择当前档案后不会复�
 
 it("临时星运来源丢失时不回退到当前档案，用户可重新选择档案", async () => {
   sessionStorage.clear();
-  window.history.replaceState({horosa:{page:"chart", step:"result", mode:"direction", menu:"direction", viewId:"missing-temporary"}}, "", "/#chart/direction");
+  window.history.replaceState({xuanyu:{page:"chart", step:"result", mode:"direction", menu:"direction", viewId:"missing-temporary"}}, "", "/#chart/direction");
   render(<App />);
   expect(await screen.findByRole("alert", {name:"临时星运来源不可用"})).toHaveTextContent(/请选择档案/);
   expect(requests).toHaveLength(0);
@@ -407,12 +417,12 @@ it("临时星运来源丢失时不回退到当前档案，用户可重新选择�
   fireEvent.click(within(modal).getByText("我的命盘").closest('[role="listitem"]')!);
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(requests[0].payload.params).toMatchObject({date:"1990-01-01", latitude:30, longitude:120});
-  expect(window.history.state?.horosa?.viewId).toBeUndefined();
+  expect(window.history.state?.xuanyu?.viewId).toBeUndefined();
 }, 20000);
 
 it("从星运进入的 AI 页刷新后来源丢失时，不使用其他档案", async () => {
   sessionStorage.clear();
-  window.history.replaceState({horosa:{page:"ai", step:"result", mode:"direction", menu:"direction", viewId:"missing-temporary"},
+  window.history.replaceState({xuanyu:{page:"ai", step:"result", mode:"direction", menu:"direction", viewId:"missing-temporary"},
     aiUsesDirectionSource:true}, "", "/#ai");
   render(<App />);
   expect(await screen.findByRole("alert", {name:"临时星运来源不可用"})).toHaveTextContent(/请选择档案/);
@@ -430,7 +440,7 @@ it("历史记录指向丢失的临时来源时，丢弃进行中的旧星运结�
   await waitFor(() => expect(requests).toHaveLength(1));
   act(() => {
     const next = {page:"chart", step:"result", mode:"direction", menu:"direction", viewId:"missing-temporary"};
-    window.history.pushState({horosa:next}, "", "/#chart/direction");
+    window.history.pushState({xuanyu:next}, "", "/#chart/direction");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   expect(await screen.findByRole("alert", {name:"临时星运来源不可用"})).toBeVisible();
@@ -445,8 +455,9 @@ it("结果页修改地点后进入星运时采用重排后的地点", async () =
     ? Response.json(result(JSON.parse(String(init?.body)))) : Response.json([]));
   render(<App />);
   fireEvent.click(screen.getByRole("button", {name:"开始排盘"}));
-  await waitFor(() => expect(window.history.state?.horosa?.viewId).toBeTruthy());
-  fireEvent.click(await screen.findByRole("button", {name:"选择地点"}));
+  await waitFor(() => expect(window.history.state?.xuanyu?.viewId).toBeTruthy());
+  fireEvent.click(await screen.findByRole("button", { name: "命盘参数" }, { timeout: 10000 }));
+  fireEvent.click(await screen.findByRole("button", {name:"选择地点"}, { timeout: 10000 }));
   const picker = within(screen.getByRole("dialog", {name:"经纬度查找"}));
   fireEvent.change(picker.getByLabelText("手输经度"), {target:{value:"151.2093"}});
   fireEvent.change(picker.getByLabelText("手输纬度"), {target:{value:"-33.8688"}});
@@ -455,6 +466,7 @@ it("结果页修改地点后进入星运时采用重排后的地点", async () =
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(requests[0].payload.params).toMatchObject({latitude:-33.8688, longitude:151.2093});
   await complete(0);
+  fireEvent.click(screen.getByRole("button", { name: "完成" }));
   fireEvent.click(screen.getByRole("button", {name:"导航：切换技法与页面"}));
   fireEvent.click(await screen.findByRole("button", {name:/^星运/}));
   await waitFor(() => expect(requests).toHaveLength(2));
@@ -464,7 +476,7 @@ it("结果页修改地点后进入星运时采用重排后的地点", async () =
 it("首次进入星运不会继承另一同生辰档案的旧父盘", async () => {
   const first = DEFAULT_PROFILES[0];
   const second = {...first, id:"same-birth-other", name:"同生辰新档案"};
-  localStorage.setItem("horosa.user_profiles", JSON.stringify([first, second]));
+  localStorage.setItem("xuanyu.user_profiles", JSON.stringify([first, second]));
   window.history.replaceState(null, "", "/#chart/input/astrochart");
   const old = result({name:"旧档案自定义父盘", params:{date:first.date, time:first.time, zone:first.zone,
     latitude:first.latitude, longitude:first.longitude, gender:first.gender, cityName:first.cityName, hsys:3, zodiacal:0}});
@@ -530,14 +542,14 @@ it.each([
   expect(aiMount.chart?.calculationId).toBe(saved?.chart?.calculationId);
 });
 
-it("从星运新建命盘后问 AI 仍使用当前星运盘且不重复排盘", async () => {
+it("星运推运顶栏隐藏无效的新命盘按钮，问 AI 沿用当前星运盘且来回跳转不重复排盘", async () => {
   render(<App />);
   await waitFor(() => expect(requests).toHaveLength(1));
   await complete(0);
   const top = screen.getByTestId("topbar-actions");
   await waitFor(() => expect(within(top).getByRole("button", {name:"问 AI"})).toBeEnabled());
-  fireEvent.click(within(top).getByRole("button", {name:"新命盘"}));
-  expect(within(top).getByRole("button", {name:"问 AI"})).toBeEnabled();
+  expect(within(top).queryByRole("button", {name:"新命盘"})).toBeNull();
+  expect(within(top).queryByRole("button", {name:"改生辰"})).toBeNull();
   fireEvent.click(within(top).getByRole("button", {name:"问 AI"}));
   expect(await screen.findByTestId("ai-chart")).toHaveTextContent("我的命盘");
   const calculationId = aiMount.chart?.calculationId;
@@ -559,7 +571,7 @@ it("默认主限法的单项导出包含当前命盘的判读快照", async () =
     await waitFor(() => expect(requests).toHaveLength(1));
     await complete(0);
     const top = screen.getByTestId("topbar-actions");
-    await waitFor(() => expect(within(top).getByRole("button", {name:"问 AI"})).toBeEnabled());
+    await waitFor(() => expect(within(top).getByRole("button", {name:"问 AI"})).toBeEnabled(), { timeout: 10000 });
     fireEvent.click(within(top).getByRole("button", {name:"问 AI"}));
     await screen.findByTestId("ai-chart");
     act(() => saveTechniqueSnapshot("primarydirect", "当前主限法判读", {
@@ -578,7 +590,7 @@ it("默认主限法的单项导出包含当前命盘的判读快照", async () =
 
 
 it("占星快捷法达选中对应子技法，并把当前临时本命带入星运", async () => {
-  sessionStorage.setItem("horosa.direction.currentTab", "solarreturn");
+  sessionStorage.setItem("xuanyu.direction.currentTab", "solarreturn");
   window.history.replaceState(null, "", "/#chart/input/astrochart");
   const temporary = result({ name: "快捷入口临时盘", params: { date: "1984-02-03", time: "12:00:00", zone: "+08:00",
     latitude: 30, longitude: 120, gender: "male", cityName: "杭州" } });
@@ -587,12 +599,14 @@ it("占星快捷法达选中对应子技法，并把当前临时本命带入星�
   render(<App />);
   fireEvent.change(screen.getByLabelText("出生日期"), { target: { value: "1984-02-03" } });
   fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
-  const quick = await screen.findByRole("group", { name: "占星快捷功能" });
-  fireEvent.click(within(quick).getByRole("button", { name: "法达" }));
+  await screen.findByRole("region", { name: "星盘主舞台" }, { timeout: 10000 });
+  fireEvent.click(screen.getByRole("button", { name: "导航：切换技法与页面" }));
+  fireEvent.click(await screen.findByRole("button", { name: /^星运/ }));
   await waitFor(() => expect(location.hash).toBe("#chart/direction"));
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(requests[0].payload).toMatchObject({ name: "快捷入口临时盘", params: { date: "1984-02-03" } });
   await complete(0);
+  fireEvent.click(await screen.findByRole("tab", { name: "法达星限" }));
   expect(await screen.findByRole("tab", { name: "法达星限", selected: true })).toBeInTheDocument();
-  expect(sessionStorage.getItem("horosa.direction.currentTab")).toBe("firdaria");
+  expect(sessionStorage.getItem("xuanyu.direction.currentTab")).toBe("firdaria");
 }, 20000);

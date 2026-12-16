@@ -2,11 +2,10 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import "/src/styles/entry.ts";
-// The production settings sidebar imports this technique stylesheet.
-import "/src/renderers/qimen/qimen-reference.css";
+import "/src/styles/modules/qimen/qimen-studio.css";
 import { applyThemeCssVariables } from "/src/theme/themeConfig.ts";
 import { applyPaperTone } from "/src/shell/appearance.ts";
-import { QiMenCustomSettingsModal } from "/src/renderers/qimen/QiMenCustomSettingsModal.tsx";
+import { QiMenSettingsSidebar } from "/src/renderers/qimen/QiMenSettingsSidebar.tsx";
 
 const doc = globalThis.document;
 const root = createRoot(doc.getElementById("fixture"));

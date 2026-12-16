@@ -1,5 +1,3 @@
-import type React from "react";
-
 // 洛书九宫固定排布与属性定义
 export interface PalaceMeta {
   key: string; // 巽, 离, 坤, 震, 中, 兑, 艮, 坎, 乾
@@ -134,6 +132,7 @@ export const STAR_META: Record<string, { element: string; nature: string }> = {
   "天辅": { element: "木", nature: "大吉星 · 文曲文昌" },
   "天英": { element: "火", nature: "平星 · 烈火炎上" },
   "天芮": { element: "土", nature: "大凶星 · 病符死气" },
+  "天内": { element: "土", nature: "大凶星 · 病符死气" },
   "天禽": { element: "土", nature: "大吉星 · 天心德曜" },
   "天柱": { element: "金", nature: "次凶 · 肃杀折损" },
   "天心": { element: "金", nature: "大吉星 · 延年德泽" },
@@ -151,10 +150,11 @@ export const SPIRIT_META: Record<string, { color: string; desc: string }> = {
   "九天": { color: "var(--horosa-bazi-metal)", desc: "扬威九霄，行军进击，扬名四海" },
 };
 
-// 单字简写映射（对齐星阙端 1:1 九宫大字呈现）
+// 单字简写映射（对齐星阙端 1:1 九宫大字呈现，含天内/天芮异名兼容）
 export const SHORT_STAR: Record<string, string> = {
   天蓬: "蓬", 天任: "任", 天冲: "冲", 天辅: "辅", 天英: "英",
-  天芮: "芮", 天禽: "禽", 天柱: "柱", 天心: "心",
+  天芮: "芮", 天内: "芮", "天芮(禽)": "芮", "天内(禽)": "芮",
+  天禽: "禽", 天柱: "柱", 天心: "心",
   蓬: "蓬", 任: "任", 冲: "冲", 辅: "辅", 英: "英",
   芮: "芮", 禽: "禽", 柱: "柱", 心: "心", 内: "芮",
 };
@@ -190,20 +190,6 @@ export const DUNJIA_LEGEND_ITEMS = [
 export function qimenStemMark(jiXing: boolean, ruMu: boolean) {
   return jiXing && ruMu ? "both" : jiXing ? "jixing" : ruMu ? "rumu" : undefined;
 }
-
-// 八卦朝向中宫定位
-export const PALACE_POS_MAP: Record<string, React.CSSProperties> = {
-  巽: { right: 12, bottom: 8 },
-  離: { left: "50%", bottom: 8, transform: "translateX(-50%)" },
-  离: { left: "50%", bottom: 8, transform: "translateX(-50%)" },
-  坤: { left: 12, bottom: 8 },
-  震: { right: 12, top: "50%", transform: "translateY(-50%)" },
-  兌: { left: 12, top: "50%", transform: "translateY(-50%)" },
-  兑: { left: 12, top: "50%", transform: "translateY(-50%)" },
-  艮: { right: 12, top: 8 },
-  坎: { left: "50%", top: 8, transform: "translateX(-50%)" },
-  乾: { left: 12, top: 8 },
-};
 
 // 五行干支着色
 export const GAN_COLOR_MAP: Record<string, string> = {

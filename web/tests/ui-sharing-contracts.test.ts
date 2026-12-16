@@ -24,18 +24,27 @@ describe("共享 UI 增量检查", () => {
     expect(collectUiCandidates("view.tsx", 'createPortal(<div>说明</div>, document.body)').map((item: {kind:string}) => item.kind)).toEqual(["floating-position"]);
   });
 
+  it("禁止在 TSX 中新增内联 <style> 标签，并对超限 CSS Module 触发体积门禁", () => {
+    expect(collectUiCandidates("view.tsx", 'export const x = <section><style>{".a{color:red}"}</style></section>')
+      .map((item: { kind: string }) => item.kind)).toEqual(["inline-style-tag"]);
+    const hugeModule = Array.from({ length: 1005 }, (_, i) => `.c${i} { display: block; }`).join("\n");
+    expect(collectUiCandidates("Board.module.css", hugeModule)
+      .map((item: { kind: string }) => item.kind)).toEqual(["css-module-budget"]);
+    expect(collectUiCandidates("Board.module.css", ".board { display: grid; }")).toEqual([]);
+  });
+
   it("共享组件和跨端协议应沿公共接口取用能力", () => {
     const input = 'import { Wheel } from "@/renderers/Chart"; export type { Draft } from "../../pages/chart/Draft"; const panel = import("../../direction/Panel");';
     expect(collectUiCandidates("web/src/components/shared/View.tsx", input)
       .map((item: { kind: string }) => item.kind)).toEqual(["shared-dependency", "shared-dependency", "shared-dependency"]);
     expect(collectUiCandidates("web/src/renderers/Chart.tsx", 'import { Card } from "@/components/ui/card";')).toEqual([]);
     expect(collectUiCandidates("web/src/components/workbench/Pane.tsx", 'import { Card } from "../ui/card";')).toEqual([]);
-    expect(collectUiCandidates("shared/techniques/contract.ts", 'export * from "../../backend/cloud-node/src/runtime";')[0]?.kind)
+    expect(collectUiCandidates("shared/techniques/contract.ts", 'export * from "../../backend/cloud-go/internal/runtime";')[0]?.kind)
       .toBe("shared-dependency");
   });
 
   it("暂存审计按 Git 中的内容工作，能区分暂存、未暂存和删除", () => {
-    const repo = mkdtempSync(join(tmpdir(), "horosa-sharing-index-"));
+    const repo = mkdtempSync(join(tmpdir(), "xuanyu-sharing-index-"));
     const git = (...args: string[]) => execFileSync("git", ["-c", "core.hooksPath=.git/hooks", ...args], { cwd: repo, stdio: "pipe" });
     const write = (file: string, content: string) => {
       const absolute = join(repo, file);
@@ -55,7 +64,7 @@ describe("共享 UI 增量检查", () => {
         workbenchPhone: "(max-width:767px)", smallTools: "(max-width:767px)", techniqueTabs: "(max-width:767px)",
       }));
       write("web/src/styles/v2/shell.css", "@media(min-width:1024px){} @media(max-width:1023px){}");
-      for (const file of ["web/src/styles/v2/components.css", "web/src/tools/SmallToolsDialog.css", "web/src/components/workbench/technique-rail.css"]) {
+      for (const file of ["web/src/styles/v2/components.css", "web/src/tools/small-tools-dialog.css", "web/src/components/workbench/technique-rail.css"]) {
         write(file, "@media(max-width:767px){}");
       }
       write("scripts/audit/ui-sharing-baseline.json", '{"counts":{}}');

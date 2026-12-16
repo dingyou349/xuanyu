@@ -1,7 +1,7 @@
 import React from "react";
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-import { SuzhanBoard } from "../src/platform/suzhan/SuzhanBoard";
+import { SuzhanBoard } from "../src/renderers/suzhan/SuzhanBoard";
 import { suzhanBoardSupport, su28MansionFacts } from "../src/platform/suzhan/adapters";
 import { buildSuzhanFields } from "../src/platform/suzhan/fieldsAdapter";
 import { Su28 } from "../src/platform/suzhan/Su28Helper.js";

@@ -1,3 +1,4 @@
+import "@/styles/modules/direction/direction-styles";
 import { Table as SharedTable } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { NativeSelect as ShadcnNativeSelect } from "@/components/ui/native-select";
@@ -5,13 +6,13 @@ import { Input as ShadcnInput } from "@/components/ui/input";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TechniqueSkeleton } from "../components/workbench/TechniqueSkeleton";
-import {useEffect,useMemo,useState} from "react";
+import {useEffect,useMemo,useState,type ComponentProps} from "react";
 import {civilInputDateToSlash,parseCivilInputDate,astroYear,formatCivilDate} from "../platform/calendar/civilCalendar";
 import {invokeAstroPredictiveNative} from "./astroPredictiveNativeRpc";
-import {buildVerifiedAstroRadix} from "../renderers/astroOriginalRadixParams";
+import {buildVerifiedAstroRadix} from "../renderers/astro/astroOriginalRadixParams";
 import {AstroReturnComparisonWheel} from "./AstroReturnComparisonWheel";
 import {registerAiSnapshot} from "../ai/snapshotRegistry";
-import {AstroWheel} from "../renderers/AstroWheel";
+import {AstroWheel} from "../renderers/astro/AstroWheel";
 import {AstroDoubleWheel} from "./components/AstroDoubleWheel";
 import {SwissTransitWindow} from "./AstroSwissEventTimelinePanel";
 import {invalidateTechniqueSnapshot,saveTechniqueSnapshot} from "../ai/techniqueSnapshots";
@@ -21,9 +22,10 @@ import {dirResultFrom,natalChatObjFrom} from "../ai/original/predictive/panelAda
 import {ORIGINAL_PROGRESSION_ASPECTS,ORIGINAL_PROGRESSION_DEFAULT_ASPECTS,
  originalProgressionSelection} from "./astroProgressionAspectsOriginal";
 import type {SubmittedPredictiveTarget} from './submittedPredictiveTarget';
-type ChartProps={chart:any;chartParams:any};
-type Point={id:string;lon:number;sign?:string;signlon?:number;[key:string]:any};
-type House={id:string;lon:number;[key:string]:any};
+import {asOptionalRecord,asRecord,asString,type DirectionChartLike,type DirectionParamsLike,type UnknownRecord} from './directionTypes';
+type ChartProps={chart:DirectionChartLike;chartParams:DirectionParamsLike};
+type Point={id:string;lon:number;sign?:string;signlon?:number;[key:string]:unknown};
+type House={id:string;lon:number;[key:string]:unknown};
 type Position={id:string;lon:number;sign:string;signlon:number};
 type Aspect={a:string;b:string;aspect:number;orb:number};
 type Lot={id:string;lon:number;natalLon?:number;house?:string};
@@ -40,9 +42,9 @@ type Result={
  date?:string;
  chart?:WheelChart;
  natalChart?:{chart?:WheelChart};
- dirChart?:{params?:Record<string,any>;chart?:WheelChart};
+ dirChart?:{params?:UnknownRecord;chart?:WheelChart};
  pos?:{lat:number;lon:number};
- dirParams?:Record<string,any>;
+ dirParams?:UnknownRecord;
  lots?:Lot[];
  arc?:number;positions?:Position[];aspectsToNatal?:Aspect[];
  target?:{date:string;time:string};progressedJd?:number;sourceYearLength?:number;
@@ -56,9 +58,9 @@ const CN:Record<string,string>={Sun:"太阳",Moon:"月亮",Mercury:"水星",Venu
  Juno:"婚神",Vesta:"灶神",Intp_Apog:"月远点",Intp_Perg:"月近点",
  MoonSun:"日月中点",SaturnMars:"土火中点",JupiterVenus:"木金中点",
  Asc:"上升",Desc:"下降",MC:"中天",IC:"天底"};
-function useActualChart(chart:any,params:any){
+function useActualChart(chart:DirectionChartLike,params:DirectionParamsLike){
  return useMemo(()=>{
-  const verified=buildVerifiedAstroRadix(chart,params);
+  const verified=buildVerifiedAstroRadix(chart,asOptionalRecord(params));
   return verified.hasBirth?verified.params:null;
  },[chart,params]);
 }
@@ -94,7 +96,7 @@ function solarArcOf(points:Point[],natalPoints:Point[],given:number|undefined):A
   deltas.push(wrap180(lon-natalLon));
  }
  if(!deltas.length) return null;
- const sorted=[...deltas].sort((a,b)=>a-b);
+ const sorted=deltas.toSorted((a,b)=>a-b);
  const mid=Math.floor(sorted.length/2);
  const median=sorted.length%2===1?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;
  return {value:median,pairs:deltas.length,spread:sorted[sorted.length-1]-sorted[0],computed:true};
@@ -103,16 +105,17 @@ type TransitView="transit"|"natal"|"compare";
 
 export function AstroTrueSolarArcTransitPanel({chart,chartParams,method,initialTarget}:ChartProps&{method:"solar_arc"|"transits";initialTarget?:SubmittedPredictiveTarget}){
  // 流年法三盘：天象盘 / 原命盘 / 对比盘（内外圈可切，AstroGivenYear.js 同口径）
+ const cParams=asRecord(asRecord(chart).params),cpRec=asRecord(chartParams);
  const [transitView,setTransitView]=useState<TransitView>("transit");
  const [transitInverse,setTransitInverse]=useState<boolean>(false);
  const currentYear=new Date().getFullYear();
- const birthYear=parseCivilInputDate(String(chart?.params?.date||chart?.params?.birth||"").split(/[ T]/)[0])?.year;
+ const birthYear=parseCivilInputDate(asString(cParams.date||cParams.birth).split(/[ T]/)[0])?.year;
  const [age,setAge]=useState(Math.max(0,currentYear-(birthYear?astroYear(birthYear):currentYear)));
  const [targetDate,setTargetDate]=useState(()=>initialTarget?.date ?? new Date().toISOString().slice(0,10));
  const [targetTime,setTargetTime]=useState(initialTarget?.time ?? "12:00:00");
  const [arcTargetMode,setArcTargetMode]=useState<"age"|"date">(initialTarget ? "date" : "age");
  const [nodeRetrograde,setNodeRetrograde]=useState(false);
- const [dirZone,setDirZone]=useState(()=>initialTarget?.zone ?? String(chartParams?.dirZone||chartParams?.zone||chart?.params?.zone||"+00:00"));
+ const [dirZone,setDirZone]=useState(()=>initialTarget?.zone ?? (asString(cpRec.dirZone||cpRec.zone||cParams.zone)||"+00:00"));
  const [orb,setOrb]=useState(1.5);
  const [transitAspects,setTransitAspects]=useState<number[]>(()=>[...ORIGINAL_PROGRESSION_DEFAULT_ASPECTS]);
  const [extraTransits,setExtraTransits]=useState("");
@@ -126,14 +129,14 @@ export function AstroTrueSolarArcTransitPanel({chart,chartParams,method,initialT
  const [response,setResponse]=useState<{key:string;data:Result}|null>(null),[error,setError]=useState(""),[loading,setLoading]=useState(false);
  const natal=useActualChart(chart,chartParams);
  /**
-  * 目标时刻的契约形状（`rust/horosa-contract/src/astro_predictive.rs::target_moment`）：
+  * 目标时刻的契约形状（`rust/xuanyu-contract/src/astro_predictive.rs::target_moment`）：
   * `solararc` 一类「目标时刻」方法**必须**带 `targetDate`，缺则 InvalidInput；
   * `transits`（流年法）另需顶层 `datetime`（`givenyear` 直接读 params["datetime"]）。
   * 因此 age 模式也要就地换算成「出生日 + N 年」，不能只上送 targetAge（桌面旧引擎认它，web 通道不认）。
   * 容许度键名统一为 `asporb`（TARGET_MOMENT 白名单），`orb` 仅作面板显示态保留。
   */
- const birthDate=String(chart?.params?.date||chart?.params?.birth||"").split(/[ T]/)[0];
- const birthTime=String(chart?.params?.time||"12:00:00");
+ const birthDate=asString(cParams.date||cParams.birth).split(/[ T]/)[0];
+ const birthTime=asString(cParams.time)||"12:00:00";
  const ageToDate=(years:number)=>{
   const birth=parseCivilInputDate(birthDate);
   if(!birth) return targetDate;
@@ -237,8 +240,8 @@ export function AstroTrueSolarArcTransitPanel({chart,chartParams,method,initialT
     buildPredictiveSnapshotText(natal2,{
       datetime:method==="solar_arc"?`${targetMoment.targetDate} ${targetMoment.targetTime}`:`${targetDate} ${targetTime}`,
       dirZone,
-      dirLon:chartParams?.dirLon??chartParams?.lon,
-      dirLat:chartParams?.dirLat??chartParams?.lat,
+      dirLon:cpRec.dirLon??cpRec.lon,
+      dirLat:cpRec.dirLat??cpRec.lat,
       tmType:method==="transits"?"transit":arcTargetMode,
       asporb:orb,
       nodeRetrograde,
@@ -254,7 +257,7 @@ export function AstroTrueSolarArcTransitPanel({chart,chartParams,method,initialT
    <p>{solar?"按 365.2421904 天/年求真实太阳弧，旋转完整本命星体、中点、四轴和12宫，并核算45°／135°相位。":
     "以目标时刻瑞士星历计算真实行星位置、逆行及本命相位；不再显示预设星体交角。"}</p>
   </div>
-  <div className="horosa-pd-toolbar" style={{ marginBottom: 12 }}>
+  <div className="xuanyu-pd-toolbar" style={{ marginBottom: 12 }}>
    {solar?<>
     <div className="pd-tool-group">
       <span className="pd-label">目标定位</span>
@@ -305,8 +308,8 @@ export function AstroTrueSolarArcTransitPanel({chart,chartParams,method,initialT
        value={orb} onChange={e=>setOrb(Number(e.target.value))}/>
    </div>
   </div>
-  {method==="transits"&&<fieldset aria-label="流年相位角选择" style={{display:"flex",gap:9,flexWrap:"wrap",border:'1px solid var(--border-hairline, rgba(255,255,255,0.15))',borderRadius:4,padding:'4px 8px',marginBottom:12}}>
-    <legend style={{fontSize:11,color:'var(--text-secondary)'}}>行运相位角</legend>
+  {method==="transits"&&<fieldset aria-label="流年相位角选择" style={{display:"flex",gap:9,flexWrap:"wrap",border:'1px solid var(--xy-border-strong, rgba(255,255,255,0.15))',borderRadius:4,padding:'4px 8px',marginBottom:12}}>
+    <legend style={{fontSize:11,color:'var(--xy-text-secondary)'}}>行运相位角</legend>
     {ORIGINAL_PROGRESSION_ASPECTS.map(({degree,label})=><label key={degree} className="pd-checkbox-wrap">
       <Checkbox aria-label={`行运相位${degree}度`}
        checked={transitAspects.includes(degree)} onCheckedChange={checked =>setTransitAspects(old=>
@@ -317,19 +320,19 @@ export function AstroTrueSolarArcTransitPanel({chart,chartParams,method,initialT
         onChange={e=>setExtraTransits(e.target.value)} placeholder="30,45,135,150"/>
     </div>
    </fieldset>}
-  {!validOrb&&<p role="alert" style={{color:'var(--color-danger)'}}>相位容许度须在0–10°之间。</p>}
-  {method==="transits"&&transitSelection.error&&<p role="alert" style={{color:'var(--color-danger)'}}>{transitSelection.error}</p>}
+  {!validOrb&&<p role="alert" style={{color:'var(--xy-danger)'}}>相位容许度须在0–10°之间。</p>}
+  {method==="transits"&&transitSelection.error&&<p role="alert" style={{color:'var(--xy-danger)'}}>{transitSelection.error}</p>}
   {!natal&&<p role="status">缺少真实本命星盘和出生时间，拒绝展示固定或伪造的推运位置。</p>}
   {natal&&validOrb&&(method!=="transits"||transitSelection.value)&&!data&&!error&&<TechniqueSkeleton layout="wheel" scope="stage" label={solar?"太阳弧":"流年行运"} action="计算" />}
   {loading&&data&&<p role="status">正在用瑞士星历计算完整星体和相位…</p>}
-  {error&&<p role="alert" style={{color:'var(--color-danger)'}}>{error}</p>}
+  {error&&<p role="alert" style={{color:'var(--xy-danger)'}}>{error}</p>}
   {data&&<div>
-   {solar&&<p style={{fontSize:12,margin:'8px 0',color:'var(--text-secondary)'}}>
+   {solar&&<p style={{fontSize:12,margin:'8px 0',color:'var(--xy-text-secondary)'}}>
      真实次限太阳弧：<strong>{arc?arc.value.toFixed(5):"—"}°</strong> · 已重排 {points.length} 项本命对象
      {arc&&arc.computed?` · 由 ${arc.pairs} 个同 id 点黄经差取中位数（极差 ${arc.spread.toFixed(6)}°）`:
        data.sourceYearLength?` · 换算 ${data.sourceYearLength} 天/年`:""}
    </p>}
-   {solar&&!arc&&<p role="status" style={{fontSize:12,margin:'4px 0',color:'var(--text-secondary)'}}>
+   {solar&&!arc&&<p role="status" style={{fontSize:12,margin:'4px 0',color:'var(--xy-text-secondary)'}}>
      回包既无 arc 也无同 id 的本命黄经（chart.objects 与 natalChart.chart.objects 对不上），太阳弧角显示「—」，不填猜测值。
    </p>}
    {solar&&points.length>0&&natalPoints.length>0&&<div aria-label="太阳弧与本命双圈盘" style={{margin:'12px 0'}}>
@@ -341,7 +344,7 @@ export function AstroTrueSolarArcTransitPanel({chart,chartParams,method,initialT
     <AstroReturnComparisonWheel natal={{chart:{objects:natalPoints,houses:natalHouses}}}
       returned={{chart:{objects:points,houses:arcHouses}}}
       insideLabel="太阳弧" outsideLabel="本命" showDerivedPoints={showAllArcPoints}/>
-    {arcHouses.length>0&&<p style={{fontSize:11,margin:'4px 0',color:'var(--text-tertiary)'}}>
+    {arcHouses.length>0&&<p style={{fontSize:11,margin:'4px 0',color:'var(--xy-text-muted)'}}>
       内圈宫头 = 本命 houses 按同一太阳弧角 {arc?arc.value.toFixed(5):"—"}° 旋转（原生 solar_arc 回包 chart 未自带 houses）。
     </p>}
    </div>}
@@ -352,7 +355,7 @@ export function AstroTrueSolarArcTransitPanel({chart,chartParams,method,initialT
       阿拉伯点 · {lots.length} 项（直接旋转本命点，不重新套公式）
     </label>
     {showArcLots&&
-     <SharedTable density="compact" containerProps={{"className":"desktop-table-container","style":{overflow:"auto",maxHeight:400}}} className="horosa-pd-pixel-table" aria-label="太阳弧阿拉伯点旋转对照表">
+     <SharedTable density="compact" containerProps={{"className":"desktop-table-container","style":{overflow:"auto",maxHeight:400}}} className="xuanyu-pd-pixel-table" aria-label="太阳弧阿拉伯点旋转对照表">
        <thead><tr>
         <th>阿拉伯点</th>{hasLotNatalColumn&&<th>本命黄经</th>}<th>太阳弧黄经</th><th>本命宫位</th>
        </tr></thead>
@@ -362,11 +365,11 @@ export function AstroTrueSolarArcTransitPanel({chart,chartParams,method,initialT
        </tr>)}</tbody>
      </SharedTable>
     }
-    {showArcLots&&!hasLotNatalColumn&&<p style={{fontSize:11,margin:'4px 0',color:'var(--text-tertiary)'}}>
+    {showArcLots&&!hasLotNatalColumn&&<p style={{fontSize:11,margin:'4px 0',color:'var(--xy-text-muted)'}}>
      回包 lots 未带本命黄经、natalChart 中也没有同 id 点，故「本命黄经」列不显示（不填 0）。
     </p>}
    </section>}
-   {!solar&&<p style={{fontSize:12,margin:'8px 0',color:'var(--text-secondary)'}}>
+   {!solar&&<p style={{fontSize:12,margin:'8px 0',color:'var(--xy-text-secondary)'}}>
      完整行运盘：{points.length} 项星体及特殊点；
      主动行运星为十颗行星，本命允许上升点与中天参与相位，所有相位均完整显示。
    </p>}
@@ -384,9 +387,9 @@ export function AstroTrueSolarArcTransitPanel({chart,chartParams,method,initialT
          {([["transit","天象盘"],...(natalWheel?[["natal","原命盘"],["compare","对比盘"]]:[])] as Array<[TransitView,string]>)
            .map(([key,label])=><TabsTrigger unstyled key={key} value={key}
              style={{padding:'4px 10px',borderRadius:4,cursor:'pointer',
-               border:'1px solid var(--border-gold, var(--xy-accent-soft))',
+               border:'1px solid var(--xy-border-strong, var(--xy-accent-soft))',
                background:transitView===key?'var(--xy-accent-soft)':'transparent',
-               color:transitView===key?'var(--gold-primary)':'var(--text-secondary)'}}>
+               color:transitView===key?'var(--xy-accent)':'var(--xy-text-secondary)'}}>
              {label}</TabsTrigger>)}
          </TabsList>
          {transitView==="compare"&&natalWheel&&<ShadcnNativeSelect unstyled aria-label="流年对比盘内外圈" className="pd-select"
@@ -397,21 +400,21 @@ export function AstroTrueSolarArcTransitPanel({chart,chartParams,method,initialT
            <option value="transit-inner">天象盘在内盘</option>
          </ShadcnNativeSelect>}
        </div>
-       <TabsContent unstyled keepMounted value="transit">{transitView==="transit"&&<AstroWheel chartData={transitWheel} ariaLabel="流年天象盘"/>}</TabsContent>
-       <TabsContent unstyled keepMounted value="natal">{transitView==="natal"&&(natalWheel?<AstroWheel chartData={natalWheel} ariaLabel="流年原命盘"/>
+       <TabsContent unstyled keepMounted value="transit">{transitView==="transit"&&<AstroWheel chartData={transitWheel as ComponentProps<typeof AstroWheel>['chartData']} ariaLabel="流年天象盘"/>}</TabsContent>
+       <TabsContent unstyled keepMounted value="natal">{transitView==="natal"&&(natalWheel?<AstroWheel chartData={natalWheel as ComponentProps<typeof AstroWheel>['chartData']} ariaLabel="流年原命盘"/>
          :<p role="status" style={{fontSize:12}}>行运回包不含本命盘（transits 只有 chart/dirChart 天象盘），原命盘不可绘制。</p>)}</TabsContent>
        <TabsContent unstyled keepMounted value="compare">{transitView==="compare"&&(natalWheel?<AstroDoubleWheel
-         natalChart={transitInverse?transitWheel:natalWheel}
-         dirChart={transitInverse?natalWheel:transitWheel}
+         natalChart={(transitInverse?transitWheel:natalWheel) as ComponentProps<typeof AstroDoubleWheel>['natalChart']}
+         dirChart={(transitInverse?natalWheel:transitWheel) as ComponentProps<typeof AstroDoubleWheel>['dirChart']}
          mode="tropical" chartParams={natal} ariaLabel="流年对比盘"/>
          :<p role="status" style={{fontSize:12}}>行运回包不含本命盘，对比盘内外圈不可绘制。</p>)}</TabsContent>
      </Tabs>;
    })()}
-   <p style={{fontSize:12,margin:'4px 0',color:'var(--text-tertiary)'}}>
+   <p style={{fontSize:12,margin:'4px 0',color:'var(--xy-text-muted)'}}>
      目标本地时间：<strong>{target.date} {target.time}</strong>
    </p>
    
-    <SharedTable density="compact" containerProps={{"className":"desktop-table-container","style":{overflow:"auto",maxHeight:550}}} className="horosa-pd-pixel-table" aria-label="瑞士星历真实太阳弧或流年结果">
+    <SharedTable density="compact" containerProps={{"className":"desktop-table-container","style":{overflow:"auto",maxHeight:550}}} className="xuanyu-pd-pixel-table" aria-label="瑞士星历真实太阳弧或流年结果">
      <thead><tr><th>星体</th><th>黄经</th><th>与本命相位</th></tr></thead>
      <tbody>{points.map((p, idx)=><tr key={p.id} className={idx % 2 === 1 ? 'odd-row' : ''}>
       <th>{CN[p.id]||p.id}</th>

@@ -1,46 +1,172 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="paper" data-horosa-appearance="light" data-xuanyu-tone="xuan">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover" />
-    <meta name="theme-color" content="#101312" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,interactive-widget=resizes-content" />
+    <meta name="text-scale" content="scale" />
+    <meta name="theme-color" content="#FAF8F3" />
+    <meta name="color-scheme" content="light" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="玄语" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta
       name="description"
-      content="玄语 个人星图：39 项核心模块、本人命盘档案与明确确认的云端 AI 解读。"
+      content="玄语：数据留在本机的星图与传统术数工作台，内置 29 门中西技法、186 部离线古籍与 AI 问策解读，打开即用。"
     />
     <title>玄语 · 观星识己</title>
-    <link rel="icon" href="/favicon-light.ico?v=4" sizes="16x16 32x32 48x48" media="(prefers-color-scheme: light)" data-horosa-icon-scheme="light" />
-    <link rel="icon" href="/favicon.ico?v=4" sizes="16x16 32x32 48x48" media="(prefers-color-scheme: dark)" data-horosa-icon-scheme="dark" />
-    <link rel="icon" type="image/svg+xml" href="/icon-light.svg?v=4" media="(prefers-color-scheme: light)" data-horosa-icon-scheme="light" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg?v=4" media="(prefers-color-scheme: dark)" data-horosa-icon-scheme="dark" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon-light.png?v=4" media="(prefers-color-scheme: light)" data-horosa-icon-scheme="light" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" media="(prefers-color-scheme: dark)" data-horosa-icon-scheme="dark" />
-    <link rel="manifest" href="/manifest.webmanifest?v=4" />
+    <link rel="icon" href="/favicon-light.ico?v=5" sizes="16x16 32x32 48x48" media="not all" data-xuanyu-icon-scheme="light" />
+    <link rel="icon" href="/favicon.ico?v=5" sizes="16x16 32x32 48x48" media="all" data-xuanyu-icon-scheme="dark" />
+    <link rel="icon" type="image/svg+xml" href="/icon-light.svg?v=5" media="not all" data-xuanyu-icon-scheme="light" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg?v=5" media="all" data-xuanyu-icon-scheme="dark" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5" />
+    <link rel="manifest" href="/manifest.webmanifest?v=5" />
+    <style>
+      @layer theme, tokens, base, components, utilities;
+      @layer base {
+        :where(html, body, html[data-theme="paper"], html[data-theme="paper"] body, html[data-theme="paper"][data-xuanyu-tone="xuan"], html[data-theme="paper"][data-xuanyu-tone="xuan"] body) { background-color: #FAF8F3; }
+        :where(html[data-theme="ink"], html[data-theme="ink"] body) { background-color: #0B0A09; }
+        :where(html[data-theme="paper"][data-xuanyu-tone="snow"], html[data-theme="paper"][data-xuanyu-tone="snow"] body) { background-color: #F3F4F7; }
+      }
+      @layer components {
+        #xy-boot-splash {
+          position: fixed;
+          inset: 0;
+          z-index: 9999;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 14px;
+          pointer-events: none;
+          background-color: #0B0A09;
+          color: rgba(244, 236, 220, 0.78);
+          opacity: 1;
+          transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+          will-change: opacity, transform;
+        }
+        html[data-theme="paper"] #xy-boot-splash,
+        html[data-theme="paper"][data-xuanyu-tone="xuan"] #xy-boot-splash {
+          background-color: #FAF8F3;
+          color: rgba(31, 28, 24, 0.76);
+        }
+        html[data-theme="paper"][data-xuanyu-tone="snow"] #xy-boot-splash {
+          background-color: #F3F4F7;
+          color: rgba(24, 28, 34, 0.72);
+        }
+        #xy-boot-splash.is-ready {
+          opacity: 0;
+          transform: scale(1.018);
+        }
+        .xy-boot-mark {
+          position: relative;
+          width: 68px;
+          height: 68px;
+          display: grid;
+          place-items: center;
+        }
+        .xy-boot-halo {
+          position: absolute;
+          inset: -26px;
+          border-radius: 9999px;
+          background: radial-gradient(circle, rgba(231, 186, 97, 0.24) 0%, rgba(36, 163, 137, 0.12) 45%, transparent 72%);
+          animation: xy-boot-breathe 2.6s ease-in-out infinite;
+        }
+        html[data-theme="paper"] .xy-boot-halo {
+          background: radial-gradient(circle, rgba(196, 146, 56, 0.18) 0%, rgba(15, 118, 110, 0.08) 48%, transparent 72%);
+        }
+        .xy-boot-emblem {
+          position: relative;
+          width: 64px;
+          height: 64px;
+          border-radius: 15px;
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 0 0 0.5px rgba(255, 244, 214, 0.14);
+        }
+        html[data-theme="paper"] .xy-boot-emblem {
+          box-shadow: 0 10px 26px rgba(24, 28, 34, 0.16), 0 0 0 0.5px rgba(24, 28, 34, 0.10);
+        }
+        .xy-boot-wordmark {
+          font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+          font-size: 13px;
+          font-weight: 500;
+          letter-spacing: 0.32em;
+          padding-left: 0.32em;
+          line-height: 1;
+          user-select: none;
+        }
+        @keyframes xy-boot-breathe {
+          0%, 100% { transform: scale(0.94); opacity: 0.62; }
+          50% { transform: scale(1.06); opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .xy-boot-halo { animation: none; opacity: 0.8; }
+          #xy-boot-splash { transition: opacity 120ms linear; transform: none; }
+          #xy-boot-splash.is-ready { transform: none; }
+        }
+      }
+    </style>
     <script>
       (function() {
         try {
-          // v2 只有 ink/paper 两套主题；旧版本可能留下 moonlit/suxue 等 id，
-          // 首帧必须与 design/tokens.ts 的 normalizeThemeId 同口径，避免旧主题样式闪现。
-          var raw = localStorage.getItem("horosa-theme") || "ink";
-          var theme = raw === "ink" || raw === "paper"
-            ? raw
-            : raw === "moonlit" || raw === "suxue"
-              ? "paper"
-              : "ink";
+          // v2 只有 ink/paper 两套主题；未设置时默认温润宣纸（paper + xuan），
+          // 旧版本可能留下 moonlit/suxue → paper，obsidian/celadon/amethyst/ios26/system → ink。
+          var queryTheme = null;
+          try { queryTheme = new URLSearchParams(window.location.search).get("theme"); } catch (e0) {}
+          var raw = localStorage.getItem("xuanyu-theme");
+          var siteRaw = null;
+          try { siteRaw = localStorage.getItem("xuanyu-site-theme"); } catch (e1) {}
+          var toneKey = null;
+          try { toneKey = localStorage.getItem("xuanyu.paper.tone"); } catch (e2) {}
+          var theme = "paper";
+          var paperTone = toneKey === "snow" ? "snow" : "xuan";
+          if (queryTheme === "snow") {
+            theme = "paper";
+            paperTone = "snow";
+          } else if (queryTheme === "paper" || queryTheme === "moonlit" || queryTheme === "suxue") {
+            theme = "paper";
+            paperTone = "xuan";
+          } else if (queryTheme) {
+            theme = "ink";
+          } else if (raw) {
+            theme = raw === "paper" || raw === "moonlit" || raw === "suxue" ? "paper" : "ink";
+          } else if (siteRaw === "snow") {
+            theme = "paper";
+            if (!toneKey) paperTone = "snow";
+          } else if (siteRaw === "paper") {
+            theme = "paper";
+          } else if (siteRaw === "ink") {
+            theme = "ink";
+          }
           var scheme = theme === "paper" ? "light" : "dark";
           document.documentElement.setAttribute("data-theme", theme);
           document.documentElement.setAttribute("data-horosa-appearance", scheme);
           if (theme === "paper") {
-            var tone = localStorage.getItem("horosa.paper.tone");
-            document.documentElement.setAttribute("data-horosa-tone", tone === "snow" || tone === "cream" ? tone : "xuan");
+            document.documentElement.setAttribute("data-xuanyu-tone", paperTone);
+          } else {
+            document.documentElement.removeAttribute("data-xuanyu-tone");
           }
           document.documentElement.style.colorScheme = scheme;
-          var icons = document.querySelectorAll("link[data-horosa-icon-scheme]");
+          var colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+          if (colorSchemeMeta) colorSchemeMeta.setAttribute("content", scheme);
+          // theme-color 跟随应用内主题（类切换而非系统明暗）：宣纸温润纸、素白画廊白、松墨暗房。
+          // 运行时由 design/themeColor.ts 接管；这里只保证第一帧正确。
+          var themeColorMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeColorMeta) {
+            themeColorMeta.setAttribute("content",
+              theme === "paper" ? (paperTone === "snow" ? "#F3F4F7" : "#FAF8F3") : "#0B0A09");
+          }
+          var readingScale = null;
+          try { readingScale = localStorage.getItem("xuanyu.reading.scale"); } catch (e3) {}
+          if (readingScale === "comfortable" || readingScale === "large") {
+            document.documentElement.setAttribute("data-reading-scale", readingScale);
+          } else {
+            document.documentElement.removeAttribute("data-reading-scale");
+          }
+          var icons = document.querySelectorAll("link[data-xuanyu-icon-scheme]");
           for (var i = 0; i < icons.length; i++) {
-            var match = icons[i].getAttribute("data-horosa-icon-scheme") === scheme;
+            var match = icons[i].getAttribute("data-xuanyu-icon-scheme") === scheme;
             icons[i].setAttribute("media", match ? "all" : "not all");
           }
         } catch (e) {}
@@ -49,6 +175,46 @@
   </head>
   <body>
     <div id="root"></div>
+    <div id="xy-boot-splash" aria-hidden="true">
+      <div class="xy-boot-mark">
+        <div class="xy-boot-halo"></div>
+        <svg class="xy-boot-emblem" viewBox="0 0 512 512" width="64" height="64" fill="none">
+          <defs>
+            <clipPath id="xy-sp-clip"><rect width="512" height="512" rx="112"/></clipPath>
+            <radialGradient id="xy-sp-bg" cx="184" cy="104" r="490" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#222C2A"/><stop offset="0.46" stop-color="#101615"/><stop offset="1" stop-color="#050707"/>
+            </radialGradient>
+            <radialGradient id="xy-sp-bloom" cx="345.38" cy="176.02" r="245" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#FFFDF5" stop-opacity="0.92"/><stop offset="0.18" stop-color="#FFE5A0" stop-opacity="0.58"/><stop offset="0.46" stop-color="#D49E42" stop-opacity="0.20"/><stop offset="1" stop-color="#061210" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="xy-sp-ring" x1="376" y1="136" x2="132" y2="380" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.20" stop-color="#FFF2C6"/><stop offset="0.50" stop-color="#E7BA61"/><stop offset="0.80" stop-color="#9A6C26"/><stop offset="1" stop-color="#275E52"/>
+            </linearGradient>
+            <radialGradient id="xy-sp-moon" cx="218" cy="296" r="172" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#172A26"/><stop offset="0.60" stop-color="#091110"/><stop offset="1" stop-color="#040707"/>
+            </radialGradient>
+            <radialGradient id="xy-sp-flare" cx="345.38" cy="176.02" r="96" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.22" stop-color="#FFF5D4" stop-opacity="0.88"/><stop offset="0.50" stop-color="#E7BA61" stop-opacity="0.26"/><stop offset="1" stop-color="#D49E42" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="xy-sp-bezel" x1="110" y1="12" x2="402" y2="500" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#FFF7E2" stop-opacity="0.34"/><stop offset="0.45" stop-color="#D7B26A" stop-opacity="0.08"/><stop offset="1" stop-color="#E5C279" stop-opacity="0.20"/>
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="112" fill="url(#xy-sp-bg)"/>
+          <g clip-path="url(#xy-sp-clip)">
+            <circle cx="345.38" cy="176.02" r="240" fill="url(#xy-sp-bloom)"/>
+            <circle cx="259" cy="253" r="144" fill="url(#xy-sp-ring)"/>
+            <circle cx="251" cy="261" r="123" fill="url(#xy-sp-moon)"/>
+            <circle cx="345.38" cy="176.02" r="96" fill="url(#xy-sp-flare)"/>
+            <path d="M 263.48 176.02 Q 345.38 171.62 427.28 176.02 Q 345.38 180.42 263.48 176.02 Z" fill="#FFFDF6" fill-opacity="0.95"/>
+            <path d="M 345.38 104.62 Q 349.78 176.02 345.38 247.42 Q 340.98 176.02 345.38 104.62 Z" fill="#FFFDF6" fill-opacity="0.95"/>
+            <circle cx="345.38" cy="176.02" r="15.8" fill="#FFFFFF"/>
+          </g>
+          <rect x="6" y="6" width="500" height="500" rx="106" stroke="url(#xy-sp-bezel)" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="xy-boot-wordmark">玄语</div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

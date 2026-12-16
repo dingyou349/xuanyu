@@ -1,5 +1,6 @@
-import { Button } from "@/components/ui/button";
 import { matchesTechniqueSubtab, matchingTechniqueViews, techniqueSubtabSearchLabel, type QuantifiedView, type TechniqueSubtab } from "../design/techniqueMenu";
+import "./technique-switcher/technique-switcher-shared.css";
+import "./technique-switcher/technique-switcher-sheet.css";
 
 interface SubtabEntry {
   tab: TechniqueSubtab;
@@ -24,19 +25,18 @@ export function TechniqueCardSubtabs({ label, tabs, query, onSelect, isCurrent }
   const entries = matches.length ? matches : tabs.map(entryFor);
 
   return (
-    <div className="xy-menu-subtabs" role="group" aria-label={`${label}子技法`}>
-      {entries.map(({ tab, label, view }) => (
-        <Button
+    <div className="xy-ts-subtabs-dock xy-menu-subtabs" role="group" aria-label={`${label}子技法`}>
+      {entries.map(({ tab, label: itemLabel, view }) => (
+        <button
           key={view ? `${tab.id}/${view}` : tab.id}
           type="button"
-          variant="ghost"
-          size="sm"
-          className="xy-menu-subtab xy-technique-card-option"
+          className="xy-ts-subtab-pill xy-menu-subtab xy-technique-card-option"
           aria-current={(!view && isCurrent?.(tab)) || undefined}
+          title={tab.plainGuide ?? itemLabel}
           onClick={() => onSelect(tab.id, view)}
         >
-          {label}
-        </Button>
+          {itemLabel}
+        </button>
       ))}
     </div>
   );

@@ -7,7 +7,7 @@ import {AstroSolarLunarReturnOriginalPanel} from '../src/direction/AstroSolarLun
 const rpc=vi.hoisted(()=>vi.fn());
 vi.mock('../src/direction/astroPredictiveNativeRpc',()=>({invokeAstroPredictiveNative:rpc}));
 vi.mock('../src/ai/techniqueSnapshots',()=>({saveTechniqueSnapshot:vi.fn(),invalidateTechniqueSnapshot:vi.fn()}));
-vi.mock('../src/renderers/AstroWheel',()=>({AstroWheel:({chartData}:any)=><div data-testid="wheel-natal">{chartData?.result?.chart?.objects?.[0]?.lon}</div>}));
+vi.mock('../src/renderers/astro/AstroWheel',()=>({AstroWheel:({chartData}:any)=><div data-testid="wheel-natal">{chartData?.result?.chart?.objects?.[0]?.lon}</div>}));
 vi.mock('../src/direction/AstroReturnComparisonWheel',()=>({AstroReturnComparisonWheel:({natal}:any)=><div data-testid="comparison-natal">{natal?.result?.chart?.objects?.[0]?.lon}</div>,returnComparisonSource:()=>({objects:[]})}));
 vi.mock('../src/direction/ReturnMobilePositions',()=>({ReturnMobilePositions:({natal}:any)=><div data-testid="mobile-natal">{natal?.result?.chart?.objects?.[0]?.lon}</div>}));
 vi.mock('../src/direction/PredictiveAspectTable',()=>({PredictiveAspectTable:({natal}:any)=><div data-testid="aspects-natal">{natal?.chart?.objects?.[0]?.lon}</div>}));

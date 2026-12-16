@@ -1,0 +1,140 @@
+/* 玄语官网 Apple Bento 光学表面、柔和微光指针与极简分隔原语 */
+@layer components {
+  /* ---------- Apple Bento 光学表面卡（单道纤细光学描边，彻底移除双层嵌套框） ---------- */
+
+  .xy-codex-frame {
+    position: relative;
+    border: 1px solid var(--lux-border-outer);
+    border-radius: var(--site-radius-lg);
+    background: var(--lux-plate-bg);
+    box-shadow: var(--lux-elevation-card);
+  }
+
+  /* ---------- 推光暗室 / 素白高光面板 + 桌面指针微光 ---------- */
+
+  .xy-obsidian-plate {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--lux-border-outer);
+    border-radius: var(--site-radius-lg);
+    background: var(--lux-plate-bg);
+    box-shadow:
+      inset 0 1px 0 var(--lux-specular-top),
+      var(--lux-elevation-card);
+    transition:
+      border-color 240ms var(--xy-ease-spring),
+      transform 240ms var(--xy-ease-spring),
+      box-shadow 240ms var(--xy-ease-spring);
+  }
+
+  .xy-obsidian-plate::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      380px circle at var(--sheen-x, 50%) var(--sheen-y, 0%),
+      var(--lux-sheen-glow) 0%,
+      transparent 70%
+    );
+    transition: opacity 280ms var(--xy-ease-spring);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .xy-obsidian-plate:hover {
+      border-color: var(--lux-sheen-edge);
+    }
+
+    .xy-obsidian-plate[data-sheen-active="true"]::after,
+    .xy-obsidian-plate:hover::after {
+      opacity: 1;
+    }
+  }
+
+  /* ---------- 退役菱形装饰，简化为极轻 1px 光学发丝分隔 ---------- */
+
+  .xy-vernier-rule {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--lux-border-outer) 16%,
+      var(--lux-border-outer) 84%,
+      transparent 100%
+    );
+  }
+
+  .xy-vernier-rule__gem {
+    display: none;
+  }
+
+  /* ---------- 暗室主标题光学金属字面 ---------- */
+
+  :root:not([data-theme="paper"]) .xy-gold-display {
+    background: var(--lux-gold-text-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  @media (prefers-contrast: more), (forced-colors: active) {
+    :root:not([data-theme="paper"]) .xy-gold-display {
+      background: none;
+      color: var(--xy-text);
+    }
+  }
+
+  /* ---------- 克制胶囊标记（仅保留兼容子页，首页不再前置使用） ---------- */
+
+  .xy-seal-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border: 1px solid var(--lux-border-outer);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--xy-surface-raised) 82%, transparent);
+    color: var(--xy-text-secondary);
+    font-family: var(--site-font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .xy-seal-tag__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--xy-accent);
+  }
+
+  /* ---------- 实景截图双态显隐（暗室 / 素白同帧切换） ---------- */
+
+  .xy-dual-shot {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .xy-dual-shot[hidden] {
+    display: none;
+  }
+
+  .xy-dual-shot img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .xy-dual-shot img[hidden] {
+    display: none;
+  }
+}

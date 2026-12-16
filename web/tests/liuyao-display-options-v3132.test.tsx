@@ -1,5 +1,10 @@
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { computeLiuyaoCase } from "../src/platform/liuyao/compute";
@@ -16,7 +21,7 @@ const params = {
 };
 const chart = { kind: "guazhan", params };
 const snapshot = () => collectMountedAiSnapshots().find(item => item.id === "liuyao.hexagram")?.text || "";
-beforeEach(() => { localStorage.clear(); __resetTechniqueSnapshots(); });
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); });
 afterEach(() => __resetTechniqueSnapshots());
 
 it("余气按月建逐爻显示并与文本及结构化快照同源", async () => {
@@ -94,22 +99,22 @@ it("用神不上卦时应期可为空，已定位用神的盘仍拒绝缺失应�
     expect(yong.located.yong.primary).toBeNull();
   }
   const complete = computeLiuyaoCase(params);
-  expect(complete.analysis.yongShen.located.yong.primary).toBeTruthy();
+  expect(complete.analysis!.yongShen!.located!.yong!.primary).toBeTruthy();
   const broken = buildGuazhanGt({ analysis: { ...complete.analysis, yingqi: null }, cast: complete.cast });
   expect(broken.ok).toBe(false);
-  const noLocation = { ...missing!.analysis, yongShen: { ...missing!.analysis.yongShen, located: {} } };
+  const noLocation = { ...missing!.analysis, yongShen: { ...missing!.analysis!.yongShen, located: {} } };
   expect(buildGuazhanGt({ analysis: noLocation, cast: missing!.cast }).ok).toBe(false);
-  const noRelations = { ...missing!.analysis, yaos: missing!.analysis.yaos.map((y: any) => ({ ...y, liuqin: undefined })) };
+  const noRelations = { ...missing!.analysis, yaos: missing!.analysis!.yaos!.map((y: any) => ({ ...y, liuqin: undefined })) };
   expect(buildGuazhanGt({ analysis: noRelations, cast: missing!.cast }).ok).toBe(false);
-  const forgedAbsent = { ...complete.analysis, yingqi: null, yongShen: { ...complete.analysis.yongShen, located: {
-    ...complete.analysis.yongShen.located, yong: { ...complete.analysis.yongShen.located.yong, primary: null, candidates: [] },
+  const forgedAbsent = { ...complete.analysis, yingqi: null, yongShen: { ...complete.analysis!.yongShen, located: {
+    ...complete.analysis!.yongShen!.located, yong: { ...complete.analysis!.yongShen!.located!.yong, primary: null, candidates: [] },
   } } };
   expect(buildGuazhanGt({ analysis: forgedAbsent, cast: complete.cast }).ok).toBe(false);
   for (const target of ["世", "应"]) {
     const missingMarker = { ...complete.analysis, yingqi: null,
-      yaos: complete.analysis.yaos.map((yao: any) => yao.shiYing === target ? { ...yao, shiYing: "" } : yao),
-      yongShen: { ...complete.analysis.yongShen, yong: target, located: {
-        ...complete.analysis.yongShen.located, yong: { target, primary: null, candidates: [] },
+      yaos: complete.analysis!.yaos!.map((yao: any) => yao.shiYing === target ? { ...yao, shiYing: "" } : yao),
+      yongShen: { ...complete.analysis!.yongShen, yong: target, located: {
+        ...complete.analysis!.yongShen!.located, yong: { target, primary: null, candidates: [] },
       } },
     };
     expect(buildGuazhanGt({ analysis: missingMarker, cast: complete.cast }).ok).toBe(false);
@@ -128,24 +133,24 @@ it("事盘恢复余气、断诀和应期设置，导出读取同一次分析", a
   const output = buildLiuYaoExportText({ result: result.analysis, cast: result.cast, nongli: result.nongli, params });
   expect(output.match(/余气强/g)).toHaveLength(2);
   expect(output).toContain("【断诀】\n断诀命中已关闭。");
-  expect(output).toContain("【应期】\n未取数");
+  expect(output).toContain("【应期】\n暂无数据");
 });
 
 it("应期完整展示通行和占类规则、范围、来源与提示", async () => {
   const settings = { askType: "wealth", yongOverride: "世" };
   const saved = JSON.stringify({ version: 1, settings });
   const result = computeLiuyaoCase({ ...params, liuyaoSettings: settings });
-  const rules = [...result.analysis.yingqi.rules, ...result.analysis.yingqi.byAsk];
-  expect(result.analysis.yingqi.byAsk.length).toBeGreaterThan(0);
+  const rules = [...result.analysis!.yingqi!.rules!, ...result.analysis!.yingqi!.byAsk!];
+  expect(result.analysis!.yingqi!.byAsk!.length).toBeGreaterThan(0);
   render(<LiuYaoNativeBoard chart={{ ...chart, params: { ...params, options: { liuyaoSettings: saved } } }} />);
   await screen.findByRole("list", { name: "本卦六爻 雷山小过" });
   fireEvent.click(screen.getByRole("tab", { name: "断诀" }));
   const panel = screen.getByRole("region", { name: "应期候选" });
-  const text = buildLiuYaoSnapshotText({ result: result.analysis, cast: result.cast, nongli: result.nongli, params, settings: result.analysis.settings });
+  const text = buildLiuYaoSnapshotText({ result: result.analysis, cast: result.cast, nongli: result.nongli, params, settings: result.analysis!.settings });
   for (const rule of rules) {
-    expect(panel).toHaveTextContent(rule.rule);
-    expect(panel).toHaveTextContent(rule.source);
-    expect(text).toContain(rule.rule);
+    expect(panel).toHaveTextContent(rule.rule!);
+    expect(panel).toHaveTextContent(rule.source!);
+    expect(text).toContain(rule.rule!);
     expect(text).toContain(`[${rule.scope}·${rule.source}]`);
     if (rule.hint) expect(text).toContain(rule.hint);
   }

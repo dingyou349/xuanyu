@@ -1,9 +1,15 @@
 import { dateTimeParts } from '../../ai/mountSourceValidation';
 import { civilWallMs } from '../../platform/calendar/civilCalendar';
 import { buildLocalJieqiYearSeed } from '../../platform/zeri/localNongliAdapter.js';
+import { asRecord } from './qizhengRecordHelpers';
+import type { QizhengChartData, QizhengParams, QizhengRecord } from './qizhengTypes';
 
 /** 出生或流年时刻在所选年界内的岁次和年分数。 */
-export function guolaoYearBasis(params: Record<string, any>, chart: Record<string, any>, mode: string): { year: number; frac: number } | null {
+export function guolaoYearBasis(
+  params: QizhengParams | QizhengRecord,
+  chart: QizhengChartData | QizhengRecord,
+  mode: string,
+): { year: number; frac: number } | null {
   const parts = dateTimeParts(`${params.date} ${params.time}`);
   if (!parts) return null;
   const [year, month, day, hour, minute, second] = parts;
@@ -19,7 +25,9 @@ export function guolaoYearBasis(params: Record<string, any>, chart: Record<strin
       const p = dateTimeParts(seed?.[term]?.time);
       return p ? civilWallMs(p[0], p[1], p[2], p[3], p[4], p[5]) + (zone - 8) * 3600000 : NaN;
     };
-    const explicit = (chart.nongli?.jieqi || chart.nongli?.solarTerms)?.[mode];
+    const nongli = asRecord(chart.nongli);
+    const terms = asRecord(nongli?.jieqi) ?? asRecord(nongli?.solarTerms);
+    const explicit = terms?.[mode];
     const p = String(explicit ?? '').match(/(-?\d+)\D+(\d+)\D+(\d+)(?:\D+(\d+)\D+(\d+))?/);
     const explicitMs = typeof explicit === 'number' ? explicit : p
       ? civilWallMs(+p[1], +p[2], +p[3], +(p[4] || 0), +(p[5] || 0), 0) : NaN;

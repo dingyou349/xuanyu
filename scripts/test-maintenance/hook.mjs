@@ -2,17 +2,17 @@ import { chmodSync, lstatSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const HOOK_CONTENT = `#!/bin/sh
-# Horosa test-maintenance advisory hook (v1). Existing Git LFS hooks are separate.
+# Xuanyu test-maintenance advisory hook (v1). Existing Git LFS hooks are separate.
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 cd "$root" || exit 0
 if command -v node >/dev/null 2>&1; then
   node scripts/test-maintenance/cli.mjs hook
   code=$?
   if [ "$code" -ne 0 ]; then
-    printf '%s\\n' 'Horosa 测试维护发现失败或未能完成；请查看 pnpm test:maintain -- report。' >&2
+    printf '%s\\n' '玄语测试维护发现失败或未能完成；请查看 pnpm test:maintain -- report。' >&2
   fi
 else
-  printf '%s\\n' 'Horosa 测试维护检查需要 Node.js；本次未执行。' >&2
+  printf '%s\\n' '玄语测试维护检查需要 Node.js；本次未执行。' >&2
 fi
 exit 0
 `;

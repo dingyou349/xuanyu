@@ -328,6 +328,7 @@ describe("七政面板 · 契约全段消费", () => {
 
   it("年限页显示契约 dasha 12 限结构（当前限/流年/年龄/起止）", () => {
     renderPanel(CONTRACT_PAN);
+    fireEvent.click(screen.getByRole("tab", { name: "宫限流年" }));
     fireEvent.click(screen.getByRole("tab", { name: "年限" }));
 
     const dasha = screen.getByLabelText("大限");
@@ -341,6 +342,7 @@ describe("七政面板 · 契约全段消费", () => {
 
   it("流时页显示契约 transit 真实星曜字段", () => {
     renderPanel(CONTRACT_PAN);
+    fireEvent.click(screen.getByRole("tab", { name: "宫限流年" }));
     fireEvent.click(screen.getByRole("tab", { name: "流时" }));
 
     const transit = within(screen.getByRole("tabpanel", { name: "流时" })).getByLabelText("流时");
@@ -355,6 +357,7 @@ describe("七政面板 · 契约全段消费", () => {
 
   it("择日判据页显示契约 electional 候选日期与吉忌", () => {
     renderPanel(CONTRACT_PAN);
+    fireEvent.click(screen.getByRole("tab", { name: "古历择日" }));
     fireEvent.click(screen.getByRole("tab", { name: "择日判据" }));
 
     const election = screen.getByLabelText("择日");
@@ -369,6 +372,7 @@ describe("七政面板 · 契约全段消费", () => {
 
   it("断语页显示契约 zhangguo 断语与格局计数", () => {
     renderPanel(CONTRACT_PAN);
+    fireEvent.click(screen.getByRole("tab", { name: "古历择日" }));
     fireEvent.click(screen.getByRole("tab", { name: "断语" }));
 
     const zhangguo = screen.getByLabelText("张果断语");
@@ -382,6 +386,7 @@ describe("七政面板 · 契约全段消费", () => {
 
   it("神煞页显示契约 shensha 按宫支分组", () => {
     renderPanel(CONTRACT_PAN);
+    fireEvent.click(screen.getByRole("tab", { name: "神煞宿度" }));
     fireEvent.click(screen.getByRole("tab", { name: "神煞" }));
 
     const shensha = within(screen.getByRole("tabpanel", { name: "神煞" })).getByLabelText("神煞");
@@ -394,6 +399,7 @@ describe("七政面板 · 契约全段消费", () => {
 
   it("宿度页显示契约今制/古制宿界与入宿字段", () => {
     renderPanel(CONTRACT_PAN);
+    fireEvent.click(screen.getByRole("tab", { name: "神煞宿度" }));
     fireEvent.click(screen.getByRole("tab", { name: "宿度" }));
 
     const systems = within(screen.getByRole("tabpanel", { name: "宿度" })).getAllByLabelText("宿度");
@@ -419,8 +425,8 @@ describe("七政面板 · 契约回退路径", () => {
     renderPanel(NATAL_FALLBACK);
 
     const banner = screen.getByLabelText("七政盘面数据不完整");
-    expect(banner.textContent).toContain("部分盘面数据未取数");
-    expect(banner.textContent).toContain("缺失项显示「未取数」");
+    expect(banner.textContent).toContain("部分盘面数据暂缺");
+    expect(banner.textContent).toContain("缺失项显示「暂无数据」");
     // hook 已写入真实本命盘 → 面板不再重复请求，但仍走原 buildQizhengkinSections 落快照。
     expect(mocks.invoke).not.toHaveBeenCalled();
     expect(mocks.saveSnapshot).toHaveBeenCalledWith(
@@ -434,6 +440,7 @@ describe("七政面板 · 契约回退路径", () => {
     expect(stars.textContent).toContain("152.35");
     expect(stars.textContent).toContain("翼火 12.34°");
 
+    fireEvent.click(screen.getByRole("tab", { name: "宫限流年" }));
     fireEvent.click(screen.getByRole("tab", { name: "年限" }));
     expect(screen.queryByLabelText("契约大限")).toBeNull();
     expect(screen.getByText(/年限 ·/)).toBeTruthy();
@@ -471,14 +478,21 @@ describe("七政 Studio · 契约全段", () => {
     );
 
     expect(screen.queryByRole("button", { name: "格局档位" })).toBeNull();
-    for (const [tab, expected] of [
-      ["神煞", "岁驾"], ["断语", "月在子宫，月明斗府"], ["流时", "2026-10-08 12:00"],
-      ["择日", "1990-01-13"], ["宿度", "角木 01°36′16″"],
-    ]) {
-      fireEvent.click(screen.getByRole("tab", { name: tab }));
-      expect(screen.getByRole("tabpanel", { name: tab })).toHaveTextContent(expected);
-      if (tab === "流时") {
-        const panel = within(screen.getByRole("tabpanel", { name: tab }));
+    for (const [group, subTab, expected] of [
+      ["宫煞", "神煞", "岁驾"],
+      ["断语", null, "月在子宫，月明斗府"],
+      ["总览", "流时", "2026-10-08 12:00"],
+      ["择日", null, "1990-01-13"],
+      ["星宿", "宿度", "角木 01°36′16″"],
+    ] as const) {
+      fireEvent.click(screen.getByRole("tab", { name: group }));
+      if (subTab) {
+        fireEvent.click(screen.getByRole("tab", { name: subTab }));
+      }
+      const panelName = subTab ?? group;
+      expect(screen.getByRole("tabpanel", { name: panelName })).toHaveTextContent(expected);
+      if (subTab === "流时") {
+        const panel = within(screen.getByRole("tabpanel", { name: "流时" }));
         expect(panel.getByText("星次", { selector: "dt" })).toBeVisible();
         expect(panel.getByText("辰宫(寿星)")).toBeVisible();
         expect(panel.getByText("角1.00°")).toBeVisible();

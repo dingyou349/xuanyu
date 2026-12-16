@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import "/src/styles/entry.ts";
 import "/src/ai/aiWorkspace.css";
-import "/src/ai/aiChatLayout.css";
+import "/src/ai/ai-chat-layout.css";
 import "/src/ai/aiSeasonal.css";
 import "/src/ai/aiResponsive.css";
 import { applyThemeCssVariables } from "/src/theme/themeConfig.ts";

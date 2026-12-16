@@ -1,12 +1,18 @@
-import { browserCalculationAssets, type BrowserAssetGroup } from "./browserCalculationAssets";
+import { browserCalculationAssets, type BrowserAssetGroup, type BrowserCalculationAssets } from "./browserCalculationAssets";
 import {
   inspectBrowserAssetCache,
   loadBrowserAssetGroup,
+  planRemoteEngineUpdate,
   removeBrowserAssetCache,
+  requestPersistentEngineStorage,
+  verifyBrowserAssetCache,
   type BrowserAssetDownloadPlan,
   type BrowserAssetProgress,
+  type BrowserCacheVerificationReport,
   type BrowserCalculationCacheSummary,
+  type BrowserEngineUpdatePlan,
 } from "./browserCalculationCache";
+import { checkWebReleaseInfo, readWebRelease } from "./webRelease";
 
 export interface BrowserDownloadProgress extends BrowserAssetProgress {
   key: string;
@@ -18,7 +24,14 @@ export interface BrowserDownloadPrompt {
   key: string;
   group: BrowserAssetGroup;
   bytes: number;
+  mode?: "full" | "delta";
+  fullBytes?: number;
+  savedBytes?: number;
 }
+
+export type BrowserEngineUpdateCheckResult =
+  | BrowserEngineUpdatePlan
+  | { kind: "unavailable"; reason: "unconfigured" | "offline" };
 
 type PendingDownload = {
   prompt: BrowserDownloadPrompt;
@@ -29,6 +42,7 @@ const active = new Map<string, BrowserDownloadProgress>();
 const pending = new Map<string, PendingDownload>();
 const listeners = new Set<() => void>();
 let snapshot: readonly BrowserDownloadProgress[] = [];
+let cacheWarning: string | null = null;
 
 export function getBrowserDownloads(): readonly BrowserDownloadProgress[] {
   return snapshot;
@@ -36,6 +50,16 @@ export function getBrowserDownloads(): readonly BrowserDownloadProgress[] {
 
 export function getBrowserDownloadPrompt(): BrowserDownloadPrompt | null {
   return pending.values().next().value?.prompt ?? null;
+}
+
+export function getBrowserCacheWarning(): string | null {
+  return cacheWarning;
+}
+
+export function reportBrowserCacheWarning(message: string | null): void {
+  if (cacheWarning === message) return;
+  cacheWarning = message;
+  notifyBrowserDownloads();
 }
 
 export function subscribeBrowserDownloads(listener: () => void): () => void {
@@ -60,7 +84,15 @@ export function requestBrowserDownloadConsent(
   if (signal.aborted) return Promise.resolve(undefined);
   const key = browserDownloadPromptKey(group, plan);
   const existing = pending.get(key);
-  const entry: PendingDownload = existing ?? { prompt: { key, group, bytes: plan.bytes }, waiters: new Set() };
+  const prompt: BrowserDownloadPrompt = {
+    key,
+    group,
+    bytes: plan.bytes,
+    ...(plan.mode ? { mode: plan.mode } : {}),
+    ...(plan.fullBytes !== undefined ? { fullBytes: plan.fullBytes } : {}),
+    ...(plan.savedBytes !== undefined ? { savedBytes: plan.savedBytes } : {}),
+  };
+  const entry: PendingDownload = existing ?? { prompt, waiters: new Set() };
   return new Promise(resolve => {
     const settle = (approved: boolean) => {
       signal.removeEventListener("abort", abort);
@@ -120,6 +152,65 @@ export async function inspectBrowserCalculationCache(): Promise<BrowserCalculati
   return inspectBrowserAssetCache(root, assets);
 }
 
+export async function verifyBrowserCalculationCache(signal?: AbortSignal): Promise<BrowserCacheVerificationReport> {
+  const { root, assets } = resources();
+  const report = await verifyBrowserAssetCache(root, assets, { signal });
+  if (report.corruptedFiles === 0) {
+    reportBrowserCacheWarning(null);
+  }
+  return report;
+}
+
+export async function requestEnginePersistentStorage(): Promise<boolean> {
+  return requestPersistentEngineStorage();
+}
+
+export async function checkBrowserEngineUpdate(signal?: AbortSignal): Promise<BrowserEngineUpdateCheckResult> {
+  if (!browserCalculationAssets || typeof document === "undefined") {
+    return { kind: "unavailable", reason: "unconfigured" };
+  }
+  const root = new URL(".", document.baseURI);
+  const localVersion = readWebRelease(document);
+  if (!localVersion) {
+    return { kind: "unavailable", reason: "unconfigured" };
+  }
+  const controller = new AbortController();
+  const timeout = typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(8_000) : undefined;
+  const effectiveSignal = signal && timeout && typeof AbortSignal.any === "function"
+    ? AbortSignal.any([signal, timeout, controller.signal])
+    : signal ?? timeout ?? controller.signal;
+  try {
+    const remote = await checkWebReleaseInfo(root, effectiveSignal);
+    if (!remote) return { kind: "unavailable", reason: "offline" };
+    return await planRemoteEngineUpdate(root.href, browserCalculationAssets, remote.version, remote.engine, localVersion);
+  } catch {
+    return { kind: "unavailable", reason: "offline" };
+  }
+}
+
+export async function prepareBrowserEngineUpdate(
+  remoteAssets: BrowserCalculationAssets,
+  signal?: AbortSignal,
+): Promise<void> {
+  const root = new URL(".", document.baseURI).href;
+  const key = "settings:core";
+  try {
+    await loadBrowserAssetGroup(root, remoteAssets, "core", {
+      authorizeDownload: "user-requested",
+      signal,
+      progress: progress => reportBrowserDownload(key, "core", "settings", progress),
+      onPersistWarning: message => reportBrowserCacheWarning(message),
+    });
+    const summary = await inspectBrowserAssetCache(root, remoteAssets);
+    if (!summary.available || summary.core.cachedFiles < summary.core.totalFiles) {
+      throw new Error("部分新版引擎文件未能保存，请检查浏览器存储空间后重试。");
+    }
+    reportBrowserCacheWarning(null);
+  } finally {
+    reportBrowserDownload(key, "core", "settings", null);
+  }
+}
+
 export async function downloadBrowserCalculationCache(group: BrowserAssetGroup, signal?: AbortSignal): Promise<void> {
   const { root, assets } = resources();
   const key = `settings:${group}`;
@@ -128,12 +219,14 @@ export async function downloadBrowserCalculationCache(group: BrowserAssetGroup, 
       authorizeDownload: "user-requested",
       signal,
       progress: progress => reportBrowserDownload(key, group, "settings", progress),
+      onPersistWarning: message => reportBrowserCacheWarning(message),
     });
     const summary = await inspectBrowserAssetCache(root, assets);
     const status = summary[group];
     if (!summary.available || status.cachedFiles < status.totalFiles) {
       throw new Error("部分文件未能保存。请检查浏览器的剩余空间后继续下载。");
     }
+    reportBrowserCacheWarning(null);
   } finally {
     reportBrowserDownload(key, group, "settings", null);
   }
@@ -141,5 +234,6 @@ export async function downloadBrowserCalculationCache(group: BrowserAssetGroup, 
 
 export async function removeBrowserCalculationCache(group: BrowserAssetGroup | "obsolete"): Promise<void> {
   const { root, assets } = resources();
+  reportBrowserCacheWarning(null);
   return removeBrowserAssetCache(root, assets, group);
 }

@@ -10,7 +10,7 @@ describe("新设计系统外壳", () => {
     document.body.removeAttribute("data-theme");
   });
 
-  it("默认应用墨夜主题与新 AppShell，不再渲染旧液态玻璃光球", async () => {
+  it("默认应用松墨主题与新 AppShell，不再渲染旧液态玻璃光球", async () => {
     vi.stubGlobal("fetch", async (url: string) => {
       if (url.endsWith("/modules")) {
         return Response.json([

@@ -1,0 +1,330 @@
+@layer components {
+/* ==========================================================================
+   Auxiliary (辅盘 14 子技法) Apple HIG Desktop & Mobile Refinements
+   - Collapses 量化盘 5 stacked top bars to <= 2 bars so wheel fits 100% unclipped
+   - Restores readable sidebar forms across 量化盘 / 十三十二分盘 / 骰子 / 卜卦 / 世俗
+   - Fixes desktop fill height chains & upgrades pre-roll empty states
+   Zero raw #hex, zero !important, strict pointer-fine hover & reduced-motion.
+   ========================================================================== */
+
+/* 1. Persistent 4-view segmented control integrated inline into 量化盘 StudioCommandBar on desktop */
+.aux-subchart-stage--quant {
+  position: relative;
+}
+
+.aux-quant-view-tabs {
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1439px) {
+  .aux-subchart-stage--quant .xy-studio-bar-left {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}
+
+.aux-six-house-bar-select {
+  min-width: 132px;
+  max-width: 180px;
+}
+
+.aux-six-house-bar-select [data-slot="select-trigger"] {
+  height: 30px;
+  min-height: 30px;
+  font-size: 12.5px;
+}
+
+.aux-quant-view-tabs.is-compact {
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+/* 2. 量化盘 (Midpoints / Six Houses / Derived / Transform / Zodiac) Studio Layout */
+.auxiliary-suite--routed .aux-quant-view-stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.auxiliary-suite--routed .aux-quant-view-stage[hidden] {
+  display: none;
+}
+
+/* Prevent legacy 2-col .quant-midpoint-layout grid rule from fighting StudioWorkspaceShell */
+.xy-studio-shell.quant-midpoint-layout {
+  display: flex;
+  flex-direction: column;
+  grid-template-columns: none;
+  gap: 8px;
+  height: auto;
+  --xy-studio-sidebar-width: 268px;
+  --xy-studio-sidebar-width-wide: 280px;
+  --xy-studio-sidebar-width-xl: 292px;
+}
+
+.xy-studio-shell[data-testid="aux-dice-studio"] {
+  --xy-studio-sidebar-width: 268px;
+  --xy-studio-sidebar-width-wide: 276px;
+}
+
+@media (min-width: 1024px) {
+  .auxiliary-suite--routed .aux-quant-view-stage {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .auxiliary-suite--routed .aux-dice-tabs-root,
+  .auxiliary-suite--routed .xy-studio-shell.quant-midpoint-layout,
+  .auxiliary-suite--routed .xy-studio-shell.aux-six-house-layout,
+  .auxiliary-suite--routed .xy-studio-shell.aux-derived-studio,
+  .auxiliary-suite--routed .xy-studio-shell[data-testid="aux-dice-studio"] {
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+
+  .auxiliary-suite--routed .xy-studio-shell.quant-midpoint-layout .quant-midpoint-wheel,
+  .auxiliary-suite--routed .xy-studio-shell.aux-six-house-layout .xy-studio-stage-col,
+  .auxiliary-suite--routed .xy-studio-shell.aux-six-house-layout .aux-six-house-chart,
+  .auxiliary-suite--routed .xy-studio-shell.aux-six-house-layout .aux-six-house-chart-body {
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .auxiliary-suite--routed .xy-studio-shell.aux-six-house-layout .aux-six-house-chart:has(.aux-six-house-overview) {
+    overflow: auto;
+  }
+
+  .auxiliary-suite--routed .xy-studio-shell.quant-midpoint-layout .quant-midpoint-wheel .wheel-svg-viewport,
+  .auxiliary-suite--routed .xy-studio-shell.aux-six-house-layout .aux-six-house-chart-body .wheel-svg-viewport {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+  }
+}
+
+/* 3. Readable 量化盘 Left Sidebar Time Grid (no more squished A· / 199 / 东) */
+.quant-midpoint-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.quant-midpoint-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+.quant-midpoint-time {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quant-midpoint-time-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* Row 1: Era (2 cols) + Year (4 cols) */
+.quant-midpoint-time-grid > :nth-child(1) {
+  grid-column: span 2;
+}
+.quant-midpoint-time-grid > :nth-child(2) {
+  grid-column: span 4;
+}
+/* Row 2: Month (3 cols) + Day (3 cols) */
+/* Row 3: Timezone (3 cols) + Hour (3 cols) — both >= 106px, fits 东8区 and 12点午 cleanly */
+/* Row 4: Minute (3 cols) + Second (3 cols) */
+.quant-midpoint-time-grid > :nth-child(n + 3) {
+  grid-column: span 3;
+}
+
+.quant-midpoint-time .civil-time-stepper > [data-slot="select-field"] {
+  flex: 1 1 108px;
+}
+
+.quant-midpoint-time .civil-time-stepper .civil-time-step-actions {
+  flex: 1 0 100%;
+  justify-content: flex-end;
+}
+
+.quant-midpoint-controls .quant-midpoint-time input,
+.quant-midpoint-controls .quant-midpoint-time select,
+.quant-midpoint-controls .quant-midpoint-time button[role="combobox"] {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 8px;
+  font-size: 12.5px;
+}
+
+.quant-midpoint-controls .quant-midpoint-field button[role="combobox"] {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+/* 4. Centered Apple Pre-Roll Empty Card (coordinate & stage layout live in auxiliary-quant-workbench.css) */
+.aux-dice-wheel.aux-dice-wheel--empty .aux-dice-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 280px;
+  padding: 20px 16px;
+}
+
+.aux-dice-wheel.aux-dice-wheel--empty .aux-dice-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 460px;
+  padding: 24px 20px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: 18px;
+  background: var(--xy-surface-raised);
+  box-shadow: inset 0 1px 0 var(--xy-specular-top);
+  text-align: center;
+}
+
+.aux-dice-wheel.aux-dice-wheel--empty .aux-dice-guide > p {
+  margin: 0;
+  color: var(--xy-text);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.aux-dice-wheel.aux-dice-wheel--empty .aux-dice-guide-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.aux-dice-wheel.aux-dice-wheel--empty .aux-dice-guide-items > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: 12px;
+  background: var(--xy-surface-sunken);
+}
+
+.aux-dice-wheel.aux-dice-wheel--empty .aux-dice-guide-items strong {
+  color: var(--xy-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.aux-dice-wheel.aux-dice-wheel--empty .aux-dice-guide-items span {
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+}
+
+/* 5. Readable Sidebars for 卜卦盘 / 世俗盘 / 十三十二分盘 (no truncated 经…/回归…/Whol…) */
+.auxiliary-suite--routed .horary-reference-settings .horary-reference-primary-fields,
+.auxiliary-suite--routed .horary-reference-settings .horary-reference-display,
+.auxiliary-suite--routed .mundane-panel .mundane-chart-options,
+.auxiliary-suite--routed .pc-astro-settings-sidebar .relative-settings-fields,
+.auxiliary-suite--routed .aux-divisional-settings .relative-settings-fields,
+.auxiliary-suite--routed .aux-derived-settings .relative-settings-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+/* 6. Mobile frameless canvas, wheel breathing room & button harmony */
+@media (max-width: 767px) {
+  .xy-panel-frame-body > .card.result.is-aux-relative-workbench {
+    padding: 0;
+    margin-bottom: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .aux-six-house-layout .aux-six-house-chart-body .xy-workbench-square,
+  .horary-reference-layout.xy-mobile-workbench .horary-reference-wheel .xy-workbench-square,
+  .election-reference-layout.xy-mobile-workbench .election-reference-wheel .xy-workbench-square,
+  .mundane-panel.xy-mobile-workbench .election-reference-wheel .xy-workbench-square {
+    aspect-ratio: auto;
+    overflow: visible;
+  }
+  .quant-midpoint-controls .quant-midpoint-time input,
+  .quant-midpoint-controls .quant-midpoint-time select,
+  .quant-midpoint-controls .quant-midpoint-time button[role="combobox"],
+  .quant-midpoint-controls .quant-midpoint-field button[role="combobox"] {
+    height: var(--xy-touch, 44px);
+    min-height: var(--xy-touch, 44px);
+    font-size: 14px;
+  }
+
+  .aux-dice-inspector select,
+  .aux-dice-inspector input,
+  .aux-dice-inspector button {
+    min-height: var(--xy-touch, 44px);
+    height: auto;
+  }
+
+  .horary-reference-layout.xy-mobile-workbench .horary-reference-wheel {
+    padding-top: 8px;
+  }
+
+  .horary-mobile-stage-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: 14px;
+    background: var(--xy-surface-raised);
+  }
+
+  .horary-mobile-stage-controls > p {
+    margin: 0;
+    min-width: 0;
+    flex: 1 1 auto;
+    color: var(--xy-text-secondary);
+    font-family: var(--xy-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  .horary-mobile-stage-controls > button {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: var(--xy-touch, 44px);
+    padding: 0 16px;
+    border-radius: var(--xy-radius-full);
+    font-size: 13px;
+    font-weight: 600;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aux-quant-view-tab {
+    transition: none;
+  }
+  .aux-quant-view-tab:active {
+    transform: none;
+  }
+}
+}

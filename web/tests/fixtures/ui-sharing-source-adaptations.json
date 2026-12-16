@@ -70,7 +70,7 @@
       "source": null,
       "kind": "mobile-shim",
       "originalSha256": null,
-      "sha256": "ecaacda122318bc4060f6843c3b6597bc5b7ac6909b2298256008a9d93bec341",
+      "sha256": "dd8d0f934334454caa83e7723c77a9a601846df9be59bcce50a781e76f15120a",
       "note": "Local keyboard-readable overlay data and non-color legend. Plain tables compose the shared table; data and overlay model remain local.",
       "uiBaselineSha256": "c55a619d439585c9db62fdc8021384fe89cfbc68b0406de4e6d7eca62ef6eed0",
       "normalizations": [
@@ -90,6 +90,80 @@
           "op": "sub",
           "from": "export default function AcgLayerData({ data, eclipseMode, climes, climesObliquity, pending, error, onRetry }) {\n  const [open, setOpen] = useState(false);\n  const eclipse = data?.eclipse;\n  const unavailable = eclipseMode !== 'off' && !pending && data && !eclipse;\n  const obliquity = data?.meta?.obliquity;\n  const missingObliquity = climes !== 'off' && climesObliquity !== 'ptolemy' && !(Number.isFinite(obliquity) && obliquity > 0 && obliquity < 90);\n  const climateRows = open && !missingObliquity ? climesLines(climes, climesObliquity, obliquity) : [];\n  return <div className=\"acg-layer-data\">\n    {(error || unavailable) && <p role=\"status\">{error || '本次未取得日食路径，基础地图仍可使用。'}{' '}\n      <Button unstyled type=\"button\" onClick={onRetry}>重试日食路径</Button>\n    </p>}\n    <details onToggle={event => setOpen(event.currentTarget.open)}>\n      <summary>查看日食与气候带数据</summary>\n      {open && <>\n        {eclipse ? <>\n          {eclipseSummaryLines(eclipse).map((line, index) => <p key={index}>{line}</p>)}\n          <p className=\"acg-layer-legend\"><span className={eclipse.central ? 'acg-layer-swatch' : 'acg-layer-swatch dashed'} aria-hidden=\"true\" />\n            {eclipse.central ? '实线：日食中心线；虚线：食带北界、南界。' : '虚线：最大食分点轨迹。'}</p>\n          {eclipse.central && (!eclipse.north?.length || !eclipse.south?.length) && <p>本次未取得完整食带边界，无法给出地面带宽。</p>}\n          <EclipseSamples eclipse={eclipse} />\n        </> : <p>{eclipseMode === 'off' ? '日食路径已关闭。' : pending ? '正在计算日食路径…' : '暂无可用日食路径。'}</p>}\n        {climateRows.length ? <>\n          <p>{climesSummaryLines(climes, climesObliquity, data?.meta?.obliquity)[0]}</p>\n          <p className=\"acg-layer-legend\"><span className={`acg-layer-swatch climate${climes === 'parallels' ? ' dashed' : ''}`} aria-hidden=\"true\" />\n            {climes === 'klimata' ? '实线：七带中线；虚线：最长昼相差 ¼ 时的边界。七带取北半球。' : '虚线：最长昼纬圈，南北半球对称。'}</p>\n          <div className=\"acg-layer-table\" role=\"region\" aria-label=\"气候带纬度\" tabIndex={0}>\n            <table aria-label=\"气候带纬度\"><thead><tr><th scope=\"col\">纬线</th><th scope=\"col\">最长昼（时）</th><th scope=\"col\">纬度</th></tr></thead>\n              <tbody>{climateRows.map((row, index) => <tr key={index}><th scope=\"row\">{row.label}{row.kind === 'center' ? ' · 中线' : ''}</th><td>{row.hours}</td><td>{latitude(row.lat)}</td></tr>)}</tbody>\n            </table>\n          </div>\n        </> : <p>{missingObliquity ? '本次未取得出生时刻黄赤交角，改进纬度暂不可用。' : '气候带与纬圈已关闭。'}</p>}\n      </>}\n    </details>\n  </div>;\n}",
           "to": "export default function AcgLayerData({ data, eclipseMode, climes, climesObliquity, pending, error, onRetry }) {\n  const [open, setOpen] = useState(false);\n  const eclipse = data?.eclipse;\n  const unavailable = eclipseMode !== 'off' && !pending && data && !eclipse;\n  const obliquity = data?.meta?.obliquity;\n  const missingObliquity = climes !== 'off' && climesObliquity !== 'ptolemy' && !(Number.isFinite(obliquity) && obliquity > 0 && obliquity < 90);\n  const climateRows = open && !missingObliquity ? climesLines(climes, climesObliquity, obliquity) : [];\n  return <div className=\"acg-layer-data\">\n    {(error || unavailable) && <p role=\"status\">{error || '本次未取得日食路径，基础地图仍可使用。'}{' '}\n      <Button unstyled type=\"button\" onClick={onRetry}>重试日食路径</Button>\n    </p>}\n    <details onToggle={event => setOpen(event.currentTarget.open)}>\n      <summary>查看日食与气候带数据</summary>\n      {open && <>\n        {eclipse ? <>\n          {eclipseSummaryLines(eclipse).map((line, index) => <p key={index}>{line}</p>)}\n          <p className=\"acg-layer-legend\"><span className={eclipse.central ? 'acg-layer-swatch' : 'acg-layer-swatch dashed'} aria-hidden=\"true\" />\n            {eclipse.central ? '实线：日食中心线；虚线：食带北界、南界。' : '虚线：最大食分点轨迹。'}</p>\n          {eclipse.central && (!eclipse.north?.length || !eclipse.south?.length) && <p>本次未取得完整食带边界，无法给出地面带宽。</p>}\n          <EclipseSamples eclipse={eclipse} />\n        </> : <p>{eclipseMode === 'off' ? '日食路径已关闭。' : pending ? '正在计算日食路径…' : '暂无可用日食路径。'}</p>}\n        {climateRows.length ? <>\n          <p>{climesSummaryLines(climes, climesObliquity, data?.meta?.obliquity)[0]}</p>\n          <p className=\"acg-layer-legend\"><span className={`acg-layer-swatch climate${climes === 'parallels' ? ' dashed' : ''}`} aria-hidden=\"true\" />\n            {climes === 'klimata' ? '实线：七带中线；虚线：最长昼相差 ¼ 时的边界。七带取北半球。' : '虚线：最长昼纬圈，南北半球对称。'}</p>\n          \n            <SharedTable density=\"compact\" containerProps={{\"className\":\"acg-layer-table\",\"role\":\"region\",\"aria-label\":\"气候带纬度\",\"tabIndex\":0}} aria-label=\"气候带纬度\"><thead><tr><th scope=\"col\">纬线</th><th scope=\"col\">最长昼（时）</th><th scope=\"col\">纬度</th></tr></thead>\n              <tbody>{climateRows.map((row, index) => <tr key={index}><th scope=\"row\">{row.label}{row.kind === 'center' ? ' · 中线' : ''}</th><td>{row.hours}</td><td>{latitude(row.lat)}</td></tr>)}</tbody>\n            </SharedTable>\n          \n        </> : <p>{missingObliquity ? '本次未取得出生时刻黄赤交角，改进纬度暂不可用。' : '气候带与纬圈已关闭。'}</p>}\n      </>}\n    </details>\n  </div>;\n}",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "import { climesLines, climesSummaryLines, eclipseSummaryLines } from './acgLayers.js';\nimport './acg-layer-data.css';\n",
+          "to": "import { climesLines, climesSummaryLines, eclipseSummaryLines } from './acgLayers.js';\n",
+          "count": 1
+        }
+      ]
+    },
+    "xq-ui.jsx": {
+      "source": null,
+      "kind": "mobile-shim",
+      "originalSha256": null,
+      "sha256": "d2a05a987a691b013fdd0f091ff0b756efa7516fbde35c161883a12e2ce4f808",
+      "note": "Retired components/xq-ui into canonical hooks/useBodyScrollLock and components/shared primitives.",
+      "uiBaselineSha256": "977657b032dce0bba03a5d3f7c792cfc90b0b97197c25ccf0bf52e62d9496040",
+      "normalizations": [
+        {
+          "op": "sub",
+          "from": "import { useBodyScrollLock } from '../../components/xq-ui/useBodyScrollLock';\nimport { XQSelect as SharedSelect } from '../../components/xq-ui/XQSelect';\nimport { XQSegmentedControl } from '../../components/xq-ui/XQSegmentedControl';",
+          "to": "import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';\nimport { FieldSelect as SharedSelect } from '../../components/shared/FieldSelect';\nimport { RadioSegmentedControl } from '../../components/ui/segmented-control';",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "  return <XQSegmentedControl className=\"acg-ui-segmented\" value={value} options={choices}",
+          "to": "  return <RadioSegmentedControl className=\"acg-ui-segmented\" value={value} options={choices}",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "selectClassName=\"acg-ui-select\"",
+          "to": "selectClassName=\"acg-ui-select [.horosa-acg-page_.acg-row:first-child_&]:w-auto\"",
+          "count": 1
+        }
+      ]
+    },
+    "request.js": {
+      "source": null,
+      "kind": "mobile-shim",
+      "originalSha256": null,
+      "sha256": "e27a29d03d4c18913c41c8ecb2c8ec03411e7f4ab4e11a843c4cbadf2c32337d",
+      "note": "Humanized user-facing error notice without protocol jargon.",
+      "uiBaselineSha256": "03762946ab4c214f10e14fa2f8a63af62dfbf74517519344d0a0e179643274de",
+      "normalizations": [
+        {
+          "op": "sub",
+          "from": "\t\tsuper('占星地图需要后端 /location/acg（原版 Python ACGraph.py + Swiss Ephemeris）计算线数据；'\n\t\t\t+ '本仓未接入该通道 → 未取数，拒绝以近似算法冒充。请求地址: ' + url);",
+          "to": "\t\tsuper('当前环境暂不支持在线加载占星地图数据，请稍后重试。');",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "fengshuiShims": {
+    "liqiXqUi.jsx": {
+      "source": null,
+      "kind": "mobile-shim",
+      "originalSha256": null,
+      "sha256": "269a10009edbe0ecc734f472c90888829b026c8d0d23ff591fa2405af24a3f88",
+      "note": "Retired components/xq-ui into canonical components/shared primitives.",
+      "uiBaselineSha256": "ccc6b573265e61864b7da2ee77e7e904e877c07a397c24d49f4c6f28e6524441",
+      "normalizations": [
+        {
+          "op": "sub",
+          "from": "import { XQSelect as SharedSelect } from '../../components/xq-ui/XQSelect';\nimport { XQSegmentedControl } from '../../components/xq-ui/XQSegmentedControl';",
+          "to": "import { FieldSelect as SharedSelect } from '../../components/shared/FieldSelect';\nimport { RadioSegmentedControl } from '../../components/ui/segmented-control';",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "\t\t<div style={style}><XQSegmentedControl value={value} className={className} ariaLabel={ariaLabel} size={size === 'small' ? 'sm' : 'md'}",
+          "to": "\t\t<div style={style}><RadioSegmentedControl value={value} className={className} ariaLabel={ariaLabel} size={size === 'small' ? 'sm' : 'md'}",
           "count": 1
         }
       ]

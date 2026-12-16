@@ -5,7 +5,7 @@ export const SHAN_ORDER = [
   '丙', '午', '丁', '未', '坤', '申', '庚', '酉', '辛', '戌', '乾', '亥'
 ];
 
-export const SHAN_CENTER_DEG: Record<string, number> = (() => {
+const SHAN_CENTER_DEG: Record<string, number> = (() => {
   const out: Record<string, number> = {};
   SHAN_ORDER.forEach((s, i) => {
     out[s] = (345 + i * 15) % 360;
@@ -13,30 +13,30 @@ export const SHAN_CENTER_DEG: Record<string, number> = (() => {
   return out;
 })();
 
-export function normDeg(deg: number): number {
+function normDeg(deg: number): number {
   let v = Number(deg) % 360;
   if (!Number.isFinite(v)) return 0;
   if (v < 0) v += 360;
   return v;
 }
 
-export function swissAzToCompass(azSouthZero: number): number {
+function swissAzToCompass(azSouthZero: number): number {
   return normDeg(Number(azSouthZero) + 180);
 }
 
-export function azTheta(azCompass: number, globalRot = 0): number {
+function azTheta(azCompass: number, globalRot = 0): number {
   return 90 + normDeg(azCompass) + (Number(globalRot) || 0);
 }
 
 export const PLATE_OFFSET: Record<string, number> = { tian: 7.5, di: 0, ren: -7.5 };
 
-export function shanIndexAt(azCompass: number, plate = 'di'): number {
+function shanIndexAt(azCompass: number, plate = 'di'): number {
   const off = PLATE_OFFSET[plate] !== undefined ? PLATE_OFFSET[plate] : 0;
   const adj = normDeg(azCompass - off + 7.5);
   return (Math.floor(adj / 15) + 1) % 24;
 }
 
-export function shanNameAt(azCompass: number, plate = 'di'): string {
+function shanNameAt(azCompass: number, plate = 'di'): string {
   return SHAN_ORDER[shanIndexAt(azCompass, plate)];
 }
 
@@ -46,8 +46,9 @@ export function mountainPosition(azCompass: number, plate = 'di') {
   const off = PLATE_OFFSET[plate] !== undefined ? PLATE_OFFSET[plate] : 0;
   const center = SHAN_CENTER_DEG[shan] + off;
   const inDeg = normDeg(azCompass - center + 7.5) % 15;
-  const deg = Math.floor(inDeg);
-  const minute = Math.floor((inDeg - deg) * 60);
+  const totalMin = Math.round(inDeg * 60) % (15 * 60);
+  const deg = Math.floor(totalMin / 60);
+  const minute = totalMin % 60;
   return {
     deg,
     shan,
@@ -88,19 +89,19 @@ export function applyDeclination(azCompass: number, ziZheng: string, declination
   return normDeg(azCompass - (Number(declination) || 0));
 }
 
-export const SHAN_WUXING_MAIN: Record<string, string> = {
+const SHAN_WUXING_MAIN: Record<string, string> = {
   壬: '水', 子: '水', 癸: '水', 丑: '土', 艮: '土', 寅: '木', 甲: '木', 卯: '木', 乙: '木',
   辰: '土', 巽: '木', 巳: '火', 丙: '火', 午: '火', 丁: '火', 未: '土', 坤: '土', 申: '金',
   庚: '金', 酉: '金', 辛: '金', 戌: '土', 乾: '金', 亥: '水',
 };
 
-export const SHAN_WUXING_COMBO: Record<string, string> = {
+const SHAN_WUXING_COMBO: Record<string, string> = {
   壬: '木', 子: '水', 癸: '金', 丑: '金', 艮: '火', 寅: '火', 甲: '火', 卯: '木', 乙: '水',
   辰: '水', 巽: '木', 巳: '金', 丙: '火', 午: '火', 丁: '木', 未: '木', 坤: '水', 申: '水',
   庚: '金', 酉: '金', 辛: '火', 戌: '火', 乾: '金', 亥: '木',
 };
 
-export const WUXING_COLOR: Record<string, string> = {
+const WUXING_COLOR: Record<string, string> = {
   木: 'var(--moira-green)',
   火: 'var(--moira-red)',
   土: 'var(--moira-brown)',
@@ -108,9 +109,13 @@ export const WUXING_COLOR: Record<string, string> = {
   水: 'var(--moira-blue)',
 };
 
-export function shanColor(shan: string, wuxingMode = 'main'): string {
+export function shanElement(shan: string, wuxingMode = 'main'): string {
   const table = wuxingMode === 'combo' ? SHAN_WUXING_COMBO : SHAN_WUXING_MAIN;
-  return WUXING_COLOR[table[shan]] || 'var(--moira-ink)';
+  return table[shan] || '土';
+}
+
+export function shanColor(shan: string, wuxingMode = 'main'): string {
+  return WUXING_COLOR[shanElement(shan, wuxingMode)] || 'var(--moira-ink)';
 }
 
 export function resolveRingShifts(
@@ -179,7 +184,7 @@ export const PICK_LAYOUTS: Record<string, PickLayoutDef> = {
   },
 };
 
-export function pickLayoutMode(ele?: any): string {
+export function pickLayoutMode(ele?: { showFixstar?: unknown } | null): string {
   if (ele && ele.showFixstar === true) {
     return 'fixstar';
   }

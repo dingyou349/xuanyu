@@ -1,7 +1,7 @@
 import { Solar } from "lunar-javascript";
 import { parseCivilInputDate } from "../../platform/calendar/civilCalendar";
 import React, { useId } from "react";
-import { XQInput, XQSelect } from "../../components/xq-ui";
+import { TextInput, FieldSelect } from "../../components/shared";
 
 const STEMS = Array.from("甲乙丙丁戊己庚辛壬癸");
 const BRANCHES = Array.from("子丑寅卯辰巳午未申酉戌亥");
@@ -52,7 +52,7 @@ export function nanjiBirthAnchors(date: string, time = "12:00:00") {
   return {nanjiLunarYear:year,nanjiSolarMonth:month,nanjiHourZhi:BRANCHES[Math.floor((hour+1)/2)%12] || "子"};
 }
 
-export function readNanjiSettings(source: Record<string, any>, date: string, time?: string): NanjiSettings {
+export function readNanjiSettings(source: Record<string, unknown>, date: string, time?: string): NanjiSettings {
   const sourceNumber = (key: string, fallback: number | ""): number | "" => {
     const value = source[key];
     const number = value === "" || value == null ? NaN : Number(value);
@@ -66,7 +66,7 @@ export function readNanjiSettings(source: Record<string, any>, date: string, tim
     nanjiLunarYear: sourceNumber("nanjiLunarYear", anchors.nanjiLunarYear),
     nanjiSolarMonth: sourceNumber("nanjiSolarMonth", anchors.nanjiSolarMonth),
     nanjiHourZhi: String(source.nanjiHourZhi ?? anchors.nanjiHourZhi),
-    nanjiAfterLichun: ![false, 0, "0"].includes(source.nanjiAfterLichun),
+    nanjiAfterLichun: source.nanjiAfterLichun !== false && source.nanjiAfterLichun !== 0 && source.nanjiAfterLichun !== "0",
     nanjiDayGan: String(source.nanjiDayGan ?? ""),
     nanjiDayZhi: String(source.nanjiDayZhi ?? ""),
     nanjiSection: String(source.nanjiSection ?? ""),
@@ -98,34 +98,32 @@ export function NanjiOptions({ settings, setSettings }: {
   const numeric = (key: "nanjiLunarYear" | "nanjiSolarMonth" | "nanjiDegree", label: string, min: number, max: number, step = 1) => (
     <div className="nanji-number-field">
       <label htmlFor={`${id}-${key}`}>{label}</label>
-      <XQInput id={`${id}-${key}`} type="number" min={min} max={max} step={step} value={settings[key]}
+      <TextInput id={`${id}-${key}`} type="number" min={min} max={max} step={step} value={settings[key]}
         onChange={(event) => update(key, event.target.value === "" ? "" : event.target.valueAsNumber)} />
     </div>
   );
   return <>
-    <XQSelect label="起盘方式" value={settings.nanjiMode} onChange={(value) => update("nanjiMode", value)}
+    <FieldSelect label="起盘方式" value={settings.nanjiMode} onChange={(value) => update("nanjiMode", value)}
       options={[{ value: "solar", label: "公历精算" }, { value: "manual", label: "手动古法" }]} />
-    <XQSelect label="宫部" value={settings.nanjiSection} onChange={(value) => update("nanjiSection", value)}
+    <FieldSelect label="宫部" value={settings.nanjiSection} onChange={(value) => update("nanjiSection", value)}
       options={[automatic("按本命（自出）"), ...BRANCHES.map((branch) => ({ value: `${branch}部`, label: `${branch}部` }))]} />
-    <div className="shusuan-options-pair shusuan-options-pair--short">
-      <XQSelect label="建除" value={settings.nanjiJianchu} onChange={(value) => update("nanjiJianchu", value)} options={[automatic("缺省（建）"), ...pairs(JIANCHU)]} />
-      <XQSelect label="二十八宿" value={settings.nanjiXiu} onChange={(value) => update("nanjiXiu", value)} options={[automatic("缺省（角）"), ...pairs(XIU)]} />
-    </div>
-    <XQSelect label="密码" value={settings.nanjiPasswordCode} onChange={(value) => update("nanjiPasswordCode", value)} options={pairs(PASSWORDS)} />
-    <XQSelect label="星图" value={settings.nanjiChart} onChange={(value) => update("nanjiChart", value)}
+    <FieldSelect label="建除" value={settings.nanjiJianchu} onChange={(value) => update("nanjiJianchu", value)} options={[automatic("缺省（建）"), ...pairs(JIANCHU)]} />
+    <FieldSelect label="二十八宿" value={settings.nanjiXiu} onChange={(value) => update("nanjiXiu", value)} options={[automatic("缺省（角）"), ...pairs(XIU)]} />
+    <FieldSelect label="密码" value={settings.nanjiPasswordCode} onChange={(value) => update("nanjiPasswordCode", value)} options={pairs(PASSWORDS)} />
+    <FieldSelect label="星图" value={settings.nanjiChart} onChange={(value) => update("nanjiChart", value)}
       options={Array.from({ length: 18 }, (_, i) => ({ value: i + 1, label: `第${i + 1}图` }))} />
-    <XQSelect label="推演宫" value={settings.nanjiPalace} onChange={(value) => update("nanjiPalace", value)} options={[automatic("按宫部（自出）"), ...choices(BRANCHES)]} />
+    <FieldSelect label="推演宫" value={settings.nanjiPalace} onChange={(value) => update("nanjiPalace", value)} options={[automatic("按宫部（自出）"), ...choices(BRANCHES)]} />
     {numeric("nanjiDegree", "宿度", 0, 30, 0.5)}
     {settings.nanjiMode === "manual" && <>
       <div className="shusuan-options-pair shusuan-options-pair--short">
         {numeric("nanjiLunarYear", "历年", 1, 16799)}
         {numeric("nanjiSolarMonth", "节月", 1, 12)}
-        <XQSelect label="时支" value={settings.nanjiHourZhi} onChange={(value) => update("nanjiHourZhi", value)} options={choices(BRANCHES)} />
-        <XQSelect label="立春" value={settings.nanjiAfterLichun ? "1" : "0"} onChange={(value) => update("nanjiAfterLichun", value === "1")}
+        <FieldSelect label="时支" value={settings.nanjiHourZhi} onChange={(value) => update("nanjiHourZhi", value)} options={choices(BRANCHES)} />
+        <FieldSelect label="立春" value={settings.nanjiAfterLichun ? "1" : "0"} onChange={(value) => update("nanjiAfterLichun", value === "1")}
           options={[{ value: "1", label: "立春后" }, { value: "0", label: "立春前" }]} />
       </div>
-      <XQSelect label="日干" value={settings.nanjiDayGan} onChange={(value) => update("nanjiDayGan", value)} options={[automatic("自出（按出生时刻）"), ...choices(STEMS)]} />
-      <XQSelect label="日支" value={settings.nanjiDayZhi} onChange={(value) => update("nanjiDayZhi", value)} options={[automatic("自出（本命日支）"), ...choices(BRANCHES)]} />
+      <FieldSelect label="日干" value={settings.nanjiDayGan} onChange={(value) => update("nanjiDayGan", value)} options={[automatic("自出（按出生时刻）"), ...choices(STEMS)]} />
+      <FieldSelect label="日支" value={settings.nanjiDayZhi} onChange={(value) => update("nanjiDayZhi", value)} options={[automatic("自出（本命日支）"), ...choices(BRANCHES)]} />
     </>}
   </>;
 }

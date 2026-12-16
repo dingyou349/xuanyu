@@ -2,7 +2,7 @@
 //! → `res = { chart, patterns: ZiWeiPattern.detect(chart) }`）。
 //!
 //! ## 侦察结论（写在这里防止后续重踩）
-//! 1. **现有 `horosa_core::ziwei_engine::compute_ziwei`（前端 JS 口径）只对 9/12 例**：
+//! 1. **现有 `xuanyu_core::ziwei_engine::compute_ziwei`（前端 JS 口径）只对 9/12 例**：
 //!    b04/b10/b11 的标量全错（根因是 `timeZi` 用了钟表时，金标用 `nongli.time` 真太阳时 →
 //!    命宫/五行局/紫微/命主身主/子斗全错位），b05/b12 只差 `ziweiIndex` 一格。
 //!    ⇒ 排盘必须自己按 `ZiWeiChart` 重算（见 `src/ziwei_chart.rs`），引擎只作交叉校验。
@@ -33,18 +33,23 @@ const NULL_GUA_FIELDS: [&str; 6] = [
     "starCharger",
 ];
 
-/// The reference accepts a complete ten-stem table. Reject incomplete or
-/// malformed explicit overrides instead of silently substituting defaults.
-pub fn valid_sihua(table: &Value) -> bool {
-    const STEMS: [&str; 10] = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+const SIHUA_STEMS: [&str; 10] = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+
+pub fn valid_sihua_overrides(table: &Value) -> bool {
     let Some(rows) = table.as_object() else { return false; };
-    rows.len() == STEMS.len() && STEMS.iter().all(|stem| {
-        rows.get(*stem).and_then(Value::as_array).is_some_and(|row| {
+    rows.iter().all(|(stem, value)| {
+        SIHUA_STEMS.contains(&stem.as_str()) && value.as_array().is_some_and(|row| {
             row.len() == 4 && row.iter().all(|star| star.as_str().is_some_and(|name| {
                 !name.trim().is_empty() && name.chars().count() <= 32 && !name.chars().any(char::is_control)
             }))
         })
     })
+}
+
+/// The legacy host expects a complete table. The Java endpoint accepts
+/// per-stem overrides and merges them into the original defaults.
+pub fn valid_sihua(table: &Value) -> bool {
+    table.as_object().is_some_and(|rows| rows.len() == SIHUA_STEMS.len()) && valid_sihua_overrides(table)
 }
 
 /// 旧 `OnlyFourColumns` 的"未填充"口径（实测金标 b01 逐字段确认）：
@@ -185,7 +190,7 @@ fn build_legacy(args: &Value, source_protocol: bool) -> Result<Value, String> {
     if !source_protocol && sihua.is_some_and(|table| !valid_sihua(table)) {
         return Err("ziwei: 无效四化表".into());
     }
-    let core = horosa_bazi::metaphysics::compute_java_bazi(args)?;
+    let core = xuanyu_bazi::metaphysics::compute_java_bazi(args)?;
     let nongli = if source_protocol && args["timeAlg"].as_i64() == Some(1) {
         let mut calendar = core["calendar"].clone();
         // Direct ZiWei uses clock time for its lunar result and birth display.
@@ -322,9 +327,11 @@ fn build_legacy(args: &Value, source_protocol: bool) -> Result<Value, String> {
         .map(|g| g.chars().nth(1).map(|c| c.to_string()).unwrap_or_default())
         .collect();
     let stars_main_at_life_empty = placement.categories[life_index][0].is_empty();
-    let patterns = crate::ziwei_patterns::detect_with_sihua(
+    let patterns = crate::ziwei_patterns::detect_with_houses(
         life_index,
+        body_index,
         &placement.index,
+        Some(&placement.categories),
         &house_branches,
         &year_gan,
         gender_male,

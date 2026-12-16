@@ -17,7 +17,7 @@ import { fetchElectionExplain, fetchElectionScan } from '../../src/platform/zeri
 import { readNativeStarque, type NativeStarqueRequest } from '../../src/renderers/tarot/starqueNativeContract';
 import { parseNativeTarotArchive } from '../../src/renderers/tarot/starqueNativeArchive';
 import { invokeCnyibuNativeResult } from '../../src/renderers/cnyibuNativeRpc';
-import { liurenEventRequests, optionsFrom, placeFrom, validPlace } from '../../src/renderers/liureng/liurenSource';
+import { liurenEventRequests, optionsFrom, placeFrom, validPlace } from '../../src/renderers/liuren/liurenSource';
 import { canonicalSourceValue, sourceSignature } from '../../src/ai/sourceIdentity';
 import { guiceCaseForArchive, guiceSnapshotTimeLines, guiceWorkspaceSourceKey } from '../../src/platform/guice/guiceCase';
 import { buildMundaneCaseBody } from '../../src/ai/mundaneMountComputation';
@@ -160,7 +160,7 @@ export async function buildSavedReferenceCandidate({ key, candidateInput: input 
       backendOverrides: { after23NewDay, lateZiHourUseNextDay } });
     const search = await archivedZeriSearch(input, key);
     return archive(key, { ...input, settings: { ...input.settings, search } }, result,
-      { ...result.params, ...params, tradition: result.params.tradition, lat: latitude, lon: longitude, pos: params.cityName });
+      { ...result.params, ...params, tradition: result.params.tradition as number | undefined, lat: latitude, lon: longitude, pos: params.cityName } as typeof params);
   }
   case 'qimenzeri': {
     const options = optionsOf(input, key);
@@ -206,7 +206,7 @@ export async function buildSavedReferenceCandidate({ key, candidateInput: input 
     const cast = input.cast;
     if (!cast || !Array.isArray(cast.faces)) throw Error('灵棋缺少冻结棋面');
     const { faces, ...display } = cast;
-    const data = await invokeUniversalBackendRpc('lingqijing/pan', { ...params, faces });
+    const data = await invokeUniversalBackendRpc<{ ResultCode?: number; Result?: Record<string, unknown> } | null>('lingqijing/pan', { ...params, faces });
     if (data?.ResultCode !== 0 || !data.Result) throw Error('灵棋没有返回冻结棋面的盘面');
     return archive(key, input, { ...data.Result, lingqiWorkspace: { ...display, moment: placeFrom(params) } });
   }

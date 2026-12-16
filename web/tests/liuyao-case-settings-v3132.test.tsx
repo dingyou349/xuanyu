@@ -1,6 +1,11 @@
 import { chooseSelectElementValue } from "./helpers/select";
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { applyPreset } from "../src/platform/liuyao/liuyaoSchools.js";
@@ -17,7 +22,7 @@ const school = () => screen.getByLabelText("六爻流派预设");
 const ask = () => screen.getByLabelText("六爻占测事项");
 const moving = () => resolveTechniqueSnapshot("sixyao")?.content.match(/^动爻：([^；]+)/m)?.[1];
 
-beforeEach(() => { localStorage.clear(); __resetTechniqueSnapshots(); });
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); });
 afterEach(() => { __resetTechniqueSnapshots(); vi.restoreAllMocks(); });
 
 it("恢复事盘设置不覆盖本机默认，用户只把亲手修改的项叠加到本机设置", async () => {

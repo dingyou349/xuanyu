@@ -1,41 +1,47 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { Ellipsis } from "lucide-react";
 import { cn } from "@/design/cn";
 import { Button } from "../ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { TabNavigation, type TabNavigationProps } from "../ui/tab-navigation";
-import { revealWorkbenchItem } from "./revealWorkbenchTab";
+import type { TabsListShape, TabsListVariant } from "../ui/tabs";
+import { useTabScrollFades } from "../ui/useTabScrollFades";
+
+export type InspectorTabStripVariant = "auto" | TabsListVariant;
+
+export type InspectorTabStripProps<T extends string> = Omit<TabNavigationProps<T>, "variant" | "shape"> & {
+  className?: string;
+  /**
+   * Apple HIG tiered grammar:
+   * - `"auto"` (default): `<= 5` items render as precision segmented control (`rounded`), `>= 6` items render as borderless hairline `line` tabs with overflow picker.
+   * - Explicit `"line" | "segmented" | "sub-segmented"` overrides auto selection.
+   */
+  variant?: InspectorTabStripVariant;
+  shape?: TabsListShape;
+};
 
 /** Keep every reading tab reachable in narrow panes and sheets. Panel ownership stays with the caller. */
-export function InspectorTabStrip<T extends string>({ className, ...navigation }: TabNavigationProps<T> & { className?: string }) {
+export function InspectorTabStrip<T extends string>({
+  className,
+  variant = "auto",
+  shape = "rounded",
+  ...navigation
+}: InspectorTabStripProps<T>) {
   const root = useRef<HTMLDivElement>(null);
-  const [overflow, setOverflow] = useState(false);
   const { items, value, onValueChange, "aria-label": label } = navigation;
+  const resolvedVariant: TabsListVariant =
+    variant === "auto" ? (items.length <= 5 ? "segmented" : "line") : variant;
+  const itemSignature = `${resolvedVariant}:${items.map((item) => item.value).join("|")}`;
+  const { overflow } = useTabScrollFades({
+    rootRef: root,
+    activeKey: value,
+    itemSignature,
+  });
 
-  useLayoutEffect(() => {
-    const host = root.current;
-    const list = host?.querySelector<HTMLElement>('[role="tablist"]');
-    if (!host || !list) return;
-    const measure = () => setOverflow(list.scrollWidth > list.clientWidth + 1);
-    measure();
-    if (typeof ResizeObserver === "undefined") {
-      window.addEventListener("resize", measure);
-      return () => window.removeEventListener("resize", measure);
-    }
-    const observer = new ResizeObserver(measure);
-    observer.observe(host);
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [items]);
-
-  useLayoutEffect(() => {
-    const list = root.current?.querySelector<HTMLElement>('[role="tablist"]');
-    const selected = list?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-    if (list && selected) revealWorkbenchItem(selected, list);
-  }, [value, overflow]);
-
-  return <div className={cn("flex min-w-0 items-center gap-1", className)} ref={root}>
-    <div className="min-w-0 flex-1 overflow-hidden"><TabNavigation {...navigation} /></div>
+  return <div className={cn("flex min-w-0 items-center gap-1", className)} data-tab-overflow={overflow ? "true" : undefined} ref={root}>
+    <div className="min-w-0 flex-1 overflow-hidden">
+      <TabNavigation {...navigation} variant={resolvedVariant} shape={shape} />
+    </div>
     {overflow && <DropdownMenu modal={false}>
       <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" className="shrink-0 max-[767px]:min-h-(--xy-touch) max-[767px]:min-w-(--xy-touch)"
         aria-label={`${label ?? "信息"} · 更多页签`} title="更多页签" type="button"><Ellipsis aria-hidden="true" /></Button>} />

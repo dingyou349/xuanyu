@@ -2,7 +2,7 @@
 //! `new BaZiDirect(...)` → `calculate(phaseType)` → `{"bazi": <BaZiDirect 序列化>}`）的 Rust 还原。
 //!
 //! 数值来源分两层（与全仓口径一致，不重复实现）：
-//! 1. `horosa_bazi::metaphysics::compute_java_bazi` —— 历法/四柱/神煞/十神/大运等
+//! 1. `xuanyu_bazi::metaphysics::compute_java_bazi` —— 历法/四柱/神煞/十神/大运等
 //!    「参考 Java」移植（`bazi_calendar/bazi_columns/bazi_analysis/bazi_interpretation`）；
 //! 2. 本模块 —— 旧 `BaZi`/`BaZiDirect` 的**序列化形状**与几处 Java 特有口径：
 //!    - `nongli`：旧 `NongLi.toMap()` 的 30 字段（农历月日名/纳音/人元司令/节气序）；
@@ -34,11 +34,6 @@ use serde_json::{json, Map, Value};
 fn build_small_direction(args: &Value, core: &Value, four: &Value) -> Result<Value, String> {
     let calendar = get(core, "calendar");
     let jiazi = jiazi();
-    let year_index = calendar
-        .get("year")
-        .and_then(|p| p.get("cycleIndex"))
-        .and_then(Value::as_u64)
-        .unwrap_or(0) as usize;
     let time_index = calendar
         .get("hour")
         .and_then(|p| p.get("cycleIndex"))
@@ -69,7 +64,6 @@ fn build_small_direction(args: &Value, core: &Value, four: &Value) -> Result<Val
         (time_index + 59) % 60
     };
     let step: usize = if forward { 1 } else { 59 };
-    let mut year_idx = year_index % 60;
     let mut out: Vec<Value> = Vec::with_capacity(91);
     for age in 0..=90i64 {
         let year = birth_year + age + i64::from(birth_year < 0 && birth_year + age >= 0);
@@ -83,15 +77,20 @@ fn build_small_direction(args: &Value, core: &Value, four: &Value) -> Result<Val
             out.push(repeated);
             continue;
         }
+        // v3.16.0 BaZiDirect: 小运每一格的流年 = 该钟表年的年干支（BaZiHelper.getYearGanzi(y)），
+        // 不再用年柱序号 + i（立春前出生此前整列流年差一年）。
+        let source_year = if year == 0 { 1 } else { year };
+        let astro = if source_year < 0 { source_year + 1 } else { source_year };
+        let year_idx = (astro - 4).rem_euclid(60) as usize;
         let ganzi = &jiazi[tmidx];
-        let mut direct = horosa_bazi::bazi_columns::compute_ganzi(ganzi, &riyuan, args)?;
-        direct = strip_na_yin(&horosa_bazi::bazi_analysis::enrich_direction_column(
+        let mut direct = xuanyu_bazi::bazi_columns::compute_ganzi(ganzi, &riyuan, args)?;
+        direct = strip_na_yin(&xuanyu_bazi::bazi_analysis::enrich_direction_column(
             &direct, four, args, false,
         )?);
         let year_ganzi_str = &jiazi[year_idx];
         let mut year_column =
-            horosa_bazi::bazi_columns::compute_ganzi(year_ganzi_str, &riyuan, args)?;
-        year_column = strip_na_yin(&horosa_bazi::bazi_analysis::enrich_direction_column(
+            xuanyu_bazi::bazi_columns::compute_ganzi(year_ganzi_str, &riyuan, args)?;
+        year_column = strip_na_yin(&xuanyu_bazi::bazi_analysis::enrich_direction_column(
             &year_column, four, args, true,
         )?);
         let direct_ganzi = direct
@@ -129,7 +128,6 @@ fn build_small_direction(args: &Value, core: &Value, four: &Value) -> Result<Val
             "gong12GodDirect": crate::gong12::liunian_columns(&direct_zi, &direct_ganzi, four),
         }));
         tmidx = (tmidx + step) % 60;
-        year_idx = (year_idx + 1) % 60;
     }
     Ok(Value::Array(out))
 }
@@ -137,10 +135,7 @@ fn build_small_direction(args: &Value, core: &Value, four: &Value) -> Result<Val
 /// `BaZiHelper.validate`（大运链）的时干自洽校验：日柱进位而时干仍按前一日时
 /// 组合会抛 `timegan.error`（`BaZiHelper.java:847`）。规则与 `TimeGanStart` 一致。
 pub(crate) fn validate_time_gan(base: &Value) -> Result<(), String> {
-    const STEMS: [&str; 10] = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
-    const BRANCHES: [&str; 12] = [
-        "子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥",
-    ];
+    use xuanyu_core::shared_primitives::{BRANCHES, STEMS};
     let cell = |pillar: &str, part: &str| -> String {
         base.pointer(&format!("/fourColumns/{pillar}/{part}/cell"))
             .and_then(Value::as_str)
@@ -199,19 +194,38 @@ pub fn astrology_projection(args: &Value) -> Result<Value, String> {
     build_legacy(args, false, false)
 }
 
+/// LiuReng uses the BaZi columns and the lunar calendar at the selected clock.
+pub fn liureng_projection(args: &Value) -> Result<Value, String> {
+    let mut args = args.clone();
+    if args["timeAlg"] == 2 {
+        args["timeAlg"] = json!(1);
+    }
+    let use_selected_clock = matches!(args["timeAlg"].as_i64(), Some(1 | 3));
+    build_legacy(&args, false, use_selected_clock)
+}
+
 fn build_legacy(args: &Value, include_small_direction: bool, source_calendar: bool) -> Result<Value, String> {
-    let core = horosa_bazi::metaphysics::compute_java_bazi(args)?;
-    let base = get(&core, "bazi");
+    let core = xuanyu_bazi::metaphysics::compute_java_bazi(args)?;
+    project_legacy(&core, args, include_small_direction, source_calendar)
+}
+
+/// Project the four-column model already calculated for a Java chart.
+pub fn astrology_projection_from_core(args: &Value, core: &Value) -> Result<Value, String> {
+    project_legacy(core, args, false, false)
+}
+
+fn project_legacy(core: &Value, args: &Value, include_small_direction: bool, source_calendar: bool) -> Result<Value, String> {
+    let base = get(core, "bazi");
     if !base.is_object() {
         return Err("bazi: compute_java_bazi 未返回 bazi 对象".into());
     }
     if include_small_direction {
         validate_time_gan(&base)?;
     }
-    let _calendar = get(&core, "calendar");
+    let _calendar = get(core, "calendar");
     if source_calendar { crate::bazi_birth::validate_jieqi_window(&_calendar)?; }
 
-    let direct_time_jdn = direct_time_jdn(&core, args);
+    let direct_time_jdn = direct_time_jdn(core, args);
 
     let gender = if args.get("gender").and_then(Value::as_bool).unwrap_or(true) {
         "Male"
@@ -229,7 +243,7 @@ fn build_legacy(args: &Value, include_small_direction: bool, source_calendar: bo
     bazi.insert("adjustJieqi".into(), get(&base, "adjustJieqi"));
     bazi.insert("nongli".into(), if source_calendar {
         crate::bazi_birth::aligned_nongli(args, &_calendar)?
-    } else { java_nongli(args, &core)? });
+    } else { java_nongli(args, core)? });
     bazi.insert("season".into(), get(&base, "season"));
     bazi.insert(
         "fourColumns".into(),
@@ -247,7 +261,7 @@ fn build_legacy(args: &Value, include_small_direction: bool, source_calendar: bo
     );
     if include_small_direction {
         // 旧 `SmallFateDirect[91]`（`BaZiDirect.java:99-116`）。
-        bazi.insert("smallDirection".into(), build_small_direction(args, &core, &four)?);
+        bazi.insert("smallDirection".into(), build_small_direction(args, core, &four)?);
     }
 
     Ok(json!({ "bazi": Value::Object(bazi) }))

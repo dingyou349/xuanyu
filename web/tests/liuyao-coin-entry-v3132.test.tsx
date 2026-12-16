@@ -1,6 +1,11 @@
 import { chooseSelectValue } from "./helpers/select";
 import React from "react";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { __resetTechniqueSnapshots } from "../src/ai/techniqueSnapshots";
@@ -18,7 +23,7 @@ const row = (name: string) => screen.getByRole("group", { name: `${name}爻逐�
 const choose = (name: string, backs: number) => fireEvent.click(within(row(name)).getByRole("button", { name: `${backs}背` }));
 const pressed = (name: string, backs: number) => expect(within(row(name)).getByRole("button", { name: `${backs}背` })).toHaveAttribute("aria-pressed", "true");
 
-beforeEach(() => { localStorage.clear(); __resetTechniqueSnapshots(); });
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); });
 afterEach(() => { vi.restoreAllMocks(); __resetTechniqueSnapshots(); });
 
 it("逐掷先录入再成卦，结果与相同三钱组合一致并可保存和恢复", async () => {

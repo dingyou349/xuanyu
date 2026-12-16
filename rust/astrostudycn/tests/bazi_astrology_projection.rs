@@ -189,9 +189,9 @@ fn selected_male_and_female_cases_cover_both_luck_directions() {
         "date": "1990/05/18", "time": "16:30:25", "zone": "+08:00",
         "lat": "39.9", "lon": "116.4", "gender": true, "timeAlg": 0
     });
-    let male = horosa_bazi::metaphysics::compute_java_bazi(&args).unwrap();
+    let male = xuanyu_bazi::metaphysics::compute_java_bazi(&args).unwrap();
     args["gender"] = json!(false);
-    let female = horosa_bazi::metaphysics::compute_java_bazi(&args).unwrap();
+    let female = xuanyu_bazi::metaphysics::compute_java_bazi(&args).unwrap();
     assert_eq!(male.pointer("/calendar/luck/forward"), Some(&json!(true)));
     assert_eq!(
         female.pointer("/calendar/luck/forward"),

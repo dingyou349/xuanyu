@@ -1,8 +1,15 @@
 import { LIST_SIGNS } from '../../../renderers/astroClassical/astroConst.js';
 import { fmtDegree } from './astroExtraFmt';
 
+export interface EphemerisPositionRow {
+  sign?: unknown;
+  signlon?: unknown;
+  lon?: unknown;
+  toSign?: string;
+}
+
 /** 星历事件的页面和快照共用座度；入座以目标座为准，避免边界求根四舍五入跨座。 */
-export function ephemerisPosition(row: any): string {
+export function ephemerisPosition(row: EphemerisPositionRow | null | undefined): string {
   if (!row) return '-';
   if (row.sign) return fmtDegree(row);
   if (row.lon === null || row.lon === undefined || (typeof row.lon === 'string' && !row.lon.trim())) return '-';

@@ -2,13 +2,15 @@ import { useEffect, useId, useRef } from 'react';
 import { ChevronDown, ListTree } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import './aiAgentRun.css';
+import './ai-agent-run.css';
 
 export interface AiAgentStep {
   id: string;
   label: string;
   state: 'preparing' | 'ready' | 'sent' | 'approval' | 'approved' | 'denied' | 'error';
   preview?: string;
+  external?: boolean;
+  localWrite?: boolean;
   detail?: string;
 }
 
@@ -16,6 +18,7 @@ export interface AiAgentActivity {
   steps: AiAgentStep[];
   phase: 'connecting' | 'working' | 'approval' | 'answering' | 'complete' | 'stopped' | 'error';
   steeringPending?: boolean;
+  progress?: { summary: string; items: Array<{ text: string; status: "todo" | "doing" | "done" }> };
 }
 
 interface AiAgentRunProps {
@@ -24,19 +27,19 @@ interface AiAgentRunProps {
 }
 
 const phases: Record<AiAgentActivity['phase'], string> = {
-  connecting: '正在连接模型',
-  working: '正在处理',
-  approval: '等待确认',
-  answering: '正在生成回答',
+  connecting: '连接中',
+  working: '处理中',
+  approval: '待确认',
+  answering: '生成中',
   complete: '已完成',
   stopped: '已停止',
-  error: '执行失败',
+  error: '失败',
 };
 
 const states: Record<AiAgentStep['state'], string> = {
   preparing: '准备中',
   ready: '待发送',
-  sent: '已纳入请求',
+  sent: '已完成',
   approval: '待确认',
   approved: '已允许',
   denied: '已拒绝',
@@ -47,6 +50,11 @@ function AiAgentRunStep({ step, onDecision }: { step: AiAgentStep; onDecision: A
   const headingRef = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef(false);
   const awaitingDecision = step.state === 'approval' && Boolean(onDecision);
+  const previewLabel = step.localWrite
+    ? '将保存到本机的内容'
+    : step.external
+      ? '将发送给外部服务的内容'
+      : '将发送给模型的内容';
 
   useEffect(() => {
     if (awaitingDecision || !restoreFocus.current) return;
@@ -72,13 +80,13 @@ function AiAgentRunStep({ step, onDecision }: { step: AiAgentStep; onDecision: A
           <>
             {step.preview !== undefined && (
               <div className="ai-agent-run__outbound">
-                <p>将发送给模型的内容</p>
-                <pre className="ai-agent-run__preview" role="region" aria-label="将发送给模型的内容" tabIndex={0}>{step.preview}</pre>
+                <p>{previewLabel}</p>
+                <pre className="ai-agent-run__preview" role="region" aria-label={previewLabel} tabIndex={0}>{step.preview}</pre>
               </div>
             )}
             <div className="ai-agent-run__actions" role="group" aria-label={`确认${step.label}`}>
               <Button type="button" size="sm" variant="outline" onClick={event => decide(false, event.currentTarget)}>拒绝</Button>
-              <Button type="button" size="sm" onClick={event => decide(true, event.currentTarget)}>允许发送</Button>
+              <Button type="button" size="sm" onClick={event => decide(true, event.currentTarget)}>{step.localWrite ? '允许写入' : '允许发送'}</Button>
             </div>
           </>
         ) : step.preview !== undefined && step.state !== 'preparing' && (
@@ -104,9 +112,19 @@ export function AiAgentRun({ activity, onDecision }: AiAgentRunProps) {
   return (
     <section className="ai-agent-run" aria-labelledby={titleId} data-phase={phase}>
       <header className="ai-agent-run__header">
-        <h3 id={titleId}><ListTree size={15} aria-hidden="true" /> 工具问策</h3>
+        <h3 id={titleId}><ListTree size={15} aria-hidden="true" /> 步骤</h3>
         <p className="ai-agent-run__status" role="status">{phases[phase]}</p>
       </header>
+      {activity.progress && (
+        <div aria-label="本轮进度">
+          <p className="ai-agent-run__status" role="status">{activity.progress.summary}</p>
+          <ol className="ai-agent-run__timeline" aria-label="进度清单">
+            {activity.progress.items.map((item, index) => (
+              <li key={index}>{item.status === "done" ? "已完成" : item.status === "doing" ? "进行中" : "待处理"} · {item.text}</li>
+            ))}
+          </ol>
+        </div>
+      )}
       {steps.length > 0 && (
         <ol className="ai-agent-run__timeline" role="list" aria-label="工具步骤">
           {steps.map(step => <AiAgentRunStep key={step.id} step={step} onDecision={awaitingDecision ? onDecision : undefined} />)}

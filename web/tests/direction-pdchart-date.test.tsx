@@ -6,6 +6,7 @@ import {PrimaryDirChartPanel} from '../src/direction/AstroPrimarySkyOriginalPane
 import {readOriginalPdSettings} from '../src/direction/pdOriginalSettings';
 import {readPdSession,writePdSession} from '../src/direction/pdSettingsSession';
 import {PD_SYNC_REV} from '../src/ai/original/astro/primaryDirectionSync';
+import {writeAstroWheelVisualStyle} from '../src/renderers/astro/astroWheelVisualStore';
 const rpc=vi.hoisted(()=>vi.fn());
 vi.mock('../src/direction/astroPredictiveNativeRpc',()=>({invokeAstroPredictiveNative:rpc}));
 vi.mock('../src/ai/original/astro/primaryDirChartPersist',()=>({savePrimaryDirChartSnapshotFor:vi.fn()}));
@@ -15,7 +16,7 @@ const chart={params:{date:'1990/01/01',time:'12:00:00',zone:'+08:00',lat:'30n00'
 function response(arc=10){return {arc,date:'1990-01-02 12:00:00',chart:{objects:objects.map(p=>({...p,lon:p.lon+arc})),houses}};}
 const statusTable=()=>within(screen.getByRole('table',{name:'主限法盘当前状态'}));
 const statusRow=(name:string)=>statusTable().getByRole('row',{name:new RegExp(`^${name} `)});
-beforeEach(()=>{sessionStorage.clear();localStorage.removeItem('horosa.astro.visibleStars');localStorage.removeItem('horosa.astro.visibleLots');localStorage.removeItem('horosa.astro.chartDisplay');localStorage.removeItem('aspects');rpc.mockReset().mockResolvedValue(response());});
+beforeEach(()=>{sessionStorage.clear();localStorage.removeItem('xuanyu.astro.visibleStars');localStorage.removeItem('xuanyu.astro.visibleLots');localStorage.removeItem('xuanyu.astro.chartDisplay');localStorage.removeItem('aspects');writeAstroWheelVisualStyle('classical');rpc.mockReset().mockResolvedValue(response());});
 describe('主限法盘日期推演',()=>{
  it('桌面使用参考盘面和年月日、时分秒选择器，改动即计算',async()=>{
   render(<PrimaryDirChartPanel chart={chart}/>);
@@ -58,7 +59,7 @@ describe('主限法盘日期推演',()=>{
  });
  it('挂载期间改变共享显示设置不会丢失主限盘状态',async()=>{
   function DuringMount(){
-   React.useLayoutEffect(()=>{localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2]));window.dispatchEvent(new Event('horosa:astro-chart-display-changed'));},[]);
+   React.useLayoutEffect(()=>{localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2]));window.dispatchEvent(new Event('xuanyu:astro-chart-display-changed'));},[]);
    return <PrimaryDirChartPanel chart={chart}/>;
   }
   render(<DuringMount/>);
@@ -134,7 +135,7 @@ describe('主限法盘日期推演',()=>{
   expect(await screen.findByRole('button',{name:'重新计算'})).toBeEnabled();
   view.unmount();
   writePdSession(chart.params,settings,2);
-  const raw=JSON.parse(sessionStorage.getItem('horosa.primary.settings.session.v1')!);raw.applied.revision='old';sessionStorage.setItem('horosa.primary.settings.session.v1',JSON.stringify(raw));
+  const raw=JSON.parse(sessionStorage.getItem('xuanyu.primary.settings.session.v1')!);raw.applied.revision='old';sessionStorage.setItem('xuanyu.primary.settings.session.v1',JSON.stringify(raw));
   const other={...chart,params:{...chart.params,pdMethod:'core_alchabitius',pdProjection:'ptolemy',pdFrame:'alcabitius',pdTimeKey:'Ptolemy',pdtype:0,pdSyncRev:'old'},predictives:{primaryDirection:[[1,'N_Sun_0','N_Moon_0','Z','1991-01-01 12:00:00']]}};
   render(<PrimaryDirChartPanel chart={other}/>);
   expect(await screen.findByRole('button',{name:'计算'})).toBeEnabled();
@@ -284,9 +285,9 @@ describe('主限法盘日期推演',()=>{
   const old={...chart,params:{...chart.params,pdMethod:'core_alchabitius',pdProjection:'topocentric',pdFrame:'alcabitius',pdFramework:'release',pdTimeKey:'Ptolemy',pdtype:4,pdSyncRev:'pd_method_sync_v33'},predictives:{primaryDirection:[[1,'N_Sun_0','N_Moon_0','M','1991-01-01 12:00:00']]}};
   const settings=readOriginalPdSettings(old,{},false);
   writePdSession(chart.params,settings,1);
-  const session=JSON.parse(sessionStorage.getItem('horosa.primary.settings.session.v1')!);
+  const session=JSON.parse(sessionStorage.getItem('xuanyu.primary.settings.session.v1')!);
   session.applied.revision='pd_method_sync_v33';
-  sessionStorage.setItem('horosa.primary.settings.session.v1',JSON.stringify(session));
+  sessionStorage.setItem('xuanyu.primary.settings.session.v1',JSON.stringify(session));
   rpc.mockImplementation(async(_endpoint,args)=>args.method==='primary_direction'?
    {pd:[[2,'N_Moon_0','N_Sun_0','Z','1993-03-04 05:06:07']]}:response());
   render(<PrimaryDirChartPanel chart={old}/>);
@@ -359,19 +360,20 @@ describe('主限法盘日期推演',()=>{
   expect(document.querySelector('[data-chart="主限"][data-body="Sun"] [data-point-position]')?.textContent).toContain('5º');
   expect(document.querySelector('[data-chart="主限"][data-body="Sun"] [data-point-position]')?.getAttribute('data-point-position')).toBe('5° ♋ 15′');
   // 参考盘面以第一宫宫头为基准，黄经 95.25° 落在左下侧。
-  expect(Number(document.querySelector('[data-chart="主限"][data-body="Sun"] [data-point-glyph]')?.getAttribute('y'))).toBeGreaterThan(240);
-  localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Uranus']));
-  fireEvent(window,new Event('horosa:astro-visible-stars-changed'));
+  const sunGlyph=document.querySelector('[data-chart="主限"][data-body="Sun"] [data-point-glyph]')!;
+  expect(Number(sunGlyph.getAttribute('data-glyph-y')??sunGlyph.getAttribute('y'))).toBeGreaterThan(240);
+  localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Uranus']));
+  fireEvent(window,new Event('xuanyu:astro-visible-stars-changed'));
   await waitFor(()=>expect(document.querySelectorAll('[data-body="Uranus"]')).toHaveLength(2));
   expect(document.querySelector('[data-body="Sun"]')).toBeNull();
-  localStorage.setItem('horosa.astro.visibleStars','[]');view.unmount();
+  localStorage.setItem('xuanyu.astro.visibleStars','[]');view.unmount();
   render(<PrimaryDirChartPanel chart={sample}/>);
   await waitFor(()=>expect(screen.getByRole('img',{name:'主限法双盘：内圈本命，外圈主限'})).toBeTruthy());
   expect(document.querySelectorAll('[data-body]')).toHaveLength(0);
   expect(document.querySelectorAll('[data-house]')).toHaveLength(12);
  });
  it('所选星曜同时筛选两圈，包括默认隐藏的现代星体',async()=>{
-  localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Uranus']));
+  localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Uranus']));
   const points=[{id:'Asc',lon:10},{id:'Sun',lon:90},{id:'Uranus',lon:180}];
   const sample={...chart,chart:{objects:points,houses}};
   rpc.mockResolvedValue({arc:1,date:'1990-01-02 12:00:00',chart:{objects:points,houses}});
@@ -383,7 +385,7 @@ describe('主限法盘日期推演',()=>{
   expect(Number(firstHouse?.getAttribute('y1'))).toBeCloseTo(240,6);
  });
  it('开启界限环时标出主限上升点所在的界段和实际度数',async()=>{
-  localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,128,256,1024,8192]));
+  localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,128,256,1024,8192]));
   const points=[{id:'Asc',lon:10},{id:'Sun',lon:95.25}];
   rpc.mockResolvedValue({arc:1,date:'1990-01-02 12:00:00',chart:{objects:points,houses}});
   render(<PrimaryDirChartPanel chart={{...chart,chart:{objects:points,houses}}}/>);
@@ -394,7 +396,7 @@ describe('主限法盘日期推演',()=>{
   expect(segment.querySelector('[data-term-marker]')?.getAttribute('data-term-marker')).toBe('10');
  });
  it('接口未返回界系时使用参考端的埃及界，不能误用本命盘设置',async()=>{
-  localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,128,256,1024,8192]));
+  localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,128,256,1024,8192]));
   const points=[{id:'Asc',lon:10},{id:'Sun',lon:95.25}];
   rpc.mockResolvedValue({arc:1,date:'1990-01-02 12:00:00',chart:{objects:points,houses}});
   render(<PrimaryDirChartPanel chart={{...chart,params:{...chart.params,termsVariant:1},chart:{objects:points,houses}}}/>);
@@ -405,7 +407,7 @@ describe('主限法盘日期推演',()=>{
   expect(segment.getAttribute('data-term-end')).toBe('12');
  });
  it('接口返回界系时状态使用返回值，并在盘面界环标记实际上升度',async()=>{
-  localStorage.setItem('horosa.astro.chartDisplay',JSON.stringify([1,2,16,32,128,256,1024,8192]));
+  localStorage.setItem('xuanyu.astro.chartDisplay',JSON.stringify([1,2,16,32,128,256,1024,8192]));
   const points=[{id:'Asc',lon:13},{id:'Sun',lon:95.25}];
   rpc.mockResolvedValue({arc:1,date:'1990-01-02 12:00:00',params:{termsVariant:1},chart:{objects:points,houses}});
   render(<PrimaryDirChartPanel chart={{...chart,params:{...chart.params,termsVariant:0},chart:{objects:points,houses}}}/>);
@@ -423,8 +425,8 @@ describe('主限法盘日期推演',()=>{
   render(<PrimaryDirChartPanel chart={sample}/>);
   await waitFor(()=>expect(document.querySelectorAll('[data-natal-aspect]')).toHaveLength(1));
   expect(document.querySelector('[data-natal-aspect]')?.getAttribute('data-natal-aspect')).toBe('Sun:Moon:90');
-  localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Sun']));
-  fireEvent(window,new Event('horosa:astro-visible-stars-changed'));
+  localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(['Sun']));
+  fireEvent(window,new Event('xuanyu:astro-visible-stars-changed'));
   await waitFor(()=>expect(document.querySelectorAll('[data-natal-aspect]')).toHaveLength(0));
  });
  it('相位显示设置为空或未返回原生相位时不画线',async()=>{
@@ -456,8 +458,8 @@ describe('主限法盘日期推演',()=>{
   expect(document.querySelector('[data-chart="本命"][data-body="Pars Spirit"]')?.getAttribute('data-longitude')).toBe('40.000000');
   expect(document.querySelector('[data-chart="主限"][data-body="Pars Spirit"]')?.getAttribute('data-longitude')).toBe('81.000000');
   expect(document.querySelector('[data-body="Pars Victory"]')).toBeNull();
-  expect(JSON.parse(localStorage.getItem('horosa.astro.visibleLots')||'null')).toEqual(['Pars Spirit']);
-  expect(JSON.parse(localStorage.getItem('horosa.astro.visibleStars')||'null')).toContain('Ceres');
+  expect(JSON.parse(localStorage.getItem('xuanyu.astro.visibleLots')||'null')).toEqual(['Pars Spirit']);
+  expect(JSON.parse(localStorage.getItem('xuanyu.astro.visibleStars')||'null')).toContain('Ceres');
   view.unmount();render(<PrimaryDirChartPanel chart={sample}/>);
   await waitFor(()=>expect(document.querySelectorAll('[data-body="Pars Spirit"]')).toHaveLength(2));
   expect(document.querySelectorAll('[data-body="Ceres"]')).toHaveLength(2);
@@ -471,7 +473,7 @@ describe('主限法盘日期推演',()=>{
  });
  it('盘面显示选项分别控制两圈度数和本命相位，切换后恢复保存的状态',async()=>{
   const pts=[...objects,{id:'Uranus',lon:120},{id:'Neptune',lon:180}];
-  localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(pts.map(p=>p.id)));
+  localStorage.setItem('xuanyu.astro.visibleStars',JSON.stringify(pts.map(p=>p.id)));
   const sample={...chart,chart:{objects:pts,houses},aspects:{normalAsp:{Sun:{Exact:[{id:'Uranus',asp:90}],Separative:[],Applicative:[]},Uranus:{Exact:[{id:'Neptune',asp:60}],Separative:[],Applicative:[]}}}};
   rpc.mockResolvedValue({arc:1,date:'1990-01-02 12:00:00',chart:{objects:pts,houses}});
   const view=render(<PrimaryDirChartPanel chart={sample}/>);
@@ -486,7 +488,7 @@ describe('主限法盘日期推演',()=>{
   expect(document.querySelectorAll('[data-point-position]')).toHaveLength(0);
   expect(document.querySelectorAll('[data-body]')).toHaveLength(8);
   expect((screen.getByRole('img',{name:'主限法双盘：内圈本命，外圈主限'}) as HTMLElement).style.maxWidth).toBe('100%');
-  expect(document.querySelector('[data-chart="本命"][data-body="Sun"] text')?.textContent).toBe('A');
+  expect(document.querySelector('[data-chart="本命"][data-body="Sun"] [data-planet-id="Sun"]')).toBeTruthy();
   fireEvent.click(screen.getByRole('checkbox',{name:'符号盘(隐度数)'}));
   expect(document.querySelectorAll('[data-point-position]')).toHaveLength(8);
   fireEvent.click(screen.getByRole('checkbox',{name:'行星度数'}));

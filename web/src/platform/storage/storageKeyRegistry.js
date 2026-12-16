@@ -21,6 +21,9 @@
 // ⚠ 登记新键时三思 kind:标错 'cache' = 用户数据被排除在备份外;标错 'user-data' 无害(多带)。
 
 export const STORAGE_KEY_REGISTRY = [
+	{ prefix: 'horosa.ai.answer-evidence.v1:', kind: 'device-local', backup: false, label: '问策回答依据（本机受预算片段）' },
+	{ prefix: 'horosa.ai.case-turn.v1:', kind: 'device-local', backup: false, label: '问策对话与案例的本机关联' },
+	{ prefix: 'horosa.ai.case-report.v1:', kind: 'device-local', backup: false, label: '本机私有案例报告及版本' },
 	// ── 两库 + 回收站(全量备份专段:信封嵌套 / trash 并集) ──────────────────────────
 	{ key: 'horosa.localCharts.v1', kind: 'user-data', backup: 'dedicated', label: '命盘库(信封嵌套专段)' },
 	{ key: 'horosa.localCases.v1', kind: 'user-data', backup: 'dedicated', label: '事盘库(信封嵌套专段)' },
@@ -80,7 +83,7 @@ export const STORAGE_KEY_REGISTRY = [
 	{ key: 'horosa.ai.tasks.scheduler.lease', kind: 'cache', backup: false, label: 'AI 助手·定时任务本机跳租约 {owner,until}(多窗口同时起跳只有租约主进执行体;device-local 不备份)' },
 	{ key: 'horosa.ai.window.id', kind: 'cache', backup: false, label: 'AI 助手·窗口身份(sessionStorage:同一标签页刷新保持;任务记录 runner.owner 据此判「活窗口/死循环」;device-local 不备份)' },
 	{ key: 'horosa.ai.chat.modelRoutes.v1', kind: 'settings', backup: true, label: 'AI 助手·按任务用模型六槽(工具轮/终稿/判官/审阅/规划/子任务;全空=跟随当前模型)' },
-	{ key: 'horosa.ai.mobile-model-routing.v1', kind: 'settings', backup: true, label: 'AI 对话任务模型与具名方案(不包含接口地址或密钥)' },
+	{ key: 'horosa.ai.mobile-model-routing.v1', kind: 'settings', backup: true, label: 'AI 对话任务模型与具名方案（不含服务地址或密钥）' },
 	{ key: 'horosa.ai.orchestrate.enabled', kind: 'settings', backup: true, label: 'AI 助手·多技法并行分析子开关(1=开;缺省关=/编排 只提示不发请求)' },
 	{ key: 'horosa.ai.tools.external.enabled', kind: 'settings', backup: true, label: 'AI 助手·外部 MCP 服务器工具总开关(1=开;缺省关=一个外部工具都不注册)' },
 	{ key: 'horosa.ai.tools.webSearch.enabled', kind: 'settings', backup: true, label: 'AI 助手·联网检索总开关(1=开;缺省关=web_search 不进工具目录、零出站)' },

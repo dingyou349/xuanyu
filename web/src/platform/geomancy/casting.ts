@@ -1,5 +1,5 @@
 import { civilInputMomentWallMs, civilYmdExists } from "../calendar/civilCalendar";
-import type { DivinationMoment } from "../../renderers/horary/DivinationTimeField";
+import type { DivinationMoment } from "../time/civilTime";
 
 export type GeomancyCastMode = "random" | "time_seed" | "manual" | "numbers" | "dice" | "coins" | "sand" | "tablets";
 export const GEOMANCY_CAST_MODES: { value: GeomancyCastMode; label: string; shortLabel: string }[] = [

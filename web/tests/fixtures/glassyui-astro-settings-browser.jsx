@@ -4,8 +4,8 @@ import { flushSync } from "react-dom";
 import "/src/styles/entry.ts";
 import { applyThemeCssVariables } from "/src/theme/themeConfig.ts";
 import { applyPaperTone } from "/src/shell/appearance.ts";
-import { XQDrawer } from "/src/components/xq-ui/XQDrawer.tsx";
-import { AstroSettingsSidebar, DEFAULT_ASTRO_SETTINGS } from "/src/renderers/AstroSettingsSidebar.tsx";
+import { SlideDrawer } from "/src/components/ui/adaptive-dialog.tsx";
+import { AstroSettingsSidebar, DEFAULT_ASTRO_SETTINGS } from "/src/renderers/astro/AstroSettingsSidebar.tsx";
 
 const doc = globalThis.document;
 const root = createRoot(doc.getElementById("fixture"));
@@ -15,9 +15,9 @@ function Fixture() {
   const [open, setOpen] = useState(false), [settings, setSettings] = useState(DEFAULT_ASTRO_SETTINGS);
   return <div style={{minHeight:"100vh", background:"repeating-linear-gradient(130deg,#9bb3c0 0 60px,#ebe1cc 60px 120px)"}}>
     <button id="open-settings" onClick={() => setOpen(true)}>命盘设置</button>
-    <XQDrawer open={open} onClose={() => setOpen(false)} title="命盘参数设置" aria-label="命盘参数设置抽屉">
+    <SlideDrawer open={open} onClose={() => setOpen(false)} title="命盘参数设置" aria-label="命盘参数设置抽屉">
       <AstroSettingsSidebar chartData={chart} settings={settings} onUpdateSettings={setSettings} isDrawerMode onCloseDrawer={() => setOpen(false)} />
-    </XQDrawer>
+    </SlideDrawer>
   </div>;
 }
 const rect = element => {

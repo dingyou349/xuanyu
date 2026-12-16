@@ -1,7 +1,7 @@
 import {useSyncExternalStore} from 'react';
 import {GLOBAL_SETTINGS_EVENT,GLOBAL_SETUP_STORAGE_KEY,readRawGlobalSetup} from '../../shell/globalSettings';
 
-export function readPlanetHouseInfo(){
+function readPlanetHouseInfo(){
  const value=readRawGlobalSetup().showPlanetHouseInfo;
  return value===1||value===true;
 }

@@ -30,7 +30,7 @@ import { filterTechniqueContent } from "./techniqueContentSettings";
 
 const builders = new Map<string, AiSnapshotBuilder>();
 
-export const AI_SNAPSHOT_EVENT = "horosa:ai-snapshot-changed";
+export const AI_SNAPSHOT_EVENT = "xuanyu:ai-snapshot-changed";
 
 function notify(): void {
   try {

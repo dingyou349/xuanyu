@@ -6,14 +6,14 @@ import { GLOBAL_SETTINGS_EVENT, GLOBAL_SETUP_STORAGE_KEY } from '../shell/global
 import { canonicalSourceValue } from './sourceIdentity';
 
 /** The target request and every preference used by either optional section. */
-export function relocationExtrasFingerprint(params: Record<string, any>): string {
+export function relocationExtrasFingerprint(params: Record<string, unknown>): string {
   return canonicalSourceValue({ params, details: chartDetailRequestFields(chartDetailSettingsFor(params)),
     classical: getClassicalChartGlobals(), egypt: currentEgyptSchool(), voidClassical: readVoidClassical() });
 }
 
 export function subscribeRelocationSettings(update: () => void): () => void {
   if (typeof window === 'undefined') return () => {};
-  const events = [CHART_DETAIL_SETTINGS_EVENT, CLASSICAL_GLOBALS_EVENT, GLOBAL_SETTINGS_EVENT, 'horosa:egypt-school-changed'];
+  const events = [CHART_DETAIL_SETTINGS_EVENT, CLASSICAL_GLOBALS_EVENT, GLOBAL_SETTINGS_EVENT, 'xuanyu:egypt-school-changed'];
   const keys = [CHART_DETAIL_SETTINGS_KEY, CLASSICAL_GLOBALS_STORAGE_KEY, GLOBAL_SETUP_STORAGE_KEY, EGYPT_SCHOOL_STORAGE_KEY];
   let later: ReturnType<typeof setTimeout> | undefined;
   const storage = (event: StorageEvent) => {

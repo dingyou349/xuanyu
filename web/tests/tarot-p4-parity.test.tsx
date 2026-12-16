@@ -12,8 +12,8 @@ vi.mock("../src/platform/tauriBridge", () => ({
   invokeUniversalBackendRpc: bridge.invoke,
 }));
 
-import { TarotSpreadBoard } from "../src/renderers/TarotSpread";
-import { XQSelect } from "../src/components/xq-ui";
+import { TarotSpreadBoard } from "../src/renderers/tarot/TarotSpread";
+import { FieldSelect } from "../src/components/shared";
 import { StarqueSynthesis } from "../src/renderers/tarot/StarqueNativeInsights";
 import { TarotDailyCard } from "../src/renderers/tarot/TarotDailyCard";
 import {
@@ -30,6 +30,7 @@ import { STARQUE_ARCHIVE_KEY } from "../src/renderers/tarot/starqueNativeArchive
 import { STARQUE_PREFS_KEY } from "../src/renderers/tarot/starqueUiPrefs";
 import { DAILY_LOG_KEY } from "../src/renderers/tarot/engine/dailyCourse.js";
 import { buildDailyCourse, todayStr } from "../src/renderers/tarot/tarotDaily";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
 import type { Chart } from "../src/types";
 
 function mockCard(index: number, deckId: string) {
@@ -105,12 +106,12 @@ beforeEach(() => {
   localStorage.removeItem(STARQUE_PREFS_KEY);
   localStorage.removeItem(STARQUE_ARCHIVE_KEY);
   localStorage.removeItem(DAILY_LOG_KEY);
+  writeStudioViewMode("tarot", "pro");
+  writeStudioPinnedSidebar("tarot", true);
 });
 
 afterEach(() => {
-  cleanup();
   vi.restoreAllMocks();
-  localStorage.clear();
 });
 
 describe("塔罗 P4 · 契约与页签门控", () => {
@@ -170,7 +171,7 @@ describe("塔罗 P4 · 契约与页签门控", () => {
     for (const id of ["visconti", "minchiate", "wirth", "egyptian"])
       expect(isReadingOnlyDeck(id), id).toBe(false);
     expect(isReadingOnlyDeck("rws")).toBe(false);
-    expect(READING_ONLY_TEXT).toBe("未取数：该牌组无完整文本报告，结构化字段以原生 Rust 为准");
+    expect(READING_ONLY_TEXT).toBe("该牌组暂不提供全文报告，下方为你展示逐牌解析与要点");
     expect(isReadingOnlyDeck("bota")).toBe(false);
   });
 });
@@ -190,7 +191,7 @@ describe("塔罗 P4 · 页面行为", () => {
     expect(screen.queryByRole("tab", { name: "对读" })).toBeNull();
     expect(screen.queryByRole("tab", { name: "生命牌" })).toBeNull();
     expect(screen.queryByRole("tab", { name: "日课" })).toBeNull();
-    expect(screen.getByText("更多4阵 ▾")).toBeDefined();
+    expect(sourceSpreadCount(sourceDeck("lenormand"))).toBe(4);
 
     chooseSelectOption(/流派 \/ 牌组/, `${sourceDeck("minchiate").title} (${sourceDeck("minchiate").count}张)`);
     await waitFor(() => expect(bridge.invoke).toHaveBeenLastCalledWith(
@@ -199,11 +200,11 @@ describe("塔罗 P4 · 页面行为", () => {
     ));
     fireEvent.click(screen.getByRole("tab", { name: "综合" }));
     await waitFor(() => expect(
-      screen.getAllByText(/原生计算未返回综合分析/).length,
+      screen.getAllByText(/当前牌组暂不提供综合分析/).length,
     ).toBeGreaterThan(0));
     fireEvent.click(screen.getByRole("tab", { name: "定局" }));
     await waitFor(() => expect(
-      screen.getAllByText(/原生报告未提供 \[定局\] 段落/).length,
+      screen.getAllByText(/当前牌组暂未提供定局解读/).length,
     ).toBeGreaterThan(0));
     expect(screen.queryByText(/该牌组无完整文本报告/)).toBeNull();
   });
@@ -267,12 +268,12 @@ describe("塔罗 P4 · 页面行为", () => {
     expect(text).toContain("缺土=缺该性质");
   });
 
-  it("综合页字段缺失时逐项写「未取数」，reading-only 直接显式提示", () => {
+  it("综合页字段缺失时逐项写「暂无数据」，reading-only 直接显式提示", () => {
     render(<StarqueSynthesis summary={{ total: 3 }} />);
-    expect(screen.getAllByText("未取数").length).toBeGreaterThan(3);
+    expect(screen.getAllByText("暂无数据").length).toBeGreaterThan(3);
     cleanup();
     render(<StarqueSynthesis summary={undefined} readingOnly deckTitle="维尔特" />);
-    expect(screen.getByText(/未取数：该牌组无完整文本报告/)).toBeDefined();
+    expect(screen.getByText(/该牌组暂不提供全文报告/)).toBeDefined();
   });
 
   it("总览与牌位展示切牌、底牌、指示牌、首逆、覆盖牌", async () => {
@@ -391,7 +392,7 @@ describe("塔罗 P4 · 页面行为", () => {
     const originalWidth = window.innerWidth;
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 320 });
     const { unmount } = render(
-      <XQSelect
+      <FieldSelect
         label="牌阵模式"
         searchable
         groups={[{

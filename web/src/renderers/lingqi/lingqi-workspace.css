@@ -1,4 +1,5 @@
 @reference "tailwindcss";
+@layer components {
 
 .lingqi-workbench-grid {
   @apply grid w-full min-w-0 grid-cols-1 items-start gap-(--xy-workbench-gap);
@@ -61,41 +62,106 @@
 }
 .lingqi-row-label span { white-space: nowrap; }
 .lingqi-row-label small { @apply font-semibold tabular-nums; color: var(--xy-text); }
-.lingqi-coins { @apply grid min-w-0 grid-cols-4 items-center justify-items-center gap-1; }
+.lingqi-coins {
+  @apply grid min-w-0 grid-cols-4 items-center justify-items-center gap-1;
+  --lingqi-coin-duration: 520ms;
+  --lingqi-coin-delay: 0ms;
+  perspective: 520px;
+}
 .lingqi-coin {
-  @apply grid aspect-square min-w-0 place-items-center rounded-full border p-0 font-semibold leading-none;
+  @apply grid aspect-square min-w-0 place-items-center rounded-full border-0 bg-transparent p-0 font-semibold leading-none;
   inline-size: min(var(--lingqi-coin-size), 100%);
   font-family: var(--xy-font-display);
-  font-size: clamp(var(--xy-text-md), 4.8cqi, var(--xy-text-xl));
   cursor: pointer;
+  perspective: 260px;
+  transform-style: preserve-3d;
+  transition: transform 180ms var(--xy-ease-spring), box-shadow 180ms var(--xy-ease);
+}
+.lingqi-coin-flipper {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 420ms var(--xy-ease-spring);
+}
+.lingqi-coin-flipper[data-flipped="back"] {
+  transform: rotateY(180deg);
+}
+.lingqi-coin-face {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.lingqi-coin-face--front {
+  color: var(--xy-accent);
+  transform: rotateY(0deg);
+}
+.lingqi-coin-face--back {
+  color: var(--xy-text-secondary);
+  transform: rotateY(180deg);
+}
+.lingqi-piece-svg {
+  @apply block h-full w-full;
+}
+.lingqi-piece-glyph {
+  font-family: var(--xy-font-display);
+  font-size: 24px;
+  font-weight: 700;
 }
 .lingqi-coin:disabled { opacity: 1; cursor: default; }
 .lingqi-coin[data-face="front"] {
   color: var(--xy-accent);
-  border-color: color-mix(in srgb, var(--xy-accent) 75%, var(--xy-border));
-  background: color-mix(in srgb, var(--xy-accent) 16%, var(--xy-surface-raised));
-  box-shadow: inset 0 0 0 3px var(--xy-surface-raised);
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--xy-accent) 22%, transparent));
 }
 .lingqi-coin[data-face="back"] {
-  border-color: var(--xy-border-strong);
-  background: var(--xy-surface-sunken);
-  box-shadow: inset 0 0 0 3px var(--xy-surface-raised);
+  color: var(--xy-text-secondary);
 }
-.lingqi-coin[data-face="empty"] { border-style: dashed; border-color: var(--xy-border); background: var(--xy-surface); }
-.lingqi-coin[data-face="tossing"] { border-color: var(--xy-accent); background: var(--xy-accent-soft); }
+.lingqi-coin[data-face="empty"] { color: var(--xy-text-muted); }
+.lingqi-coin[data-face="tossing"] { color: var(--xy-accent); }
 .lingqi-coin:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
-@media (hover: hover) {
-  .lingqi-coin:enabled:hover { border-color: var(--xy-accent); }
+@media (hover: hover) and (pointer: fine) {
+  .lingqi-coin:enabled:hover {
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--xy-accent) 48%, transparent),
+      0 4px 10px color-mix(in srgb, var(--xy-text) 14%, transparent);
+    transform: translateY(-2px) scale(1.04);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .lingqi-coin[data-face="tossing"] {
-    animation: lingqi-coin-toss var(--lingqi-coin-duration) var(--xy-ease) var(--lingqi-coin-delay) both;
+    animation: lingqi-coin-toss var(--lingqi-coin-duration) var(--xy-ease-spring) var(--lingqi-coin-delay) both;
   }
 }
 @keyframes lingqi-coin-toss {
-  0%, 100% { transform: none; }
-  35% { transform: perspective(160px) translateY(-28%) rotateX(155deg) rotateZ(-8deg); }
-  75% { transform: perspective(160px) translateY(2%) rotateX(336deg) rotateZ(4deg); }
+  0% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1); }
+  36% { transform: translate3d(0, -30%, 20px) rotateX(155deg) rotateY(14deg) rotateZ(-8deg) scale(1.07); }
+  76% { transform: translate3d(0, 3%, 2px) rotateX(344deg) rotateY(0deg) rotateZ(3deg) scale(0.97); }
+  90% { transform: translate3d(0, -3%, 4px) rotateX(360deg) rotateY(0deg) rotateZ(0deg) scale(1.02); }
+  100% { transform: translate3d(0, 0, 0) rotateX(360deg) rotateY(0deg) rotateZ(0deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lingqi-coin,
+  .lingqi-coin-flipper {
+    transition: none;
+  }
+  .lingqi-coin[data-face="tossing"] {
+    animation: none;
+  }
+  .lingqi-coin-flipper[data-flipped="back"] {
+    transform: none;
+  }
+  .lingqi-coin-face--back {
+    transform: none;
+  }
+  .lingqi-coin-flipper[data-flipped="back"] > .lingqi-coin-face--front,
+  .lingqi-coin-flipper[data-flipped="front"] > .lingqi-coin-face--back {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 .lingqi-board-summary {
   @apply grid min-h-16 place-items-center rounded-(--xy-radius-md) border px-3 py-2 text-center;
@@ -122,8 +188,6 @@
 
 .lingqi-deck { @apply flex flex-col; }
 .lingqi-deck > h3 { @apply mb-2; }
-.lingqi-deck [role="tablist"] { @apply grid grid-cols-5 gap-0; }
-.lingqi-deck [role="tab"] { @apply min-w-0 px-0; font-size: var(--xy-text-xs); }
 .lingqi-reading-sections { @apply grid min-w-0 gap-2; }
 .lingqi-reading-identity { @apply flex flex-wrap items-baseline gap-x-2 gap-y-0.5; }
 .lingqi-reading-identity strong { color: var(--xy-accent); }
@@ -167,4 +231,5 @@
   .lingqi-row-label span, .lingqi-row-label small { font-size: 11px; }
   .xy-mobile-workbench-overlay :is(.lingqi-settings, .lingqi-deck) { @apply overflow-visible border-0 p-0; }
   .xy-mobile-workbench-overlay .lingqi-deck > h3 { @apply hidden; }
+}
 }

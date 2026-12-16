@@ -4,8 +4,9 @@ import { dadingSettingsError, shaoziSettingsError } from '../platform/shusuan/zh
 import { invokeChartRpc } from '../platform/tauriBridge';
 import { lunarByDayBoundary } from '../platform/yizhangjing/dayBoundary.js';
 import { baziMountParams } from './baziMountSettings';
+import { asRecord, type DataRecord } from './pairComputationSources';
 
-type Data = Record<string, any>;
+type Data = DataRecord;
 const schools = ['tieban', 'shaozi', 'dading', 'liuqin', 'xinyi'];
 // Reference archives use zc* names; the local workbench saves zhengchuan*.
 const workbenchFields: Record<string, string> = {
@@ -20,12 +21,15 @@ const workbenchFields: Record<string, string> = {
 
 /** Preserve source-layer precedence before the two sets of names are flattened. */
 export function zhengchuanSettingsForSource(source: Data, flattened: Data): Data {
-  const layers = [source?.params?.options, source?.params, source?.settings, source?.settings?.zhengchuan];
+  const sourceParams = asRecord(source?.params);
+  const sourceSettings = asRecord(source?.settings);
+  const layers = [sourceParams.options, sourceParams, sourceSettings, sourceSettings.zhengchuan];
   const resolved = { ...flattened };
   for (const [reference, workbench] of Object.entries(workbenchFields)) {
-    for (const layer of [...layers].reverse()) {
+    for (const layer of layers.toReversed()) {
       if (!layer || typeof layer !== 'object') continue;
-      const value = layer[reference] ?? layer[workbench];
+      const layerRec = asRecord(layer);
+      const value = layerRec[reference] ?? layerRec[workbench];
       if (value != null) { resolved[reference] = value; break; }
     }
   }
@@ -37,32 +41,32 @@ async function computeZhengchuan(params: Data, settings: Data, signal?: AbortSig
   for (const [reference, workbench] of Object.entries(workbenchFields)) {
     if (resolved[reference] == null) resolved[reference] = settings[workbench];
   }
-  const school = schools.includes(resolved.zcSchool) ? resolved.zcSchool : 'tieban';
+  const school = typeof resolved.zcSchool === 'string' && schools.includes(resolved.zcSchool) ? resolved.zcSchool : 'tieban';
   const { buildZhengChuanSnapshotText } = await import('./original/shusuan/zhengchuanSnapshot.js');
   let model: Data | null = null;
-  let verses: Data = {};
+  let verses: Record<string, string> = {};
   let tiebanPillars: string[] | undefined;
   if (school === 'xinyi') {
     const { calcXinyi } = await import('../platform/shusuan/zhengchuanXinyi.js');
-    model = calcXinyi({ item: resolved.zcItem || '父母', sound: resolved.zcSound || '日', ke: resolved.zcKe || '一刻',
-      gong: resolved.zcGong || '乾', xqZhi: resolved.zcXqZhi || '子', xqYushu: resolved.zcXqYushu, gender: params.gender });
+    model = calcXinyi({ item: (resolved.zcItem as string) || '父母', sound: (resolved.zcSound as string) || '日', ke: (resolved.zcKe as string) || '一刻',
+      gong: (resolved.zcGong as string) || '乾', xqZhi: (resolved.zcXqZhi as string) || '子', xqYushu: resolved.zcXqYushu as string | number | undefined, gender: params.gender as string | number | undefined });
   } else {
-    const bazi = computeBazi(baziMountParams(params)).bazi;
-    const fc = bazi?.fourColumns || {}, gz = (p: Data) => String(p?.ganzi || p?.ganZhi || '');
+    const bazi = asRecord(computeBazi(baziMountParams(params)).bazi);
+    const fc = asRecord(bazi.fourColumns), gz = (p: unknown) => { const r = asRecord(p); return String(r.ganzi || r.ganZhi || ''); };
     const pillars = [fc.year, fc.month, fc.day, fc.time].map(gz);
-    const lunar = lunarByDayBoundary(bazi?.lunar || bazi?.nongli || {});
+    const lunar = lunarByDayBoundary(asRecord(bazi.lunar || bazi.nongli));
     const lunarMonth = lunar.monthNum, lunarDay = lunar.dayNum;
     const isLeapMonth = lunar.leap, gender = bazi.gender === 'Female' ? '女' : '男';
     if (pillars.some((pillar: string) => pillar.length < 2) || !lunarMonth || !lunarDay) throw Error('神数正传缺少完整本命四柱或农历月日');
     if (school === 'tieban') {
       const tieban = await import('../platform/shusuan/zhengchuanTieban.js');
       model = tieban.calcTieban({ yearGz: pillars[0], monthGz: pillars[1], dayGz: pillars[2], hourGz: pillars[3],
-        gender, lunarMonth, lunarDay, isLeapMonth, askGz: resolved.zcAskGz || pillars[3] });
+        gender, lunarMonth, lunarDay, isLeapMonth, askGz: (resolved.zcAskGz as string) || pillars[3] });
       // The reference formatter reads input.pillars, while its Tieban engine
       // stores the values as yearGz/monthGz/dayGz/hourGz. Preserve its empty
       // reference cell in the mounted body and report the real input separately.
       tiebanPillars = pillars;
-      if (model && !reference) model = { ...model, input: { ...model.input, pillars } };
+      if (model && !reference) model = { ...model, input: { ...asRecord(model.input), pillars } };
       verses = await tieban.loadTiebanVerses().catch(() => ({}));
     } else if (school === 'shaozi') {
       const fatherAge = String(resolved.zcFatherAge ?? 27), motherAge = String(resolved.zcMotherAge ?? 26);
@@ -78,14 +82,18 @@ async function computeZhengchuan(params: Data, settings: Data, signal?: AbortSig
           || !received.pillars.every((value: unknown, i: number) => value === request.pillars[i])
           || !(['gender', 'lunarMonth', 'lunarDay', 'isLeapMonth', 'fatherAge', 'motherAge', 'yuan'] as const)
             .every(key => received[key] === request[key])) throw Error('邵子神数返回的输入与当前命盘不一致');
-      model = output.reading;
-      verses = Object.fromEntries(Object.values(output.verses).filter(v => v.num !== null && v.text).map(v => [String(v.num), v.text]));
+      model = output.reading as unknown as Data;
+      verses = Object.fromEntries(
+        Object.values(output.verses)
+          .filter((v): v is (typeof v & { num: number; text: string }) => v.num !== null && Boolean(v.text))
+          .map(v => [String(v.num), v.text]),
+      );
     } else if (school === 'liuqin') {
       const { calcLiuqin } = await import('../platform/shusuan/zhengchuanLiuqin.js');
-      const hourZhi = pillars[3][1], askHourZhi = resolved.zcAskHourZhi || hourZhi;
+      const hourZhi = pillars[3][1], askHourZhi = (resolved.zcAskHourZhi as string) || hourZhi;
       model = calcLiuqin({ pillars, gender: gender === '女' ? 0 : 1, lunarMonth, lunarDay, isLeapMonth,
         yearZhi: pillars[0][1], hourZhi, yangYear: '甲丙戊庚壬'.includes(pillars[0][0]), askHourZhi,
-        env: resolved.zcEnv || ('卯辰巳午未申'.includes(askHourZhi) ? '晴' : '明') });
+        env: (resolved.zcEnv as string) || ('卯辰巳午未申'.includes(askHourZhi) ? '晴' : '明') });
     } else {
       // The reference mount schema uses numeric 0 for the unselected defaults;
       // the workbench's explicit string "0" remains an invalid manual value.
@@ -95,10 +103,10 @@ async function computeZhengchuan(params: Data, settings: Data, signal?: AbortSig
       const error = dadingSettingsError(settings, String(params.date ?? ''));
       if (error) throw Error(error);
       const dading = await import('../platform/shusuan/zhengchuanDading.js');
-      const derived = dading.deriveDadingYearPillars({ smallDirection: bazi.smallDirection, mainDirection: bazi.mainDirection }, settings.year) || {};
-      const input = { pillars, dayun: settings.dayun || derived.dayun || pillars[1],
-        xiaoyun: settings.xiaoyun || derived.xiaoyun || pillars[3], suijun: settings.suijun || derived.suijun || pillars[0],
-        age: Number(settings.age) || derived.age || 40 };
+      const derived = asRecord(dading.deriveDadingYearPillars({ smallDirection: bazi.smallDirection as string, mainDirection: bazi.mainDirection as string }, settings.year));
+      const input = { pillars, dayun: settings.dayun || (derived.dayun as string) || pillars[1],
+        xiaoyun: settings.xiaoyun || (derived.xiaoyun as string) || pillars[3], suijun: settings.suijun || (derived.suijun as string) || pillars[0],
+        age: Number(settings.age) || Number(derived.age) || 40 };
       const year = dading.dadingDeathYear(input);
       model = year ? { school: 'dading', input, year, month: dading.dadingDeathMonth(pillars[1], pillars[0][0]), derived } : null;
     }

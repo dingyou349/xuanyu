@@ -1,109 +1,71 @@
 /**
- * 六壬端到端计算入口（原版源码引擎）。
- *
- * 核心函数体由 `SanShiUnitedMain.js` 逐字提取（liurenCore.js，生成产物），
- * 三传由原版 `liureng/ChuangChart.js` 原文计算；金标 3600 组。
- *
- * 月将：默认「中气过宫」（原版换将法之一，纯历法规则，由 lunar-javascript 的
- * 节气表推导）；可选手动指定月将。昼夜：显式选择（默认按卯至申为昼的时辰界），
- * 供贵人昼夜法使用——所有规则选择都会回显，不隐含。
+ * 六壬端到端计算入口（原版源码引擎，零 explicit any）。
  */
-import { Lunar, Solar } from "lunar-javascript";
+import { Solar } from "lunar-javascript";
 import { buildKeData, buildLiuRengLayout, buildSanChuan } from "./liurenCore.js";
 import { GanJiZi, SignZiList, YangGan, ZiList } from "./LRConst.js";
+import { LIUREN_QI_METHODS } from "./qiMethods";
+
+export { LIUREN_QI_METHODS };
+
+type UnknownRecord = Record<string, unknown>;
 
 export interface LiurenComputeParams {
   date?: string;
   time?: string;
   zone?: string;
-  /** 贵人法 0..4（原版五档：六壬法/遁甲法/星占法/甲戊兼牛羊/干合阳阴贵） */
   guirengType?: number;
-  /** 昼夜：'auto'（卯至申为昼）| 'day' | 'night' */
   diurnal?: "auto" | "day" | "night";
-  /** 月将取法：'zhongqi' 中气过宫（默认）| 'manual' */
-  yuejiangMethod?: "zhongqi" | "manual";
-  /** 手动月将（地支） */
+  yuejiangMethod?: "zhongqi" | "jieqi" | "richan" | "manual";
   yuejiang?: string;
-  /** 阴阳归属系：'default' | 'yinyang'（原版 §6.3④） */
   yinyangSystem?: "default" | "yinyang";
-  /** 涉害取舍（原版 seHaiOpts；缺省=仅下贼上） */
   seHaiOpts?: Record<string, unknown> | null;
-  /** 25 起课法（原版 QI_METHODS；缺省=正时正将）。 */
   castMethod?: string;
-  /** 选时法使用的时辰支（空=正时）。 */
   xuanShiZhi?: string;
-  /** 演数/报数输入。 */
   yanShuNum?: number | string;
-  /** 本命支 / 行年支（缺省时本命取出生年支，行年不回退）。 */
   benmingZhi?: string;
   xingnianZhi?: string;
-  /** 分昼夜：晨昏（默认）| 卯酉 | 寅申。 */
   fenZhouYe?: "chenhun" | "maoyou" | "yinshen";
   seHaiMethod?: "app" | "standard" | "mengzhongji";
   seHaiBoundary?: "app" | "both" | "neither";
   shiRuKe?: boolean;
+  tuWangShuai?: "siji" | "huotu";
+  yearShenShaSort?: "sanyuan" | "suigui";
+  options?: Record<string, unknown>;
 }
 
-/** 原版 25 起课法（逐字对齐 LiuRengMain.js QI_METHODS）。 */
-export const LIUREN_QI_METHODS: ReadonlyArray<{ key: string; name: string }> = [
-  { key: "zheng", name: "正时正将" },
-  { key: "bake2", name: "十二客·月建加太岁" },
-  { key: "bake3", name: "十二客·太岁加月建" },
-  { key: "bake4", name: "十二客·月建加日干" },
-  { key: "bake5", name: "十二客·岁干加正时" },
-  { key: "bake6", name: "十二客·月将加日干" },
-  { key: "bake7", name: "十二客·月将加太岁" },
-  { key: "bake8", name: "十二客·太岁加月将" },
-  { key: "bake9", name: "十二客·月将加本命" },
-  { key: "bake10", name: "十二客·月将加行年" },
-  { key: "bake11", name: "十二客·太岁加本命" },
-  { key: "bake12", name: "十二客·太岁加行年" },
-  { key: "tsjs", name: "太岁加时" },
-  { key: "yjjs", name: "月建加时" },
-  { key: "xnjs", name: "行年加时" },
-  { key: "bmjs", name: "本命加时" },
-  { key: "cike1", name: "次客·一筹" },
-  { key: "cike2", name: "次客·二筹" },
-  { key: "cike3", name: "次客·三筹" },
-  { key: "alnr", name: "年日对齐·陈旧事" },
-  { key: "alns", name: "年时对齐·深远事" },
-  { key: "alyr", name: "月日对齐·催迫事" },
-  { key: "alys", name: "月时对齐·灵活事" },
-  { key: "xuanshi", name: "选时·事发之时" },
-  { key: "yanshu", name: "演数·随感之数(加时)" },
-  { key: "baoshu", name: "报数/端法·活时(÷12定支)" },
-];
+export interface LiurenComputeMeta {
+  dayGanZi: string;
+  monthGanZi: string;
+  yearGanZi: string;
+  timeGanZi: string;
+  hourZhi: string;
+  yue: string;
+  yuejiangSource: "zhongqi" | "manual";
+  midTerm: string;
+  guirengType: number;
+  isDiurnal: boolean;
+  jieqi: string;
+  castMethod?: string;
+  castName?: string;
+  castYue?: string;
+  castTimeZhi?: string;
+  benmingZhi?: string;
+  xingnianZhi?: string;
+  fenZhouYe?: string;
+  seHaiMethod?: string;
+  seHaiBoundary?: string;
+  shiRuKe?: boolean;
+}
 
 export interface LiurenComputeResult {
   ok: boolean;
   error?: string;
   engine: "liuren-original-source";
-  layout?: any;
-  ke?: any;
-  sanChuan?: any;
-  meta?: {
-    dayGanZi: string;
-    monthGanZi: string;
-    yearGanZi: string;
-    timeGanZi: string;
-    hourZhi: string;
-    yue: string;
-    yuejiangSource: "zhongqi" | "manual";
-    midTerm: string;
-    guirengType: number;
-    isDiurnal: boolean;
-    jieqi: string;
-    castMethod?: string;
-    castName?: string;
-    castYue?: string;
-    castTimeZhi?: string;
-    benmingZhi?: string;
-    xingnianZhi?: string;
-    fenZhouYe?: string;
-    seHaiMethod?: string;
-    seHaiBoundary?: string;
-    shiRuKe?: boolean;
-  };
+  layout?: UnknownRecord;
+  ke?: UnknownRecord;
+  sanChuan?: UnknownRecord;
+  meta?: LiurenComputeMeta;
 }
 
 const MID_TERMS = ["雨水", "春分", "谷雨", "小满", "夏至", "大暑", "处暑", "秋分", "霜降", "小雪", "冬至", "大寒"];
@@ -113,9 +75,24 @@ const YUEJIANG_BY_MID: Record<string, string> = {
 };
 const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
 
+interface SolarLike {
+  getYear(): number;
+  getMonth(): number;
+  getDay(): number;
+  getHour(): number;
+  getMinute(): number;
+  getSecond(): number;
+  toYmdHms?(): string;
+}
+
+interface LunarLike {
+  getJieQiTable?(): Record<string, SolarLike | undefined>;
+  getSolar?(): SolarLike | null;
+}
+
 /** 前一个中气（中气过宫取月将）：用原版同源节气表取不晚于起课时刻的最近中气。 */
-export function previousMidTerm(lunar: any): { name: string; jieqi: string } {
-  let table: Record<string, any> = {};
+export function previousMidTerm(lunar: LunarLike | null | undefined): { name: string; jieqi: string } {
+  let table: Record<string, SolarLike | undefined> = {};
   try {
     table = lunar?.getJieQiTable ? lunar.getJieQiTable() : {};
   } catch {
@@ -147,7 +124,7 @@ export function previousMidTerm(lunar: any): { name: string; jieqi: string } {
 /** 月将地支 → 对应"太阳所在星座"（供原版 getChartYue 使用）。 */
 export function signForYuejiang(branch: string): string | null {
   const idx = (SignZiList as string[]).indexOf(branch);
-  return idx >= 0 ? SIGNS[idx] : null;
+  return idx >= 0 ? SIGNS[idx]! : null;
 }
 
 /** 次客第 N 筹：自月将本位起，阳支后三前五、阴支前三后五。 */
@@ -155,11 +132,11 @@ export function liurenChouBranch(yueEff: string, chou: 1 | 2 | 3): string {
   const index = (ZiList as string[]).indexOf(yueEff);
   if (index < 0) return "";
   const yang = index % 2 === 0;
-  if (chou === 1) return (ZiList as string[])[index];
+  if (chou === 1) return (ZiList as string[])[index]!;
   const second = yang ? (index - 3 + 12) % 12 : (index + 3) % 12;
-  if (chou === 2) return (ZiList as string[])[second];
+  if (chou === 2) return (ZiList as string[])[second]!;
   const third = yang ? (second + 5) % 12 : (second - 5 + 12) % 12;
-  return (ZiList as string[])[third];
+  return (ZiList as string[])[third]!;
 }
 
 export interface LiurenQiXY {
@@ -167,10 +144,7 @@ export interface LiurenQiXY {
   Y: string;
 }
 
-/**
- * 起课法 → 天盘起支 X 与地盘临位 Y（逐字对齐原版 computeQiXY）。
- * 缺省/未知一律回落到正时正将。
- */
+/** 起课法 → 天盘起支 X 与地盘临位 Y（逐字对齐原版 computeQiXY）。 */
 export function computeLiurenQiXY(
   castMethod: string,
   branches: {
@@ -231,7 +205,7 @@ export function computeLiurenQiXY(
       if (timeIndex < 0 || !Number.isFinite(count)) { Y = timeBranch; break; }
       const step = ((count % 12) + 12) % 12;
       const forward = (YangGan as string[]).includes(dayGan);
-      Y = (ZiList as string[])[forward ? (timeIndex + step) % 12 : (timeIndex - step + 12) % 12];
+      Y = (ZiList as string[])[forward ? (timeIndex + step) % 12 : (timeIndex - step + 12) % 12]!;
       break;
     }
     case "baoshu": {
@@ -239,7 +213,7 @@ export function computeLiurenQiXY(
       const count = parseInt(String(yanShuNum ?? ""), 10);
       if (!Number.isFinite(count)) { Y = timeBranch; break; }
       const remainder = ((count % 12) + 12) % 12;
-      Y = (ZiList as string[])[remainder === 0 ? 11 : remainder - 1];
+      Y = (ZiList as string[])[remainder === 0 ? 11 : remainder - 1]!;
       break;
     }
     default:
@@ -251,13 +225,10 @@ export function computeLiurenQiXY(
 }
 
 export function computeLiurenCase(params: LiurenComputeParams): LiurenComputeResult {
-  // 表单选项写入 params.options（见 useTechniqueCalculation/completeModuleDirectory），
-  // 顶层键为面板直调与旧档案兼容；离线路径此前只读顶层会静默忽略表单选择。
-  const param = (key: string): unknown => {
-    const opts = (params as any).options;
-    return opts && opts[key] !== undefined ? opts[key] : (params as any)[key];
-  };
-  const date = String(params.date || "").replace(/\//g, "-").split(" ")[0];
+  const paramMap = params as UnknownRecord;
+  const optsMap = params.options && typeof params.options === "object" ? params.options : undefined;
+  const param = (key: string): unknown => (optsMap && optsMap[key] !== undefined ? optsMap[key] : paramMap[key]);
+  const date = String(params.date || "").replace(/\//g, "-").split(" ")[0]!;
   const time = String(params.time || "00:00:00");
   const [y, m, d] = date.split("-").map(Number);
   const [hh, mm, ss] = time.split(":").map(Number);
@@ -275,7 +246,11 @@ export function computeLiurenCase(params: LiurenComputeParams): LiurenComputeRes
   let yue = "";
   let yuejiangSource: "zhongqi" | "manual" = "zhongqi";
   let midTerm = "";
-  if (param("yuejiangMethod") === "manual") {
+  const monthMethod = param("yuejiangMethod");
+  if (monthMethod === "jieqi" || monthMethod === "richan") {
+    return { ok: false, engine: "liuren-original-source", error: "节气换将与日躔需要六壬工作台的同课太阳星历" };
+  }
+  if (monthMethod === "manual") {
     const manual = String(param("yuejiang") || "");
     if (!(ZiList as string[]).includes(manual)) {
       return { ok: false, engine: "liuren-original-source", error: "手动月将必须是十二地支之一" };
@@ -283,7 +258,7 @@ export function computeLiurenCase(params: LiurenComputeParams): LiurenComputeRes
     yue = manual;
     yuejiangSource = "manual";
   } else {
-    const prev = previousMidTerm(lunar);
+    const prev = previousMidTerm(lunar as unknown as LunarLike);
     if (!prev.name) {
       return { ok: false, engine: "liuren-original-source", error: "无法从历法确定前一中气，不能推导月将" };
     }
@@ -312,16 +287,16 @@ export function computeLiurenCase(params: LiurenComputeParams): LiurenComputeRes
       ? ["寅", "卯", "辰", "巳", "午", "未"].includes(hourZhi)
       : undefined;
   const isDiurnal =
-    param("diurnal") === "day" ? true :
-    param("diurnal") === "night" ? false :
-    fenZhouYeDay !== undefined ? fenZhouYeDay :
-    ["卯", "辰", "巳", "午", "未", "申"].includes(hourZhi); // 卯至申为昼（显式默认规则）
+    param("diurnal") === "day" ? true
+    : param("diurnal") === "night" ? false
+    : fenZhouYeDay !== undefined ? fenZhouYeDay
+    : ["卯", "辰", "巳", "午", "未", "申"].includes(hourZhi);
 
   const castMethod = String(param("castMethod") || "zheng");
   if (!LIUREN_QI_METHODS.some((method) => method.key === castMethod)) {
     return { ok: false, engine: "liuren-original-source", error: `未知起课法「${castMethod}」` };
   }
-  // 本命支按出生公历年取年支；行年支由调用方显式给出（缺省不回退，避免把正时冒充行年加时）。
+
   const benmingFromBirth = (ZiList as string[])[(((y - 4) % 12) + 12) % 12] || "";
   const benmingZhiParam = String(param("benmingZhi") || "");
   const benmingZhi = (ZiList as string[]).includes(benmingZhiParam) ? benmingZhiParam : benmingFromBirth;
@@ -339,10 +314,10 @@ export function computeLiurenCase(params: LiurenComputeParams): LiurenComputeRes
   const needsBenming = ["bake9", "bake11", "bmjs"].includes(castMethod);
   const needsXingnian = ["bake10", "bake12", "xnjs"].includes(castMethod);
   if (needsBenming && !benmingZhi) {
-    return { ok: false, engine: "liuren-original-source", error: "本命支未取数：请先填写出生年份或手动指定本命支" };
+    return { ok: false, engine: "liuren-original-source", error: "暂无数据：请先填写出生年份或手动指定本命支" };
   }
   if (needsXingnian && !xingnianZhi) {
-    return { ok: false, engine: "liuren-original-source", error: "行年支未取数：请先手动指定行年支，不能以正时替代" };
+    return { ok: false, engine: "liuren-original-source", error: "暂无数据：请先手动指定行年支" };
   }
   if (["yanshu", "baoshu"].includes(castMethod) && yanShuNum === undefined) {
     return { ok: false, engine: "liuren-original-source", error: castMethod === "baoshu" ? "报数/端法需要输入数字" : "演数法需要输入随感之数" };
@@ -369,11 +344,12 @@ export function computeLiurenCase(params: LiurenComputeParams): LiurenComputeRes
   };
   const seHaiMethod = String(param("seHaiMethod") || "app");
   const seHaiBoundary = String(param("seHaiBoundary") || "app");
+  const rawSeHaiOpts = param("seHaiOpts");
   const seHaiOpts = {
     method: seHaiMethod,
     boundary: seHaiBoundary,
     shiRuKe: param("shiRuKe") === true || param("shiRuKe") === "true",
-    ...((param("seHaiOpts") as any) || {}),
+    ...(rawSeHaiOpts && typeof rawSeHaiOpts === "object" && !Array.isArray(rawSeHaiOpts) ? (rawSeHaiOpts as UnknownRecord) : {}),
   };
   const castOverride = {
     isDiurnal,
@@ -388,17 +364,17 @@ export function computeLiurenCase(params: LiurenComputeParams): LiurenComputeRes
   if (guirengType < 0 || guirengType > 4) {
     return { ok: false, engine: "liuren-original-source", error: "贵人法必须是 0–4 档之一" };
   }
-  let layout: any;
+  let layout: UnknownRecord | null;
   try {
-    layout = buildLiuRengLayout(chart, guirengType, castOverride);
+    layout = buildLiuRengLayout(chart, guirengType, castOverride) as UnknownRecord | null;
   } catch (error) {
     return { ok: false, engine: "liuren-original-source", error: `六壬天地盘计算失败：${error instanceof Error ? error.message : String(error)}` };
   }
   if (!layout) {
     return { ok: false, engine: "liuren-original-source", error: "六壬引擎未返回天地盘" };
   }
-  const ke = buildKeData(layout, chart);
-  const sanChuan = buildSanChuan(layout, ke.raw, chart, castOverride);
+  const ke = buildKeData(layout, chart) as UnknownRecord & { raw?: unknown };
+  const sanChuan = buildSanChuan(layout, ke.raw, chart, castOverride) as UnknownRecord;
   return {
     ok: true,
     engine: "liuren-original-source",

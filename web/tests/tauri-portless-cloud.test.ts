@@ -4,12 +4,12 @@ describe("Tauri cloud requests", () => {
   beforeEach(() => {
     vi.resetModules();
     window.__TAURI_INTERNALS__ = {};
-    delete window.HOROSA_API_BASE_URL;
+    delete window.XUANYU_API_BASE_URL;
     vi.stubGlobal("fetch", vi.fn());
   });
   afterEach(() => {
     delete window.__TAURI_INTERNALS__;
-    delete window.HOROSA_API_BASE_URL;
+    delete window.XUANYU_API_BASE_URL;
     vi.unstubAllGlobals();
   });
 
@@ -24,7 +24,7 @@ describe("Tauri cloud requests", () => {
   });
 
   it("uses a configured remote HTTPS origin for account requests", async () => {
-    window.HOROSA_API_BASE_URL = "https://cloud.example.test";
+    window.XUANYU_API_BASE_URL = "https://cloud.example.test";
     vi.mocked(fetch).mockResolvedValue(Response.json({ ok: true }));
     const { api } = await import("../src/api");
     expect(await api("/auth/login", "POST", { email: "a@example.test" })).toEqual({ ok: true });

@@ -28,7 +28,7 @@ ARCHIVE = f"https://raw.githubusercontent.com/mixvlad/TarotCards/{TAROT_CARDS}/t
 SCAN_ARCHIVE = f"https://cdn.jsdelivr.net/gh/mixvlad/TarotCards@{TAROT_CARDS}/tarot"
 JPEG_MIN_HEIGHT = {"rws": 850, "wirth": 850, "egyptian": 640}
 PLAYING_CARDS = "fd0bc8103255def0f7656f475a56db5a80e713b6"
-HEADERS = {"User-Agent": "HorosaTarotAssets/1.0 (historical card provenance)"}
+HEADERS = {"User-Agent": "XuanyuTarotAssets/1.0 (historical card provenance)"}
 MAJORS = [
     ("the_fool", "00-fool"), ("the_magician", "01-magician"),
     ("high_priestess", "02-high-priestess"), ("the_empress", "03-empress"),

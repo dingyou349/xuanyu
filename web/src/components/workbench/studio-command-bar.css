@@ -1,0 +1,399 @@
+@layer components {
+/* ==========================================================================
+ * 公共工作台 42px 单行精密指挥轨（三态主题统一由 --xy-* 光学令牌驱动）
+ * 宣纸：黛绿实底 #0E4D40 / 米白字 #FDFBF6
+ * 雪白：黛青实底 #0F564E / 纯白字 #FFFFFF
+ * 墨夜：哑金实底 #D5B886 / 墨黑字 #14100A
+ * ========================================================================== */
+
+.xy-studio-bar {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px 2px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--xy-hairline);
+  border-radius: 0;
+  background: transparent;
+  color: var(--xy-text);
+  box-sizing: border-box;
+}
+
+.xy-studio-bar-left,
+.xy-studio-bar-center,
+.xy-studio-bar-right {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.xy-studio-bar-left {
+  flex: 0 1 auto;
+}
+
+.xy-studio-bar-center {
+  flex: 0 1 auto;
+}
+
+.xy-studio-bar-right {
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.xy-studio-bar-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--xy-border);
+  flex: 0 0 auto;
+}
+
+.xy-studio-quick-slot {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.xy-studio-quick-slot:empty {
+  display: none;
+}
+
+.xy-studio-quick-slot:empty + .xy-studio-bar-sep-quick {
+  display: none;
+}
+
+.xy-studio-bar-actions,
+.xy-studio-toggle-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--xy-control-gap-min, 8px);
+  flex-shrink: 0;
+}
+
+/* 精密分段控件：对齐统一滑动指示器与轨道字阶（由 --xy-tab-target 统一驱动高度，避免固定 height 与 padding 冲突） */
+.xy-studio-seg-group {
+  --xy-tab-target: 28px;
+  --xy-tab-padding: 0 10px;
+  --xy-tab-font-size: 12px;
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.xy-studio-seg-group .star-sr-input {
+  width: 0;
+  height: 0;
+  margin: 0;
+  clip-path: inset(100%);
+  opacity: 0;
+}
+
+.xy-studio-seg-group .xy-studio-seg-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  min-height: var(--xy-tab-target, 28px);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* 微圆点盘面开关标签 */
+.xy-studio-toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-sm, 6px);
+  background: transparent;
+  color: var(--xy-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.xy-studio-toggle-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--xy-border-strong);
+  flex-shrink: 0;
+  transition: background-color 130ms ease;
+}
+
+.xy-studio-toggle-chip.is-on,
+.xy-studio-toggle-chip[aria-pressed="true"] {
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-weight: 600;
+}
+
+.xy-studio-toggle-chip.is-on .xy-studio-toggle-dot,
+.xy-studio-toggle-chip[aria-pressed="true"] .xy-studio-toggle-dot {
+  background: var(--xy-accent);
+}
+
+/* 右侧主力操作按钮（此刻 / 固定参数栏 / 参数） */
+.xy-studio-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-sm, 6px);
+  background: var(--xy-surface);
+  color: var(--xy-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.xy-studio-action-btn.is-anchor {
+  border-color: var(--xy-border-strong);
+  background: var(--xy-surface-raised);
+  font-weight: 600;
+}
+
+.xy-studio-action-btn.is-active,
+.xy-studio-action-btn[aria-pressed="true"] {
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .xy-studio-toggle-chip:hover:not(:disabled):not(.is-on):not(.is-active):not([aria-pressed="true"]),
+  .xy-studio-action-btn:hover:not(:disabled):not(.is-on):not(.is-active):not([aria-pressed="true"]) {
+    border-color: var(--xy-border-strong);
+    background: var(--xy-surface-sunken);
+    color: var(--xy-text);
+  }
+  .xy-studio-toggle-chip:is(.is-on, .is-active, [aria-pressed="true"]):hover:not(:disabled),
+  .xy-studio-action-btn:is(.is-on, .is-active, [aria-pressed="true"]):hover:not(:disabled) {
+    border-color: var(--xy-accent);
+    background: color-mix(in srgb, var(--xy-accent) 18%, var(--xy-surface-raised));
+    color: var(--xy-accent);
+  }
+}
+
+/* 摘要胶囊（命主 / 盘式摘要，紧凑不抢视觉中心） */
+.xy-studio-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 280px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 6px;
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xy-studio-meta-pill strong {
+  color: var(--xy-text);
+  font-weight: 600;
+}
+
+@media (max-width: 1023px) {
+  .xy-studio-bar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    gap: 6px 8px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .xy-studio-bar-left,
+  .xy-studio-bar-right {
+    width: auto;
+    flex-wrap: nowrap;
+  }
+  .xy-studio-bar-center {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .xy-studio-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    height: auto;
+    min-height: 44px;
+    padding: 4px 0 8px;
+    gap: 6px;
+    border: 0;
+    border-bottom: 1px solid var(--xy-hairline);
+    border-radius: 0;
+    background: transparent;
+  }
+  .xy-studio-bar-left {
+    order: 1;
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 5px;
+    padding-block: 0;
+    overflow: visible;
+  }
+  .xy-studio-bar-right {
+    display: contents;
+  }
+  .xy-studio-bar-actions {
+    order: 2;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-inline-start: auto;
+  }
+  .xy-studio-bar-center {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 5px;
+    padding-block: 0;
+    overflow: visible;
+  }
+  .xy-studio-bar-center .xy-studio-action-btn,
+  .xy-studio-bar-center .xy-studio-toggle-chip,
+  .xy-studio-bar-center .xy-studio-seg-group {
+    flex-shrink: 0;
+  }
+  .xy-studio-quick-slot {
+    order: 4;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    padding-block: 0;
+    padding-right: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  @supports not (scrollbar-width: none) {
+  .xy-studio-quick-slot::-webkit-scrollbar {
+    display: none;
+  }
+  }
+  .xy-studio-bar-sep {
+    display: none;
+  }
+  .xy-studio-seg-group {
+    --xy-tab-target: var(--xy-touch, 44px);
+    --xy-tab-mobile-target: var(--xy-touch, 44px);
+    --xy-tab-mobile-min-width: var(--xy-touch, 44px);
+    --xy-tab-padding: 0 12px;
+    --xy-tab-font-size: 13px;
+    flex-shrink: 0;
+  }
+  .xy-studio-seg-group .star-sr-input {
+  width: 0;
+  height: 0;
+  margin: 0;
+  clip-path: inset(100%);
+  opacity: 0;
+}
+
+.xy-studio-seg-group .xy-studio-seg-item {
+    min-height: var(--xy-touch, 44px);
+    min-width: var(--xy-touch, 44px);
+  }
+  .xy-studio-toggle-chip,
+  .xy-studio-action-btn {
+    height: auto;
+    min-height: var(--xy-touch, 44px);
+    min-width: var(--xy-touch, 44px);
+    padding: 0 12px;
+    gap: 5px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .xy-studio-seg-group {
+    --xy-tab-target: var(--xy-touch, 44px);
+    --xy-tab-mobile-target: var(--xy-touch, 44px);
+    --xy-tab-mobile-min-width: var(--xy-touch, 44px);
+  }
+  .xy-studio-seg-group .xy-studio-seg-item,
+  .xy-studio-toggle-chip,
+  .xy-studio-action-btn {
+    min-height: var(--xy-touch, 44px);
+    min-width: var(--xy-touch, 44px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-studio-toggle-dot {
+    transition: none;
+  }
+}
+
+/* 首页右侧内嵌实盘精简模式：隐藏重复 AI 按钮与多行术语微注，将垂直空间全部留给真盘 */
+.xy-observatory-chart-preview .xy-studio-bar {
+  min-height: 34px;
+  padding: 3px 8px;
+  gap: 4px 6px;
+  border-color: var(--xy-hairline);
+  background: var(--xy-surface-sunken);
+  box-shadow: none;
+}
+
+.xy-observatory-chart-preview .xy-studio-bar-left {
+  flex: 1 1 200px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.xy-observatory-chart-preview .xy-studio-bar-center {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.xy-observatory-chart-preview .xy-studio-ai-handoff-btn,
+.xy-observatory-chart-preview .xy-studio-quick-slot .technique-quick-function[data-quick-action="__quick_ai"],
+.xy-observatory-chart-preview .xy-studio-term-strip {
+  display: none;
+}
+}

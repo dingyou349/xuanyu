@@ -1,26 +1,34 @@
 import { buildTaiyiSnapshotText } from '../sanshi/taiyiSnapshotSlice.js';
 import { getTaiyiMethodSource } from './TaiYiCore.js';
 
-/** The reference overlay leaves the base chapters and palace marks intact. */
-export function taiyiSchoolBasis(pan: any): string | null {
-  if (typeof pan?._schoolNote !== 'string' || !pan._schoolNote.trim()) return null;
-  return '流派仅覆盖所选神煞及相关主客算；将参落宫、原始章节和十六宫标记沿用底盘，未按当前流派重算。';
+const isRec = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+
+/** Summarize what the v3.16.1 school overlay recalculates relative to the base chart. */
+export function taiyiSchoolBasis(pan: unknown): string | null {
+  if (!isRec(pan) || typeof pan._schoolNote !== 'string' || !pan._schoolNote.trim()) return null;
+  return '已按当前流派重算受影响神煞、主客定三算与将参落宫，并同步更新十六宫标记与对应章节断语。';
 }
 
 /** Project the reference's display labels over the calculation's original chapters. */
-export function buildTaiyiDisplaySnapshot(pan: any): string {
+export function buildTaiyiDisplaySnapshot(pan: unknown): string {
   try {
-    const current = pan?.options;
-    const life = Number(pan?.style) === 5;
+    if (!isRec(pan)) return '';
+    const current = isRec(pan.options) ? pan.options : null;
+    const life = Number(pan.style) === 5;
+    const styleLabel = typeof current?.styleLabel === 'string' ? current.styleLabel : undefined;
+    const methodRaw = typeof current?.methodLabel === 'string' && current.methodLabel
+      ? current.methodLabel
+      : typeof current?.accumLabel === 'string' ? current.accumLabel : undefined;
     const options = current && {
       ...current,
-      styleLabel: current.styleLabel?.replace('時計', '时计').replace('計', '计'),
-      methodLabel: life ? '命法不适用' : (current.methodLabel || current.accumLabel)?.replace('統', '统').replace('鏡', '镜'),
+      styleLabel: styleLabel?.replace('時計', '时计').replace('計', '计'),
+      methodLabel: life ? '命法不适用' : methodRaw?.replace('統', '统').replace('鏡', '镜'),
       methodSource: life ? '' : getTaiyiMethodSource(Number(pan.tnForPan ?? pan.tn)) || current.methodSource,
       sexLabel: pan.sex === '男' || pan.sex === '女' ? pan.sex
         : current.sexLabel === '乾造' ? '男' : current.sexLabel === '坤造' ? '女' : current.sexLabel,
     };
-    const text = buildTaiyiSnapshotText(current ? { ...pan, options } : pan);
+    const text = buildTaiyiSnapshotText(options ? { ...pan, options } : pan);
     if (!text) return '';
     const basis = taiyiSchoolBasis(pan);
     return basis ? `[流派与底盘口径]\n${basis}\n\n${text}` : text;

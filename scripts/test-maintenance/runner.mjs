@@ -14,23 +14,18 @@ const pathUnsafe = (p) => !p || p.startsWith('-') || isAbsolute(p) || p.split('/
 export function buildVitestCommand(root, options) {
   const { suite, mode, report, workers } = options;
   const inputs = (options.inputs ?? []).map(slash);
-  if (!['web', 'cloud'].includes(suite) || !['full', 'files', 'related'].includes(mode) ||
-      (suite === 'cloud' && mode === 'related') || !report || (mode !== 'full' && !inputs.length) || (mode === 'full' && inputs.length) ||
+  if (suite !== 'web' || !['full', 'files', 'related'].includes(mode) ||
+      !report || (mode !== 'full' && !inputs.length) || (mode === 'full' && inputs.length) ||
       (workers !== undefined && (!Number.isInteger(workers) || workers < 1 || workers > 64))) throw new Error('测试范围或 worker 参数无效。');
-  const prefix = suite === 'web' ? 'web/' : 'backend/cloud-node/';
+  const prefix = 'web/';
   for (const p of inputs) {
     if (pathUnsafe(p) || !p.startsWith(prefix)) throw new Error('测试路径必须位于对应工作区内，不能传入选项。');
-    if (suite === 'web') {
-      if (/(?:\.browser|-browser)\.test\.ts$/i.test(p)) throw new Error('监听端口浏览器测试不在默认运行范围。');
-      if (mode === 'files' && !/^web\/(?:tests|src)\/.+\.test\.(?:ts|tsx)$/i.test(p)) throw new Error('指定的不是 Web 测试文件。');
-      if (mode === 'related' && !/^web\/(?:src|tests)\/.+\.(?:[cm]?[jt]sx?)$/i.test(p)) throw new Error('关联输入必须是 Web 源码或测试代码。');
-    } else {
-      if (/\.integration\.test\.ts$/i.test(p)) throw new Error('数据库集成测试需要单独隔离并显式执行。');
-      if (!/^backend\/cloud-node\/test\/.+\.test\.ts$/i.test(p)) throw new Error('指定的不是云端测试文件。');
-    }
+    if (/(?:\.browser|-browser)\.test\.ts$/i.test(p)) throw new Error('监听端口浏览器测试不在默认运行范围。');
+    if (mode === 'files' && !/^web\/(?:tests|src)\/.+\.test\.(?:ts|tsx)$/i.test(p)) throw new Error('指定的不是 Web 测试文件。');
+    if (mode === 'related' && !/^web\/(?:src|tests)\/.+\.(?:[cm]?[jt]sx?)$/i.test(p)) throw new Error('关联输入必须是 Web 源码或测试代码。');
   }
   const cwd = resolve(root, prefix);
-  const migrations = suite === 'web' && mode !== 'full' ? readSuiteMigrations(root) : new Map();
+  const migrations = mode !== 'full' ? readSuiteMigrations(root) : new Map();
   const rel = [...new Set(inputs.map((p) => resolveMigratedFile(p, migrations).slice(prefix.length)))];
   if (process.platform === 'win32' && rel.reduce((n, p) => n + p.length + 3, 0) > 26000) {
     throw new Error('测试路径参数超出 Windows 长度限制；请明确选择全量或缩小范围。');
@@ -42,19 +37,18 @@ export function buildVitestCommand(root, options) {
   if (workers) args.push(`--maxWorkers=${workers}`);
   if (mode === 'files') args.push(...rel);
   return { executable: process.execPath, args, cwd,
-    env: { ...process.env, HOROSA_RUN_LISTENING_TESTS: '0', HOROSA_RUN_PG_TESTS: '0',
-      ...(options.progress ? { HOROSA_TEST_PROGRESS_FILE: options.progress } : {}) } };
+    env: { ...process.env, XUANYU_RUN_LISTENING_TESTS: '0', XUANYU_RUN_PG_TESTS: '0',
+      ...(options.progress ? { XUANYU_TEST_PROGRESS_FILE: options.progress } : {}) } };
 }
 
 export function buildGateCommand(root, gate) {
-  const env = { ...process.env, HOROSA_RUN_LISTENING_TESTS: '0', HOROSA_RUN_PG_TESTS: '0', CARGO_INCREMENTAL: '0', CARGO_TARGET_DIR: join(root, 'target') };
+  const env = { ...process.env, XUANYU_RUN_LISTENING_TESTS: '0', XUANYU_RUN_PG_TESTS: '0', CARGO_INCREMENTAL: '0', CARGO_TARGET_DIR: join(root, 'target') };
   if (gate === 'web-types') return { suite: 'web', executable: process.execPath, args: [join(root, 'web/scripts/typecheck.mjs')], cwd: root, env };
-  if (gate === 'cloud-types') return { suite: 'cloud', executable: process.execPath,
-    args: [join(root, 'backend/cloud-node/node_modules/typescript/bin/tsc'), '-p', 'tsconfig.unit.json', '--incremental',
-      '--tsBuildInfoFile', 'node_modules/.cache/horosa-cloud-unit.tsbuildinfo'], cwd: join(root, 'backend/cloud-node'), env };
-  if (gate === 'cloud-types-all') return { suite: 'cloud', executable: process.execPath,
-    args: [join(root, 'backend/cloud-node/node_modules/typescript/bin/tsc'), '-p', 'tsconfig.test.json', '--incremental',
-      '--tsBuildInfoFile', 'node_modules/.cache/horosa-cloud-all.tsbuildinfo'], cwd: join(root, 'backend/cloud-node'), env };
+  if (gate === 'cloud') return { suite: 'cloud', executable: process.platform === 'win32' ? 'go.exe' : 'go',
+    args: ['-C', join(root, 'backend/cloud-go'), 'test', '-count=1', './...'], cwd: root, env };
+  if (gate === 'cloud-types' || gate === 'cloud-types-all') return { suite: 'cloud',
+    executable: process.platform === 'win32' ? 'go.exe' : 'go',
+    args: ['-C', join(root, 'backend/cloud-go'), 'vet', './...'], cwd: root, env };
   if (gate === 'tools-node') {
     const files = inventory(root, gitFiles(root)).items.filter((x) => x.suite === 'tools' && /\.(?:mjs|cjs)$/i.test(x.file)).map((x) => x.file);
     if (!files.length) throw new Error('未发现 Node 工具测试，不能报告通过。');

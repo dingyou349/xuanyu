@@ -1,7 +1,7 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import React, { useId, useRef, useState, type ReactNode } from "react";
-import { TechniqueGlassDialog } from "../components/TechniqueGlassDialog";
+import { OverlayDialog } from "../components/ui/adaptive-dialog";
 
 export interface GeoLocationRecord {
 	lat: number;
@@ -34,7 +34,7 @@ const PRESET_OBSERVATORIES: { name: string; lat: number; lng: number; zone: stri
 	{ name: "夏威夷 · 莫纳克亚天文台", lat: 19.823, lng: -155.469, zone: "-10:00" },
 ];
 
-export function GeoCoordModal({ children, lat, lng, onOk }: GeoCoordModalProps) {
+function GeoCoordModal({ children, lat, lng, onOk }: GeoCoordModalProps) {
 	const formId = useId();
 	const trigger = useRef<HTMLSpanElement>(null);
 	const fullscreen = typeof document === "undefined" ? null : document.fullscreenElement
@@ -44,9 +44,17 @@ export function GeoCoordModal({ children, lat, lng, onOk }: GeoCoordModalProps) 
 		? fullscreen : undefined;
 	const [open, setOpen] = useState(false);
 	const [customName, setCustomName] = useState("自定义观测地");
-	const [customLat, setCustomLat] = useState<number>(Number.isFinite(lat) ? (lat as number) : 39.9042);
-	const [customLng, setCustomLng] = useState<number>(Number.isFinite(lng) ? (lng as number) : 116.4074);
+	const [customLatText, setCustomLatText] = useState<string>(String(Number.isFinite(lat) ? lat : 39.9042));
+	const [customLngText, setCustomLngText] = useState<string>(String(Number.isFinite(lng) ? lng : 116.4074));
 	const [customZone, setCustomZone] = useState("+08:00");
+	const [coordError, setCoordError] = useState("");
+
+	const parseCoord = (raw: string, min: number, max: number): number | null => {
+		const trimmed = raw.trim();
+		if (!trimmed) return null;
+		const num = Number(trimmed);
+		return Number.isFinite(num) && num >= min && num <= max ? num : null;
+	};
 
 	const handleSelectPreset = (p: typeof PRESET_OBSERVATORIES[0]) => {
 		onOk({
@@ -59,10 +67,15 @@ export function GeoCoordModal({ children, lat, lng, onOk }: GeoCoordModalProps) 
 	};
 
 	const handleConfirmCustom = () => {
+		const parsedLat = parseCoord(customLatText, -90, 90);
+		if (parsedLat === null) { setCoordError("请输入 -90 到 90 之间的有效纬度（南纬填负数）。"); return; }
+		const parsedLng = parseCoord(customLngText, -180, 180);
+		if (parsedLng === null) { setCoordError("请输入 -180 到 180 之间的有效经度（西经填负数）。"); return; }
+		setCoordError("");
 		onOk({
-			lat: customLat,
-			lng: customLng,
-			name: customName,
+			lat: parsedLat,
+			lng: parsedLng,
+			name: customName.trim() || "自定义观测地",
 			zone: customZone,
 		});
 		setOpen(false);
@@ -73,7 +86,7 @@ export function GeoCoordModal({ children, lat, lng, onOk }: GeoCoordModalProps) 
 			<span ref={trigger} onClick={() => setOpen(true)} style={{ display: "inline-block" }}>
 				{children}
 			</span>
-				<TechniqueGlassDialog open={open} label="观测地与经纬度选择" className="planetarium-modal-dialog" backdropClassName="planetarium-modal-overlay" onClose={() => setOpen(false)} container={portalContainer}>
+				<OverlayDialog open={open} label="观测地与经纬度选择" className="planetarium-modal-dialog" backdropClassName="planetarium-modal-overlay" onClose={() => setOpen(false)} container={portalContainer}>
 						<div className="modal-header">
 							<h3>观测地与经纬度选择</h3>
 							<ShadcnButton unstyled type="button" className="close-btn" aria-label="关闭观测地选择" onClick={() => setOpen(false)}>
@@ -113,18 +126,20 @@ export function GeoCoordModal({ children, lat, lng, onOk }: GeoCoordModalProps) 
 
 									<label htmlFor={`${formId}-lat`}>纬度 (°N / -S)：</label>
 									<ShadcnInput unstyled id={`${formId}-lat`}
-										type="number"
-										step="0.0001"
-										value={customLat}
-										onChange={(e) => setCustomLat(parseFloat(e.target.value) || 0)}
+										type="text"
+										inputMode="decimal"
+										value={customLatText}
+										placeholder="-90 ~ 90"
+										onChange={(e) => { setCustomLatText(e.target.value); setCoordError(""); }}
 									/>
 
 									<label htmlFor={`${formId}-lng`}>经度 (°E / -W)：</label>
 									<ShadcnInput unstyled id={`${formId}-lng`}
-										type="number"
-										step="0.0001"
-										value={customLng}
-										onChange={(e) => setCustomLng(parseFloat(e.target.value) || 0)}
+										type="text"
+										inputMode="decimal"
+										value={customLngText}
+										placeholder="-180 ~ 180"
+										onChange={(e) => { setCustomLngText(e.target.value); setCoordError(""); }}
 									/>
 
 									<label htmlFor={`${formId}-zone`}>时区：</label>
@@ -135,6 +150,7 @@ export function GeoCoordModal({ children, lat, lng, onOk }: GeoCoordModalProps) 
 										placeholder="+08:00"
 									/>
 								</div>
+								{coordError && <p role="alert" className="mt-2 text-xs text-xy-danger">{coordError}</p>}
 								<div className="custom-actions">
 									<ShadcnButton unstyled type="button" className="btn-confirm" onClick={handleConfirmCustom}>
 										应用此观测地
@@ -142,7 +158,7 @@ export function GeoCoordModal({ children, lat, lng, onOk }: GeoCoordModalProps) 
 								</div>
 							</div>
 						</div>
-				</TechniqueGlassDialog>
+				</OverlayDialog>
 		</>
 	);
 }

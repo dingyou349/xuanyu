@@ -4,7 +4,7 @@
 // 背景：crate `horosa`（= `web/src-tauri`，197 个 rs / 3.87MB）里混着两类东西：
 //   - 壳（shell）：`#[tauri::command]`、`AppHandle`/`State<...>`、窗口/插件/文件系统；
 //   - 算法（algo）：纯计算模块（astro*/bazi*/ziwei*/india*/qimen*/election*…）。
-// `rust/horosa-engine` 反向 `path` 依赖 `horosa_lib = { package = "horosa" }`，
+// `rust/xuanyu-engine` 反向 `path` 依赖 `horosa_lib = { package = "horosa" }`，
 // 于是「算法装在壳里」，桌面端与 BFF 又各有一张分派表。
 //
 // 本脚本给搬迁排程：算出模块依赖图、判定壳/算法、按依赖闭包切成若干可独立编译的批次，
@@ -88,8 +88,8 @@ for (const [name, entry] of modules) {
 
 // 两类“隐形引用”必须补进图，否则会把活模块误判成僵尸：
 //   1. `#[path = "x.rs"]` 把文件当另一模块体引入（如 `bazi_ui.rs:5` 引 `bazi_lunar_core.rs`）；
-//   2. 兄弟 crate 通过 `horosa_lib::<mod>` 直接调用（如 `horosa-engine/src/contract/qimen.rs`
-//      用 `horosa_lib::qimen_core_contract`，crate 内部引用数因此为 0）。
+//   2. 兄弟 crate 通过 `xuanyu_lib::<mod>` 直接调用（如 `xuanyu-engine/src/contract/qimen.rs`
+//      用 `xuanyu_lib::qimen_core_contract`，crate 内部引用数因此为 0）。
 const pathIncludes = new Map(); // 目标模块名 -> Set(引用者)
 for (const [name, entry] of modules) {
   for (const file of entry.files) {
@@ -102,12 +102,12 @@ for (const [name, entry] of modules) {
   }
 }
 const externalRefs = new Map(); // 模块名 -> Set(兄弟 crate 文件)
-const siblingRoots = [join(ROOT, 'rust', 'horosa-engine', 'src'), join(ROOT, 'rust', 'server-rs', 'src'), join(ROOT, 'rust', 'kinperchart', 'src'), join(ROOT, 'rust', 'astrostudycn', 'src')];
+const siblingRoots = [join(ROOT, 'rust', 'xuanyu-engine', 'src'), join(ROOT, 'rust', 'server-rs', 'src'), join(ROOT, 'rust', 'kinperchart', 'src'), join(ROOT, 'rust', 'astrostudycn', 'src')];
 for (const root of siblingRoots) {
   if (!existsSync(root)) continue;
   for (const file of walk(root)) {
     const text = readFileSync(file, 'utf8');
-    for (const m of text.matchAll(/horosa_lib::(\w+)/g)) {
+    for (const m of text.matchAll(/xuanyu_lib::(\w+)/g)) {
       if (!externalRefs.has(m[1])) externalRefs.set(m[1], new Set());
       externalRefs.get(m[1]).add(relative(ROOT, file).split('\\').join('/'));
     }
@@ -122,7 +122,7 @@ for (const [target, users] of externalRefs) {
   for (const u of users) referencedBy.get(target).add(u);
 }
 // 测试专用模块：`lib.rs` 里 `#[cfg(test)]` 之后声明的 `mod x;`（含 `_goldens`/`_tests`/`_validation`
-// 命名一族）。它们不进计算库（或随测试一起搬到 `horosa-core/tests`），搬迁时单独一列。
+// 命名一族）。它们不进计算库（或随测试一起搬到 `xuanyu-core/tests`），搬迁时单独一列。
 const libText = readFileSync(join(SHELL_SRC, 'lib.rs'), 'utf8');
 const testOnly = new Set();
 {
@@ -218,7 +218,7 @@ const md = [
   '',
   `- 源：\`web/src-tauri/src\`，${plan.totals.files} 个 .rs、${plan.totals.modules} 个顶层模块、${(plan.totals.bytes / 1024 / 1024).toFixed(2)} MB`,
   `- 算法模块：${plan.totals.algoModules} 个 / ${(plan.totals.algoBytes / 1024).toFixed(0)} KB`,
-  `- 测试专用模块（\`#[cfg(test)]\` 声明或 \`*_tests/*_goldens/*_validation\` 命名）：${testOnlyNames.length} 个 / ${(testOnlyNames.reduce((s, n) => s + modules.get(n).bytes, 0) / 1024).toFixed(0)} KB —— 随测试迁 \`horosa-core/tests\` 或留在壳里`,
+  `- 测试专用模块（\`#[cfg(test)]\` 声明或 \`*_tests/*_goldens/*_validation\` 命名）：${testOnlyNames.length} 个 / ${(testOnlyNames.reduce((s, n) => s + modules.get(n).bytes, 0) / 1024).toFixed(0)} KB —— 随测试迁 \`xuanyu-core/tests\` 或留在壳里`,
   `- 壳模块（含 \`#[tauri::command]\` / \`AppHandle\` / \`State<'\`）：${plan.totals.shellModules} 个 / ${(plan.totals.shellBytes / 1024).toFixed(0)} KB`,
   '',
   '| 批次 | 依赖深度 | 模块数 | 体积 KB | 模块 |',

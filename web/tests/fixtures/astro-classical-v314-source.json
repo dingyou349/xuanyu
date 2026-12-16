@@ -84,7 +84,7 @@
       "sourceGitBlob": "70d823df5f386bb090c12da732313c686fc6391f",
       "originalSha256": "eadd3097019b60f22b0264ca5880b343417a12090c1d8e11db5442d162f880dd",
       "originalBytes": 40435,
-      "vendoredSha256": "8aad60820d48a657f72cb058d850667a060c021b2dd94b109a464fa35bd29f65",
+      "vendoredSha256": "3b5ff911e822b651978eb4bfa5d097119b3b2ba1ac6203c71235047a0e44cd47",
       "kind": "js",
       "bodyMark": "// ── vendored-body-begin ──\r\n",
       "normalizations": [
@@ -111,6 +111,18 @@
           "from": "\n",
           "to": "\r\n",
           "count": 336
+        },
+        {
+          "op": "sub",
+          "from": "接口密钥",
+          "to": "访问密钥",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "登录凭据",
+          "to": "登录状态",
+          "count": 1
         }
       ],
       "supersedesOriginalSha256": "1a03e596b03aefa1b58b195263465ba25aa91ec72e22de5c8f441bfa69723d8e"

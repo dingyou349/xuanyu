@@ -1,1492 +1,1047 @@
 @reference "tailwindcss";
-
-/* [用户实报 2026-09-17·新机 Tahoe 缩放后天文馆底部大白边 / 预览左栏滚不到底] 骨架高度勿用 vh 单位:
- * 壳缩放走 html{zoom},vh 在缩放≠1 时不随布局域走(缩小 → 页面比容器矮=白边;放大 → 页面溢出被裁=左栏底部滚不到)。
- * 与 layouts/app.js contentStyle 同一口径:100% 基于根壳链(#mainContent → workspaceInner → tabs → tabpane 皆定高),恒同域。 */
-.horosa-planetarium-page {
-	display: grid;
-	grid-template-columns: 276px minmax(0, 1fr) 296px;
-	/* 唯一一行钉死为容器高:不写时 auto 行会长到左栏内容高(预览实测 2237px > 容器 1463px),
-	 * 三栏一起溢出被页面 overflow:hidden 裁掉 → 左栏自身没有滚动区、底部永远滚不到。 */
-	grid-template-rows: minmax(0, 1fr);
-	height: 100%;
-	/* 560 是「容器高量不到时别塌成一条」的兜底,不是硬下限:放大档容器本身不足 560 时,裸 560 会把整页撑出页签盒,
-	   左栏底部那截被裁且滚不到。与布局视口挂钩(60·lvh):100% 档 ≈606 → 仍取 560,逐位不变;放大档随视口收小,页面恒贴容器。 */
-	min-height: min(560px, calc(60 * var(--horosa-lvh, 9.4px)));   /* 变量缺席时回落 9.4px(×60 = 564 ≥ 560 ⇒ 仍取 560,与旧值相同);本文件骨架高度不许出现视口单位 */
-	background: var(--xy-bg);
-	color: var(--xy-text);
-	overflow: hidden;
-	transition: grid-template-columns 0.28s ease;
+@layer components {
+.xy-planetarium-page {
+  @apply flex flex-col gap-(--xy-space-4);
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+.xuanyu-planetarium-wrapper {
+  position: relative;
+  width: 100%;
+  height: clamp(560px, calc(100dvh - 108px), 860px);
+  min-height: 520px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-lg);
+  overflow: hidden;
+  background: var(--xy-bg-deep);
+}
+.xuanyu-planetarium-wrapper:fullscreen, .xuanyu-planetarium-wrapper:-webkit-full-screen {
+  width: 100vw;
+  height: 100vh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+.xuanyu-planetarium-page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  background: var(--xy-bg-deep);
+  color: var(--xy-text);
+  overflow: hidden;
+}
+.xy-planetarium-stage .xuanyu-planetarium-page.is-fullscreen,
+.xuanyu-planetarium-page.is-fullscreen,
+.xuanyu-planetarium-wrapper:fullscreen .xuanyu-planetarium-page,
+:fullscreen .xuanyu-planetarium-page,
+:-webkit-full-screen .xuanyu-planetarium-page {
+  @apply fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  z-index: var(--xy-z-modal);
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: var(--xy-bg-deep);
+}
+.xuanyu-planetarium-loading {
+  @apply flex items-center justify-center h-full;
+  background: var(--xy-bg);
+  color: var(--xy-text);
 }
-
-.horosa-planetarium-page.is-left-collapsed {
-	grid-template-columns: 42px minmax(0, 1fr) 296px;
-}
-
-.horosa-planetarium-page.is-left-collapsed .planetarium-left > *:not(.planetarium-title) {
-	display: none;
-}
-
-.horosa-planetarium-page.is-left-collapsed .planetarium-left {
-	padding: 12px 8px;
-}
-
-.horosa-planetarium-page.is-left-collapsed .planetarium-title h2,
-.horosa-planetarium-page.is-left-collapsed .planetarium-title small {
-	display: none;
-}
-
-.horosa-planetarium-loading {
-	@apply flex items-center justify-center h-full;   /* 同上:占位页也走容器 100%,不用 vh */
-	background: var(--xy-bg);
-	color: var(--xy-text);
-}
-
-.planetarium-side {
-	position: relative;
-	z-index: 2;
-	min-height: 0;   /* 网格项默认 min-height:auto=内容高,会把行撑破;归零后行高=容器高,栏内 overflow:auto 才真能滚 */
-	padding: 18px;
-	background: var(--xy-surface);
-	border-color: var(--xy-border-strong);
-	overflow: auto;
-	transition: transform 0.28s ease, opacity 0.28s ease;
-}
-
-.planetarium-left {
-	border-right: 1px solid var(--xy-border-strong);
-}
-
-.planetarium-right {
-	border-left: 1px solid var(--xy-border-strong);
-}
-
-.planetarium-title small,
-.planetarium-time small,
-.planetarium-section-title,
-.planetarium-empty,
-.planetarium-detail span,
-.planetarium-metrics span {
-	color: var(--xy-text-secondary);
-}
-
-.planetarium-title h2 {
-	margin: 3px 0 16px;
-	font-size: 28px;
-	font-weight: 650;
-	letter-spacing: 0;
-	color: var(--xy-text);
-}
-
-.planetarium-title {
-	position: relative;
-	padding-right: 34px;
-}
-
-.planetarium-collapse {
-	@apply absolute top-0 right-0 inline-flex items-center justify-center;
-	width: 28px;
-	height: 28px;
-	padding: 0;
-	border: 1px solid var(--xy-border-strong);
-	background: var(--xy-surface);
-	color: var(--xy-text);
-	border-radius: 7px;
-	cursor: pointer;
-	font-size: 16px;
-	transition: transform 0.18s ease, border-color 0.18s, background 0.18s;
-}
-
-.planetarium-collapse:hover {
-	border-color: var(--xy-accent);
-	background: var(--xy-accent-soft);
-}
-
-.planetarium-collapse .xq-icon {
-	transition: transform 0.2s ease;
-}
-
-.horosa-planetarium-page.is-left-collapsed .planetarium-collapse .xq-icon {
-	transform: rotate(180deg);
-}
-
-.planetarium-time {
-	padding: 13px 14px;
-	border: 1px solid var(--xy-border-strong);
-	background: var(--xy-surface);
-	border-radius: 8px;
-	line-height: 1.7;
-}
-
-.planetarium-time > div:first-child {
-	font-size: 15px;
-	font-weight: 600;
-}
-
-/* 可点击编辑的时间显示(block + fit-content:让下方时区·地点行另起一行,不被时间挤在同行) */
-.planetarium-time-display {
-	font-size: 15px;
-	font-weight: 600;
-	@apply cursor-pointer block w-fit max-w-full;
-	padding: 1px 6px;
-	margin: -1px -6px 1px;
-	border-radius: 6px;
-	border-bottom: 1px dashed var(--xy-border-strong);
-	transition: background 0.15s, border-color 0.15s;
-}
-.planetarium-time-display:hover {
-	background: var(--xy-accent-soft);
-	border-bottom-color: var(--xy-accent);
-}
-
-/* ===== 时间编辑面板(内联自控,非 antd Popover)— 适配天文馆暗色 ===== */
-.planetarium-time-editor {
-	position: fixed;      /* 逃出左栏 overflow:auto 裁切;坐标由 JS 按时间显示元素实时算 */
-	z-index: 1200;
-	width: 360px;
-	max-width: calc(94 * var(--horosa-lvw, 1vw));
-	padding: 12px 14px;
-	background: var(--xy-surface);
-	border: 1px solid var(--xy-border-strong);
-	border-radius: 10px;
-	box-shadow: 0 16px 48px -10px rgba(0, 0, 0, 0.78);
-}
-.planetarium-time-display.is-editing {
-	background: var(--xy-accent-soft);
-	border-bottom-color: var(--xy-accent);
-}
-/* Select 选择盒 + InputNumber(年份) */
-.planetarium-time-editor .ant-select:not(.ant-select-disabled) .ant-select-selector,
-.planetarium-time-editor .ant-input-number,
-.planetarium-time-editor .ant-input-number-input {
-	background: var(--xy-surface-sunken) !important;
-	border-color: var(--xy-border-strong) !important;
-	color: var(--xy-text) !important;
-}
-.planetarium-time-editor .ant-select-selection-item,
-.planetarium-time-editor .ant-select-selection-search-input,
-.planetarium-time-editor .ant-input-number-input { color: var(--xy-text) !important; }
-.planetarium-time-editor .ant-select-arrow,
-.planetarium-time-editor .ant-input-number-handler-wrap .anticon { color: var(--xy-text-secondary); }
-.planetarium-time-editor .ant-input-number-handler-wrap {
-	background: var(--xy-surface-sunken);
-	border-left-color: var(--xy-border-strong);
-}
-.planetarium-time-editor .ant-select-focused .ant-select-selector,
-.planetarium-time-editor .ant-input-number-focused {
-	border-color: var(--xy-accent) !important;
-	box-shadow: 0 0 0 2px rgba(113, 198, 255, 0.15) !important;
-}
-/* 按钮(±/此刻/确定) */
-.planetarium-time-editor .ant-btn,
-.planetarium-time-editor button {
-	background: var(--xy-surface) !important;
-	border-color: var(--xy-border-strong) !important;
-	color: var(--xy-text) !important;
-}
-.planetarium-time-editor .ant-btn:hover,
-.planetarium-time-editor button:hover {
-	border-color: var(--xy-accent) !important;
-	background: var(--xy-accent-soft) !important;
-	color: var(--xy-text) !important;
-}
-/* Select 下拉菜单渲染到 body(.xq-select-popup);仅天文馆时间编辑开启时暗色(body 标记类作用域)。 */
-body.planetarium-time-editing .xq-select-popup,
-body.planetarium-time-editing .xq-select-popup .rc-virtual-list-holder {
-	background: var(--xy-surface-sunken) !important;
-	border: 1px solid var(--xy-border-strong);
-}
-body.planetarium-time-editing .xq-select-popup .ant-select-item { color: var(--xy-text-secondary); }
-body.planetarium-time-editing .xq-select-popup .ant-select-item-option-active:not(.ant-select-item-option-disabled) { background: var(--xy-surface); }
-body.planetarium-time-editing .xq-select-popup .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
-	background: var(--xy-accent-soft);
-	color: var(--xy-text);
-}
-
-.planetarium-observer-line {
-	margin-top: 8px;
-	padding-top: 8px;
-	border-top: 1px solid var(--xy-border-strong);
-	display: grid;
-	gap: 2px;
-}
-
-.planetarium-observer-line span {
-	color: var(--xy-text);
-	font-size: 13px;
-	font-weight: 600;
-}
-
-.planetarium-observer-line em {
-	color: var(--xy-text-secondary);
-	font-size: 11px;
-	font-style: normal;
-}
-
-.planetarium-observer-actions {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 8px;
-	margin-top: 10px;
-}
-
-.planetarium-section {
-	margin-top: 18px;
-}
-
-.planetarium-section-title {
-	margin-bottom: 10px;
-	font-size: 12px;
-	font-weight: 700;
-	text-transform: uppercase;
-}
-
-.planetarium-speed-grid,
-.planetarium-view-grid,
-.planetarium-layer-grid,
-.planetarium-step-grid {
-	display: grid;
-	gap: 8px;
-}
-
-.planetarium-speed-grid,
-.planetarium-layer-grid {
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-/* 倒退档与正向档之间留出与档内行距一致的间隙(8px),视觉统一不挤。 */
-.planetarium-speed-grid-rev {
-	margin-top: 8px;
-}
-
-/* 阶段 C:折叠分组 + 图例点 + 预设按钮 */
-.planetarium-layer-head {
-	@apply flex items-center justify-between;
-}
-.planetarium-layer-actions {
-	display: flex;
-	gap: 6px;
-}
-.planetarium-layer-actions button {
-	min-height: 24px;
-	padding: 0 8px;
-	border: 1px solid var(--xy-border-strong);
-	background: var(--xy-surface);
-	color: var(--xy-text-secondary);
-	border-radius: 6px;
-	font-size: 11px;
-	cursor: pointer;
-	transition: border-color 0.16s, background 0.16s;
-}
-.planetarium-layer-actions button:first-child {
-	border-color: var(--xy-border-strong);
-	color: var(--xy-text);
-}
-.planetarium-layer-actions button:hover {
-	border-color: var(--xy-accent);
-	background: var(--xy-accent-soft);
-}
-.planetarium-layer-actions button.is-on {
-	border-color: var(--xy-accent);
-	background: var(--xy-accent-soft);
-	color: var(--xy-accent);
-}
-.planetarium-subgroup {
-	margin-top: 10px;
-}
-.planetarium-subgroup:first-of-type {
-	margin-top: 6px;
-}
-.planetarium-subgroup-header {
-	@apply flex items-center justify-between w-full;
-	padding: 4px 2px 7px;
-	background: none;
-	border: none;
-	color: var(--xy-text-secondary);
-	font-size: 11px;
-	font-weight: 600;
-	letter-spacing: 0.04em;
-	cursor: pointer;
-	transition: color 0.16s;
-}
-.planetarium-subgroup-header:hover {
-	color: var(--xy-text);
-}
-.planetarium-subgroup-header .chevron {
-	display: inline-block;
-	font-size: 10px;
-	opacity: 0.7;
-	transition: transform 0.18s;
-}
-.planetarium-subgroup.is-collapsed .chevron {
-	transform: rotate(-90deg);
-}
-.planetarium-subgroup.is-collapsed .planetarium-layer-grid {
-	display: none;
-}
-.planetarium-chip.has-legend {
-	@apply inline-flex items-center justify-center;
-	gap: 6px;
-}
-.planetarium-legend-dot {
-	width: 8px;
-	height: 8px;
-	border-radius: 50%;
-	flex: 0 0 8px;
-	box-shadow: 0 0 5px currentColor;
-}
-.planetarium-legend-dot.grid-h {
-	background: #5fd39a;
-	color: #5fd39a;
-}
-.planetarium-legend-dot.grid-eq {
-	background: #6fb6ff;
-	color: #6fb6ff;
-}
-.planetarium-legend-dot.grid-ec {
-	background: #e6c15a;
-	color: #e6c15a;
-}
-.planetarium-legend-dot.grid-su28 {
-	background: linear-gradient(90deg, #57c7eb 0%, #70d195 33%, #f0bd61 66%, #c795f5 100%);
-	color: #70d195;
-}
-.planetarium-layer-grid .planetarium-chip {
-	font-size: 12.5px;
-	padding: 0 4px;
-	white-space: nowrap;
-}
-
-.planetarium-view-grid,
-.planetarium-step-grid {
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.planetarium-speed-grid button,
-.planetarium-view-grid button,
-.planetarium-step-grid button,
-.planetarium-actions button,
-.planetarium-observer-actions button,
-.planetarium-chip {
-	min-height: 34px;
-	border: 1px solid var(--xy-border-strong);
-	background: var(--xy-surface);
-	color: var(--xy-text);
-	border-radius: 7px;
-	cursor: pointer;
-}
-
-.planetarium-speed-grid button:hover,
-.planetarium-view-grid button:hover,
-.planetarium-step-grid button:hover,
-.planetarium-actions button:hover,
-.planetarium-observer-actions button:hover,
-.planetarium-chip:hover {
-	border-color: var(--xy-accent);
-	background: var(--xy-accent-soft);
-}
-
-.planetarium-observer-actions button:disabled {
-	opacity: 0.42;
-	cursor: not-allowed;
-}
-
-.planetarium-search {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) 58px;
-	gap: 8px;
-}
-
-.planetarium-search input {
-	min-width: 0;
-	height: 34px;
-	padding: 0 10px;
-	border: 1px solid var(--xy-border-strong);
-	background: var(--xy-surface-sunken);
-	color: var(--xy-text);
-	border-radius: 7px;
-	outline: none;
-}
-
-.planetarium-search button {
-	border: 1px solid var(--xy-border-strong);
-	background: var(--xy-surface);
-	color: var(--xy-text);
-	border-radius: 7px;
-	cursor: pointer;
-}
-
-.planetarium-hint {
-	margin-top: 7px;
-	color: var(--xy-text-secondary);
-	font-size: 12px;
-}
-
-.planetarium-speed-grid button.is-active,
-.planetarium-view-grid button.is-active,
-.planetarium-chip.is-on {
-	border-color: var(--xy-accent);
-	background: var(--xy-accent-soft);
-	box-shadow: inset 0 0 0 1px rgba(196, 231, 255, 0.1);
-	color: var(--xy-accent);
-}
-
-.planetarium-actions {
-	display: grid;
-	grid-template-columns: 1fr 96px;
-	gap: 8px;
-	margin-top: 10px;
-}
-
-.planetarium-step-grid {
-	margin-top: 8px;
-}
-
 .planetarium-stage {
-	margin: 0 !important;
-	padding: 0 !important;
-	max-width: none !important;
-	min-height: 0;   /* 同上:中栏画布不得把网格行撑破 */
-	position: relative;
-	min-width: 0;
-	width: 100% !important;
-	height: 100% !important;
-	background:
-		radial-gradient(circle at 50% 68%, rgba(44, 83, 123, 0.24), transparent 45%),
-		#03050d;
+  container-type: inline-size;
+  container-name: planetarium;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  background: var(--xy-bg-deep);
 }
-
 .planetarium-canvas {
-	@apply w-full h-full block;
-	outline: none;
-	touch-action: none;
+  @apply w-full h-full block;
+  outline: none;
+  touch-action: none;
 }
-
-.planetarium-status {
-	position: absolute;
-	left: 18px;
-	bottom: 60px;
-	padding: 8px 12px;
-	border: 1px solid var(--xy-border-strong);
-	background: var(--xy-surface);
-	color: var(--xy-text);
-	border-radius: 7px;
-}
-
-/* B3:左下角场景读数(JD / 本地恒星时 / 黄赤交角) */
-.planetarium-scene-readout {
-	position: absolute;
-	left: 18px;
-	bottom: 18px;
-	display: flex;
-	gap: 14px;
-	padding: 7px 12px;
-	border-width: 1px;
-	border-style: solid;
-	color: var(--xy-text-secondary);
-	font-size: 11.5px;
-	font-variant-numeric: tabular-nums;
-	border-radius: 7px;
-	z-index: 5;
-	pointer-events: none;
-}
-.planetarium-scene-readout:not([data-canvas-glass]) {
-	border-color: var(--xy-border-strong);
-	background-color: var(--xy-surface);
-}
-.planetarium-scene-readout b {
-	color: var(--xy-text);
-	font-weight: 600;
-	margin-left: 4px;
-}
-
-/* 性能读数迷你 overlay:挪到画布右上角(照搬左下读数样式),不占右栏。 */
-.planetarium-scene-readout-tr {
-	left: auto;
-	bottom: auto;
-	top: 14px;
-	right: 14px;
-	max-width: none;
-	flex-wrap: nowrap;
-	white-space: nowrap;
-	justify-content: flex-end;
-	gap: 5px 9px;
-}
-
-.planetarium-status.is-syncing {
-	left: auto;
-	right: 18px;
-	bottom: 18px;
-	background: var(--xy-surface);
-	color: var(--xy-text-secondary);
-}
-
-.planetarium-status.is-error {
-	border-color: var(--xy-danger);
-	color: var(--xy-danger);
-}
-
-.planetarium-metrics,
-.planetarium-detail,
-.planetarium-perf-log {
-	display: grid;
-	gap: 9px;
-}
-
-.planetarium-metrics div,
-.planetarium-detail div,
-.planetarium-perf-log div {
-	display: flex;
-	justify-content: space-between;
-	gap: 12px;
-	padding: 9px 0;
-	border-bottom: 1px solid var(--xy-border-strong);
-}
-
-.planetarium-detail div {
-	align-items: flex-start;
-}
-
-.planetarium-metrics strong,
-.planetarium-detail strong,
-.planetarium-perf-log strong {
-	text-align: right;
-	color: var(--xy-text);
-	font-weight: 600;
-}
-
-.planetarium-detail strong {
-	max-width: 68%;
-	line-height: 1.45;
-	white-space: normal;
-	word-break: break-word;
-}
-
-.planetarium-perf-log span {
-	color: var(--xy-text-secondary);
-}
-
-.planetarium-detail h3 {
-	margin: 0 0 6px;
-	font-size: 20px;
-	font-weight: 500;
-	color: var(--xy-text);
-}
-
-.planetarium-detail p {
-	margin: -2px 0 4px;
-	color: var(--xy-text-secondary);
-	font-size: 13px;
-	line-height: 1.5;
-	word-break: break-word;
-}
-
-.planetarium-empty {
-	padding: 16px;
-	border: 1px dashed var(--xy-border-strong);
-	border-radius: 8px;
-	line-height: 1.7;
-}
-
-/* 任务 1:星等过滤滑块 */
-.planetarium-mag-filter {
-	padding: 10px 12px 11px;
-	border: 1px solid var(--xy-border-strong);
-	background: var(--xy-surface);
-	border-radius: 8px;
-	margin-bottom: 8px;
-}
-.planetarium-mag-head {
-	@apply flex items-baseline justify-between;
-	color: var(--xy-text-secondary);
-	font-size: 12px;
-	margin-bottom: 6px;
-}
-.planetarium-mag-head b {
-	color: var(--xy-text);
-	font-size: 14px;
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
-}
-.planetarium-mag-slider {
-	width: 100%;
-	margin: 2px 0 4px;
-	accent-color: var(--xy-accent);
-	cursor: pointer;
-}
-.planetarium-mag-scale {
-	display: flex;
-	justify-content: space-between;
-	color: var(--xy-text-secondary);
-	font-size: 10.5px;
-}
-
-/* 任务 4:角距测量读数 / 任务 3:天区方向读数 */
-.planetarium-measure,
-.planetarium-sky-readout {
-	padding: 11px 13px 12px;
-	border: 1px solid var(--xy-border-strong);
-	background: var(--xy-surface);
-	border-radius: 8px;
-	margin-bottom: 12px;
-}
-.planetarium-sky-readout {
-	border-color: var(--xy-border-strong);
-	background: var(--xy-surface);
-}
-.planetarium-measure h4,
-.planetarium-sky-readout h4 {
-	margin: 0 0 8px;
-	font-size: 13px;
-	font-weight: 650;
-	color: var(--xy-text);
-}
-.planetarium-measure div,
-.planetarium-sky-readout div {
-	display: flex;
-	justify-content: space-between;
-	gap: 12px;
-	padding: 6px 0;
-	border-bottom: 1px solid var(--xy-border-strong);
-}
-.planetarium-measure span,
-.planetarium-sky-readout span {
-	color: var(--xy-text-secondary);
-	font-size: 12.5px;
-}
-.planetarium-measure strong,
-.planetarium-sky-readout strong {
-	text-align: right;
-	color: var(--xy-text);
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
-}
-.planetarium-measure-result strong {
-	color: var(--xy-accent);
-	font-size: 15px;
-}
-.planetarium-measure p,
-.planetarium-sky-readout p {
-	margin: 8px 0 0;
-	color: var(--xy-text-secondary);
-	font-size: 12px;
-	line-height: 1.5;
-}
-
-.horosa-planetarium-page.is-immersive {
-	grid-template-columns: 0 minmax(0, 1fr) 0;
-}
-
-.horosa-planetarium-page.is-immersive .planetarium-left {
-	opacity: 0;
-	pointer-events: none;
-	transform: translateX(-100%);
-}
-
-.horosa-planetarium-page.is-immersive .planetarium-right {
-	opacity: 0;
-	pointer-events: none;
-	transform: translateX(100%);
-}
-
-.planetarium-immersive-exit {
-	position: absolute;
-	top: 18px;
-	right: 18px;
-	z-index: 6;
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	padding: 8px 14px;
-	border-radius: 999px;
-	border: 1px solid var(--xy-border-strong);
-	background: var(--xy-surface);
-	-webkit-backdrop-filter: blur(8px);
-	backdrop-filter: blur(8px);
-	color: var(--xy-text);
-	font-size: 13px;
-	cursor: pointer;
-	opacity: 0;
-	transform: translateY(-6px);
-	animation: planetarium-exit-in 0.32s ease forwards 0.05s;
-	transition: border-color 0.18s, background 0.18s, transform 0.18s;
-}
-
-.planetarium-immersive-exit:hover {
-	border-color: var(--xy-accent);
-	background: var(--xy-accent-soft);
-	transform: translateY(-6px) scale(1.04);
-}
-
-.planetarium-immersive-exit .xq-icon {
-	font-size: 15px;
-}
-
-@keyframes planetarium-exit-in {
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-@media (max-width: 1100px) {
-	.horosa-planetarium-page {
-		grid-template-columns: 236px minmax(0, 1fr);
-	}
-
-	/* 右栏既然 display:none，就不能再保留 296px 的显式轨道；
-	   否则中栏只拿到 338px，右侧留下整块黑边（平板/窄桌面实报）。 */
-	.horosa-planetarium-page.is-left-collapsed {
-		grid-template-columns: 42px minmax(0, 1fr);
-	}
-
-	.planetarium-right {
-		display: none;
-	}
-
-	.horosa-planetarium-page.is-immersive {
-		grid-template-columns: 0 minmax(0, 1fr);
-	}
-}
-
-@media (max-width: 768px) {
-	.horosa-planetarium-page.is-left-collapsed {
-		grid-template-columns: 38px minmax(0, 1fr) !important;
-	}
-	.horosa-planetarium-page.is-left-collapsed .planetarium-left {
-		width: 38px !important;
-		padding: 10px 4px !important;
-	}
-	.horosa-planetarium-page.is-left-collapsed .planetarium-collapse {
-		width: 26px !important;
-		height: 26px !important;
-	}
-	.horosa-planetarium-page:not(.is-left-collapsed) {
-		grid-template-columns: minmax(0, 1fr) !important;
-		position: relative;
-	}
-	.horosa-planetarium-page:not(.is-left-collapsed) .planetarium-left {
-		@apply absolute left-0 top-0 bottom-0;
-		width: 280px !important;
-		max-width: 82vw !important;
-		z-index: 20;
-		background: var(--xy-surface) !important;
-		box-shadow: 4px 0 24px rgba(0, 0, 0, 0.8) !important;
-	}
-}
-
-/* [TL-07] 提示行内的文字按钮(「开启恒星」):与提示同字号,只做下划线链接感 */
-.planetarium-inline-link {
-	background: none;
-	border: 0;
-	padding: 0;
-	margin: 0;
-	font: inherit;
-	color: inherit;
-	text-decoration: underline;
-	cursor: pointer;
-}
-
-.horosa-planetarium-wrapper {
-	position: relative;
-	width: 100%;
-	height: 760px;
-	max-height: 88vh;
-	min-height: 560px;
-	border-radius: 12px;
-	overflow: hidden;
-}
-
-.horosa-planetarium-wrapper:fullscreen,
-.horosa-planetarium-wrapper:-webkit-full-screen {
-	width: 100vw;
-	height: 100vh;
-	max-height: 100vh;
-	border-radius: 0;
-}
-
-.planetarium-loading-indicator {
-	@apply flex flex-col items-center justify-center;
-	gap: 12px;
-	color: var(--xy-text-secondary);
-	font-size: 14px;
-	letter-spacing: 0.04em;
-}
-
-.planetarium-spinner {
-	width: 38px;
-	height: 38px;
-	border: 3px solid var(--xy-border-strong);
-	border-top-color: var(--xy-accent);
-	border-radius: 50%;
-	animation: planetarium-spin 0.85s linear infinite;
-}
-
-@keyframes planetarium-spin {
-	to { transform: rotate(360deg); }
-}
-
-.planetarium-error-card {
-	padding: 24px 32px;
-	background: var(--xy-surface);
-	border: 1px solid var(--xy-danger);
-	border-radius: 12px;
-	text-align: center;
-	color: var(--xy-danger);
-	max-width: 420px;
-	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-}
-
-.planetarium-error-card button {
-	margin-top: 16px;
-	min-height: 40px;
-	padding: 0 14px;
-	border: 1px solid var(--xy-danger);
-	border-radius: 8px;
-	background: var(--xy-surface);
-	color: var(--xy-danger);
-	cursor: pointer;
-}
-.planetarium-error-card button:focus-visible,
-.planetarium-layer-panel button:focus-visible {
-	outline: 2px solid #a8d7ff;
-	outline-offset: 2px;
-}
-
-/* 观测地模态框 */
-.planetarium-modal-overlay {
-	position: fixed;
-	inset: 0;
-	z-index: 1000;
-	background: rgba(2, 6, 16, 0.65);
-	-webkit-backdrop-filter: blur(6px);
-	backdrop-filter: blur(6px);
-	@apply flex items-center justify-center;
-	padding: 16px;
-}
-
-.planetarium-modal-dialog {
-	width: 100%;
-	max-width: 520px;
-	background: var(--xy-surface);
-	border: 1px solid var(--xy-border-strong);
-	border-radius: 14px;
-	box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
-	overflow: hidden;
-	color: var(--xy-text);
-	animation: planetarium-modal-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes planetarium-modal-in {
-	from { opacity: 0; transform: scale(0.96) translateY(8px); }
-	to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-.planetarium-modal-dialog .modal-header {
-	@apply flex items-center justify-between;
-	padding: 14px 18px;
-	background: var(--xy-surface);
-	border-bottom: 1px solid var(--xy-border-strong);
-}
-
-.planetarium-modal-dialog .modal-header h3 {
-	margin: 0;
-	font-size: 15px;
-	font-weight: 600;
-	color: var(--xy-text);
-}
-
-.planetarium-modal-dialog .close-btn {
-	background: none;
-	border: none;
-	color: var(--xy-text-secondary);
-	font-size: 16px;
-	cursor: pointer;
-	padding: 4px;
-	border-radius: 4px;
-	transition: color 0.15s, background 0.15s;
-}
-
-.planetarium-modal-dialog .close-btn:hover {
-	color: var(--xy-text);
-	background: var(--xy-accent-soft);
-}
-
-.planetarium-modal-dialog .modal-body {
-	padding: 16px 18px;
-	max-height: 75vh;
-	overflow-y: auto;
-}
-
-.planetarium-modal-dialog .section-subtitle {
-	font-size: 12px;
-	font-weight: 600;
-	color: var(--xy-text-secondary);
-	margin-bottom: 10px;
-	text-transform: uppercase;
-	letter-spacing: 0.05em;
-}
-
-.planetarium-modal-dialog .preset-grid {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 8px;
-	margin-bottom: 20px;
-}
-
-.planetarium-modal-dialog .preset-btn {
-	background: var(--xy-surface);
-	border: 1px solid var(--xy-border-strong);
-	border-radius: 8px;
-	padding: 10px;
-	text-align: left;
-	cursor: pointer;
-	color: var(--xy-text);
-	transition: all 0.18s ease;
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-}
-
-.planetarium-modal-dialog .preset-btn:hover {
-	background: var(--xy-accent-soft);
-	border-color: var(--xy-accent);
-	transform: translateY(-1px);
-}
-
-.planetarium-modal-dialog .preset-btn strong {
-	font-size: 13px;
-	color: var(--xy-text);
-}
-
-.planetarium-modal-dialog .preset-btn small {
-	font-size: 11px;
-	color: var(--xy-text-secondary);
-}
-
-.planetarium-modal-dialog .custom-form-grid {
-	display: grid;
-	grid-template-columns: 130px 1fr;
-	row-gap: 10px;
-	column-gap: 12px;
-	align-items: center;
-	font-size: 13px;
-	background: var(--xy-surface);
-	padding: 14px;
-	border-radius: 8px;
-	border: 1px solid var(--xy-border-strong);
-}
-
-.planetarium-modal-dialog .custom-form-grid input {
-	background: var(--xy-surface-sunken);
-	border: 1px solid var(--xy-border-strong);
-	border-radius: 6px;
-	padding: 6px 10px;
-	color: var(--xy-text);
-	font-size: 13px;
-	outline: none;
-	width: 100%;
-	box-sizing: border-box;
-}
-
-.planetarium-modal-dialog .custom-form-grid input:focus {
-	border-color: var(--xy-accent);
-	box-shadow: 0 0 0 2px rgba(91, 146, 229, 0.2);
-}
-
-.planetarium-modal-dialog .custom-actions {
-	margin-top: 14px;
-	text-align: right;
-}
-
-.planetarium-modal-dialog .btn-confirm {
-	background: var(--xy-accent-fill);
-	color: var(--xy-accent-contrast);
-	border: none;
-	border-radius: 6px;
-	padding: 8px 18px;
-	font-size: 13px;
-	font-weight: 500;
-	cursor: pointer;
-	transition: background 0.15s;
-}
-
-.planetarium-modal-dialog .btn-confirm:hover {
-	background: var(--xy-accent-fill);
-}
-
-/* 时间调节 Popover */
-.planetarium-time-editor-popover {
-	background: var(--xy-surface);
-	border: 1px solid var(--xy-border-strong);
-	border-radius: 12px;
-	padding: 14px;
-	box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
-	color: var(--xy-text);
-	width: 270px;
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-	font-size: 12px;
-}
-
-.planetarium-time-editor-popover .editor-row {
-	@apply flex items-center justify-between;
-	gap: 8px;
-}
-
-.planetarium-time-editor-popover .editor-row label {
-	color: var(--xy-text-secondary);
-	white-space: nowrap;
-}
-
-.planetarium-time-editor-popover .editor-input,
-.planetarium-time-editor-popover .editor-select {
-	background: var(--xy-surface-sunken);
-	border: 1px solid var(--xy-border-strong);
-	border-radius: 6px;
-	padding: 4px 8px;
-	color: var(--xy-text);
-	font-size: 12px;
-	outline: none;
-	flex: 1;
-	box-sizing: border-box;
-}
-
-.planetarium-time-editor-popover .editor-stepper-grid {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 6px;
-	margin-top: 4px;
-}
-
-.planetarium-time-editor-popover .editor-stepper-grid button {
-	background: var(--xy-surface);
-	border: 1px solid var(--xy-border-strong);
-	border-radius: 5px;
-	padding: 5px;
-	color: var(--xy-text);
-	font-size: 11px;
-	cursor: pointer;
-	transition: all 0.15s;
-}
-
-.planetarium-time-editor-popover .editor-stepper-grid button:hover {
-	background: var(--xy-accent-soft);
-	border-color: var(--xy-accent);
-}
-
-.planetarium-time-editor-popover .editor-actions {
-	display: flex;
-	justify-content: space-between;
-	margin-top: 6px;
-	padding-top: 8px;
-	border-top: 1px solid var(--xy-border-strong);
-}
-
-.planetarium-time-editor-popover .btn-now,
-.planetarium-time-editor-popover .btn-close {
-	background: var(--xy-surface);
-	border: 1px solid var(--xy-border-strong);
-	border-radius: 5px;
-	padding: 5px 12px;
-	color: var(--xy-accent-contrast);
-	font-size: 11px;
-	cursor: pointer;
-	transition: all 0.15s;
-}
-
-.planetarium-time-editor-popover .btn-close {
-	background: var(--xy-accent-fill);
-	border-color: var(--xy-border-strong);
-}
-
-.planetarium-time-editor-popover .btn-now:hover {
-	background: var(--xy-accent-soft);
-	border-color: var(--xy-accent);
-}
-
-.planetarium-time-editor-popover .btn-close:hover {
-	background: var(--xy-accent-fill);
-}
-
-/* ==========================================================================
-   PLANETARIUM FULLSCREEN VIEWPORT MODE (全屏查看支持)
-   ========================================================================== */
-.horosa-planetarium-page.is-fullscreen,
-.horosa-planetarium-wrapper:fullscreen,
-.horosa-planetarium-wrapper:fullscreen .horosa-planetarium-page,
-:fullscreen .horosa-planetarium-page,
-:-webkit-full-screen .horosa-planetarium-page {
-	position: fixed !important;
-	inset: 0 !important;
-	width: 100vw !important;
-	height: 100vh !important;
-	max-width: none !important;
-	max-height: none !important;
-	z-index: 999999 !important;
-	margin: 0 !important;
-	padding: 0 !important;
-	border-radius: 0 !important;
-	background: var(--xy-bg) !important;
-}
-
-.planetarium-fullscreen-btn {
-	position: absolute;
-	top: 14px;
-	right: 14px;
-	z-index: 10;
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	padding: 6px 14px;
-	border-radius: 999px;
-	border: 1px solid var(--xy-border-strong);
-	background: var(--xy-surface);
-	backdrop-filter: blur(10px);
-	-webkit-backdrop-filter: blur(10px);
-	color: var(--xy-text);
-	font-size: 12px;
-	font-weight: 500;
-	cursor: pointer;
-	transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-}
-
-.planetarium-fullscreen-btn:hover {
-	background: var(--xy-accent-soft);
-	border-color: var(--xy-accent);
-	color: var(--xy-text);
-	transform: translateY(-1px);
-	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-}
-
-.planetarium-fullscreen-btn.is-active {
-	background: var(--xy-accent-soft);
-	border-color: var(--gold-primary, #d4af37);
-	color: var(--gold-light, #f5e4b8);
-}
-
-.planetarium-fullscreen-btn .fs-icon {
-	font-size: 13px;
-	display: inline-block;
-}
-
-/* 4-Theme Customizations for Planetarium */
-
-/* Liquid Glass Styling for Planetarium (iOS 液态玻璃天文馆沉浸悬浮控件) */
-[data-glass="liquid"] .planetarium-side,
-.liquid-glass-active .planetarium-side {
-	background: var(--xy-accent-soft) !important;
-	backdrop-filter: blur(28px) saturate(190%) contrast(102%) !important;
-	-webkit-backdrop-filter: blur(28px) saturate(190%) contrast(102%) !important;
-	border-color: var(--xy-accent) !important;
-	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 8px 32px rgba(0, 0, 0, 0.4) !important;
-}
-
-[data-glass="liquid"] .planetarium-time,
-[data-glass="liquid"] .planetarium-drawer,
-[data-glass="liquid"] .planetarium-time-editor-popover,
-.liquid-glass-active .planetarium-time,
-.liquid-glass-active .planetarium-drawer,
-.liquid-glass-active .planetarium-time-editor-popover {
-	backdrop-filter: blur(24px) saturate(190%) !important;
-	-webkit-backdrop-filter: blur(24px) saturate(190%) !important;
-	border: 1px solid var(--xy-accent) !important;
-	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
-	border-radius: 16px !important;
-}
-
-[data-glass="liquid"] .planetarium-fullscreen-btn,
-.liquid-glass-active .planetarium-fullscreen-btn {
-	backdrop-filter: blur(24px) saturate(200%) !important;
-	-webkit-backdrop-filter: blur(24px) saturate(200%) !important;
-	border: 1px solid var(--xy-accent) !important;
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 1.5px rgba(255, 255, 255, 0.6) !important;
-	border-radius: 9999px !important;
-}
-
-
-
-/* 天文馆视图切换（3D 星空 / 七图层天图）：覆盖在页面右上角，不改变布局流。 */
 .planetarium-view-switch {
-	position: absolute;
-	top: 10px;
-	right: 12px;
-	z-index: 40;
-	display: flex;
-	gap: 6px;
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  z-index: var(--xy-z-modal);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  inline-size: max-content;
+  max-width: calc(100% - 28px);
+  padding: 3px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-full);
 }
-
 .planetarium-view-switch button {
-	font-size: 12px;
-	padding: 4px 12px;
-	border-radius: 999px;
-	cursor: pointer;
-	color: var(--xy-text-secondary);
-	background: var(--xy-surface);
-	border: 1px solid var(--xy-border-strong);
-	backdrop-filter: blur(8px);
-	-webkit-backdrop-filter: blur(8px);
-}
-
-.planetarium-view-switch button.is-on {
-	color: var(--xy-accent);
-	background: var(--xy-surface-raised);
-	border-color: var(--xy-accent);
-}
-
-.planetarium-layers-view {
-	@apply relative block overflow-auto;
-}
-
-.planetarium-layer-panel {
-	display: grid;
-	grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
-	grid-template-areas: "sidebar map" "error error" "details details";
-	gap: 12px;
-	align-content: start;
-	max-width: 1120px;
-	margin: 0 auto;
-	padding: 56px 18px 24px;
-}
-.planetarium-layer-sidebar { grid-area: sidebar; display: grid; gap: 12px; align-content: start; min-width: 0; }
-.planetarium-layer-map { grid-area: map; align-items: center; min-width: 0; }
-.planetarium-layer-map svg { @apply block max-w-full h-auto; }
-.planetarium-layer-error { grid-area: error; }
-.planetarium-layer-details { grid-area: details; }
-.planetarium-layer-details summary { cursor: pointer; font-weight: 600; color: var(--xy-text); }
-.planetarium-layer-control-heading { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.planetarium-layer-control-heading span { color: var(--xy-text-secondary); font-size: 11px; }
-.planetarium-layer-control-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
-.planetarium-layer-control-actions button { min-width: 0; }
-.planetarium-layer-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
-.planetarium-layer-toggles button { min-height: 32px; }
-.planetarium-observer-actions button { min-width: 0; white-space: nowrap; }
-
-@media (max-width: 720px) {
-	.planetarium-layer-toggles button,
-	.planetarium-layer-control-actions button,
-	.planetarium-error-card button { min-height: 44px; }
-	.planetarium-layer-panel {
-		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: "sidebar" "error" "map" "details";
-		padding: 54px 12px 20px;
-	}
-}
-
-/* 视图切换为绝对定位，锚到页面/包装容器。 */
-.horosa-planetarium-page,
-.horosa-planetarium-wrapper {
-	position: relative;
-}
-
-/* The sky can be behind these controls even when the page theme is light.
-   Keep their night palette and a solid reading surface when transparency is
-   reduced; the legacy liquid-glass rules above also use !important. */
-@media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
-	.planetarium-side,
-	.planetarium-time,
-	.planetarium-drawer,
-	.planetarium-time-editor-popover,
-	.planetarium-scene-readout:not([data-canvas-glass]),
-	.planetarium-status,
-	.planetarium-immersive-exit,
-	.planetarium-fullscreen-btn,
-	.planetarium-view-switch button,
-	[data-glass="liquid"] .planetarium-side,
-	[data-glass="liquid"] .planetarium-time,
-	[data-glass="liquid"] .planetarium-drawer,
-	[data-glass="liquid"] .planetarium-time-editor-popover,
-	[data-glass="liquid"] .planetarium-fullscreen-btn,
-	.liquid-glass-active .planetarium-side,
-	.liquid-glass-active .planetarium-time,
-	.liquid-glass-active .planetarium-drawer,
-	.liquid-glass-active .planetarium-time-editor-popover,
-	.liquid-glass-active .planetarium-fullscreen-btn {
-		background-color: var(--xy-surface-raised) !important;
-		-webkit-backdrop-filter: none !important;
-		backdrop-filter: none !important;
-	}
-
-	.planetarium-view-switch button.is-on { background-color: var(--xy-surface-raised) !important; }
-	.planetarium-fullscreen-btn.is-active { background-color: var(--xy-surface-raised) !important; }
-}
-
-/* Without backdrop-filter, use the same readable surfaces over the sky. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-	.planetarium-side,
-	.planetarium-time,
-	.planetarium-drawer,
-	.planetarium-time-editor-popover,
-	.planetarium-scene-readout:not([data-canvas-glass]),
-	.planetarium-status,
-	.planetarium-immersive-exit,
-	.planetarium-fullscreen-btn,
-	.planetarium-view-switch button,
-	[data-glass="liquid"] .planetarium-side,
-	[data-glass="liquid"] .planetarium-time,
-	[data-glass="liquid"] .planetarium-drawer,
-	[data-glass="liquid"] .planetarium-time-editor-popover,
-	[data-glass="liquid"] .planetarium-fullscreen-btn,
-	.liquid-glass-active .planetarium-side,
-	.liquid-glass-active .planetarium-time,
-	.liquid-glass-active .planetarium-drawer,
-	.liquid-glass-active .planetarium-time-editor-popover,
-	.liquid-glass-active .planetarium-fullscreen-btn {
-		background-color: var(--xy-surface-raised) !important;
-		-webkit-backdrop-filter: none !important;
-		backdrop-filter: none !important;
-	}
-
-	.planetarium-view-switch button.is-on { background-color: var(--xy-surface-raised) !important; }
-	.planetarium-fullscreen-btn.is-active { background-color: var(--xy-surface-raised) !important; }
-}
-
-
-/* Location dialog follows the app theme while the sky itself keeps its night palette. */
-.planetarium-modal-overlay.technique-glass-backdrop {
-  z-index: 9999;
+  font-size: var(--xy-text-xs);
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid transparent;
   background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  color: var(--xy-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--xy-fast) var(--xy-ease), background-color var(--xy-fast) var(--xy-ease), color var(--xy-fast) var(--xy-ease);
 }
-.planetarium-modal-dialog.technique-glass-dialog {
+.planetarium-view-switch button.is-on { color: var(--xy-accent); background: var(--xy-accent-soft); border-color: var(--xy-accent); font-weight: 600; }
+.planetarium-view-switch.is-in-hud, .planetarium-hud-top .planetarium-view-switch {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  max-width: 100%;
+  flex: 0 0 auto;
+}
+.planetarium-hud-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--xy-z-dock);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  pointer-events: none;
+}
+.planetarium-hud-top-stack {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-width: 0;
+  pointer-events: none;
+}
+.planetarium-hud-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "left center right";
+  align-items: center;
+  gap: 8px 10px;
+  width: 100%;
+  min-width: 0;
+  pointer-events: none;
+}
+.planetarium-hud-top-left { grid-area: left; display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; pointer-events: none; }
+.planetarium-hud-top-center { grid-area: center; display: flex; align-items: center; justify-content: center; min-width: 0; pointer-events: none; }
+.planetarium-hud-top-right { grid-area: right; position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; flex-wrap: wrap; pointer-events: none; }
+.planetarium-hud-subbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; pointer-events: none; }
+.planetarium-hud-top-left > *, .planetarium-hud-top-right > *, .planetarium-hud-subbar > *, .planetarium-hud-bottom-meta > * { pointer-events: auto; }
+.planetarium-hud-subbar-spacer { pointer-events: none; }
+.planetarium-hud-middle {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 0;
+  pointer-events: none;
+}
+.planetarium-hud-bottom {
   position: relative;
   z-index: 1;
   display: flex;
-  max-height: calc(100dvh - 32px);
-  overflow: hidden;
-  background: var(--xy-surface-raised);
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  pointer-events: none;
+}
+.planetarium-hud-bottom-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  width: min(760px, 100%);
+  min-width: 0;
+  pointer-events: none;
+}
+.planetarium-hud-btn, .planetarium-hud-seg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--xy-text);
-  border-color: var(--xy-border-strong);
+  font-size: var(--xy-text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--xy-fast) var(--xy-ease), background-color var(--xy-fast) var(--xy-ease), color var(--xy-fast) var(--xy-ease);
+}
+.planetarium-stage .xy-obs-body-label { height: auto; min-height: 0; padding: 2px 7px; border-radius: var(--xy-radius-sm); }
+.planetarium-hud-btn.is-icon { min-width: 28px; padding: 2px 8px; }
+.planetarium-hud-btn.is-subtle { color: var(--xy-text-secondary); }
+@media (hover: hover) and (pointer: fine) {
+  .planetarium-hud-btn:hover, .planetarium-hud-seg:hover { background: var(--xy-accent-soft); border-color: var(--xy-border-strong); }
+}
+.planetarium-hud-btn.is-on, .planetarium-hud-seg.is-active {
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-weight: 600;
+}
+.planetarium-float-search {
+  position: relative;
+  z-index: var(--xy-z-modal);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-full);
+  max-width: 240px;
+}
+.planetarium-hud-actions { position: relative; z-index: var(--xy-z-navigation); }
+.planetarium-float-search input, .planetarium-float-search .planetarium-float-search-input {
+  width: 144px;
+  min-width: 0;
+  height: 28px;
+  min-height: 0;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--xy-text);
+  font-size: var(--xy-text-xs);
+  outline: none;
+  box-shadow: none;
+}
+.planetarium-float-search input::placeholder { color: var(--xy-text-muted); }
+.planetarium-search-dropdown {
+  @apply absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(300px, 86vw);
+  max-height: 320px;
+  overflow-y: auto;
+  z-index: var(--xy-z-modal);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--xy-radius-lg);
   box-shadow: var(--xy-shadow-sheet);
 }
-.planetarium-modal-dialog > .technique-glass-dialog-scroll {
-  min-height: 0;
+.planetarium-search-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   width: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.planetarium-modal-dialog .modal-body { max-height: none; overflow: visible; }
-.planetarium-modal-dialog .modal-header {
-  background: var(--xy-glass-control);
-  border-color: var(--xy-border);
-}
-.planetarium-modal-dialog .modal-header h3,
-.planetarium-modal-dialog .preset-btn strong { color: var(--xy-text); }
-.planetarium-modal-dialog .close-btn,
-.planetarium-modal-dialog .section-subtitle,
-.planetarium-modal-dialog .preset-btn small { color: var(--xy-text-secondary); }
-.planetarium-modal-dialog .close-btn { min-width: 36px; min-height: 36px; }
-.planetarium-modal-dialog .close-btn:hover { color: var(--xy-text); background: var(--xy-accent-soft); }
-.planetarium-modal-dialog .preset-btn,
-.planetarium-modal-dialog .custom-form-grid {
-  background: var(--xy-glass-control);
+  padding: 7px 10px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--xy-text);
-  border-color: var(--xy-border);
+  text-align: left;
+  cursor: pointer;
+  font-size: var(--xy-text-xs);
 }
-.planetarium-modal-dialog .preset-btn { align-items: flex-start; box-shadow: none; }
-.planetarium-modal-dialog .preset-btn:hover {
-  background: var(--xy-accent-soft);
-  border-color: var(--xy-accent);
+.planetarium-search-option-main { display: flex; flex-direction: column; min-width: 0; }
+.planetarium-search-option-main strong { font-weight: 600; color: var(--xy-text); }
+.planetarium-search-option-main small { color: var(--xy-text-secondary); font-size: 11px; }
+.planetarium-search-option-tag {
+  flex: 0 0 auto;
+  font-style: normal;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--xy-border);
+  color: var(--xy-accent);
 }
-.planetarium-modal-dialog .custom-form-grid { grid-template-columns: minmax(0, 130px) minmax(0, 1fr); }
-.planetarium-modal-dialog .custom-form-grid input {
+.planetarium-search-option.is-highlighted { background: var(--xy-accent-soft); border-color: var(--xy-accent); }
+@media (hover: hover) and (pointer: fine) {
+  .planetarium-search-option:hover { background: var(--xy-accent-soft); border-color: var(--xy-accent); }
+}
+.planetarium-search-toast {
+  @apply absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  padding: 5px 10px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-full);
+  font-size: var(--xy-text-xs);
+  color: var(--xy-text);
+  z-index: var(--xy-z-dock);
+}
+.planetarium-scene-readout {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: var(--xy-z-navigation);
+  display: inline-flex;
+  gap: 12px;
+  padding: 5px 10px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-full);
+  color: var(--xy-text-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.planetarium-scene-readout:not([data-canvas-glass]) { border-color: var(--xy-border-strong); background-color: var(--xy-surface); }
+.planetarium-scene-readout b { color: var(--xy-text); font-weight: 600; margin-left: 4px; }
+.planetarium-scene-readout-tr {
+  position: static;
+  left: auto;
+  bottom: auto;
+  top: auto;
+  right: auto;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 6px 10px;
+  margin-inline-start: auto;
+}
+.planetarium-hud-bottom .planetarium-scene-readout-bl {
+  position: static;
+  left: auto;
+  bottom: auto;
+  pointer-events: none;
+}
+.planetarium-time-capsule.xy-obs-scrubber,
+.planetarium-time-capsule {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  width: min(760px, 100%);
+  max-width: 100%;
   min-width: 0;
-  background: var(--xy-surface-sunken);
-  color: var(--xy-text);
-  border-color: var(--xy-border-strong);
+  box-sizing: border-box;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 8px;
+  z-index: var(--xy-z-dock);
+  pointer-events: auto;
+  overflow: hidden;
 }
+.planetarium-time-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+}
+.planetarium-time-transport {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.planetarium-speed-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 2px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-full);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.planetarium-time-row-scrubber {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+}
+.planetarium-day-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 220px;
+  min-width: 160px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.planetarium-day-slider-label { font-size: 11px; color: var(--xy-text-secondary); white-space: nowrap; }
+.planetarium-day-slider {
+  flex: 1;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  accent-color: var(--xy-accent);
+}
+.planetarium-astro-jumps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+}
+.planetarium-event-chip {
+  min-height: 26px;
+  padding: 0 9px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--xy-border);
+  background: transparent;
+  color: var(--xy-text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--xy-fast) var(--xy-ease), background-color var(--xy-fast) var(--xy-ease), color var(--xy-fast) var(--xy-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .planetarium-event-chip:hover { border-color: var(--xy-accent); color: var(--xy-text); background: var(--xy-accent-soft); }
+}
+.planetarium-event-chip.is-reset { border-color: var(--xy-border-strong); color: var(--xy-accent); }
+.planetarium-time-display {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  @apply cursor-pointer inline-flex items-center;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--xy-border-strong);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  transition: background var(--xy-fast) var(--xy-ease), border-color var(--xy-fast) var(--xy-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .planetarium-time-display:hover { background: var(--xy-accent-soft); border-color: var(--xy-accent); }
+}
+.planetarium-time-display.is-editing { background: var(--xy-accent-soft); border-color: var(--xy-accent); }
+.planetarium-drawer {
+  position: relative;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  width: min(356px, 100%);
+  max-height: 100%;
+  z-index: var(--xy-z-modal);
+  display: flex;
+  flex-direction: column;
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--xy-radius-lg);
+  box-shadow: var(--xy-shadow-sheet);
+  overflow: hidden;
+  color: var(--xy-text);
+  pointer-events: auto;
+}
+.planetarium-drawer-head { flex: 0 0 auto; padding: 8px 14px 10px; border-bottom: 1px solid var(--xy-border); background: var(--xy-surface-raised); }
+.planetarium-sheet-handle { display: none; }
+.planetarium-drawer-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.planetarium-drawer-title-row h3 { margin: 0; font-size: 14px; font-weight: 650; color: var(--xy-text); }
+.planetarium-drawer-head-actions { display: flex; align-items: center; gap: 6px; }
+.planetarium-detent-group { display: none; }
+.planetarium-drawer-close {
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+  cursor: pointer;
+}
+.planetarium-drawer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.planetarium-section { display: flex; flex-direction: column; gap: 8px; }
+.planetarium-presets-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.planetarium-preset-card {
+  align-items: flex-start;
+  gap: 3px;
+  padding: 9px 10px;
+  color: var(--xy-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--xy-fast) var(--xy-ease), background-color var(--xy-fast) var(--xy-ease);
+}
+.planetarium-preset-card strong { font-size: 12.5px; font-weight: 600; }
+.planetarium-preset-card small { font-size: 11px; line-height: 1.35; color: var(--xy-text-secondary); }
+.planetarium-preset-card.is-on { border-color: var(--xy-accent); background: var(--xy-accent-soft); }
+.planetarium-preset-card.is-on strong { color: var(--xy-accent); }
+.planetarium-layer-head {
+  @apply flex items-center justify-between;
+}
+.planetarium-layer-actions { display: flex; gap: 6px; }
+.planetarium-layer-actions button {
+  min-height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text-secondary);
+  border-radius: var(--xy-radius-sm);
+  font-size: 11px;
+  cursor: pointer;
+}
+.planetarium-subgroup { margin-top: 4px; }
+.planetarium-subgroup-header {
+  @apply flex items-center justify-between w-full;
+  padding: 4px 2px 6px;
+  background: none;
+  border: none;
+  color: var(--xy-text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.planetarium-subgroup.is-collapsed .chevron { transform: rotate(-90deg); }
+.planetarium-subgroup.is-collapsed .planetarium-layer-grid { display: none; }
+.planetarium-layer-grid, .planetarium-speed-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.planetarium-speed-grid-rev { margin-top: 6px; }
+.planetarium-chip, .planetarium-speed-grid button {
+  min-height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  border-radius: var(--xy-radius-sm);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.planetarium-chip.has-legend {
+  @apply inline-flex items-center justify-center;
+  gap: 6px;
+}
+.planetarium-legend-dot { width: 8px; height: 8px; border-radius: var(--xy-radius-full); flex: 0 0 8px; }
+.planetarium-legend-dot.grid-h { background: var(--xy-success); }
+.planetarium-legend-dot.grid-eq { background: var(--xy-info); }
+.planetarium-legend-dot.grid-ec { background: var(--xy-gold); }
+.planetarium-legend-dot.grid-su28 {
+  background: linear-gradient(90deg, var(--xy-info) 0%, var(--xy-success) 35%, var(--xy-gold) 70%, var(--xy-seal) 100%);
+}
+.planetarium-chip.is-on, .planetarium-speed-grid button.is-active {
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-weight: 600;
+}
+.planetarium-detail { display: flex; flex-direction: column; gap: 8px; }
+.planetarium-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.planetarium-detail h3 { margin: 0; font-size: 18px; font-weight: 650; color: var(--xy-text); }
+.planetarium-detail p { margin: 2px 0 0; color: var(--xy-text-secondary); font-size: 12px; }
+.planetarium-lock-badge {
+  padding: 2px 8px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--xy-seal);
+  background: color-mix(in srgb, var(--xy-seal) 14%, transparent);
+  color: var(--xy-seal);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.planetarium-detail-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.planetarium-action-btn {
+  flex: 1 1 auto;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border-strong);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.planetarium-action-btn.is-on {
+  border-color: var(--xy-seal);
+  background: color-mix(in srgb, var(--xy-seal) 14%, var(--xy-surface-raised));
+  color: var(--xy-seal);
+  font-weight: 600;
+}
+.planetarium-action-btn.is-ask { border-color: var(--xy-accent); background: var(--xy-accent-fill); color: var(--xy-accent-contrast); font-weight: 600; }
+.planetarium-metrics, .planetarium-perf-log { display: grid; gap: 4px; }
+.planetarium-metrics div, .planetarium-detail-row, .planetarium-perf-log div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--xy-border);
+  font-size: 12px;
+}
+.planetarium-metrics span, .planetarium-detail-row span, .planetarium-perf-log span { color: var(--xy-text-secondary); }
+.planetarium-metrics strong, .planetarium-detail-row strong, .planetarium-perf-log strong {
+  text-align: right;
+  color: var(--xy-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.planetarium-empty {
+  padding: 12px;
+  border: 1px dashed var(--xy-border-strong);
+  border-radius: var(--xy-radius-md);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.planetarium-mag-filter, .planetarium-measure, .planetarium-sky-readout {
+  padding: 10px 12px;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-raised);
+  border-radius: var(--xy-radius-md);
+}
+.planetarium-mag-head {
+  @apply flex items-baseline justify-between;
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.planetarium-mag-head b { color: var(--xy-text); font-size: 14px; font-variant-numeric: tabular-nums; }
+.planetarium-mag-slider { width: 100%; margin: 2px 0 4px; accent-color: var(--xy-accent); }
+.planetarium-mag-scale { display: flex; justify-content: space-between; color: var(--xy-text-secondary); font-size: 10.5px; }
+.planetarium-hint { margin-top: 6px; color: var(--xy-text-secondary); font-size: 11.5px; }
+.planetarium-inline-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: var(--xy-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.planetarium-measure h4, .planetarium-sky-readout h4 { margin: 0 0 6px; font-size: 12.5px; font-weight: 650; }
+.planetarium-measure div, .planetarium-sky-readout div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--xy-border);
+  font-size: 12px;
+}
+.planetarium-measure-result strong { color: var(--xy-accent); font-size: 14px; }
+.planetarium-dev-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+.planetarium-dev-toggle em { font-style: normal; font-size: 11px; color: var(--xy-text-muted); }
+.planetarium-dev-toggle.is-on { border-color: var(--xy-accent); color: var(--xy-accent); }
+.planetarium-dev-panel { padding: 8px 10px; border-radius: var(--xy-radius-md); border: 1px solid var(--xy-border); background: var(--xy-surface-sunken); }
+.planetarium-status {
+  position: absolute;
+  left: 14px;
+  bottom: 52px;
+  z-index: var(--xy-z-dock);
+  padding: 6px 12px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-full);
+  font-size: var(--xy-text-xs);
+  color: var(--xy-text);
+}
+.planetarium-hud-bottom .planetarium-status {
+  position: static;
+  left: auto;
+  bottom: auto;
+  margin-inline-start: auto;
+}
+.planetarium-status.is-error { background: var(--xy-surface); border-color: var(--xy-danger); color: var(--xy-danger); }
+.planetarium-immersive-exit {
+  position: relative;
+  z-index: var(--xy-z-dock);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--xy-border-strong);
+  color: var(--xy-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+.planetarium-loading-indicator {
+  @apply flex flex-col items-center justify-center;
+  gap: 12px;
+  color: var(--xy-text-secondary);
+  font-size: 14px;
+}
+.planetarium-spinner {
+  width: 38px;
+  height: 38px;
+  border: 3px solid var(--xy-border-strong);
+  border-top-color: var(--xy-accent);
+  border-radius: var(--xy-radius-full);
+  animation: planetarium-spin 0.85s linear infinite;
+}
+@keyframes planetarium-spin {
+  to { transform: rotate(360deg); }
+}
+.planetarium-error-card {
+  padding: 24px 32px;
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-danger);
+  border-radius: var(--xy-radius-lg);
+  text-align: center;
+  color: var(--xy-danger);
+  max-width: 420px;
+}
+.planetarium-error-card button {
+  margin-top: 16px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--xy-danger);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface-raised);
+  color: var(--xy-danger);
+  cursor: pointer;
+}
+.planetarium-layers-view {
+  @apply relative block overflow-auto;
+}
+.planetarium-layer-panel {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  grid-template-areas: "sidebar map" "error error" "details details";
+  gap: 12px;
+  align-content: start;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 58px 18px 24px;
+}
+.planetarium-layer-sidebar {
+  grid-area: sidebar;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+.planetarium-layer-map { grid-area: map; align-items: center; min-width: 0; }
+.planetarium-layer-map svg {
+  @apply block max-w-full h-auto;
+}
+.planetarium-layer-error { grid-area: error; }
+.planetarium-layer-details { grid-area: details; }
+.planetarium-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--xy-z-modal);
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+  @apply flex items-center justify-center;
+  padding: 16px;
+}
+.planetarium-modal-dialog {
+  width: 100%;
+  max-width: 520px;
+  pointer-events: auto;
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--xy-radius-lg);
+  box-shadow: var(--xy-shadow-sheet);
+  overflow: hidden;
+  color: var(--xy-text);
+}
+.planetarium-modal-dialog .modal-header {
+  @apply flex items-center justify-between;
+  padding: 14px 18px;
+  background: var(--xy-surface);
+  border-bottom: 1px solid var(--xy-border);
+}
+.planetarium-modal-dialog .modal-header h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.planetarium-modal-dialog .close-btn {
+  background: none;
+  border: 1px solid var(--xy-border);
+  color: var(--xy-text-secondary);
+  font-size: 15px;
+  cursor: pointer;
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: var(--xy-radius-full);
+}
+.planetarium-modal-dialog .modal-body { padding: 16px 18px; max-height: 75vh; overflow-y: auto; }
+.planetarium-modal-dialog .section-subtitle { font-size: 12px; font-weight: 600; color: var(--xy-text-secondary); margin-bottom: 10px; }
+.planetarium-modal-dialog .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 18px; }
+.planetarium-modal-dialog .preset-btn {
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+  padding: 10px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--xy-text);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.planetarium-modal-dialog .preset-btn strong { font-size: 13px; }
+.planetarium-modal-dialog .preset-btn small { font-size: 11px; color: var(--xy-text-secondary); }
+.planetarium-modal-dialog .custom-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 130px) minmax(0, 1fr);
+  row-gap: 10px;
+  column-gap: 12px;
+  align-items: center;
+  font-size: 13px;
+  background: var(--xy-surface);
+  padding: 14px;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-border);
+}
+.planetarium-modal-dialog .custom-form-grid input {
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--xy-radius-sm);
+  padding: 6px 10px;
+  color: var(--xy-text);
+  font-size: 13px;
+  width: 100%;
+  min-width: 0;
+}
+.planetarium-modal-dialog .custom-actions { margin-top: 14px; text-align: right; }
 .planetarium-modal-dialog .btn-confirm {
   background: var(--xy-accent-fill);
   color: var(--xy-accent-contrast);
+  border: none;
+  border-radius: var(--xy-radius-sm);
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
-.planetarium-modal-dialog .btn-confirm:hover { background: var(--xy-accent); }
-.planetarium-modal-dialog :is(button, input):focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
-@media (max-width: 680px) {
+.planetarium-time-dialog { max-width: 400px; }
+.planetarium-time-editor-popover {
+  padding: 18px;
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+}
+@container planetarium (max-width: 1359px) {
+  .planetarium-hud-top { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "left right" "center center"; align-items: start; gap: 6px 10px; }
+  .planetarium-hud-top-right { flex-wrap: nowrap; }
+  .planetarium-float-search input, .planetarium-float-search .planetarium-float-search-input { width: 120px; }
+}
+@container planetarium (max-width: 1120px) {
+  .planetarium-hud-top { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "left center" "right right"; align-items: center; gap: 6px 8px; }
+  .planetarium-hud-top-center { justify-content: flex-end; }
+  .planetarium-hud-top-right { justify-content: space-between; flex-wrap: wrap; }
+}
+@container planetarium (max-width: 860px) {
+  .planetarium-hud-overlay { padding: 10px 10px 12px; gap: 6px; }
+  .planetarium-hud-top { grid-template-columns: minmax(0, 1fr); grid-template-areas: "left" "right" "center"; gap: 6px; }
+  .planetarium-hud-top-left { width: 100%; max-width: 100%; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .planetarium-hud-top-center { justify-content: center; }
+  .planetarium-hud-top-right { justify-content: space-between; flex-wrap: nowrap; gap: 6px; }
+  .planetarium-hud-actions { max-width: 100%; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .planetarium-hud-btn, .planetarium-hud-seg, .planetarium-time-display { flex: 0 0 auto; white-space: nowrap; }
+  .planetarium-time-row-main { justify-content: center; gap: 6px; }
+  .planetarium-time-transport { flex: 0 1 auto; justify-content: center; }
+  .planetarium-speed-strip { flex: 0 1 auto; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+  .planetarium-hud-seg { padding: 2px 7px; font-size: 11px; }
+  .planetarium-hud-bottom-meta { justify-content: center; }
+}
+@container planetarium (max-width: 640px) {
+  .planetarium-hud-top-right { flex-direction: column; align-items: stretch; }
+  .planetarium-float-search { width: 100%; max-width: none; justify-content: space-between; }
+  .planetarium-float-search input, .planetarium-float-search .planetarium-float-search-input { flex: 1 1 auto; width: auto; min-width: 0; }
+  .planetarium-search-dropdown { left: 0; right: 0; width: 100%; }
+  .planetarium-hud-actions { width: 100%; }
+  .planetarium-hud-bottom .planetarium-scene-readout-bl, .planetarium-hud-subbar .planetarium-scene-readout-tr { display: none; }
+  .planetarium-time-row-main { flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .planetarium-time-row-scrubber { flex-direction: column; align-items: stretch; gap: 6px; }
+  .planetarium-day-slider-wrap, .planetarium-day-slider { flex: 0 0 auto; width: 100%; max-width: 100%; min-width: 0; }
+  .planetarium-astro-jumps { width: 100%; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+}
+@media (max-width: 767px) {
+  .planetarium-view-switch:not(.is-in-hud) { top: 8px; left: 8px; max-width: calc(100% - 16px); }
+  .planetarium-view-switch button { min-height: var(--xy-touch); padding: 0 9px; font-size: 11px; }
+  .planetarium-hud-overlay { padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); gap: 6px; }
+  .planetarium-hud-middle { position: static; z-index: auto; }
+  .planetarium-speed-strip { scrollbar-width: none; }
+  @supports not (scrollbar-width: none) {
+    .planetarium-hud-top-left::-webkit-scrollbar, .planetarium-hud-actions::-webkit-scrollbar, .planetarium-time-row-main::-webkit-scrollbar, .planetarium-astro-jumps::-webkit-scrollbar, .planetarium-speed-strip::-webkit-scrollbar { display: none; }
+  }
+  .planetarium-float-search input, .planetarium-float-search .planetarium-float-search-input { font-size: max(16px, 1em); }
+  .planetarium-hud-btn, .planetarium-hud-seg, .planetarium-event-chip, .planetarium-time-display, .planetarium-action-btn, .planetarium-detent-btn, .planetarium-drawer-close, .planetarium-chip, .planetarium-layer-actions button, .planetarium-error-card button { min-height: var(--xy-touch); }
+  .planetarium-hud-btn.is-icon { min-width: var(--xy-touch); min-height: var(--xy-touch); }
+  .planetarium-hud-top-center, .planetarium-speed-strip, .planetarium-astro-jumps, .planetarium-day-slider-label { display: none; }
+  .planetarium-event-chip { flex: 0 0 auto; white-space: nowrap; }
+  .planetarium-scene-readout, .xy-planetarium-stage .planetarium-scene-readout-tr { display: none; }
+  .planetarium-hud-bottom .planetarium-status { max-width: 100%; margin-inline-start: 0; }
+  .planetarium-time-capsule { overflow-x: hidden; }
+  .planetarium-drawer {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    max-height: none;
+    border-radius: var(--xy-radius-xl) var(--xy-radius-xl) 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: height var(--xy-fast) var(--xy-ease);
+  }
+  .planetarium-drawer.detent-0 { height: 26dvh; }
+  .planetarium-drawer.detent-1 { height: 52dvh; }
+  .planetarium-drawer.detent-2 { height: 86dvh; }
+  .planetarium-sheet-handle { display: flex; justify-content: center; padding: 4px 0 8px; touch-action: none; cursor: grab; }
+  .planetarium-sheet-pill { width: 36px; height: 4px; border-radius: var(--xy-radius-full); background: var(--xy-border-strong); }
+  .planetarium-detent-group { display: inline-flex; gap: 4px; }
+  .planetarium-detent-btn { padding: 0 8px; border-radius: var(--xy-radius-full); border: 1px solid var(--xy-border); background: var(--xy-surface); color: var(--xy-text-secondary); font-size: 11px; }
+  .planetarium-detent-btn.is-on { border-color: var(--xy-accent); color: var(--xy-accent); background: var(--xy-accent-soft); }
+  .planetarium-layer-panel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "sidebar" "error" "map" "details"; padding: 58px 12px 20px; }
   .planetarium-modal-dialog .close-btn { min-width: 44px; min-height: 44px; }
   .planetarium-modal-dialog :is(.preset-btn, .btn-confirm, input) { min-height: 44px; }
   .planetarium-modal-dialog .custom-form-grid { grid-template-columns: minmax(0, 105px) minmax(0, 1fr); }
-  .planetarium-modal-dialog .custom-form-grid input { font-size: 16px; }
+  .planetarium-modal-dialog .custom-form-grid input { font-size: max(16px, 1em); }
+  .xy-planetarium-stage :is(.xuanyu-planetarium-wrapper, .xuanyu-planetarium-page) .planetarium-view-switch button { min-height: var(--xy-touch); }
+  .xy-planetarium-stage .planetarium-layers-view .planetarium-layer-panel { grid-template-areas: "error" "map" "sidebar" "details"; }
+  .xy-planetarium-stage .planetarium-layers-view .planetarium-layer-map { min-width: 0; }
 }
-@media (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
-  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .planetarium-modal-dialog.technique-glass-dialog[data-glassy-candidate="float"] {
-      isolation: isolate;
-      background-color: transparent;
-      background-image: none;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
+@media (prefers-reduced-motion: reduce) {
+  .planetarium-drawer, .planetarium-view-switch button, .planetarium-hud-btn, .planetarium-hud-seg { transition: none; }
+}
+.xuanyu-planetarium-wrapper { border-color: var(--xy-hairline-strong); box-shadow: var(--xy-shadow-instrument); }
+.xuanyu-planetarium-page [data-canvas-glass] { border-color: var(--xy-hairline-strong); box-shadow: var(--xy-shadow-floating); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (background-color: color-mix(in srgb, black, transparent)) {
+  :root[data-theme="ink"] .xuanyu-planetarium-page [data-canvas-glass]:not([data-canvas-glass="solid"]) {
+    background-color: color-mix(in srgb, var(--xy-bg-deep) 82%, transparent);
+    border-color: rgba(234, 224, 206, 0.16);
+    -webkit-backdrop-filter: blur(10px) saturate(132%);
+    backdrop-filter: blur(10px) saturate(132%);
+  }
+  :root[data-theme="paper"] .xuanyu-planetarium-page [data-canvas-glass]:not([data-canvas-glass="solid"]) {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 88%, transparent);
+    border-color: var(--xy-hairline-strong);
+    -webkit-backdrop-filter: blur(10px) saturate(124%);
+    backdrop-filter: blur(10px) saturate(124%);
   }
 }
-
-/* The time editor shares the themed floating dialog with the location picker. */
-button.planetarium-time-display {
-  color: inherit;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px dashed var(--xy-border-strong);
-  text-align: left;
+.planetarium-scene-readout, .planetarium-time-display, .planetarium-metrics strong, .planetarium-detail-row strong, .planetarium-perf-log strong, .planetarium-mag-head b {
+  font-family: var(--xy-font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1, "zero" 1;
 }
-button.planetarium-time-display:focus-visible {
-  outline: 2px solid #a8d7ff;
+.planetarium-view-switch button:focus-visible, .planetarium-hud-btn:focus-visible, .planetarium-hud-seg:focus-visible, .planetarium-event-chip:focus-visible, .planetarium-time-display:focus-visible, .planetarium-action-btn:focus-visible, .planetarium-chip:focus-visible, .planetarium-preset-card:focus-visible, .planetarium-drawer-close:focus-visible {
+  outline: 2px solid var(--xy-focus);
   outline-offset: 2px;
 }
-.planetarium-time-dialog.technique-glass-dialog { max-width: 400px; }
-.planetarium-time-dialog .planetarium-time-editor-popover,
-[data-glass="liquid"] .planetarium-time-dialog .planetarium-time-editor-popover,
-.liquid-glass-active .planetarium-time-dialog .planetarium-time-editor-popover {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 20px;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  color: var(--xy-text);
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  font-size: 14px;
+.planetarium-view-switch button:active:not(:disabled), .planetarium-hud-btn:active:not(:disabled), .planetarium-hud-seg:active:not(:disabled), .planetarium-event-chip:active:not(:disabled), .planetarium-time-display:active:not(:disabled), .planetarium-action-btn:active:not(:disabled), .planetarium-chip:active:not(:disabled) {
+  transform: scale(0.97);
 }
-.planetarium-time-dialog .planetarium-time-editor-popover h3 {
-  margin: 0 0 4px;
-  color: var(--xy-text);
-  font-size: 18px;
+.planetarium-drawer, .planetarium-modal-dialog { border-color: var(--xy-hairline-strong); box-shadow: var(--xy-shadow-floating); }
+.planetarium-drawer-title-row h3, .planetarium-detail h3, .planetarium-modal-dialog .modal-header h3 {
+  font-family: var(--xy-font-display);
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
-.planetarium-time-dialog .planetarium-time-editor-popover .editor-row label { color: var(--xy-text-secondary); }
-.planetarium-time-dialog .planetarium-time-editor-popover :is(.editor-input, .editor-select) {
-  min-width: 0;
-  min-height: 36px;
-  color: var(--xy-text) !important;
-  background-color: var(--xy-surface-sunken) !important;
-  border-color: var(--xy-border-strong) !important;
-  font-size: 14px;
+.planetarium-section-title {
+  font-size: var(--xy-text-xs);
+  font-weight: 700;
+  color: var(--xy-text-secondary);
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
-.planetarium-time-dialog .planetarium-time-editor-popover :is(.editor-stepper-grid, .editor-actions) button {
-  min-height: 36px;
-  color: var(--xy-text);
-  background: var(--xy-glass-control);
-  border-color: var(--xy-border-strong);
-  box-shadow: none;
-  font-size: 13px;
+.planetarium-section-title::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  background: var(--xy-seal);
 }
-.planetarium-time-dialog .planetarium-time-editor-popover :is(.editor-stepper-grid button, .btn-now):hover {
-  color: var(--xy-text);
-  background: var(--xy-accent-soft);
-  border-color: var(--xy-accent);
+.planetarium-preset-card, .planetarium-mag-filter, .planetarium-measure, .planetarium-sky-readout {
+  border-color: var(--xy-hairline);
+  box-shadow: var(--xy-shadow-instrument);
 }
-.planetarium-time-dialog .planetarium-time-editor-popover .editor-actions button.btn-close {
-  color: var(--xy-accent-contrast);
-  background: var(--xy-accent-fill);
-  border-color: var(--xy-accent-fill);
+@media (hover: hover) and (pointer: fine) {
+  .planetarium-preset-card:hover, .planetarium-chip:hover, .planetarium-speed-grid button:hover, .planetarium-action-btn:hover {
+    border-color: var(--xy-hairline-strong);
+    background-color: var(--xy-accent-soft);
+  }
 }
-.planetarium-time-dialog .planetarium-time-editor-popover .editor-actions button.btn-close:hover { background: var(--xy-accent); }
-.planetarium-time-dialog .editor-actions { border-color: var(--xy-border); }
-.planetarium-time-dialog :is(button, input, select):focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
-@media (max-width: 680px) {
-  .planetarium-time-dialog .planetarium-time-editor-popover :is(.editor-input, .editor-select),
-  .planetarium-time-dialog .planetarium-time-editor-popover :is(.editor-stepper-grid, .editor-actions) button { min-height: 44px; }
-  .planetarium-time-dialog .planetarium-time-editor-popover :is(.editor-input, .editor-select) { font-size: 16px; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root[data-theme="ink"] .xuanyu-planetarium-page [data-canvas-glass], :root[data-theme="paper"] .xuanyu-planetarium-page [data-canvas-glass], .xuanyu-planetarium-page [data-canvas-glass] {
+    background-color: var(--xy-surface-raised);
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .planetarium-view-switch button:active:not(:disabled), .planetarium-hud-btn:active:not(:disabled), .planetarium-hud-seg:active:not(:disabled), .planetarium-event-chip:active:not(:disabled), .planetarium-time-display:active:not(:disabled), .planetarium-action-btn:active:not(:disabled), .planetarium-chip:active:not(:disabled) {
+    transform: none;
+  }
+}
+.xy-planetarium-stage { width: 100%; max-width: 100%; min-width: 0; height: clamp(520px, 72dvh, 900px); min-height: 0; overflow: hidden; border: 1px solid var(--xy-border); border-radius: var(--xy-radius-lg); background: var(--xy-surface); }
+.xuanyu-planetarium-page.is-immersive :is(.planetarium-hud-top, .planetarium-hud-bottom, .planetarium-hud-middle) { display: none; }
+.xy-planetarium-stage > * { min-width: 0; }
+.xy-planetarium-stage .xuanyu-planetarium-page { width: 100%; max-width: 100%; }
+.xy-planetarium-stage .xuanyu-planetarium-page, .xy-planetarium-stage .xuanyu-planetarium-wrapper {
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  border-radius: 0;
+}
+.xy-shell-main:has(.xy-planetarium-page) { height: 100dvh; min-height: 0; overflow: hidden; }
+.xy-main:has(.xy-planetarium-page) { min-height: 0; overflow: hidden; padding: 0 0 calc(var(--xy-tabbar-h) + var(--xy-safe-bottom)); }
+.xy-main > .xy-planetarium-transition { width: 100%; max-width: none; height: 100%; }
+.xy-main .xy-planetarium-page { width: 100%; max-width: none; height: 100%; padding: 0; gap: 0; }
+.xy-planetarium-page .xy-planetarium-stage { flex: 1 1 auto; height: 100%; border-radius: 0; }
+@media (min-width: 1024px) {
+  .xy-shell-spatial .xy-shell-main:has(.xy-planetarium-page) { height: calc(100dvh - var(--xy-rail-h, 48px)); min-height: 520px; }
+  .xy-shell-direction .xy-main:has(.xy-planetarium-page) { padding: 0; }
+}
+@media (min-width: 1440px) { .xy-planetarium-stage { height: clamp(640px, calc(100dvh - 180px), 1040px); } }
+@media (max-width: 1023px) {
+  .xy-planetarium-page { gap: var(--xy-space-3); padding-bottom: var(--xy-safe-bottom); }
+  .xy-planetarium-stage {
+    height: clamp(430px, calc(100dvh - var(--xy-header-h) - var(--xy-safe-bottom) - 200px), 720px);
+    border-radius: var(--xy-radius-md);
+  }
+  .xy-shell.is-push-stack .xy-main:has(.xy-planetarium-page) { padding-bottom: var(--xy-safe-bottom); }
+}
 }

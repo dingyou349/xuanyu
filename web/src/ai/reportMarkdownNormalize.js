@@ -123,7 +123,7 @@ function repairBoldPairs(block){
 	return out;
 }
 
-export function repairInlineEmphasis(text){
+function repairInlineEmphasis(text){
 	if(!text && text !== 0){ return ''; }
 	let t = `${text}`;
 	if(t.indexOf('*') < 0 && t.indexOf('_') < 0 && t.indexOf('＊') < 0){ return t; }   // 快路径
@@ -218,4 +218,3 @@ export function closeStreamingInlineMd(text){
 	return out;
 }
 
-export default normalizeMarkdown;

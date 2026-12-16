@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { act, render, fireEvent, within } from "@testing-library/react";
-import { AstroWheel } from "../src/renderers/AstroWheel";
+import { AstroWheel } from "../src/renderers/astro/AstroWheel";
 
 const mockChartData = {
   name: "测试盘",
@@ -143,5 +143,24 @@ describe("AstroWheel 滚动与手势传递特性验证", () => {
     fireEvent.click(view.getByRole("button", { name: "还原星盘" }));
     expect(viewport).not.toHaveAttribute("data-zoomed");
     expect(content.style.transform).toBe("");
+  });
+
+  it("默认 100% 视图隐藏缩放浮层，滚轮或双击放大后浮现回正按钮并支持一键还原", () => {
+    const view = render(<AstroWheel chartData={mockChartData} showToolbar={false} showLegend={false} panZoomEnabled />);
+    const viewport = view.getByRole("group", { name: "星盘缩放与拖动" });
+    const content = viewport.firstElementChild as HTMLElement;
+    Object.defineProperties(viewport, { clientWidth: { value: 480 }, clientHeight: { value: 480 } });
+    Object.defineProperties(content, { offsetWidth: { value: 480 }, offsetHeight: { value: 480 } });
+    vi.spyOn(viewport, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 480, 480));
+
+    expect(view.queryByRole("group", { name: "星盘缩放读数" })).toBeNull();
+
+    fireEvent.doubleClick(viewport, { clientX: 240, clientY: 240 });
+    expect(viewport).toHaveAttribute("data-zoomed", "true");
+    expect(view.getByRole("group", { name: "星盘缩放读数" })).toBeInTheDocument();
+
+    fireEvent.click(view.getByRole("button", { name: "回正星盘缩放" }));
+    expect(viewport).not.toHaveAttribute("data-zoomed");
+    expect(view.queryByRole("group", { name: "星盘缩放读数" })).toBeNull();
   });
 });

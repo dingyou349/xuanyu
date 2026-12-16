@@ -1,6 +1,14 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
+import { SafeHtml } from "@/components/shared/SafeHtml";
 import React from 'react';
-import { fetchTechniques, fetchDynasties, fetchCelestialTerms } from './dataService';
+import {
+  fetchTechniques,
+  fetchDynasties,
+  fetchCelestialTerms,
+  type CelestialTermItem,
+  type DynastyItem,
+  type TechniqueItem,
+} from './dataService';
 import XuanShiStar from './XuanShiStar';
 import { renderMarkdown } from './xuanshiMarkdown';
 
@@ -21,11 +29,30 @@ export function spanDisp(s?: number | null, e?: number | null): string {
   return `${f(s)}—${f(e)}`;
 }
 
+export interface EncyclopediaEntry {
+  id?: number | string;
+  slug: string;
+  name: string;
+  category?: string;
+  span_start?: number | null;
+  span_end?: number | null;
+  alt_names?: string;
+  one_liner?: string;
+  body_html?: string;
+  body_md?: string;
+}
+
+type EncyclopediaFetchResult =
+  | TechniqueItem[]
+  | DynastyItem[]
+  | CelestialTermItem[]
+  | { items?: EncyclopediaEntry[] };
+
 interface CatDef {
   key: string;
   label: string;
-  fetch: () => Promise<any>;
-  sub: (x: any) => string;
+  fetch: () => Promise<EncyclopediaFetchResult>;
+  sub: (x: EncyclopediaEntry) => string;
 }
 
 const CATS: CatDef[] = [
@@ -44,15 +71,15 @@ export interface XuanShiEncyclopediaProps {
     cat: 'techniques' | 'dynasties' | 'terms' | string;
     slug: string;
   } | null;
-  onPersist?: (subpageKey: string, patch: any) => void;
+  onPersist?: (subpageKey: string, patch: { cat: string }) => void;
 }
 
 interface XuanShiEncyclopediaState {
   cat: string;
-  data: Record<string, any[]>;
+  data: Record<string, EncyclopediaEntry[]>;
   loading: boolean;
   err: string;
-  selected: any | null;
+  selected: EncyclopediaEntry | null;
 }
 
 export default class XuanShiEncyclopedia extends React.Component<
@@ -112,13 +139,14 @@ export default class XuanShiEncyclopedia extends React.Component<
         if (__seq !== this._loadSeq) return;
         list = Array.isArray(r) ? r : r.items || [];
         this.setState({ data: { ...this.state.data, [cat]: list }, loading: false });
-      } catch (e: any) {
-        this.setState({ loading: false, err: `${e && e.message ? e.message : e}` });
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : String(e);
+        this.setState({ loading: false, err: msg });
         return;
       }
     }
     if (openSlug && list) {
-      const entry = list.find((m: any) => String(m.slug) === String(openSlug));
+      const entry = list.find((m) => String(m.slug) === String(openSlug));
       if (entry) {
         this.setState({ selected: entry });
       }
@@ -132,7 +160,7 @@ export default class XuanShiEncyclopedia extends React.Component<
     });
   }
 
-  renderDetail(d: any) {
+  renderDetail(d: EncyclopediaEntry) {
     return (
       <div style={{ maxWidth: 760 }}>
         <ShadcnButton unstyled type="button" data-xuanshi-action className="xuanshi-link" onClick={() => this.setState({ selected: null })}>
@@ -167,16 +195,16 @@ export default class XuanShiEncyclopedia extends React.Component<
           </div>
         ) : null}
         {d.body_html ? (
-          <div
+          <SafeHtml
             className="xuanshi-prose"
             style={{ marginTop: 8 }}
-            dangerouslySetInnerHTML={{ __html: d.body_html }}
+            html={d.body_html}
           />
         ) : d.body_md ? (
-          <div
+          <SafeHtml
             className="xuanshi-prose"
             style={{ marginTop: 8 }}
-            dangerouslySetInnerHTML={{ __html: renderMarkdown(d.body_md) }}
+            html={renderMarkdown(d.body_md)}
           />
         ) : null}
       </div>
@@ -192,7 +220,6 @@ export default class XuanShiEncyclopedia extends React.Component<
     const list = data[cat] || [];
     return (
       <div>
-        <div className="xuanshi-eyebrow">词条百科</div>
         <h2 className="xuanshi-display is-h2" style={{ marginTop: 6 }}>
           术数 · 朝代 · 天象 词条
         </h2>
@@ -200,7 +227,7 @@ export default class XuanShiEncyclopedia extends React.Component<
           {CATS.map((c) => (
             <ShadcnButton unstyled type="button" data-xuanshi-action
               key={c.key}
-              className={`xuanshi-chip ${cat === c.key ? 'is-vermilion' : 'is-ink'}`}
+              className={`xuanshi-chip ${cat === c.key ? 'is-vermilion xy-solid-primary' : 'is-ink'}`}
               aria-pressed={cat === c.key}
               style={{ cursor: 'pointer', fontSize: 13, padding: '3px 14px' }}
               onClick={() => this.setCat(c.key)}
@@ -218,7 +245,7 @@ export default class XuanShiEncyclopedia extends React.Component<
           </div>
         ) : err ? (
           <div className="xuanshi-center" style={{ padding: '60px 0' }}>
-            <div className="xuanshi-empty-text">载入失败: {err}</div>
+            <div className="xuanshi-empty-text">词条载入失败，请稍后重试</div>
             <ShadcnButton unstyled type="button" data-xuanshi-action className="xuanshi-link" onClick={() => this.load(cat)}>
               重试
             </ShadcnButton>
@@ -235,7 +262,7 @@ export default class XuanShiEncyclopedia extends React.Component<
               gap: 14,
             }}
           >
-            {list.map((m: any) => (
+            {list.map((m) => (
               <ShadcnButton unstyled type="button" data-xuanshi-action
                 className="xuanshi-card is-link xuanshi-action-card"
                 key={m.slug || m.id}

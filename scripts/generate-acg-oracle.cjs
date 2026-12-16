@@ -744,7 +744,7 @@ function buildJsCases(ORIG, backend) {
 
 // ─────────────────────── ⑤ Python 金标（原版后端引擎实算） ───────────────────────
 function runPythonGolden() {
-  const outJson = path.join(require("node:os").tmpdir(), "horosa_acg_backend_oracle.json");
+  const outJson = path.join(require("node:os").tmpdir(), "xuanyu_acg_backend_oracle.json");
   const driver = path.join(__dirname, "generate-acg-oracle.py");
   const res = spawnSync("python", [driver, ASTROPY, outJson], { stdio: ["ignore", "inherit", "inherit"] });
   if (res.error) throw res.error;

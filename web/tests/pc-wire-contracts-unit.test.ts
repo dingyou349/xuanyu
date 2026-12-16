@@ -1,6 +1,6 @@
 /** Capability suite; original regression sections are tracked in scripts/test-maintenance/suite-migrations.json. */
 import { describe, expect, it } from "vitest";
-import { decodePcContext, encodePcContext, validateEncodedPcContext } from "../src/pc/codec";
+import { decodePcContext, encodePcContext, validateEncodedPcContext } from "../../pc-contract/codec";
 import complete from "../../pc-contract/fixtures/complete-natal.json";
 import fixture from "../../pc-contract/fixtures/complete-natal.json";
 import { validatePcHostInit } from "../../pc-contract/messages";

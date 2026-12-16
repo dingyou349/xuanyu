@@ -1,37 +1,5 @@
 /**
  * 六爻（guazhan）结构化真值侧车 —— 原版 `GuaZhanMain.js` [D1-sidecar] 的本仓端口。
- *
- * ## 原版写入点（逐行来源）
- * `astrostudyui/src/components/guazhan/GuaZhanMain.js:1600-1607`：
- * ```js
- * const _sgt = buildSnapshotAnalysis(state);
- * if(_sgt){
- *   saveModuleAISnapshot('guazhan-gt', JSON.stringify({ ok: 1 }), {
- *     structuredGT: { keyFactors: { env: _sgt.env || null, shiShen: _sgt.shiShen || null } },
- *   });
- * }
- * ```
- * `buildSnapshotAnalysis(state)`（`components/guazhan/liuyaoSnapshotEx.js:11`）的唯一真值源是
- * `analyzeLiuyao(nowGua, moving, ctx, settings)`；本仓对应 `computeLiuyaoCase(...).analysis`。
- *
- * ## 原版存储契约
- * - 键：`horosa.ai.snapshot.module.v1.guazhan-gt`（`utils/moduleAiSnapshot.js:9`）；
- * - 正文：哨兵 `{"ok":1}`（不是正文快照，原版备注「键在技法别名域外,绝不会被当正文挂载」）；
- * - 结构化真值：`record.meta.structuredGT`；原版读取端 `loadModuleStructuredGT('guazhan-gt')`
- *   （`moduleAiSnapshot.js:127-135`）只返回该对象，缺则回落文本解析；
- * - 原版 schema 注释（`moduleAiSnapshot.js:124-126`）：`structuredGT` 为
- *   `elements / timeline / patterns / keyFactors` 任意子集。原版 GuaZhanMain **实际只填**
- *   `keyFactors.env` 与 `keyFactors.shiShen`；本仓逐字保留这两个字段名与形状。
- *
- * ## 本仓实现取舍（不得造假）
- * - 原版只写 `keyFactors`；本仓另按同一 `structuredGT` schema 补 `elements/timeline/patterns`，
- *   每个字段都直接取自**同一次** `analysis`（卦名/六爻/动爻/世应/用神/断诀/应期/日月建/神煞/关联卦），
- *   不补默认值、不写示例、不做二次推演。这样面板与 TXT 导出可直接复用侧车真值。
- * - 完整性闸门：核心字段缺一即 `skipped`，**不写、不覆盖旧值**；设置关闭的块（六神/神煞/断诀/应期/
- *   世身）按引擎实际口径放行，并在 `patterns/elements` 中如实为 null。
- * - 同源校验：本卦线值/动爻/卦名必须与 `cast` 一致，否则视为「文本与侧车不同源」拒绝写入。
- * - 存储沿用本仓 `ai/techniqueSnapshots.ts`（内存 + localStorage）。写入失败不阻断排盘，
- *   但返回显式状态供面板展示；空/失败不覆盖旧记录。
  */
 import {
   TECHNIQUE_SNAPSHOT_STORAGE_PREFIX,
@@ -39,13 +7,26 @@ import {
   saveTechniqueSnapshot,
   type TechniqueSnapshotRecord,
 } from "../../techniqueSnapshots";
-
 import { readYueLiuShen } from "../../../platform/liuyao/yueLiuShenResult";
 import { readTianshi } from "../../../platform/liuyao/tianshiResult";
 import { zhouyiOrdinal } from "../../../platform/liuyao/zhouyiOrdinal";
 import { readGuFa } from "../../../platform/liuyao/gufaResult";
 import { readRiYue } from "../../../platform/liuyao/riYueResult";
 import { areLiuYaoRelatedConsistent, isLiuYaoCastConsistent, isLiuYaoCoreConsistent, readDuanJue } from "../../../platform/liuyao/duanJueResult";
+import {
+  isRecord,
+  text,
+  numberOrNull,
+  list,
+  messageOf,
+  localStore,
+  compactYao,
+  compactRiYue,
+  compactShenSha,
+  compactDongBian,
+  compactYongShen,
+  compactRelated,
+} from "./guazhanGtCompactors";
 
 export const GUAZHAN_GT_MODULE = "guazhan-gt";
 export const GUAZHAN_GT_STORAGE_KEY = `${TECHNIQUE_SNAPSHOT_STORAGE_PREFIX}${GUAZHAN_GT_MODULE}`;
@@ -70,16 +51,11 @@ export interface GuazhanGtShiShen {
   liuqin: string;
 }
 
-/** 原版 GuaZhanMain 实际写入的两个字段（逐字同名同形）。 */
 export interface GuazhanGtKeyFactors {
   env: GuazhanGtEnv | null;
   shiShen: GuazhanGtShiShen | null;
 }
 
-/**
- * 原版 `meta.structuredGT` 形状：四类任意子集。
- * `elements/timeline/patterns` 为本仓扩展，全部来自同一 analysis；`keyFactors` 与原版逐字对应。
- */
 export interface GuazhanGtStructured {
   keyFactors: GuazhanGtKeyFactors;
   elements?: Record<string, unknown>;
@@ -88,18 +64,14 @@ export interface GuazhanGtStructured {
 }
 
 export interface GuazhanGtInput {
-  /** `computeLiuyaoCase(...).analysis`（原版 analyzeLiuyao 产物）。 */
   analysis: unknown;
-  /** `computeLiuyaoCase(...).cast`，用于同源校验与 elements.cast。 */
   cast?: {
     mode?: unknown;
     lines?: unknown;
     moving?: unknown;
     guaName?: unknown;
   } | null;
-  /** 面板设置；缺省时以 analysis.settings（引擎归一化后的实际设置）为准。 */
   settings?: Record<string, unknown> | null;
-  /** 古法进阶启用时，须提供与分析同次产生的四柱和节气上下文。 */
   context?: unknown;
 }
 
@@ -133,219 +105,6 @@ export type GuazhanGtReadOutcome =
 export interface GuazhanGtUiStatus {
   tone: "good" | "muted" | "bad";
   text: string;
-}
-
-function isRecord(value: unknown): value is Record<string, any> {
-  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
-}
-
-function text(value: unknown): string {
-  if (value === undefined || value === null) return "";
-  return String(value).trim();
-}
-
-function numberOrNull(value: unknown): number | null {
-  const n = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(n) ? n : null;
-}
-
-function list(value: unknown): any[] {
-  return Array.isArray(value) ? value : [];
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-function localStore(): Storage | null {
-  try {
-    return typeof window !== "undefined" && window.localStorage ? window.localStorage : null;
-  } catch {
-    return null;
-  }
-}
-
-function compactYao(yao: any, gans: any[]): Record<string, unknown> {
-  const pos = numberOrNull(yao?.pos);
-  const fushen = isRecord(yao?.fushen)
-    ? {
-        liuqin: text(yao.fushen.liuqin),
-        zhi: text(yao.fushen.zhi),
-        wuxing: text(yao.fushen.wuxing),
-      }
-    : null;
-  return {
-    pos,
-    yin: Boolean(yao?.yin),
-    moving: Boolean(yao?.moving),
-    gan: pos !== null ? text(gans[pos - 1]) : "",
-    zhi: text(yao?.zhi),
-    wuxing: text(yao?.wuxing),
-    liuqin: text(yao?.liuqin),
-    shiYing: text(yao?.shiYing) || null,
-    wangShuai: text(yao?.wangShuai) || null,
-    yuqiStrong: typeof yao?.yuqiStrong === "boolean" ? yao.yuqiStrong : null,
-    changsheng: text(yao?.changsheng) || null,
-    xunKong: Boolean(yao?.xunKong),
-    yuePo: Boolean(yao?.yuePo),
-    ruMu: Boolean(yao?.ruMu),
-    fushen,
-    sanCeng: list(yao?.sanCeng).map(text).filter(Boolean),
-  };
-}
-
-function compactRiYueTag(tag: any): Record<string, unknown> | null {
-  if (!isRecord(tag)) return null;
-  return { t: text(tag.t), tone: text(tag.tone), why: text(tag.why) };
-}
-
-function compactRiYue(riYue: any): Record<string, unknown> | null {
-  if (!isRecord(riYue)) return null;
-  return {
-    perYao: list(riYue.perYao).map((item) => ({
-      pos: numberOrNull(item?.pos),
-      gan: text(item?.gan),
-      zhi: text(item?.zhi),
-      wuxing: text(item?.wuxing),
-      liuqin: text(item?.liuqin),
-      day: { tags: list(item?.day?.tags).map(compactRiYueTag).filter(Boolean) },
-      month: { tags: list(item?.month?.tags).map(compactRiYueTag).filter(Boolean) },
-    })),
-  };
-}
-
-function compactShenSha(shenSha: any): Record<string, unknown> | null {
-  if (!isRecord(shenSha)) return null;
-  return {
-    perYao: list(shenSha.perYao).map((item) => ({
-      pos: numberOrNull(item?.pos),
-      zhi: text(item?.zhi),
-      shensha: list(item?.shensha).map(text).filter(Boolean),
-    })),
-  };
-}
-
-function compactGuaRef(gua: any): Record<string, unknown> | null {
-  if (!isRecord(gua)) return null;
-  return { name: text(gua.name), index: numberOrNull(gua.index) };
-}
-
-function compactMove(move: any): Record<string, unknown> {
-  return {
-    pos: numberOrNull(move?.pos),
-    ben: {
-      zhi: text(move?.ben?.zhi),
-      wuxing: text(move?.ben?.wuxing),
-      liuqin: text(move?.ben?.liuqin),
-    },
-    bian: {
-      zhi: text(move?.bian?.zhi),
-      wuxing: text(move?.bian?.wuxing),
-      liuqin: text(move?.bian?.liuqin),
-    },
-    jinShen: Boolean(move?.jinShen),
-    tuiShen: Boolean(move?.tuiShen),
-    fuYin: Boolean(move?.fuYin),
-    fanYin: Boolean(move?.fanYin),
-    huiTou: {
-      sheng: Boolean(move?.huiTou?.sheng),
-      ke: Boolean(move?.huiTou?.ke),
-      chong: Boolean(move?.huiTou?.chong),
-      he: Boolean(move?.huiTou?.he),
-    },
-    huaKong: Boolean(move?.huaKong),
-    huaPo: Boolean(move?.huaPo),
-    huaMu: Boolean(move?.huaMu),
-    huaJue: Boolean(move?.huaJue),
-    bianChangsheng: text(move?.bianChangsheng) || null,
-  };
-}
-
-function compactDongBian(dongBian: any): Record<string, unknown> | null {
-  if (!isRecord(dongBian)) return null;
-  return {
-    movingCount: numberOrNull(dongBian.movingCount),
-    bianGua: compactGuaRef(dongBian.bianGua),
-    guaFuYin: Boolean(dongBian.guaFuYin),
-    guaFanYin: Boolean(dongBian.guaFanYin),
-    moves: list(dongBian.moves).map(compactMove),
-    blindEffects: list(dongBian.blindEffects).map((effect) => ({
-      from: numberOrNull(effect?.from),
-      to: numberOrNull(effect?.to),
-      toLiuqin: text(effect?.toLiuqin) || null,
-      rel: text(effect?.rel),
-    })),
-  };
-}
-
-function compactLocated(located: any): Record<string, unknown> | null {
-  if (!isRecord(located)) return null;
-  return {
-    primary: located.primary == null ? null : numberOrNull(located.primary),
-    candidates: list(located.candidates).map((candidate) => ({
-      pos: numberOrNull(candidate?.pos),
-      score: numberOrNull(candidate?.score),
-    })),
-  };
-}
-
-function compactYongShen(yongShen: any): Record<string, unknown> | null {
-  if (!isRecord(yongShen)) return null;
-  const located = isRecord(yongShen.located) ? yongShen.located : null;
-  return {
-    key: text(yongShen.key),
-    label: text(yongShen.label),
-    yong: text(yongShen.yong),
-    secondary: text(yongShen.secondary) || null,
-    note: text(yongShen.note) || null,
-    manual: text(yongShen.manual) || null,
-    roles: isRecord(yongShen.roles)
-      ? {
-          yuan: text(yongShen.roles.yuan),
-          ji: text(yongShen.roles.ji),
-          chou: text(yongShen.roles.chou),
-        }
-      : null,
-    located: located
-      ? {
-          yong: compactLocated(located.yong),
-          secondary: compactLocated(located.secondary),
-          yuan: compactLocated(located.yuan),
-          ji: compactLocated(located.ji),
-          chou: compactLocated(located.chou),
-        }
-      : null,
-  };
-}
-
-function compactRelatedGua(gua: any): Record<string, unknown> | null {
-  if (!isRecord(gua)) return null;
-  const gans = list(gua.gans);
-  const palaceType = isRecord(gua.palaceType) ? gua.palaceType : null;
-  return {
-    name: text(gua.name),
-    index: numberOrNull(gua.index),
-    palaceType: palaceType
-      ? {
-          palace: text(palaceType.palace),
-          type: text(palaceType.type),
-          shi: numberOrNull(palaceType.shi),
-          ying: numberOrNull(palaceType.ying),
-        }
-      : null,
-    yaos: list(gua.yaos).map((yao) => compactYao(yao, gans)),
-  };
-}
-
-function compactRelated(related: any): Record<string, unknown> | null {
-  if (!isRecord(related)) return null;
-  return {
-    bian: compactRelatedGua(related.bian),
-    hu: compactRelatedGua(related.hu),
-    fu: compactRelatedGua(related.fu),
-    zong: compactRelatedGua(related.zong),
-    cuo: compactRelatedGua(related.cuo),
-  };
 }
 
 function fail(reason: string): GuazhanGtBuildResult {
@@ -456,7 +215,6 @@ export function buildGuazhanGt(input: GuazhanGtInput): GuazhanGtBuildResult {
     if (list(bian.yaos).length !== 6) return fail("之卦逐爻装卦不足 6 爻");
   }
 
-  // 设置开关按引擎归一化后的实际口径放行；启用的块缺产出即视为字段不齐。
   if (settings.sixGods !== false && list(analysis.liuShen).length !== 6) {
     return fail("六神已启用但引擎未产出 6 爻六神");
   }
@@ -472,11 +230,10 @@ export function buildGuazhanGt(input: GuazhanGtInput): GuazhanGtBuildResult {
   if (duanJue.status === "invalid") return fail("断诀未取数或与本盘不一致");
   const locatedYong = isRecord(yongShen.located) && isRecord(yongShen.located.yong) ? yongShen.located.yong : null;
   const target = text(yongShen.yong);
-  // 六亲可能不上卦，世应在完整卦盘中必有；缺失或矛盾的定位数据不能视为完整结果。
   const yongAbsent = locatedYong?.primary === null && Array.isArray(locatedYong.candidates) && locatedYong.candidates.length === 0 &&
     ["父母", "兄弟", "子孙", "妻财", "官鬼"].includes(target) && text(locatedYong.target) === target &&
-    yaos.every((yao) => ["父母", "兄弟", "子孙", "妻财", "官鬼"].includes(yao.liuqin)) &&
-    !yaos.some((yao) => yao.liuqin === target);
+    yaos.every((yao) => isRecord(yao) && ["父母", "兄弟", "子孙", "妻财", "官鬼"].includes(text(yao.liuqin))) &&
+    !yaos.some((yao) => isRecord(yao) && text(yao.liuqin) === target);
   if (settings.yingqi !== false && !isRecord(analysis.yingqi) && !yongAbsent) {
     return fail("应期已启用但引擎未产出");
   }
@@ -496,7 +253,6 @@ export function buildGuazhanGt(input: GuazhanGtInput): GuazhanGtBuildResult {
       }
     : null;
 
-  const guaOfAnalysis = gua as Record<string, any>;
   const guaShen = isRecord(analysis.guaShen)
     ? {
         body: text(analysis.guaShen.body),
@@ -512,12 +268,7 @@ export function buildGuazhanGt(input: GuazhanGtInput): GuazhanGtBuildResult {
   const jianYaoList = list(analysis.jianYao);
 
   const structuredGT: GuazhanGtStructured = {
-    // 原版逐字字段（GuaZhanMain.js:1606）
-    keyFactors: {
-      env: envOut,
-      shiShen,
-    },
-    // 本仓扩展：同一 analysis 真值，按 schema 的 elements/timeline/patterns 三类归档
+    keyFactors: { env: envOut, shiShen },
     elements: {
       cast: cast
         ? {
@@ -528,11 +279,11 @@ export function buildGuazhanGt(input: GuazhanGtInput): GuazhanGtBuildResult {
           }
         : null,
       gua: {
-        name: text(guaOfAnalysis.name),
-        index: numberOrNull(guaOfAnalysis.index),
-        zhouyiOrdinal: zhouyiOrdinal(guaOfAnalysis.value),
-        palace: text((palaceType as Record<string, any>).palace),
-        type: text((palaceType as Record<string, any>).type),
+        name: text(gua.name),
+        index: numberOrNull(gua.index),
+        zhouyiOrdinal: zhouyiOrdinal(gua.value),
+        palace: text(palaceType.palace),
+        type: text(palaceType.type),
         shi,
         ying,
         kongPair: text(analysis.kongPair) || null,
@@ -542,10 +293,10 @@ export function buildGuazhanGt(input: GuazhanGtInput): GuazhanGtBuildResult {
       },
       yaos: yaos.map((yao) => compactYao(yao, gans)),
       liuShen: liuShenList.length
-        ? liuShenList.map((item) => ({
-            pos: numberOrNull(item?.pos),
-            liushen: text(item?.liushen),
-          }))
+        ? liuShenList.map((rawItem) => {
+            const item = isRecord(rawItem) ? rawItem : {};
+            return { pos: numberOrNull(item.pos), liushen: text(item.liushen) };
+          })
         : null,
       yueLiuShen: yueLiuShen.status === "valid" ? { map: yueLiuShen.map, perYao: yueLiuShen.perYao } : null,
       dongBian: compactDongBian(dongBian),
@@ -580,7 +331,7 @@ function verifyPersisted(record: TechniqueSnapshotRecord): { persisted: boolean;
   try {
     const raw = store.getItem(GUAZHAN_GT_STORAGE_KEY);
     if (!raw) return { persisted: false, reason: "localStorage 无记录（可能被配额/隐私模式拒绝）" };
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw) as Record<string, unknown> | null;
     if (parsed?.content === record.content && parsed?.createdAt === record.createdAt) {
       return { persisted: true };
     }
@@ -590,10 +341,6 @@ function verifyPersisted(record: TechniqueSnapshotRecord): { persisted: boolean;
   }
 }
 
-/**
- * 保存一次侧车：真实且字段齐全才写；空/缺字段不写、不覆盖旧值。
- * 返回显式状态（含持久化结果），供面板/导出展示。
- */
 export function saveGuazhanGtSnapshot(input: GuazhanGtInput): GuazhanGtSaveOutcome {
   const built = buildGuazhanGt(input);
   if (!built.ok) return { status: "skipped", reason: built.reason };
@@ -615,7 +362,6 @@ export function saveGuazhanGtSnapshot(input: GuazhanGtInput): GuazhanGtSaveOutco
   }
 }
 
-/** 读取侧车并校验 `meta.structuredGT.keyFactors.env`；失败态显式返回，不静默。 */
 export function readGuazhanGtSnapshot(): GuazhanGtReadOutcome {
   let record: TechniqueSnapshotRecord | null = null;
   try {
@@ -657,10 +403,7 @@ export function describeGuazhanGtSave(outcome: GuazhanGtSaveOutcome): GuazhanGtU
     case "written":
       return outcome.persisted
         ? { tone: "good", text: "已写入（键 guazhan-gt；keyFactors + elements/timeline/patterns）" }
-        : {
-            tone: "bad",
-            text: `已写入内存，但持久化失败：${outcome.reason || "未知原因"}（旧值未被覆盖）`,
-          };
+        : { tone: "bad", text: `已写入内存，但持久化失败：${outcome.reason || "未知原因"}（旧值未被覆盖）` };
     case "skipped":
       return { tone: "muted", text: `未写入：${outcome.reason}` };
     case "error":
@@ -673,12 +416,9 @@ export function describeGuazhanGtRead(outcome: GuazhanGtReadOutcome): GuazhanGtU
     case "ready":
       return outcome.persisted
         ? { tone: "good", text: "已载入历史侧车" }
-        : {
-            tone: "bad",
-            text: `已载入内存侧车，持久化不可用：${outcome.reason || "未知原因"}`,
-          };
+        : { tone: "bad", text: `已载入内存侧车，持久化不可用：${outcome.reason || "未知原因"}` };
     case "missing":
-      return { tone: "muted", text: `未取数：${outcome.reason}` };
+      return { tone: "muted", text: `暂无数据：${outcome.reason}` };
     case "corrupt":
       return { tone: "bad", text: `加载失败：${outcome.reason}（未覆盖旧值）` };
     case "unavailable":
@@ -686,11 +426,10 @@ export function describeGuazhanGtRead(outcome: GuazhanGtReadOutcome): GuazhanGtU
   }
 }
 
-/** 侧车 keyFactors 的人读行（面板/导出复用；缺项如实写「未取数」）。 */
 export function guazhanGtKeyFactorsLines(gt: GuazhanGtStructured | null | undefined): string[] {
   const keyFactors = gt && isRecord(gt.keyFactors) ? gt.keyFactors : null;
   const env = keyFactors && isRecord(keyFactors.env) ? keyFactors.env : null;
-  if (!env) return ["结构化侧车 keyFactors：未取数"];
+  if (!env) return ["要点汇总：暂无数据"];
   const lines = [
     `环境：太岁${text(env.taiSui) || "—"}（岁破${text(env.suiPo) || "—"}） 月建${text(env.yueJian) || "—"}（月破${text(env.yuePo) || "—"}） 日建${text(env.riZhi) || "—"}（日破${text(env.riPo) || "—"}）`,
   ];
@@ -698,7 +437,7 @@ export function guazhanGtKeyFactorsLines(gt: GuazhanGtStructured | null | undefi
   lines.push(
     shiShen
       ? `世身：第${numberOrNull(shiShen.pos) ?? "?"}爻 ${text(shiShen.zhi)}${text(shiShen.wuxing)}${text(shiShen.liuqin)}（${text(shiShen.mode)}）`
-      : "世身：未启用（设置 shishen=off）或未取数",
+      : "世身：未启用或暂无数据",
   );
   return lines;
 }

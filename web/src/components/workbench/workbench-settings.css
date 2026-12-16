@@ -1,163 +1,332 @@
 @import "./workbench-inspector.css";
 @reference "tailwindcss";
-
-:root {
-  --xy-workbench-settings-width: clamp(204px, 16vw, 228px);
-}
-
-/* Parameter panels and the phone dialog shells share the theme's panel surface. */
-.xy-workbench-side,
-.xy-workbench[data-workbench-columns="chart-side"]:not(.xy-mobile-workbench) > :nth-child(2),
-.xy-workbench > :is(.xy-chart-side-settings, .xy-triple-settings),
-.xy-mobile-workbench-overlay .xy-dialog,
-.xy-sheet:has([data-workbench-settings="sheet"]),
-.shusuan-options-shell,
-/* Existing workbench shells, including panels nested inside a layout slot. */
-:is(.xy-workbench, .xy-mobile-workbench-overlay) :is(
-  .pc-astro-settings-sidebar, .timed-predictive-side, .pc-bazi-settings-sidebar,
-  .pc-ziwei-settings-sidebar, .qizheng-sidebar-pane, .horosa-sidebar-pane,
-  .xy-qimen-settings, .xy-liuyao-rail, .lr-workbench-sidebar, .jinkou-rail,
-  .taiyi-native-rail, .sanshi-workspace-rail, .tarot-sidebar-settings, .aux-six-house-controls,
-  .relative-settings, .uranian-settings, .horary-reference-settings, .xy-geomancy-settings,
-  .election-reference-settings, .tianxing-settings, .liureng-zeri-sidebar, .cetian-sidebar,
-  .arts-settings, .suzhan-settings, .wangji-settings, .fengshui-three-settings
-):not(.is-drawer-mode, .is-drawer-panel) {
+@layer components {
+:root { --xy-workbench-settings-width: clamp(236px, 17vw, 260px); }
+.xy-workbench-side, .xy-workbench[data-workbench-columns="chart-side"]:not(.xy-mobile-workbench) > :nth-child(2), .xy-mobile-workbench-overlay .xy-dialog, .xy-sheet:has([data-workbench-settings="sheet"]), .shusuan-options-shell, :is(.xy-workbench, .xy-mobile-workbench-overlay) :is( .pc-astro-settings-sidebar, .timed-predictive-side, .bazi-settings-sidebar, .ziwei-settings-sidebar, .qizheng-sidebar-pane, .xuanyu-sidebar-pane, .xy-qimen-settings, .xy-liuyao-rail, .liuren-workbench-sidebar, .jinkou-rail, .taiyi-native-rail, .sanshi-workspace-rail, .tarot-sidebar-settings, .aux-six-house-controls, .relative-settings, .uranian-settings, .horary-reference-settings, .xy-geomancy-settings, .election-reference-settings, .tianxing-settings, .liureng-zeri-sidebar, .cetian-sidebar, .arts-settings, .suzhan-settings, .wangji-settings, .fengshui-three-settings ):not(.is-drawer-mode, .is-drawer-panel) {
   background-color: var(--xy-surface);
   background-image: none;
+  border-color: var(--xy-hairline);
 }
-
-/* Structural groups show their containing pane. The named legacy groups share this role during migration. */
-.xy-workbench-section,
-.horosa-side-section,
-.horosa-side-section-header,
-.horosa-section-header-btn,
-.ios26-grouped-section,
-.horosa-dunjia-input-section,
-.xy-qimen-archive,
-.space-display-section,
-.tarot-setting-group {
-  background-color: transparent;
-  background-image: none;
+@media (min-width: 1024px) {
+  .xy-workbench-side, .shusuan-options-shell, .xy-workbench :is( .pc-astro-settings-sidebar, .timed-predictive-side, .bazi-settings-sidebar, .ziwei-settings-sidebar, .qizheng-sidebar-pane, .xuanyu-sidebar-pane, .xy-qimen-settings, .xy-liuyao-rail, .liuren-workbench-sidebar, .jinkou-rail, .taiyi-native-rail, .sanshi-workspace-rail, .tarot-sidebar-settings, .aux-six-house-controls, .relative-settings, .uranian-settings, .horary-reference-settings, .xy-geomancy-settings, .election-reference-settings, .tianxing-settings, .liureng-zeri-sidebar, .cetian-sidebar, .arts-settings, .suzhan-settings, .wangji-settings, .fengshui-three-settings ):not(.is-drawer-mode, .is-drawer-panel) {
+    box-shadow: none;
+  }
 }
-
-/* Apply to the existing parameter pane so its grid position, scroll and form stay intact. */
+[data-workbench-settings] :is(.xuanyu-side-section, .xy-side-section) + :is(.xuanyu-side-section, .xy-side-section) { margin-top: 4px; }
+[data-workbench-settings] :is(.xuanyu-section-header-btn, .xy-side-section-toggle) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--xy-text);
+  font-family: var(--xy-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+[data-workbench-settings] .xuanyu-section-header-btn .section-head-title::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  margin-inline-end: 7px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-seal);
+  vertical-align: middle;
+}
+[data-workbench-settings] .xuanyu-section-header-btn .collapse-arrow {
+  color: var(--xy-text-muted);
+  transition: transform 180ms var(--xy-ease-spring, ease);
+}
+[data-workbench-settings] .xuanyu-section-header-btn[aria-expanded="false"] .collapse-arrow { transform: rotate(-90deg); }
+[data-workbench-settings] :is(.xuanyu-section-body, .xy-side-section-body) {
+  display: grid;
+  gap: 10px;
+  padding: 6px 4px 12px;
+  border-top: 0;
+}
+.xy-workbench-section, .xy-qimen-archive { background-color: transparent; background-image: none; }
 [data-workbench-settings] {
+  container-type: inline-size;
+  container-name: xy-settings;
   --xy-settings-inset: var(--xy-space-2);
   --xy-settings-gap: var(--xy-space-2);
   --xy-settings-control-height: var(--xy-field-height-compact);
   --xy-field-height: var(--xy-settings-control-height);
   min-inline-size: 0;
+  grid-auto-rows: max-content;
+  align-content: start;
+}
+[data-workbench-settings] > :not([data-workbench-scroll-body], [data-workbench-scroll-host="inner"]),
+[data-workbench-settings] :is(.xy-side-section, .xuanyu-side-section) {
+  flex-shrink: 0;
+  min-block-size: max-content;
+}
+.xy-studio-shell .xy-studio-pinned-col[data-workbench-settings="pinned"] [data-workbench-settings]:not([data-workbench-scroll-host="inner"]) {
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+@media (min-width: 1024px) {
+  @container xy-studio (min-width: 920px) {
+    .xy-studio-shell .xy-studio-pinned-col[data-workbench-settings="pinned"]:has(> [data-workbench-scroll-host="inner"]) {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .xy-studio-shell .xy-studio-pinned-col[data-workbench-settings="pinned"] > [data-workbench-scroll-host="inner"] {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0;
+      height: 100%;
+      max-block-size: 100%;
+      min-block-size: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    [data-workbench-scroll-host="inner"] > [data-workbench-scroll-body] {
+      flex: 1 1 0;
+      min-block-size: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+    }
+
+    [data-workbench-scroll-host="inner"] > [data-workbench-scroll-body] > * {
+      flex-shrink: 0;
+    }
+
+    /* Soft edge shadows driven by pure CSS scroll timeline (zero JS, zero container-type conflict). */
+    .xy-studio-shell .xy-studio-pinned-col[data-workbench-settings="pinned"]:not(:has(> [data-workbench-scroll-host="inner"])),
+    [data-workbench-scroll-host="inner"] > [data-workbench-scroll-body] {
+      --xy-scroll-edge-color: color-mix(in srgb, var(--xy-text) 14%, transparent);
+    }
+
+    [data-horosa-appearance="dark"] .xy-studio-shell .xy-studio-pinned-col[data-workbench-settings="pinned"]:not(:has(> [data-workbench-scroll-host="inner"])),
+    [data-horosa-appearance="dark"] [data-workbench-scroll-host="inner"] > [data-workbench-scroll-body] {
+      --xy-scroll-edge-color: color-mix(in srgb, var(--xy-bg-deep) 78%, transparent);
+    }
+
+    .xy-studio-shell .xy-studio-pinned-col[data-workbench-settings="pinned"]:not(:has(> [data-workbench-scroll-host="inner"])) {
+      --xy-scroll-pad-block: 8px;
+      --xy-scroll-pad-inline: 8px;
+      --xy-scroll-gap: 0px;
+    }
+
+    .qizheng-workspace-shell .xy-studio-pinned-col[data-workbench-settings="pinned"] {
+      --xy-scroll-pad-block: 0px;
+      --xy-scroll-pad-inline: 0px;
+    }
+
+    @supports (animation-timeline: scroll()) {
+      .xy-studio-shell .xy-studio-pinned-col[data-workbench-settings="pinned"]:not(:has(> [data-workbench-scroll-host="inner"]))::before,
+      .xy-studio-shell .xy-studio-pinned-col[data-workbench-settings="pinned"]:not(:has(> [data-workbench-scroll-host="inner"]))::after,
+      [data-workbench-scroll-host="inner"] > [data-workbench-scroll-body]::before,
+      [data-workbench-scroll-host="inner"] > [data-workbench-scroll-body]::after {
+        content: "";
+        display: block;
+        position: sticky;
+        flex-shrink: 0;
+        block-size: 16px;
+        margin-inline: calc(var(--xy-scroll-pad-inline, 0px) * -1);
+        z-index: 2;
+        pointer-events: none;
+        opacity: 0;
+        animation: xy-settings-scroll-edge linear both;
+        animation-timeline: scroll();
+      }
+
+      .xy-studio-shell .xy-studio-pinned-col[data-workbench-settings="pinned"]:not(:has(> [data-workbench-scroll-host="inner"]))::before,
+      [data-workbench-scroll-host="inner"] > [data-workbench-scroll-body]::before {
+        inset-block-start: calc(var(--xy-scroll-pad-block, 0px) * -1);
+        margin-block-start: calc(var(--xy-scroll-pad-block, 0px) * -1);
+        margin-block-end: calc(var(--xy-scroll-pad-block, 0px) - 16px - var(--xy-scroll-gap, 0px));
+        background: linear-gradient(to bottom, var(--xy-scroll-edge-color), transparent);
+        animation-range: 0 24px;
+      }
+
+      .xy-studio-shell .xy-studio-pinned-col[data-workbench-settings="pinned"]:not(:has(> [data-workbench-scroll-host="inner"]))::after,
+      [data-workbench-scroll-host="inner"] > [data-workbench-scroll-body]::after {
+        inset-block-end: calc(var(--xy-scroll-pad-block, 0px) * -1);
+        margin-block-start: calc(var(--xy-scroll-pad-block, 0px) - 16px - var(--xy-scroll-gap, 0px));
+        margin-block-end: calc(var(--xy-scroll-pad-block, 0px) * -1);
+        background: linear-gradient(to top, var(--xy-scroll-edge-color), transparent);
+        animation-direction: reverse;
+        animation-range: calc(100% - 24px) 100%;
+      }
+    }
+  }
 }
 
+@keyframes xy-settings-scroll-edge {
+  to {
+    opacity: 1;
+  }
+}
+.xy-studio-shell .xy-studio-pinned-col[data-workbench-settings="pinned"] .relative-settings > button {
+  position: static;
+  min-height: 34px;
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+@container xy-settings (max-width: 299px) {
+  [data-workbench-settings] .election-calibre-grid,
+  [data-workbench-settings] .horary-reference-param-selects,
+  [data-workbench-settings] .mundane-chart-options,
+  [data-workbench-settings] .yizhangjing-settings-grid,
+  [data-workbench-settings] .cetian-settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 [data-workbench-settings] .xy-field {
   @apply gap-(--xy-space-1);
   min-inline-size: 0;
 }
-
 [data-workbench-settings] .xy-field-label {
   margin-block: 0;
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
-
 [data-workbench-settings] :is([data-slot="select-trigger"], [data-slot="combobox-trigger"], select[data-solid-glass="field"]) {
   @apply gap-(--xy-space-1) min-h-(--xy-settings-control-height) py-(--xy-space-1) px-(--xy-settings-inset);
 }
-
-:is(.horosa-pd-toolbar[data-workbench-settings], [data-workbench-settings] .horosa-pd-toolbar) {
+:is(.xuanyu-pd-toolbar[data-workbench-settings], [data-workbench-settings] .xuanyu-pd-toolbar) {
   gap: var(--xy-settings-gap);
   padding: var(--xy-space-1) var(--xy-settings-inset);
 }
-
 [data-workbench-settings] .xy-segmented > [data-solid-glass="segment"] {
   @apply min-h-(--xy-settings-control-height) px-(--xy-settings-inset);
 }
-
-[data-workbench-settings] .xq-side-section {
-  margin-block-end: var(--xy-settings-gap);
-}
-
-[data-workbench-settings] .xq-side-section-header {
+[data-workbench-settings] .xy-side-section { margin-block-end: var(--xy-settings-gap); border-color: var(--xy-hairline); }
+[data-workbench-settings] .xy-side-section + .xy-side-section { border-top: 1px solid var(--xy-hairline); }
+[data-workbench-settings] .xy-side-section-header { min-height: var(--xy-settings-control-height); padding: 0; }
+[data-workbench-settings] .xy-side-section-toggle {
   min-height: var(--xy-settings-control-height);
-  padding: 0 var(--xy-settings-inset);
-}
-
-[data-workbench-settings] .xq-side-section-toggle {
-  min-height: var(--xy-settings-control-height);
-  padding-block: var(--xy-space-1);
   justify-content: flex-start;
+  font-size: var(--xy-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--xy-text);
 }
-
-[data-workbench-settings] .xq-side-section-body {
-  padding: var(--xy-space-1) var(--xy-settings-inset) var(--xy-settings-inset);
-}
-
+[data-workbench-settings] .xy-side-section-body { padding: var(--xy-space-1) var(--xy-settings-inset) var(--xy-settings-inset); }
 [data-workbench-settings] .xy-workbench-settings-grid {
   @apply grid grid-cols-2 gap-(--xy-settings-gap);
   align-items: start;
 }
-
 [data-workbench-settings] .xy-workbench-settings-grid > :not([data-settings-span="full"]) :is([data-slot="select-trigger"], [data-slot="combobox-trigger"]) {
   padding-inline: var(--xy-space-1);
 }
-
 [data-workbench-settings] .xy-workbench-settings-stack {
   @apply grid gap-(--xy-settings-gap);
   min-inline-size: 0;
 }
-
 .xy-workbench-choice {
-  @apply w-full min-w-0 gap-1.5 rounded-(--xy-radius-sm) px-1 py-1 text-left whitespace-normal transition-colors;
+  @apply w-full min-w-0 gap-1.5 rounded-(--xy-radius-sm) px-2 py-1.5 text-left whitespace-normal transition-colors;
   min-block-size: var(--xy-settings-control-height, var(--xy-field-height-compact));
+  border: 1px solid var(--xy-hairline);
+  background-color: var(--xy-surface-sunken);
 }
-
 .xy-workbench-choice .xy-control-caption {
   @apply gap-0.5 leading-snug;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
-
-.xy-workbench-choice .xy-control-caption [id$="-label"] {
-  font-size: var(--xy-text-xs);
-  line-height: 1.35;
-}
-
+.xy-workbench-choice .xy-control-caption [id$="-label"] { font-size: var(--xy-text-xs); line-height: 1.35; }
 .xy-workbench-choice:has(> [data-slot="checkbox"][data-checked]:not([data-disabled])) {
+  border-color: color-mix(in srgb, var(--xy-accent) 26%, transparent);
   background-color: color-mix(in srgb, var(--xy-accent) 9%, transparent);
 }
-
-.xy-workbench-choice:has(> [data-slot="checkbox"][data-disabled]) {
-  opacity: 1;
-}
-
-@media (hover: hover) {
+.xy-workbench-choice:has(> [data-slot="checkbox"][data-disabled]) { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
   .xy-workbench-choice:hover:has(> [data-slot="checkbox"]:not([data-disabled])) {
-    background-color: color-mix(in srgb, var(--xy-accent) 16%, transparent);
+    background-color: color-mix(in srgb, var(--xy-accent) 15%, transparent);
   }
 }
-
-.xy-workbench-settings-grid > [data-settings-span="full"] {
-  grid-column: 1 / -1;
-  min-inline-size: 0;
-}
-
-[data-workbench-settings] .civil-time-stepper {
-  --xy-time-shift-width: 28px;
-  --xy-time-unit-basis: 54px;
-}
-
-[data-workbench-settings="sheet"] {
-  --xy-settings-control-height: var(--xy-touch);
-}
-
+.xy-workbench-settings-grid > [data-settings-span="full"] { grid-column: 1 / -1; min-inline-size: 0; }
+[data-workbench-settings] .civil-time-stepper { --xy-time-shift-width: 28px; --xy-time-unit-basis: 54px; }
+[data-workbench-settings="sheet"] { --xy-settings-control-height: 38px; }
 @media (max-width: 767px), (pointer: coarse) {
-  [data-workbench-settings] {
-    --xy-settings-control-height: var(--xy-touch);
+  [data-workbench-settings] { --xy-settings-control-height: 38px; }
+  [data-workbench-settings] .civil-time-stepper { --xy-time-shift-width: 36px; --xy-time-unit-basis: 76px; }
+  [data-workbench-settings="sheet"] {
+    --xy-touch: 38px;
+    --xy-tab-target: 34px;
+    --xy-tab-mobile-target: 34px;
+    --xy-tab-padding: 4px 12px;
+    --xy-tab-font-size: 12.5px;
   }
-  [data-workbench-settings] .civil-time-stepper {
-    --xy-time-shift-width: var(--xy-touch);
-    --xy-time-unit-basis: 88px;
+  [data-workbench-settings="sheet"] :is([data-slot="select-trigger"], [data-slot="combobox-trigger"], select[data-solid-glass="field"], select) {
+    min-height: 38px;
+    height: auto;
+    font-size: 13.5px;
+  }
+  [data-workbench-settings="sheet"] :is(.xy-shared-tab, [role="tab"]) {
+    min-height: 34px;
+    padding: 4px 12px;
+    font-size: 12.5px;
+  }
+  [data-workbench-settings="sheet"] :where(button:not(.xy-sheet-close-btn):not([role="switch"]):not([role="tab"]):not(.xy-select-trigger):not(.xuanyu-section-header-btn):not(.xy-side-section-toggle)) {
+    min-height: 36px;
+  }
+  [data-workbench-settings="sheet"] details {
+    padding: 8px 10px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface-sunken);
+  }
+  [data-workbench-settings="sheet"] details > summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--xy-text);
+    padding: 2px 0;
+  }
+  [data-workbench-settings="sheet"] details[open] > summary {
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--xy-hairline);
+    color: var(--xy-accent);
   }
 }
-
 .xy-mobile-workbench-overlay.xy-workbench-settings-overlay .xy-overlay-body {
-  padding: var(--xy-space-3) var(--xy-space-3) calc(var(--xy-space-3) + var(--xy-safe-bottom));
+  padding: 12px 14px calc(18px + var(--xy-safe-bottom));
+  scrollbar-width: none;
+}
+@supports not (scrollbar-width: none){
+.xy-mobile-workbench-overlay.xy-workbench-settings-overlay .xy-overlay-body::-webkit-scrollbar { display: none; } }
+@media (prefers-contrast: more), (forced-colors: active) {
+  .xy-workbench-side, .shusuan-options-shell { box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-workbench-settings] .xuanyu-section-header-btn .collapse-arrow {
+    transition: none;
+  }
+}
 }

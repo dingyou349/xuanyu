@@ -6,7 +6,7 @@
  * `active` 作为通用语义钩子留用。此前 XQChip / XQFilterPill / XQSegmentedControl /
  * 等控件各写一遍字符串，改一处容易漏另一处。
  */
-export const ACTIVE_STATE = "is-active active";
+const ACTIVE_STATE = "is-active active";
 
 /** 布尔值转选中态类名；未选中返回空串，可直接交给 `cn`。 */
 export function activeState(active: boolean | undefined): string {

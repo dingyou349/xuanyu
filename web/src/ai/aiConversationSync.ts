@@ -1,5 +1,35 @@
-import type { ChatSession } from "../aiModelService";
+import type { ChatMessage, ChatSession } from "../aiModelService";
 import { createAiWorkspaceId } from "./aiWorkspaceStore";
+
+function sanitizeModelInfoForCloud(info: ChatMessage["modelInfo"]): ChatMessage["modelInfo"] {
+  if (!info || info.provider !== "custom") return info;
+  const { providerId: _providerId, providerName: _providerName, providerIcon: _providerIcon, ...safe } = info;
+  return safe;
+}
+
+/**
+ * Strip local-only custom provider identity (`providerId`, `providerName`, `providerIcon`)
+ * before any conversation snapshot is sent to cloud sync. Custom provider configs, API keys,
+ * endpoints, upstream catalogs, and quotas remain strictly offline on the user's device.
+ */
+function sanitizeSessionForCloudSync(session: ChatSession): ChatSession {
+  const copy = structuredClone(session);
+  copy.messages = copy.messages.map((msg) => {
+    const nextMsg = { ...msg };
+    if (nextMsg.modelInfo?.provider === "custom") {
+      nextMsg.modelInfo = sanitizeModelInfoForCloud(nextMsg.modelInfo);
+    }
+    if (Array.isArray(nextMsg.variants)) {
+      nextMsg.variants = nextMsg.variants.map((variant) =>
+        variant.modelInfo?.provider === "custom"
+          ? { ...variant, modelInfo: sanitizeModelInfoForCloud(variant.modelInfo) }
+          : variant,
+      );
+    }
+    return nextMsg;
+  });
+  return copy;
+}
 
 type RemoteConversation = { revision: number; session: ChatSession };
 export interface ConversationTransport {
@@ -21,7 +51,7 @@ export interface ConversationSyncSnapshot {
   conflictCount: number;
 }
 
-function clone<T>(value: T): T { return JSON.parse(JSON.stringify(value)) as T; }
+function clone<T>(value: T): T { return structuredClone(value); }
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
   if (value && typeof value === "object") {
@@ -63,7 +93,7 @@ export class AiConversationSync {
     private readonly transport: ConversationTransport | undefined,
     private readonly newId: () => string = () => createAiWorkspaceId("conversation"),
   ) {
-    this.key = `horosa.ai.sessions.account.v1.${encodeURIComponent(owner)}`;
+    this.key = `xuanyu.ai.sessions.account.v1.${encodeURIComponent(owner)}`;
     try {
       this.entries = this.readEntries();
       this.persistedEntries = clone(this.entries);
@@ -310,7 +340,7 @@ export class AiConversationSync {
       while (!this.disposed && !this.storageFailed) {
         const next = this.entries.find(item => item.pending && !blocked.has(item.session.id));
         if (!next) break;
-        const sent = clone(next.session), revision = next.revision;
+        const sent = sanitizeSessionForCloudSync(next.session), revision = next.revision;
         const sentGuardIds = [...(next.guardIds || [])];
         next.attempt = { revision, session: sent, ...(next.guardIds ? { guardIds: [...next.guardIds] } : {}) };
         if (!this.persist()) break;
@@ -323,7 +353,7 @@ export class AiConversationSync {
           if (latest) {
             const acknowledgedGuards = sentGuardIds;
             latest.revision = result.revision;
-            latest.pending = canonical(latest.session) !== canonical(sent);
+            latest.pending = canonical(sanitizeSessionForCloudSync(latest.session)) !== canonical(sent);
             delete latest.attempt;
             if (latest.guardIds) latest.guardIds = latest.guardIds.filter(id => !acknowledgedGuards.includes(id));
             if (this.persist()) this.removeGuards(acknowledgedGuards);
@@ -363,15 +393,19 @@ export class AiConversationSync {
       }
       const local = this.entries[index];
       if (!local.pending) {
-        this.entries[index] = { ...clone(remote), pending: false,
-          ...(local.importedFrom ? { importedFrom: local.importedFrom } : {}) };
+        if (canonical(sanitizeSessionForCloudSync(local.session)) === canonical(remote.session)) {
+          local.revision = remote.revision;
+        } else {
+          this.entries[index] = { ...clone(remote), pending: false,
+            ...(local.importedFrom ? { importedFrom: local.importedFrom } : {}) };
+        }
       } else if (local.revision === remote.revision) {
         // The server has not changed since this edit's base revision.
       } else if (local.attempt && remote.revision === local.attempt.revision + 1
           && canonical(remote.session) === canonical(local.attempt.session)) {
         // A response was lost after the server applied our last write.
         local.revision = remote.revision;
-        local.pending = canonical(local.session) !== canonical(remote.session);
+        local.pending = canonical(sanitizeSessionForCloudSync(local.session)) !== canonical(remote.session);
         const confirmed = local.attempt.guardIds || [];
         if (local.guardIds) local.guardIds = local.guardIds.filter(id => !confirmed.includes(id));
         delete local.attempt;

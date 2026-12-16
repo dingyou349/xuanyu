@@ -4,85 +4,8 @@
 //! 判定同 `bff_goldens.rs`：键集合/数组长度/字符串精确、数值 f64 相等（仅 `-0.0==0.0`），无容差。
 #[path = "support/current_source_goldens.rs"]
 mod current_source_goldens;
+use current_source_goldens::{compare, java_args_of as args_of, load as goldens};
 use kinperchart::PerChart;
-use serde_json::Value;
-
-fn goldens(kind: &str) -> Value {
-    current_source_goldens::load(kind)
-}
-
-fn direction(value: f64, lat: bool) -> String {
-    let minutes = (value.abs() * 60.0).round() as i64;
-    let suffix = if lat {
-        if value < 0.0 {
-            "s"
-        } else {
-            "n"
-        }
-    } else if value < 0.0 {
-        "w"
-    } else {
-        "e"
-    };
-    format!("{}{}{:02}", minutes / 60, suffix, minutes % 60)
-}
-
-fn args_of(params: &Value) -> Value {
-    let lat = params["latitude"].as_f64().unwrap_or(0.0);
-    let lon = params["longitude"].as_f64().unwrap_or(0.0);
-    serde_json::json!({
-        "date": params["date"].clone(),
-        "time": params["time"].clone(),
-        "zone": params["zone"].clone(),
-        "lat": direction(lat, true),
-        "lon": direction(lon, false),
-        "gender": params["gender"].as_str() == Some("male"),
-        "hsys": params["hsys"].as_i64().unwrap_or(0),
-        "zodiacal": params["zodiacal"].as_i64().unwrap_or(0),
-        "ad": 1,
-    })
-}
-
-fn same_number(a: &Value, b: &Value) -> bool {
-    match (a.as_f64(), b.as_f64()) {
-        (Some(x), Some(y)) => x == y || (x == 0.0 && y == 0.0),
-        _ => false,
-    }
-}
-
-fn compare(expected: &Value, actual: &Value, path: &str, out: &mut Vec<String>) {
-    if out.len() >= 40 {
-        return;
-    }
-    match (expected, actual) {
-        (Value::Object(e), Value::Object(a)) => {
-            for (key, value) in e {
-                match a.get(key) {
-                    Some(found) => compare(value, found, &format!("{path}/{key}"), out),
-                    None => out.push(format!("{path}/{key}: 缺失")),
-                }
-            }
-            for key in a.keys().filter(|k| !e.contains_key(*k)) {
-                out.push(format!("{path}/{key}: 多余"));
-            }
-        }
-        (Value::Array(e), Value::Array(a)) => {
-            if e.len() != a.len() {
-                out.push(format!("{path}: 长度 {} != 金标 {}", a.len(), e.len()));
-            }
-            for (index, (left, right)) in e.iter().zip(a.iter()).enumerate() {
-                compare(left, right, &format!("{path}/{index}"), out);
-            }
-        }
-        (Value::Number(_), Value::Number(_)) => {
-            if !same_number(expected, actual) {
-                out.push(format!("{path}: {actual} != 金标 {expected}"));
-            }
-        }
-        _ if expected == actual => {}
-        _ => out.push(format!("{path}: {actual} != 金标 {expected}")),
-    }
-}
 
 #[test]
 fn astrology_guo_star_sect_matches_golden_all_cases() {

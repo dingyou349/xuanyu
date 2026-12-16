@@ -1,0 +1,288 @@
+@layer components {
+/* ==========================================================================
+ * DualPersonaStudioFrame — 复杂原版工作台双身份外壳（简明解读 × 专业研盘）
+ * 桌面端简明模式对齐 西洋占星 / 奇门遁甲 两栏同屏布局：
+ *   左：全幅主盘舞台（参数栏收折至顶栏「参数」按钮）
+ *   右：自然纵排解读舱（340–376px，无卡片内部小滚动条）
+ * ========================================================================== */
+
+.xy-dual-frame {
+  container-type: inline-size;
+  container-name: xy-dual;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  flex: 1 1 auto;
+}
+
+/* Keep inlined utility buttons neutral (do not highlight 载入 as accent CTA) */
+.xy-dual-frame .xy-studio-quick-slot .technique-quick-functions .technique-quick-function:last-child {
+  color: var(--xy-text-secondary);
+  font-weight: 500;
+}
+
+/* Hide duplicate AI助手 button inside StudioCommandBar (问灵枢 already lives in StudioProActions) */
+@media screen {
+  .xy-dual-frame .xy-studio-quick-slot .technique-quick-function[data-quick-action="__quick_ai"] {
+    display: none;
+  }
+}
+
+.xy-dual-frame-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  align-items: start;
+}
+
+.xy-dual-frame-body.has-plain-deck {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.xy-dual-frame-stage {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.xy-dual-frame-deck {
+  container-type: inline-size;
+  container-name: xy-deck;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.xy-dual-frame-guide-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md, 8px);
+  background: var(--xy-surface-sunken);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--xy-text-secondary);
+}
+
+@media (min-width: 1024px) {
+  /*
+   * Restore bounded desktop viewport height chain for fill workbenches
+   * (Space 3D, YiZhangJing, TaiYi, SanShi, ShuSuan, GeoMancy, etc.)
+   * so stages never stretch to multi-thousand-pixel blank vertical heights.
+   */
+  .xy-workbench-frame:has(.xy-dual-frame .xy-workbench[data-workbench-height="fill"]),
+  .sanshi-shell:has(.xy-dual-frame .xy-workbench[data-workbench-height="fill"]),
+  .taiyi-native-board:has(.xy-dual-frame .xy-workbench[data-workbench-height="fill"]),
+  .shusuan-technique-tabs:has(.xy-dual-frame .xy-workbench[data-workbench-height="fill"]),
+  .shusuan-page-root:has(.xy-dual-frame .xy-workbench[data-workbench-height="fill"]) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .xy-dual-frame-subheader {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  /* ShuSuan desktop owns dedicated top 9-school bar + pinned left 起盘 + right InspectorTabStrip; keep command bar crisp */
+  .shusuan-page-root .xy-dual-frame .xy-studio-quick-slot,
+  .shusuan-page-root .xy-dual-frame .xy-studio-bar-sep-quick {
+    display: none;
+  }
+
+  .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) > .xy-dual-frame-body {
+    flex: 1 1 0;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    align-items: stretch;
+  }
+
+  .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) .xy-dual-frame-stage {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) .xy-dual-frame-stage > .xy-workbench-frame,
+  .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) .xy-dual-frame-stage > .xy-workbench[data-workbench-height="fill"],
+  .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) .xy-dual-frame-stage > :has(> .xy-workbench[data-workbench-height="fill"]),
+  .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) .xy-dual-frame-stage > :has(> .xy-workbench-frame) {
+    flex: 1 1 0;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) .xy-dual-frame-deck {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 2px;
+  }
+
+  /* True 2-column studio in plain mode only when container >= 920px (and >= 1080px in embedded preview) */
+  @container xy-dual (min-width: 920px) {
+    .xy-dual-frame-body.has-plain-deck {
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 376px);
+      align-items: start;
+    }
+  }
+
+  @container xy-dual (max-width: 1079px) {
+    .xy-observatory-chart-preview .xy-workbench-frame:has(.xy-dual-frame .xy-workbench[data-workbench-height="fill"]),
+    .xy-observatory-chart-preview .sanshi-shell:has(.xy-dual-frame .xy-workbench[data-workbench-height="fill"]),
+    .xy-observatory-chart-preview .taiyi-native-board:has(.xy-dual-frame .xy-workbench[data-workbench-height="fill"]),
+    .xy-observatory-chart-preview .shusuan-technique-tabs:has(.xy-dual-frame .xy-workbench[data-workbench-height="fill"]),
+    .xy-observatory-chart-preview .shusuan-page-root:has(.xy-dual-frame .xy-workbench[data-workbench-height="fill"]),
+    .xy-observatory-chart-preview .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) {
+      height: auto;
+      max-height: none;
+      overflow: visible;
+    }
+
+    .xy-observatory-chart-preview .xy-dual-frame-body.has-plain-deck {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      height: auto;
+      overflow: visible;
+    }
+
+    .xy-observatory-chart-preview .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) > .xy-dual-frame-body {
+      flex: none;
+      height: auto;
+      overflow: visible;
+    }
+
+    .xy-observatory-chart-preview .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) .xy-dual-frame-stage,
+    .xy-observatory-chart-preview .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) .xy-dual-frame-deck,
+    .xy-observatory-chart-preview .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) .xy-dual-frame-stage > .xy-workbench-frame,
+    .xy-observatory-chart-preview .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) .xy-dual-frame-stage > .xy-workbench[data-workbench-height="fill"],
+    .xy-observatory-chart-preview .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) .xy-dual-frame-stage > :has(> .xy-workbench[data-workbench-height="fill"]),
+    .xy-observatory-chart-preview .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) .xy-dual-frame-stage > :has(> .xy-workbench-frame) {
+      flex: none;
+      height: auto;
+      max-height: none;
+      overflow: visible;
+    }
+  }
+
+  @container xy-dual (min-width: 1320px) {
+    .xy-dual-frame-body.has-plain-deck {
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
+      gap: 10px;
+    }
+  }
+
+  @container xy-dual (min-width: 1600px) {
+    .xy-dual-frame[data-settings-open="false"] .xy-dual-frame-body.has-plain-deck {
+      grid-template-columns: minmax(0, 1fr) minmax(420px, 520px);
+      gap: 12px;
+    }
+
+    .xy-dual-frame[data-settings-open="true"] .xy-dual-frame-body.has-plain-deck {
+      grid-template-columns: minmax(0, 1fr) minmax(380px, 440px);
+      gap: 12px;
+    }
+  }
+
+  .xy-dual-frame:has(.xy-workbench[data-workbench-height="fill"]) > .xy-dual-frame-body.has-plain-deck {
+    align-items: stretch;
+  }
+
+  .xy-dual-frame:not(:has(.xy-workbench[data-workbench-height="fill"])) .xy-dual-frame-deck {
+    position: sticky;
+    top: 12px;
+  }
+
+  /* Plain mode: hide Pro inspector panes so the right reading cabin owns interpretation */
+  .xy-dual-frame[data-studio-mode="plain"] .xy-dual-frame-stage [data-workbench-inspector="pane"],
+  .xy-dual-frame[data-studio-mode="plain"] .xy-dual-frame-stage .taiyi-native-deck,
+  .xy-dual-frame[data-studio-mode="plain"] .xy-dual-frame-stage .sanshi-workspace-inspector,
+  .xy-dual-frame[data-studio-mode="plain"] .xy-dual-frame-stage .space-detail-tabs,
+  .xy-dual-frame[data-studio-mode="plain"] .xy-dual-frame-stage .xy-geomancy-info,
+  .xy-dual-frame[data-studio-mode="plain"] .xy-dual-frame-stage .wangji-information,
+  .xy-dual-frame[data-studio-mode="plain"] .xy-dual-frame-stage .jinkou-deck,
+  .xy-dual-frame[data-studio-mode="plain"] .xy-dual-frame-stage .suzhan-inspector,
+  .xy-dual-frame[data-studio-mode="plain"] .xy-dual-frame-stage .shenyishu-inspector,
+  .xy-dual-frame[data-studio-mode="plain"] .xy-dual-frame-stage .lingqi-deck,
+  .xy-dual-frame[data-studio-mode="plain"] .xy-dual-frame-stage .tongshefa-readings,
+  .xy-dual-frame[data-studio-mode="plain"] .xy-dual-frame-stage .yizhangjing-info,
+  .xy-dual-frame[data-studio-mode="plain"] .xy-dual-frame-stage .arts-results {
+    display: none;
+  }
+
+  /* Default collapsed settings rail (Plain mode, or Pro mode when studio enables Pro settings toggle) */
+  .xy-dual-frame[data-studio-mode="plain"][data-settings-open="false"] .xy-dual-frame-stage [data-workbench-settings]:not(.xuanyu-pd-toolbar):not(.fengshui-canvas-settings):not(.rizi-setup),
+  .xy-dual-frame[data-studio-mode="plain"][data-settings-open="false"] .xy-dual-frame-stage .shusuan-options-shell,
+  .xy-dual-frame[data-studio-mode="plain"][data-settings-open="false"] .xy-dual-frame-stage .lingqi-settings,
+  .xy-dual-frame[data-settings-toggle="all"][data-settings-open="false"] .xy-dual-frame-stage .shusuan-options-shell {
+    display: none;
+  }
+
+  /* Collapse inner workbench grid cleanly (higher specificity than responsive-workbench.css) */
+  html body .xy-dual-frame[data-studio-mode="plain"][data-settings-open="false"] .xy-dual-frame-stage .xy-workbench.xy-workbench[data-workbench-columns="standard"],
+  html body .xy-dual-frame[data-studio-mode="plain"][data-settings-open="false"] .xy-dual-frame-stage .xy-workbench.xy-workbench[data-workbench-columns="split"],
+  html body .xy-dual-frame[data-studio-mode="plain"][data-settings-open="false"] .xy-dual-frame-stage .xy-workbench.xy-workbench[data-workbench-columns="two"],
+  html body .xy-dual-frame[data-studio-mode="plain"][data-settings-open="false"] .xy-dual-frame-stage .xy-workbench.xy-workbench[data-workbench-columns="chart-side"],
+  html body .xy-dual-frame[data-studio-mode="plain"][data-settings-open="false"] .xy-dual-frame-stage .xy-workbench.xy-workbench[data-workbench-columns="chart-side-stacked"],
+  html body .xy-dual-frame[data-studio-mode="plain"][data-settings-open="false"] .xy-dual-frame-stage .xy-geomancy-layout,
+  html body .xy-dual-frame[data-settings-toggle="all"][data-settings-open="false"] .xy-dual-frame-stage .xuanyu-kinastro-grid.xy-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html body .xy-dual-frame[data-studio-mode="plain"][data-settings-open="false"] .xy-dual-frame-stage .xy-workbench.xy-workbench[data-workbench-columns="with-rail"] {
+    grid-template-columns: minmax(0, 1fr) var(--xy-technique-rail-width, 132px);
+  }
+
+  html body .xy-dual-frame[data-studio-mode="plain"] .xy-dual-frame-stage .xy-workbench.xy-workbench[data-workbench-columns="with-rail"] .shusuan-school-panel:not([hidden]),
+  html body .xy-dual-frame[data-studio-mode="plain"] .xy-dual-frame-stage .xy-workbench.xy-workbench[data-workbench-columns="standard"] .shusuan-school-panel:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Collapsed settings: stage spans full column width */
+  html body .xy-dual-frame[data-settings-open="false"] .xy-dual-frame-stage .xuanyu-kinastro-grid > :is(.xy-workbench-stage, .shusuan-school-panel:not([hidden])) {
+    grid-column: 1 / -1;
+  }
+
+  /* Open settings: stage sits cleanly in column 2 beside settings rail */
+  html body .xy-dual-frame[data-settings-open="true"] .xy-dual-frame-stage .xuanyu-kinastro-grid > :is(.xy-workbench-stage, .shusuan-school-panel:not([hidden])) {
+    grid-column: 2 / -1;
+  }
+
+  /* Settings toggled open: show settings rail + full stage side-by-side */
+  html body .xy-dual-frame[data-studio-mode="plain"][data-settings-open="true"] .xy-dual-frame-stage .xy-workbench.xy-workbench[data-workbench-columns="standard"],
+  html body .xy-dual-frame[data-studio-mode="plain"][data-settings-open="true"] .xy-dual-frame-stage .xy-workbench.xy-workbench[data-workbench-columns="split"],
+  html body .xy-dual-frame[data-studio-mode="plain"][data-settings-open="true"] .xy-dual-frame-stage .xy-workbench.xy-workbench[data-workbench-columns="two"],
+  html body .xy-dual-frame[data-studio-mode="plain"][data-settings-open="true"] .xy-dual-frame-stage .xy-geomancy-layout,
+  html body .xy-dual-frame[data-settings-toggle="all"][data-settings-open="true"] .xy-dual-frame-stage .xuanyu-kinastro-grid.xy-workbench {
+    grid-template-columns: var(--xy-workbench-settings, 260px) minmax(0, 1fr);
+  }
+
+  html body .xy-dual-frame[data-studio-mode="plain"][data-settings-open="true"] .xy-dual-frame-stage .xy-workbench.xy-workbench[data-workbench-columns="with-rail"] {
+    grid-template-columns: var(--xy-workbench-settings, 260px) minmax(0, 1fr) var(--xy-technique-rail-width, 132px);
+  }
+}
+}

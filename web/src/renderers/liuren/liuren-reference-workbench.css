@@ -1,0 +1,16 @@
+@layer components {
+
+.liuren-side-pair, .liuren-sidebar-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.liuren-number-field { display: grid; gap: 4px; font-size: 12px; color: var(--xy-text-secondary); }
+.liuren-circle-pan { display: block; max-width: 100%; width: min(100%, 470px); margin: 20px auto; color: var(--xy-text); }
+.liuren-circle-pan text { fill: currentColor; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.liuren-circle-segment { fill: transparent; stroke: var(--xy-text-secondary); stroke-width: 1; }
+.liuren-circle-pan [data-highlight="true"] .liuren-circle-segment { fill: var(--xy-accent); }
+.liuren-circle-pan [data-highlight="true"] text { fill: var(--xy-surface); }
+.liuren-circle-pan .liuren-circle-jiang { fill: var(--xy-text-secondary); font-size: 16px; }
+.liuren-circle-pan [role="button"] { cursor: pointer; outline: none; }
+.liuren-circle-pan [role="button"]:focus-visible .liuren-circle-segment, .liuren-circle-pan .is-selected .liuren-circle-segment { stroke: var(--xy-accent); stroke-width: 3; }
+@media (max-width: 767px) {
+  .liuren-circle-pan { margin: 10px auto; }
+}
+}

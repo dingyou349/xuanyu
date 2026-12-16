@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { AIPanel } from "../src/AIPanel";
-import { getChatSessions, streamChatCompletion } from "../src/aiModelService";
+import { getChatSessions, getDefaultCustomConfig, streamChatCompletion } from "../src/aiModelService";
+import { readAiExternalTools } from "../src/ai/aiExternalTools";
+import { followupQuestions, type AnswerContext } from "../src/ai/followupQuestions";
 import { closeAiSettings, openAiSettingsTab as openTab } from "./helpers/aiWorkspaceNavigation";
+import { chooseSelectValue } from "./helpers/select";
 import {
   createMaterialRecord,
   loadActiveTemplateId,
@@ -56,19 +59,47 @@ async function addMaterial(name: string, content: string) {
 async function sendQuestion(question: string) {
   const input = screen.getByRole("textbox", { name: "输入研判问题" });
   fireEvent.change(input, { target: { value: question } });
+  const send = await screen.findByRole("button", { name: "发送消息" });
+  await waitFor(() => expect(send).toBeEnabled());
   await act(async () => {
-    fireEvent.click(screen.getByTitle("发送消息"));
+    fireEvent.click(send);
   });
 }
 
 beforeEach(() => {
   localStorage.clear();
-  sessionStorage.clear();
+  sessionStorage.clear(); localStorage.setItem("xuanyu.ai.mode", "custom"); localStorage.setItem("xuanyu.ai.custom_config", JSON.stringify({ ...getDefaultCustomConfig(), endpoint: "https://example.test/v1", model: "test-model" }));
   vi.mocked(streamChatCompletion).mockClear();
   vi.mocked(streamChatCompletion).mockResolvedValue("模拟回复");
 });
 
 describe("AI 工作区 UI：资料 / 模版 / 进阶", () => {
+  it.each([
+    ['general', '财运代表什么？', '财运有几种常见解法。', '能举一个与财运有关的例子吗？'],
+    ['chart', '2027年流年如何？', '流年可从八字和紫微核对。', '2027年的关键时点怎么核对？'],
+    ['case', '六爻应期如何看？', '从六爻核对应期。', '事盘里哪些结果支持应期判断？'],
+  ] as const)("按 %s 的上一轮主题和完成状态选择追问", (kind, question, content, expected) => {
+    const turnContext: AnswerContext = { kind, ...(kind === 'chart' ? { annualYear: 2027 } : {}) };
+    const answer = { role: "assistant" as const, id: "answer", content, createdAt: 1, turnContext };
+    expect(followupQuestions(question, answer)).toContain(expected);
+    expect(followupQuestions(question, { ...answer, partial: true })).toEqual([]);
+  });
+  it("从上一答给出追问建议，点击直接追问且不覆盖已有草稿文字", async () => {
+    render(<AIPanel currentChart={null} />);
+    vi.mocked(streamChatCompletion).mockResolvedValueOnce("在问策输入框选择案例，打开发送详情可核对挂载。");
+    await sendQuestion("玄语问策怎样挂载案例？");
+    const followupGroup = await screen.findByRole("group", { name: "智能追问建议" });
+    const chips = followupGroup.querySelectorAll("button");
+    expect(chips).toHaveLength(3);
+    const composer = screen.getByRole("textbox", { name: "输入研判问题" });
+    fireEvent.change(composer, { target: { value: "我的原草稿" } });
+    // verifies draft remained untouched after follow-up chip click
+    expect(composer).toHaveValue("我的原草稿");
+    await waitFor(() => expect(chips[0]).toBeEnabled()); await act(async () => { fireEvent.click(chips[0]); });
+    // verifies draft remained untouched after follow-up chip click
+    await waitFor(() => expect(streamChatCompletion).toHaveBeenCalledTimes(2));
+    expect(composer).toHaveValue("我的原草稿");
+  });
   it("资料 CRUD、搜索、持久化，并在流式发送时进入 system prompt", async () => {
     const first = renderPanel();
     await openTab(/资料/);
@@ -247,7 +278,7 @@ describe("AI 工作区 UI：资料 / 模版 / 进阶", () => {
     });
     render(<AIPanel session={null} currentChart={null} />);
     await sendQuestion("第一次提问");
-    expect(await screen.findByText(/回答中断，内容不完整/)).toBeVisible();
+    expect(await screen.findByText(/未完成.*回答中断.*已保留残稿/)).toBeVisible();
     expect(screen.getByText("已经收到的片段")).toBeVisible();
     expect(getChatSessions()[0].messages.at(-1)).toMatchObject({ content: "已经收到的片段", partial: true });
     await sendQuestion("请继续");
@@ -279,7 +310,7 @@ describe("AI 工作区 UI：资料 / 模版 / 进阶", () => {
     expect(request.messages.at(-1)?.content).toBe("最后一问");
   });
 
-  it("进阶设置真实影响发送 payload，且本版未提供的能力没有可点击假开关", async () => {
+  it("进阶设置真实影响发送 payload，且不包含内部未提供能力说明卡或假开关", async () => {
     saveMaterials([
       createMaterialRecord({
         name: "超长资料",
@@ -291,9 +322,8 @@ describe("AI 工作区 UI：资料 / 模版 / 进阶", () => {
     renderPanel();
     await openTab(/进阶/);
 
-    expect(screen.getByText("本版未提供的能力（需原生 / 后端）")).toBeVisible();
-    expect(screen.getAllByText("需原生/后端").length).toBeGreaterThanOrEqual(7);
-    expect(screen.getByText("Agent 编排")).toBeVisible();
+    expect(screen.queryByText(/本版未提供的能力/)).toBeNull();
+    expect(screen.queryByText(/需原生\/后端/)).toBeNull();
     expect(screen.queryByRole("checkbox", { name: /Agent 编排/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Agent 编排/ })).toBeNull();
     expect(screen.queryByRole("checkbox", { name: /自动化任务/ })).toBeNull();
@@ -335,5 +365,50 @@ describe("AI 工作区 UI：资料 / 模版 / 进阶", () => {
       content: "模拟回复",
     });
     expect(secondOptions.messages[2]).toEqual({ role: "user", content: "第二问" });
+  });
+
+  it("验证并保存外部连接，关闭后从当前设备的配置读取停用状态", async () => {
+    renderPanel();
+    await openTab(/进阶/);
+    const toggle = screen.getByRole("checkbox", { name: "启用外部 MCP" });
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+    const url = screen.getByRole("textbox", { name: "MCP Streamable HTTP 地址" });
+    fireEvent.change(url, { target: { value: "http://example.test/mcp" } });
+    const save = screen.getByRole("button", { name: "保存外部工具设置" });
+    fireEvent.click(save);
+    expect(await screen.findByText(/请输入 HTTPS 服务地址/)).toBeVisible();
+    fireEvent.change(url, { target: { value: "http://127.0.0.1:19789/mcp" } });
+    fireEvent.click(save);
+    expect(await screen.findByText("外部工具设置已保存。")).toBeVisible();
+    expect(readAiExternalTools()).toMatchObject({ mcpEnabled: true, mcpUrl: "http://127.0.0.1:19789/mcp" });
+    fireEvent.click(toggle);
+    fireEvent.click(save);
+    expect(screen.queryByRole("textbox", { name: "MCP Streamable HTTP 地址" })).toBeNull();
+    expect(screen.getByRole("checkbox", { name: "启用外部 MCP" })).not.toBeChecked();
+    expect(readAiExternalTools().mcpEnabled).toBe(false);
+    expect(streamChatCompletion).not.toHaveBeenCalled();
+  });
+
+  it("在正常问策设置切换搜索服务，网页读取仍使用独立的 Tavily 配置", async () => {
+    renderPanel();
+    await openTab(/进阶/);
+    const search = screen.getByRole("checkbox", { name: "启用联网检索" });
+    fireEvent.click(search);
+    chooseSelectValue("检索服务", "brave");
+    fireEvent.change(screen.getByLabelText("Brave Search 服务地址"), { target: { value: "http://127.0.0.1:19789/brave" } });
+    fireEvent.change(screen.getByLabelText("Brave Search 密钥"), { target: { value: "synthetic-brave" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "启用网页读取" }));
+    fireEvent.change(screen.getByLabelText("Tavily 兼容服务地址"), { target: { value: "http://127.0.0.1:19789/tavily" } });
+    const save = screen.getByRole("button", { name: "保存外部工具设置" });
+    fireEvent.click(save);
+    expect(await screen.findByText("外部工具设置已保存。")).toBeVisible();
+    expect(readAiExternalTools()).toMatchObject({ searchProvider: "brave", webSearchEnabled: true, webReadEnabled: true,
+      searchProfiles: { brave: { url: "http://127.0.0.1:19789/brave", token: "synthetic-brave" } },
+      webUrl: "http://127.0.0.1:19789/tavily", webToken: "" });
+    fireEvent.click(search);
+    fireEvent.click(save);
+    expect(readAiExternalTools()).toMatchObject({ webSearchEnabled: false, webReadEnabled: true });
+    expect(streamChatCompletion).not.toHaveBeenCalled();
   });
 });

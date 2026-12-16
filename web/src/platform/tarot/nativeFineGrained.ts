@@ -69,7 +69,8 @@ async function requestTarotNative(endpoint: string, params: Record<string, unkno
       body: JSON.stringify({ endpoint, params }),
     });
   } catch (reason) {
-    throw new Error(`[Tarot] ${endpoint} 本地服务不可达：${errorText(reason)}`);
+    console.error(`[Tarot] ${endpoint} 本地服务不可达:`, reason);
+    throw new Error("塔罗排盘服务暂未响应，请稍后重试");
   }
   const data = await response.json().catch(() => null);
   if (!response.ok) {
@@ -77,7 +78,8 @@ async function requestTarotNative(endpoint: string, params: Record<string, unkno
     const detail = typeof record?.message === "string" && record.message
       ? record.message
       : typeof record?.code === "string" && record.code ? record.code : "";
-    throw new Error(`[Tarot] ${endpoint} 请求失败（HTTP ${response.status}）${detail ? `：${detail}` : ""}`);
+    console.error(`[Tarot] ${endpoint} 请求失败（HTTP ${response.status}）:`, detail);
+    throw new Error(detail ? `塔罗排盘暂未完成：${detail}` : "塔罗排盘暂未完成，请稍后重试");
   }
   return data;
 }
@@ -85,14 +87,17 @@ async function requestTarotNative(endpoint: string, params: Record<string, unkno
 function unwrapResult<T>(payload: unknown, endpoint: string): T {
   const envelope = payload as TarotNativeEnvelope | null;
   if (!envelope || typeof envelope !== "object") {
-    throw new Error(`[Tarot] ${endpoint} 未返回 JSON 对象`);
+    console.error(`[Tarot] ${endpoint} 未返回 JSON 对象`);
+    throw new Error("塔罗排盘暂未完成，请稍后重试");
   }
   if (envelope.ResultCode !== 0) {
-    const detail = envelope.message || envelope.error || envelope.code || "未提供原因";
-    throw new Error(`[Tarot] ${endpoint} 返回错误（ResultCode=${String(envelope.ResultCode)}）：${detail}`);
+    const detail = envelope.message || envelope.error || envelope.code || "";
+    console.error(`[Tarot] ${endpoint} 返回错误（ResultCode=${String(envelope.ResultCode)}）:`, detail);
+    throw new Error(detail ? `塔罗排盘暂未完成：${detail}` : "塔罗排盘暂未完成，请稍后重试");
   }
   if (envelope.Result === undefined || envelope.Result === null) {
-    throw new Error(`[Tarot] ${endpoint} 缺少 Result`);
+    console.error(`[Tarot] ${endpoint} 缺少 Result`);
+    throw new Error("塔罗排盘返回结果不完整，请稍后重试");
   }
   return envelope.Result as T;
 }
@@ -126,7 +131,7 @@ export async function fetchTarotCardMeaning(
   request: TarotCardMeaningRequest,
 ): Promise<TarotCardMeaning> {
   if (!positiveInteger(request.cardId) || request.cardId > 78) {
-    throw new Error("[Tarot] card-meaning 需要 0..78 的整数 cardId");
+    throw new Error("牌面编号无效，请重新选牌");
   }
   const result = unwrapResult<Partial<TarotCardMeaning>>(
     await requestTarotNative("tarot/card-meaning", {
@@ -138,7 +143,8 @@ export async function fetchTarotCardMeaning(
     "tarot/card-meaning",
   );
   if (result?.cardId !== request.cardId || typeof result.meaning !== "string") {
-    throw new Error("[Tarot] card-meaning 返回结构不可用");
+    console.error("[Tarot] card-meaning 返回结构不可用:", result);
+    throw new Error("塔罗牌义暂未生成，请稍后重试");
   }
   return result as TarotCardMeaning;
 }
@@ -177,11 +183,11 @@ export interface TarotVerdictBundle {
 
 export async function fetchTarotVerdict(draws: TarotVerdictDraw[]): Promise<TarotVerdictBundle> {
   if (!Array.isArray(draws) || draws.length === 0) {
-    throw new Error("[Tarot] verdict 需要非空 draws");
+    throw new Error("请先抽取塔罗牌后再进行定局判断");
   }
   for (const draw of draws) {
     if (!positiveInteger(draw?.cardId) || draw.cardId > 78) {
-      throw new Error("[Tarot] verdict 的 draws[].cardId 必须是 0..78 的整数");
+      throw new Error("抽牌数据异常，请重新抽牌");
     }
   }
   // Rust verdict 引擎只读取 cardId / isReversed / position.anchor；不额外传牌对象。
@@ -195,23 +201,28 @@ export async function fetchTarotVerdict(draws: TarotVerdictDraw[]): Promise<Taro
     "tarot/verdict",
   );
   if (!Array.isArray(result?.yesNo) || !Array.isArray(result.quint)) {
-    throw new Error("[Tarot] verdict 返回结构不可用（缺 yesNo/quint）");
+    console.error("[Tarot] verdict 返回结构不可用（缺 yesNo/quint）");
+    throw new Error("塔罗定局结果暂未生成，请稍后重试");
   }
   for (const row of result.yesNo) {
     if (!row || typeof row.mode !== "string" || typeof row.result?.verdict !== "string") {
-      throw new Error("[Tarot] verdict 返回结构不可用（yesNo 行不合法）");
+      console.error("[Tarot] verdict 返回结构不可用（yesNo 行不合法）");
+      throw new Error("塔罗定局结果暂未生成，请稍后重试");
     }
   }
   for (const row of result.quint) {
     if (!row || typeof row.mode !== "string" || typeof row.includeCourts !== "boolean") {
-      throw new Error("[Tarot] verdict 返回结构不可用（quint 行不合法）");
+      console.error("[Tarot] verdict 返回结构不可用（quint 行不合法）");
+      throw new Error("塔罗定局结果暂未生成，请稍后重试");
     }
     if (row.cardId !== null && !positiveInteger(row.cardId)) {
-      throw new Error("[Tarot] verdict 返回结构不可用（quint cardId 不合法）");
+      console.error("[Tarot] verdict 返回结构不可用（quint cardId 不合法）");
+      throw new Error("塔罗定局结果暂未生成，请稍后重试");
     }
   }
   if (result.yesNo.length !== 8 || result.quint.length !== 4) {
-    throw new Error("[Tarot] verdict 返回结构不可用（应含八法 + 四口径精华牌）");
+    console.error("[Tarot] verdict 返回结构不可用（应含八法 + 四口径精华牌）");
+    throw new Error("塔罗定局结果暂未生成，请稍后重试");
   }
   return result as TarotVerdictBundle;
 }
@@ -238,10 +249,10 @@ export interface TarotTimingResult {
 
 export async function fetchTarotTiming(request: TarotTimingRequest): Promise<TarotTimingResult> {
   if (typeof request.seed !== "string" || !request.seed) {
-    throw new Error("[Tarot] timing 需要 seed");
+    throw new Error("请先完成抽牌后再进行应期计时");
   }
   if (!supportsTimingFineGrained(request.deckId)) {
-    throw new Error(`[Tarot] timing 不支持该牌组：${request.deckId}`);
+    throw new Error("当前牌组暂不支持应期计时");
   }
   const result = unwrapResult<Partial<TarotTimingResult>>(
     await requestTarotNative("tarot/timing", {
@@ -255,11 +266,13 @@ export async function fetchTarotTiming(request: TarotTimingRequest): Promise<Tar
   if (!Array.isArray(result?.lines) || typeof result.method !== "string"
     || result.seed !== request.seed || result.deckId !== request.deckId
     || result.spreadType !== request.spreadType) {
-    throw new Error("[Tarot] timing 返回结构不可用（种子/牌组/牌阵或 lines 不符）");
+    console.error("[Tarot] timing 返回结构不可用（种子/牌组/牌阵或 lines 不符）");
+    throw new Error("塔罗应期计时暂未生成，请稍后重试");
   }
   if (typeof request.settings.timingMethod === "string"
     && result.method !== request.settings.timingMethod) {
-    throw new Error("[Tarot] timing 返回的计时法与请求不符");
+    console.error("[Tarot] timing 返回的计时法与请求不符");
+    throw new Error("塔罗应期计时与所选方式不一致，请重试");
   }
   return result as TarotTimingResult;
 }
@@ -313,10 +326,10 @@ export async function fetchTarotOpeningOfKey(
   request: TarotOpeningRequest,
 ): Promise<TarotOpeningResult | TarotOpeningSourceError> {
   if (!supportsOpeningOfKeyFineGrained(request.deckId)) {
-    throw new Error(`[Tarot] opening-of-key 仅支持 Golden Dawn / Thoth：${request.deckId}`);
+    throw new Error("当前牌组暂不支持开钥推演");
   }
   if (typeof request.seed !== "string" || !request.seed) {
-    throw new Error("[Tarot] opening-of-key 需要 seed");
+    throw new Error("请先完成抽牌后再进行开钥推演");
   }
   const result = unwrapResult<TarotOpeningResult | TarotOpeningSourceError>(
     await requestTarotNative("tarot/opening-of-key", {
@@ -329,20 +342,24 @@ export async function fetchTarotOpeningOfKey(
     "tarot/opening-of-key",
   );
   if (!result || typeof result !== "object") {
-    throw new Error("[Tarot] opening-of-key 返回结构不可用");
+    console.error("[Tarot] opening-of-key 返回结构不可用");
+    throw new Error("塔罗开钥结果暂未生成，请稍后重试");
   }
   if ("error" in result) {
     if (typeof result.error !== "string" || !result.error) {
-      throw new Error("[Tarot] opening-of-key 返回结构不可用（error 为空）");
+      console.error("[Tarot] opening-of-key 返回结构不可用（error 为空）");
+      throw new Error("塔罗开钥结果暂未生成，请稍后重试");
     }
     // 原版对「未选指示牌 / 牌组不含指示牌」返回合法 error 对象，不是传输失败。
     return result;
   }
   if (!Array.isArray(result.operations) || !result.op5 || typeof result.op5.summary !== "string") {
-    throw new Error("[Tarot] opening-of-key 返回结构不可用（缺 operations/op5）");
+    console.error("[Tarot] opening-of-key 返回结构不可用（缺 operations/op5）");
+    throw new Error("塔罗开钥结果暂未生成，请稍后重试");
   }
   if (request.sigId !== null && result.sigId !== request.sigId) {
-    throw new Error("[Tarot] opening-of-key 返回的指示牌与请求不符");
+    console.error("[Tarot] opening-of-key 返回的指示牌与请求不符");
+    throw new Error("塔罗开钥指示牌与当前选择不一致，请重试");
   }
   return result;
 }

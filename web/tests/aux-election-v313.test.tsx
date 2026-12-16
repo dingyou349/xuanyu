@@ -16,7 +16,7 @@ vi.mock("../src/platform/election", async (importOriginal) => {
   return { ...actual, fetchElectionPdHits, runElection: (...args: any[]) => { runElectionSpy(...args); return (actual.runElection as any)(...args); },
     runElectionScan: (...args: Parameters<typeof actual.runElectionScan>) => { const pending = actual.runElectionScan(...args); scanPromises.push(pending); return pending; } };
 });
-vi.mock("../src/renderers/AstroWheel", () => ({
+vi.mock("../src/renderers/astro/AstroWheel", () => ({
   AstroWheel: ({ chartData, settings }: any) => <div aria-label="择日星盘" data-ring-style={settings?.ringStyle}>{chartData?.result?.marker || chartData?.result?.params?.time}</div>,
 }));
 vi.mock("../src/components/CityPickerModal", async original => {
@@ -68,7 +68,7 @@ describe("辅盘择日 · 参考端时间和判读", () => {
     expect(workbench).toHaveAttribute("data-workbench-columns", "standard");
     expect(workbench?.children).toHaveLength(3);
     expect(workbench?.children[0]).toHaveAttribute("aria-label", "择日设置");
-    expect(workbench?.children[1]).toHaveAttribute("aria-label", "择日盘面");
+    expect(workbench?.children[1]?.querySelector('[aria-label="择日盘面"]') ?? workbench?.children[1]).toHaveAttribute("aria-label", "择日盘面");
     expect(workbench?.children[2]).toHaveAttribute("aria-label", "择日判读");
     expect(wheel.closest('[data-workbench-canvas="square"]')).toBeInTheDocument();
     expect(workbench?.children[2]).not.toHaveTextContent(/取数完整性|selfDignity\/dignities/);
@@ -160,19 +160,21 @@ describe("辅盘择日 · 参考端时间和判读", () => {
     expect(within(details).queryByRole("button", { name: /用此刻/ })).not.toBeInTheDocument();
   });
 
-  it("流派口径可通过键盘折叠并恢复设置", async () => {
+  it("流派口径默认折叠，可通过键盘展开、折叠并恢复设置", async () => {
     panel(); await screen.findByLabelText("择日星盘");
     const toggle = screen.getByRole("button", { name: "流派口径" });
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
-    fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("combobox", { name: "界系（判读层）" })).not.toBeInTheDocument();
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("combobox", { name: "界系（判读层）" })).toBeEnabled();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("combobox", { name: "界系（判读层）" })).not.toBeInTheDocument();
   });
   it("流派口径支持键盘选取数值零并把焦点送回选择器", async () => {
     panel(); await screen.findByLabelText("择日星盘");
+    fireEvent.click(screen.getByRole("button", { name: "流派口径" }));
     const control = screen.getByRole("combobox", { name: "界系（判读层）" });
     control.focus();
     fireEvent.keyDown(control, { key: "ArrowDown" });
@@ -284,6 +286,7 @@ describe("辅盘择日 · 参考端时间和判读", () => {
   it("全部流派口径和宫制/黄道可操作，数字零作为显式覆盖传入判读", async () => {
     panel();
     await screen.findByLabelText("择日星盘");
+    fireEvent.click(screen.getByRole("button", { name: "流派口径" }));
     const scope = screen.getByLabelText("流派口径");
     expect(within(scope).getAllByRole("combobox")).toHaveLength(13);
     await choose("界系（判读层）", "埃及界");
@@ -373,6 +376,7 @@ describe("辅盘择日 · 参考端时间和判读", () => {
     fireEvent.click(screen.getByRole("tab", { name: "合参" }));
     fireEvent.click(screen.getByRole("button", { name: "拉主限命中" }));
     expect(fetchElectionPdHits).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "流派口径" }));
     await choose("主限时间钥匙", "0°59′08″（日均行）");
     await act(async () => finish([{ date: "2026-11-01", deltaDays: -2, significator: "旧星", promissor: "旧命中" }]));
     expect(screen.queryByText(/旧命中/)).toBeNull();
@@ -465,6 +469,7 @@ describe("辅盘择日 · 参考端时间和判读", () => {
   it("流派口径和盘面参数跨重新进入保留，婚点视角不作为默认值保存", async () => {
     const view = panel();
     await screen.findByLabelText("择日星盘");
+    fireEvent.click(screen.getByRole("button", { name: "流派口径" }));
     await choose("界系（判读层）", "埃及界");
     await choose("婚点视角", "女方");
     await choose("择日宫制", /Alcabitus/);
@@ -504,6 +509,7 @@ describe("辅盘择日 · 参考端时间和判读", () => {
     await screen.findByLabelText("择日星盘");
     await choose("择日用事类型", "买卖交易");
     await choose("择日买卖方向", "购入");
+    fireEvent.click(screen.getByRole("button", { name: "流派口径" }));
     await choose("界系（判读层）", "埃及界");
     fireEvent.click(screen.getByRole("button", { name: "存为事件盘" }));
     const dialog = screen.getByRole("dialog", { name: "存为事件盘" });
@@ -545,6 +551,7 @@ describe("辅盘择日 · 参考端时间和判读", () => {
     expect(screen.queryByLabelText("择日择优扫描")).not.toBeInTheDocument();
     fireEvent.click(within(screen.getByLabelText("择日设置")).getByRole("button", { name: "本日逐时择优" }));
     await waitFor(() => expect(screen.getAllByRole("button", { name: /用此刻/ })).toHaveLength(17), { timeout: 10000 });
+    fireEvent.click(screen.getByRole("button", { name: "流派口径" }));
     await choose("界系（判读层）", "埃及界");
     expect(screen.queryByLabelText("择日择优扫描")).not.toBeInTheDocument();
   }, 20000);

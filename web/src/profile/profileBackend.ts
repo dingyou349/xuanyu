@@ -9,10 +9,10 @@ import {
   withProfileStorageLock,
 } from "./profileManager";
 
-const LINK_KEY = "horosa.profiles.sqliteLinked.v1";
-const LAST_ID_KEY = "horosa.profiles.sqliteIdentity.v2";
-const BASE_PREFIX = "horosa.profiles.sqliteBaseline.v2:";
-const PENDING_KEY = "horosa.profiles.pendingSync.v2";
+const LINK_KEY = "xuanyu.profiles.sqliteLinked.v1";
+const LAST_ID_KEY = "xuanyu.profiles.sqliteIdentity.v2";
+const BASE_PREFIX = "xuanyu.profiles.sqliteBaseline.v2:";
+const PENDING_KEY = "xuanyu.profiles.pendingSync.v2";
 
 type PendingProfiles = { identity: string | null; base: UserProfile[] | null; local: UserProfile[] };
 let linked = false;
@@ -25,7 +25,7 @@ let lastError: string | null = null;
 
 function report(detail: Record<string, unknown>): void {
   if (typeof window === "undefined") return;
-  try { window.dispatchEvent(new CustomEvent("horosa:profile-storage", { detail })); } catch {}
+  try { window.dispatchEvent(new CustomEvent("xuanyu:profile-storage", { detail })); } catch {}
 }
 
 function storage(): Storage {
@@ -50,7 +50,7 @@ function readBaseline(identity: string): UserProfile[] | null {
   const raw = storage().getItem(BASE_PREFIX + identity);
   if (!raw) return null;
   try { return profilesFrom(JSON.parse(raw)); }
-  catch { throw new Error("上次同步记录无法读取，已保留浏览器及数据库资料"); }
+  catch { throw new Error("上次同步记录无法读取，已保留浏览器及本机档案库资料"); }
 }
 
 function readPending(): PendingProfiles | null {
@@ -78,6 +78,8 @@ function comparable(profile: UserProfile | undefined): string | null {
     cityName: profile.cityName ?? "",
     isDst: profile.isDst ?? false,
     notes: profile.notes ?? "",
+    pinned: profile.pinned ?? false,
+    lastUsedAt: profile.lastUsedAt ?? null,
   });
 }
 function sameProfiles(left: UserProfile[], right: UserProfile[]): boolean {
@@ -98,7 +100,7 @@ function mergeProfiles(base: UserProfile[], local: UserProfile[], remote: UserPr
     let chosen: UserProfile | undefined;
     if (l === b) chosen = there;
     else if (r === b || l === r) chosen = here;
-    else throw new Error("浏览器与本机数据库的生辰档案存在冲突，两份资料已保留，未自动覆盖");
+    else throw new Error("浏览器与本机档案库的生辰档案存在冲突，两份资料已保留，未自动覆盖");
     if (chosen) merged.set(id, chosen);
   }
 
@@ -106,7 +108,7 @@ function mergeProfiles(base: UserProfile[], local: UserProfile[], remote: UserPr
   const order = (rows: UserProfile[]) => rows.filter((p) => shared.has(p.id)).map((p) => p.id).join("\u0000");
   const originalOrder = order(base), localOrder = order(local), remoteOrder = order(remote);
   if (localOrder !== originalOrder && remoteOrder !== originalOrder && localOrder !== remoteOrder) {
-    throw new Error("浏览器与本机数据库的档案顺序均已更改，未自动覆盖");
+    throw new Error("浏览器与本机档案库的档案顺序均已更改，未自动覆盖");
   }
   const primary = localOrder !== originalOrder ? local : remote;
   const ordered: UserProfile[] = [];
@@ -121,11 +123,11 @@ function mergeProfiles(base: UserProfile[], local: UserProfile[], remote: UserPr
 
 const PROFILE_FIELDS = new Set([
   "id", "name", "gender", "category", "date", "time", "zone", "longitude", "latitude",
-  "cityName", "isDst", "notes", "createdAt", "updatedAt",
+  "cityName", "isDst", "notes", "pinned", "lastUsedAt", "createdAt", "updatedAt",
 ]);
 function ensureRepresentable(profiles: UserProfile[]): void {
-  if (profiles.some((p) => Object.keys(p).some((key) => !PROFILE_FIELDS.has(key) && (p as any)[key] !== undefined))) {
-    throw new Error("浏览器档案含数据库无法保存的额外字段，已保留原资料，未自动同步");
+  if (profiles.some((p) => Object.entries(p).some(([key, value]) => !PROFILE_FIELDS.has(key) && value !== undefined))) {
+    throw new Error("浏览器档案含本机档案库暂不支持的附加信息，已保留原资料，未自动同步");
   }
 }
 
@@ -142,7 +144,7 @@ function recordPending(profiles: UserProfile[], savedLocally: boolean): void {
     const identity = linkedIdentity ?? store.getItem(LAST_ID_KEY);
     const prior = readPending();
     if (prior?.identity && identity && prior.identity !== identity) {
-      throw new Error("待同步资料属于另一本机数据库，已保留原记录，未自动切换");
+      throw new Error("待同步资料属于另一本机档案库，已保留原记录，未自动切换");
     }
     const base = prior?.base ?? (identity ? readBaseline(identity) : null);
     store.setItem(PENDING_KEY, JSON.stringify({ identity, base, local: profiles } satisfies PendingProfiles));
@@ -157,7 +159,7 @@ async function synchronize(identity: string, signal: AbortSignal): Promise<void>
   const previousIdentity = store.getItem(LAST_ID_KEY);
   const pending = readPending();
   if ((previousIdentity && previousIdentity !== identity) || (pending?.identity && pending.identity !== identity)) {
-    throw new Error("检测到不同的本机数据库；浏览器原资料仍保留，未自动覆盖或迁移");
+    throw new Error("检测到不同的本机档案库；浏览器原资料仍保留，未自动覆盖或迁移");
   }
   const remote = profilesFrom(await localServiceRequest("/profiles", "GET", undefined, signal));
   const initialCache = getProfilesForSync();
@@ -168,7 +170,7 @@ async function synchronize(identity: string, signal: AbortSignal): Promise<void>
   // Old releases did not keep a baseline. A difference might be an offline
   // edit or deletion, so neither side may be assumed to be newer.
   if (!base && wasLinked && !sameProfiles(local, remote)) {
-    throw new Error("无法判断旧版浏览器与数据库资料的修改顺序，两份资料已保留，未自动覆盖");
+    throw new Error("无法判断旧版浏览器与本机档案库资料的修改顺序，两份资料已保留，未自动覆盖");
   }
   const merged = mergeProfiles(base ?? [], local, remote);
   ensureRepresentable(merged);
@@ -183,7 +185,7 @@ async function synchronize(identity: string, signal: AbortSignal): Promise<void>
       }, signal));
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 404) {
-        throw new Error("本机服务尚不支持安全同步；请重启升级后的服务，浏览器资料仍保留");
+        throw new Error("请重启客户端完成版本更新后再同步档案，浏览器资料已保留");
       }
       throw failure;
     }
@@ -211,10 +213,7 @@ async function synchronize(identity: string, signal: AbortSignal): Promise<void>
 async function lockedSynchronize(identity: string): Promise<void> {
   // A stalled service must not hold up profile edits in every tab indefinitely.
   await withProfileStorageLock(async () => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
-    try { await synchronize(identity, controller.signal); }
-    finally { clearTimeout(timer); }
+    await synchronize(identity, AbortSignal.timeout(15000));
   }, true);
 }
 
@@ -224,7 +223,7 @@ function enqueueSync(identity: string): void {
     await lockedSynchronize(identity);
     lastError = null;
     report({ mode: "sqlite", synced: true });
-    window.dispatchEvent(new CustomEvent("horosa:profiles_changed"));
+    window.dispatchEvent(new CustomEvent("xuanyu:profiles_changed"));
   }).catch(rememberFailure);
 }
 
@@ -238,7 +237,7 @@ export function hydrateProfilesFromBackend(): Promise<boolean> {
       if (!(await probeLocalStorage())) {
         const store = storage();
         if (store.getItem(LINK_KEY) === "1") {
-          lastError = "本机数据库暂不可用；当前修改保存在浏览器，服务恢复后重新加载以安全同步";
+          lastError = "本机档案库暂不可用；当前修改已保存在浏览器，服务恢复后刷新页面即可同步";
           report({ mode: "indexeddb", synced: false, error: lastError });
         }
         return false;
@@ -249,7 +248,7 @@ export function hydrateProfilesFromBackend(): Promise<boolean> {
       linked = true;
       lastError = null;
       report({ mode: "sqlite", linked: true, synced: true });
-      if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("horosa:profiles_changed"));
+      if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("xuanyu:profiles_changed"));
       if (readPending()) enqueueSync(identity);
       return true;
     } catch (failure) {
@@ -261,7 +260,7 @@ export function hydrateProfilesFromBackend(): Promise<boolean> {
   return hydrationWork;
 }
 
-export function isProfileBackendLinked(): boolean { return linked; }
+function isProfileBackendLinked(): boolean { return linked; }
 export function getProfileBackendError(): string | null { return lastError; }
 export function flushProfilesToBackend(): void {
   if (linked && linkedIdentity) enqueueSync(linkedIdentity);

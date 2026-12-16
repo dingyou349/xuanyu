@@ -58,8 +58,8 @@ export {
   buildWuXingRelationSection,
   getBagua,
   BAGUA_LIST,
-  BAGUA_MAP,
-  BAGUA_SYMBOL,
+  
+  
   BAGUA_DETAIL,
   BAGUA_SANJIE_ORDER,
   POSITION_KEYS,
@@ -71,9 +71,9 @@ export {
   RIGHT_YAO_META,
   MATRIX_PANEL_META,
   FIVE_FRIEND_EXPLANATIONS,
-  safeText,
+  
   shortGuaName,
-  linePattern,
+  
   linePolarity,
   lineAdmit,
   lineVerb,
@@ -82,7 +82,7 @@ export {
   fiveFriendDynamicText,
   patternExplanation,
   fmtRise,
-  fmtPatternDetail,
+  
 };
 
 export const TONGSHEFA_ENGINE = "tongshefa-original-source";
@@ -97,12 +97,95 @@ export interface TongSheFaSelection {
   shaoyin: string;
 }
 
+export interface TongSheFaBagua {
+  key: string;
+  symbol: string;
+  cname: string;
+  name: string;
+  value: number[];
+}
+
+export interface TongSheFaGuaInfo {
+  name: string;
+  value?: number[];
+  house?: { name?: string; elem?: string };
+}
+
+export interface TongSheFaHex {
+  name?: string;
+  gua: TongSheFaGuaInfo;
+  upper?: TongSheFaBagua;
+  lower?: TongSheFaBagua;
+  lines: number[];
+}
+
+export interface TongSheFaLineInfo {
+  line?: number;
+  value?: number;
+  pattern: string;
+  branch?: string;
+  elem?: string;
+  kin?: string;
+  shiYing?: string;
+  ownRel?: string;
+}
+
+export interface TongSheFaPatternDetail {
+  from: number;
+  to: number;
+  branchPair?: string;
+  status: string;
+}
+
+export interface TongSheFaBigPattern {
+  type: string;
+  details?: TongSheFaPatternDetail[];
+}
+
+export interface TongSheFaRiseAttack {
+  from: number;
+  targets: number[];
+}
+
+export interface TongSheFaYaoChange {
+  line: number;
+  changed: boolean;
+}
+
+export interface TongSheFaModel {
+  selected: Record<string, string>;
+  taiyin: TongSheFaBagua;
+  taiyang: TongSheFaBagua;
+  shaoyang: TongSheFaBagua;
+  shaoyin: TongSheFaBagua;
+  baseLeft: TongSheFaHex;
+  baseRight: TongSheFaHex;
+  mutualLeft: TongSheFaHex;
+  mutualRight: TongSheFaHex;
+  oppositeLeft: TongSheFaHex;
+  oppositeRight: TongSheFaHex;
+  leftElem: string;
+  rightElem: string;
+  leftLines: TongSheFaLineInfo[];
+  rightLines: TongSheFaLineInfo[];
+  leftHouseLabel: string;
+  rightHouseLabel: string;
+  mainRelation: string;
+  mainRelationLabel: string;
+  leftBigPattern?: TongSheFaBigPattern | null;
+  rightBigPattern?: TongSheFaBigPattern | null;
+  leftRise?: TongSheFaRiseAttack[];
+  rightRise?: TongSheFaRiseAttack[];
+  yaoChanges: TongSheFaYaoChange[];
+  baguaPicked: TongSheFaBagua[];
+}
+
 export type TongSheFaComputation =
   | {
       ok: true;
       engine: typeof TONGSHEFA_ENGINE;
       selection: TongSheFaSelection;
-      model: any;
+      model: TongSheFaModel;
       snapshot: string;
       shiYing: string[];
       wuXing: string[];
@@ -121,12 +204,15 @@ export function normalizeTongSheFaSelection(raw: unknown): TongSheFaSelection {
   return normalizeSelection(raw) as TongSheFaSelection;
 }
 
+const isRec = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
 /** 统摄盘校验（fail-closed 守卫）：缺盘/六爻不足/卦名缺失时返回明确原因，否则 null。 */
-export function validateTongSheFaModel(model: any): string | null {
-  if (!model || typeof model !== "object") return "统摄盘未生成（模型为空）";
+export function validateTongSheFaModel(model: unknown): string | null {
+  if (!isRec(model)) return "统摄盘未生成（模型为空）";
   for (const key of ["baseLeft", "baseRight", "mutualLeft", "mutualRight", "oppositeLeft", "oppositeRight"] as const) {
     const hex = model[key];
-    if (!hex || !hex.gua || !`${hex.gua.name || ""}`.trim()) return `统摄盘缺少 ${key} 的卦象`;
+    if (!isRec(hex) || !isRec(hex.gua) || !`${hex.gua.name || ""}`.trim()) return `统摄盘缺少 ${key} 的卦象`;
     if (!Array.isArray(hex.lines) || hex.lines.length !== 6) return `统摄盘 ${key} 六爻不足`;
   }
   if (!Array.isArray(model.leftLines) || model.leftLines.length !== 6) return "左卦六爻未取数";
@@ -138,7 +224,7 @@ export function validateTongSheFaModel(model: any): string | null {
 export function computeTongSheFa(raw?: unknown): TongSheFaComputation {
   const selection = normalizeTongSheFaSelection(raw);
   try {
-    const model = buildTongSheFaModel(selection);
+    const model = buildTongSheFaModel(selection) as TongSheFaModel;
     const invalid = validateTongSheFaModel(model);
     if (invalid) return { ok: false, engine: TONGSHEFA_ENGINE, reason: invalid };
     const snapshot = `${buildTongSheFaSnapshot(model) || ""}`.trim();

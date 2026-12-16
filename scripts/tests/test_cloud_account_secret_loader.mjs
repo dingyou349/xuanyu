@@ -6,7 +6,7 @@ import test from 'node:test';
 import { loadSecretFiles } from '../../deploy/cloud-account/secret-files.mjs';
 
 test('loads a protected file into the supplied process environment', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'horosa-secret-test-'));
+  const directory = await mkdtemp(join(tmpdir(), 'xuanyu-secret-test-'));
   try {
     const path = join(directory, 'secret');
     await writeFile(path, 'synthetic-secret\n');

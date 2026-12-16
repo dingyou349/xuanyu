@@ -1,7 +1,7 @@
 import React from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { SuZhanPanel } from "../src/renderers/SuZhanPanel";
+import { SuZhanPanel } from "../src/renderers/suzhan/SuZhanPanel";
 import { archiveRepository } from "../src/archive/repository";
 import { calculateChartNative, invokeRustBackend, isTauri } from "../src/platform/tauriBridge";
 import { Su28 } from "../src/platform/suzhan/Su28Helper.js";

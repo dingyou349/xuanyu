@@ -6,6 +6,7 @@ import {
   normalizeThemeTokens,
   ThemeDefinition,
 } from "../src/theme/themeConfig";
+import { resolveThemeCssToken } from "./helpers/cssThemeTokens";
 
 function getLuminance(hexColor: string): number {
   const hex = hexColor.replace("#", "");
@@ -30,16 +31,20 @@ describe("Theme Typography Harmony & Contrast Safety Guardian", () => {
     document.documentElement.style.cssText = "";
   });
 
-  it("ink theme injects semantic tokens and legacy aliases", () => {
+  it("ink theme binds Pure-CSS semantic tokens and legacy aliases", () => {
     applyThemeCssVariables("ink");
-    const style = document.documentElement.style;
+    const root = document.documentElement;
+    const style = root.style;
 
-    expect(style.getPropertyValue("--xy-text")).toBe("#EFE4D2");
-    expect(style.getPropertyValue("--xy-accent")).toBe("#E7BD75");
-    expect(style.getPropertyValue("--text-primary")).toBe("#EFE4D2");
-    expect(style.getPropertyValue("--text-secondary")).toBe("#D6C7B0");
-    expect(style.getPropertyValue("--text-tertiary")).toBe("#928B82");
-    expect(style.getPropertyValue("--text-gold")).toBe("#E7BD75");
+    expect(root.getAttribute("data-theme")).toBe("ink");
+    expect(root.getAttribute("data-horosa-appearance")).toBe("dark");
+    expect(style.getPropertyValue("--xy-text")).toBe("");
+    expect(resolveThemeCssToken(root, "--xy-text")).toBe(APP_THEMES.ink.colors.text);
+    expect(resolveThemeCssToken(root, "--xy-accent")).toBe(APP_THEMES.ink.colors.accent);
+    expect(resolveThemeCssToken(root, "--text-primary")).toBe(APP_THEMES.ink.colors.text);
+    expect(resolveThemeCssToken(root, "--text-secondary")).toBe(APP_THEMES.ink.colors.textSecondary);
+    expect(resolveThemeCssToken(root, "--text-tertiary")).toBe(APP_THEMES.ink.colors.textMuted);
+    expect(resolveThemeCssToken(root, "--text-gold")).toBe(APP_THEMES.ink.colors.accent);
     expect(style.getPropertyValue("color-scheme")).toBe("dark");
   });
 
@@ -50,8 +55,8 @@ describe("Theme Typography Harmony & Contrast Safety Guardian", () => {
     expect(getThemeTokens("ios26").meta.id).toBe("ink");
 
     const ink = getThemeTokens("ink");
-    expect(ink.brand.primary).toBe("#E7BD75");
-    expect(ink.text.textPrimary).toBe("#EFE4D2");
+    expect(ink.brand.primary).toBe(APP_THEMES.ink.colors.accent);
+    expect(ink.text.textPrimary).toBe(APP_THEMES.ink.colors.text);
 
     const paper = getThemeTokens("moonlit");
     expect(paper.meta.id).toBe("paper");

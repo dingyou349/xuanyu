@@ -1,9 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
-import { ZERI_C, ZeriTab } from "./zeriUi";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ZeriTab } from "./zeriUi";
 import { Tabs, TabsContent, TabsList } from "../../components/ui/tabs";
 import { WorkspaceChunk } from "../../components/WorkspaceChunk";
+import { DualPersonaStudioFrame } from "../../components/workbench/DualPersonaStudioFrame";
+import { StudioPlainInsightDeck } from "../../components/workbench/StudioPlainInsightDeck";
+import { buildZeriPlainModel } from "./zeriPlainInsights";
 import { ZERI_WORKBENCHES, zeriWorkbenchOf } from "./zeriWorkbenches";
 import type { ZeriAdoptPayload, ZeriPanelProps } from "./zeriPanelBits";
+import { chartOwnParams } from "./zeriTypes";
 
 /**
  * 「择日」主导航模块外壳（移动端等价物；原版 components/zeri/ZeriMain.js）。
@@ -42,10 +46,10 @@ export interface ZeriBoardProps extends ZeriPanelProps {
    * 宿主标准重算/重开回调（ModuleResults.onRecalculate）。「采用找局结果」把
    * 日期/时刻/时区/冻结经纬度并入 chart.params 后走既有链路；不传扫描判读结果。
    */
-  onRecalculate?: (updatedParams?: any, updatedName?: string) => void;
+  onRecalculate?: (updatedParams?: Record<string, unknown>, updatedName?: string) => void;
 }
 
-export function ZeriBoard({ chart, dateStr, timeStr, zone, initialTab, externalTabs = false, onRecalculate, onAdoptMoment }: ZeriBoardProps) {
+export function ZeriBoard({ chart, dateStr, timeStr, zone, referenceDate, initialTab, externalTabs = false, onRecalculate, onAdoptMoment }: ZeriBoardProps) {
   const requested = zeriWorkbenchOf(initialTab);
   const [tab, setTab] = useState(() => requested?.key ?? ZERI_WORKBENCHES[0].key);
 
@@ -71,40 +75,88 @@ export function ZeriBoard({ chart, dateStr, timeStr, zone, initialTab, externalT
   }, [onAdoptMoment, onRecalculate]);
 
   const Panel = (externalTabs ? active.Workspace ?? active.Panel : active.Panel)?.Component;
+  const delegatesStudioChrome = Boolean(externalTabs && active.Workspace && active.hasOwnStudioChrome);
   const activeContent = Panel ? (
-    <Panel chart={chart} dateStr={dateStr} timeStr={timeStr} zone={zone}
+    <Panel chart={chart} dateStr={dateStr} timeStr={timeStr} zone={zone} referenceDate={referenceDate}
       onAdoptMoment={onRecalculate || onAdoptMoment ? adoptMoment : undefined} />
   ) : <ZeriPendingPanel tab={active} />;
 
+  const chartParams = chartOwnParams(chart);
+  const placeLabel = String(chartParams.cityName || chartParams.place || "");
+  const zeriPlain = useMemo(
+    () => buildZeriPlainModel({
+      activeKey: active.key,
+      activeLabel: active.label,
+      dateStr: dateStr || referenceDate || (typeof chartParams.date === "string" ? chartParams.date : undefined),
+      timeStr: timeStr || (typeof chartParams.time === "string" ? chartParams.time : undefined),
+      zone: zone || (chartParams.zone != null ? String(chartParams.zone) : undefined),
+      place: placeLabel || undefined,
+    }),
+    [active.key, active.label, dateStr, referenceDate, timeStr, zone, chartParams.date, chartParams.time, chartParams.zone, placeLabel],
+  );
+
+  // Inner full studios (BaZi/ZiWei/QiMen/TaiYi/SanShi/QiZheng/Vedic) already mount their own
+  // StudioCommandBar + settings + live plain deck — render them directly to avoid double chrome.
+  if (delegatesStudioChrome) {
+    return (
+      <div className="zeri-board" data-zeri-chrome="delegated">
+        <div className="zeri-board-scroll">
+          <WorkspaceChunk label={active.label} loadingVariant="text">{activeContent}</WorkspaceChunk>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="zeri-board" style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0, background: "var(--xy-bg)", color: ZERI_C.text }}>
-      <Tabs unstyled value={active.key} onValueChange={(value) => setTab(String(value))}
-        style={{ display: "flex", flexDirection: "column", flex: "1 1 auto", minHeight: 0 }}>
-      {!externalTabs && <TabsList unstyled activateOnFocus className="zeri-board-subtabs" aria-label="择日分册"
-        style={{
-          display: "flex", gap: 6, overflowX: "auto", padding: "8px 10px",
-          borderBottom: `1px solid ${ZERI_C.border}`, flexShrink: 0,
-        }}
-      >
-        {ZERI_WORKBENCHES.map((item) => (
-          <ZeriTab key={item.key} value={item.key} text={item.status === "ready" ? item.label : `${item.label}·尚未支持`} active={item.key === active.key} />
-        ))}
-      </TabsList>}
-      {externalTabs ? <div style={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto" }}>{activeContent}</div> :
-        ZERI_WORKBENCHES.map((item) => <TabsContent unstyled keepMounted key={item.key} value={item.key}
-          style={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto" }}>
-          {item.key === active.key && <WorkspaceChunk label={item.label} loadingVariant="text">{activeContent}</WorkspaceChunk>}
-        </TabsContent>)}
-      </Tabs>
-    </div>
+    <DualPersonaStudioFrame
+      studio="zeri"
+      title={externalTabs ? active.label : "多术择日"}
+      testId="zeri-dual-studio"
+      guideSummary={zeriPlain.model.guideLine}
+      commandCenter={
+        <span className="text-xs text-xy-text-secondary">{zeriPlain.model.headline}</span>
+      }
+      getSummaryText={() => zeriPlain.summaryText}
+      aiPrompt={zeriPlain.model.aiPrompts[0]?.prompt}
+      plainDeck={({ setViewMode }) => (
+        <StudioPlainInsightDeck
+          model={zeriPlain.model}
+          onSwitchToPro={() => setViewMode("pro")}
+          testId="zeri-plain-deck"
+        />
+      )}
+    >
+      <div className="zeri-board" data-zeri-chrome="frame">
+        <Tabs unstyled value={active.key} onValueChange={(value) => setTab(String(value))} className="zeri-board-tabs">
+          {!externalTabs && (
+            <TabsList variant="line" activateOnFocus className="zeri-board-subtabs" aria-label="择日分册">
+              {ZERI_WORKBENCHES.map((item) => (
+                <ZeriTab key={item.key} value={item.key} text={item.status === "ready" ? item.label : `${item.label}·尚未支持`} active={item.key === active.key} />
+              ))}
+            </TabsList>
+          )}
+          {externalTabs ? (
+            <div className="zeri-board-scroll">
+              <WorkspaceChunk label={active.label} loadingVariant="text">{activeContent}</WorkspaceChunk>
+            </div>
+          ) : (
+            ZERI_WORKBENCHES.map((item) => (
+              <TabsContent unstyled keepMounted key={item.key} value={item.key} className="zeri-board-scroll">
+                {item.key === active.key && <WorkspaceChunk label={item.label} loadingVariant="text">{activeContent}</WorkspaceChunk>}
+              </TabsContent>
+            ))
+          )}
+        </Tabs>
+      </div>
+    </DualPersonaStudioFrame>
   );
 }
 
 function ZeriPendingPanel({ tab }: { tab: { label: string } }) {
   return (
-    <div style={{ padding: 16 }}>
-      <div style={{ border: `1px dashed ${ZERI_C.border}`, borderRadius: 10, padding: "14px 16px" }}>
-        <div style={{ color: ZERI_C.accent, fontWeight: 700, marginBottom: 6 }}>{tab.label}：尚未支持</div>
+    <div className="zeri-pending-wrap">
+      <div className="zeri-pending-card">
+        <div className="zeri-pending-title">{tab.label}：尚未支持</div>
       </div>
     </div>
   );

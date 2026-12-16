@@ -1,7 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {act, renderHook, waitFor} from "@testing-library/react";
 import {syntheticIndia} from "./fixtures/syntheticNatalResponses";
-import {COMPLETE_MODULE_DIRECTORY} from "../src/components/moduleForm/completeModuleDirectory";
+import {COMPLETE_MODULE_DIRECTORY} from "../src/components/module-form/completeModuleDirectory";
 const mocks=vi.hoisted(()=>({publicApi:vi.fn(),nativeInvoke:vi.fn()}));
 vi.mock("../src/api",()=>({publicApi:mocks.publicApi}));
 vi.mock("@tauri-apps/api/core",()=>({invoke:mocks.nativeInvoke}));
@@ -11,7 +11,7 @@ import {techniqueCalculationErrorMessage} from "../src/utils/techniqueCalculatio
 const baziChart={
   kind:"bazi",name:"四柱八字",params:{date:"2003-11-28",time:"16:30:00",
     zone:"+08:00",latitude:28.66,longitude:121.42,gender:"female"},
-  coreVersion:"horosa-rust-core-0.3",calculatedAt:"2026-10-11T12:00:00Z",
+  coreVersion:"xuanyu-rust-core-0.3",calculatedAt:"2026-10-11T12:00:00Z",
   result:{fourColumns:[]},
 };
 function setup(previous:unknown=null) {

@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { chooseSelectOption } from "./helpers/select";
 
 const bridge = vi.hoisted(() => ({ invoke: vi.fn() }));
@@ -8,7 +8,7 @@ vi.mock("../src/platform/tauriBridge", () => ({
   invokeUniversalBackendRpc: bridge.invoke,
 }));
 
-import { TarotSpreadBoard } from "../src/renderers/TarotSpread";
+import { TarotSpreadBoard } from "../src/renderers/tarot/TarotSpread";
 import { TarotDailyCard } from "../src/renderers/tarot/TarotDailyCard";
 import { buildDailyCourse } from "../src/renderers/tarot/tarotDaily";
 import { cardMeaning } from "../src/renderers/tarot/engine/cardSchema.js";
@@ -21,6 +21,7 @@ import { StarqueMeanings, StarqueOpening, StarqueSpecialDraws } from "../src/ren
 import { TarotCardsStage } from "../src/renderers/tarot/TarotCardsStage";
 import { fitTarotGeometry, fitTarotGrid } from "../src/renderers/tarot/tarotSpreadLayout";
 import { collectMountedAiSnapshots } from "../src/ai/snapshotRegistry";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
 
 function response(endpoint: string, request: any) {
   const count = STARQUE_SPREADS[request.spreadType].count;
@@ -45,9 +46,10 @@ function response(endpoint: string, request: any) {
 
 beforeEach(() => {
   localStorage.clear();
+  writeStudioViewMode("tarot", "pro");
+  writeStudioPinnedSidebar("tarot", true);
   bridge.invoke.mockReset().mockImplementation(response);
 });
-afterEach(() => { cleanup(); localStorage.clear(); });
 
 describe("塔罗与当前参考端的输入行为", () => {
   it.each([
@@ -522,7 +524,7 @@ describe("历史档案升级", () => {
       reportPreview: "[牌阵综览]\n新报告", reading: { ...reading, spreadTitle: "三张" }, structured: {} } as any;
     expect(() => compareNativeTarotArchive(archive, result)).not.toThrow();
     expect(() => compareNativeTarotArchive(archive, { ...result, reading: { ...result.reading,
-      draws: [{ cardId: 1 }] } })).toThrow("不一致");
+      draws: [{ cardId: 1 }] } })).toThrow("历史记录校验异常，无法打开旧报告");
   });
 });
 

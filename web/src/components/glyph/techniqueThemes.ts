@@ -217,7 +217,7 @@ export function getTechniqueThemedStyle(
     return {
       background: "linear-gradient(135deg, rgba(212, 175, 55, 0.32) 0%, rgba(22, 17, 10, 0.95) 100%)",
       borderColor: "rgba(212, 175, 55, 0.5)",
-      color: "var(--gold-light)",
+      color: "var(--xy-accent-ink)",
       boxShadow: "0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2)",
     };
   }
@@ -233,7 +233,7 @@ export function getTechniqueThemedStyle(
     return {
       background: "linear-gradient(135deg, rgba(212, 175, 55, 0.28) 0%, rgba(20, 16, 10, 0.95) 100%)",
       borderColor: "rgba(212, 175, 55, 0.45)",
-      color: "var(--gold-light)",
+      color: "var(--xy-accent-ink)",
       boxShadow: "0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15)",
     };
   }

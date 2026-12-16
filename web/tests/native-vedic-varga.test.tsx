@@ -28,6 +28,7 @@ vi.mock("../src/renderers/vedic/VedicEastChart", () => ({
 }));
 
 import { VedicStudio } from "../src/renderers/vedic/VedicStudio";
+import { enterVedicProMode } from "./helpers/vedic";
 
 describe("VedicStudio uses native varga and parameters", () => {
   it("recalculates D9 natively without displaying synthetic planetary coordinates", () => {
@@ -41,6 +42,7 @@ describe("VedicStudio uses native varga and parameters", () => {
     expect(screen.getByLabelText("当前印占盘面")).toHaveTextContent("D1");
     expect(screen.getByTestId("chart-geometry")).toHaveTextContent("10.42");
     expect(screen.getByLabelText("当前印占盘面")).toHaveTextContent("D1");
+    enterVedicProMode(true);
     fireEvent.click(screen.getByText("Select D9"));
     expect(onRecalculate).toHaveBeenCalledWith(expect.objectContaining({ chartnum: 9 }));
     expect(screen.getByTestId("chart-geometry")).toHaveAttribute("data-varga", "1");
@@ -62,6 +64,7 @@ describe("VedicStudio uses native varga and parameters", () => {
       result={{ params: { chartnum: 1 }, chart: { objects: [] } }}
       onRecalculate={onRecalculate}
     />);
+    enterVedicProMode(true);
     fireEvent.click(screen.getByText("Select Raman"));
     expect(onRecalculate).toHaveBeenCalledWith(expect.objectContaining({
       indiaAyanamsa: "raman", date: "2026-10-10",

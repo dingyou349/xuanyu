@@ -85,12 +85,6 @@ const ROSTER: [(&str, &str, &str, f64); 67] = [
     ("Skat", "羽林军二六", "Skat,deAqr", 3.28),
 ];
 
-const OBJECTS: [&str; 27] = [
-    "Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto",
-    "Chiron", "North Node", "South Node", "Syzygy", "Pars Fortuna", "Dark Moon", "Purple Clouds",
-    "Pholus", "Ceres", "Pallas", "Juno", "Vesta", "Intp_Apog", "Intp_Perg", "MoonSun",
-    "SaturnMars", "JupiterVenus",
-];
 // `const.LIST_ANGLES` = [Asc, MC, Desc, IC]（金标 `stars` 末两组顺序为 MC,Desc 即此序）。
 const ANGLES: [&str; 4] = ["Asc", "MC", "Desc", "IC"];
 
@@ -165,19 +159,19 @@ pub fn build(base: &PerChart) -> Result<(Value, Value, Value), String> {
     let chart = base.chart();
     let q = base.params();
     let jd = chart["chart"]["date"]["jd"].as_f64().ok_or("fixed_stars: 缺儒略日")?;
-    let sidereal = horosa_ephe::chart_parameters::is_sidereal(q);
+    let sidereal = xuanyu_ephe::chart_parameters::is_sidereal(q);
     // 恒星黄道：旧核心走 `swe_set_sid_mode` + `flags|SEFLG_SIDEREAL`（`flatlib/ephem/swe.py:40`
     // `SEFLG_SIDEREAL = 64*1024`、`:188 setSiderealContext`），**不是**对黄经减 ayanamsa。
-    let (_, sid_mode) = horosa_ephe::chart_parameters::ayanamsa(q);
-    let session = horosa_ephe::EphemerisSession::new(if sidereal {
+    let (_, sid_mode) = xuanyu_ephe::chart_parameters::ayanamsa(q);
+    let session = xuanyu_ephe::EphemerisSession::new(if sidereal {
         Some(sid_mode)
     } else {
         None
     })
     .map_err(|e| format!("fixed_stars: 星历会话 {e}"))?;
-    let mut flags = horosa_ephe::SWIEPH | horosa_ephe::SPEED;
+    let mut flags = xuanyu_ephe::SWIEPH | xuanyu_ephe::SPEED;
     if sidereal {
-        flags |= horosa_ephe::SIDEREAL;
+        flags |= xuanyu_ephe::SIDEREAL;
     }
     let tropical_offset = if sidereal { session.apparent_ayanamsa(jd, flags)? } else { 0.0 };
     let lat = chart["chart"]["geo"]["lat"].as_f64().unwrap_or(0.0);
@@ -191,7 +185,7 @@ pub fn build(base: &PerChart) -> Result<(Value, Value, Value), String> {
     // `PerChart.self.year` honors every ad != 1 as BCE, including ad=0.
     // Use the same effective historical year as the chart itself for the
     // source's START_WEI/START_GUI year-dependent RA adjustments.
-    let year = horosa_ephe::chart_parameters::chart_time(q)
+    let year = xuanyu_ephe::chart_parameters::chart_time(q)
         .map(|time| time.year)
         .unwrap_or(2000);
 
@@ -201,16 +195,12 @@ pub fn build(base: &PerChart) -> Result<(Value, Value, Value), String> {
         if unique.contains_key(id) {
             continue;
         }
-        let mut pos = session.fixed_star(jd, id, flags).map_err(|e| format!("{id}: {e}"))?;
-        // 赤道坐标使用本日真春分点；恒星黄道标志只用于黄经，不用于赤道坐标。
-        let eq = session
-            .fixed_star(jd, id, (flags & !horosa_ephe::SIDEREAL) | horosa_ephe::EQUATORIAL)
-            .map_err(|e| format!("{id} eq: {e}"))?;
+        let (mut pos, eq) = session.flatlib_star_coordinates(jd, id, flags).map_err(|e| format!("{id}: {e}"))?;
         let hor = session.horizontal(jd, lon, lat, 150.0, norm(pos[0] + tropical_offset), pos[1]);
         // The southern display rotates longitude only after the physical
         // horizontal coordinates have been calculated.
         pos[0] = norm(pos[0] + if south { 180.0 } else { 0.0 });
-        let (sign, signlon) = horosa_western::astro_engine::get_sign_name(pos[0]);
+        let (sign, signlon) = xuanyu_western::astro_engine::get_sign_name(pos[0]);
         // `fixedStars`(67) **不套** ±0.004（金标实测 Algenib ra == Swiss 原值）。
         let ra = eq[0];
         unique.insert(
@@ -236,21 +226,18 @@ pub fn build(base: &PerChart) -> Result<(Value, Value, Value), String> {
 
     // `stars`：逐体在 orb 内的恒星组。
     let objects = chart["chart"]["objects"].as_array().ok_or("fixed_stars: 无 objects")?;
-    let requested = q.get("objlists").and_then(Value::as_array);
-    let selected: Vec<&str> = match requested {
-        Some(ids) => ids.iter().filter_map(Value::as_str).collect(),
-        None => OBJECTS.to_vec(),
-    };
-    let traditional = truthy(q.get("tradition"));
-    let mut items: Vec<&str> = if traditional {
-        vec!["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
+    let mut items = if truthy(q.get("tradition")) {
+        ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
+            .into_iter()
+            .map(str::to_owned)
+            .collect()
     } else {
-        selected
+        base.objlists()
     };
-    items.extend_from_slice(&ANGLES);
+    items.extend(ANGLES.into_iter().map(str::to_owned));
     let mut rows: Vec<Value> = Vec::new();
     for id in items {
-        let Some(point) = objects.iter().find(|o| o["id"] == id) else { continue };
+        let Some(point) = objects.iter().find(|o| o["id"] == id.as_str()) else { continue };
         let Some(plon) = point["lon"].as_f64() else { continue };
         let mut contacts: Vec<Value> = Vec::new();
         let mut seen: std::collections::HashSet<&str> = std::collections::HashSet::new();
@@ -280,14 +267,11 @@ pub fn build(base: &PerChart) -> Result<(Value, Value, Value), String> {
         .collect();
     let mut su28: Vec<Value> = Vec::new();
     for (i, anchor) in crate::su28::SU28_ANCHOR.iter().enumerate() {
-        let Ok(mut pos) = session.fixed_star(jd, anchor, flags) else { continue };
+        let Ok((mut pos, eq)) = session.flatlib_star_coordinates(jd, anchor, flags) else { continue };
         // decl/azimuth/altitude 继续用 Swiss（金标与 Swiss 逐位相等）；RA 单独走 flatlib 复刻。
-        let Ok(eq) = session.fixed_star(jd, anchor, (flags & !horosa_ephe::SIDEREAL) | horosa_ephe::EQUATORIAL) else {
-            continue;
-        };
         let hor = session.horizontal(jd, lon, lat, 150.0, norm(pos[0] + tropical_offset), pos[1]);
         pos[0] = norm(pos[0] + if south { 180.0 } else { 0.0 });
-        let (sign, signlon) = horosa_western::astro_engine::get_sign_name(pos[0]);
+        let (sign, signlon) = xuanyu_western::astro_engine::get_sign_name(pos[0]);
         // mag：先查 67 项源表；查不到（多数 28 宿锚点不在 roster 内）走 Swiss `fixstar_mag` 源表。
         // 金标第二元素 = **锚点常量本身**（如 ",zeAnd"），不是 Swiss 解析名。
         // mag 口径（金标实测）：ROSTER 命中用源表字符串（如 "Alpheratz,alAnd"）；
@@ -327,7 +311,7 @@ pub fn build(base: &PerChart) -> Result<(Value, Value, Value), String> {
 
 /// PerChart's northern-dipper and polar-star fields share the derived-chart implementation.
 pub fn beidou_beiji(base: &PerChart) -> Result<(Value, Value), String> {
-    horosa_western::perchart_polar_stars::calculate(base.chart(), base.params())
+    xuanyu_western::perchart_polar_stars::calculate(base.chart(), base.params())
 }
 
 /// Share the same chart's prior fixed-star calculations with the polar lists.
@@ -335,12 +319,12 @@ pub(crate) fn beidou_beiji_with_fixed_stars(base: &PerChart, rows: &Value) -> Re
     // The two existing paths have different coercion rules for unusual
     // southchart values. Reuse only when they agree on the display frame.
     let value = base.params().get("southchart");
-    let same_south = truthy(value) == horosa_western::western_objects::source_truthy(value);
+    let same_south = truthy(value) == xuanyu_western::western_objects::source_truthy(value);
     let cache = if same_south {
-        horosa_western::perchart_polar_stars::PolarStarSourceCache::from_fixed_stars(
+        xuanyu_western::perchart_polar_stars::PolarStarSourceCache::from_fixed_stars(
             base.chart(), base.params(), rows)
     } else { None };
-    horosa_western::perchart_polar_stars::calculate_with_cache(base.chart(), base.params(), cache.as_ref())
+    xuanyu_western::perchart_polar_stars::calculate_with_cache(base.chart(), base.params(), cache.as_ref())
 }
 
 /// 该锚点是否在 67 项 ROSTER 内（诊断用：决定 mag 来源）。

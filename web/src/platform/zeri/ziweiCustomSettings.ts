@@ -1,6 +1,6 @@
 export const ZIWEI_SIHUA_CUSTOM_STORAGE_KEY = 'ziweiSihuaCustom';
 export const ZIWEI_BRIGHTNESS_CUSTOM_STORAGE_KEY = 'ziweiBrightnessCustom';
-export const ZIWEI_CUSTOM_SETTINGS_EVENT = 'horosa:ziwei-custom-settings-changed';
+export const ZIWEI_CUSTOM_SETTINGS_EVENT = 'xuanyu:ziwei-custom-settings-changed';
 
 /** Custom local tables can affect either purple-star mount, independently of the saved source. */
 export function ziweiCustomSettingsFingerprint(keys: string[]) {

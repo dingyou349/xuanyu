@@ -6,10 +6,11 @@ import { huangliZeriSchemeStore } from "../../platform/zeri/schemeStore.js";
 import { buildHuangliDay } from "../../platform/calendar/huangliDay.js";
 import { ConditionBuilder } from "./ConditionBuilder";
 import { HuangliDayPopup } from "./HuangliDayPopup";
-import { ZeriScanWorkbench, type ZeriScanRow } from "./ZeriScanWorkbench";
+import { ZeriScanWorkbench, type ZeriScanRow, type ZeriSnapshotBuilderInput } from "./ZeriScanWorkbench";
 import { ZERI_CONDITION_REGISTRIES, type ZeriUiNode } from "./zeriRegistries";
-import { ZERI_C, ZeriKV, ZeriNotFetched, ZeriSection } from "./zeriUi";
+import { ZERI_C, ZeriKV, ZeriNotFetched, ZeriPreviewBanner, ZeriSection } from "./zeriUi";
 import { notFetchedLine, parseZeriDate, useZeriAiSnapshot, useZeriConditionTree, zeriPreviewTime, type ZeriPanelProps } from "./zeriPanelBits";
+import type { ZeriExplainNode, ZeriExplainResult, ZeriHuangliDay } from "./zeriTypes";
 
 /**
  * 黄历择日分册（原版 HuangliZeriMain + HuangliZeriWorkbench 的移动端等价物）。
@@ -33,19 +34,19 @@ export function HuangliZeriPanel(props: ZeriPanelProps & { compact?: boolean; on
     [previewMoment, props.dateStr],
   );
 
-  const day = useMemo(() => {
+  const day = useMemo<ZeriHuangliDay | null>(() => {
     if (!date) return null;
     try {
-      return buildHuangliDay(date.y, date.m, date.d, 12);
+      return (buildHuangliDay(date.y, date.m, date.d, 12) as ZeriHuangliDay | null) ?? null;
     } catch {
       return null;
     }
   }, [date?.y, date?.m, date?.d]);
 
-  const explain = useMemo(() => {
+  const explain = useMemo<ZeriExplainResult | null>(() => {
     if (!date || !outcome.ok) return null;
     try {
-      return HLSE.explainHuangliAt({ tree: outcome.compiled as any, t: `${date.y}-${String(date.m).padStart(2, "0")}-${String(date.d).padStart(2, "0")}` });
+      return (HLSE.explainHuangliAt({ tree: outcome.compiled, t: `${date.y}-${String(date.m).padStart(2, "0")}-${String(date.d).padStart(2, "0")}` }) as ZeriExplainResult | null) ?? null;
     } catch {
       return null;
     }
@@ -58,15 +59,14 @@ export function HuangliZeriPanel(props: ZeriPanelProps & { compact?: boolean; on
       lines.push(`预览来源：找局结果行 ${previewMoment}（本面板内预览，未回写宿主）`);
     }
     if (day) {
-      const d: any = day;
-      lines.push(`公历：${d.solar?.ymd || ""}（周${d.solar?.week || ""}）`);
-      lines.push(`农历：${d.lunar?.text || ""}　年${d.lunar?.yearGZ || ""} 月${d.lunar?.monthGZ || ""} 日${d.lunar?.dayGZ || ""}`);
-      lines.push(`建除：${d.jianchu?.name || ""}　值宿：${d.xiu?.name || ""}（${d.xiu?.xiang || ""}）　黄黑道：${d.tianshen?.type || ""}(${d.tianshen?.name || ""})`);
-      lines.push(`宜：${(d.yi || []).join("、") || "—"}`);
-      lines.push(`忌：${(d.ji || []).join("、") || "—"}`);
-      lines.push(`冲煞：${d.chong?.desc || ""} 煞${d.chong?.sha || ""}　彭祖百忌：${d.pengzu?.gan || ""}${d.pengzu?.zhi || ""}`);
-      lines.push(`吉神：${(d.jishen || []).join("、") || "—"}　凶煞：${(d.xiongsha || []).join("、") || "—"}`);
-      lines.push(`六曜：${d.liuyao || ""}　月相：${d.yuexiang || ""}　物候：${d.hou || ""}`);
+      lines.push(`公历：${day.solar?.ymd || ""}（周${day.solar?.week || ""}）`);
+      lines.push(`农历：${day.lunar?.text || ""}　年${day.lunar?.yearGZ || ""} 月${day.lunar?.monthGZ || ""} 日${day.lunar?.dayGZ || ""}`);
+      lines.push(`建除：${day.jianchu?.name || ""}　值宿：${day.xiu?.name || ""}（${day.xiu?.xiang || ""}）　黄黑道：${day.tianshen?.type || ""}(${day.tianshen?.name || ""})`);
+      lines.push(`宜：${(day.yi || []).join("、") || "—"}`);
+      lines.push(`忌：${(day.ji || []).join("、") || "—"}`);
+      lines.push(`冲煞：${day.chong?.desc || ""} 煞${day.chong?.sha || ""}　彭祖百忌：${day.pengzu?.gan || ""}${day.pengzu?.zhi || ""}`);
+      lines.push(`吉神：${(day.jishen || []).join("、") || "—"}　凶煞：${(day.xiongsha || []).join("、") || "—"}`);
+      lines.push(`六曜：${day.liuyao || ""}　月相：${day.yuexiang || ""}　物候：${day.hou || ""}`);
     } else {
       lines.push(notFetchedLine("日课", "lunar 域外或供数失败"));
     }
@@ -94,23 +94,28 @@ export function HuangliZeriPanel(props: ZeriPanelProps & { compact?: boolean; on
   };
   const dayPopup = <HuangliDayPopup row={dayRow} onClose={() => setDayRow(null)} finalFocus={() => dayTrigger.current} />;
 
+  const workbenchProps = {
+    label: "黄历择日", registry, uiTree: tree, options: {} as Record<string, unknown>,
+    step: "daily" as const, needsGeo: false, seedDate: props.dateStr, zone: props.zone,
+    runScan: HLSE.scanHuangli, explainAt: HLSE.explainHuangliAt,
+    badgeColumns: [{ label: "黄历", pick: (row: ZeriScanRow) => String(row.badge || "—") }],
+    durationOf: (row: ZeriScanRow) => `${row.days} 天`, schemeStore: huangliZeriSchemeStore, schemeFileLabel: "黄历择日方案",
+    rowPreview, onTreeChange: setTree,
+    snapshotBuilder: (f: ZeriSnapshotBuilderInput) => HLSNAP.buildHuangliZeriSnapshotExtra({
+      cfg: f.cfg, tree: f.uiTree, results: f.results, truncated: f.truncated, explainAt: f.explainAt,
+    }),
+    onSnapshotText: setScanSnap,
+  };
+
   if (props.compact) {
     return <div className="tianxing-search-grid">
       <ZeriSection title="构造条件"><ConditionBuilder registry={registry} tree={tree} compact onChange={setTree} /></ZeriSection>
-      <ZeriSection title="搜索与结果"><ZeriScanWorkbench
-        label="黄历择日" registry={registry} uiTree={tree} options={{}} step="daily" needsGeo={false}
-        compact seedDate={props.dateStr} initialSpanDays={1} zone={props.zone}
-        runScan={HLSE.scanHuangli} explainAt={HLSE.explainHuangliAt}
-        badgeColumns={[{ label: "黄历", pick: row => String(row.badge || "—") }]}
-        durationOf={row => `${row.days} 天`} schemeStore={huangliZeriSchemeStore} schemeFileLabel="黄历择日方案"
-        rowPreview={rowPreview}
-        onTreeChange={setTree} onPreviewMoment={moment => {
+      <ZeriSection title="搜索与结果"><ZeriScanWorkbench {...workbenchProps} compact initialSpanDays={1}
+        onPreviewMoment={moment => {
           const selected = zeriPreviewTime(moment);
           if (selected) props.onPickDate?.(selected.dateStr);
         }}
-        onAdoptMoment={payload => props.onPickDate?.(payload.dateStr)}
-        snapshotBuilder={f => HLSNAP.buildHuangliZeriSnapshotExtra({ cfg: f.cfg, tree: f.uiTree,
-          results: f.results, truncated: f.truncated, explainAt: f.explainAt })} onSnapshotText={setScanSnap} />
+        onAdoptMoment={payload => props.onPickDate?.(payload.dateStr)} />
       </ZeriSection>
       {dayPopup}
     </div>;
@@ -118,43 +123,36 @@ export function HuangliZeriPanel(props: ZeriPanelProps & { compact?: boolean; on
 
   return (
     <div style={{ padding: 12 }}>
-      {previewMoment ? (
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", border: `1px solid ${ZERI_C.accent}`, background: ZERI_C.chip, borderRadius: 8, padding: "6px 10px", marginBottom: 10, fontSize: 12 }}>
-          <span style={{ color: ZERI_C.accent }}>找局预览：{previewMoment}（本面板内按该日看日课，未回写宿主）</span>
-          <ShadcnButton unstyled type="button" onClick={() => setPreviewMoment(null)} style={{ fontSize: 12, padding: "2px 10px", borderRadius: 8, border: `1px solid ${ZERI_C.border}`, background: "transparent", color: ZERI_C.text, cursor: "pointer" }}>
-            返回宿主日期
-          </ShadcnButton>
-        </div>
-      ) : null}
+      <ZeriPreviewBanner moment={previewMoment} note="本面板内按该日看日课，未回写宿主" buttonLabel="返回当前日期" onClear={() => setPreviewMoment(null)} />
 
-      <ZeriSection title="老黄历日课" hint="buildHuangliDay（通书与卡片/吉日榜同源）·缺日期未取数">
+      <ZeriSection title="老黄历日课" hint="按所选日期即时展示当日黄历宜忌与值神">
         {!date ? (
-          <ZeriNotFetched label="日课" reason="缺 dateStr 参数（需提供 dateStr 参数；黄历为日粒度，时刻可缺）" />
+          <ZeriNotFetched label="日课" reason="请先选择日期" />
         ) : !day ? (
-          <ZeriNotFetched label="日课" reason="lunar 域外或供数失败" />
+          <ZeriNotFetched label="日课" reason="所选日期超出黄历支持范围" />
         ) : (
           <>
-            <ZeriKV label="公历" value={`${(day as any).solar?.ymd || ""}（周${(day as any).solar?.week || ""}）`} />
-            <ZeriKV label="农历" value={(day as any).lunar?.text || ""} />
-            <ZeriKV label="年/月/日干支" value={`${(day as any).lunar?.yearGZ || ""} ${(day as any).lunar?.monthGZ || ""} ${(day as any).lunar?.dayGZ || ""}`} />
-            <ZeriKV label="建除" value={`${(day as any).jianchu?.name || ""}（${(day as any).jianchu?.jx || ""}）`} />
-            <ZeriKV label="值宿" value={`${(day as any).xiu?.name || ""}·${(day as any).xiu?.xiang || ""}（${(day as any).xiu?.luck || ""}）`} />
-            <ZeriKV label="黄黑道" value={`${(day as any).tianshen?.type || ""}·${(day as any).tianshen?.name || ""}（${(day as any).tianshen?.luck || ""}）`} />
-            <ZeriKV label="宜" value={((day as any).yi || []).slice(0, 12)} />
-            <ZeriKV label="忌" value={((day as any).ji || []).slice(0, 12)} />
-            <ZeriKV label="冲煞" value={`${(day as any).chong?.desc || ""} 煞${(day as any).chong?.sha || ""}`} />
-            <ZeriKV label="彭祖百忌" value={`${(day as any).pengzu?.gan || ""}${(day as any).pengzu?.zhi || ""}`} />
-            <ZeriKV label="吉神/凶煞" value={`${((day as any).jishen || []).slice(0, 8).join("、") || "—"} / ${((day as any).xiongsha || []).slice(0, 8).join("、") || "—"}`} />
-            <ZeriKV label="六曜/月相/物候" value={`${(day as any).liuyao || ""} / ${(day as any).yuexiang || ""} / ${(day as any).hou || ""}`} />
+            <ZeriKV label="公历" value={`${day.solar?.ymd || ""}（周${day.solar?.week || ""}）`} />
+            <ZeriKV label="农历" value={day.lunar?.text || ""} />
+            <ZeriKV label="年/月/日干支" value={`${day.lunar?.yearGZ || ""} ${day.lunar?.monthGZ || ""} ${day.lunar?.dayGZ || ""}`} />
+            <ZeriKV label="建除" value={`${day.jianchu?.name || ""}（${day.jianchu?.jx || ""}）`} />
+            <ZeriKV label="值宿" value={`${day.xiu?.name || ""}·${day.xiu?.xiang || ""}（${day.xiu?.luck || ""}）`} />
+            <ZeriKV label="黄黑道" value={`${day.tianshen?.type || ""}·${day.tianshen?.name || ""}（${day.tianshen?.luck || ""}）`} />
+            <ZeriKV label="宜" value={(day.yi || []).slice(0, 12)} />
+            <ZeriKV label="忌" value={(day.ji || []).slice(0, 12)} />
+            <ZeriKV label="冲煞" value={`${day.chong?.desc || ""} 煞${day.chong?.sha || ""}`} />
+            <ZeriKV label="彭祖百忌" value={`${day.pengzu?.gan || ""}${day.pengzu?.zhi || ""}`} />
+            <ZeriKV label="吉神/凶煞" value={`${(day.jishen || []).slice(0, 8).join("、") || "—"} / ${(day.xiongsha || []).slice(0, 8).join("、") || "—"}`} />
+            <ZeriKV label="六曜/月相/物候" value={`${day.liuyao || ""} / ${day.yuexiang || ""} / ${day.hou || ""}`} />
           </>
         )}
       </ZeriSection>
 
-      <ZeriSection title="当日判读" hint="条件树逐叶：设定 → 实际（explainHuangliAt 本地引擎）">
+      <ZeriSection title="当日判读" hint="对照所选条件逐项核验当日实际值">
         {!date ? (
-          <ZeriNotFetched label="判读" reason="缺 dateStr" />
+          <ZeriNotFetched label="判读" reason="请先选择日期" />
         ) : !outcome.ok ? (
-          <div style={{ fontSize: 12, color: ZERI_C.danger }}>条件编译不通过：{outcome.error}</div>
+          <div style={{ fontSize: 12, color: ZERI_C.danger }}>条件设置有误：{outcome.error}</div>
         ) : explain && explain.tree ? (
           <div style={{ fontSize: 12, lineHeight: 1.8 }}>
             {collectExplainLines(explain.tree).map((line, i) => (
@@ -162,41 +160,21 @@ export function HuangliZeriPanel(props: ZeriPanelProps & { compact?: boolean; on
             ))}
           </div>
         ) : (
-          <ZeriNotFetched label="判读" reason="未取到当日判读（域外日或无盘）" />
+          <ZeriNotFetched label="判读" reason="所选日期超出支持范围或暂无判读结果" />
         )}
       </ZeriSection>
 
-      <ZeriSection title="择时条件" hint="宜忌/建除/黄黑道/值宿/通书诸法 · 条件注册表">
+      <ZeriSection title="择时条件" hint="宜忌、建除、黄黑道、值宿与通书神煞条件组合">
         <ConditionBuilder registry={registry} tree={tree} onChange={(next: ZeriUiNode) => setTree(next)} />
       </ZeriSection>
 
-      <ZeriSection title="找局工作台" hint="时间范围（逐日）→ 找局（本地日粒度引擎）→ 结果表 → 点击结果行本面板内看该日课">
+      <ZeriSection title="找局工作台" hint="设定起止日期与条件，逐日筛选吉日并点击查看日课">
         <ZeriScanWorkbench
-          label="黄历择日"
-          registry={registry}
-          uiTree={tree}
-          options={{}}
-          step="daily"
-          needsGeo={false}
+          {...workbenchProps}
           defaultGeo={undefined}
-          zone={props.zone}
-          seedDate={props.dateStr}
-          runScan={HLSE.scanHuangli}
-          explainAt={HLSE.explainHuangliAt}
-          badgeColumns={[{ label: "黄历", pick: (row) => String(row.badge || "—") }]}
-          durationOf={(row) => `${row.days} 天`}
-          schemeStore={huangliZeriSchemeStore}
-          schemeFileLabel="黄历择日方案"
-          rowPreview={rowPreview}
           onLoadScheme={() => { /* 黄历无分册参数 */ }}
-          onTreeChange={(next) => setTree(next)}
           onPreviewMoment={(moment) => setPreviewMoment(moment)}
           onAdoptMoment={props.onAdoptMoment}
-          snapshotBuilder={(f) => HLSNAP.buildHuangliZeriSnapshotExtra({
-            cfg: f.cfg, tree: f.uiTree,
-            results: f.results, truncated: f.truncated, explainAt: f.explainAt,
-          })}
-          onSnapshotText={setScanSnap}
         />
       </ZeriSection>
       {dayPopup}
@@ -205,13 +183,13 @@ export function HuangliZeriPanel(props: ZeriPanelProps & { compact?: boolean; on
 }
 
 /** 判读树 → 文本行（与原版 renderExplainNode 同构：组带门中文+pass 标记；叶 设定→实际）。 */
-export function collectExplainLines(node: any, out: string[] = [], depth = 0): string[] {
+function collectExplainLines(node: ZeriExplainNode | null | undefined, out: string[] = [], depth = 0): string[] {
   if (!node) return out;
   const pad = "  ".repeat(depth);
   if (node.kind === "group") {
     const gate = { all: "且(全部满足)", any: "或(任一满足)", xor: "异或(奇数满足)", not: "非(取反)" }[node.op as string] || node.op || "分组";
     out.push(`${pad}${gate} ${node.pass ? "✓" : "✗"}`);
-    (node.children || []).forEach((child: any) => collectExplainLines(child, out, depth + 1));
+    (node.children || []).forEach((child: ZeriExplainNode) => collectExplainLines(child, out, depth + 1));
     return out;
   }
   const actual = node.actual === undefined || node.actual === null || `${node.actual}` === "" ? "—" : `${node.actual}`;
@@ -219,6 +197,6 @@ export function collectExplainLines(node: any, out: string[] = [], depth = 0): s
   return out;
 }
 
-function walkExplain(node: any, emit: (line: string) => void) {
+function walkExplain(node: ZeriExplainNode | null | undefined, emit: (line: string) => void) {
   collectExplainLines(node).forEach(emit);
 }

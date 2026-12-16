@@ -32,6 +32,6 @@ describe("风水 P4 · 移动端/触屏 CSS 契约", () => {
   it("覆盖 640 / 380 窄屏断点（320/375 实测档）", () => {
     expect(css).toContain("@media (max-width: 640px)");
     expect(css).toContain("@media (max-width: 380px)");
-    expect(css).toMatch(/\.horosa-fengshui-canvas-host\s*\{[^}]*height:\s*clamp\(240px,\s*50vh,\s*360px\)/s);
+    expect(css).toMatch(/\.xuanyu-fengshui-canvas-host\s*\{[^}]*height:\s*clamp\(240px,\s*50vh,\s*360px\)/s);
   });
 });

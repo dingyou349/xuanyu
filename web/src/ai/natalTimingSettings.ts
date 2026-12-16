@@ -5,13 +5,14 @@ import { loadDecennialSettings } from '../direction/decennialsSettings';
 import { loadYear129Settings } from '../direction/yearSystem129Settings';
 import { loadMinorVariant } from '../direction/progressionSettings';
 
-type Data = Record<string, any>;
+type Data = Record<string, unknown>;
 const present = (value: unknown) => value !== undefined && value !== null && value !== '';
 
 function directionPageValues(): Data {
   try {
-    const values = JSON.parse(localStorage.getItem('horosa.direction.settings.v1') || '{}')?.values;
-    return values && typeof values === 'object' && !Array.isArray(values) ? values : {};
+    const parsed = JSON.parse(localStorage.getItem('horosa.direction.settings.v1') || '{}') as Data;
+    const values = parsed?.values;
+    return values && typeof values === 'object' && !Array.isArray(values) ? (values as Data) : {};
   } catch { return {}; }
 }
 
@@ -28,8 +29,8 @@ export function natalTimingPageDefaults(key: string, settings: Data): Data {
     const values = directionPageValues();
     defaults = { nodeRetrograde: values.nodeRetrograde === true };
     if (key === 'profection') {
-      defaults.profGrain = ['y', 'm', 'd'].includes(values.profGrain) ? values.profGrain : 'y';
-      defaults.profStart = ['asc', 'sect', 'fortune', 'moon', 'mc'].includes(values.profStart) ? values.profStart : 'asc';
+      defaults.profGrain = ['y', 'm', 'd'].includes(String(values.profGrain || '')) ? values.profGrain : 'y';
+      defaults.profStart = ['asc', 'sect', 'fortune', 'moon', 'mc'].includes(String(values.profStart || '')) ? values.profStart : 'asc';
     }
   } else return settings;
   return { ...defaults, ...Object.fromEntries(Object.entries(settings).filter(([, value]) => present(value))) };

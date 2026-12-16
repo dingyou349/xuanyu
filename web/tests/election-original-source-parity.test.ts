@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { sha256, occurrences, undoNormalizations } from "./helpers/vendoredSourceParity";
 import { restoreProjectDisplaySource } from "./helpers/restoreProjectDisplaySource";
-import { createHash } from "node:crypto";
+import { restoreV3161Source } from "./helpers/restoreV3161Source";
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -72,30 +73,14 @@ const META = oracle.meta as any;
 const FILES = META.files as Record<string, any>;
 const CHARTS = oracle.charts as Record<string, any>;
 const ROOT = path.resolve(process.cwd(), "src/platform/election");
-
-const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
-
-function occurrences(text: string, needle: string): number {
-  if (!needle) return 0;
-  let n = 0;
-  let at = text.indexOf(needle);
-  while (at >= 0) {
-    n += 1;
-    at = text.indexOf(needle, at + needle.length);
-  }
-  return n;
-}
-
-function undoNormalizations(vendoredBody: string, ops: Op[], label: string): string {
-  let text = vendoredBody;
-  for (let i = ops.length - 1; i >= 0; i -= 1) {
-    const op = ops[i];
-    expect(op.op, `${label} 只登记 sub 归一化`).toBe("sub");
-    expect(occurrences(text, op.to), `${label} 逆向(${i}) 期望 ${op.count} 处 ${JSON.stringify(op.to)}`).toBe(op.count);
-    text = text.split(op.to).join(op.from);
-  }
-  return text;
-}
+const REUSED_FROM_HORARY = new Set([
+  "accidentalDignity.js", "aspects.js", "aspectsEngine.js", "bodyParts.js",
+  "conditions.js", "decanImages.js", "fixedStars.js", "lots.js", "moon.js",
+  "planetaryHours.js", "radicality.js", "reception.js", "resultShapes.js",
+]);
+const horaryOracle: any = JSON.parse(
+  readFileSync(path.resolve(process.cwd(), "tests/fixtures/horary-original-source-oracle.json"), "utf8"),
+);
 
 const jsonify = (v: unknown) => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
 const factsOf = (chartId: string) => Facts.buildFacts(CHARTS[chartId]);
@@ -475,7 +460,18 @@ describe("择日盘 vendored 文件 · 原版 sha256 逐文件核对", () => {
     expect(names.length, "vendored 文件数").toBeGreaterThanOrEqual(37);
     for (const name of names) {
       const entry = FILES[name];
-      const bytes = restoreProjectDisplaySource(await readFile(path.join(ROOT, name)), path.join(ROOT, name));
+      if (REUSED_FROM_HORARY.has(name)) {
+        const shim = (await readFile(path.join(ROOT, name), "utf8")).replace(/\r\n/g, "\n");
+        expect(shim, `${name} 必须为规范重导出 shim`).toBe(
+          `export * from "../horary/${name}";\nexport { default } from "../horary/${name}";\n`,
+        );
+        expect(horaryOracle.meta.files[name].originalSha256, `${name} 原版 sha256 与 horary 规范来源一致`).toBe(entry.originalSha256);
+        continue;
+      }
+      const bytes = restoreProjectDisplaySource(
+        restoreV3161Source(await readFile(path.join(ROOT, name)), path.join(ROOT, name)),
+        path.join(ROOT, name),
+      );
       const migration = v3132Migrations[`election/${name}`];
       let text = bytes.toString("utf8");
       if (migration) {

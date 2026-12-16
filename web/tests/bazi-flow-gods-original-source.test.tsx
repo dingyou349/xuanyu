@@ -3,8 +3,8 @@ import {describe,it,expect,beforeEach,vi} from "vitest";
 import {act,render,screen,waitFor,within} from "@testing-library/react";
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
-import {BaZiFlowGodsSection} from "../src/renderers/BaZiFlowGodsSection";
-import {filterBaziShenShaByGroups} from "../src/renderers/baziShenShaGroupsSource";
+import {BaZiFlowGodsSection} from "../src/renderers/bazi/BaZiFlowGodsSection";
+import {filterBaziShenShaByGroups} from "../src/renderers/bazi/baziShenShaGroupsSource";
 import {invokeChartRpc} from "../src/platform/tauriBridge";
 vi.mock("../src/platform/tauriBridge",()=>({
  invokeChartRpc:vi.fn()
@@ -102,7 +102,7 @@ describe("原版流运神煞与四种神煞分组",()=>{
    .mockResolvedValue({ResultCode:0,Result:flowGoldens["甲子"],engine:"rust-bazi-original-ui"});
   const onlyLuck:any={luckPillar:selection.luckPillar};
   const view=render(<BaZiFlowGodsSection four={baseline.fourColumns} flowSelection={onlyLuck}/>);
-  await waitFor(()=>expect(screen.getByText("原生流运神煞计算失败，请重新选盘")).toBeTruthy());
+  await waitFor(()=>expect(screen.getByText("流运神煞计算暂未完成，请重新选盘")).toBeTruthy());
   view.rerender(<BaZiFlowGodsSection four={baseline.fourColumns} flowSelection={null}/>);
   view.rerender(<BaZiFlowGodsSection four={baseline.fourColumns} flowSelection={onlyLuck}/>);
   await waitFor(()=>expect(screen.getByLabelText("八字流运神煞").textContent).toContain("词馆"));
@@ -161,7 +161,7 @@ describe("原版流运神煞与四种神煞分组",()=>{
   vi.mocked(invokeChartRpc).mockResolvedValue({ResultCode:0,
     Result:["伪造"],engine:"different-engine"});
   render(<BaZiFlowGodsSection four={baseline.fourColumns} flowSelection={selection}/>);
-  await waitFor(()=>expect(screen.getByText("原生流运神煞计算失败，请重新选盘")).toBeTruthy());
+  await waitFor(()=>expect(screen.getByText("流运神煞计算暂未完成，请重新选盘")).toBeTruthy());
   expect(screen.queryByText("伪造")).toBeNull();
  });
 });

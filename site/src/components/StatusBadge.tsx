@@ -4,7 +4,7 @@ export function StatusBadge({ status, copy }: { status: FeatureStatus; copy: Sit
   return (
     <span className={`status-badge status-badge--${status}`}>
       <span className="status-badge__dot" aria-hidden="true" />
-      {copy.status[status]}
+      <span>{copy.status[status]}</span>
     </span>
   );
 }

@@ -125,6 +125,8 @@ describe("三维星盘同源工作台", () => {
     fireEvent.click(editor.getByRole("button", { name: "确定" }));
     expect(change).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toContain("年份");
+    fireEvent.click(screen.getByRole("button", { name: "前进1天" }));
+    expect(change).toHaveBeenLastCalledWith(expect.objectContaining({ date: "2001-01-02" }));
   });
 
   it("拒绝不同时刻的明细并支持重试；日心场景说明明细仍为地心", async () => {

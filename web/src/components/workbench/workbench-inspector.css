@@ -1,4 +1,5 @@
 @reference "tailwindcss";
+@layer components {
 
 .xy-workbench-fit-deck {
   @apply flex min-h-0 min-w-0 flex-col gap-2;
@@ -19,38 +20,42 @@
     .timed-predictive-content, .direction-return-details,
     .decennials-periods, .zr-periods, .planetary-ages-details, .triplicity-details,
     .directed-figure-results, .michon-results, .prenatal-details, .pdchart-side-body,
-    .pc-bazi-info-stage, .pc-ziwei-info-stage, .qizheng-deck-pane,
-    .horosa-dunjia-info-stage, .xy-qimen-lens, .xy-liuyao-deck, .xy-liuren-deck, .lr-workbench-deck,
+    .bazi-info-stage, .ziwei-info-stage, .qizheng-deck-pane,
+    .xuanyu-dunjia-info-stage, .xy-qimen-lens, .xy-liuyao-deck, .xy-liuren-deck,
     .jinkou-deck,
     .aux-six-house-table, .aux-lab-side,
     .quant-midpoint-result-pane, .relative-compare-info, .relative-ashtakoota-details, .uranian-readings,
     .horary-reference-output, .xy-geomancy-info, .election-reference-judgment, .tianxing-inspector,
     .liureng-zeri-deck, .cetian-info, .arts-results, .suzhan-inspector, .wangji-information,
-    .fengshui-three-details, .space-detail-tabs, .xy-chart-side-results, .xy-triple-results
+    .fengshui-three-details, .space-detail-tabs, .xy-chart-side-results
   ):not(.is-drawer-mode, .is-drawer-panel)
 ) {
   --xy-inspector-card: var(--xy-surface-raised);
-  --xy-inspector-wash: color-mix(in srgb, var(--xy-surface-sunken) 34%, var(--xy-inspector-card));
-  --xy-inspector-divider: color-mix(in srgb, var(--xy-border) 66%, transparent);
+  --xy-inspector-wash: color-mix(in srgb, var(--xy-surface-sunken) 42%, var(--xy-inspector-card));
+  --xy-inspector-divider: var(--xy-hairline);
   --xy-tab-selected-text: var(--xy-accent);
   min-inline-size: 0;
 
   &:not([data-workbench-inspector="sheet"], .xy-workbench-inspector-overlay) {
     background-color: var(--xy-surface);
     background-image: none;
-    border-color: var(--xy-border);
+    border-color: var(--xy-hairline);
+    box-shadow: var(--xy-shadow-instrument);
     color: var(--xy-text);
   }
 
   & :where([data-inspector-title], .xy-overlay-head h2),
-  &:where(.cetian-info, .jinkou-deck, .lr-workbench-deck, .wangji-information, .xy-geomancy-info) > h3,
+  &:where(.cetian-info, .jinkou-deck, .wangji-information, .xy-geomancy-info) > h3,
   &:where(.shusuan-inspector-container) > header > h2 {
     @apply m-0 flex items-center gap-2 text-base font-semibold leading-snug;
+    font-family: var(--xy-font-display);
+    letter-spacing: 0.02em;
     color: var(--xy-text);
 
     &::before {
       content: "";
-      @apply h-0.5 w-3.5 shrink-0 rounded-full;
+      @apply h-0.5 shrink-0 rounded-full;
+      width: 15px;
       background: var(--xy-seal);
     }
   }
@@ -59,26 +64,27 @@
      tiles keep their semantic colors and domain-specific geometry. */
   & :where(
     [data-inspector-section], [data-slot="card"]:has(> [data-slot="section-header"]),
-    .horosa-bazi-info-card, .side-card, .horosa-info-card, .horosa-india-d60-card,
-    .horosa-guolao-moira-section, .qizheng-pattern-card, .dunjia-inspector-card,
+    .xuanyu-bazi-info-card, .side-card, .xuanyu-info-card, .xuanyu-india-d60-card,
+    .xuanyu-guolao-moira-section, .qizheng-pattern-card, .dunjia-inspector-card,
     .progression-card, .directed-figure-card,
     .relative-compare-aspect-group, .relative-compare-midpoint-group, .relative-score-card,
-    .horosa-huangji-info-card, .nanji-info-card, .tarot-integrated-report-card,
+    .xuanyu-huangji-info-card, .nanji-info-card, .tarot-integrated-report-card,
     .overview-hero-card, .active-pos-card, .xy-geomancy-info-card
   ):not(:where([data-tone], .xy-tone-accent, [aria-selected="true"])) {
     min-inline-size: 0;
-    border-color: var(--xy-border);
+    border-color: var(--xy-hairline);
     border-radius: var(--xy-radius-md);
     background-color: var(--xy-inspector-card);
-    box-shadow: none;
+    box-shadow: inset 0 1px 0 var(--xy-specular-top);
 
     & > :where(
       [data-inspector-heading], [data-slot="section-header"],
-      .card-header-line, .horosa-bazi-info-name, .side-card-header, .horosa-guolao-moira-section-title,
-      .horosa-india-d60-head, .horosa-huangji-info-heading, .qizheng-pattern-head,
+      .card-header-line, .xuanyu-bazi-info-name, .side-card-header, .xuanyu-guolao-moira-section-title,
+      .xuanyu-india-d60-head, .xuanyu-huangji-info-heading, .qizheng-pattern-head,
       .progression-card-title, .relative-score-card-title, h3, h4, h5
     ) {
-      @apply rounded-t-(--xy-radius-sm) border-b px-2.5 py-2 text-[13px] font-semibold leading-snug tracking-normal;
+      @apply rounded-t-(--xy-radius-sm) border-b px-2.5 py-2 text-[13px] font-semibold leading-snug;
+      letter-spacing: 0.02em;
       border-color: var(--xy-inspector-divider);
       background: var(--xy-inspector-wash);
       color: var(--xy-text);
@@ -87,24 +93,25 @@
 
     & > :where(.card-header-line, .side-card-header) > :where(h3, h4) { color: inherit; }
 
-    & > :where([data-inspector-heading], .horosa-bazi-info-name, .horosa-guolao-moira-section-title,
-      .horosa-huangji-info-heading, .progression-card-title, .relative-score-card-title, h3, h4, h5)::before,
+    & > :where([data-inspector-heading], .xuanyu-bazi-info-name, .xuanyu-guolao-moira-section-title,
+      .xuanyu-huangji-info-heading, .progression-card-title, .relative-score-card-title, h3, h4, h5)::before,
     & > :where(.card-header-line, .side-card-header) > :where(h3, h4)::before,
     & > :where([data-slot="section-header"] > div:first-child > :first-child)::before {
       content: "";
-      @apply me-1.5 inline-block h-0.5 w-2.5 rounded-full align-middle;
+      @apply me-1.5 inline-block h-0.5 rounded-full align-middle;
+      width: 12px;
       background: var(--xy-seal);
     }
 
-    & > :where(p) { line-height: 1.6; }
+    & > :where(p) { line-height: 1.65; }
   }
 
   /* Adjacent fields read as one group. Wide rows are still set by each technique. */
-  & :where(.horosa-bazi-info-grid, .horosa-guolao-moira-kv-grid) {
+  & :where(.xuanyu-bazi-info-grid, .xuanyu-guolao-moira-kv-grid) {
     @apply grid-cols-2 gap-x-2.5 gap-y-0;
   }
 
-  & :where(.horosa-bazi-info-pair, .horosa-guolao-moira-kv) {
+  & :where(.xuanyu-bazi-info-pair, .xuanyu-guolao-moira-kv) {
     @apply min-w-0 border-b py-1.5;
     border-radius: 0;
     border-color: var(--xy-inspector-divider);
@@ -114,18 +121,19 @@
     & > :where(span, dt) { color: var(--xy-text-secondary); }
     & > :where(strong, dd):not(:where(.is-missing, [data-tone])) {
       color: var(--xy-text);
-      font-variant-numeric: tabular-nums;
+      font-family: var(--xy-font-mono);
+      font-variant-numeric: tabular-nums lining-nums;
     }
   }
 
-  & :where(.horosa-bazi-info-pair, .horosa-guolao-moira-kv):last-child { border-block-end: 0; }
+  & :where(.xuanyu-bazi-info-pair, .xuanyu-guolao-moira-kv):last-child { border-block-end: 0; }
 
-  & :where(.xy-key-value-row, .horosa-india-data-row) {
+  & :where(.xy-key-value-row, .xuanyu-india-data-row) {
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
 
-  & :where(.xy-key-value-row + .xy-key-value-row, .horosa-india-data-row + .horosa-india-data-row) {
+  & :where(.xy-key-value-row + .xy-key-value-row, .xuanyu-india-data-row + .xuanyu-india-data-row) {
     border-block-start: 1px solid var(--xy-inspector-divider);
   }
 
@@ -134,16 +142,44 @@
     max-inline-size: 100%;
     border-color: var(--xy-inspector-divider);
     box-shadow: none;
+    scrollbar-width: none;
+  }
+
+  @supports not (scrollbar-width: none){
+
+  & :where([data-table-scroll])::-webkit-scrollbar {
+    display: none;
+  }
   }
 
   & :where([data-table-scroll] thead th) {
     background-color: var(--xy-inspector-wash);
     border-color: var(--xy-inspector-divider);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--xy-text-secondary);
   }
 
-  & :where([data-table-scroll] tbody td) { font-variant-numeric: tabular-nums; }
+  & :where([data-table-scroll] tbody td) {
+    font-family: var(--xy-font-mono);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
 
-  & :where([data-inspector-status], .horosa-guolao-moira-empty) {
+  & :where([role="tablist"]) {
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 16px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 16px), transparent 100%);
+  }
+
+  @supports not (scrollbar-width: none){
+
+  & :where([role="tablist"])::-webkit-scrollbar {
+    display: none;
+  }
+  }
+
+  & :where([data-inspector-status], .xuanyu-guolao-moira-empty) {
     @apply rounded-(--xy-radius-md) border px-2.5 py-2 text-xs leading-relaxed;
     --xy-inspector-status: var(--xy-text-secondary);
     color: var(--xy-inspector-status);
@@ -155,6 +191,70 @@
   & :where([data-inspector-status="error"]) { --xy-inspector-status: var(--xy-danger); }
 }
 
+@media (max-width: 767px) {
+  [data-workbench-inspector="sheet"] {
+    --xy-tab-target: var(--xy-touch, 44px);
+    --xy-tab-mobile-target: var(--xy-touch, 44px);
+    --xy-tab-padding: 6px 12px;
+    --xy-tab-font-size: 13px;
+  }
+  [data-workbench-inspector="sheet"] :is(.xy-shared-tab, [role="tab"]) {
+    min-height: var(--xy-touch, 44px);
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  [data-workbench-inspector="sheet"] :is([data-slot="select-trigger"], [data-slot="combobox-trigger"], select) {
+    min-height: var(--xy-touch, 44px);
+    height: auto;
+    font-size: max(16px, 1em);
+  }
+  [data-workbench-inspector="sheet"] :where(button:not(.xy-sheet-close-btn):not([role="switch"]):not([role="tab"]):not(.xy-select-trigger)) {
+    min-height: var(--xy-touch, 44px);
+  }
+  [data-workbench-inspector="sheet"] :is([data-table-scroll], .desktop-table-container, .direction-ephemeris-table-scroll, .declination-table-scroll, .xuanyu-india-table-scroll) {
+    scrollbar-width: none;
+  }
+  @supports not (scrollbar-width: none){
+  [data-workbench-inspector="sheet"] :is([data-table-scroll], .desktop-table-container, .direction-ephemeris-table-scroll, .declination-table-scroll, .xuanyu-india-table-scroll)::-webkit-scrollbar {
+    display: none;
+  }
+  }
+  [data-workbench-inspector="sheet"] details {
+    padding: 8px 10px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface-sunken);
+  }
+  [data-workbench-inspector="sheet"] details > summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--xy-text);
+    padding: 2px 0;
+  }
+  [data-workbench-inspector="sheet"] details[open] > summary {
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--xy-hairline);
+    color: var(--xy-accent);
+  }
+}
+
 .xy-mobile-workbench-overlay.xy-workbench-inspector-overlay .xy-overlay-body {
-  padding: var(--xy-space-3) var(--xy-space-3) calc(var(--xy-space-3) + var(--xy-safe-bottom));
+  padding: 12px 14px calc(18px + var(--xy-safe-bottom));
+  scrollbar-width: none;
+}
+
+@supports not (scrollbar-width: none){
+
+.xy-mobile-workbench-overlay.xy-workbench-inspector-overlay .xy-overlay-body::-webkit-scrollbar {
+  display: none;
+}
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  [data-workbench-inspector]:not([data-workbench-inspector="sheet"]) {
+    box-shadow: none;
+  }
+}
 }

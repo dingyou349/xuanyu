@@ -37,10 +37,52 @@ function today(): string {
 
 const EVENT_POINTS = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Asc', 'MC'];
 
-// [YB v42] 补厚 helper 容错:缺失导出经 import 拿到 undefined → 返回 []，不炸整个 builder。
-const safeHelperLines = (fn: any, ...args: any[]) => (typeof fn === 'function' ? fn(...args) : []);
+const astroTxtMsg = (AstroText as { AstroTxtMsg?: Record<string, string> }).AstroTxtMsg || {};
 
-function methodTab(method: any): string {
+interface ProgVariantMeta {
+	zodiacal: number | null;
+	section: string;
+	intro: string;
+	posCol: string;
+}
+
+interface ProgPositionItem {
+	id: string;
+	sign?: unknown;
+	signlon?: unknown;
+	lon?: unknown;
+	lonspeed?: unknown;
+}
+
+interface ProgAspectItem {
+	a: unknown;
+	b: unknown;
+	aspect: unknown;
+	orb: unknown;
+}
+
+interface ProgMethodItem {
+	method?: string;
+	progressedDate?: { datetime?: string };
+	positions?: ProgPositionItem[];
+	aspectsToNatal?: ProgAspectItem[];
+}
+
+interface ProgSnapshotOptions {
+	targetDate?: unknown;
+	targetTime?: unknown;
+	minorVariant?: unknown;
+}
+
+interface ProgResultPayload {
+	methods?: ProgMethodItem[];
+}
+
+// [YB v42] 补厚 helper 容错:缺失导出经 import 拿到 undefined → 返回 []，不炸整个 builder。
+const safeHelperLines = (fn: unknown, ...args: unknown[]): string[] =>
+	(typeof fn === 'function' ? (fn as (...a: unknown[]) => string[])(...args) : []);
+
+function methodTab(method: ProgMethodItem): string {
 	return method.method === 'secondary' ? '二次推运' : (method.method === 'tertiary' ? '三次推运' : '小推运');
 }
 
@@ -54,7 +96,7 @@ export const MINOR_VARIANT_LABEL: Record<string, string> = {
 // zodiacal:1 = 恒星黄道强制;回归支**不下发该键**,由 chartParams 透传盘自身黄道 ——
 // 与 AstroProgressions.js 页面 load() 的请求体逐字同形(页面同样只透传不覆盖)。
 // 故本命是恒星盘时回归支实算亦为恒星:这是与页面一致的既有语义,不在此处另立一套。
-export const PROG_SNAPSHOT_VARIANTS: Record<string, any> = {
+export const PROG_SNAPSHOT_VARIANTS: Record<string, ProgVariantMeta> = {
 	vedicprog: {
 		zodiacal: 1,
 		section: '恒星推运（Vedic Sidereal）',
@@ -72,18 +114,23 @@ export const PROG_SNAPSHOT_VARIANTS: Record<string, any> = {
 
 // 推运 AI 快照：`progResult` = 原生 progressions 回包（{methods:[…]}），等价于原版内部 fetch 的 result。
 // opts:targetDate + targetTime(目标时刻)+ minorVariant(小推运月长,缺省 synodic=标准朔望月 [Q-180])。
-export function buildProgSnapshotText(chartObj: any, opts: any, variantKey: any, progResult: any): string {
+export function buildProgSnapshotText(
+	chartObj: unknown,
+	opts: ProgSnapshotOptions | null | undefined,
+	variantKey: unknown,
+	progResult: unknown,
+): string {
 	const variant = PROG_SNAPSHOT_VARIANTS[`${variantKey || ''}`];
 	if (!chartObj || !variant) { return ''; }
-	const o = opts && typeof opts === 'object' ? opts : {};
+	const o: ProgSnapshotOptions = opts && typeof opts === 'object' ? opts : {};
 	const targetDate = `${o.targetDate || ''}`.trim() || today();
 	const targetTime = `${o.targetTime || ''}`.trim() || '12:00:00';
 	const minorVariant = `${o.minorVariant || ''}`.trim() || 'synodic';
-	const result = progResult || {};
+	const result: ProgResultPayload = progResult && typeof progResult === 'object' ? (progResult as ProgResultPayload) : {};
 	const methods = (result && Array.isArray(result.methods)) ? result.methods : [];
-	const secondary = methods.find((m: any) => m.method === 'secondary') || methods[0];
+	const secondary = methods.find((m) => m.method === 'secondary') || methods[0];
 	if (!secondary || !Array.isArray(secondary.positions) || secondary.positions.length === 0) { return ''; }
-	const sym = (id: any) => ((AstroText as any).AstroTxtMsg[id] || `${id}`);
+	const sym = (id: unknown) => (astroTxtMsg[String(id)] || `${id}`);
 	const lines: string[] = [];
 	lines.push(`[${variant.section}]`);
 	lines.push(variant.intro);
@@ -104,14 +151,14 @@ export function buildProgSnapshotText(chartObj: any, opts: any, variantKey: any,
 	lines.push('[时段盘配置 二次推运位置]');
 	lines.push(`| 点 | ${variant.posCol} |`);
 	lines.push('| --- | --- |');
-	secondary.positions.filter((p: any) => EVENT_POINTS.indexOf(p.id) >= 0).forEach((p: any) => {
+	secondary.positions.filter((p) => EVENT_POINTS.indexOf(p.id) >= 0).forEach((p) => {
 		lines.push(`| ${sym(p.id)} | ${fmtDegree(p)} |`);
 	});
 	// [YB v42] UI 有 二次/三次/小推运 三法 Tab + 与本命相位表,此前导出只有二次推运位置一张表。
 	// 单次 fetch 已带回全部三法(与组件同一接口同一回包),零额外成本 → 三法全量各出小节,
 	// 段内纯增(◆ 子题并入既有 [时段盘配置 二次推运位置] 段,既有二次推运表逐字不动)。
-	const aspTxt = (v: any) => ((AstroText as any).AstroTxtMsg[`Asp${fmtNum(v, 0)}`] || `${fmtNum(v, 0)}°`);
-	const pushMethodBlocks = (m: any, withPositions: boolean) => {
+	const aspTxt = (v: unknown) => (astroTxtMsg[`Asp${fmtNum(v, 0)}`] || `${fmtNum(v, 0)}°`);
+	const pushMethodBlocks = (m: ProgMethodItem, withPositions: boolean) => {
 		if (!m) { return; }
 		const label = methodTab(m);
 		const when = m.progressedDate && m.progressedDate.datetime ? m.progressedDate.datetime : '';
@@ -123,7 +170,7 @@ export function buildProgSnapshotText(chartObj: any, opts: any, variantKey: any,
 			if (m.method === 'minor') { lines.push(`月长算法：${MINOR_VARIANT_LABEL[minorVariant] || minorVariant}`); }
 			lines.push(`| 点 | ${variant.posCol} | 速度 |`);
 			lines.push('| --- | --- | --- |');
-			m.positions.filter((p: any) => EVENT_POINTS.indexOf(p.id) >= 0).forEach((p: any) => {
+			m.positions.filter((p) => EVENT_POINTS.indexOf(p.id) >= 0).forEach((p) => {
 				lines.push(`| ${sym(p.id)} | ${fmtDegree(p)} | ${fmtNum(p.lonspeed, 4)} |`);
 			});
 		}
@@ -132,13 +179,13 @@ export function buildProgSnapshotText(chartObj: any, opts: any, variantKey: any,
 			lines.push(`◆ ${label} 与本命相位`);
 			lines.push('| 推运点 | 相位 | 本命点 | 误差 |');
 			lines.push('| --- | --- | --- | --- |');
-			m.aspectsToNatal.slice(0, 120).forEach((p: any) => {
+			m.aspectsToNatal.slice(0, 120).forEach((p) => {
 				lines.push(`| ${sym(p.a)} | ${aspTxt(p.aspect)} | ${sym(p.b)} | ${fmtNum(p.orb, 3)} |`);
 			});
 		}
 	};
 	pushMethodBlocks(secondary, false);
-	methods.forEach((m: any) => { if (m && m !== secondary) { pushMethodBlocks(m, true); } });
+	methods.forEach((m) => { if (m && m !== secondary) { pushMethodBlocks(m, true); } });
 	// [YB v42] 尾部补 [当前时点]/[方法说明](共享 helper;段头已登 preset)。
 	lines.push('');
 	lines.push(...safeHelperLines(buildCurrentMomentLines, chartObj, []));
@@ -147,11 +194,19 @@ export function buildProgSnapshotText(chartObj: any, opts: any, variantKey: any,
 	return lines.join('\n');
 }
 
-export function buildVedicProgSnapshotText(chartObj: any, opts: any, progResult: any): string {
+export function buildVedicProgSnapshotText(
+	chartObj: unknown,
+	opts: ProgSnapshotOptions | null | undefined,
+	progResult: unknown,
+): string {
 	return buildProgSnapshotText(chartObj, opts, 'vedicprog', progResult);
 }
 
 // [Windows #80] 回归黄道二次推运(西占主流行运):此前只有页面、没有技法键,AI 挂不到。
-export function buildTropicalProgSnapshotText(chartObj: any, opts: any, progResult: any): string {
+export function buildTropicalProgSnapshotText(
+	chartObj: unknown,
+	opts: ProgSnapshotOptions | null | undefined,
+	progResult: unknown,
+): string {
 	return buildProgSnapshotText(chartObj, opts, 'prog', progResult);
 }

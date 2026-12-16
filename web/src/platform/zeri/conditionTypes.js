@@ -187,7 +187,7 @@ export const CONSIDERATION_ITEM_OPTIONS = [
 ];
 
 export const VOC_MODE_OPTIONS = [
-	{ value: 'classic', label: '经典(1647)' }, { value: 'by_sign_orb', label: '本座内入容许度' },
+	{ value: 'classic', label: '经典(1647)' }, { value: 'by_sign_orb', label: '出座前逼近容许度' },
 	{ value: 'by_sign_perfect', label: '本座内须完成' }, { value: 'by_orb', label: '容许度 12°30′' },
 	{ value: 'kenodromia', label: '希腊化 30°' }, { value: 'exempt4', label: '四座豁免' },
 ];
@@ -215,7 +215,7 @@ export const NUMERIC_FIELD_OPTIONS = [
 
 export const POINT_KIND_OPTIONS = [
 	{ value: 'angle', label: '四轴点' }, { value: 'planet', label: '星体' },
-	{ value: 'lot', label: '希腊点(福/灵/基/跃升)' },   // [Q-477/T-439] 旧标「福点」与下一字段可选四点不符
+	{ value: 'lot', label: '希腊点(福点 / 精神点 / 根基点 / 擢升点)' },   // 与下一字段可选的四点同名
 	{ value: 'fixedLon', label: '固定黄经' },
 ];
 export const ANGLE_ID_OPTIONS = [
@@ -430,7 +430,7 @@ export const CONDITION_TYPES = {
 			{ key: 'pointKind', kind: 'select', label: '点类型', options: POINT_KIND_OPTIONS,
 				resetsByValue: { angle: { pointId: 'ASC' }, planet: { pointId: 'Venus' } } },
 			{ key: 'pointId', kind: 'select', label: '四轴', options: ANGLE_ID_OPTIONS, showIf: (p) => p.pointKind === 'angle' },
-			{ key: 'lotId', kind: 'select', label: '希腊点', options: [{ value: 'fortuna', label: '福点 Fortuna' }, { value: 'spirit', label: '灵点 Spirit' }, { value: 'basis', label: '基点 Basis' }, { value: 'exaltation', label: '跃升点 Exaltation' }], showIf: (p) => p.pointKind === 'lot' },
+			{ key: 'lotId', kind: 'select', label: '希腊点', options: [{ value: 'fortuna', label: '福点 Fortuna' }, { value: 'spirit', label: '精神点 Spirit' }, { value: 'basis', label: '根基点 Basis' }, { value: 'exaltation', label: '擢升点 Exaltation' }], showIf: (p) => p.pointKind === 'lot' },
 			{ key: 'pointId', kind: 'body', label: '目标星', showIf: (p) => p.pointKind === 'planet' },
 			{ key: 'pointLon', kind: 'number', label: '黄经°', min: 0, max: 360, step: 0.5, showIf: (p) => p.pointKind === 'fixedLon' },
 			{ key: 'relation', kind: 'select', label: '关系', options: RELATION_OPTIONS },
@@ -498,7 +498,7 @@ export const CONDITION_TYPES = {
 		defaults: { a: 'Sun', b: 'Moon', targetKind: 'planet', targetId: 'Venus', targetPairA: 'Venus', targetPairB: 'Mars', targetLon: 0, modulus: 90, orb: 1.5 },
 		fields: [
 			{ key: 'a', kind: 'body', label: 'A星', pair: 'ab' },
-			{ key: 'b', kind: 'body', label: 'B星', hint: '选与 A 相同的星=单星退化(直接用该星黄经)', pair: 'ab' },
+			{ key: 'b', kind: 'body', label: 'B星', hint: '选与 A 相同的星时直接按该星黄经匹配', pair: 'ab' },
 			// [Q-465/T-427] targetId 两形态共用一个键 → 切形态时同步重置成新形态的合法值(表单读 resetsByValue)。
 			{ key: 'targetKind', kind: 'select', label: '目标', options: [{ value: 'planet', label: '星体' }, { value: 'midpoint', label: '另一中点' }, { value: 'angle', label: '四轴点' }, { value: 'fixedLon', label: '固定黄经' }],
 				resetsByValue: { angle: { targetId: 'ASC' }, planet: { targetId: 'Venus' } } },

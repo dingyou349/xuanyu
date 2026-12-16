@@ -1,6 +1,11 @@
 import { chooseSelectValue, chooseSelectElementValue } from "./helpers/select";
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { computeLiuyaoCase } from "../src/platform/liuyao/compute";
@@ -20,7 +25,7 @@ const params = {
 };
 const chart = { kind: "guazhan", params };
 const snapshot = () => collectMountedAiSnapshots().find(item => item.id === "liuyao.hexagram")?.text || "";
-beforeEach(() => { localStorage.clear(); __resetTechniqueSnapshots(); });
+beforeEach(() => { localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); __resetTechniqueSnapshots(); });
 afterEach(() => __resetTechniqueSnapshots());
 
 it("天时占法切换展示真实各家依据并同步快照和事盘，不改变本卦", async () => {
@@ -91,8 +96,8 @@ it("古法结果缺项或混入其他盘时，页面和快照不能使用旧数�
   expect(current.ok && other.ok).toBe(true);
   const broken = [
     { ...current.analysis, tianshi: null },
-    { ...current.analysis, tianshi: { ...current.analysis.tianshi, houses: [{ source: "天玄赋", hits: [{ rule: "缺失依据" }] }] } },
-    { ...current.analysis, tianshi: other.analysis.tianshi },
+    { ...current.analysis, tianshi: { ...current.analysis!.tianshi, houses: [{ source: "天玄赋", hits: [{ rule: "缺失依据" }] }] } },
+    { ...current.analysis, tianshi: other.analysis!.tianshi },
     { ...current.analysis, liuShen: [null] },
     { ...current.analysis, liuShen: null },
   ];
@@ -119,8 +124,8 @@ it("古法条目损坏时提示，通行口径忽略残留古法数据", () => {
   const computed = computeLiuyaoCase({ ...params, liuyaoSettings: { tianshiSchool: "ancient" } });
   const broken = { ...computed.analysis, tianshi: null };
   const { rerender } = render(<LiuYaoTianshi analysis={broken} />);
-  expect(screen.getByRole("status")).toHaveTextContent("天时古法结果未取数或与本盘不一致");
-  rerender(<LiuYaoTianshi analysis={{ ...computed.analysis, settings: { ...computed.analysis.settings, tianshiSchool: "fumu" } }} />);
+  expect(screen.getByRole("status")).toHaveTextContent("天时古法结果暂无数据，或与当前卦盘不一致");
+  rerender(<LiuYaoTianshi analysis={{ ...computed.analysis, settings: { ...computed.analysis!.settings, tianshiSchool: "fumu" } }} />);
   expect(screen.queryByRole("region", { name: "占天时晴雨·古法分列" })).not.toBeInTheDocument();
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
 });
@@ -130,15 +135,15 @@ it("文本摘要每家至多三条、总计至多十二条，侧车保留完整�
   for (let bits = 0; bits < 64; bits++) {
     const lines = Array.from({ length: 6 }, (_, pos) => (bits >> pos) & 1).join(",");
     const candidate = computeLiuyaoCase({ ...params, lines, moving: "1,2,3,4,5,6", liuyaoSettings: { tianshiSchool: "ancient" } });
-    const houses = candidate.analysis?.tianshi?.houses || [];
-    if (houses.reduce((n: number, h: any) => n + Math.min(h.hits.length, 3), 0) > 12) { found = candidate; break; }
+    const houses = (candidate.analysis?.tianshi?.houses || []) as Array<{ source: string; hits: unknown[] }>;
+    if (houses.reduce((n: number, h: { hits: unknown[] }) => n + Math.min(h.hits.length, 3), 0) > 12) { found = candidate; break; }
   }
   expect(found).toBeDefined();
-  const analysis = found!.analysis;
+  const analysis = found!.analysis!;
   const text = buildLiuYaoSnapshotText({ result: analysis, cast: found!.cast, nongli: found!.nongli, settings: analysis.settings });
   const entries = text.split("\n").filter(line => /^天时·[^古未]/.test(line));
   expect(entries).toHaveLength(12);
-  for (const house of analysis.tianshi.houses) {
+  for (const house of (analysis.tianshi as { houses: Array<{ source: string }> }).houses) {
     expect(entries.filter(line => line.startsWith(`天时·${house.source}：`)).length).toBeLessThanOrEqual(3);
   }
   const gt = buildGuazhanGt({ analysis, cast: found!.cast });

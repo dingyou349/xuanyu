@@ -27,7 +27,7 @@ while not release.exists() and time.monotonic() < deadline:
 class OwnedRunnerTests(unittest.TestCase):
     def setUp(self):
         self.base = Path(tempfile.gettempdir()).resolve()
-        self.directory = Path(tempfile.mkdtemp(prefix="horosa-runner-test-", dir=self.base)).resolve()
+        self.directory = Path(tempfile.mkdtemp(prefix="xuanyu-runner-test-", dir=self.base)).resolve()
         self.assertTrue(self.directory.is_relative_to(self.base) and self.directory != self.base)
         self.marker = self.directory / "pids"
         self.release = self.directory / "release"
@@ -48,10 +48,10 @@ class OwnedRunnerTests(unittest.TestCase):
         if self.directory.is_relative_to(self.base) and self.directory != self.base and not self.directory.is_symlink():
             shutil.rmtree(self.directory)
 
-    def start_tree(self):
+    def start_tree(self, runner_args=(), stdin=None):
         self.runner = subprocess.Popen(
-            [sys.executable, str(RUNNER), "--", sys.executable, "-c", CHILD,
-             str(self.marker), str(self.release)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            [sys.executable, str(RUNNER), *runner_args, "--", sys.executable, "-c", CHILD,
+             str(self.marker), str(self.release)], stdin=stdin, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
         )
         deadline = time.monotonic() + 12
         while not self.marker.exists() and time.monotonic() < deadline and self.runner.poll() is None:
@@ -77,6 +77,15 @@ class OwnedRunnerTests(unittest.TestCase):
     def test_child_exit_also_cleans_up_grandchild(self):
         self.start_tree()
         self.release.touch()
+        self.assertEqual(self.runner.wait(timeout=10), 0)
+        self.assert_tree_exited_and_other_survives()
+
+    def test_closing_private_input_stops_only_its_owned_tree(self):
+        self.start_tree(('--stop-on-stdin-close',), subprocess.PIPE)
+        self.runner.stdin.write(b'x')
+        self.runner.stdin.flush()
+        self.assertIsNone(self.runner.poll())
+        self.runner.stdin.close()
         self.assertEqual(self.runner.wait(timeout=10), 0)
         self.assert_tree_exited_and_other_survives()
 
@@ -126,6 +135,11 @@ time.sleep(30)
         self.assertEqual(result.returncode, 23, result.stderr)
         self.assertEqual(result.stdout.strip(), "a value & space")
 
+    def test_stdin_stop_mode_preserves_a_natural_child_exit(self):
+        with subprocess.Popen([sys.executable, str(RUNNER), '--stop-on-stdin-close', '--',
+                               sys.executable, '-c', 'raise SystemExit(23)'], stdin=subprocess.PIPE) as runner:
+            self.assertEqual(runner.wait(timeout=10), 23)
+
     def test_ensure_keeps_the_current_owner(self):
         with socket.socket() as check:
             check.bind(('127.0.0.1', 0))
@@ -142,6 +156,22 @@ time.sleep(30)
                                 capture_output=True, timeout=8)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIsNone(self.runner.poll())
+
+    def test_claim_requires_a_new_owner_without_stopping_an_existing_job(self):
+        with socket.socket() as check:
+            check.bind(('127.0.0.1', 0))
+            role = f'port-{check.getsockname()[1]}'
+        self.start_tree(('--ensure', role))
+        command = [sys.executable, str(RUNNER), '--claim', role, '--', sys.executable, '-c', 'raise SystemExit(23)']
+        occupied = subprocess.run(command, capture_output=True, text=True, timeout=8)
+        self.assertEqual(occupied.returncode, 1, occupied.stderr)
+        self.assertIn('already owns this port', occupied.stderr)
+        self.assertIsNone(self.runner.poll())
+        self.release.touch()
+        self.assertEqual(self.runner.wait(timeout=10), 0)
+        self.assert_tree_exited_and_other_survives()
+        fresh = subprocess.run(command, capture_output=True, text=True, timeout=8)
+        self.assertEqual(fresh.returncode, 23, fresh.stderr)
 
     def test_missing_standard_input_is_replaced_with_an_empty_stream(self):
         code = ("import ctypes,runpy,sys; "
@@ -231,7 +261,7 @@ runpy.run_path(runner, run_name='__main__')
         workspace = os.path.normcase(str(RUNNER.resolve().parent.parent))
         key = 'abandoned-' + self.directory.name
         digest = hashlib.sha256((workspace + '\0' + key.lower()).encode('utf-8')).hexdigest()
-        prefix = 'Global\\HorosaPreview-' + digest
+        prefix = 'Global\\XuanyuPreview-' + digest
         ready, marker = self.directory / 'lock-ready', self.directory / 'unexpected-start'
         holder_code = r'''
 import ctypes, pathlib, sys, time

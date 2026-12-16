@@ -1,6 +1,11 @@
 import { chooseSelectElementValue } from "./helpers/select";
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { computeLiuyaoCase } from "../src/platform/liuyao/compute";
@@ -39,7 +44,7 @@ let originalCreateObjectURL: any;
 let originalRevokeObjectURL: any;
 
 beforeEach(() => {
-  localStorage.clear();
+  localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true);
   originalCreateObjectURL = (URL as any).createObjectURL;
   originalRevokeObjectURL = (URL as any).revokeObjectURL;
 });
@@ -150,7 +155,7 @@ describe("六爻结果导出", () => {
 
     const button = await screen.findByRole("button", { name: "导出六爻结果（TXT）" });
     expect(button).toBeDisabled();
-    expect(screen.getByTestId("liuyao-export-status")).toHaveTextContent(/未取数/);
+    expect(screen.getByTestId("liuyao-export-status")).toHaveTextContent(/暂无数据/);
 
     fireEvent.click(button);
     expect(capture.createObjectURL).not.toHaveBeenCalled();
@@ -172,9 +177,9 @@ describe("六爻结果导出", () => {
     expect(screen.getByTestId("liuyao-export-status")).toHaveTextContent(/已生成/);
 
     const text = capture.text();
-    const result = computed.analysis;
-    expect(text).toContain(`本卦：${result.gua.name}`);
-    expect(text).toContain(`变卦：${result.dongBian.bianGua.name}`);
+    const result = computed.analysis!;
+    expect(text).toContain(`本卦：${result.gua!.name}`);
+    expect(text).toContain(`变卦：${result.dongBian!.bianGua!.name}`);
     expect(text).toContain(`动爻：${computed.cast?.moving?.join("、")}`);
     expect(text).toContain("【本卦六爻】");
     expect(text).toContain("【日辰月建】");
@@ -185,22 +190,22 @@ describe("六爻结果导出", () => {
     expect(text).toContain("六亲");
     expect(text).toContain("世应");
     // 默认开关下断诀/应期确有实算内容，不是空占位
-    expect(text).not.toContain("【断诀】\n未取数");
-    expect(text).not.toContain("【应期】\n未取数");
+    expect(text).not.toContain("【断诀】\n暂无数据");
+    expect(text).not.toContain("【应期】\n暂无数据");
     expect(text).toContain("暗动：");
     expect(text).toContain("｜日 ");
     expect(text).toContain("｜月 ");
 
     // 逐爻真值：纳甲、六亲、六神与引擎同源
     const godByPos = new Map<number, string>((result.liuShen || []).map((x: any) => [Number(x.pos), x.liushen]));
-    result.yaos.forEach((yao: any, index: number) => {
+    result.yaos!.forEach((yao: any, index: number) => {
       const najia = `${result.gans?.[index] || ""}${yao.zhi || ""}${yao.wuxing || ""}`;
       if (najia) expect(text).toContain(najia);
       if (yao.liuqin) expect(text).toContain(`六亲 ${yao.liuqin}`);
       const god = godByPos.get(Number(yao.pos));
       if (god) expect(text).toContain(`六神 ${god}`);
     });
-    const shiYao = result.yaos.find((y: any) => y.shiYing === "世");
+    const shiYao = result.yaos!.find((y: any) => y.shiYing === "世")!;
     expect(text).toContain(`世应 ${shiYao.shiYing}`);
 
     // 实算内容，不是示例/兜底盘，也不把 JS 空值泄漏给用户
@@ -219,9 +224,9 @@ describe("六爻结果导出", () => {
     fireEvent.click(button);
 
     const text = capture.text();
-    expect(text).toContain("六神 未取数");
+    expect(text).toContain("六神 暂无数据");
     expect(text).toContain("【断诀】\n断诀命中已关闭。");
-    expect(text).toContain("【应期】\n未取数");
+    expect(text).toContain("【应期】\n暂无数据");
     expect(text).toContain(`本卦：`);
     expect(text).not.toMatch(/示例|示意/);
   });

@@ -20,7 +20,7 @@ vi.mock("../src/components/CityPickerModal", async (original) => {
   return { CityPickerModal: (props: any) => pickerMode.real ? <RealPicker {...props} /> : props.isOpen
     ? <button onClick={() => props.onConfirm({ latitude: 51.5, longitude: -0.12, zone: "+00:00", fullName: "伦敦" })}>选择伦敦</button> : null };
 });
-vi.mock("../src/renderers/AstroWheel", () => ({ AstroWheel: ({ chartData, settings }: any) =>
+vi.mock("../src/renderers/astro/AstroWheel", () => ({ AstroWheel: ({ chartData, settings }: any) =>
   <div role="img" aria-label="卜卦星盘" data-date={chartData.params.date} data-house={chartData.params.hsys} data-style={settings.wheelStyle}
     data-ring={settings.ringStyle} data-focus={JSON.stringify(settings.keyPlanets)} data-overlay={JSON.stringify(settings.horaryOverlay)} /> }));
 
@@ -56,7 +56,7 @@ describe("卜卦参考工作台", () => {
     expect(workbench).toHaveAttribute("data-workbench-columns", "standard");
     expect(workbench?.children).toHaveLength(3);
     expect(workbench?.children[0]).toHaveAttribute("aria-label", "卜卦设置栏");
-    expect(workbench?.children[1]).toHaveAttribute("aria-label", "卜卦盘面");
+    expect(workbench?.children[1]?.querySelector('[aria-label="卜卦盘面"]') ?? workbench?.children[1]).toHaveAttribute("aria-label", "卜卦盘面");
     expect(workbench?.children[2]).toHaveAttribute("aria-label", "卜卦判读栏");
     expect(wheel.closest('[data-workbench-canvas="square"]')).toBeInTheDocument();
     act(() => { phone = true; window.dispatchEvent(new Event("resize")); });
@@ -240,7 +240,7 @@ describe("卜卦参考工作台", () => {
   it("参考侧栏分区可折叠并记住状态，高级选项平铺且共享问者设置", async () => {
     const mounted = render(<AuxiliaryHoraryPanel params={birth} />);
     await screen.findByRole("img", { name: "卜卦星盘" });
-    const setup = screen.getByRole("region", { name: "卜卦起卦信息" });
+    const setup = screen.getByRole("region", { name: "卜卦问事信息" });
     const advanced = screen.getByRole("region", { name: "卜卦判读参数" });
     const display = screen.getByRole("region", { name: "卜卦盘面参数" });
     expect(within(setup).getByRole("button", { name: "卜卦设置" })).toHaveAttribute("aria-expanded", "true");

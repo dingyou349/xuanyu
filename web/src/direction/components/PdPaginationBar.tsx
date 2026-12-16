@@ -1,6 +1,6 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
 import React from 'react';
-import {XQSelect} from '../../components/xq-ui/XQSelect';
+import {FieldSelect} from '../../components/shared/FieldSelect';
 
 export interface PdPaginationBarProps {
   total: number;
@@ -37,8 +37,8 @@ export function PdPaginationBar({
   setPageSize,
 }: PdPaginationBarProps) {
   return (
-    <div className="horosa-pd-pagination-bar">
-      <span className="total-counter">共 {total} 条</span>
+    <div className="xuanyu-pd-pagination-bar">
+      <span className="total-counter xy-telemetry-num">共 {total} 条</span>
 
       <div className="pagination-controls">
         <ShadcnButton unstyled
@@ -51,7 +51,7 @@ export function PdPaginationBar({
           ‹
         </ShadcnButton>
 
-        <span className="mobile-page-indicator">
+        <span className="mobile-page-indicator xy-telemetry-num">
           {currentPage} / {totalPages || 1}
         </span>
 
@@ -70,7 +70,7 @@ export function PdPaginationBar({
               <ShadcnButton unstyled
                 key={item}
                 type="button"
-                className={`page-num-btn ${currentPage === item ? 'active' : ''}`}
+                className={`page-num-btn xy-telemetry-num ${currentPage === item ? 'active' : ''}`}
                 aria-label={`第${item}页`}
                 aria-current={currentPage === item ? 'page' : undefined}
                 onClick={() => setPage(() => item)}
@@ -93,7 +93,7 @@ export function PdPaginationBar({
       </div>
 
       <div className="page-size-selector">
-        <XQSelect<number> ariaLabel="每页显示条数" selectClassName="page-size-select"
+        <FieldSelect<number> ariaLabel="每页显示条数" selectClassName="page-size-select"
           value={pageSize} onChange={size => {
             setPageSize(size);
             setPage(() => Math.min(currentPage, Math.max(1, Math.ceil(total / size))));

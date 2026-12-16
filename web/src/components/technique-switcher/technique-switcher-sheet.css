@@ -1,0 +1,303 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ---------- 5. Grouped Sub-Technique Sheet (Popover & Launchpad Overlay) ---------- */
+.xy-ts-subgroup-body {
+  @apply flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-y-contain;
+  padding: 14px 16px 16px;
+}
+
+.xy-ts-subgroup-filter {
+  @apply shrink-0;
+  padding: 10px 16px 0;
+}
+
+.xy-ts-subgroup-section {
+  @apply flex flex-col gap-2;
+}
+
+.xy-ts-subgroup-header {
+  @apply flex items-center gap-2;
+  padding: 0 2px;
+}
+
+.xy-ts-subgroup-title {
+  @apply m-0 shrink-0;
+  font-family: var(--xy-font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--xy-text-muted);
+}
+
+.xy-ts-subgroup-line {
+  @apply flex-1;
+  height: 1px;
+  background: var(--xy-hairline);
+}
+
+.xy-ts-subgroup-count {
+  font-family: var(--xy-font-mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--xy-text-muted);
+}
+
+.xy-ts-subgroup-grid {
+  @apply grid gap-2;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.xy-ts-subgroup-grid.is-two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.xy-ts-subgroup-item {
+  @apply flex w-full min-w-0 cursor-pointer items-start justify-between gap-2.5 text-left outline-none select-none;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: 12px;
+  background: var(--xy-surface);
+  color: var(--xy-text);
+  transition:
+    border-color var(--xy-fast) var(--xy-ease-spring),
+    background-color var(--xy-fast) var(--xy-ease-spring),
+    transform 110ms var(--xy-ease-snap);
+}
+
+.xy-ts-subgroup-item:active {
+  transform: scale(0.985);
+}
+
+.xy-ts-subgroup-item:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 1px;
+}
+
+.xy-ts-subgroup-item[aria-current="page"],
+.xy-ts-subgroup-item[aria-selected="true"] {
+  border-color: color-mix(in oklab, var(--xy-accent) 48%, var(--xy-hairline));
+  background: color-mix(in oklab, var(--xy-accent-soft) 52%, var(--xy-surface-raised));
+}
+
+.xy-ts-subgroup-item-copy {
+  @apply flex min-w-0 flex-1 flex-col gap-0.5;
+}
+
+.xy-ts-subgroup-item-label {
+  @apply block truncate;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--xy-text);
+}
+
+.xy-ts-subgroup-item[aria-current="page"] .xy-ts-subgroup-item-label,
+.xy-ts-subgroup-item[aria-selected="true"] .xy-ts-subgroup-item-label {
+  color: var(--xy-accent);
+}
+
+.xy-ts-subgroup-item-guide {
+  @apply m-0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--xy-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.xy-ts-subgroup-item-trail {
+  @apply inline-flex shrink-0 items-center gap-1 pt-0.5;
+  color: var(--xy-text-muted);
+}
+
+/* ---------- 6. Hover Rules (Strict Pointer-Fine Guard) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .xy-ts-card:hover:not([data-active]) {
+    border-color: var(--xy-border-strong);
+    background: var(--xy-surface-raised);
+    box-shadow: var(--xy-shadow-floating);
+    transform: translateY(-2px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .xy-ts-card:hover:not([data-active]) {
+    transform: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .xy-ts-card:hover .xy-ts-icon-badge {
+    border-color: color-mix(in oklab, var(--xy-accent) 38%, var(--xy-hairline));
+    color: var(--xy-accent);
+  }
+
+  .xy-ts-card:hover .xy-ts-pin-btn {
+    opacity: 0.92;
+  }
+
+  .xy-ts-pin-btn:hover {
+    background: color-mix(in oklab, var(--xy-gold) 14%, transparent);
+    color: var(--xy-gold);
+    opacity: 1;
+  }
+
+  .xy-ts-count-pill:hover {
+    border-color: color-mix(in oklab, var(--xy-accent) 40%, var(--xy-hairline));
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+
+  .xy-ts-subtab-pill:hover:not([aria-current="page"]):not([aria-current="true"]) {
+    border-color: color-mix(in oklab, var(--xy-accent) 42%, var(--xy-hairline));
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+
+  .xy-ts-subtab-more:hover {
+    border-style: solid;
+    border-color: color-mix(in oklab, var(--xy-accent) 44%, var(--xy-hairline));
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+
+  .xy-ts-quick-tab:hover:not([aria-pressed="true"]) {
+    color: var(--xy-text);
+  }
+
+  .xy-ts-quick-chip:hover:not([aria-current="page"]) {
+    border-color: color-mix(in oklab, var(--xy-accent) 36%, var(--xy-hairline-strong));
+    background: var(--xy-surface-raised);
+    color: var(--xy-text);
+  }
+
+  .xy-ts-quick-chip:hover:not([aria-current="page"]) svg {
+    color: var(--xy-accent);
+  }
+
+  .xy-ts-scene-pill:hover:not([aria-pressed="true"]) {
+    border-color: color-mix(in oklab, var(--xy-accent) 40%, var(--xy-hairline-strong));
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+
+  .xy-ts-scene-pill:hover:not([aria-pressed="true"]) svg {
+    color: var(--xy-accent);
+  }
+
+  .xy-ts-subgroup-item:hover:not([aria-current="page"]):not([aria-selected="true"]) {
+    border-color: color-mix(in oklab, var(--xy-accent) 40%, var(--xy-hairline-strong));
+    background: var(--xy-surface-raised);
+  }
+}
+
+/* ---------- 7. Mobile Touch & Narrow Viewport Tuning ---------- */
+@media (max-width: 767px) {
+  .xy-ts-card {
+    padding: 12px 13px;
+    border-radius: 14px;
+  }
+
+  .xy-ts-card-trigger {
+    min-height: 40px;
+  }
+
+  .xy-ts-subtab-pill,
+  .xy-ts-subtab-more {
+    min-height: 32px;
+    padding: 4px 11px;
+    font-size: 12.5px;
+  }
+
+  .xy-ts-scene-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-inline-end: 18px;
+    mask-image: linear-gradient(to right, black calc(100% - 18px), transparent);
+  }
+
+  @supports not (scrollbar-width: none) {
+    .xy-ts-scene-row::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .xy-ts-scene-pill {
+    min-height: 36px;
+    height: 36px;
+  }
+
+  .xy-ts-quick-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .xy-ts-quick-switch {
+    align-self: flex-start;
+  }
+
+  .xy-ts-quick-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-inline-end: 18px;
+    mask-image: linear-gradient(to right, black calc(100% - 18px), transparent);
+  }
+
+  @supports not (scrollbar-width: none) {
+    .xy-ts-quick-chips::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .xy-ts-quick-chip {
+    min-height: 34px;
+    height: 34px;
+  }
+
+  .xy-ts-subgroup-grid.is-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- 8. Reduced Motion Guarantee ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .xy-ts-icon-badge,
+  .xy-ts-card,
+  .xy-ts-card-trigger,
+  .xy-ts-card-title,
+  .xy-ts-count-pill,
+  .xy-ts-pin-btn,
+  .xy-ts-subtab-pill,
+  .xy-ts-subtab-more,
+  .xy-ts-quick-tab,
+  .xy-ts-quick-chip,
+  .xy-ts-quick-chip svg,
+  .xy-ts-scene-pill,
+  .xy-ts-scene-pill svg,
+  .xy-ts-subgroup-item {
+    transition: none;
+  }
+
+  .xy-ts-card-trigger:active,
+  .xy-ts-count-pill:active,
+  .xy-ts-pin-btn:active,
+  .xy-ts-subtab-pill:active,
+  .xy-ts-subtab-more:active,
+  .xy-ts-quick-chip:active,
+  .xy-ts-scene-pill:active,
+  .xy-ts-subgroup-item:active {
+    transform: none;
+  }
+}
+}

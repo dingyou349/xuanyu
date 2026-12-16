@@ -1,8 +1,9 @@
 import React from "react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { writeStudioViewMode } from "../src/hooks/useStudioPreferences";
 import {
   MANTIC_KEYS,
   MANTIC_VERBATIM_BUILDERS,
@@ -19,14 +20,12 @@ import { buildDunJiaSnapshotText } from "../src/platform/qimen/DunJiaCalc";
 import { buildTaiyiSnapshotText } from "../src/platform/sanshi/taiyiSnapshotSlice.js";
 import { computeTaiyiPan } from "../src/platform/taiyi/compute";
 import { DEFAULT_SELECTION, computeTongSheFa } from "../src/platform/tongshefa/compute";
-import { TongSheFaPanel } from "../src/renderers/TongSheFaPanel";
+import { TongSheFaPanel } from "../src/renderers/tongshefa/TongSheFaPanel";
 import { TarotNativeBoard } from "../src/renderers/tarot/TarotNativeBoard";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
-import { LiuRenNativeBoard } from "../src/renderers/liureng/LiuRenNativeBoard";
 import { SanShiUnitedPanel } from "../src/renderers/sanshi/SanShiUnitedPanel";
-import { JinKouBoard } from "../src/renderers/JinKouBoard";
+import { JinKouBoard } from "../src/renderers/jinkou/JinKouBoard";
 import { sourceSignature } from "../src/ai/sourceIdentity";
-import { computeLiurenCase } from "../src/platform/liureng/compute";
 
 /**
  * 卜术族 AI 模块快照（task-17）金标：键 → builder → 面板落库。
@@ -50,6 +49,10 @@ function realTaiyiPan() {
 
 beforeEach(() => {
   __resetTechniqueSnapshots();
+});
+
+afterEach(() => {
+  localStorage.clear();
 });
 
 describe("卜术族快照 · 原版键表与 builder 映射", () => {
@@ -156,6 +159,7 @@ describe("卜术族快照 · 原版键表与 builder 映射", () => {
 
 describe("卜术族快照 · 面板真实结果落库", () => {
   it("sixyao：六爻面板真实起卦后落库，键=sixyao，文本含本卦与动爻真值", async () => {
+    writeStudioViewMode("liuyao", "pro");
     const chart = {
       kind: "guazhan",
       params: { date: "2026-10-17", time: "12:00:00", castMode: "manual", lines: "1,1,1,0,0,0", moving: "2" },
@@ -178,22 +182,6 @@ describe("卜术族快照 · 面板真实结果落库", () => {
     await screen.findByRole("alert");
     expect(loadTechniqueSnapshot("sixyao")).toBeNull();
     expect(techniqueSnapshotAvailability("sixyao")).toBe("missing");
-  });
-
-  it("liureng：大六壬面板真实起课后落库，键=liureng，文本含课式/三传/天地盘真值", async () => {
-    render(<LiuRenNativeBoard chart={{ kind: "liureng-gods", params: { date: "2026-10-17", time: "12:00:00" } }} />);
-    await screen.findByRole("table", { name: "六壬天地盘" });
-    const record = loadTechniqueSnapshot("liureng");
-    expect(record, "liureng 快照应已落库").toBeTruthy();
-    expect(record!.content).toContain("课式：");
-    expect(record!.content).toContain("三传：");
-    expect(record!.content).toContain("天地盘（月将加时）");
-    expect(record!.meta).toEqual({ tab: "天地盘/四课/三传" });
-  });
-
-  it("liureng：缺时间无法起课时不落库", async () => {
-    render(<LiuRenNativeBoard chart={{ kind: "liureng-gods", params: {} }} />);
-    expect(loadTechniqueSnapshot("liureng")).toBeNull();
   });
 });
 

@@ -20,18 +20,28 @@ import {
 import {filterTechniqueContent} from './techniqueContentSettings';
 import { sourceSignature } from "./sourceIdentity";
 import { auxiliaryLabSettingsFingerprint } from "../renderers/auxiliary/labCalculationSettings";
-import { artsFingerprintForParams } from "../platform/eastasia/artsFingerprint";
+import { artsFingerprintForParams } from "../renderers/arts/artsFingerprint";
 import {INDIA_SNAPSHOT_MODULES,indiaTablesFingerprint} from './indiaTablesMount';
-import {mundaneCycleFingerprint,mundaneSettingsFingerprint} from './mundaneMountComputation';
-import {babylonSettingsFingerprint} from '../platform/babylon/mountSnapshot';
+import {mundaneCycleFingerprint,mundaneSettingsFingerprint} from './mundaneFingerprint';
+import {babylonSettingsFingerprint} from './babylonFingerprint';
 import {relocationExtrasFingerprint} from './relocationSettings';
-import { guiceWorkspaceSourceKey } from '../platform/guice/guiceCase';
-import { SMALL_DIVINATION_KEYS, smallDivinationSourceKey } from '../platform/smallDivinationCase';
-import { huangjiCaseSourceKey } from '../platform/huangjiCase';
-import { sanshiCaseSourceKey } from '../platform/sanshiCase';
-import { taiyiCaseSourceKey } from '../platform/taiyi/case';
+import {
+  SMALL_DIVINATION_KEYS,
+  guiceWorkspaceSourceKey,
+  huangjiCaseSourceKey,
+  sanshiCaseSourceKey,
+  smallDivinationSourceKey,
+  taiyiCaseSourceKey,
+} from '../platform/caseSourceKeys';
 import { readTechniqueProvider, techniqueProviderFingerprint } from '../techniques/settings';
 import { buildDerivedMountAggregate, DERIVED_MOUNT_PARTS } from './derivedMountKeys';
+import {
+  clearDirectionSnapshotSourceBridge,
+  getDirectionSnapshotScope,
+  registerDirectionSnapshotHandler,
+  resetDirectionSnapshotScope,
+  setDirectionSnapshotSourceBridge,
+} from './techniqueSnapshotScope';
 
 export interface TechniqueSnapshotRecord {
   module: string;
@@ -44,12 +54,9 @@ export interface TechniqueSnapshotRecord {
 }
 
 export const TECHNIQUE_SNAPSHOT_STORAGE_PREFIX = "horosa.ai.snapshot.module.v1.";
-export const TECHNIQUE_SNAPSHOT_EVENT = "horosa:ai-technique-snapshot-changed";
+export const TECHNIQUE_SNAPSHOT_EVENT = "xuanyu:ai-technique-snapshot-changed";
 
 const memory = new Map<string, TechniqueSnapshotRecord>();
-// Null means ordinary application behavior. An active scope with a null
-// signature is a direction calculation in progress, where no write is valid.
-let directionScope: { signature: string | null } | null = null;
 
 function storage(): Storage | null {
   try {
@@ -64,7 +71,7 @@ function notify(): void {
     if (typeof window === "undefined") return;
     window.dispatchEvent(new Event(TECHNIQUE_SNAPSHOT_EVENT));
     // AI 面板/解读页签统一监听 AI_SNAPSHOT_EVENT；持久化快照也属于「可用快照变化」。
-    window.dispatchEvent(new Event("horosa:ai-snapshot-changed"));
+    window.dispatchEvent(new Event("xuanyu:ai-snapshot-changed"));
   } catch {
     /* 测试/SSR 环境忽略 */
   }
@@ -101,6 +108,7 @@ export function saveTechniqueSnapshot(
   const name = normalize(module);
   const text = `${content ?? ""}`.trim();
   if (!name || !text) return null;
+  const directionScope = getDirectionSnapshotScope();
   if (directionScope && sourceScopedModules.has(name) &&
       (!directionScope.signature || meta?.sourceSignature !== directionScope.signature)) return null;
   const record: TechniqueSnapshotRecord = {
@@ -219,45 +227,49 @@ function directionRecordAvailable(record: TechniqueSnapshotRecord): boolean {
   if (record.module === 'guice' && (!record.meta?.sourceSignature || typeof record.meta.guiceSourceKey !== 'string')) return false;
   if (record.module === 'relocation') {
     if (!record.meta?.sourceSignature || !record.meta.relocationParams ||
-      record.meta.relocationExtrasFingerprint !== relocationExtrasFingerprint(record.meta.relocationParams as Record<string, any>)) return false;
+      record.meta.relocationExtrasFingerprint !== relocationExtrasFingerprint(record.meta.relocationParams as Record<string, unknown>)) return false;
   }
   if(record.module==='mundane'){
-    try{if(!record.meta?.sourceSignature||!record.meta.mundaneParams||record.meta.mundaneCycleFingerprint!==mundaneCycleFingerprint(record.meta.mundaneParams as Record<string,any>,record.meta.mundaneCycleSettings as any,record.meta.mundaneCycleYears as any))return false;}catch{return false;}
+    try{
+      if(!record.meta?.sourceSignature||!record.meta.mundaneParams||record.meta.mundaneCycleFingerprint!==mundaneCycleFingerprint(
+        record.meta.mundaneParams as Record<string,unknown>,
+        record.meta.mundaneCycleSettings as Partial<import('../platform/mundane/mundaneCycleSettings').MundaneCyclePreferences>|undefined,
+        record.meta.mundaneCycleYears as import('../platform/mundane/mundaneCycleSettings').MundaneCycleYears|undefined,
+      ))return false;
+    }catch{return false;}
   }
   if(record.module==='babylon'){
-    if(!record.meta?.sourceSignature||!record.meta.babylonParams||record.meta.babylonSettingsFingerprint!==babylonSettingsFingerprint(record.meta.babylonParams as Record<string,any>))return false;
+    if(!record.meta?.sourceSignature||!record.meta.babylonParams||record.meta.babylonSettingsFingerprint!==babylonSettingsFingerprint(record.meta.babylonParams as Record<string,unknown>))return false;
   }
   if(INDIA_SNAPSHOT_MODULES.includes(record.module)){
     try{
-      if(!record.meta?.sourceSignature||!record.meta.indiaParams||record.meta.indiaTablesFingerprint!==indiaTablesFingerprint(record.meta.indiaParams as Record<string,any>))return false;
+      if(!record.meta?.sourceSignature||!record.meta.indiaParams||record.meta.indiaTablesFingerprint!==indiaTablesFingerprint(record.meta.indiaParams as Record<string,unknown>))return false;
     }catch{return false;}
   }
   if (record.module==="dongya"||record.module==="zhufang") {
     if(typeof record.meta?.sourceSignature!=="string"||!record.meta?.artsParams)return false;
-    const fingerprint=artsFingerprintForParams(record.meta.artsParams as Record<string,any>,record.meta.sourceSignature,record.module);
+    const fingerprint=artsFingerprintForParams(record.meta.artsParams as Record<string,unknown>,record.meta.sourceSignature,record.module);
     if(record.meta.artsSettingsFingerprint!==JSON.stringify(fingerprint))return false;
   }
   if (["transformchart","zodiacsystems"].includes(record.module) &&
     (!record.meta?.sourceSignature || record.meta.labSettingsFingerprint !== JSON.stringify(auxiliaryLabSettingsFingerprint([record.module])))) return false;
+  const directionScope = getDirectionSnapshotScope();
   if (!directionScope || !sourceScopedModules.has(record.module)) return true;
   return Boolean(directionScope.signature && record.meta?.sourceSignature === directionScope.signature);
 }
 
+registerDirectionSnapshotHandler(() => {
+  for (const module of sourceScopedModules) invalidateTechniqueSnapshot(module);
+});
+
 /** Begin or publish a direction calculation. Null blocks all direction writes. */
 export function setDirectionSnapshotSource(chart: unknown | null): void {
-  const candidate = chart as { calculationId?: unknown } | null;
-  const hasId = typeof candidate?.calculationId === "string" && candidate.calculationId.trim().length > 0;
-  const signature = hasId ? sourceSignature(chart) : null;
-  const previous = directionScope?.signature;
-  directionScope = { signature };
-  if (!signature || previous !== signature) {
-    for (const module of sourceScopedModules) invalidateTechniqueSnapshot(module);
-  }
+  setDirectionSnapshotSourceBridge(chart);
 }
 
 /** Leave direction and restore the ordinary snapshot semantics for other routes. */
 export function clearDirectionSnapshotSource(): void {
-  directionScope = null;
+  clearDirectionSnapshotSourceBridge();
 }
 
 /** A declared source always has to match; source-scoped modules also require one. */
@@ -269,7 +281,7 @@ export function techniqueSnapshotMatchesChart(record: TechniqueSnapshotRecord, c
   if (record.module === 'sanshiunited' && (!chart || record.meta?.sanshiSourceKey !== sanshiCaseSourceKey(chart))) return false;
   if (record.module === 'taiyi' && record.meta?.taiyiSourceKey !== undefined &&
       (!chart || record.meta.taiyiSourceKey !== taiyiCaseSourceKey(chart))) return false;
-  if(record.module==='mundane'&&record.meta?.mundaneCycleFingerprint!==mundaneSettingsFingerprint(chart as Record<string,any>,['mundane']))return false;
+  if(record.module==='mundane'&&record.meta?.mundaneCycleFingerprint!==mundaneSettingsFingerprint(chart as Record<string,unknown>,['mundane']))return false;
   // Older builds saved full Guolao panels in the Kinastro slot. Do not
   // reinterpret those existing records as the distinct Kinastro technique.
   if (record.module === 'qizhengkin' && record.meta?.tab === 'guolao-full') return false;
@@ -316,6 +328,7 @@ export function invalidateTechniqueSnapshot(module: string, expectedSourceSignat
   const name = normalize(module);
   const record = loadTechniqueSnapshot(name);
   if (!name || !record || record.invalidated) return;
+  const directionScope = getDirectionSnapshotScope();
   if (expectedSourceSignature !== undefined && directionScope && sourceScopedModules.has(name) &&
       (record.meta?.sourceSignature !== expectedSourceSignature || directionScope.signature !== expectedSourceSignature)) return;
   const invalidated = { ...record, invalidated: true };
@@ -348,7 +361,7 @@ export function removeTechniqueSnapshot(module: string): void {
 /** 测试用：清空内存与 localStorage 中的技法快照。 */
 export function __resetTechniqueSnapshots(): void {
   memory.clear();
-  directionScope = null;
+  resetDirectionSnapshotScope();
   const store = storage();
   if (!store) return;
   const keys: string[] = [];

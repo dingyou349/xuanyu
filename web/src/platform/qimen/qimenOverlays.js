@@ -170,3 +170,15 @@ export function tuiYanLines(tuiYan){
 	if(result.note){ lines.push(`推演说明：${result.note}`); }
 	return lines;
 }
+
+// 暗干 / 暗支快照行(奇门页「盘型」段与三式合一「概览」段同一份):暗干关 = 空数组,快照逐字不变
+export function anGanLines(anGan, anZhi, label){
+	if(!anGan){ return []; }
+	const out = [`暗干：${label || ''}`];
+	const parts = [];
+	'坎坤震巽中乾兑艮离'.split('').forEach((gua)=>{
+		if(anGan[gua]){ parts.push(`${gua}${anGan[gua]}${anZhi && anZhi[gua] ? anZhi[gua] : ''}`); }
+	});
+	if(parts.length){ out.push(`暗干分布：${parts.join('、')}`); }
+	return out;
+}

@@ -4,15 +4,20 @@ import { MOIRA_PLANET_DEFS, hsysDisplayName } from './qizhengConstants';
 import { findMoiraObject } from './qizhengAspects';
 import { applyDeclination, mountainPosition, quickWheelAz } from './electionCore';
 import type { QizhengElectionPanData } from './useQizhengElectionPan';
+import type { QiZhengSelectedTarget } from './qizhengPlainGuide';
+import { asBodyList, asRecord } from './qizhengRecordHelpers';
+import type { QizhengChartData, QizhengRecord, QizhengRootResult } from './qizhengTypes';
 
 export interface QiZhengPickReadingProps {
   electionData: QizhengElectionPanData | null;
   transitParams?: { date?: string; time?: string } | null;
-  transitChart?: any;
+  transitChart?: QizhengRootResult | QizhengChartData | QizhengRecord | null;
   election?: { eleLifeMode?: string; dynMode?: string; hsys?: string; ziZheng?: string; plate?: string };
   declination?: number;
   loading?: boolean;
   error?: string | null;
+  selectedTarget?: QiZhengSelectedTarget | null;
+  onSelectTarget?: (target: QiZhengSelectedTarget) => void;
 }
 
 const BRANCHES = ['戌', '酉', '申', '未', '午', '巳', '辰', '卯', '寅', '丑', '子', '亥'];
@@ -25,31 +30,33 @@ function finite(value: unknown): number | null {
 }
 
 function branchDegree(value: number | null): string {
-  if (value === null) return '未取数';
+  if (value === null) return '暂无数据';
   const v = ((value % 360) + 360) % 360;
-  const sign = Math.floor(v / 30);
-  const inSign = v - sign * 30;
-  return `${String(Math.floor(inSign)).padStart(2, '0')}${BRANCHES[sign]}${String(Math.floor((inSign % 1) * 60)).padStart(2, '0')}`;
+  const totalMin = Math.round(v * 60) % (360 * 60);
+  const sign = Math.floor(totalMin / (30 * 60)) % 12;
+  const rem = totalMin % (30 * 60);
+  return `${String(Math.floor(rem / 60)).padStart(2, '0')}${BRANCHES[sign]}${String(rem % 60).padStart(2, '0')}`;
 }
 
 function heightText(value: unknown): string {
   const height = finite(value);
-  if (height === null) return '未取数';
+  if (height === null) return '暂无数据';
   return `${height < 0 ? '−' : '+'}${Math.abs(height).toFixed(2)}°`;
 }
 
 /** 只消费择日盘的已计算结果，供工作台右栏复用。 */
 export function QiZhengPickReading({
-  electionData, transitParams, transitChart, election = {}, declination, loading, error,
+  electionData, transitParams, transitChart, election = {}, declination, loading, error, selectedTarget, onSelectTarget,
 }: QiZhengPickReadingProps) {
-  if (loading) return <div className="horosa-guolao-moira-empty" role="status">择日盘计算中…</div>;
-  if (error) return <div className="horosa-guolao-moira-empty" role="alert">择日盘取数失败：{error}</div>;
+  if (loading) return <div className="xuanyu-guolao-moira-empty" role="status">择日盘计算中…</div>;
+  if (error) return <div className="xuanyu-guolao-moira-empty" role="alert">择日盘计算暂未完成：{error}</div>;
   if (!electionData || !Array.isArray(electionData.planets) || !electionData.planets.length) {
-    return <div className="horosa-guolao-moira-empty">择日盘数据未取数。</div>;
+    return <div className="xuanyu-guolao-moira-empty">择日盘暂无数据。</div>;
   }
 
-  const objects = transitChart?.chart?.objects ?? transitChart?.objects;
-  const pool = Array.isArray(objects) ? objects : [];
+  const tc = asRecord(transitChart);
+  const objects = asRecord(tc?.chart)?.objects ?? tc?.objects;
+  const pool = asBodyList(objects);
   const life = finite(electionData.lifeDeg);
   const lifeName = LIFE_NAMES[election.eleLifeMode || 'sunrise'] || LIFE_NAMES.sunrise;
   const rise = electionData.rise || {};
@@ -58,17 +65,17 @@ export function QiZhengPickReading({
   const usableCusps = Array.isArray(cusps) && cusps.length >= 12 && cusps.slice(0, 12).every(value => finite(value) !== null);
   const magnetic = election.ziZheng === 'magnetic';
   const magneticOffset = finite(declination);
-  const moment = transitParams?.date ? `${transitParams.date} ${transitParams.time || ''}`.trim() : '未取数';
+  const moment = transitParams?.date ? `${transitParams.date} ${transitParams.time || ''}`.trim() : '暂无数据';
 
-  return <section className="horosa-guolao-moira-section" aria-label="天星择日信息">
-    <div className="horosa-guolao-moira-section-title">天星择日</div>
-    <div className="horosa-guolao-moira-kv-grid">
-      <div className="horosa-guolao-moira-kv"><span>择日时刻</span><strong>{moment}</strong></div>
-      <div className="horosa-guolao-moira-kv"><span>真太阳时</span><strong>{electionData.trueSolarTime || '未取数'}</strong></div>
-      <div className="horosa-guolao-moira-kv"><span>立命</span><strong>{lifeName} · {life === null ? '未取数' : `${life.toFixed(2)}°`}</strong></div>
-      <div className="horosa-guolao-moira-kv"><span>日出 / 日落</span><strong>{risePair(rise.sunrise, rise.sunset)}</strong></div>
-      <div className="horosa-guolao-moira-kv"><span>月出 / 月落</span><strong>{risePair(rise.moonrise, rise.moonset)}</strong></div>
-      <div className="horosa-guolao-moira-kv"><span>动盘</span><strong>{election.dynMode === 'quick'
+  return <section className="xuanyu-guolao-moira-section" aria-label="天星择日信息">
+    <div className="xuanyu-guolao-moira-section-title">天星择日</div>
+    <div className="xuanyu-guolao-moira-kv-grid">
+      <div className="xuanyu-guolao-moira-kv"><span>择日时刻</span><strong>{moment}</strong></div>
+      <div className="xuanyu-guolao-moira-kv"><span>真太阳时</span><strong>{electionData.trueSolarTime || '暂无数据'}</strong></div>
+      <div className="xuanyu-guolao-moira-kv"><span>立命</span><strong>{lifeName} · {life === null ? '暂无数据' : `${life.toFixed(2)}°`}</strong></div>
+      <div className="xuanyu-guolao-moira-kv"><span>日出 / 日落</span><strong>{risePair(rise.sunrise, rise.sunset)}</strong></div>
+      <div className="xuanyu-guolao-moira-kv"><span>月出 / 月落</span><strong>{risePair(rise.moonrise, rise.moonset)}</strong></div>
+      <div className="xuanyu-guolao-moira-kv"><span>动盘</span><strong>{election.dynMode === 'quick'
         ? `黄道 · ${hsysDisplayName(election.hsys || 'P')}` : '地平'}</strong></div>
     </div>
     <SharedTable density="compact" containerProps={{ className: 'qizheng-table-container' }}
@@ -84,10 +91,30 @@ export function QiZhengPickReading({
           : finite(planet.azimuth);
         const adjustedAzimuth = azimuth === null || (magnetic && magneticOffset === null)
           ? null : applyDeclination(azimuth, magnetic ? 'magnetic' : 'true', magneticOffset ?? 0);
-        const mountain = adjustedAzimuth === null ? '未取数' : mountainPosition(adjustedAzimuth, election.plate || 'di').text;
-        return <tr key={planet.id}>
+        const mountain = adjustedAzimuth === null ? '暂无数据' : mountainPosition(adjustedAzimuth, election.plate || 'di').text;
+        const isSelected =
+          selectedTarget?.kind === 'planet' &&
+          selectedTarget.isElectionDynamic &&
+          (selectedTarget.id === planet.id || selectedTarget.label === (planet.label || def?.label));
+        return <tr
+          key={planet.id}
+          className={onSelectTarget ? `qizheng-clickable-row${isSelected ? ' is-selected' : ''}` : undefined}
+          onClick={onSelectTarget ? () => onSelectTarget({
+            kind: 'planet',
+            id: planet.id,
+            label: planet.label || def?.label || planet.id,
+            fullName: def?.fullName || planet.label || planet.id,
+            isElectionDynamic: true,
+            azimuth: adjustedAzimuth,
+            altitude: finite(planet.altitudeTrue),
+            mountainText: mountain === '暂无数据' ? null : mountain,
+            degree: lon,
+            coordinate: '黄经',
+            motion: planet.retrograde === true ? '逆行' : planet.retrograde === false ? '顺行' : undefined,
+          }) : undefined}
+        >
           <td>{planet.label || planet.id}</td><td>{branchDegree(lon)}</td><td>{mountain}</td>
-          <td>{heightText(planet.altitudeTrue)}</td><td>{planet.retrograde === true ? '逆' : planet.retrograde === false ? '顺' : '未取数'}</td>
+          <td>{heightText(planet.altitudeTrue)}</td><td>{planet.retrograde === true ? '逆' : planet.retrograde === false ? '顺' : '暂无数据'}</td>
         </tr>;
       })}</tbody>
     </SharedTable>

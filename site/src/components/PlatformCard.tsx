@@ -33,16 +33,17 @@ export function PlatformCard({ platform, index, locale, copy }: Props) {
   const hasDownload = !pending && Boolean(downloadHref);
 
   return (
-    <article className={`platform-card${pending ? " platform-card--pending" : ""}`} id={`platform-${platform.id}`}>
+    <article
+      className={`platform-card${pending ? " platform-card--pending" : ""}`}
+      id={`platform-${platform.id}`}
+      data-index={index}
+    >
       <div className="platform-card__head">
-        <span className="platform-card__number">{String(index).padStart(2, "0")}</span>
-        <div>
-          <h2>{label}</h2>
-          <span className={`status-badge status-badge--${pending ? "needs-backend" : "ready"}`}>
-            <span className="status-badge__dot" aria-hidden="true" />
-            {pending ? copy.download.statusBannerTitle : copy.download.publishedLabel}
-          </span>
-        </div>
+        <h2>{label}</h2>
+        <span className={`status-badge status-badge--${pending ? "upcoming" : "ready"}`}>
+          <span className="status-badge__dot" aria-hidden="true" />
+          <span>{pending ? copy.download.statusBannerTitle : copy.download.publishedLabel}</span>
+        </span>
       </div>
 
       <dl className="platform-card__specs">
@@ -71,7 +72,9 @@ export function PlatformCard({ platform, index, locale, copy }: Props) {
           {platform.file ? (
             <div>
               <dt>{copy.download.fileLabel}</dt>
-              <dd><code>{platform.file}</code></dd>
+              <dd>
+                <code>{platform.file}</code>
+              </dd>
             </div>
           ) : null}
           {platform.size ? (
@@ -83,7 +86,9 @@ export function PlatformCard({ platform, index, locale, copy }: Props) {
           {platform.sha256 ? (
             <div className="platform-card__sha">
               <dt>{copy.download.shaLabel}</dt>
-              <dd><code>{platform.sha256}</code></dd>
+              <dd>
+                <code>{platform.sha256}</code>
+              </dd>
             </div>
           ) : null}
         </dl>
@@ -92,8 +97,8 @@ export function PlatformCard({ platform, index, locale, copy }: Props) {
       <div className="platform-card__actions">
         {pending ? (
           <>
-            <Button unstyled type="button" className="button button--disabled" disabled>
-              <DownloadIcon width={17} height={17} />
+            <Button unstyled type="button" className="button button--disabled button--wide" disabled>
+              <DownloadIcon width={16} height={16} />
               {copy.download.pendingButton}
             </Button>
             <p className="platform-card__pending-note">{copy.download.pendingNote}</p>
@@ -101,17 +106,17 @@ export function PlatformCard({ platform, index, locale, copy }: Props) {
         ) : hasDownload ? (
           <>
             <a
-              className="button button--primary"
+              className="button button--primary button--wide"
               href={downloadHref}
               target={platform.url ? "_blank" : undefined}
               rel={platform.url ? "noopener noreferrer" : undefined}
             >
-              <DownloadIcon width={17} height={17} />
+              <DownloadIcon width={16} height={16} />
               {copy.download.downloadButton}
               {platform.url ? <ExternalIcon width={13} height={13} /> : null}
             </a>
             {platform.mirror && platform.url ? (
-              <a className="button button--quiet" href={platform.mirror}>
+              <a className="button button--quiet button--wide" href={platform.mirror}>
                 {copy.download.mirrorButton}
               </a>
             ) : null}

@@ -4,11 +4,12 @@ import * as SCHEMES from "../../platform/zeri/schemeStore.js";
 import { fetchElectionExplain, fetchElectionScan } from "../../platform/zeri/shims/electionScan.js";
 import { tianxingSearchRequest } from "../../platform/election/electionNative";
 import { ConditionBuilder } from "./ConditionBuilder";
-import { ZeriScanWorkbench, type ZeriScanFrozen, type ZeriSearchArchiveControls } from "./ZeriScanWorkbench";
+import { pickZeriSearchMoment, ZeriScanWorkbench, type ZeriSchemeStore, type ZeriSearchArchiveControls } from "./ZeriScanWorkbench";
 import { ZERI_CONDITION_REGISTRIES, type ZeriUiNode } from "./zeriRegistries";
 import { ZERI_C, ZeriKV, ZeriSection } from "./zeriUi";
-import { notFetchedLine, useZeriAiSnapshot, useZeriConditionTree, zeriGeoFromChart, zeriPreviewTime, type ZeriAdoptPayload, type ZeriPanelProps } from "./zeriPanelBits";
-import { XQSelect } from "../../components/xq-ui";
+import { notFetchedLine, useZeriAiSnapshot, useZeriConditionTree, zeriGeoFromChart, type ZeriAdoptPayload, type ZeriPanelProps } from "./zeriPanelBits";
+import type { ZeriExplainArgs, ZeriScanRunArgs } from "./zeriTypes";
+import { FieldSelect } from "../../components/shared";
 import { ASTRO_FULL_HOUSE_SYSTEMS, ASTRO_SIDEREAL_AYANAMSA_OPTIONS } from "../astroSettings/astroOriginalSettingsOptions";
 
 /**
@@ -40,18 +41,19 @@ export function TianxingZeriPanel(props: ZeriPanelProps & ZeriSearchArchiveContr
   }, [outcome.ok, outcome.compiled]);
 
   const defaultGeo = useMemo(() => zeriGeoFromChart(props.chart), [props.chart]);
-  const previewSearchMoment = (moment: string, frozen?: ZeriScanFrozen) => {
-    const parsed = zeriPreviewTime(moment);
-    if (!parsed || !frozen || !props.onPickSearch) return;
-    const lat = Number(frozen.geo.lat), lon = Number(frozen.geo.lon);
-    props.onPickSearch({ moment, ...parsed, zone: frozen.geo.zone || props.zone || "+08:00",
-      ...(frozen.geo.lat && Number.isFinite(lat) ? { latitude: lat } : {}),
-      ...(frozen.geo.lon && Number.isFinite(lon) ? { longitude: lon } : {}),
-      ...(frozen.geo.pos ? { pos: frozen.geo.pos } : {}) }, frozen.options);
-  };
 
-  const runScan = useCallback(async (args: any) => {
-    const payload = tianxingSearchRequest(args.cfg, args.geoParams, args.options, args.tree);
+  const runScan = useCallback(async (args: ZeriScanRunArgs) => {
+    const payload = tianxingSearchRequest(
+      {
+        startDate: args.cfg.startDate,
+        startTime: args.cfg.startTime || "00:00",
+        endDate: args.cfg.endDate,
+        endTime: args.cfg.endTime || "23:59",
+      },
+      args.geoParams,
+      args.options,
+      args.tree,
+    );
     return await SO.runSegmentedRemoteScan({
       payload,
       fetchFn: fetchElectionScan,
@@ -60,7 +62,7 @@ export function TianxingZeriPanel(props: ZeriPanelProps & ZeriSearchArchiveContr
     });
   }, []);
 
-  const explainAt = useCallback(async (args: any) => {
+  const explainAt = useCallback(async (args: ZeriExplainArgs) => {
     const payload = tianxingSearchRequest(args.cfg, args.geoParams, args.options, args.tree);
     return await fetchElectionExplain({
       ...payload,
@@ -74,7 +76,7 @@ export function TianxingZeriPanel(props: ZeriPanelProps & ZeriSearchArchiveContr
     if (props.dateStr) {
       lines.push(`搜索起点：${props.dateStr} ${props.timeStr || ""}（时区 ${props.zone || "+08:00"}）`);
     } else {
-      lines.push(notFetchedLine("搜索时间", "缺 dateStr 参数"));
+      lines.push(notFetchedLine("搜索时间", "请先填写开始日期"));
     }
     lines.push(geo.lat && geo.lon
       ? `搜索地点：经度 ${geo.lon}　纬度 ${geo.lat}${geo.pos ? `（${geo.pos}）` : ""}`
@@ -94,14 +96,14 @@ export function TianxingZeriPanel(props: ZeriPanelProps & ZeriSearchArchiveContr
     <div style={{ padding: props.compact ? 0 : 12 }}>
       {!props.dateStr || !props.timeStr ? (
         <div role="status" style={{ marginBottom: 8, fontSize: 12, color: ZERI_C.danger }}>
-          未取数：请先填写搜索的起止时间和地点。
+          暂无数据：请先填写搜索的起止时间和地点。
         </div>
       ) : null}
       {props.compact && <div className="tianxing-search-options">
-        <XQSelect label="搜索黄道" value={Number(scanOptions.zodiacal) === 1 ? `sidereal:${scanOptions.siderealAyanamsa || "lahiri"}` : "tropical"}
+        <FieldSelect label="搜索黄道" value={Number(scanOptions.zodiacal) === 1 ? `sidereal:${scanOptions.siderealAyanamsa || "lahiri"}` : "tropical"}
           onChange={value => setScanOptions(previous => value === "tropical" ? { ...previous, zodiacal: 0, siderealAyanamsa: "" } : { ...previous, zodiacal: 1, siderealAyanamsa: value.slice(9) })}
           options={[{ value: "tropical", label: "回归黄道" }, ...ASTRO_SIDEREAL_AYANAMSA_OPTIONS.map(item => ({ value: `sidereal:${item.value}`, label: `恒星黄道 · ${item.label}` }))]} />
-        <XQSelect label="搜索宫制" value={Number(scanOptions.hsys ?? 0)} onChange={value => setScanOptions(previous => ({ ...previous, hsys: value }))} options={ASTRO_FULL_HOUSE_SYSTEMS.map(item => ({ value: item.value, label: item.label }))} />
+        <FieldSelect label="搜索宫制" value={Number(scanOptions.hsys ?? 0)} onChange={value => setScanOptions(previous => ({ ...previous, hsys: value }))} options={ASTRO_FULL_HOUSE_SYSTEMS.map(item => ({ value: item.value, label: item.label }))} />
       </div>}
       <div className={props.compact ? "tianxing-search-grid" : undefined}>
       <ZeriSection title={props.compact ? "构造征象" : "征象搜索"} hint={props.compact ? undefined : "西占征象条件 → 找局扫描按当前条件实算"}>
@@ -136,14 +138,14 @@ export function TianxingZeriPanel(props: ZeriPanelProps & ZeriSearchArchiveContr
           runScan={runScan}
           explainAt={explainAt}
           durationOf={(row) => (Number(row.durationMin) >= 90 ? `${(Number(row.durationMin) / 60).toFixed(1)}小时` : `${Math.round(Number(row.durationMin) || 0)}分`)}
-          schemeStore={SCHEMES as any}
+          schemeStore={SCHEMES as ZeriSchemeStore}
           schemeFileLabel="天星择日方案"
           onLoadScheme={record => { if (record.config?.options) setScanOptions(record.config.options); }}
           onTreeChange={(next) => setTree(next)}
           snapshotBuilder={(f) => {
             // AI 快照 [命中区间] 段：仅在**真实**找局结果时产段（空结果/未执行一律不产，绝不填示例）。
             if (!f.results || !f.results.length) return "";
-            const lines = [`天星择日找局（原生 electionscan/scan）：${f.results.length} 个命中窗${f.truncated ? "（已达上限截断）" : ""}`];
+            const lines = [`天星择日找局：${f.results.length} 个命中窗${f.truncated ? "（已达上限截断）" : ""}`];
             for (const row of f.results.slice(0, 20)) {
               const d = Number(row.durationMin);
               lines.push(`· ${row.start} — ${row.end}；候选时刻 ${row.pick || row.start}（${Number.isFinite(d) && d >= 90 ? `${(d / 60).toFixed(1)}小时` : `${Math.round(d) || 0}分`}）`);
@@ -154,7 +156,7 @@ export function TianxingZeriPanel(props: ZeriPanelProps & ZeriSearchArchiveContr
             return lines.join("\n");
           }}
           onSnapshotText={setScanSnap}
-          onPreviewMoment={props.onPickSearch ? previewSearchMoment : undefined}
+          onPreviewMoment={props.onPickSearch ? (moment, frozen) => pickZeriSearchMoment(moment, frozen, props.zone, props.onPickSearch) : undefined}
           onAdoptMoment={props.onPickSearch ? (payload, frozen) => props.onPickSearch?.(payload, frozen?.options || {}) : props.onAdoptMoment}
         />
       </ZeriSection>

@@ -11,8 +11,7 @@ use serde_json::{json, Map, Value};
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-const STEMS: [&str; 10] = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
-const BRANCHES: [&str; 12] = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+use xuanyu_core::shared_primitives::{BRANCHES, STEMS};
 const HUA: [&str; 4] = ["禄", "权", "科", "忌"];
 
 macro_rules! table {
@@ -89,7 +88,7 @@ fn normalized_args(args: &Value) -> Result<Value, String> {
 /// clock/true-solar basis. `java_nongli` consumes `solarTime`, so pass it the
 /// already selected basis explicitly, including for direct clock time.
 fn nongli(params: &Value) -> Result<Value, String> {
-    let mut calendar = horosa_bazi::bazi_calendar::compute_calendar(params)?;
+    let mut calendar = xuanyu_bazi::bazi_calendar::compute_calendar(params)?;
     let basis = calendar.get("basisTime").cloned().ok_or("ziwei luck: missing calendar basis")?;
     calendar["solarTime"] = basis;
     java_nongli(params, &json!({ "calendar": calendar }))

@@ -2,6 +2,7 @@ import type { Locale, SiteCopy } from "../content/types";
 import { pathFor } from "../routes";
 import { ArrowIcon } from "../components/Icons";
 import { Astrolabe } from "../components/Ornaments";
+import "./About.css";
 
 interface Props {
   locale: Locale;
@@ -15,15 +16,15 @@ export function NotFound({ locale, copy }: Props) {
         <Astrolabe />
       </div>
       <div className="not-found__content">
-        <p className="eyebrow">404</p>
+        <p className="not-found__code">404</p>
         <h1>{copy.common.notFoundTitle}</h1>
-        <p>{copy.common.notFoundText}</p>
-        <div className="hero-actions">
-          <a className="button button--primary" href={pathFor("home", locale)}>
+        <p className="not-found__lead">{copy.common.notFoundText}</p>
+        <div className="hero-actions not-found__actions">
+          <a className="button button--primary not-found__btn" href={pathFor("home", locale)}>
             {copy.common.backHome}
-            <ArrowIcon />
+            <ArrowIcon width={16} height={16} />
           </a>
-          <a className="button button--quiet" href={pathFor("features", locale)}>
+          <a className="button button--quiet not-found__btn" href={pathFor("features", locale)}>
             {copy.nav.features}
           </a>
         </div>

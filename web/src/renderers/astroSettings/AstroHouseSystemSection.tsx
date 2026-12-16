@@ -3,7 +3,7 @@ import { Input as ShadcnInput } from "@/components/ui/input";
 import { FieldRow } from "@/components/shared/FieldLayout";
 import React from "react";
 import type { AstroSettings } from "./astroSettingsConstants";
-import { XQSelect } from "../../components/xq-ui";
+import { FieldSelect } from "../../components/shared";
 import {ASTRO_FULL_HOUSE_SYSTEMS, ASTRO_SIDEREAL_AYANAMSA_OPTIONS} from "./astroOriginalSettingsOptions";
 import {validateSiderealAyanamsa} from './astroCustomAyanamsa';
 import { AstroSettingsSection } from "./AstroSettingsSection";
@@ -47,7 +47,7 @@ export const AstroHouseSystemSection: React.FC<AstroHouseSystemSectionProps> = (
     <AstroSettingsSection title="分制与界道" compact={compact} summary={`设置：${schoolLabel} · ${zodiacLabel} · ${houseLabel}`}>
       <div className="xy-workbench-settings-grid">
         {/* 流派预设：与原版 AstroChartMain「盘制 / 流派」面板同位（黄道/宫制 grid 上方） */}
-        <XQSelect
+        <FieldSelect
           label="流派预设"
           value={schoolPreset}
           onChange={(key) => {
@@ -59,7 +59,7 @@ export const AstroHouseSystemSection: React.FC<AstroHouseSystemSectionProps> = (
           options={[...SCHOOL_PRESET_OPTIONS]}
         />
 
-        <XQSelect
+        <FieldSelect
           label="界道取值"
           value={settings.termsVariant ?? 0}
           onChange={(val) => {
@@ -78,7 +78,7 @@ export const AstroHouseSystemSection: React.FC<AstroHouseSystemSectionProps> = (
         {settings.termsVariant === 4 && <ShadcnButton data-settings-span="full" variant="outline" size="field" type="button" onClick={onEditTerms}>编辑界表…</ShadcnButton>}
 
         <div data-settings-span="full">
-          <XQSelect
+          <FieldSelect
             label="黄道系统"
             value={settings.zodiacal}
             onChange={(z) => {
@@ -93,7 +93,7 @@ export const AstroHouseSystemSection: React.FC<AstroHouseSystemSectionProps> = (
         </div>
 
         {settings.zodiacal === 1 && <div data-settings-span="full">
-          <XQSelect
+          <FieldSelect
             label="恒星岁差制 (Ayanamsa)"
             value={settings.siderealAyanamsa || "lahiri"}
             onChange={(a) => {
@@ -110,8 +110,8 @@ export const AstroHouseSystemSection: React.FC<AstroHouseSystemSectionProps> = (
         </div>}
         {settings.zodiacal===1&&settings.siderealAyanamsa==='user'&&<div
           data-settings-span="full" role="group" aria-label="自定义恒星岁差参数" className="xy-workbench-settings-stack">
-          <FieldRow label="参考历元 JD" htmlFor={`${ayanamsaId}-epoch`} density="compact">
-            <ShadcnInput id={`${ayanamsaId}-epoch`} aria-label="自定义岁差参考历元JD" type="number" step="any"
+          <FieldRow label="参考历元" htmlFor={`${ayanamsaId}-epoch`} density="compact">
+            <ShadcnInput id={`${ayanamsaId}-epoch`} aria-label="自定义岁差参考历元" type="number" step="any"
               value={settings.userAyanT0??''}
               onChange={e=>{
                 const value=e.target.value;
@@ -130,10 +130,10 @@ export const AstroHouseSystemSection: React.FC<AstroHouseSystemSectionProps> = (
                   onTriggerRecalc({userAyanDeg:Number(value)});
               }}/>
           </FieldRow>
-          <small>瑞士星历 SIDM_USER：必须同时提供参考历元和基准角，绝不自动回落 Lahiri。</small>
+          <small>自定义岁差参数需同时填写参考历元与基准岁差角。</small>
         </div>}
         <div data-settings-span="full">
-          <XQSelect
+          <FieldSelect
             label="分宫制 (House System)"
             value={settings.hsys}
             onChange={(h) => {

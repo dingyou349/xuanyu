@@ -17,7 +17,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-#[path = "../../horosa-contract/src/goldens_current_source.rs"]
+#[path = "../../xuanyu-contract/src/goldens_current_source.rs"]
 mod current_source;
 
 /// Kinds whose Rust output is accepted as identical to the legacy BFF. Add a kind ONLY
@@ -32,8 +32,8 @@ const MIGRATED: &[&str] = &[
 ];
 
 /// CATALOG 里有、但 legacy BFF 从未提供的 kind：不可能有 BFF 金标。
-/// lingqijing 是本仓新增 kind（见 rust/horosa-contract/src/lib.rs 的 CATALOG 注释）：
-/// 参考真值是桌面端前端 JS，由 scripts/parity/lingqi-ref.mjs + horosa-qimen 的
+/// lingqijing 是本仓新增 kind（见 rust/xuanyu-contract/src/lib.rs 的 CATALOG 注释）：
+/// 参考真值是桌面端前端 JS，由 scripts/parity/lingqi-ref.mjs + xuanyu-qimen 的
 /// lingqi_engine 测试对拍，而不是 BFF 金标。新增这类 kind 时只能加到这里，并写清真值来源。
 const EXPECTED_WITHOUT_BFF_GOLDEN: &[&str] = &["lingqijing"];
 
@@ -47,8 +47,8 @@ const EXPECTED_WITHOUT_BFF_GOLDEN: &[&str] = &["lingqijing"];
 const REPLAY_TODAY: (i64, i64, i64) = (2026, 10, 23);
 
 /// 诊断开关（只影响「打印/落盘多少条差异」，不改变相等语义）：
-/// - `HOROSA_GOLDEN_MAX_DIFFS` 每例最多记多少条 diff（默认 8）
-/// - `HOROSA_GOLDEN_SAMPLES` 每 kind 最多记多少个失败样例（默认 3）
+/// - `XUANYU_GOLDEN_MAX_DIFFS` 每例最多记多少条 diff（默认 8）
+/// - `XUANYU_GOLDEN_SAMPLES` 每 kind 最多记多少个失败样例（默认 3）
 const DEFAULT_MAX_DIFFS: usize = 8;
 const DEFAULT_MAX_SAMPLES: usize = 3;
 
@@ -60,10 +60,10 @@ fn env_usize(name: &str, default: usize) -> usize {
         .unwrap_or(default)
 }
 
-/// `HOROSA_GOLDEN_KINDS=bazi,ziwei`：只回放选中的 kind（单技法调试/门禁）。
+/// `XUANYU_GOLDEN_KINDS=bazi,ziwei`：只回放选中的 kind（单技法调试/门禁）。
 /// 空串或全空白视为未设置；集合里出现没有金标文件的 kind 会直接失败（防拼写错误静默跑 0 例）。
 fn selected_kinds() -> Option<BTreeSet<String>> {
-    let raw = std::env::var("HOROSA_GOLDEN_KINDS").ok()?;
+    let raw = std::env::var("XUANYU_GOLDEN_KINDS").ok()?;
     let set: BTreeSet<String> = raw
         .split(',')
         .map(str::trim)
@@ -71,7 +71,7 @@ fn selected_kinds() -> Option<BTreeSet<String>> {
         .map(str::to_string)
         .collect();
     if set.is_empty() {
-        eprintln!("ignore empty HOROSA_GOLDEN_KINDS");
+        eprintln!("ignore empty XUANYU_GOLDEN_KINDS");
         return None;
     }
     Some(set)
@@ -181,7 +181,7 @@ fn write_report(artifacts: &Path, report: &BTreeMap<String, Value>, filtered: bo
 #[test]
 fn filtered_replay_preserves_complete_report() {
     let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let artifacts = std::env::temp_dir().join(format!("horosa-bff-report-{}-{unique}", std::process::id()));
+    let artifacts = std::env::temp_dir().join(format!("xuanyu-bff-report-{}-{unique}", std::process::id()));
     let complete = BTreeMap::from([
         ("bazi".into(), serde_json::json!({"pass": 10, "total": 10})),
         ("qimen".into(), serde_json::json!({"pass": 148, "total": 148})),
@@ -216,7 +216,7 @@ fn bff_goldens() {
         .collect();
     files.sort();
     assert!(!files.is_empty(), "no goldens recorded");
-    // 单技法过滤：HOROSA_GOLDEN_KINDS=bazi,ziwei 只回放这些 kind（xtask --kinds/--type 也走这里）。
+    // 单技法过滤：XUANYU_GOLDEN_KINDS=bazi,ziwei 只回放这些 kind（xtask --kinds/--type 也走这里）。
     let selected = selected_kinds();
     if let Some(wanted) = &selected {
         // 「CATALOG 有、legacy BFF 从未提供」的 kind（EXPECTED_WITHOUT_BFF_GOLDEN）不可能有
@@ -225,8 +225,8 @@ fn bff_goldens() {
         for kind in EXPECTED_WITHOUT_BFF_GOLDEN {
             if replayable.remove(*kind) {
                 println!("SKIP {kind}: 无 BFF 金标（legacy BFF /modules 的 39 kind 不含它）；\
-真值来自 web/src-tauri/test-data/lingqi-original-oracle.json + rust/horosa-qimen/src/lingqi_engine.rs\
-（cargo test --offline -p horosa-qimen lingqi，8 个测试）");
+真值来自 web/src-tauri/test-data/lingqi-original-oracle.json + rust/xuanyu-qimen/src/lingqi_engine.rs\
+（cargo test --offline -p xuanyu-qimen lingqi，8 个测试）");
             }
         }
         if replayable.is_empty() {
@@ -236,11 +236,11 @@ fn bff_goldens() {
         let available: BTreeSet<String> = files.iter().filter_map(|p| kind_from_path(p)).collect();
         for kind in &replayable {
             assert!(available.contains(kind),
-                "HOROSA_GOLDEN_KINDS 含 {kind}，但 tests/goldens 没有该 kind 的金标（可用：{}）",
+                "XUANYU_GOLDEN_KINDS 含 {kind}，但 tests/goldens 没有该 kind 的金标（可用：{}）",
                 available.iter().cloned().collect::<Vec<_>>().join(","));
         }
         files.retain(|p| kind_from_path(p).is_some_and(|k| replayable.contains(&k)));
-        println!("filter: HOROSA_GOLDEN_KINDS={} → {} kind(s)",
+        println!("filter: XUANYU_GOLDEN_KINDS={} → {} kind(s)",
             replayable.iter().cloned().collect::<Vec<_>>().join(","), files.len());
     }
 
@@ -258,13 +258,13 @@ fn bff_goldens() {
             "{kind} 金标 generatedAt 落在 {recorded:?}，与 REPLAY_TODAY {REPLAY_TODAY:?} 不同：\
              重录金标需同步改 REPLAY_TODAY 并复核受「今天」影响的 kind");
         let today = REPLAY_TODAY;
-        let max_diffs = env_usize("HOROSA_GOLDEN_MAX_DIFFS", DEFAULT_MAX_DIFFS);
-        let max_samples = env_usize("HOROSA_GOLDEN_SAMPLES", DEFAULT_MAX_SAMPLES);
+        let max_diffs = env_usize("XUANYU_GOLDEN_MAX_DIFFS", DEFAULT_MAX_DIFFS);
+        let max_samples = env_usize("XUANYU_GOLDEN_SAMPLES", DEFAULT_MAX_SAMPLES);
         let (mut pass, mut samples) = (0usize, Vec::new());
         for case in cases {
             let id = case["id"].as_str().unwrap_or("?");
             let expected_status = case["status"].as_u64().unwrap_or(0) as u16;
-            let (status, body) = horosa_server::calculate_at(&case["request"], today);
+            let (status, body) = xuanyu_server::calculate_at(&case["request"], today);
             let mut diffs = Vec::new();
             if status != expected_status {
                 diffs.push(format!("status {status} != expected {expected_status}: {}", short(&body)));
@@ -303,7 +303,7 @@ fn bff_goldens() {
     write_report(&artifacts, &report, selected.is_some()).expect("write golden report");
     // 面积断言：CATALOG（40）== 「有金标且已 MIGRATED」∪ 白名单，双向都不许漏。
     // 只查「MIGRATED 有文件」会漏掉反向漂移：CATALOG 新增 kind 但没人管、金标录了但忘了进 MIGRATED。
-    let catalog = horosa_contract::catalog();
+    let catalog = xuanyu_contract::catalog();
     assert_eq!(catalog.len(), 40, "CATALOG 条数变化必须同步本测试、金标矩阵与白名单");
     let mut catalog_kinds = std::collections::BTreeSet::new();
     for module in catalog {
@@ -385,12 +385,12 @@ fn negative_probes_reject_unknown_kinds_and_bad_params() {
     let allowed = ["INVALID_INPUT", "NOT_MIGRATED", "ENGINE_ERROR"];
     // 单技法过滤时只探这些 kind（否则 --kinds bazi 仍会跑满 40 kind 的负例面）。
     let selected = selected_kinds();
-    let kinds: Vec<&'static str> = horosa_contract::catalog()
+    let kinds: Vec<&'static str> = xuanyu_contract::catalog()
         .into_iter()
         .map(|m| m.kind)
         .filter(|k| selected.as_ref().map_or(true, |s| s.contains(*k)))
         .collect();
-    assert!(!kinds.is_empty(), "HOROSA_GOLDEN_KINDS 没有任何匹配的 CATALOG kind");
+    assert!(!kinds.is_empty(), "XUANYU_GOLDEN_KINDS 没有任何匹配的 CATALOG kind");
     let mut rejected = 0usize;
     let mut rows = Vec::new();
     for kind in &kinds {
@@ -399,7 +399,7 @@ fn negative_probes_reject_unknown_kinds_and_bad_params() {
         let mut kind_200 = Vec::new();
         for (i, params) in probes.iter().enumerate() {
             let body = serde_json::json!({"kind": kind, "name": kind, "params": params});
-            let (status, resp) = horosa_server::calculate(&body);
+            let (status, resp) = xuanyu_server::calculate(&body);
             if status == 200 {
                 kind_200.push(format!("probe{i}"));
             } else {
@@ -417,7 +417,7 @@ fn negative_probes_reject_unknown_kinds_and_bad_params() {
         assert!(rejected >= 80, "负例总拒绝数 {rejected} < 80（kinds={}）", kinds.len());
     }
     // 未知 kind 必须在分派前被拦下（400 INVALID_INPUT），而不是掉进 501 或 500。
-    let (status, resp) = horosa_server::calculate(
+    let (status, resp) = xuanyu_server::calculate(
         &serde_json::json!({"kind":"no-such-kind","name":"x","params":{}}));
     assert_eq!(status, 400, "unknown kind → {status}: {}", short(&resp));
     assert_eq!(resp["code"], "INVALID_INPUT", "unknown kind → {}", short(&resp));

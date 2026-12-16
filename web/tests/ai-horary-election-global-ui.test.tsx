@@ -17,7 +17,7 @@ it('判读全局设置变化后清除旧卜卦上下文并重新计算', async (
     result: {}, settings: { schema: 'divination-horary-v1', module: 'horary', extra: {} } };
   render(<AIPanel currentChart={chart} />);
   await openAiTechniqueDetails();
-  const preview = screen.getByRole('region', { name: '本轮挂载上下文预览' });
+  const preview = screen.getByRole('region', { name: '本轮参考资料预览' });
   await waitFor(() => expect(preview).toHaveTextContent('卜卦结果口径1'));
   const row = screen.getByRole('checkbox', { name: '卜卦盘' }).closest('.dropdown-option-row') as HTMLElement;
   expect(within(row).getByText('已就绪')).toBeVisible();

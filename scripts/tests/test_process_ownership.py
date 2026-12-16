@@ -22,9 +22,9 @@ class ProcessOwnershipTests(unittest.TestCase):
         script_path = str(SCRIPT).replace("'", "''")
         code = f"""
             . '{script_path}'
-            $workspace = 'C:\\work\\horosa-mobile'
+            $workspace = 'C:\\work\\xuanyu'
             $record = [pscustomobject]@{{pid=741; exe='C:\\tools\\java.exe'; startedAt='2026-10-01T12:00:00Z'}}
-            $live = [pscustomobject]@{{ProcessId=741; ExecutablePath='C:\\tools\\java.exe'; CreationDate=[datetime]'2026-10-01T12:00:00Z'; CommandLine='java -Dhorosa.mobile.owner=horosa-mobile -jar C:\\work\\horosa-mobile\\backend\\target\\horosa-mobile-backend.jar'}}
+            $live = [pscustomobject]@{{ProcessId=741; ExecutablePath='C:\\tools\\java.exe'; CreationDate=[datetime]'2026-10-01T12:00:00Z'; CommandLine='java -Dhorosa.mobile.owner=horosa-mobile -jar C:\\work\\xuanyu\\backend\\target\\horosa-mobile-backend.jar'}}
             {changes}
             $result = Test-ProcessOwnership -Record $record -Live $live -Workspace $workspace
             if ($result -eq ${str(expected).lower()}) {{ exit 0 }} else {{ exit 9 }}
@@ -42,18 +42,18 @@ class ProcessOwnershipTests(unittest.TestCase):
         self.verify("$live.CreationDate = ([datetime]'2026-10-01T12:00:00Z').AddMilliseconds(500)", False)
 
     def test_unrelated_application_in_same_workspace_is_rejected(self):
-        self.verify("$live.CommandLine = 'java -jar C:\\work\\horosa-mobile\\unrelated.jar'", False)
+        self.verify("$live.CommandLine = 'java -jar C:\\work\\xuanyu\\unrelated.jar'", False)
 
     def test_marker_in_another_workspace_is_rejected(self):
         self.verify("$live.CommandLine = 'java -Dhorosa.mobile.owner=horosa-mobile -jar C:\\work\\other\\backend.jar'", False)
 
-    def test_node_service_entry_is_owned_only_at_its_exact_path(self):
-        setup = ("$record.exe = 'C:\\tools\\node.exe'; $live.ExecutablePath = $record.exe; "
-                 "$live.CommandLine = '\"C:\\tools\\node.exe\" \"C:\\work\\horosa-mobile\\backend\\cloud-node\\dist\\main.js\"'")
+    def test_cloud_service_entry_is_owned_only_at_its_exact_path(self):
+        setup = ("$record.exe = 'C:\\work\\xuanyu\\backend\\cloud-go\\dist\\xuanyu-cloud.exe'; $live.ExecutablePath = $record.exe; "
+                 "$live.CommandLine = '\"C:\\work\\xuanyu\\backend\\cloud-go\\dist\\xuanyu-cloud.exe\"'")
         self.verify(setup)
         self.verify(setup + "; $live.CommandLine = $live.CommandLine.Replace('\"', '')")
         self.verify(setup + "; $workspace = 'C:\\work\\other'", False)
-        self.verify(setup + "; $live.CommandLine = $live.CommandLine.Replace('main.js', 'main.js.backup')", False)
+        self.verify(setup + "; $live.CommandLine = $live.CommandLine.Replace('xuanyu-cloud.exe', 'xuanyu-cloud.exe.backup')", False)
 
     def test_changed_executable_is_rejected(self):
         self.verify("$live.ExecutablePath = 'C:\\other\\java.exe'", False)
@@ -72,7 +72,7 @@ class ProcessOwnershipTests(unittest.TestCase):
             script_path = str(SCRIPT).replace("'", "''")
             code = f"""$ErrorActionPreference='Stop'; . '{script_path}'
 function Get-NetTCPConnection {{ param($State,$LocalPort,$ErrorAction) }}
-try {{ Wait-HorosaPortsReleased @({port}) -TimeoutSeconds 0; exit 9 }} catch {{ exit 7 }}
+try {{ Wait-XuanyuPortsReleased @({port}) -TimeoutSeconds 0; exit 9 }} catch {{ exit 7 }}
 """
             result = subprocess.run([POWERSHELL, '-NoProfile', '-NonInteractive', '-Command', code],
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
@@ -82,7 +82,7 @@ try {{ Wait-HorosaPortsReleased @({port}) -TimeoutSeconds 0; exit 9 }} catch {{ 
 
     @unittest.skipUnless(sys.platform == "win32", "Windows process ownership")
     def test_state_write_failure_stops_the_new_child(self):
-        with tempfile.TemporaryDirectory(prefix="horosa-owner-test-") as directory:
+        with tempfile.TemporaryDirectory(prefix="xuanyu-owner-test-") as directory:
             root = Path(directory).resolve()
             base = Path(tempfile.gettempdir()).resolve()
             self.assertTrue(root.is_relative_to(base) and root != base and not root.is_symlink())
@@ -94,12 +94,12 @@ try {{ Wait-HorosaPortsReleased @({port}) -TimeoutSeconds 0; exit 9 }} catch {{ 
             code = f"""
                 $ErrorActionPreference = 'Stop'
                 . '{script_path}'
-                function Save-HorosaProcessState {{
+                function Save-XuanyuProcessState {{
                     param($Workspace, $Records)
                     [IO.File]::WriteAllText('{marker_path}', ($Records[-1] | ConvertTo-Json -Compress))
                     throw 'synthetic state failure'
                 }}
-                try {{ Start-HorosaOwnedProcess '{workspace}' 'web' '{executable}' @('-c','import time; time.sleep(30)') '{workspace}'; exit 9 }}
+                try {{ Start-XuanyuOwnedProcess '{workspace}' 'web' '{executable}' @('-c','import time; time.sleep(30)') '{workspace}'; exit 9 }}
                 catch {{ exit 7 }}
             """
             with tempfile.TemporaryFile() as output:
@@ -146,7 +146,7 @@ try {{ Wait-HorosaPortsReleased @({port}) -TimeoutSeconds 0; exit 9 }} catch {{ 
                     kernel.CloseHandle(handle)
 
     def test_failed_state_write_preserves_the_previous_records(self):
-        with tempfile.TemporaryDirectory(prefix="horosa-owner-state-") as directory:
+        with tempfile.TemporaryDirectory(prefix="xuanyu-owner-state-") as directory:
             root = Path(directory).resolve()
             base = Path(tempfile.gettempdir()).resolve()
             self.assertTrue(root.is_relative_to(base) and root != base and not root.is_symlink())
@@ -161,7 +161,7 @@ try {{ Wait-HorosaPortsReleased @({port}) -TimeoutSeconds 0; exit 9 }} catch {{ 
                     param([Parameter(ValueFromPipeline=$true)]$InputObject, [string]$LiteralPath, $Encoding)
                     process {{ [IO.File]::WriteAllText($LiteralPath, 'partial'); throw 'simulated disk write failure' }}
                 }}
-                try {{ Save-HorosaProcessState {quote(root)} @([pscustomobject]@{{pid=456;name='new'}}); exit 9 }}
+                try {{ Save-XuanyuProcessState {quote(root)} @([pscustomobject]@{{pid=456;name='new'}}); exit 9 }}
                 catch {{ exit 7 }}
             """
             result = subprocess.run([POWERSHELL, "-NoProfile", "-NonInteractive", "-Command", code],
@@ -172,17 +172,17 @@ try {{ Wait-HorosaPortsReleased @({port}) -TimeoutSeconds 0; exit 9 }} catch {{ 
 
     @unittest.skipUnless(sys.platform == "win32", "Windows process ownership")
     def test_concurrent_local_operations_wait_for_the_same_workspace_lock(self):
-        with tempfile.TemporaryDirectory(prefix="horosa-owner-lock-") as directory:
+        with tempfile.TemporaryDirectory(prefix="xuanyu-owner-lock-") as directory:
             root = Path(directory).resolve()
             base = Path(tempfile.gettempdir()).resolve()
             self.assertTrue(root.is_relative_to(base) and root != base and not root.is_symlink())
             first, second, release = (root / name for name in ("first", "second", "release"))
             quote = lambda value: "'" + str(value).replace("'", "''") + "'"
-            code1 = f"""$ErrorActionPreference='Stop'; . {quote(SCRIPT)}; $lock=Enter-HorosaLocalLock {quote(root)}
+            code1 = f"""$ErrorActionPreference='Stop'; . {quote(SCRIPT)}; $lock=Enter-XuanyuLocalLock {quote(root)}
               try {{ [IO.File]::WriteAllText({quote(first)},'ready'); while (-not (Test-Path {quote(release)})) {{ Start-Sleep -Milliseconds 50 }} }}
-              finally {{ Exit-HorosaLocalLock $lock }}"""
-            code2 = f"""$ErrorActionPreference='Stop'; . {quote(SCRIPT)}; $lock=Enter-HorosaLocalLock {quote(root)}
-              try {{ [IO.File]::WriteAllText({quote(second)},'ready') }} finally {{ Exit-HorosaLocalLock $lock }}"""
+              finally {{ Exit-XuanyuLocalLock $lock }}"""
+            code2 = f"""$ErrorActionPreference='Stop'; . {quote(SCRIPT)}; $lock=Enter-XuanyuLocalLock {quote(root)}
+              try {{ [IO.File]::WriteAllText({quote(second)},'ready') }} finally {{ Exit-XuanyuLocalLock $lock }}"""
             processes = []
             try:
                 processes.append(subprocess.Popen([POWERSHELL, "-NoProfile", "-NonInteractive", "-Command", code1],

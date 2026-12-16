@@ -16,7 +16,8 @@ import {
 import {CLASSICAL_CN,SIGNS} from "./astroClassicalTimeLordsOriginal";
 import {AstroDoubleWheel} from "./components/AstroDoubleWheel";
 import {invokeAstroPredictiveNative} from "./astroPredictiveNativeRpc";
-import {buildVerifiedAstroRadix} from "../renderers/astroOriginalRadixParams";
+import {buildVerifiedAstroRadix} from "../renderers/astro/astroOriginalRadixParams";
+import type {DirectionChartLike} from "./directionTypes";
 
 export {AstroPlanetaryAgesOriginalPanel} from "./AstroPlanetaryAgesOriginalPanel";
 
@@ -24,7 +25,7 @@ export {AstroKeypointsOriginalPanel} from "./AstroKeypointsOriginalPanel";
 
 export {AstroProfectionOriginalPanel} from "./AstroProfectionOriginalPanel";
 
-export function AstroDerivedHousesOriginalPanel({ chart }: { chart?: any }) {
+export function AstroDerivedHousesOriginalPanel({ chart }: { chart?: DirectionChartLike }) {
   const [base, setBase] = useState(1);
   const data = useMemo(() => originalDerivedHouses(chart, base), [chart, base]);
 
@@ -42,7 +43,7 @@ export function AstroDerivedHousesOriginalPanel({ chart }: { chart?: any }) {
         <h3>派生宫 · 转宫 Derived Houses</h3>
         <p>以任意原宫为第 1 宫重派十二宫话题（如以田宅第 4 宫为命盘，推求父母相关课题）。严禁静态伪造。</p>
       </div>
-      <div className="horosa-pd-toolbar" style={{ marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
+      <div className="xuanyu-pd-toolbar" style={{ marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
         <div className="pd-tool-group">
           <span className="pd-label">基准宫位</span>
           <ShadcnNativeSelect unstyled
@@ -68,9 +69,9 @@ export function AstroDerivedHousesOriginalPanel({ chart }: { chart?: any }) {
                 fontSize: 12,
                 padding: "3px 10px",
                 borderRadius: 5,
-                border: `1px solid ${base === pr.b ? "var(--gold-primary)" : "var(--border-subtle, rgba(255,255,255,0.15))"}`,
+                border: `1px solid ${base === pr.b ? "var(--xy-accent)" : "var(--xy-border, rgba(255,255,255,0.15))"}`,
                 background: base === pr.b ? "var(--xy-accent-soft)" : "transparent",
-                color: base === pr.b ? "var(--gold-primary)" : "inherit",
+                color: base === pr.b ? "var(--xy-accent)" : "inherit",
                 cursor: "pointer",
               }}
             >
@@ -83,12 +84,12 @@ export function AstroDerivedHousesOriginalPanel({ chart }: { chart?: any }) {
         <p role="status">缺少真实本命盘宫位或星体数据，派生宫转宫无从起算。</p>
       ) : (
         <>
-          <p style={{ fontSize: 12, margin: "6px 0 12px", color: "var(--text-secondary)" }}>
+          <p style={{ fontSize: 12, margin: "6px 0 12px", color: "var(--xy-text-secondary)" }}>
             以原第 <strong>{data.base}</strong> 宫为第 1 宫派生十二宫话题。
             {!data.isWhole && " ※ 当前非整宫制，转宫为整宫制技法，结果仅供话题参考。"}
           </p>
           
-            <SharedTable density="compact" containerProps={{"className":"desktop-table-container"}} className="horosa-pd-pixel-table">
+            <SharedTable density="compact" containerProps={{"className":"desktop-table-container"}} className="xuanyu-pd-pixel-table">
               <thead>
                 <tr>
                   <th>派生宫</th>
@@ -128,7 +129,7 @@ export function AstroDerivedHousesOriginalPanel({ chart }: { chart?: any }) {
   );
 }
 
-export function AstroKlimataOriginalPanel({ chart }: { chart?: any }) {
+export function AstroKlimataOriginalPanel({ chart }: { chart?: DirectionChartLike }) {
   const data = useMemo(() => originalKlimata(chart), [chart]);
 
   return (
@@ -142,26 +143,26 @@ export function AstroKlimataOriginalPanel({ chart }: { chart?: any }) {
       ) : (
         <>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
-            <div style={{ padding: "10px 14px", background: "var(--bg-surface-elevated, rgba(16,24,38,0.75))", borderRadius: 8, border: "1px solid var(--border-subtle, rgba(255,255,255,0.1))", flex: "1 1 200px" }}>
-              <div style={{ fontSize: 11, color: "var(--text-tertiary)" }}>本命出生纬度</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: "var(--gold-primary)" }}>
+            <div style={{ padding: "10px 14px", background: "var(--xy-surface-raised, rgba(16,24,38,0.75))", borderRadius: 8, border: "1px solid var(--xy-border, rgba(255,255,255,0.1))", flex: "1 1 200px" }}>
+              <div style={{ fontSize: 11, color: "var(--xy-text-muted)" }}>本命出生纬度</div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: "var(--xy-accent)" }}>
                 {Math.abs(data.latDeg).toFixed(2)}° {data.latDeg < 0 ? "S" : "N"}
               </div>
             </div>
-            <div style={{ padding: "10px 14px", background: "var(--bg-surface-elevated, rgba(16,24,38,0.75))", borderRadius: 8, border: "1px solid var(--border-subtle, rgba(255,255,255,0.1))", flex: "1 1 200px" }}>
-              <div style={{ fontSize: 11, color: "var(--text-tertiary)" }}>归入古代气候带</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text-primary)" }}>
+            <div style={{ padding: "10px 14px", background: "var(--xy-surface-raised, rgba(16,24,38,0.75))", borderRadius: 8, border: "1px solid var(--xy-border, rgba(255,255,255,0.1))", flex: "1 1 200px" }}>
+              <div style={{ fontSize: 11, color: "var(--xy-text-muted)" }}>归入古代气候带</div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: "var(--xy-text)" }}>
                 第 {data.currentBand?.n} 带 · {data.currentBand?.cityCn}
               </div>
-              <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>
+              <div style={{ fontSize: 11, color: "var(--xy-text-secondary)" }}>
                 最长白昼：{data.currentBand?.longestDay} 小时 · 半圆上升时度：{data.currentBand?.valens}
               </div>
             </div>
           </div>
 
-          <h4 style={{ margin: "16px 0 8px", fontSize: 13, color: "var(--gold-primary)" }}>七气候带基准表</h4>
+          <h4 style={{ margin: "16px 0 8px", fontSize: 13, color: "var(--xy-accent)" }}>七气候带基准表</h4>
           
-            <SharedTable density="compact" containerProps={{"className":"desktop-table-container"}} className="horosa-pd-pixel-table">
+            <SharedTable density="compact" containerProps={{"className":"desktop-table-container"}} className="xuanyu-pd-pixel-table">
               <thead>
                 <tr>
                   <th>气候带</th>
@@ -174,8 +175,8 @@ export function AstroKlimataOriginalPanel({ chart }: { chart?: any }) {
               <tbody>
                 {data.bands.map((b) => (
                   <tr key={b.n} style={b.isCurrent ? { background: "var(--xy-accent-soft)" } : undefined}>
-                    <th>{b.isCurrent ? <span style={{ color: "var(--gold-primary)" }}>✦ 第 {b.n} 带</span> : `第 ${b.n} 带`}</th>
-                    <td>{b.cityCn} <small style={{ color: "var(--text-tertiary)" }}>({b.cityEn})</small></td>
+                    <th>{b.isCurrent ? <span style={{ color: "var(--xy-accent)" }}>✦ 第 {b.n} 带</span> : `第 ${b.n} 带`}</th>
+                    <td>{b.cityCn} <small style={{ color: "var(--xy-text-muted)" }}>({b.cityEn})</small></td>
                     <td>{b.latStr} ({b.lat}°)</td>
                     <td>{b.longestDay} 小时</td>
                     <td>{b.valens}</td>
@@ -185,9 +186,9 @@ export function AstroKlimataOriginalPanel({ chart }: { chart?: any }) {
             </SharedTable>
           
 
-          <h4 style={{ margin: "20px 0 8px", fontSize: 13, color: "var(--gold-primary)" }}>当前地理纬度 · 十二星座斜升时度</h4>
+          <h4 style={{ margin: "20px 0 8px", fontSize: 13, color: "var(--xy-accent)" }}>当前地理纬度 · 十二星座斜升时度</h4>
           
-            <SharedTable density="compact" containerProps={{"className":"desktop-table-container"}} className="horosa-pd-pixel-table">
+            <SharedTable density="compact" containerProps={{"className":"desktop-table-container"}} className="xuanyu-pd-pixel-table">
               <thead>
                 <tr>
                   <th>星座</th>
@@ -212,7 +213,7 @@ export function AstroKlimataOriginalPanel({ chart }: { chart?: any }) {
   );
 }
 
-export function AstroEminenceOriginalPanel({ chart }: { chart?: any }) {
+export function AstroEminenceOriginalPanel({ chart }: { chart?: DirectionChartLike }) {
   const data = useMemo(() => originalEminence(chart), [chart]);
 
   return (
@@ -226,14 +227,14 @@ export function AstroEminenceOriginalPanel({ chart }: { chart?: any }) {
       ) : (
         <>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
-            <div style={{ padding: "10px 14px", background: "var(--bg-surface-elevated, rgba(16,24,38,0.75))", borderRadius: 8, border: "1px solid var(--border-subtle, rgba(255,255,255,0.1))", flex: "1 1 200px" }}>
-              <div style={{ fontSize: 11, color: "var(--text-tertiary)" }}>盘面区分与区间光体</div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "var(--text-primary)" }}>
+            <div style={{ padding: "10px 14px", background: "var(--xy-surface-raised, rgba(16,24,38,0.75))", borderRadius: 8, border: "1px solid var(--xy-border, rgba(255,255,255,0.1))", flex: "1 1 200px" }}>
+              <div style={{ fontSize: 11, color: "var(--xy-text-muted)" }}>盘面区分与区间光体</div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: "var(--xy-text)" }}>
                 {data.isDay ? "昼生盘 (区间光体：太阳 ☉)" : "夜生盘 (区间光体：月亮 ☽)"}
               </div>
             </div>
-            <div style={{ padding: "10px 14px", background: "var(--bg-surface-elevated, rgba(16,24,38,0.75))", borderRadius: 8, border: "1px solid var(--border-subtle, rgba(255,255,255,0.1))", flex: "1 1 200px" }}>
-              <div style={{ fontSize: 11, color: "var(--text-tertiary)" }}>综合显赫总分</div>
+            <div style={{ padding: "10px 14px", background: "var(--xy-surface-raised, rgba(16,24,38,0.75))", borderRadius: 8, border: "1px solid var(--xy-border, rgba(255,255,255,0.1))", flex: "1 1 200px" }}>
+              <div style={{ fontSize: 11, color: "var(--xy-text-muted)" }}>综合显赫总分</div>
               <div style={{ fontSize: 20, fontWeight: 700, color: data.levelColor }}>
                 {data.total} / 10 · {data.level}
               </div>
@@ -241,7 +242,7 @@ export function AstroEminenceOriginalPanel({ chart }: { chart?: any }) {
           </div>
 
           
-            <SharedTable density="compact" containerProps={{"className":"desktop-table-container"}} className="horosa-pd-pixel-table">
+            <SharedTable density="compact" containerProps={{"className":"desktop-table-container"}} className="xuanyu-pd-pixel-table">
               <thead>
                 <tr>
                   <th>评定指标</th>
@@ -250,7 +251,7 @@ export function AstroEminenceOriginalPanel({ chart }: { chart?: any }) {
                 </tr>
               </thead>
               <tbody>
-                {data.rows.map((r: any, idx: number) => (
+                {(data.rows as Array<{ key: string; name: string; almuten?: string; factors: string; score: number }>).map((r, idx) => (
                   <tr key={r.key} className={idx % 2 === 1 ? "odd-row" : ""}>
                     <th>{r.name} {r.almuten && `(${CLASSICAL_CN[r.almuten] || r.almuten})`}</th>
                     <td>{r.factors}</td>
@@ -262,15 +263,15 @@ export function AstroEminenceOriginalPanel({ chart }: { chart?: any }) {
           
 
           {data.note && (
-            <p style={{ fontSize: 12, margin: "8px 0", color: "var(--gold-primary)" }}>
+            <p style={{ fontSize: 12, margin: "8px 0", color: "var(--xy-accent)" }}>
               {data.note}
             </p>
           )}
 
           {data.predominator && data.predominator.ok && (
-            <div style={{ marginTop: 12, padding: "10px 14px", background: "var(--bg-surface-elevated, rgba(16,24,38,0.5))", borderRadius: 8, border: "1px solid var(--border-subtle, rgba(255,255,255,0.1))" }}>
-              <h5 style={{ margin: "0 0 6px", fontSize: 12, color: "var(--gold-primary)" }}>主宰光体分析 (Predominator)</h5>
-              <p style={{ margin: 0, fontSize: 12, color: "var(--text-secondary)" }}>
+            <div style={{ marginTop: 12, padding: "10px 14px", background: "var(--xy-surface-raised, rgba(16,24,38,0.5))", borderRadius: 8, border: "1px solid var(--xy-border, rgba(255,255,255,0.1))" }}>
+              <h5 style={{ margin: "0 0 6px", fontSize: 12, color: "var(--xy-accent)" }}>主宰光体分析 (Predominator)</h5>
+              <p style={{ margin: 0, fontSize: 12, color: "var(--xy-text-secondary)" }}>
                 主宰光体：<strong>{CLASSICAL_CN[data.predominator.winner] || data.predominator.winner}</strong>（日 {data.predominator.sunScore} 分 / 月 {data.predominator.moonScore} 分）；
                 主宰星：<strong>{CLASSICAL_CN[data.predominator.master] || data.predominator.master}</strong>（{data.predominator.method === "bound" ? "界主派" : "庙主派"}）。
               </p>
@@ -292,21 +293,21 @@ export function AstroThemaMundiOriginalPanel() {
         <p>希腊化占星宇宙范式盘：上升巨蟹 15°，七政各居本垣中点 15°；展示尊贵、相位与宫位吉凶的第一性原理。</p>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 10, margin: "12px 0" }}>
-        {data.positions.map((p: any) => (
-          <div key={p.planetEn} style={{ padding: "8px 12px", background: "var(--bg-surface-elevated, rgba(16,24,38,0.75))", borderRadius: 8, border: "1px solid var(--border-subtle, rgba(255,255,255,0.1))" }}>
-            <div style={{ fontSize: 11, color: "var(--text-tertiary)" }}>{p.planetEn}</div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: "var(--gold-primary)" }}>
+        {(data.positions as Array<{ planetEn: string; signIndex: number }>).map((p) => (
+          <div key={p.planetEn} style={{ padding: "8px 12px", background: "var(--xy-surface-raised, rgba(16,24,38,0.75))", borderRadius: 8, border: "1px solid var(--xy-border, rgba(255,255,255,0.1))" }}>
+            <div style={{ fontSize: 11, color: "var(--xy-text-muted)" }}>{p.planetEn}</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "var(--xy-accent)" }}>
               {CLASSICAL_CN[p.planetEn] || p.planetEn}
             </div>
-            <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+            <div style={{ fontSize: 12, color: "var(--xy-text-secondary)" }}>
               本垣落座：{SIGNS[p.signIndex]} 15.00°
             </div>
           </div>
         ))}
       </div>
-      <div style={{ marginTop: 12, padding: "12px 16px", background: "var(--bg-surface-elevated, rgba(16,24,38,0.5))", borderRadius: 8, border: "1px solid var(--border-subtle, rgba(255,255,255,0.1))" }}>
-        <h5 style={{ margin: "0 0 8px", fontSize: 13, color: "var(--gold-primary)" }}>古典占星第一性原理</h5>
-        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, lineHeight: 1.8, color: "var(--text-secondary)" }}>
+      <div style={{ marginTop: 12, padding: "12px 16px", background: "var(--xy-surface-raised, rgba(16,24,38,0.5))", borderRadius: 8, border: "1px solid var(--xy-border, rgba(255,255,255,0.1))" }}>
+        <h5 style={{ margin: "0 0 8px", fontSize: 13, color: "var(--xy-accent)" }}>古典占星第一性原理</h5>
+        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, lineHeight: 1.8, color: "var(--xy-text-secondary)" }}>
           {data.bullets.map((b: string, i: number) => (
             <li key={i}>{b}</li>
           ))}
@@ -316,7 +317,7 @@ export function AstroThemaMundiOriginalPanel() {
   );
 }
 
-export function AstroHellenisticLotsOriginalPanel({ chart }: { chart?: any }) {
+export function AstroHellenisticLotsOriginalPanel({ chart }: { chart?: DirectionChartLike }) {
   const data = useMemo(() => originalHellenisticLots(chart), [chart]);
 
   return (
@@ -329,11 +330,11 @@ export function AstroHellenisticLotsOriginalPanel({ chart }: { chart?: any }) {
         <p role="status">缺少真实本命盘上升点或日月经度，无法求取古典阿拉伯虚点。</p>
       ) : (
         <>
-          <p style={{ fontSize: 12, margin: "6px 0 12px", color: "var(--text-secondary)" }}>
+          <p style={{ fontSize: 12, margin: "6px 0 12px", color: "var(--xy-text-secondary)" }}>
             区分判定：<strong>{data.isDiurnal ? "昼生盘 (Diurnal)" : "夜生盘 (Nocturnal)"}</strong> · 上升黄经：<strong>{data.ascLon.toFixed(2)}°</strong>
           </p>
           
-            <SharedTable density="compact" containerProps={{"className":"desktop-table-container"}} className="horosa-pd-pixel-table">
+            <SharedTable density="compact" containerProps={{"className":"desktop-table-container"}} className="xuanyu-pd-pixel-table">
               <thead>
                 <tr>
                   <th>虚点名称</th>
@@ -347,7 +348,7 @@ export function AstroHellenisticLotsOriginalPanel({ chart }: { chart?: any }) {
               <tbody>
                 {data.lots.map((lot, idx) => (
                   <tr key={lot.id} className={idx % 2 === 1 ? "odd-row" : ""}>
-                    <th>{lot.nameCn} <small style={{ color: "var(--text-tertiary)" }}>({lot.id})</small></th>
+                    <th>{lot.nameCn} <small style={{ color: "var(--xy-text-muted)" }}>({lot.id})</small></th>
                     <td><span className="gold-text" style={{ fontSize: 15 }} >{lot.symbol}</span></td>
                     <td><strong>{lot.lon.toFixed(2)}°</strong></td>
                     <td>{CLASSICAL_CN[lot.sign] || lot.sign} {lot.signlon.toFixed(2)}°</td>

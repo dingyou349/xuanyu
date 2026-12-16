@@ -1,0 +1,409 @@
+/* 玄语官网 Apple Bento 六宫特性栅格、技法规格浏览器与灵枢隐私边界样式 */
+@layer components {
+  /* ---------- Apple Keynote 6-Tile 非对称 Bento Grid ---------- */
+
+  .xy-bento-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(16px, 1.8vw, 22px);
+    max-width: var(--site-max);
+    margin: clamp(40px, 4.8vw, 64px) auto 0;
+  }
+
+  .xy-bento-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(22px, 2.6vw, 32px);
+    border-radius: var(--site-radius-bento);
+    padding: clamp(26px, 3vw, 38px);
+  }
+
+  .xy-bento-card--gold,
+  .xy-bento-card--emerald {
+    background: var(--lux-plate-bg);
+  }
+
+  .xy-bento-card__body {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+
+  .xy-bento-card__metric {
+    min-height: 44px;
+    display: flex;
+    align-items: baseline;
+  }
+
+  .xy-bento-card__wordmark {
+    font-family: var(--site-font-display);
+    font-size: clamp(2.1rem, 1.65rem + 1.5vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    color: var(--xy-text);
+  }
+
+  .xy-bento-card--emerald .xy-stat__value {
+    color: var(--site-emerald-accent);
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+  }
+
+  .xy-bento-card__title {
+    margin-top: 4px;
+    font-family: var(--site-font-display);
+    font-size: clamp(1.25rem, 1.08rem + 0.55vw, 1.55rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    color: var(--xy-text);
+  }
+
+  .xy-bento-card__subtitle {
+    color: var(--xy-accent);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+
+  .xy-bento-card--emerald .xy-bento-card__subtitle {
+    color: var(--site-emerald-accent);
+  }
+
+  .xy-bento-card__text {
+    max-width: 56ch;
+    color: var(--xy-text-secondary);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .xy-bento-card__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .xy-bento-card__chips li {
+    padding: 5px 12px;
+    border: 1px solid var(--lux-border-outer);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--xy-surface-raised) 66%, transparent);
+    color: var(--xy-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .xy-bento-card__link {
+    margin-top: 8px;
+    justify-self: start;
+  }
+
+  .xy-bento-card__media {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--lux-border-outer);
+    border-radius: 16px;
+    aspect-ratio: 16 / 9;
+    background: var(--xy-bg-deep);
+    box-shadow: 0 16px 36px color-mix(in oklab, var(--xy-bg-deep) 36%, transparent);
+  }
+
+  .xy-bento-card__media img {
+    object-position: top left;
+    transition: transform 420ms var(--xy-ease-spring);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .xy-bento-card:hover .xy-bento-card__media img {
+      transform: scale(1.02);
+    }
+  }
+
+  .xy-band__cta-row {
+    margin-top: 24px;
+  }
+
+  /* ---------- Apple 规格表技法浏览器 ---------- */
+
+  .xy-index-cabinet {
+    border-radius: var(--site-radius-bento);
+    padding: clamp(22px, 3vw, 36px);
+  }
+
+  .xy-index {
+    display: grid;
+    gap: 18px;
+  }
+
+  .xy-index__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+  }
+
+  .xy-index__filters {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--lux-border-outer);
+    border-radius: 999px;
+    background: var(--xy-surface-sunken);
+  }
+
+  .xy-index__filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--xy-text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    transition:
+      color 180ms var(--xy-ease),
+      background-color 180ms var(--xy-ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .xy-index__filter:hover {
+      color: var(--xy-text);
+    }
+  }
+
+  .xy-index__filter.is-active {
+    background: var(--xy-surface-raised);
+    color: var(--xy-text);
+    font-weight: 600;
+    box-shadow: 0 2px 8px color-mix(in oklab, var(--xy-bg-deep) 20%, transparent);
+  }
+
+  .xy-index__filter-count {
+    color: var(--xy-text-muted);
+    font-family: var(--site-font-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xy-index__filter.is-active .xy-index__filter-count {
+    color: var(--xy-accent);
+  }
+
+  .xy-index__counts {
+    color: var(--xy-text-muted);
+    font-family: var(--site-font-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xy-index__hint {
+    color: var(--xy-text-muted);
+    font-size: 13px;
+  }
+
+  .xy-index__list {
+    display: grid;
+    grid-template-columns: 1fr;
+    column-gap: clamp(28px, 4vw, 52px);
+    margin-top: 2px;
+  }
+
+  .xy-index__row {
+    display: grid;
+    gap: 6px;
+    padding: 16px 10px;
+    border-top: 1px solid var(--xy-hair-soft);
+    border-radius: 12px;
+    transition: background-color 180ms var(--xy-ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .xy-index__row:hover {
+      background: color-mix(in oklab, var(--xy-surface-raised) 56%, transparent);
+    }
+  }
+
+  .xy-index__row:last-child {
+    border-bottom: 1px solid var(--xy-hair-soft);
+  }
+
+  .xy-index__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  .xy-index__name {
+    color: var(--xy-text);
+    font-family: var(--site-font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .xy-index__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--xy-text-muted);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .xy-index__status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--xy-success);
+  }
+
+  .xy-index__row.is-partial .xy-index__status::before {
+    background: var(--xy-warning);
+  }
+
+  .xy-index__row.is-backend .xy-index__status::before {
+    background: var(--xy-seal);
+  }
+
+  .xy-index__summary {
+    color: var(--xy-text-secondary);
+    font-size: 15px;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* ---------- 灵枢 AI 三步流与隐私边界对比 ---------- */
+
+  .xy-steps {
+    display: grid;
+    gap: clamp(20px, 2.8vw, 36px);
+    max-width: var(--site-max);
+    margin: clamp(36px, 4.2vw, 56px) auto 0;
+  }
+
+  .xy-steps__item {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    padding-top: 22px;
+    border-top: 1px solid var(--xy-hair-soft);
+  }
+
+  .xy-steps__no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+    font-family: var(--site-font-display);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xy-steps__item h3 {
+    margin-top: 6px;
+    font-family: var(--site-font-display);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .xy-steps__item p {
+    color: var(--xy-text-secondary);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .xy-ask__split-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(16px, 2vw, 24px);
+    max-width: var(--site-max);
+    margin: clamp(32px, 4vw, 48px) auto 0;
+  }
+
+  .xy-ask__card {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    border-radius: var(--site-radius-lg);
+    padding: clamp(24px, 3vw, 34px);
+  }
+
+  .xy-ask__card--send {
+    border-top: 2px solid var(--xy-accent);
+  }
+
+  .xy-ask__card--hold {
+    border-top: 2px solid var(--xy-success);
+  }
+
+  .xy-ask__col-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--xy-text);
+    font-family: var(--site-font-display);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .xy-ask__col-title::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+  }
+
+  .xy-ask__col-title.is-send::before {
+    background: var(--xy-accent);
+  }
+
+  .xy-ask__col-title.is-hold::before {
+    background: var(--xy-success);
+  }
+
+  .xy-ask__card ul {
+    display: grid;
+    gap: 10px;
+  }
+
+  .xy-ask__card li {
+    position: relative;
+    padding-left: 16px;
+    color: var(--xy-text-secondary);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .xy-ask__card li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.68em;
+    width: 6px;
+    height: 1.5px;
+    border-radius: 999px;
+    background: var(--xy-text-muted);
+  }
+}

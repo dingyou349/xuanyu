@@ -5,8 +5,8 @@ import { runInNewContext } from 'node:vm';
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
 import { parseReadOnlyToolResponse } from '../src/ai/readOnlyTools';
 
-const action = (name: string, args: unknown) => '```horosa-action\n' + JSON.stringify({
-  __horosaType: 'action', __schema: 1, calls: [{ id: 'c1', name, args }],
+const action = (name: string, args: unknown) => '```xuanyu-action\n' + JSON.stringify({
+  __xuanyuType: 'action', __schema: 1, calls: [{ id: 'c1', name, args }],
 }) + '\n```';
 
 describe('名人资料只读工具参数', () => {

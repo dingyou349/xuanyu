@@ -1,7 +1,7 @@
-import React, { type ReactNode } from "react";
+import React, { type ReactNode, type Ref } from "react";
 import { DateTime } from "./dateTime";
 
-export function splitDegree(deg: number): [number, number, number] {
+function splitDegree(deg: number): [number, number, number] {
 	const d = Math.floor(deg);
 	const minTotal = (deg - d) * 60;
 	const m = Math.floor(minTotal);
@@ -25,15 +25,7 @@ export function convertLonToStr(degree: number | string): string {
 	return `${Math.abs(deg[0] || 0)}${dir}${min >= 10 ? min : "0" + min}`;
 }
 
-export function formatLonDms(lng: number | string): string {
-	const v = parseFloat(lng + "");
-	if (!Number.isFinite(v)) return "";
-	const dir = v < 0 ? "W" : "E";
-	const dms = splitDegree(Math.abs(v));
-	return `${dms[0]}°${dms[1]}′${dms[2]}″${dir}`;
-}
-
-export function dstAwareZoneAt(lat: number, lon: number, _dateStr?: string): { offset: string } {
+export function dstAwareZoneAt(_lat: number, lon: number, _dateStr?: string): { offset: string } {
 	// Standard timezone by longitude (each 15 degrees = 1 hour)
 	const hourOffset = Math.round(lon / 15);
 	const sign = hourOffset >= 0 ? "+" : "-";
@@ -62,34 +54,63 @@ export function fixedPopupFrame() {
 	};
 }
 
-export function pointerLocalRatio(_el?: HTMLElement | null, _rect?: DOMRect | null) {
-	return 1;
+export function pointerLocalRatio(_el?: HTMLElement | null, _rect?: DOMRect | null): { kx: number; ky: number } {
+	return { kx: 1, ky: 1 };
+}
+
+export interface PageSettingFieldSpec {
+	def?: unknown;
+	type?: "map" | "number" | "boolean" | "string";
+	min?: number;
+	max?: number;
+	oneOf?: readonly string[];
+	keys?: Record<string, { def?: unknown }>;
+}
+
+export type PageSettingsSchema = Record<string, PageSettingFieldSpec>;
+
+export interface PageSettingsStore<T extends Record<string, unknown> = Record<string, unknown>> {
+	load(): T;
+	save(values: Partial<T>): void;
+	saveMapEntry(field: string, subKey: string, val: unknown): void;
+	getDefaults(): T;
 }
 
 // Page settings persistence store
-export function definePageSettings(pageKey: string, schema: Record<string, any>) {
-	const storageKey = `horosa_settings_${pageKey}`;
+export function definePageSettings<T extends Record<string, unknown> = Record<string, unknown>>(
+	pageKey: string,
+	schema: PageSettingsSchema,
+): PageSettingsStore<T> {
+	const storageKey = `xuanyu_settings_${pageKey}`;
 	return {
-		load() {
+		load(): T {
 			try {
 				const defaults = this.getDefaults();
 				const raw = localStorage.getItem(storageKey);
 				if (!raw) return defaults;
-				const parsed = JSON.parse(raw);
-				const merged: Record<string, any> = { ...defaults };
+				const parsed = JSON.parse(raw) as Record<string, unknown>;
+				const merged: Record<string, unknown> = { ...defaults };
 				Object.keys(defaults).forEach((k) => {
-					if (schema[k]?.type === "map" && parsed[k] && typeof parsed[k] === "object") {
-						merged[k] = { ...defaults[k], ...parsed[k] };
-					} else if (parsed[k] !== undefined && parsed[k] !== null) {
-						merged[k] = parsed[k];
+					const defVal = defaults[k];
+					const parsedVal = parsed[k];
+					if (
+						schema[k]?.type === "map"
+						&& parsedVal
+						&& typeof parsedVal === "object"
+						&& defVal
+						&& typeof defVal === "object"
+					) {
+						merged[k] = { ...(defVal as Record<string, unknown>), ...(parsedVal as Record<string, unknown>) };
+					} else if (parsedVal !== undefined && parsedVal !== null) {
+						merged[k] = parsedVal;
 					}
 				});
-				return merged;
+				return merged as T;
 			} catch {
 				return this.getDefaults();
 			}
 		},
-		save(values: Record<string, any>) {
+		save(values: Partial<T>): void {
 			try {
 				const current = this.load();
 				localStorage.setItem(storageKey, JSON.stringify({ ...current, ...values }));
@@ -97,27 +118,30 @@ export function definePageSettings(pageKey: string, schema: Record<string, any>)
 				// ignore
 			}
 		},
-		saveMapEntry(field: string, subKey: string, val: any) {
-			const current = this.load();
-			if (!current[field]) current[field] = {};
-			current[field][subKey] = val;
-			this.save(current);
+		saveMapEntry(field: string, subKey: string, val: unknown): void {
+			const current = this.load() as Record<string, unknown>;
+			const prevMap = current[field] && typeof current[field] === "object"
+				? (current[field] as Record<string, unknown>)
+				: {};
+			current[field] = { ...prevMap, [subKey]: val };
+			this.save(current as Partial<T>);
 		},
-		getDefaults() {
-			const defaults: Record<string, any> = {};
+		getDefaults(): T {
+			const defaults: Record<string, unknown> = {};
 			Object.entries(schema).forEach(([k, spec]) => {
 				if (spec.def !== undefined) {
 					defaults[k] = spec.def;
 				} else if (spec.type === "map" && spec.keys) {
-					defaults[k] = {};
-					Object.entries(spec.keys).forEach(([subK, subSpec]: [string, any]) => {
-						defaults[k][subK] = subSpec.def !== undefined ? subSpec.def : null;
+					const mapDef: Record<string, unknown> = {};
+					Object.entries(spec.keys).forEach(([subK, subSpec]) => {
+						mapDef[subK] = subSpec.def !== undefined ? subSpec.def : null;
 					});
+					defaults[k] = mapDef;
 				} else {
 					defaults[k] = null;
 				}
 			});
-			return defaults;
+			return defaults as T;
 		},
 	};
 }
@@ -160,7 +184,7 @@ export function QuickTimeText({
 	onClick?: () => void;
 	value?: DateTime;
 	onQuickCommit?: (val: string) => void;
-	innerRef?: any;
+	innerRef?: Ref<HTMLDivElement>;
 }) {
 	return (
 		<div

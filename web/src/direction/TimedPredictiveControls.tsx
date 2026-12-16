@@ -17,7 +17,7 @@ export function TimedPredictiveControls({title,subtitle,description,showTime=tru
  const {name}=time;
  return <>
   <div className="timed-predictive-heading"><h3>{title??(name==='小限'?'小限法':name)}{subtitle&&<small> {subtitle}</small>}</h3>
-   <details><summary>口径说明</summary><p>{description??(name==='小限'
+   <details className="relative text-xs text-xy-text-muted"><summary className="cursor-pointer list-none underline decoration-dotted">口径说明</summary><p className="absolute right-0 z-[5] mt-1.5 w-[min(300px,75vw)] rounded-lg border border-xy-hairline-strong bg-xy-surface-raised p-2.5 text-xy-text shadow-[var(--xy-shadow-floating)]">{description??(name==='小限'
     ?'每年一宫推进（上升每年 30°），外圈为小限盘位置。'
     :'真太阳弧以推运日太阳行度为弧，整盘各点在黄道上同推这段弧，外圈为向运位置。')}</p></details>
   </div>

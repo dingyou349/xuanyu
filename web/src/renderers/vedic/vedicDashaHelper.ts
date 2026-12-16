@@ -7,16 +7,17 @@ import {
   DashaSequenceDef,
 } from './vedicConstants';
 import { civilInputMomentWallMs, formatCivilMomentWallMs } from '../../platform/calendar/civilCalendar';
+import { asChartObject, asRecord, extractVedicChartObjects } from './vedicTypes';
 
 /** Prefer the birth context attached to the calculated chart over edited fields. */
-export function dashaChartBirth(chart: any, date: string, time: string, zone: unknown): { date: string; time: string; zone: unknown } {
-  const params = chart?.params;
+export function dashaChartBirth(chart: unknown, date: string, time: string, zone: unknown): { date: string; time: string; zone: unknown } {
+  const params = asChartObject(chart).params;
   const raw = typeof params?.birth === 'string' ? params.birth.trim() : '';
   if (!raw) return { date, time, zone };
   const parts = /^([+-]?\d{1,6}[-/]\d{1,2}[-/]\d{1,2})[ T](\d{1,2}:\d{1,2}(?::\d{1,2})?)$/.exec(raw);
-  if (!parts) return { date: '', time: '', zone: params.zone ?? zone };
-  const nativeDate = Number(params.ad) < 0 && !parts[1].startsWith('-') ? `-${parts[1].replace(/^\+/, '')}` : parts[1];
-  return { date: nativeDate, time: parts[2], zone: params.zone ?? zone };
+  if (!parts) return { date: '', time: '', zone: params?.zone ?? zone };
+  const nativeDate = Number(params?.ad) < 0 && !parts[1].startsWith('-') ? `-${parts[1].replace(/^\+/, '')}` : parts[1];
+  return { date: nativeDate, time: parts[2], zone: params?.zone ?? zone };
 }
 
 /** Parse the birthplace wall clock without relying on the browser's timezone. */
@@ -88,13 +89,13 @@ export interface VimshottariDashaResult {
   items: DashaPeriodItem[];
 }
 
-export function normalizeDegree(val: any): number {
+export function normalizeDegree(val: unknown): number {
   const num = Number(val);
   if (!Number.isFinite(num)) return 0;
   return ((num % 360) + 360) % 360;
 }
 
-export function formatDateStr(d: Date): string {
+function formatDateStr(d: Date): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
@@ -129,22 +130,24 @@ export function formatAge(age: number): string {
 }
 
 export function calculateVimshottariDasha(
-  chartObj: any,
+  chartObj: unknown,
   birthTime?: string | Date,
   yearLengthDays: number = 365.25
 ): VimshottariDashaResult | null {
   // 1. Try to read backend calculated dasha if available
-  const backend = chartObj?.jyotish?.dasha?.vimshottari;
+  const root = asChartObject(chartObj);
+  const dashaBlock = asRecord(asRecord(root.jyotish)?.dasha);
+  const backend = asRecord(dashaBlock?.vimshottari);
   const now = new Date();
 
   // 严禁造假：缺少真实月亮黄经时显式报错，
   // 不得用写死的固定黄经冒充月宿与起运点。
   let moonLon: number | null = null;
-  if (backend && Number.isFinite(Number(backend.moonLongitude))) {
+  if (backend && backend.moonLongitude !== undefined && backend.moonLongitude !== null && Number.isFinite(Number(backend.moonLongitude))) {
     moonLon = normalizeDegree(backend.moonLongitude);
   } else {
-    const objects = chartObj?.chart?.objects || chartObj?.objects || [];
-    const moonObj = objects.find((o: any) => o.id === 'Moon' || o.id === 'Luna' || o.name === 'Moon');
+    const objects = extractVedicChartObjects(root);
+    const moonObj = objects.find((o) => o.id === 'Moon' || o.id === 'Luna' || o.name === 'Moon');
     if (
       moonObj &&
       moonObj.lon !== undefined &&
@@ -156,7 +159,7 @@ export function calculateVimshottariDasha(
   }
   if (moonLon === null) {
     throw new Error(
-      'calculateVimshottariDasha: 缺少真实月亮黄经（moon longitude 未取数），拒绝以前端固定值冒充月宿与起运点。'
+      '缺少月亮位置，暂无法排算达莎大运。'
     );
   }
 
@@ -169,16 +172,16 @@ export function calculateVimshottariDasha(
     const parsed = new Date(birthTime.replace(' ', 'T'));
     if (!isNaN(parsed.getTime())) birthDate = parsed;
   }
-  if (!birthDate && chartObj?.chart?.date) {
-    const d = chartObj.chart.date;
+  if (!birthDate && root.chart?.date) {
+    const d = root.chart.date;
     const fromChart = new Date(
-      d.year, (d.month || 1) - 1, d.day || d.date || 1, d.hour || 0, d.minute || 0, d.second || 0
+      Number(d.year), (Number(d.month) || 1) - 1, Number(d.day ?? d.date) || 1, Number(d.hour) || 0, Number(d.minute) || 0, Number(d.second) || 0
     );
     if (!isNaN(fromChart.getTime())) birthDate = fromChart;
   }
   if (!birthDate) {
     throw new Error(
-      'calculateVimshottariDasha: 缺少真实出生时间（birth time 未取数），拒绝以前端固定日期冒充起运时间。'
+      '缺少出生时间，暂无法排算达莎大运。'
     );
   }
 
@@ -191,7 +194,7 @@ export function calculateVimshottariDasha(
   const firstLord = DASHA_BY_KEY[nak.lord];
   if (!firstLord) {
     throw new Error(
-      `calculateVimshottariDasha: 月宿 ${nak.name} 的运元 ${nak.lord} 不在大运序列中，拒绝回退默认运元。`
+      `月宿 ${nak.name} 对应运元异常，暂无法排算大运。`
     );
   }
   const firstBalanceYears = backend && Number.isFinite(Number(backend.firstBalanceYears))

@@ -4,6 +4,8 @@
 // can be unit-tested in node/vitest. PlanetariumBabylon.tsx imports these and is
 // the ONLY place that turns the returned alt/az into 3D vectors.
 
+import type { SkyCoordPoint } from './planetariumTypes';
+
 const REFRACTION_PRESSURE_MBAR = 1000; // matches backend azalt press
 const REFRACTION_TEMP_C = 20; // matches backend azalt temp
 
@@ -38,19 +40,19 @@ export interface RiseTransitSetResult {
 	neverRises?: boolean;
 }
 
-function degToRad(deg: number | string): number {
+export function degToRad(deg: number | string): number {
 	return (Number(deg) || 0) * Math.PI / 180;
 }
 
-function radToDeg(rad: number | string): number {
+export function radToDeg(rad: number | string): number {
 	return (Number(rad) || 0) * 180 / Math.PI;
 }
 
-function clamp(value: number, min: number, max: number): number {
+export function clamp(value: number, min: number, max: number): number {
 	return Math.max(min, Math.min(max, value));
 }
 
-function normalizeDegrees(deg: number | string): number {
+export function normalizeDegrees(deg: number | string): number {
 	return ((Number(deg) % 360) + 360) % 360;
 }
 
@@ -189,8 +191,8 @@ function precessJ2000ToDate(ra: number, decl: number, jd: number): EquatorialCoo
 	return applyPrecessionMatrixInto(precessionMatrixJ2000ToDate(jd), Number(ra), Number(decl), { ra: 0, decl: 0 });
 }
 
-function isJ2000Item(item: any): boolean {
-	return !!item && (item.epoch === 'J2000' || item.kind === 'catalogStar' || Number.isFinite(Number(item.raJ2000)));
+function isJ2000Item(item: SkyCoordPoint | null | undefined): boolean {
+	return !!item && (item.epoch === 'J2000' || item.kind === 'catalogStar' || (item.raJ2000 !== undefined && item.raJ2000 !== null && Number.isFinite(Number(item.raJ2000))));
 }
 
 // Equatorial (ra/decl) -> horizontal (alt/az)
@@ -225,18 +227,31 @@ function equatorialToHorizontal(
 	};
 }
 
-function projectedEquatorialItem(
-	item: any,
+export interface ProjectedHorizontalFields {
+	ra?: number;
+	decl?: number;
+	raJ2000?: number;
+	declJ2000?: number;
+	epoch?: string;
+	altitudeTrue?: number;
+	altitudeAppa?: number;
+	azimuth?: number;
+	visible?: boolean;
+	horizonState?: string;
+}
+
+function projectedEquatorialItem<T extends SkyCoordPoint>(
+	item: T,
 	jd: number,
 	observer?: ObserverLocation,
 	applyRefraction = true,
-): any {
-	let ra = item && item.ra;
-	let decl = item && item.decl;
-	let j2000 = null;
+): T & ProjectedHorizontalFields {
+	let ra: number | string | null | undefined = item && item.ra;
+	let decl: number | string | null | undefined = item && item.decl;
+	let j2000: { raJ2000: number; declJ2000: number } | null = null;
 	if (isJ2000Item(item) && Number.isFinite(Number(jd))) {
-		const baseRa = Number.isFinite(Number(item.raJ2000)) ? Number(item.raJ2000) : Number(ra);
-		const baseDecl = Number.isFinite(Number(item.declJ2000)) ? Number(item.declJ2000) : Number(decl);
+		const baseRa = item.raJ2000 !== undefined && item.raJ2000 !== null && Number.isFinite(Number(item.raJ2000)) ? Number(item.raJ2000) : Number(ra);
+		const baseDecl = item.declJ2000 !== undefined && item.declJ2000 !== null && Number.isFinite(Number(item.declJ2000)) ? Number(item.declJ2000) : Number(decl);
 		const p = precessJ2000ToDate(baseRa, baseDecl, jd);
 		if (p) {
 			j2000 = { raJ2000: baseRa, declJ2000: baseDecl };
@@ -244,22 +259,24 @@ function projectedEquatorialItem(
 			decl = p.decl;
 		}
 	}
-	if ((!Number.isFinite(Number(ra)) || !Number.isFinite(Number(decl))) && item && item.lon !== undefined) {
-		const eq = eclipticToEquatorial(item.lon, item.lat || 0, jd);
+	if ((!Number.isFinite(Number(ra)) || !Number.isFinite(Number(decl))) && item && item.lon !== undefined && item.lon !== null) {
+		const eq = eclipticToEquatorial(Number(item.lon), Number(item.lat) || 0, jd);
 		if (eq) {
 			ra = eq.ra;
 			decl = eq.decl;
 		}
 	}
-	const pos = equatorialToHorizontal(ra, decl, jd, observer, applyRefraction);
+	const raNum = Number(ra);
+	const declNum = Number(decl);
+	const pos = equatorialToHorizontal(raNum, declNum, jd, observer, applyRefraction);
 	if (!pos) {
-		return item;
+		return item as T & ProjectedHorizontalFields;
 	}
 	return {
 		...item,
 		...(j2000 ? { ...j2000, epoch: 'date' } : {}),
-		ra,
-		decl,
+		ra: raNum,
+		decl: declNum,
 		...pos,
 		visible: pos.altitudeAppa > 0,
 		horizonState: pos.altitudeAppa > 0 ? '可见' : '地平线下',
@@ -306,10 +323,6 @@ function sunEclipticLongitude(jd: number): number {
 }
 
 export {
-	degToRad,
-	radToDeg,
-	clamp,
-	normalizeDegrees,
 	gmstDegrees,
 	meanObliquityDeg,
 	nutationLongitudeDeg,

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { sha256, occurrences, undoNormalizations, bodyOf, extractFunction, extractConst } from "./helpers/vendoredSourceParity";
 import { restoreProjectDisplaySource } from "./helpers/restoreProjectDisplaySource";
+import { restoreV3161Source } from "./helpers/restoreV3161Source";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
@@ -42,80 +44,6 @@ const META = oracle.meta as any;
 const FILES = META.files as Record<string, any>;
 const EXTRACTED = META.extracted as Record<string, any>;
 const ROOT = path.resolve(process.cwd(), "src/platform/horary");
-
-const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
-
-function occurrences(text: string, needle: string): number {
-  if (!needle) return 0;
-  let n = 0;
-  let at = text.indexOf(needle);
-  while (at >= 0) {
-    n += 1;
-    at = text.indexOf(needle, at + needle.length);
-  }
-  return n;
-}
-
-/** 逆向回放声明变更：从 vendored 正文还原原版正文。 */
-function undoNormalizations(vendoredBody: string, ops: Op[], label: string): string {
-  let text = vendoredBody;
-  for (let i = ops.length - 1; i >= 0; i -= 1) {
-    const op = ops[i];
-    if (op.op === "sub") {
-      expect(occurrences(text, op.to), `${label} 逆向(${i}) 期望 ${op.count} 处 ${JSON.stringify(op.to)}`).toBe(op.count);
-      text = text.split(op.to).join(op.from);
-    } else {
-      expect(occurrences(text, op.anchor), `${label} 逆向(${i}) 锚点 ${JSON.stringify(op.anchor)}`).toBe(op.count);
-      expect(occurrences(text, op.text + op.anchor), `${label} 逆向(${i}) 注入文本`).toBe(op.count);
-      text = text.split(op.text + op.anchor).join(op.anchor);
-    }
-  }
-  return text;
-}
-
-function bodyOf(vendoredText: string, bodyMark: string, label: string): string {
-  const at = vendoredText.indexOf(bodyMark);
-  expect(at, `${label} 缺正文开始标记`).toBeGreaterThanOrEqual(0);
-  return vendoredText.slice(at + bodyMark.length);
-}
-
-/** 与生成脚本同式的函数体抠取（括号配平；单行函数在本行收，含结尾 `}` 行）。 */
-function extractFunction(text: string, name: string): string {
-  const lines = text.split(/\r?\n/);
-  let start = -1;
-  for (let i = 0; i < lines.length; i += 1) {
-    if (new RegExp(`^(export )?function ${name}\\s*\\(`).test(lines[i])) { start = i; break; }
-  }
-  expect(start, `${name} 在 vendored 文件中必须存在`).toBeGreaterThanOrEqual(0);
-  let depth = 0;
-  for (let i = start; i < lines.length; i += 1) {
-    for (const ch of lines[i]) {
-      if (ch === "{") depth += 1;
-      else if (ch === "}") depth -= 1;
-    }
-    if (depth === 0) return lines.slice(start, i + 1).join("\r\n").replace(/^export /, "");
-  }
-  throw new Error(`${name} 未闭合`);
-}
-
-/** 与生成脚本同式的常量抠取（`const NAME = {...};` 括号配平）。 */
-function extractConst(text: string, name: string): string {
-  const lines = text.split(/\r?\n/);
-  let start = -1;
-  for (let i = 0; i < lines.length; i += 1) {
-    if (new RegExp(`^(export )?const ${name}\\s*=`).test(lines[i])) { start = i; break; }
-  }
-  expect(start, `${name} 在 vendored 文件中必须存在`).toBeGreaterThanOrEqual(0);
-  let depth = 0;
-  for (let i = start; i < lines.length; i += 1) {
-    for (const ch of lines[i]) {
-      if (/[{([]/.test(ch)) depth += 1;
-      else if (/[})\]]/.test(ch)) depth -= 1;
-    }
-    if (depth === 0) return lines.slice(start, i + 1).join("\r\n").replace(/^export /, "");
-  }
-  throw new Error(`${name} 未闭合`);
-}
 
 /** 行区间块抠取（生成脚本按原版行号定位，重新抠取时按落盘文件里的标记行区间）。 */
 function extractBlock(text: string, startMark: string, endMark: string): string {
@@ -162,7 +90,10 @@ describe("卜卦 vendored 文件 · 原版 sha256 逐文件核对", () => {
     expect(names.length, "vendored 文件数").toBeGreaterThanOrEqual(25);
     for (const name of names) {
       const entry = FILES[name];
-      const bytes = restoreProjectDisplaySource(await readFile(path.join(ROOT, name)), path.join(ROOT, name));
+      const bytes = restoreProjectDisplaySource(
+        restoreV3161Source(await readFile(path.join(ROOT, name)), path.join(ROOT, name)),
+        path.join(ROOT, name),
+      );
       const migration = v3132Migrations[`horary/${name}`];
       let text = bytes.toString("utf8");
       if (migration) {
@@ -236,7 +167,13 @@ describe("卜卦逐字提取产物 · 片断 sha256 复核", () => {
   it("horaryCore.js：函数体 / 常量 / 行区间块从落盘文件重新抠出后 sha256 等于原版片断", async () => {
     const core = EXTRACTED["horaryCore.js"];
     expect(core).toBeTruthy();
-    const text = await readFile(path.join(ROOT, "horaryCore.js"), "utf8");
+    const rawText = await readFile(path.join(ROOT, "horaryCore.js"), "utf8");
+    expect(rawText, "horaryCore.js 面向终端用户文案已统一使用「你」").not.toContain("不替您下命定结论");
+    const text = undoNormalizations(
+      rawText,
+      [{ op: "sub", from: "不替您下命定结论", to: "不替你下命定结论", count: 1 }],
+      "horaryCore.js 称谓规范适配",
+    );
     expect(sha256(text), "horaryCore.js 整文件 sha256").toBe(core.vendoredSha256);
     const sourceMap = core.sources as Record<string, string>;
     expect(Object.keys(sourceMap).length, "记录的原版文件数").toBeGreaterThanOrEqual(2);

@@ -1073,7 +1073,7 @@ export default class FengShuiEngine {
 		c.fillText(title, PAD, 42);
 		c.fillStyle = 'rgba(255,250,240,0.86)'; c.font = '13px "PingFang SC", sans-serif';
 		const skinLabel = (DISK_SKINS.find((s) => s.key === this.diskSkin) || {}).label || '绘制盘';
-		c.fillText(`星阙 · 风水　|　生成 ${new Date().toLocaleString()}　|　盘面 ${skinLabel}`, PAD, 64);
+		c.fillText(`玄语 · 风水　|　生成 ${new Date().toLocaleString()}　|　盘面 ${skinLabel}`, PAD, 64);
 		let y = HEADER + PAD;
 		c.save();
 		c.shadowColor = 'rgba(0,0,0,0.14)'; c.shadowBlur = 12; c.shadowOffsetY = 4;
@@ -1117,7 +1117,7 @@ export default class FengShuiEngine {
 		if (!win) return;
 		win.document.write([
 			`<!doctype html><html><head><title>${reportTitle}</title>`,
-			'<style>body{margin:0;padding:24px;font-family:"PingFang SC",sans-serif;background:#fff;}img{width:100%;max-width:100%;}</style>',
+			'<style>body{margin:0;padding:24px;font-family:"LXGW WenKai Screen","PingFang SC","Noto Sans SC",sans-serif;background:#fff;}img{width:100%;max-width:100%;}</style>',
 			'</head><body>',
 			`<img src="${dataUrl}" />`,
 			'<scr' + 'ipt>window.onload=function(){window.print();};</scr' + 'ipt>',

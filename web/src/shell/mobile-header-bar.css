@@ -1,0 +1,91 @@
+@layer components {
+  @media (max-width: 1023px) {
+    .xy-mobile-bar-minimal {
+      position: sticky;
+      top: 0;
+      z-index: var(--xy-z-navigation, 30);
+      display: grid;
+      grid-template-columns: minmax(44px, 1fr) auto minmax(44px, 1fr);
+      align-items: center;
+      min-height: calc(var(--xy-mobile-header-h, 52px) + var(--xy-safe-top, 0px));
+      padding: var(--xy-safe-top, 0px) max(8px, env(safe-area-inset-left, 0px)) 0 max(8px, env(safe-area-inset-right, 0px));
+      gap: 4px;
+      background: var(--xy-bg);
+      border-bottom: 1px solid transparent;
+      transition: border-color 160ms var(--xy-ease-snap, ease), box-shadow 160ms var(--xy-ease-snap, ease);
+    }
+    .xy-mobile-bar-left {
+      display: inline-flex;
+      align-items: center;
+      justify-self: start;
+    }
+    .xy-mobile-bar-center {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      justify-self: center;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .xy-mobile-bar-actions {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      justify-self: end;
+      gap: 2px;
+    }
+    .xy-mobile-drawer-trigger,
+    .xy-mobile-new-chat {
+      color: var(--xy-text-secondary);
+    }
+    .xy-mobile-center-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: min(50vw, 220px);
+      padding: 0 10px;
+      border-radius: var(--xy-radius-full);
+      color: var(--xy-text);
+    }
+    .xy-mobile-center-sub {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--xy-font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--xy-text-secondary);
+    }
+    .xy-mobile-artifact-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--xy-font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .xy-mobile-artifact-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--xy-radius-full);
+      background: var(--xy-seal);
+      flex: none;
+    }
+    .xy-mobile-root-title {
+      font-family: var(--xy-font-display);
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--xy-text);
+      white-space: nowrap;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .xy-mobile-bar-minimal {
+      transition: none;
+    }
+  }
+}

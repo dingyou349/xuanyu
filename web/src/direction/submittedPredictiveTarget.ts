@@ -1,6 +1,6 @@
 import type { Params } from "../types";
 import { parseCivilInputDate } from "../platform/calendar/civilCalendar";
-import { liuyaoCoordinate } from "../platform/coordinateDegrees";
+import { parseCoordinateDegrees } from "../platform/coordinateDegrees";
 
 export interface SubmittedPredictiveTarget {
   date: string;
@@ -20,8 +20,8 @@ export function submittedPredictiveTarget(options: Params["options"]): Submitted
     date,
     time: time.length === 5 ? `${time}:00` : time,
     zone: /^(?:[+-](?:0\d|1[0-3]):[0-5]\d|[+-]14:00)$/.test(zone) ? zone : undefined,
-    latitude: liuyaoCoordinate(options?.targetLatitude, "latitude"),
-    longitude: liuyaoCoordinate(options?.targetLongitude, "longitude"),
+    latitude: parseCoordinateDegrees(options?.targetLatitude, "latitude"),
+    longitude: parseCoordinateDegrees(options?.targetLongitude, "longitude"),
     arcSource: typeof options?.arcSource === "string" ? options.arcSource : undefined,
   };
 }

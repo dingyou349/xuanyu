@@ -8,11 +8,6 @@
  *
  * 后端链路 fail-closed：returnCharts（回归盘/主限命中，依 /chart + moment）经
  * shims/{moment,momentPipeline,astro}Unavailable.js 取用即抛「需后端」，绝不返回估算值。
- *
- * 输入口径：runElection 收的是原版 /chart 的 Result 形对象（chart.objects/houses/aspects/
- * mutuals/surround/lots）。原版后端会给行星 selfDignity/dignities/isPeregrining/isVOC/
- * aboveHorizon 与 chart.timerStar/dayerStar/nongli；移动端 Rust 排盘目前不给这些字段，
- * 面板对缺字段**显式「未取数」**（判据按缺省处理），绝不本地补造。
  */
 import * as Engine from "./electionEngine.js";
 import * as Snapshot from "./electionSnapshot.js";
@@ -61,39 +56,39 @@ export {
 } from "./electionNative";
 
 // —— 数据表（右栏速查与面板共用单一真值）——
-export const SIGNS: Record<string, any> = Signs.SIGNS;
+export const SIGNS = Signs.SIGNS;
 export const SIGN_ORDER: string[] = Signs.SIGN_ORDER;
-export const PLANETS: Record<string, any> = Planets.PLANETS;
-export const TOPIC_MASTER: Record<string, any> = Topics.TOPIC_MASTER;
+export const PLANETS = Planets.PLANETS;
+export const TOPIC_MASTER = Topics.TOPIC_MASTER;
 export const TOPIC_LIST: string[] = Topics.TOPIC_LIST;
 export const CAST_MOMENTS: Record<string, string> = Cast.CAST_MOMENTS;
-export const WEST_SCHOOLS: Record<string, any> = Schools.WEST_SCHOOLS;
+export const WEST_SCHOOLS = Schools.WEST_SCHOOLS;
 export const WEST_SCHOOL_ORDER: string[] = Schools.WEST_SCHOOL_ORDER;
 export const CORE_MODULE_KEYS: string[] = Schools.CORE_MODULE_KEYS;
-export const ELECTION_PARAM_SPEC: any[] = Params.ELECTION_PARAM_SPEC;
+export const ELECTION_PARAM_SPEC = Params.ELECTION_PARAM_SPEC;
 export const WEIGHTS: Record<string, number> = Scoring.WEIGHTS;
 export const GRADE_CN: Record<string, string> = Scoring.GRADE_CN;
-export const EGYPTIAN_TERMS: any = DignityData.EGYPTIAN_TERMS;
-export const PTOLEMAIC_TERMS: any = DignityData.PTOLEMAIC_TERMS;
-export const TETRABIBLOS_TERMS: any = DignityData.TETRABIBLOS_TERMS;
-export const FACES: any = DignityData.FACES;
-export const CHALDEAN_TERMS_DAY: any = Hellenistic.CHALDEAN_TERMS_DAY;
-export const CHALDEAN_TERMS_NIGHT: any = Hellenistic.CHALDEAN_TERMS_NIGHT;
+export const EGYPTIAN_TERMS = DignityData.EGYPTIAN_TERMS;
+export const PTOLEMAIC_TERMS = DignityData.PTOLEMAIC_TERMS;
+export const TETRABIBLOS_TERMS = DignityData.TETRABIBLOS_TERMS;
+export const FACES = DignityData.FACES;
+export const CHALDEAN_TERMS_DAY = Hellenistic.CHALDEAN_TERMS_DAY;
+export const CHALDEAN_TERMS_NIGHT = Hellenistic.CHALDEAN_TERMS_NIGHT;
 export const SIGN_EN: string[] = Hellenistic.SIGN_EN;
-export const LUNAR_MANSIONS: any[] = Mansions.LUNAR_MANSIONS;
-export const MANSION_ELECTION_SETS: any = Mansions.MANSION_ELECTION_SETS;
-export const TOPIC_MANSION_MAP: any = Mansions.TOPIC_MANSION_MAP;
-export const FIXED_STARS: any[] = Stars.FIXED_STARS;
-export const EGYPTIAN_DAYS: any = Egyptian.EGYPTIAN_DAYS;
-export const PLANETARY_HOURS: any = PlanetaryHours.PLANETARY_HOURS;
+export const LUNAR_MANSIONS = Mansions.LUNAR_MANSIONS;
+export const MANSION_ELECTION_SETS = Mansions.MANSION_ELECTION_SETS;
+export const TOPIC_MANSION_MAP = Mansions.TOPIC_MANSION_MAP;
+export const FIXED_STARS = Stars.FIXED_STARS;
+export const EGYPTIAN_DAYS = Egyptian.EGYPTIAN_DAYS;
+export const PLANETARY_HOURS = PlanetaryHours.PLANETARY_HOURS;
 export const DAY_RULERS: string[] = PlanetaryHours.DAY_RULERS;
-export const THEMA_MUNDI: any[] = Thema.THEMA_MUNDI;
-export const THEMA_MUNDI_ASPECT_LESSONS: any[] = Thema.THEMA_MUNDI_ASPECT_LESSONS;
-export const THEMA_MUNDI_NOTES: any[] = Thema.THEMA_MUNDI_NOTES;
-export const ASPECTS: any = AspectData.ASPECTS;
+export const THEMA_MUNDI = Thema.THEMA_MUNDI;
+export const THEMA_MUNDI_ASPECT_LESSONS = Thema.THEMA_MUNDI_ASPECT_LESSONS;
+export const THEMA_MUNDI_NOTES = Thema.THEMA_MUNDI_NOTES;
+export const ASPECTS = AspectData.ASPECTS;
 export const ASPECT_ANGLES: number[] = AspectData.ASPECT_ANGLES;
 export const PLANET_ORB: Record<string, number> = AspectData.PLANET_ORB;
-export const ELECTION_ORBS: any = AspectData.ELECTION_ORBS;
+export const ELECTION_ORBS = AspectData.ELECTION_ORBS;
 export const SOLAR_RETURN_DAYS: number = TimeLords.SOLAR_RETURN_DAYS;
 export const LUNAR_RETURN_DAYS: number = TimeLords.LUNAR_RETURN_DAYS;
 

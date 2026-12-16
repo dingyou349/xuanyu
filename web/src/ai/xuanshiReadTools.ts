@@ -1,13 +1,13 @@
 import { ensureScriptConverter, scriptQueryVariants } from '../locale/scriptMode';
 import { resolveAssetUrl } from '../utils/assetPath';
-import { encodedToolContentLength, type ReadOnlyToolCall, type ReadOnlyToolData, type XuanshiItemKind, type XuanshiSearchKind } from './readOnlyTools';
+import { encodedToolContentLength, isIntIn, isOneOf, isRecord, isSafeText, own, safeTextPrefix } from './readOnlyToolHelpers';
+import type { ReadOnlyToolCall, ReadOnlyToolData, XuanshiItemKind, XuanshiSearchKind } from './readOnlyTools';
 
 type Asset = 'events' | 'figures' | 'biographies' | 'core';
 type Loader = (key: Asset) => Promise<unknown>;
 type Item = Record<string, unknown>;
 const files: Record<Asset, string> = { events: 'all_events.json', figures: 'all_figures.json', biographies: 'figures_full.json', core: 'xuanshi_core.json' };
 const cache = new Map<Asset, Promise<unknown>>();
-const isObject = (value: unknown): value is Item => !!value && typeof value === 'object' && !Array.isArray(value);
 
 // Fixed asset paths only: the model never chooses a URL or sends its query to a server.
 async function loadAsset(key: Asset): Promise<unknown> {
@@ -23,22 +23,17 @@ async function loadAsset(key: Asset): Promise<unknown> {
 }
 
 const source = '随包玄史资料库';
-function take(text: string, length: number): string {
-  let end = Math.min(length, text.length);
-  if (end > 0 && /[\uD800-\uDBFF]/.test(text[end - 1])) end--;
-  return text.slice(0, end);
-}
 const value = (item: Item, key: string) => typeof item[key] === 'string' ? item[key] as string : '';
 const brief = (text: string, max = 160) => {
   const clean = text.replace(/\s+/g, ' ').trim();
-  return clean.length > max ? `${take(clean, max)}…` : clean;
+  return clean.length > max ? `${safeTextPrefix(clean, max)}…` : clean;
 };
 
 async function readList(load: Loader, key: Asset, member?: string): Promise<Item[]> {
   let data: unknown;
   try { data = await load(key); } catch { throw Error('玄史资料库暂不可用，请检查随包数据后重试。'); }
-  const list = member && isObject(data) ? data[member] : data;
-  if (!Array.isArray(list) || list.some(item => !isObject(item))) throw Error('玄史资料库格式无效，请检查随包数据。');
+  const list = member && isRecord(data) ? data[member] : data;
+  if (!Array.isArray(list) || list.some(item => !isRecord(item))) throw Error('玄史资料库格式无效，请检查随包数据。');
   return list as Item[];
 }
 
@@ -74,9 +69,8 @@ function card(item: Item, kind: XuanshiSearchKind) {
 
 async function search(call: Extract<ReadOnlyToolCall, { name: 'search_xuanshi' }>, load: Loader): Promise<ReadOnlyToolData> {
   const { query, kind = 'events', tradition, offset = 0, limit = 10 } = call.args;
-  if (!searchConfig[kind] || !query?.trim() || query.length > 60 || /[\x00-\x1f\x7f]/.test(query) ||
-      !Number.isInteger(offset) || offset < 0 || offset > 100_000 || !Number.isInteger(limit) || limit < 1 || limit > 20 ||
-      (tradition !== undefined && (!['zhengshi', 'yezai'].includes(tradition) || kind !== 'events'))) throw Error('玄史检索参数无效。');
+  if (!searchConfig[kind] || !isSafeText(query, 1, 60) || !isIntIn(offset, 0, 100_000) || !isIntIn(limit, 1, 20) ||
+      (tradition !== undefined && (!isOneOf(tradition, ['zhengshi', 'yezai']) || kind !== 'events'))) throw Error('玄史检索参数无效。');
   const cfg = searchConfig[kind];
   const items = await readList(load, cfg.asset, cfg.member);
   if (items.some(item => !value(item, cfg.id).trim())) throw Error('玄史资料库格式无效，请检查随包数据。');
@@ -97,16 +91,15 @@ async function search(call: Extract<ReadOnlyToolCall, { name: 'search_xuanshi' }
 
 async function detail(call: Extract<ReadOnlyToolCall, { name: 'get_xuanshi_item' }>, load: Loader): Promise<ReadOnlyToolData> {
   const { kind, id, maxChars = 3000 } = call.args;
-  if (!detailConfig[kind] || !id?.trim() || id.length > 120 || /[\x00-\x1f\x7f]/.test(id) ||
-      !Number.isInteger(maxChars) || maxChars < 500 || maxChars > 6000) throw Error('玄史条目标识无效。');
+  if (!detailConfig[kind] || !isSafeText(id, 1, 120) || !isIntIn(maxChars, 500, 6000)) throw Error('玄史条目标识无效。');
   const cfg = detailConfig[kind];
   let item: Item | undefined;
   if (kind === 'figure') {
     let map: unknown;
     try { map = await load(cfg.asset); } catch { throw Error('玄史资料库暂不可用，请检查随包数据后重试。'); }
-    if (!isObject(map)) throw Error('玄史资料库格式无效，请检查随包数据。');
-    const candidate = Object.prototype.hasOwnProperty.call(map, id) ? map[id] : undefined;
-    if (candidate !== undefined && !isObject(candidate)) throw Error('玄史资料库格式无效，请检查随包数据。');
+    if (!isRecord(map)) throw Error('玄史资料库格式无效，请检查随包数据。');
+    const candidate = own(map, id) ? map[id] : undefined;
+    if (candidate !== undefined && !isRecord(candidate)) throw Error('玄史资料库格式无效，请检查随包数据。');
     item = candidate as Item | undefined;
   } else {
     const list = await readList(load, cfg.asset, cfg.member);
@@ -116,7 +109,7 @@ async function detail(call: Extract<ReadOnlyToolCall, { name: 'get_xuanshi_item'
   const selected = Object.fromEntries(detailFields.filter(key => item![key] !== undefined).map(key => [key, item![key]]));
   const text = JSON.stringify(selected, null, 2);
   const title = brief(value(item, 'title') || value(item, 'name') || id, 120);
-  const payload = (length: number) => ({ source, kind, id, title, found: true, truncated: length < text.length, content: take(text, length) });
+  const payload = (length: number) => ({ source, kind, id, title, found: true, truncated: length < text.length, content: safeTextPrefix(text, length) });
   let low = 0, high = Math.min(maxChars, text.length);
   while (low < high) {
     const middle = Math.ceil((low + high) / 2);

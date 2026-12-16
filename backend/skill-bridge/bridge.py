@@ -117,6 +117,9 @@ def normalize_result(request, envelope, engine):
     columns = (data.get("bazi") or {}).get("fourColumns", {}) if isinstance(data.get("bazi"), dict) else {}
     if kind == "bazi" and not all(isinstance(columns.get(key), dict) and columns[key].get("ganzi") for key in ("year", "month", "day", "time")):
         raise BridgeError("SKILL_INCOMPLETE_DATA", "八字未返回真实结果", 502)
+    if kind == "bazi":
+        directions = data["bazi"].get("direction")
+        data = {**data, "coreOnly": not isinstance(directions, list) or not directions}
     directed = (data.get("dirChart") or {}).get("chart", {}) if isinstance(data.get("dirChart"), dict) else {}
     if kind == "solarreturn" and not (data.get("date") and objects and isinstance(directed, dict) and directed.get("objects")):
         raise BridgeError("SKILL_INCOMPLETE_DATA", "返照未返回真实结果", 502)

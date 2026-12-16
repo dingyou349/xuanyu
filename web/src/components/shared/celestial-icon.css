@@ -1,0 +1,129 @@
+@layer components {
+/* ==========================================================================
+   全站高定天文与易学矢量符号系统 — 天体 / 相位 / 卦画 / 月相 / 炼金元素共享样式
+   （三主题色谱令牌收口至 v2/domain-palette-tokens.css）
+   遵循 web/DESIGN.md 硬规则 #1：正文与表格默认 inherit（素雅文字色），
+   仅星盘、核心锚点徽章与语义标签显式启用彩色轨。
+   ========================================================================== */
+
+.xy-celestial-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.14em;
+  line-height: 1;
+  color: inherit;
+  shape-rendering: geometricPrecision;
+}
+
+.xy-celestial-icon--medallion,
+.xy-celestial-icon--seal,
+.xy-celestial-icon--plate {
+  vertical-align: middle;
+}
+
+.xy-celestial-icon--accent {
+  color: var(--xy-accent);
+}
+
+.xy-celestial-icon--muted {
+  color: var(--xy-text-muted);
+}
+
+.xy-celestial-icon--semantic[data-aspect-id="0"] {
+  color: var(--xy-aspect-0);
+}
+
+.xy-celestial-icon--semantic[data-aspect-id="60"] {
+  color: var(--xy-aspect-60);
+}
+
+.xy-celestial-icon--semantic[data-aspect-id="90"] {
+  color: var(--xy-aspect-90);
+}
+
+.xy-celestial-icon--semantic[data-aspect-id="120"] {
+  color: var(--xy-aspect-120);
+}
+
+.xy-celestial-icon--semantic[data-aspect-id="180"] {
+  color: var(--xy-aspect-180);
+}
+
+.xy-celestial-icon--semantic[data-aspect-category="minor"],
+.xy-celestial-icon--semantic[data-aspect-category="declination"] {
+  color: var(--xy-aspect-minor);
+}
+
+.xy-celestial-icon--semantic[data-motion-id="retrograde"] {
+  color: var(--xy-motion-retro);
+}
+
+.xy-celestial-icon--semantic[data-motion-id="stationary"] {
+  color: var(--xy-motion-stat);
+}
+
+.xy-celestial-icon--semantic[data-motion-id="direct"] {
+  color: var(--xy-motion-dir);
+}
+
+.xy-celestial-icon--element[data-element-id="fire"] {
+  color: var(--xy-zodiac-fire);
+}
+
+.xy-celestial-icon--element[data-element-id="earth"] {
+  color: var(--xy-zodiac-earth);
+}
+
+.xy-celestial-icon--element[data-element-id="air"] {
+  color: var(--xy-zodiac-air);
+}
+
+.xy-celestial-icon--element[data-element-id="water"] {
+  color: var(--xy-zodiac-water);
+}
+
+.xy-celestial-icon--element[data-element-id="spirit"] {
+  color: var(--xy-element-spirit);
+}
+
+.xy-celestial-icon--wuxing[data-wuxing-id="wood"],
+.xy-celestial-icon--season[data-season-id="spring"] {
+  color: var(--xy-wuxing-wood);
+}
+
+.xy-celestial-icon--wuxing[data-wuxing-id="fire"],
+.xy-celestial-icon--season[data-season-id="summer"] {
+  color: var(--xy-wuxing-fire);
+}
+
+.xy-celestial-icon--wuxing[data-wuxing-id="earth"],
+.xy-celestial-icon--season[data-season-id="autumn"] {
+  color: var(--xy-wuxing-earth);
+}
+
+.xy-celestial-icon--wuxing[data-wuxing-id="metal"] {
+  color: var(--xy-wuxing-metal);
+}
+
+.xy-celestial-icon--wuxing[data-wuxing-id="water"],
+.xy-celestial-icon--season[data-season-id="winter"] {
+  color: var(--xy-wuxing-water);
+}
+
+.xy-celestial-icon--pattern[data-pattern-tone="harmonic"] {
+  color: var(--xy-aspect-120);
+}
+
+.xy-celestial-icon--pattern[data-pattern-tone="tense"] {
+  color: var(--xy-aspect-90);
+}
+
+.xy-celestial-icon--pattern[data-pattern-tone="compound"] {
+  color: var(--xy-aspect-60);
+}
+
+.xy-celestial-icon--pattern[data-pattern-tone="karmic"],
+.xy-celestial-icon--pattern[data-pattern-tone="focus"] {
+  color: var(--xy-aspect-0);
+}
+}

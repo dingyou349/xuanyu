@@ -1,7 +1,7 @@
 import {invokeAstroPredictiveNative} from '../direction/astroPredictiveNativeRpc';
 import {normalizeOriginalPdSettings} from '../direction/pdOriginalSettings';
 import {parsePdCustomTerms, readSavedPdCustomTerms} from '../direction/pdOriginalCustomTerms';
-import {buildVerifiedAstroRadix} from '../renderers/astroOriginalRadixParams';
+import {buildVerifiedAstroRadix} from '../renderers/astro/astroOriginalRadixParams';
 import {natalChatObjFrom} from './original/predictive/panelAdapters';
 import {buildPrimaryDirectMountSnapshotText} from './original/astro/primaryDirectMountSnapshot';
 import {buildPrimaryDirChartMountSnapshotText} from './original/astro/primaryDirChartMountSnapshot';
@@ -10,9 +10,10 @@ import {civilInputMomentWallMs} from '../platform/calendar/civilCalendar';
 import {shiftAstroCivilTime} from '../renderers/astroSettings/astroCivilStep';
 import {canonicalSourceValue} from './sourceIdentity';
 
-type Data = Record<string, any>;
-type Invoke = (endpoint:string, payload:any) => Promise<any>;
+type Data = Record<string, unknown>;
+type Invoke = (endpoint:string, payload:{ method:string; params:Data }) => Promise<unknown>;
 type Options = {signal?:AbortSignal; invoke?:Invoke; displayCoordinates?:{lat?:unknown;lon?:unknown}};
+const asRec = (value: unknown): Data => value && typeof value === 'object' && !Array.isArray(value) ? (value as Data) : {};
 
 function settingsOf(raw:Data):Data {
   const s=normalizeOriginalPdSettings(raw);
@@ -39,22 +40,26 @@ function customTerms(natal:Data, raw:Data, settings:Data):Data {
 function verifiedNatal(natal:Data,raw:Data) {
   const verified=buildVerifiedAstroRadix(natal,raw);
   if(!verified.hasBirth) throw Error(verified.reason || '主限法缺少真实本命盘');
-  const payload=natal?.result ?? natal;
-  if(!payload?.params || !payload?.chart) throw Error('主限法缺少真实本命盘来源');
-  if(payload.params.birth) {
-    const birth=normalizedMoment(payload.params.birth,payload.params.ad??payload.params.options?.ad);
+  const payload=asRec(natal.result ?? natal);
+  const payloadParams=asRec(payload.params);
+  if(!payload.params || !payload.chart) throw Error('主限法缺少真实本命盘来源');
+  if(payloadParams.birth) {
+    const birth=normalizedMoment(payloadParams.birth,payloadParams.ad??asRec(payloadParams.options).ad);
     const requested=normalizedMoment(`${verified.params.date} ${verified.params.time}`);
     if(!birth || birth!==requested) throw Error('本命出生时间与所选命盘不一致');
   }
-  const echo=buildVerifiedAstroRadix({params:payload.params,chart:payload.chart},verified.params);
+  const echo=buildVerifiedAstroRadix({params:payloadParams,chart:payload.chart},verified.params);
   if(!echo.hasBirth) throw Error(echo.reason || '本命盘来源与所选命盘不一致');
-  const chart=natalChatObjFrom(natal);
-  const objects=chart.chart?.objects,houses=chart.chart?.houses;
+  const chart=asRec(natalChatObjFrom(natal));
+  const innerChart=asRec(chart.chart);
+  const objects=innerChart.objects,houses=innerChart.houses;
   if(!Array.isArray(objects)||!Array.isArray(houses)||houses.length!==12 ||
-     new Set(houses.map((h:Data)=>h?.id)).size!==12 ||
-     houses.some((h:Data)=>!/^House(?:[1-9]|1[0-2])$/.test(String(h?.id)) || h.lon==null || !Number.isFinite(Number(h.lon))) ||
-     !['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Asc','MC'].every(id=>objects.some((o:Data)=>
-       o?.id===id && o.lon!=null && Number.isFinite(Number(o.lon)) && o.sign && o.signlon!=null && Number.isFinite(Number(o.signlon)))))
+     new Set(houses.map((h:unknown)=>asRec(h).id)).size!==12 ||
+     houses.some((rawH:unknown)=>{const h=asRec(rawH);return !/^House(?:[1-9]|1[0-2])$/.test(String(h.id)) || h.lon==null || !Number.isFinite(Number(h.lon));}) ||
+     !['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Asc','MC'].every(id=>objects.some((rawO:unknown)=>{
+       const o=asRec(rawO);
+       return o.id===id && o.lon!=null && Number.isFinite(Number(o.lon)) && o.sign && o.signlon!=null && Number.isFinite(Number(o.signlon));
+     })))
     throw Error('主限法本命星体或宫位不完整');
   return {verified,chart};
 }
@@ -80,7 +85,8 @@ function primaryChartTarget(chart:Data,settings:Data,raw:Data,birth:Data):{datet
     if(!datetime) throw Error('主限法盘目标时间无效');
     return {datetime,dirZone:String(birth.zone)};
   }
-  const rows=Array.isArray(chart.predictives?.primaryDirection)?chart.predictives.primaryDirection:[];
+  const predictives=asRec(chart.predictives);
+  const rows=Array.isArray(predictives.primaryDirection)?predictives.primaryDirection:[];
   const core=pdDisplayMethod(settings.pdMethod,settings.pdProjection)==='core_alchabitius';
   for(const row of rows) {
     if(!Array.isArray(row)) continue;
@@ -108,7 +114,7 @@ function coordinate(value:unknown,axis:'lat'|'lon'):number {
  * very coordinates returned by the natal calculation. */
 function withDisplayCoordinates(chart:Data, coordinates?:Options['displayCoordinates']):Data {
   if (!coordinates) return chart;
-  const params={...chart.params};
+  const params={...asRec(chart.params)};
   for (const axis of ['lat','lon'] as const) {
     const input=coordinates[axis];
     const actual=params[axis] ?? params[axis==='lat'?'latitude':'longitude'];
@@ -123,7 +129,8 @@ export async function computePrimaryDirChartMount(natal:Data,raw:Data,options:Op
   if(options.signal?.aborted) throw Error('计算已取消');
   const checked=verifiedNatal(natal,raw);
   const {verified}=checked, chart=withDisplayCoordinates(checked.chart,options.displayCoordinates);
-  const settings=settingsOf({...chart.params,...natal?.params?.options,...natal?.params,...raw});
+  const natalParams=asRec(natal.params);
+  const settings=settingsOf({...asRec(chart.params),...asRec(natalParams.options),...natalParams,...raw});
   const {datetime,dirZone}=primaryChartTarget(chart,settings,raw,verified.params);
   const direction=raw.direction==null || raw.direction==='' ? 'direct' : String(raw.direction);
   if(!['direct','converse'].includes(direction)) throw Error('主限法盘方向无效');
@@ -137,18 +144,21 @@ export async function computePrimaryDirChartMount(natal:Data,raw:Data,options:Op
     pdSolarArcRegressive:settings.pdSolarArcRegressive,
     ...(settings.pdTimeKey==='User' && settings.pdTimeKeyCustom ? {pdTimeKeyCustom:settings.pdTimeKeyCustom} : {})};
   const invoke=options.invoke || invokeAstroPredictiveNative;
-  const result:Data=await invoke('astro_predictive_native',{method:'primary_directed_chart',params});
+  const result=asRec(await invoke('astro_predictive_native',{method:'primary_directed_chart',params}));
   if(options.signal?.aborted) throw Error('计算已取消');
-  const expectedTime=civilInputMomentWallMs(datetime),returnedTime=civilInputMomentWallMs(result?.date);
-  const objects=result?.chart?.objects,houses=result?.chart?.houses;
-  if(!Number.isFinite(returnedTime)||Math.abs(expectedTime-returnedTime)>1000 || result?.arc==null || !Number.isFinite(Number(result.arc)) ||
-     result.converse!==(direction==='converse') || result?.pos?.lat==null || result?.pos?.lon==null ||
-     !Number.isFinite(Number(result.pos.lat)) || !Number.isFinite(Number(result.pos.lon)) ||
-     Math.abs(Number(result.pos.lat)-lat)>1e-6 || Math.abs(Number(result.pos.lon)-lon)>1e-6 ||
-     !Array.isArray(houses)||houses.length!==12||new Set(houses.map((h:Data)=>h?.id)).size!==12 ||
-     houses.some((h:Data)=>!/^House(?:[1-9]|1[0-2])$/.test(String(h?.id)) || h.lon==null || !Number.isFinite(Number(h.lon))) ||
-     !Array.isArray(objects)||!['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Asc','MC'].every(id=>objects.some((o:Data)=>
-       o?.id===id && o.lon!=null && Number.isFinite(Number(o.lon)) && o.sign && o.signlon!=null && Number.isFinite(Number(o.signlon)))))
+  const expectedTime=civilInputMomentWallMs(datetime),returnedTime=civilInputMomentWallMs(result.date);
+  const resChart=asRec(result.chart), resPos=asRec(result.pos);
+  const objects=resChart.objects,houses=resChart.houses;
+  if(!Number.isFinite(returnedTime)||Math.abs(expectedTime-returnedTime)>1000 || result.arc==null || !Number.isFinite(Number(result.arc)) ||
+     result.converse!==(direction==='converse') || resPos.lat==null || resPos.lon==null ||
+     !Number.isFinite(Number(resPos.lat)) || !Number.isFinite(Number(resPos.lon)) ||
+     Math.abs(Number(resPos.lat)-lat)>1e-6 || Math.abs(Number(resPos.lon)-lon)>1e-6 ||
+     !Array.isArray(houses)||houses.length!==12||new Set(houses.map((h:unknown)=>asRec(h).id)).size!==12 ||
+     houses.some((rawH:unknown)=>{const h=asRec(rawH);return !/^House(?:[1-9]|1[0-2])$/.test(String(h.id)) || h.lon==null || !Number.isFinite(Number(h.lon));}) ||
+     !Array.isArray(objects)||!['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Asc','MC'].every(id=>objects.some((rawO:unknown)=>{
+       const o=asRec(rawO);
+       return o.id===id && o.lon!=null && Number.isFinite(Number(o.lon)) && o.sign && o.signlon!=null && Number.isFinite(Number(o.signlon));
+     })))
     throw Error('主限法盘返回的时间、地点、方向或盘面不完整');
   const content=String(buildPrimaryDirChartMountSnapshotText(chart,datetime,Number(result.arc),result,{...settings,direction})||'').trim();
   if(!content.includes('[本命盘配置]')||!content.includes('[主限法盘配置]')||!content.includes('[主限法盘说明]'))
@@ -160,10 +170,13 @@ export async function computePrimaryDirChartMount(natal:Data,raw:Data,options:Op
 export function primaryMountSettingsFingerprint(source:Data|null, keys?:readonly string[]):string|null {
   if(!source || (keys && !keys.some(key=>key==='primarydirect'||key==='primarydirchart'))) return null;
   const selected=keys || ['primarydirect','primarydirchart'];
-  const base={...source.result?.params?.options,...source.result?.params,...source.params?.options,...source.params,...source.settings};
+  const resParams=asRec(asRec(source.result).params);
+  const srcParams=asRec(source.params);
+  const srcSettings=asRec(source.settings);
+  const base={...asRec(resParams.options),...resParams,...asRec(srcParams.options),...srcParams,...srcSettings};
   const result:Data={};
   for(const key of ['primarydirect','primarydirchart']) if(selected.includes(key)) {
-    const raw={...base,...source.settings?.[key]};
+    const raw={...base,...asRec(srcSettings[key])};
     const settings=settingsOf(raw);
     let custom:unknown=null;
     try {custom=customTerms(source,raw,settings);} catch {custom='invalid';}
@@ -178,21 +191,23 @@ export async function computePrimaryDirectMount(natal:Data, raw:Data, options:Op
   if(options.signal?.aborted) throw Error('计算已取消');
   const checked=verifiedNatal(natal,raw);
   const {verified}=checked, chart=withDisplayCoordinates(checked.chart,options.displayCoordinates);
-  const input={...chart.params,...natal?.params?.options,...natal?.params,...raw};
+  const natalParams=asRec(natal.params);
+  const chartParams=asRec(chart.params);
+  const input={...chartParams,...asRec(natalParams.options),...natalParams,...raw};
   const settings=settingsOf(input);
   const terms=customTerms(natal,input,settings);
   const params={...verified.params,...settings,...terms};
   const invoke=options.invoke || invokeAstroPredictiveNative;
-  const result:Data=await invoke('astro_predictive_native',{method:'primary_direction',params});
+  const result=asRec(await invoke('astro_predictive_native',{method:'primary_direction',params}));
   if(options.signal?.aborted) throw Error('计算已取消');
-  const rows=Array.isArray(result?.pd)?result.pd:result?.pdlist;
-  if(!Array.isArray(rows) || rows.some((row:any)=>!Array.isArray(row)||row.length<5 ||
+  const rows=Array.isArray(result.pd)?result.pd:result.pdlist;
+  if(!Array.isArray(rows) || rows.some((row:unknown)=>!Array.isArray(row)||row.length<5 ||
     row[0]===null||row[0]===''||!Number.isFinite(Number(row[0])) ||
     typeof row[1]!=='string'||!row[1]||typeof row[2]!=='string'||!row[2]||typeof row[4]!=='string'))
     throw Error('主限法未返回完整的真实事件表');
-  const birth=chart.params.birth || `${verified.params.date.replace(/\//g,'-')} ${verified.params.time}`;
+  const birth=chartParams.birth || `${verified.params.date.replace(/\//g,'-')} ${verified.params.time}`;
   const content=String(buildPrimaryDirectMountSnapshotText({...chart,
-    params:{...chart.params,birth,...settings},predictives:{...chart.predictives,primaryDirection:rows}})||'').trim();
+    params:{...chartParams,birth,...settings},predictives:{...asRec(chart.predictives),primaryDirection:rows}})||'').trim();
   if(!content.includes('[主限法设置]')||!content.includes('[主限法表格]')||!content.includes('[方法说明]'))
     throw Error('主限法快照缺少必要段落');
   return content;

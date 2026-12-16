@@ -111,7 +111,7 @@ test('盘点事件不会改变已有失败的状态', () => {
 });
 
 test('持久事件不可覆盖，损坏的事件必须报错', (t) => {
-  const rootDir = mkdtempSync(join(tmpdir(), 'horosa-ledger-'));
+  const rootDir = mkdtempSync(join(tmpdir(), 'xuanyu-ledger-'));
   t.after(() => {
     assert.equal(realpathSync(rootDir), rootDir);
     assert.ok(!relative(realpathSync(tmpdir()), rootDir).startsWith('..'));

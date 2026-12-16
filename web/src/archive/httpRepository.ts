@@ -7,7 +7,7 @@ import {
 } from "./types";
 import type { ArchiveRepository, ArchiveUpdate } from "./repository";
 
-const LAST_OPENED_KEY = "horosa.archive.lastOpenedId";
+const LAST_OPENED_KEY = "xuanyu.archive.lastOpenedId";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function isNotFound(failure: unknown): boolean {
@@ -75,7 +75,7 @@ export function createHttpArchiveRepository(): ArchiveRepository {
       try {
         const record = await call<ArchiveRecord>("read failed", `/archives/${id}`);
         if (!record || record.id !== id)
-          throw new PublicTransportError("本机数据库返回的档案编号不匹配", "invalid-data");
+          throw new PublicTransportError("本机档案库返回的档案编号不匹配", "invalid-data");
         // The storage endpoint includes trash for recovery. The normal archive
         // read is active-only, like IndexedDB and the live archive list.
         return record.deletedAt ? undefined : normalizeArchiveRecord(record);
@@ -96,7 +96,7 @@ export function createHttpArchiveRepository(): ArchiveRepository {
           `/archives?${queryString(query, offset)}`,
         );
         if (!Array.isArray(result?.items) || !count(result.total))
-          throw new PublicTransportError("本机数据库返回的档案列表无效", "invalid-data");
+          throw new PublicTransportError("本机档案库返回的档案列表无效", "invalid-data");
         const page = result.items;
         rows.push(...page.map((row) => normalizeArchiveRecord(row)));
         if (page.length < 200 || rows.length >= result.total) break;
@@ -139,12 +139,13 @@ export function createHttpArchiveRepository(): ArchiveRepository {
       return Number(result?.purged) || 0;
     },
 
-    async importLocal(records) {
+    async importLocal(records, sourceFormat) {
       const result = await call<ImportResult>(
         "import failed",
         "/archives/import",
         "POST",
-        { records: cloneJson(records) },
+        { records: cloneJson(records), ...(sourceFormat === "horosa-local-charts" || sourceFormat === "horosa-local-cases"
+          ? { sourceFormat } : {}) },
       );
       const ids = new Set(records.map((record) => record.id));
       if (!result || !count(result.imported) || !count(result.skipped) || !count(result.total) ||
@@ -154,16 +155,33 @@ export function createHttpArchiveRepository(): ArchiveRepository {
           (conflict.reason !== "id" && conflict.reason !== "legacy-identity"))) {
         // Migration must retain the browser archive as the active source when
         // SQLite has not accounted for the whole request.
-        throw new PublicTransportError("本机数据库未确认全部档案的导入结果，请重试", "invalid-data");
+        throw new PublicTransportError("本机档案库未确认全部档案的导入结果，请重试", "invalid-data");
       }
       const { imported, skipped, conflicts, total } = result;
       return { imported, skipped, conflicts, total };
     },
 
-    async getAllLocal() {
-      const envelope = await call<{ records?: ArchiveRecord[] }>("export failed", "/backups/export");
+    async getAllLocal(onlyIds) {
+      if (onlyIds) {
+        // A repository may exceed the native bridge's response limit. The
+        // individual archive endpoint includes trash, unlike getLocal().
+        const ids = [...new Set(onlyIds)];
+        const rows: ArchiveRecord[] = [];
+        for (let offset = 0; offset < ids.length; offset += 6) {
+          const batch = await Promise.all(ids.slice(offset, offset + 6).map(async (id) => {
+            assertUuid(id);
+            const record = await call<ArchiveRecord>("read failed", `/archives/${id}`);
+            if (!record || record.id !== id)
+              throw new PublicTransportError("本机档案库返回的档案编号不匹配", "invalid-data");
+            return normalizeArchiveRecord(record);
+          }));
+          rows.push(...batch);
+        }
+        return rows;
+      }
+      const envelope = await call<{ records?: ArchiveRecord[] }>("export failed", "/backups/export?format=records");
       if (!Array.isArray(envelope?.records))
-        throw new PublicTransportError("本机数据库返回的备份数据无效", "invalid-data");
+        throw new PublicTransportError("本机档案库返回的备份数据无效", "invalid-data");
       return envelope.records.map((record) => normalizeArchiveRecord(record));
     },
 

@@ -12,11 +12,17 @@
  */
 import * as AstroText from "../../../renderers/astroClassical/astroText.js";
 
-export function signName(id: any): any {
-	return ((AstroText as any).AstroTxtMsg && (AstroText as any).AstroTxtMsg[id]) || ((AstroText as any).AstroMsg && (AstroText as any).AstroMsg[id]) || id || '-';
+const astroTextMod = AstroText as {
+	AstroTxtMsg?: Record<string, string>;
+	AstroMsg?: Record<string, string>;
+};
+
+export function signName(id: unknown): string {
+	const key = typeof id === "string" ? id : String(id ?? "");
+	return (astroTextMod.AstroTxtMsg && astroTextMod.AstroTxtMsg[key]) || (astroTextMod.AstroMsg && astroTextMod.AstroMsg[key]) || key || '-';
 }
 
-export function fmtNum(value: any, digits = 2): string {
+export function fmtNum(value: unknown, digits = 2): string {
 	const num = Number(value);
 	if (!Number.isFinite(num)) {
 		return '-';
@@ -24,7 +30,7 @@ export function fmtNum(value: any, digits = 2): string {
 	return num.toFixed(digits);
 }
 
-export function fmtDegree(item: any): string {
+export function fmtDegree(item: { sign?: unknown; signlon?: unknown; lon?: unknown } | null | undefined): string {
 	if (!item) {
 		return '-';
 	}

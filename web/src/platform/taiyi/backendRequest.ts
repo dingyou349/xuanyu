@@ -5,7 +5,7 @@
  * 契约校验返回 400，调用侧 `.catch()` 吞掉，界面悄悄退回本地装配盘，
  * 看起来「有盘」，实际十六宫已经和参考端不是一张盘了。
  *
- * 契约（`rust/horosa-contract/src/lib.rs::validate`）：
+ * 契约（`rust/xuanyu-contract/src/lib.rs::validate`）：
  * - `params` 顶层只允许 `date / time / zone / latitude / longitude / gender / hsys / zodiacal / options`；
  * - taiyi 的 `options` 支持计类、积年法、时间基准和独立的日柱/时柱换日口径；
  * - **没有** `sex` 键：后端按 `params.gender`（`male` / `female`）推 `sex`。

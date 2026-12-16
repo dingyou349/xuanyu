@@ -9,15 +9,15 @@ import { ZiweiZeriWorkspace } from "../src/renderers/zeri/ZiweiZeriWorkspace";
 import { TaiyiZeriWorkspace } from "../src/renderers/zeri/TaiyiZeriWorkspace";
 import { HuangliZeriWorkspace } from "../src/renderers/zeri/HuangliZeriWorkspace";
 
-vi.mock("../src/renderers/QiMenNinePalaceBoard", async () => {
+vi.mock("../src/renderers/qimen/QiMenStudio", async () => {
   const { ResponsiveWorkbench } = await import("../src/components/workbench/ResponsiveWorkbench");
-  return { QiMenNinePalaceBoard: ({ sidebarExtra }: any) => <ResponsiveWorkbench title="遁甲" className="test-workbench" settings={sidebarExtra} stage={<div>奇门盘</div>} details={<div>判读</div>} /> };
+  return { QiMenStudio: ({ sidebarExtra }: any) => <ResponsiveWorkbench title="遁甲" className="test-workbench" settings={sidebarExtra} stage={<div>奇门盘</div>} details={<div>判读</div>} /> };
 });
-vi.mock("../src/components/result/BaZiResultSection", async () => {
+vi.mock("../src/renderers/bazi/BaZiStudio", async () => {
   const { ResponsiveWorkbench } = await import("../src/components/workbench/ResponsiveWorkbench");
-  return { BaZiResultSection: ({ sidebarExtra }: any) => <ResponsiveWorkbench title="八字" className="test-workbench" settings={sidebarExtra} stage={<div>八字盘</div>} details={<div>判读</div>} /> };
+  return { BaZiStudio: ({ sidebarExtra }: any) => <ResponsiveWorkbench title="八字" className="test-workbench" settings={sidebarExtra} stage={<div>八字盘</div>} details={<div>判读</div>} /> };
 });
-vi.mock("../src/components/result/ZiWeiStudio", async () => {
+vi.mock("../src/renderers/ziwei/ZiWeiStudio", async () => {
   const { ResponsiveWorkbench } = await import("../src/components/workbench/ResponsiveWorkbench");
   return { ZiWeiStudio: ({ sidebarExtra }: any) => <ResponsiveWorkbench title="紫微" className="test-workbench" settings={sidebarExtra} stage={<div>紫微盘</div>} details={<div>判读</div>} /> };
 });

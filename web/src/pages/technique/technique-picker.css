@@ -1,0 +1,389 @@
+@reference "tailwindcss";
+@layer components {
+
+/* ==========================================================================
+   Apple Launchpad / App Store Wide Technique Switcher Canvas
+   Desktop: 1080px wide liquid-glass bento gallery with inline subtab pills.
+   Mobile (<= 767px): iOS Bottom Sheet with grabber & edge back-swipe stack.
+   Zero raw #hex, zero !important, strict pointer-fine hover & reduced-motion.
+   ========================================================================== */
+
+.xy-technique-picker-overlay .xy-sheet {
+  @apply relative flex flex-col overflow-hidden p-0;
+  height: min(94dvh, calc(var(--xy-overlay-visible-height, 100dvh) - var(--xy-safe-top)));
+  max-width: none;
+  max-height: none;
+  margin-bottom: var(--xy-overlay-inset-bottom, 0px);
+  padding-bottom: var(--xy-safe-bottom);
+  overflow: clip;
+  border: 1px solid var(--xy-hairline-strong);
+  border-radius: var(--xy-radius-xl) var(--xy-radius-xl) 0 0;
+  background: var(--xy-surface-raised);
+  box-shadow: var(--xy-shadow-floating);
+}
+
+.xy-technique-picker-overlay .xy-overlay-body {
+  @apply relative flex flex-col overflow-hidden p-0;
+}
+
+.xy-picker-shell {
+  @apply relative flex min-h-0 flex-1 flex-col overflow-hidden;
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  overscroll-behavior: contain;
+}
+
+/* ---------- 1. Sticky Spotlight Command Header ---------- */
+.xy-picker-cmd-header {
+  @apply flex shrink-0 flex-col gap-2.5;
+  padding: 10px 14px 12px;
+  border-bottom: 1px solid var(--xy-hairline);
+  background: color-mix(in oklab, var(--xy-surface-raised) 92%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+.xy-picker-mobile-top {
+  @apply flex items-center justify-between gap-2;
+}
+
+.xy-picker-mobile-title-row {
+  @apply flex min-w-0 items-center gap-2;
+}
+
+.xy-picker-mobile-title {
+  font-family: var(--xy-font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  color: var(--xy-text);
+}
+
+.xy-picker-cmd-row {
+  @apply flex min-w-0 items-center gap-3;
+}
+
+.xy-picker-brand-tag {
+  @apply inline-flex shrink-0 items-center gap-2 select-none;
+  color: var(--xy-text);
+  font-family: var(--xy-font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+
+.xy-picker-brand-tag svg {
+  color: var(--xy-accent);
+}
+
+.xy-picker-search-field {
+  min-width: 0;
+}
+
+.xy-picker-search-wrap {
+  @apply flex min-w-0 flex-1 items-center gap-2;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--xy-hairline-strong);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface);
+  transition:
+    border-color var(--xy-fast) var(--xy-ease-spring),
+    background-color var(--xy-fast) var(--xy-ease-spring),
+    box-shadow var(--xy-fast) var(--xy-ease-spring);
+}
+
+.xy-picker-search-wrap:focus-within {
+  border-color: color-mix(in oklab, var(--xy-accent) 56%, var(--xy-hairline-strong));
+  background: var(--xy-surface-raised);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--xy-accent-soft) 72%, transparent);
+}
+
+.xy-picker-search-icon {
+  @apply shrink-0;
+  color: var(--xy-text-muted);
+  transition: color var(--xy-fast) var(--xy-ease);
+}
+
+.xy-picker-search-wrap:focus-within .xy-picker-search-icon {
+  color: var(--xy-accent);
+}
+
+.xy-technique-picker-overlay .xy-picker-search-wrap input.xy-picker-search-input {
+  @apply h-full min-w-0 flex-1;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--xy-text);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.xy-technique-picker-overlay .xy-picker-search-wrap input.xy-picker-search-input:focus-visible {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+
+.xy-picker-search-wrap input.xy-picker-search-input::placeholder {
+  color: var(--xy-text-muted);
+}
+
+.xy-picker-search-wrap input.xy-picker-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.xy-picker-cmd-meta {
+  @apply flex shrink-0 items-center gap-2;
+  margin-inline-start: auto;
+}
+
+.xy-picker-current-pill {
+  @apply inline-flex min-w-0 items-center gap-1.5;
+  max-width: 17rem;
+  height: 28px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.xy-picker-current-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-accent);
+}
+
+.xy-picker-current-label {
+  color: var(--xy-text-muted);
+  flex: none;
+}
+
+.xy-picker-current-value {
+  @apply truncate font-medium;
+  color: var(--xy-text);
+}
+
+.xy-picker-close-btn {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: var(--xy-radius-full);
+  color: var(--xy-text-muted);
+}
+
+.xy-picker-kbd-inline {
+  @apply inline-flex shrink-0 items-center justify-center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--xy-hairline-strong);
+  border-radius: var(--xy-radius-sm);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text-muted);
+  font-family: var(--xy-font-mono);
+  font-size: 10.5px;
+  line-height: 1;
+}
+
+/* ---------- 2. Apple Liquid Segmented Category Strip ---------- */
+.xy-picker-category-row {
+  @apply flex min-w-0 items-center justify-between gap-3;
+}
+
+.xy-picker-cat-nav {
+  @apply flex min-w-0 items-center;
+}
+
+.xy-picker-cat-track {
+  @apply relative inline-flex min-w-0 items-center gap-0.5;
+  padding: 3px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-control-track, var(--xy-surface-sunken));
+  box-shadow: var(--xy-control-shadow-well);
+}
+
+.xy-picker-cat-btn {
+  @apply relative z-1 inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap outline-none select-none;
+  height: 30px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: var(--xy-radius-full);
+  background: transparent;
+  color: var(--xy-text-secondary);
+  font-family: var(--xy-font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  transition: color var(--xy-fast) var(--xy-ease-spring), transform 110ms var(--xy-ease-snap);
+}
+
+.xy-picker-cat-btn:active {
+  transform: scale(0.97);
+}
+
+.xy-picker-cat-btn:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 1px;
+}
+
+.xy-picker-cat-btn[aria-pressed="true"] {
+  border-color: var(--xy-border-strong);
+  background: var(--xy-surface-raised);
+  color: var(--xy-accent);
+  font-weight: 600;
+  box-shadow: var(--xy-tab-thumb-shadow, var(--xy-control-shadow-raised));
+}
+
+.xy-picker-cat-track:has(> .xy-tab-indicator:not([hidden])) .xy-picker-cat-btn[aria-pressed="true"] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.xy-picker-cat-track > .xy-tab-indicator:not([hidden]) {
+  display: block;
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.xy-picker-cat-track > .xy-tab-indicator > .xy-tab-indicator-surface {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface-raised);
+  box-shadow:
+    inset 0 1px 0 var(--xy-specular-top),
+    var(--xy-tab-thumb-shadow, var(--xy-control-shadow-raised));
+}
+
+.xy-picker-cat-icon {
+  @apply shrink-0;
+  color: var(--xy-text-muted);
+  transition: color var(--xy-fast) var(--xy-ease);
+}
+
+.xy-picker-cat-btn[aria-pressed="true"] .xy-picker-cat-icon {
+  color: var(--xy-accent);
+}
+
+.xy-picker-cat-count {
+  font-family: var(--xy-font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--xy-text-muted);
+}
+
+.xy-picker-cat-btn[aria-pressed="true"] .xy-picker-cat-count {
+  color: var(--xy-accent);
+}
+
+.xy-picker-pinned-stat {
+  @apply inline-flex shrink-0 items-center gap-1.5 select-none;
+  color: var(--xy-text-muted);
+  font-size: 12px;
+}
+
+.xy-picker-pinned-stat svg {
+  color: var(--xy-gold);
+}
+
+/* ---------- 3. Main Wide Canvas Stage ---------- */
+.xy-picker-stage {
+  @apply relative flex min-h-0 min-w-0 flex-1 overflow-hidden;
+  background: var(--xy-surface-raised);
+}
+
+.xy-picker-list {
+  @apply flex-1 overflow-y-auto overscroll-y-contain;
+  padding: 14px 14px calc(22px + var(--xy-safe-bottom, 0px));
+  scrollbar-width: thin;
+}
+
+.xy-picker-catalog {
+  @apply flex flex-col gap-5;
+}
+
+.xy-picker-section {
+  @apply flex flex-col gap-2.5;
+}
+
+.xy-picker-section-head {
+  @apply flex items-center gap-2;
+  padding: 0 2px;
+}
+
+.xy-picker-section-bar {
+  width: 3px;
+  height: 14px;
+  flex: none;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-accent);
+}
+
+.xy-picker-section-title {
+  margin: 0;
+  font-family: var(--xy-font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--xy-text);
+}
+
+.xy-picker-section-tagline {
+  font-size: 12px;
+  color: var(--xy-text-muted);
+}
+
+.xy-picker-section-line {
+  @apply flex-1;
+  height: 1px;
+  background: var(--xy-hairline);
+}
+
+.xy-picker-section-count {
+  font-family: var(--xy-font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--xy-text-muted);
+}
+
+.xy-picker-grid {
+  @apply grid items-stretch;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.xy-picker-mobile-subcount {
+  @apply inline-flex shrink-0 items-center;
+  padding: 2px 7px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-muted);
+  font-family: var(--xy-font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-picker-search-wrap, .xy-picker-search-icon, .xy-picker-cat-btn, .xy-picker-cat-icon, .xy-picker-cmd-bridge { transition: none; }
+  .xy-picker-cat-btn:active { transform: none; }
+}
+}

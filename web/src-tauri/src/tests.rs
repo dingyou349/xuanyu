@@ -1,7 +1,7 @@
 use crate::*;
 use serde_json::json;
 
-#[path = "../../../rust/horosa-service/src/reference_jdn_final_cases.rs"]
+#[path = "../../../rust/xuanyu-service/src/reference_jdn_final_cases.rs"]
 mod jdn_final_cases;
 
 // Recorded from the current reference on the unchanged historical inputs;
@@ -98,7 +98,7 @@ fn bazi_ui_current_source() -> &'static Value {
         let current = include_bytes!("../test-data/bazi-ui-current-source-oracle.json");
         let sha = |bytes: &[u8]| Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect::<String>();
         assert_eq!(sha(old), "8f29141b6021ed5ae39d60253262c0a7a526e83b5f86345298877a72279768fe");
-        assert_eq!(sha(current), "366498d0930360babdee4019839995735d13b6a795189bdf26c188559ff3b867");
+        assert_eq!(sha(current), "385894723e6da4ec8408fc1f176f808b15808f66647b18646cac82d132513240");
         let old: Value = serde_json::from_slice(old).unwrap();
         let current: Value = serde_json::from_slice(current).unwrap();
         for (group, count) in [("cases",393), ("metadataCases",396), ("helperCases",48)] {
@@ -284,7 +284,7 @@ fn bazi_commands_use_complete_original_ui_result_and_nested_option_priority() {
 #[test]
 fn java_bazi_layers_consume_source_natal_gods_gua_and_auxiliary_blocks() {
     let births: Value = serde_json::from_str(include_str!("../test-data/bazi-calendar-oracle.json")).unwrap();
-    let oracle: Value = serde_json::from_str(include_str!("../../../rust/horosa-bazi/test-data/bazi-analysis-oracle.json")).unwrap();
+    let oracle: Value = serde_json::from_str(include_str!("../../../rust/xuanyu-bazi/test-data/bazi-analysis-oracle.json")).unwrap();
     let mut count = 0;
     for birth in births["cases"].as_array().unwrap() {
         for key in ["年", "日", "年日"] {
@@ -313,7 +313,7 @@ fn java_bazi_layers_consume_source_natal_gods_gua_and_auxiliary_blocks() {
 
 #[test]
 fn western_lots_commands_match_original_all_house_and_variant_branches() {
-    let oracle: Value = serde_json::from_str(include_str!("../../../rust/horosa-western/test-data/western-lots-oracle.json")).unwrap();
+    let oracle: Value = serde_json::from_str(include_str!("../../../rust/xuanyu-western/test-data/western-lots-oracle.json")).unwrap();
     let changed = native_base_current_source()["lotsChanged"].as_array().unwrap();
     assert_eq!(changed.len(), 3);
     let mut checked_changed = 0;
@@ -416,7 +416,7 @@ fn assert_western_objects_current(result: &Value, source: &Value, label: &str) {
 #[test]
 fn java_bazi_layers_consume_source_phase_and_palace_metadata() {
     let births: Value = serde_json::from_str(include_str!("../test-data/bazi-calendar-oracle.json")).unwrap();
-    let columns: Value = serde_json::from_str(include_str!("../../../rust/horosa-bazi/test-data/bazi-columns-oracle.json")).unwrap();
+    let columns: Value = serde_json::from_str(include_str!("../../../rust/xuanyu-bazi/test-data/bazi-columns-oracle.json")).unwrap();
     for birth in births["cases"].as_array().unwrap() {
         for phase in 0..3 {
             for school in ["shufa", "xingming"] {
@@ -443,7 +443,7 @@ fn java_bazi_layers_consume_source_phase_and_palace_metadata() {
 
 #[test]
 fn java_bazi_luck_columns_consume_source_phase_and_ten_god_metadata() {
-    let oracle: Value = serde_json::from_str(include_str!("../../../rust/horosa-bazi/test-data/bazi-analysis-oracle.json")).unwrap();
+    let oracle: Value = serde_json::from_str(include_str!("../../../rust/xuanyu-bazi/test-data/bazi-analysis-oracle.json")).unwrap();
     for phase in 0..3 {
         let result = json!({"result":metaphysics_engine::compute_java_bazi(
             &json!({"date":"2026/05/18","time":"00:00:00","zone":"+08:00","lon":"119e19","lat":"26n04","phaseType":phase})).unwrap()});
@@ -523,7 +523,7 @@ fn pc_reference_analysis_matches_all_nine_java_http_responses() {
         .filter(|case| case["request"]["body"]["operation"] == "astro.analysis")
         .collect();
     assert_eq!(cases.len(), 9, "preserve all independently recorded PC analysis inputs");
-    if std::env::var_os("HOROSA_PC_ANALYSIS_DIAGNOSTIC").as_deref() == Some(std::ffi::OsStr::new("1")) {
+    if std::env::var_os("XUANYU_PC_ANALYSIS_DIAGNOSTIC").as_deref() == Some(std::ffi::OsStr::new("1")) {
         use std::io::Write;
         use std::panic::{catch_unwind, AssertUnwindSafe};
 
@@ -693,7 +693,7 @@ fn jdn_pc_strict_schema_and_python_date_alias_remain_separate() {
 #[test]
 fn pc_reference_jdn_python_alias_matches_recorded_python_results() {
     let source: Value = serde_json::from_str(include_str!(
-        "../../../rust/horosa-bazi/test-data/calendar-oracle.json"
+        "../../../rust/xuanyu-bazi/test-data/calendar-oracle.json"
     )).expect("parse Python calendar source fixture");
     for id in ["num-reverse-0", "num-reverse-2", "num-reverse-3", "num-reverse-5"] {
         let case = source["dateCases"].as_array().unwrap().iter()
@@ -708,7 +708,7 @@ fn pc_reference_jdn_python_alias_matches_recorded_python_results() {
 #[test]
 fn pc_reference_jdn_num_matches_recorded_python_results() {
     let source: Value = serde_json::from_str(include_str!(
-        "../../../rust/horosa-bazi/test-data/calendar-oracle.json"
+        "../../../rust/xuanyu-bazi/test-data/calendar-oracle.json"
     )).expect("parse Python calendar source fixture");
     for id in ["num-0", "num-1", "num-2", "num-3", "num-5"] {
         let case = source["numCases"].as_array().unwrap().iter()
@@ -1035,7 +1035,7 @@ fn root_next_stage_python_integer_text_preserves_source_digit_limit() {
 
 #[test]
 fn root_next_stage_india_yoga_ayurdaya_composed_source() {
-    let oracle: Value = serde_json::from_str(include_str!("../../../rust/horosa-india/test-data/india-coordinator-oracle.json")).unwrap();
+    let oracle: Value = serde_json::from_str(include_str!("../../../rust/xuanyu-india/test-data/india-coordinator-oracle.json")).unwrap();
     let current = native_base_current_source()["india"].as_array().unwrap();
     for (case, source) in oracle["cases"].as_array().unwrap().iter().zip(current).take(3) {
         assert_eq!(case["id"], source["id"]);
@@ -1063,7 +1063,7 @@ fn reviewer_source_dignity_validates_node_degree_and_float_error_repr() {
 }
 #[test]
 fn root_next_stage_india_coordinator_matches_source_display_and_d1_subsets() {
-    let oracle: Value = serde_json::from_str(include_str!("../../../rust/horosa-india/test-data/india-coordinator-oracle.json")).unwrap();
+    let oracle: Value = serde_json::from_str(include_str!("../../../rust/xuanyu-india/test-data/india-coordinator-oracle.json")).unwrap();
     let cases = oracle["cases"].as_array().unwrap();
     let current = native_base_current_source()["india"].as_array().unwrap();
     assert_eq!(cases.len(), 31);
@@ -1115,7 +1115,7 @@ fn assert_india_jyotish_subset(actual: &Value, expected: &Value, label: &str) {
 
 #[test]
 fn india_commands_route_to_actual_native_kernel_and_jyotish() {
-    let oracle: Value = serde_json::from_str(include_str!("../../../rust/horosa-india/test-data/india-coordinator-oracle.json")).unwrap();
+    let oracle: Value = serde_json::from_str(include_str!("../../../rust/xuanyu-india/test-data/india-coordinator-oracle.json")).unwrap();
     let current = native_base_current_source()["india"].as_array().unwrap();
     for (case, source) in oracle["cases"].as_array().unwrap().iter().zip(current).take(3) {
         assert_eq!(case["id"], source["id"]);
@@ -1203,7 +1203,7 @@ fn pc_astrology_chart_uses_full_contract_with_selected_sidereal_settings() {
             "lat":"30n00","lon":"120e00","hsys":1,"zodiacal":1,"siderealAyanamsa":"user",
             "userAyanT0":2451545,"userAyanDeg":23.75}),
     ] {
-        let expected = horosa_contract::kinds::c_python_core::astrology::astrology_flat(&params).unwrap();
+        let expected = xuanyu_contract::kinds::c_python_core::astrology::astrology_flat(&params).unwrap();
         let result = pc_operation(json!({"version":1,"operation":"astro.chart","params":params})).unwrap();
         assert_eq!(result["response"]["Result"], expected);
     }
@@ -1211,7 +1211,7 @@ fn pc_astrology_chart_uses_full_contract_with_selected_sidereal_settings() {
 
 #[test]
 fn pc_guolao_life_v3132_passes_selected_settings_to_full_chart() {
-    let oracle: Value = serde_json::from_str(include_str!("../../../rust/horosa-contract/test-data/guolao-full-life-v3132.json")).unwrap();
+    let oracle: Value = serde_json::from_str(include_str!("../../../rust/xuanyu-contract/test-data/guolao-full-life-v3132.json")).unwrap();
     for id in ["shanghai-direct-apparent", "zheng-custom-boundary"] {
         let case = oracle["cases"].as_array().unwrap().iter().find(|c| c["id"] == id).unwrap();
         let result = pc_operation(json!({"version":1,"operation":"astro.chart","params":case["params"]})).unwrap();
@@ -1239,6 +1239,44 @@ fn command_sample_date_still_consumes_changed_house_and_zodiac_parameters() {
 fn unsupported_native_operations_cannot_become_fixture_or_empty_success() {
     assert!(pc_operation(json!({"operation":"unknown.method","params":{"_caseId":"actual-factory-default"}})).is_err());
     assert!(universal_backend_rpc("missing/endpoint".to_string(), None).is_err());
+}
+
+#[test]
+fn legacy_natal_aliases_return_the_complete_original_python_chart() {
+    let input = json!({
+        "date": "1990/01/01", "time": "12:00:00", "zone": "+08:00",
+        "latitude": 39.9, "longitude": 116.4, "gender": true,
+        "options": {"predictive": false, "hsys": 1},
+        "hsys": 0
+    });
+    let source_params = json!({
+        "date": "1990/01/01", "time": "12:00:00", "zone": "+08:00",
+        "lat": 39.9, "lon": 116.4, "gender": true, "hsys": 0, "predictive": false
+    });
+    let source = universal_backend_rpc("reference/python/chart".into(), Some(source_params)).unwrap();
+    let expected = &source["Result"];
+    assert!(expected["chart"]["objects"].as_array().is_some_and(|objects| !objects.is_empty()));
+    assert_eq!(expected["params"]["birth"], "1990-01-01 12:00:00");
+    for kind in ["natal", "pc-astro-natal"] {
+        let calculated = calculate_chart(kind.into(), "Old archive".into(), input.clone()).unwrap();
+        assert_eq!(calculated["kind"], kind);
+        assert_eq!(calculated["params"]["gender"], "male");
+        assert_eq!(calculated["result"]["params"]["birth"], expected["params"]["birth"]);
+        assert_eq!(&calculated["result"], expected);
+        for action in ["calc", "chart"] {
+            let rpc = chart_rpc(action.into(), Some(json!({"kind":kind,"params":input}))).unwrap();
+            assert_eq!(rpc["ResultCode"], 0);
+            assert_eq!(&rpc["Result"], expected);
+        }
+    }
+
+    let mut implicit_hsys = input;
+    implicit_hsys.as_object_mut().unwrap().remove("hsys");
+    implicit_hsys["options"].as_object_mut().unwrap().remove("hsys");
+    assert_eq!(&calculate_chart("natal".into(), "Old archive".into(), implicit_hsys.clone()).unwrap()["result"], expected);
+    implicit_hsys["date"] = json!("bad-date");
+    assert_eq!(calculate_chart("natal".into(), "Old archive".into(), implicit_hsys.clone()).unwrap_err(), "param error");
+    assert_eq!(chart_rpc("chart".into(), Some(json!({"kind":"pc-astro-natal","params":implicit_hsys}))).unwrap_err(), "param error");
 }
 
 /// universal_backend_rpc("chart3d") 必须是真实星历端点（此前会落到 chart_rpc 的兜底
@@ -1418,7 +1456,7 @@ fn chart3d_endpoint_exposes_true_nodes_and_honors_include_nodes() {
         let envelope = calculate_chart("astrology".to_string(), "我的本命盘".to_string(), params).unwrap();
         assert_eq!(envelope.get("kind").unwrap().as_str().unwrap(), "astrology");
         assert_eq!(envelope.get("name").unwrap().as_str().unwrap(), "我的本命盘");
-        assert_eq!(envelope.get("coreVersion").unwrap().as_str().unwrap(), "horosa-rust-core-0.3");
+        assert_eq!(envelope.get("coreVersion").unwrap().as_str().unwrap(), "xuanyu-rust-core-0.3");
         assert!(envelope.get("result").is_some());
         assert!(envelope.get("calculatedAt").is_some());
     }
@@ -2400,7 +2438,7 @@ fn workbench_contract_command_uses_the_shared_calculation_options() {
     ] {
         let mut params=base.clone(); params["options"]=options;
         let response=calculate_contract_chart(kind.into(),"对照".into(),params.clone()).unwrap();
-        let expected=horosa_contract::calculate_legacy(&horosa_contract::validate(&json!({
+        let expected=xuanyu_contract::calculate_legacy(&xuanyu_contract::validate(&json!({
             "kind":kind,"name":"对照","params":params
         })).unwrap()).unwrap();
         assert_eq!(response["result"],expected,"{kind}");
@@ -2417,7 +2455,7 @@ fn tieban_ai_mount_uses_the_shared_contract_command() {
                 "after23NewDay":false, "lateZiHourUseNextDay":true
             }});
         let request = json!({"kind":"tieban", "name":"AI 对照", "params":params});
-        let expected = horosa_contract::calculate_legacy(&horosa_contract::validate(&request).unwrap()).unwrap();
+        let expected = xuanyu_contract::calculate_legacy(&xuanyu_contract::validate(&request).unwrap()).unwrap();
         let actual = calculate_contract_chart("tieban".into(), "AI 对照".into(), params).unwrap();
         assert_eq!(actual["result"], expected, "{method}");
     }

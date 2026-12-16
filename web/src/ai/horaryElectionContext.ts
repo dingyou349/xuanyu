@@ -1,9 +1,10 @@
-import { placeFrom, validPlace } from '../renderers/liureng/liurenSource';
-import { liuyaoCoordinate } from '../renderers/liuyao/LiuYaoTimePlace';
+import { placeFrom, validPlace } from '../renderers/liuren/liurenSource';
+import { parseCoordinateDegrees } from '../components/time/TimePlaceControls';
 
 import type { CaseTechniqueOutcome as Outcome } from './caseTechniqueComputation';
 type Technique = 'horary' | 'election';
-const object = (value: unknown): Record<string, any> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, any> : {};
+type DataRecord = Record<string, unknown>;
+const object = (value: unknown): DataRecord => value && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : {};
 const cancelled = (signal?: AbortSignal) => { if (signal?.aborted) throw Error('计算已取消'); };
 const normalizedDate = (value: unknown) => {
   const m = /^(-?\d{1,6})[-/](\d{1,2})[-/](\d{1,2})$/.exec(String(value || '').trim());
@@ -19,8 +20,8 @@ const zoneMinutes = (value: unknown) => {
 };
 
 /** Reject a saved result whose own time/place explicitly contradicts its archive. */
-function validateSavedSource(result: any, place: ReturnType<typeof placeFrom>) {
-  const p = object(result?.params);
+function validateSavedSource(result: unknown, place: ReturnType<typeof placeFrom>) {
+  const p = object(object(result).params);
   const birth = typeof p.birth === 'string' ? /^(\S+)\s+(\S+)$/.exec(p.birth.trim()) : null;
   const date = p.date ?? birth?.[1], time = p.time ?? birth?.[2];
   if (date != null && (!normalizedDate(date) || normalizedDate(date) !== normalizedDate(place.date))) throw Error('保存盘面与起课日期不一致');
@@ -29,7 +30,7 @@ function validateSavedSource(result: any, place: ReturnType<typeof placeFrom>) {
     throw Error('保存盘面与起课时区不一致');
   for (const [key, value, kind] of [['latitude', p.latitude ?? p.lat, 'latitude'], ['longitude', p.longitude ?? p.lon, 'longitude']] as const) {
     if (value == null) continue;
-    const n = liuyaoCoordinate(value, kind);
+    const n = parseCoordinateDegrees(value, kind);
     if (n !== undefined && Math.abs(n - Number(place[key])) > 1e-4) throw Error('保存盘面与起课地点不一致');
   }
   for (const [key, value] of [['latitude', p.gpsLat], ['longitude', p.gpsLon]] as const) {
@@ -39,45 +40,48 @@ function validateSavedSource(result: any, place: ReturnType<typeof placeFrom>) {
 }
 
 /** Real chart + native judgment engine. A saved case is never silently replaced by a new chart. */
-export async function buildHoraryElectionContext(chart: any, technique: Technique, signal?: AbortSignal): Promise<Outcome> {
+export async function buildHoraryElectionContext(chart: unknown, technique: Technique, signal?: AbortSignal): Promise<Outcome> {
   try {
     cancelled(signal);
-    const params = object(chart?.params), place = placeFrom(params);
-    if (chart?.recordType !== 'case' || !validPlace(place)) throw Error('缺少有效的起课时间、时区或地点');
-    const settings = object(chart.settings);
-    const own = chart.kind === 'germany' && settings.schema === `divination-${technique}-v1` && settings.module === technique;
+    const chartRec = object(chart);
+    const params = object(chartRec.params), place = placeFrom(params);
+    if (chartRec.recordType !== 'case' || !validPlace(place)) throw Error('缺少有效的起课时间、时区或地点');
+    const settings = object(chartRec.settings);
+    const own = chartRec.kind === 'germany' && settings.schema === `divination-${technique}-v1` && settings.module === technique;
     const extra = own ? object(settings.extra) : {};
     const [{ calculateChartNative }, horary, election, { judgeLayerOverrides }] = await Promise.all([
       import('../platform/tauriBridge'), import('../platform/horary/index'), import('../platform/election/index'),
       import('../platform/horary/judgeLayerOverrides.js'),
     ]);
     cancelled(signal);
-    let result: any;
+    let result: DataRecord | undefined;
     if (own) {
-      result = chart.result;
+      result = chartRec.result && typeof chartRec.result === 'object' ? object(chartRec.result) : undefined;
       validateSavedSource(result, place);
     } else {
       const defaults = technique === 'horary' ? horary.horaryBackendFields('classical') : { hsys: 1, tradition: 0 };
       const basis = { date: place.date, time: place.time, zone: place.zone, latitude: place.latitude, longitude: place.longitude,
         lat: place.latitude, lon: place.longitude, gpsLat: place.latitude, gpsLon: place.longitude,
         gender: 'unknown', zodiacal: 0, siderealAyanamsa: '', ...defaults };
-      const response = await calculateChartNative<any>({ kind: 'astrology', name: technique === 'horary' ? '卜卦事盘' : '择日事盘',
+      const response = await calculateChartNative<DataRecord>({ kind: 'astrology', name: technique === 'horary' ? '卜卦事盘' : '择日事盘',
         params: basis, fullAstrology: true, ...(technique === 'election' ? { chartDefaults: 'derived' as const } : {}) });
       cancelled(signal);
-      result = response?.result;
-      if (result) result = { ...result, params: { ...basis, ...object(response?.params), ...object(result.params) } };
+      if (response?.result && typeof response.result === 'object') {
+        const resObj = object(response.result);
+        result = { ...resObj, params: { ...basis, ...object(response.params), ...object(resObj.params) } };
+      }
     }
     const problem = horary.horaryResultProblem(result);
     if (problem) throw Error(problem);
     // The judge's parans module reads gpsLat. It is the validated source latitude,
     // not a derived or guessed chart value; saved events may only carry latitude.
-    result = { ...result, params: { ...object(result.params), gpsLat: place.latitude, gpsLon: place.longitude } };
+    result = { ...object(result), params: { ...object(object(result).params), gpsLat: place.latitude, gpsLon: place.longitude } };
     const global = judgeLayerOverrides();
     const prefix = own ? '按存档盘面判读（未重新排盘；判读使用当前全局口径）' :
-      `${chart?.aiSource?.namespace === 'quick' ? '即时起课' : '按事盘时间补算'}（事时而非出生时；${technique === 'horary' ? '经典主流、综合问题' : '现代主流、婚姻用事'}）`;
+      `${object(chartRec.aiSource).namespace === 'quick' ? '即时起课' : '按事盘时间补算'}（事时而非出生时；${technique === 'horary' ? '经典主流、综合问题' : '现代主流、婚姻用事'}）`;
     let text: string;
     if (technique === 'horary') {
-      const school = extra.horarySchool ?? 'classical', topic = extra.questionCategory ?? 'general';
+      const school = String(extra.horarySchool ?? 'classical'), topic = String(extra.questionCategory ?? 'general');
       if (!Object.hasOwn(horary.HORARY_SCHOOLS, school) || !Object.hasOwn(horary.CATEGORY_DEF, topic)) throw Error('存档卜卦流派或问题类别无效');
       if (extra.horaryOverrides != null && (typeof extra.horaryOverrides !== 'object' || Array.isArray(extra.horaryOverrides))) throw Error('存档卜卦判读选项无效');
       for (const key of ['sincerityConfirmed', 'confirmYouthMatch', 'isEventChart'])
@@ -90,7 +94,7 @@ export async function buildHoraryElectionContext(chart: any, technique: Techniqu
         { questionText: extra.questionText, castingCamp: extra.castingCamp });
       if (!text?.includes('[起卦信息]')) throw Error('卜卦判读未返回完整快照');
     } else {
-      const topic = extra.topicId ?? 'marriage', school = extra.westSchool ?? 'modern_main';
+      const topic = String(extra.topicId ?? 'marriage'), school = String(extra.westSchool ?? 'modern_main');
       if (!election.TOPIC_MASTER[topic] || !election.WEST_SCHOOL_ORDER.includes(school)) throw Error('存档择日流派或用事类别无效');
       if (extra.electionParams != null && (typeof extra.electionParams !== 'object' || Array.isArray(extra.electionParams))) throw Error('存档择日判读选项无效');
       if (own && settings.aiSnapshot !== undefined && settings.aiSnapshot !== '') {
@@ -101,9 +105,9 @@ export async function buildHoraryElectionContext(chart: any, technique: Techniqu
         const opts = { ...global, westSchool: school, electionParams: extra.electionParams || null,
           tradeSide: extra.tradeSide || '', talismanStar: extra.talismanStar || null,
           surgeryPart: extra.surgeryPart || null, surgeryPartOpposite: extra.surgeryPartOpposite === true };
-        const report: any = election.runElection(result, topic, null, null, opts);
-        if (!report?.overall) throw Error('择日判读未返回总评');
-        text = election.buildElectionSnapshot(report).replace(
+        const report = object(election.runElection(result, topic, null, null, opts));
+        if (!report.overall) throw Error('择日判读未返回总评');
+        text = election.buildElectionSnapshot(report as Parameters<typeof election.buildElectionSnapshot>[0]).replace(
           '- 空亡口径：无入相即空（1647·现行）', '- 空亡口径：无入相即空（1647 · 现行）');
         if (extra.crisisDate) text += '\n[取数说明]\n存档含危急日期，但未保存当日月亮位置；相关合参未纳入本次重建。';
       }

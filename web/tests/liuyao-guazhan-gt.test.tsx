@@ -1,6 +1,11 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
+import { render, screen, waitFor } from "@testing-library/react";
 import { LiuYaoNativeBoard } from "../src/renderers/liuyao/LiuYaoNativeBoard";
 import { buildLiuYaoSnapshotText } from "../src/renderers/liuyao/liuyaoSnapshotText";
 import { buildLiuYaoExportText } from "../src/renderers/liuyao/liuyaoExport";
@@ -56,14 +61,13 @@ function realCase() {
 
 beforeEach(() => {
   __resetTechniqueSnapshots();
-  localStorage.clear();
+  localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true);
 });
 
 afterEach(() => {
-  cleanup();
   vi.restoreAllMocks();
   __resetTechniqueSnapshots();
-  localStorage.clear();
+  localStorage.clear(); writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true);
 });
 
 describe("guazhan-gt · 原版 keyFactors 与扩展真值", () => {
@@ -74,7 +78,7 @@ describe("guazhan-gt · 原版 keyFactors 与扩展真值", () => {
     if (!built.ok) return;
     const gt = built.structuredGT;
 
-    expect(gt.keyFactors.env).toEqual(computed.analysis.env);
+    expect(gt.keyFactors.env).toEqual(computed.analysis!.env);
     expect(gt.keyFactors.env).toEqual({
       taiSui: "午",
       suiPo: "子",
@@ -96,7 +100,7 @@ describe("guazhan-gt · 原版 keyFactors 与扩展真值", () => {
     });
     expect((gt.elements?.yaos as any[])).toHaveLength(6);
     expect((gt.elements?.dongBian as any).movingCount).toBe(1);
-    expect((gt.elements?.yongShen as any).yong).toBe(computed.analysis.yongShen.yong);
+    expect((gt.elements?.yongShen as any).yong).toBe(computed.analysis!.yongShen!.yong);
     expect((gt.elements?.related as any).hu.name).toBe("雷泽归妹");
     expect((gt.timeline?.yingqi as any).rules.length).toBeGreaterThan(0);
     expect(gt.patterns?.duanJue).toBeTruthy();
@@ -112,10 +116,10 @@ describe("guazhan-gt · 原版 keyFactors 与扩展真值", () => {
     expect(shiShen).toBeTruthy();
     expect(shiShen).toMatchObject({
       mode: "standard",
-      pos: computed.analysis.shiShen.pos,
-      zhi: computed.analysis.shiShen.zhi,
-      wuxing: computed.analysis.shiShen.wuxing,
-      liuqin: computed.analysis.shiShen.liuqin,
+      pos: computed.analysis!.shiShen!.pos,
+      zhi: computed.analysis!.shiShen!.zhi,
+      wuxing: computed.analysis!.shiShen!.wuxing,
+      liuqin: computed.analysis!.shiShen!.liuqin,
     });
   });
 
@@ -184,14 +188,14 @@ describe("guazhan-gt · 存储与显式状态", () => {
     expect(record, "guazhan-gt 记录应已落库").toBeTruthy();
     expect(record!.content).toBe(GUAZHAN_GT_CONTENT);
     expect(record!.content).toBe('{"ok":1}');
-    expect((record!.meta as any).structuredGT.keyFactors.env).toEqual(computed.analysis.env);
+    expect((record!.meta as any).structuredGT.keyFactors.env).toEqual(computed.analysis!.env);
     expect(window.localStorage.getItem(GUAZHAN_GT_STORAGE_KEY)).toBeTruthy();
 
     const read = readGuazhanGtSnapshot();
     expect(read.status).toBe("ready");
     if (read.status === "ready") {
       expect(read.persisted).toBe(true);
-      expect(read.structuredGT.keyFactors.env).toEqual(computed.analysis.env);
+      expect(read.structuredGT.keyFactors.env).toEqual(computed.analysis!.env);
     }
   });
 
@@ -208,7 +212,7 @@ describe("guazhan-gt · 存储与显式状态", () => {
     const after = loadTechniqueSnapshot(GUAZHAN_GT_MODULE)!;
     expect(after.createdAt).toBe(before.createdAt);
     expect(after.content).toBe(GUAZHAN_GT_CONTENT);
-    expect((after.meta as any).structuredGT.keyFactors.env).toEqual(computed.analysis.env);
+    expect((after.meta as any).structuredGT.keyFactors.env).toEqual(computed.analysis!.env);
   });
 
   it("localStorage 写入失败 → 仍保留内存真值，但状态显式报告持久化失败", () => {
@@ -270,7 +274,7 @@ describe("guazhan-gt · 面板与文本快照同源", () => {
     const expected = realCase();
     const gtRecord = loadTechniqueSnapshot(GUAZHAN_GT_MODULE)!;
     const structured = (gtRecord.meta as any).structuredGT;
-    expect(structured.keyFactors.env).toEqual(expected.analysis.env);
+    expect(structured.keyFactors.env).toEqual(expected.analysis!.env);
     expect(structured.elements.gua.name).toBe("地天泰");
 
     // 断语库是异步载入的：必须等面板把 sixyao 快照写完再读，
@@ -300,7 +304,7 @@ describe("guazhan-gt · 面板与文本快照同源", () => {
       nongli: expected.nongli,
       params: INPUT,
       castMode: INPUT.castMode,
-      settings: expected.analysis.settings,
+      settings: expected.analysis!.settings,
       // 面板把已载入的断语库显式传入；同源对照必须给同一份真值，否则会走「载入中」分支。
       doctrine: getDoctrine(),
     });
@@ -333,7 +337,7 @@ describe("guazhan-gt · 面板与文本快照同源", () => {
       nongli: onlyHu.nongli,
       params: INPUT,
       castMode: INPUT.castMode,
-      settings: onlyHu.analysis.settings,
+      settings: onlyHu.analysis!.settings,
     });
     expect(text).toContain("互卦逐爻（初→上）：");
     expect(text).not.toContain("错卦逐爻（初→上）：");
@@ -354,9 +358,9 @@ describe("guazhan-gt · 面板与文本快照同源", () => {
       params: INPUT,
       guazhanGt: built.structuredGT,
     });
-    expect(withGt).toContain("【结构化侧车 guazhan-gt】");
+    expect(withGt).toContain("【要点汇总】");
     expect(withGt).toContain("环境：太岁午（岁破子）");
-    expect(withGt).toContain(`存储键：${GUAZHAN_GT_STORAGE_KEY}`);
+    expect(withGt).toContain("（以上要点基于本次卦盘分析结果整理）");
     expect(withGt).not.toContain("undefined");
     expect(withGt).not.toContain("null");
 
@@ -368,7 +372,7 @@ describe("guazhan-gt · 面板与文本快照同源", () => {
       guazhanGt: null,
       guazhanGtStatus: "未写入：缺三层环境",
     });
-    expect(withoutGt).toContain("未取数：未写入：缺三层环境");
+    expect(withoutGt).toContain("暂无数据：未写入：缺三层环境");
   });
 });
 

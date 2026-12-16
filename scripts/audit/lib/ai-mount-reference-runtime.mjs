@@ -57,7 +57,7 @@ export function validateMountCapture(bodies, variants, traces) {
   }
 }
 
-async function bundleHeadless(ui) {
+async function bundleHeadless(ui, entry) {
   const script = path.join(ui, 'headless/build.js');
   const require = createRequire(script);
   const esbuildPath = path.join(ui, 'node_modules/esbuild');
@@ -83,7 +83,7 @@ async function bundleHeadless(ui) {
     return { build: async ({ entryPoints: _entry, outfile: _out, ...options }) => {
       const result = await esbuild.build({
         ...options,
-        stdin: { resolveDir: ui, sourcefile: 'mount-reference-entry.js', contents: ENTRY },
+        stdin: { resolveDir: ui, sourcefile: 'mount-reference-entry.js', contents: entry },
         plugins: [captureDecodedResponse, ...options.plugins],
         write: false,
       });
@@ -111,8 +111,8 @@ function localResponse(url, method, headers, body, signal) {
   });
 }
 
-export async function createMountReferenceRuntime({ ui, javaOrigin, pythonOrigin, assetsOrigin, now, backendClockHeaders = {} }) {
-  const { bundle, require } = await bundleHeadless(ui);
+export async function createMountReferenceRuntime({ ui, javaOrigin, pythonOrigin, assetsOrigin, now, backendClockHeaders = {}, entry = ENTRY, captureWire = false }) {
+  const { bundle, require } = await bundleHeadless(ui, entry);
   const { JSDOM } = require('jsdom');
   const { indexedDB, IDBKeyRange } = require('fake-indexeddb');
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -166,6 +166,10 @@ export async function createMountReferenceRuntime({ ui, javaOrigin, pythonOrigin
       const response = new Response([204, 205, 304].includes(raw.status) || method === 'HEAD' ? null : raw.bytes, raw);
       Object.defineProperty(response, 'url', { value: url.href });
       row.status = raw.status;
+      if (captureWire) {
+        row.encryption = String(raw.headers.encrypted || '0');
+        if (body !== undefined) row.wireRequestBase64 = Buffer.from(body).toString('base64');
+      }
       row.responseSha256 = mountSha256(raw.bytes);
       row.responseBodyBase64 = raw.bytes.toString('base64');
       if ((raw.headers['content-type'] || '').includes('json') && !raw.headers.encrypted) row.decodedText = raw.bytes.toString('utf8');

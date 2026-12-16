@@ -1,5 +1,6 @@
 import {CLASSICAL_CN,SIGNS,norm360,natalChart,realLon}
  from "./astroClassicalTimeLordsOriginal";
+import {asOptionalRecord, asRecord, isRecord, type AstroPointObject, type DirectionChartLike, type UnknownRecord} from "./directionTypes";
 import {civilPartsFromWallMs,civilWallMs,civilInputMomentWallMs,astroYear,displayYear} from "../platform/calendar/civilCalendar";
 import {
   deriveDerivedHouseRows,
@@ -28,23 +29,25 @@ const BANDS=[
  {planet:"Mars",from:41,to:56},{planet:"Jupiter",from:56,to:68},
  {planet:"Saturn",from:68,to:Infinity}
 ];
-export function originalPlanetaryAges(chartObj:any,asOf=new Date()){
- const n=natalChart(chartObj);if(!n)return null;
- const birth=civilPartsFromWallMs(n.birthDay)!;const now=new Date(asOf).getTime();
- const current=civilPartsFromWallMs(now);if(!current)return null;
- let whole=astroYear(current.year)-astroYear(birth.year);
- const anniversary=(years:number)=>civilWallMs(displayYear(astroYear(birth.year)+years),
-  birth.month,birth.day,birth.hour,birth.minute,birth.second);
- if(anniversary(whole)>now)whole--;
- const bday=anniversary(whole),next=anniversary(whole+1);
- const age=whole+(now-bday)/(next-bday);
- return {curAge:age,bands:BANDS.map(b=>{
-  const o=n.c.objects.find((x:any)=>x?.id===b.planet);
-  return {...b,active:age>=b.from&&age<b.to,
-   sign:o?.sign||null,signlon:o?.signlon??null};
- })};
+export function originalPlanetaryAges(chartObj: DirectionChartLike, asOf = new Date()) {
+  const n = natalChart(chartObj); if (!n) return null;
+  const birth = civilPartsFromWallMs(n.birthDay)!; const now = new Date(asOf).getTime();
+  const current = civilPartsFromWallMs(now); if (!current) return null;
+  let whole = astroYear(current.year) - astroYear(birth.year);
+  const anniversary = (years: number) => civilWallMs(displayYear(astroYear(birth.year) + years),
+    birth.month, birth.day, birth.hour, birth.minute, birth.second);
+  if (anniversary(whole) > now) whole--;
+  const bday = anniversary(whole), next = anniversary(whole + 1);
+  const age = whole + (now - bday) / (next - bday);
+  return {
+    curAge: age,
+    bands: BANDS.map((b) => {
+      const o = n.c.objects.find((x) => x?.id === b.planet);
+      return { ...b, active: age >= b.from && age < b.to, sign: o?.sign || null, signlon: o?.signlon ?? null };
+    }),
+  };
 }
-export function originalKeypoints(chartObj:any,opts:{mode?:"soul"|"body";maxAge?:number}={}){
+export function originalKeypoints(chartObj: DirectionChartLike, opts: { mode?: "soul" | "body"; maxAge?: number } = {}) {
  const n=natalChart(chartObj);if(!n)return null;
  const mode=opts.mode||"soul";
  const release=realLon(n.c,mode==="body"?"Asc":"Moon");
@@ -71,7 +74,7 @@ export function originalKeypoints(chartObj:any,opts:{mode?:"soul"|"body";maxAge?
 const SOURCE_VALUES=["asc","sect","fortune","moon","mc"] as const;
 export type ProfectionStart=typeof SOURCE_VALUES[number];
 export type ProfectionGrain="y"|"m"|"d";
-export function originalProfection(chartObj:any,target:string,grain:ProfectionGrain="y",start:ProfectionStart="asc"){
+export function originalProfection(chartObj: DirectionChartLike, target: string, grain: ProfectionGrain = "y", start: ProfectionStart = "asc") {
  const n=natalChart(chartObj);if(!n)return null;
  let id="Asc";
  if(start==="mc")id="MC";
@@ -100,53 +103,41 @@ export function originalProfection(chartObj:any,target:string,grain:ProfectionGr
   ? norm360(30 * ageYears + 30 * monthsIntoYear)
   : norm360(30 * ageYears + 30 * monthsIntoYear + 30 * dayAdvance);
 
- const profObjects = (n.c.objects || []).map((o: any) => {
-  const baseLon = realLon(n.c, o.id);
-  if (baseLon === null) return o;
-  const newLon = norm360(baseLon + rotation);
-  const sIdx = Math.floor(newLon / 30);
-  return {
-   ...o,
-   lon: newLon,
-   sign: SIGNS[sIdx],
-   signlon: newLon % 30,
-   natalLon: baseLon,
-  };
- });
+  const profObjects = (n.c.objects || []).map((o) => {
+    const baseLon = typeof o.id === "string" ? realLon(n.c, o.id) : null;
+    if (baseLon === null) return o;
+    const newLon = norm360(baseLon + rotation);
+    const sIdx = Math.floor(newLon / 30);
+    return { ...o, lon: newLon, sign: SIGNS[sIdx], signlon: newLon % 30, natalLon: baseLon };
+  });
 
- const profHouses = (n.c.houses || []).map((h: any) => {
-  const baseLon = Number(h.lon);
-  if (!Number.isFinite(baseLon)) return h;
-  return {
-   ...h,
-   lon: norm360(baseLon + rotation),
-  };
- });
+  const profHouses = (n.c.houses || []).map((h) => {
+    const baseLon = Number(h.lon);
+    if (!Number.isFinite(baseLon)) return h;
+    return { ...h, lon: norm360(baseLon + rotation) };
+  });
 
- const profAngles = (n.c.angles || []).map((a: any) => {
-  const baseLon = Number(a.lon);
-  if (!Number.isFinite(baseLon)) return a;
-  return {
-   ...a,
-   lon: norm360(baseLon + rotation),
-  };
- });
+  const profAngles = (n.c.angles || []).map((a) => {
+    const baseLon = Number(a.lon);
+    if (!Number.isFinite(baseLon)) return a;
+    return { ...a, lon: norm360(baseLon + rotation) };
+  });
 
- const aspects: Array<{ a: string; b: string; aspect: number; orb: number }> = [];
- const majorAspects = [0, 60, 90, 120, 180];
- for (const pObj of profObjects) {
-  for (const nObj of (n.c.objects || [])) {
-   const nLon = realLon(n.c, nObj.id);
-   if (nLon === null) continue;
-   const diff = Math.abs(norm360(pObj.lon - nLon + 180) - 180);
-   for (const asp of majorAspects) {
-    const orb = Math.abs(diff - asp);
-    if (orb <= 3.0) {
-     aspects.push({ a: pObj.id, b: nObj.id, aspect: asp, orb });
+  const aspects: Array<{ a: string; b: string; aspect: number; orb: number }> = [];
+  const majorAspects = [0, 60, 90, 120, 180];
+  for (const pObj of profObjects) {
+    if (typeof pObj.id !== "string" || typeof pObj.lon !== "number") continue;
+    for (const nObj of n.c.objects || []) {
+      if (typeof nObj.id !== "string") continue;
+      const nLon = realLon(n.c, nObj.id);
+      if (nLon === null) continue;
+      const diff = Math.abs(norm360(pObj.lon - nLon + 180) - 180);
+      for (const asp of majorAspects) {
+        const orb = Math.abs(diff - asp);
+        if (orb <= 3.0) aspects.push({ a: pObj.id, b: nObj.id, aspect: asp, orb });
+      }
     }
-   }
   }
- }
 
  return {
   ageYears,startSignIdx,yearSignIdx,yearHouse,signIdx,house,
@@ -156,7 +147,7 @@ export function originalProfection(chartObj:any,target:string,grain:ProfectionGr
  };
 }
 
-export { OBLIQUITY, THEMA_MUNDI_BULLETS };
+export { OBLIQUITY,  };
 
 export interface DerivedHouseRow {
   k: number;
@@ -167,12 +158,13 @@ export interface DerivedHouseRow {
   topic: string;
 }
 
-export function originalDerivedHouses(chartObj: any, base = 1) {
+export function originalDerivedHouses(chartObj: DirectionChartLike, base = 1) {
   const n = natalChart(chartObj);
   if (!n || !n.c?.houses?.length) return null;
+  const rec = asRecord(chartObj);
   const wrapped = {
     chart: n.c,
-    params: chartObj?.params || chartObj?.result?.params || {},
+    params: asOptionalRecord(rec.params) || asOptionalRecord(asRecord(rec.result).params) || {},
   };
   const res = deriveDerivedHouseRows(wrapped, base);
   if (!res || !res.rows || !res.rows.length) return null;
@@ -204,11 +196,12 @@ export interface ObliqueAscensionRow {
 
 const SIGN_CN_NAMES = ["白羊", "金牛", "双子", "巨蟹", "狮子", "处女", "天秤", "天蝎", "射手", "摩羯", "水瓶", "双鱼"];
 
-export function originalKlimata(chartObj: any, fields?: any) {
+export function originalKlimata(chartObj: DirectionChartLike, fields?: UnknownRecord) {
   const n = natalChart(chartObj);
+  const rec = asRecord(chartObj);
   let latDeg = readLatDeg(chartObj, fields);
   if (latDeg === null && n?.c) {
-    const p = chartObj?.params || chartObj?.result?.params;
+    const p = asOptionalRecord(rec.params) || asOptionalRecord(asRecord(rec.result).params);
     if (p?.lat) latDeg = parseLat(p.lat);
   }
   if (latDeg === null || !Number.isFinite(latDeg)) return null;
@@ -234,14 +227,15 @@ export function originalKlimata(chartObj: any, fields?: any) {
   };
 }
 
-export function originalEminence(chartObj: any, predOpts?: any) {
+export function originalEminence(chartObj: DirectionChartLike, predOpts?: UnknownRecord) {
   const n = natalChart(chartObj);
   if (!n) return null;
   const sun = realLon(n.c, "Sun");
   const moon = realLon(n.c, "Moon");
   if (sun === null || moon === null) return null;
 
-  const wrapped = chartObj?.result ? chartObj.result : chartObj?.chart ? chartObj : { chart: n.c, params: chartObj?.params || {} };
+  const rec = asRecord(chartObj);
+  const wrapped = rec.result ? rec.result : rec.chart ? rec : { chart: n.c, params: rec.params || {} };
   const em = computeEminence(wrapped);
   if (!em || !em.ok) return null;
 
@@ -289,7 +283,7 @@ export interface HellenisticLotRow {
   termRuler: string;
 }
 
-export function originalHellenisticLots(chartObj: any) {
+export function originalHellenisticLots(chartObj: DirectionChartLike) {
   const n = natalChart(chartObj);
   if (!n) return null;
   const asc = realLon(n.c, "Asc");
@@ -297,6 +291,10 @@ export function originalHellenisticLots(chartObj: any) {
   const moon = realLon(n.c, "Moon");
   if (asc === null || sun === null || moon === null) return null;
 
+  const rec = asRecord(chartObj);
+  const resRec = asRecord(rec.result);
+  const paramsRec = asRecord(rec.params);
+  const resParamsRec = asRecord(resRec.params);
   const merc = realLon(n.c, "Mercury");
   const ven = realLon(n.c, "Venus");
   const mars = realLon(n.c, "Mars");
@@ -306,11 +304,11 @@ export function originalHellenisticLots(chartObj: any) {
 
   const fortune = isDay ? norm360(asc + moon - sun) : norm360(asc + sun - moon);
   const spirit = isDay ? norm360(asc + sun - moon) : norm360(asc + moon - sun);
-  const requestedLots = chartObj?.result?.lots ?? chartObj?.lots;
+  const requestedLots = resRec.lots ?? rec.lots;
   const serverEros = Array.isArray(requestedLots)
-    ? requestedLots.find((lot: any) => lot?.id === "Pars Eros" && typeof lot.lon === "number" && Number.isFinite(lot.lon))?.lon
+    ? requestedLots.find((lot): lot is AstroPointObject & { lon: number } => isRecord(lot) && lot.id === "Pars Eros" && typeof lot.lon === "number" && Number.isFinite(lot.lon))?.lon
     : undefined;
-  const erosConstruction = chartObj?.params?.erosConstruction ?? chartObj?.result?.params?.erosConstruction;
+  const erosConstruction = paramsRec.erosConstruction ?? resParamsRec.erosConstruction;
   const eros = serverEros !== undefined ? norm360(serverEros)
     : erosConstruction === "valens"
       ? (isDay ? norm360(asc + spirit - fortune) : norm360(asc + fortune - spirit))
@@ -344,7 +342,7 @@ export function originalHellenisticLots(chartObj: any) {
   ];
 
   const ascSignIdx = Math.floor(asc / 30);
-  const pTerms = Number(chartObj?.params?.termsVariant ?? 0);
+  const pTerms = Number(paramsRec.termsVariant ?? 0);
 
   const lots: HellenisticLotRow[] = [];
   for (const r of rawLots) {

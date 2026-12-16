@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { Card as SharedCard } from "@/components/ui/card";
 import { INFO_CARD } from "@/components/shared/surfaces";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -18,6 +19,13 @@ import {
 } from "../../platform/shusuan/tiebanZhengchuanModel.js";
 import { registerAiSnapshot } from "../../ai/snapshotRegistry";
 import { saveShusuanSnapshot } from "../../ai/original/shusuan/index";
+import type {
+  TiebanBenmingRow,
+  TiebanFrameworkModel,
+  TiebanLiunianRow,
+  TiebanStep,
+  TiebanZhengchuanResult,
+} from "./zhengchuanTypes";
 
 /**
  * 铁板神数面板：正传完整起数/条文 + 可复原框架层（独立视图）。
@@ -59,10 +67,10 @@ const UNWIRED_KE_SYSTEMS = ["明初刻", "宋九刻"];
 /** 框架层真实登记的三制（UI 名）；框架内部显示名可能带朝代前缀，不能直接做字符串全等比较。 */
 const WIRED_KE_SYSTEMS = ["清八刻", "明百刻", "十二刻斗宫"];
 
-const MUTED: React.CSSProperties = { color: "var(--horosa-astro-muted)", fontSize: 12 };
+const MUTED: React.CSSProperties = { color: "var(--xy-text-muted)", fontSize: 12 };
 
-const TH: React.CSSProperties = { textAlign: "left", fontWeight: 600, padding: "3px 4px", borderBottom: "1px solid var(--horosa-astro-line, rgba(215,173,105,0.18))" };
-const TD: React.CSSProperties = { padding: "3px 4px", verticalAlign: "top", borderBottom: "1px solid rgba(0,0,0,0.08)" };
+const TH: React.CSSProperties = { textAlign: "left", fontWeight: 600, padding: "3px 4px", borderBottom: "1px solid var(--xy-border)" };
+const TD: React.CSSProperties = { padding: "3px 4px", verticalAlign: "top", borderBottom: "1px solid var(--xy-border)" };
 const SCROLL: React.CSSProperties = { minWidth: 0, maxWidth: "100%", maxHeight: 340, overflow: "auto", marginTop: 6 };
 
 const LUNAR_MONTH_NAMES = ["正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"];
@@ -72,12 +80,12 @@ function lunarLabel(lunar: { month: number; day: number; leap?: boolean }): stri
 }
 
 export function TiebanFrameworkPanel({ pillars, opts, requestedKeSystemLabel, pillarSourceLabel, frameworkOnly = false, twinFen, adopted }: TiebanFrameworkPanelProps) {
-  const fw = useMemo<any>(() => (pillars ? buildTiebanFramework(pillars, opts || {}) : null), [pillars, opts]);
+  const fw = useMemo<TiebanFrameworkModel | null>(() => (pillars ? (buildTiebanFramework(pillars, opts || {}) as TiebanFrameworkModel) : null), [pillars, opts]);
   const snapshot = useMemo(() => (fw ? buildTiebanFrameworkSnapshot(fw) : ""), [fw]);
 
   // 正传完整链（原版逐函数移植）：四柱 → 农历 → 本命数 → 十二辟卦 → 条文号；流年逐岁。
-  const zhengchuan = useMemo<any>(
-    () => (!frameworkOnly && pillars ? buildTiebanZhengchuanModel({ pillars, opts: opts || {} }) : { ok: false, reason: "未取数：需要完整四柱" }),
+  const zhengchuan = useMemo<TiebanZhengchuanResult>(
+    () => (!frameworkOnly && pillars ? (buildTiebanZhengchuanModel({ pillars, opts: opts || {} }) as TiebanZhengchuanResult) : { ok: false, reason: "暂无数据：需要完整四柱" }),
     [pillars, opts, frameworkOnly],
   );
 
@@ -93,8 +101,8 @@ export function TiebanFrameworkPanel({ pillars, opts, requestedKeSystemLabel, pi
     return () => { alive = false; };
   }, [frameworkOnly]);
 
-  const benmingRows = useMemo(
-    () => (zhengchuan.ok ? attachTiebanVerseText(tiebanBenmingRows(zhengchuan), verses) : []),
+  const benmingRows = useMemo<TiebanBenmingRow[]>(
+    () => (zhengchuan.ok ? (attachTiebanVerseText(tiebanBenmingRows(zhengchuan), verses) as TiebanBenmingRow[]) : []),
     [zhengchuan, verses],
   );
   const zcSnapshot = useMemo(
@@ -127,7 +135,7 @@ export function TiebanFrameworkPanel({ pillars, opts, requestedKeSystemLabel, pi
   if (!fw) {
     return (
       <section className="technique-sub-panel" aria-label="铁板神数框架层">
-        <div style={MUTED}>未取数：需要完整四柱（年/月/日/时）才能起框架。
+        <div style={MUTED}>暂无数据：需要完整四柱（年/月/日/时）才能起框架。
           {pillarSourceLabel ? `（${pillarSourceLabel}）` : ""}
         </div>
       </section>
@@ -141,11 +149,10 @@ export function TiebanFrameworkPanel({ pillars, opts, requestedKeSystemLabel, pi
     <section className="technique-sub-panel" aria-label="铁板神数框架层" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       {!frameworkOnly && <>
       <div className="sub-panel-banner">
-        <h3>铁板神数 · 正传完整起数（本地算法）＋ 可复原框架层</h3>
+        <h3>铁板神数 · 正传完整起数与框架层</h3>
         <p>
-          正传链（月命数→时命数→先天命数→五音→日命数→时运数→考刻→本命数→十二辟卦→条文号，
-          流年天四声→标记→字母→条文）本地实现，数表与 12000 条条文库随包。
-          框架层（太玄配数/八刻/六亲/八卦滚/九十六局/南北派）为独立视图。
+          支持月命数、时命数、先天命数、五音、日命数、时运数、考刻、本命数、十二辟卦至条文号及逐岁流年推算，内置 12,000 条传统条文库。
+          框架层（太玄配数、八刻、六亲、八卦滚、九十六局、南北派）为独立视图。
         </p>
       </div>
 
@@ -163,7 +170,7 @@ export function TiebanFrameworkPanel({ pillars, opts, requestedKeSystemLabel, pi
             </div>
           </>
         ) : (
-          <div style={MUTED}>正传完整起数未取数：{zhengchuan.reason}</div>
+          <div style={MUTED}>正传完整起数暂无数据：{zhengchuan.reason}</div>
         )}
       </SharedCard>
 
@@ -176,7 +183,7 @@ export function TiebanFrameworkPanel({ pillars, opts, requestedKeSystemLabel, pi
                 <tr><th style={TH}>#</th><th style={TH}>步骤</th><th style={TH}>输入</th><th style={TH}>查表/公式</th><th style={TH}>得数</th></tr>
               </thead>
               <tbody>
-                {b.steps.map((s: any, i: number) => (
+                {b.steps.map((s: TiebanStep, i: number) => (
                   <tr key={s.key}>
                     <td style={TD}>{i + 1}</td>
                     <td style={TD}>{s.label}</td>
@@ -205,7 +212,7 @@ export function TiebanFrameworkPanel({ pillars, opts, requestedKeSystemLabel, pi
                   <tr><th style={TH}>项目</th><th style={TH}>条文号</th><th style={TH}>号段</th><th style={TH}>条文</th></tr>
                 </thead>
                 <tbody>
-                  {benmingRows.map((r: any, i: number) => (
+                  {benmingRows.map((r: TiebanBenmingRow, i: number) => (
                     <tr key={`${r.item}-${r.num}-${i}`}>
                       <td style={TD}>{r.item}</td>
                       <td style={TD}>{r.skipped ? "—" : r.num}</td>
@@ -235,7 +242,7 @@ export function TiebanFrameworkPanel({ pillars, opts, requestedKeSystemLabel, pi
                       <tr><th style={TH}>虚岁</th><th style={TH}>干支</th><th style={TH}>天四声</th><th style={TH}>标记</th><th style={TH}>字母</th><th style={TH}>条文号</th><th style={TH}>条文</th></tr>
                     </thead>
                     <tbody>
-                      {ln.rows.map((r: any) => (
+                      {ln.rows.map((r: TiebanLiunianRow) => (
                         <tr key={r.age}>
                           <td style={TD}>{r.age}</td>
                           <td style={TD}>{r.gz}</td>
@@ -272,12 +279,12 @@ export function TiebanFrameworkPanel({ pillars, opts, requestedKeSystemLabel, pi
         {requestedKeSystemLabel && !WIRED_KE_SYSTEMS.includes(requestedKeSystemLabel) && (
           <div style={MUTED}>
             {UNWIRED_KE_SYSTEMS.includes(requestedKeSystemLabel)
-              ? `所选「${requestedKeSystemLabel}」本版不提供（无真实算法）：框架层仅登记清八刻/明百刻/十二刻斗宫，`
-              : `所选「${requestedKeSystemLabel}」未在框架层登记（仅清八刻/明百刻/十二刻斗宫三制），`}
-            本框架按{fw.keSystemInfo.label}呈现；不作原名冒充，也不静默映射。
+              ? `当前暂不支持「${requestedKeSystemLabel}」，仅提供清八刻、明百刻、十二刻斗宫三制，`
+              : `「${requestedKeSystemLabel}」暂未收录（仅设清八刻、明百刻、十二刻斗宫三制），`}
+            按{fw.keSystemInfo.label}体系排盘。
           </div>
         )}
-        <div>九十六局：{fw.ju ? `${fw.ju.label} · ${fw.keSystemInfo.juStruct}` : "未取数"}</div>
+        <div>九十六局：{fw.ju ? `${fw.ju.label} · ${fw.keSystemInfo.juStruct}` : "暂无数据"}</div>
       </SharedCard>
 
       <SectionHeader title="考刻六亲" className="mt-2.5 mb-1" />
@@ -287,7 +294,7 @@ export function TiebanFrameworkPanel({ pillars, opts, requestedKeSystemLabel, pi
             <tr><th>柱位</th><th>干支</th><th>六亲</th><th>太玄</th><th>备注</th></tr>
           </thead>
           <tbody>
-            {fw.liuQin.map((q: any) => (
+            {fw.liuQin.map((q) => (
               <tr key={q.label}>
                 <td>{q.label}</td>
                 <td>{q.ganzhi}{q.shengxiao ? `（属${q.shengxiao}）` : ""}</td>
@@ -298,15 +305,16 @@ export function TiebanFrameworkPanel({ pillars, opts, requestedKeSystemLabel, pi
             ))}
           </tbody>
         </SharedTable>
-        <div style={{ marginTop: 6 }}>
-          八刻天干：
-          {fw.eightKe.map((k: any) => (
-            <span key={k.ke} style={{
-              display: "inline-block", margin: "2px 4px 2px 0", padding: "1px 6px", borderRadius: 8,
-              background: k.active ? "var(--horosa-accent-soft, rgba(231,189,117,0.18))" : "rgba(0,0,0,0.12)",
-            }}>
+        <div className="mt-1.5 flex flex-wrap items-center gap-1">
+          <span>八刻天干：</span>
+          {fw.eightKe.map((k) => (
+            <Badge
+              key={k.ke}
+              variant={k.active ? "secondary" : "outline"}
+              className="font-normal"
+            >
               {["初", "二", "三", "四", "五", "六", "七", "八"][k.ke - 1]}刻{k.gan}{k.active ? "（考刻）" : ""}
-            </span>
+            </Badge>
           ))}
         </div>
       </SharedCard>
@@ -318,26 +326,24 @@ export function TiebanFrameworkPanel({ pillars, opts, requestedKeSystemLabel, pi
           三元取数（{fw.sanyuanLabel}）：权重 {fw.roll.weight}；变爻余（÷9）{fw.roll.bianYao9.remainder}→{fw.roll.bianYao9.pos}·{fw.roll.bianYao9.ying}爻；
           （÷6）{fw.roll.bianYao6.remainder}→{fw.roll.bianYao6.pos}爻
         </div>
-        <div>八卦滚八卦：{fw.roll.seq.map((g: any) => g.name).join("、")}</div>
-        <div style={MUTED}>每卦滚 6 条、8 卦共 48 条为结构总量；精确条文号由坤集密码表定（秘传），本框架不推。</div>
+        <div>八卦滚八卦：{fw.roll.seq.map((g) => g.name).join("、")}</div>
+        <div style={MUTED}>每卦滚 6 条、8 卦共 48 条为结构总量；具体条文号由坤集密码表定，本框架层仅示结构推演。</div>
       </SharedCard>
 
       <SectionHeader title="批断顺序" className="mt-2.5 mb-1" />
-      <SharedCard size="sm" className={`${INFO_CARD} max-w-full overflow-x-auto gap-0 text-(length:--xy-text-sm)`}>{fw.piduan.map((p: any, i: number) => `${i + 1}.${p.name}（${p.pillar}）`).join(" → ")}</SharedCard>
+      <SharedCard size="sm" className={`${INFO_CARD} max-w-full overflow-x-auto gap-0 text-(length:--xy-text-sm)`}>{fw.piduan.map((p, i: number) => `${i + 1}.${p.name}（${p.pillar}）`).join(" → ")}</SharedCard>
 
       <SectionHeader title="借用子系统" className="mt-2.5 mb-1" />
       <SharedCard size="sm" className={`${INFO_CARD} max-w-full overflow-x-auto gap-0 text-(length:--xy-text-sm)`}>
-        {fw.subsystems.map((s: any) => (
+        {fw.subsystems.map((s) => (
           <div key={s.name}>{s.name}：{s.struct}（源 {s.source}）</div>
         ))}
       </SharedCard>
 
-      <div style={MUTED}>
-        数据边界：正传数表与条文库已随包；框架层的秘传层（乾坤甲流度全表／斗宫十二刻／
-        太玄起数调整数）仍未实现，本面板不推、不臆造。古籍未印之格显式标「原缺」。
-      </div>
+      <p className="shusuan-corpus-note">
+        框架边界：当前呈现可复原框架实算（太玄配数 / 八刻 / 八卦滚 / 九十六局）；古籍秘传未公开部分不作臆推，原缺之格显式标示「原缺」。
+      </p>
     </section>
   );
 }
 
-export default TiebanFrameworkPanel;

@@ -5,7 +5,7 @@ import { optimizeDeps, resolveConfig } from 'vite';
 
 it('scans the real application and prebundles Base UI for development', async () => {
   const config = await resolveConfig({
-    cacheDir: path.resolve('node_modules/.cache/horosa-vite-compat'),
+    cacheDir: path.resolve('node_modules/.cache/xuanyu-vite-compat'),
     optimizeDeps: { entries: ['index.html'], include: ['@base-ui/react/dialog'] },
   }, 'serve');
   const metadata = await optimizeDeps(config, true);

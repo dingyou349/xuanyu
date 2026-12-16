@@ -6,7 +6,7 @@ import { applyThemeCssVariables } from "/src/theme/themeConfig.ts";
 import { applyPaperTone } from "/src/shell/appearance.ts";
 import { ShuSuanOptionsPanel } from "/src/renderers/shusuan/ShuSuanOptionsPanel.tsx";
 import { ShuSuanBottomQuickDock } from "/src/renderers/shusuan/ShuSuanBottomQuickDock.tsx";
-import { TechniqueQuickFunctionsProvider } from "/src/components/result/TechniqueQuickFunctions.tsx";
+import { TechniqueQuickFunctionsProvider } from "/src/components/workbench/TechniqueQuickFunctions.tsx";
 
 const doc = globalThis.document;
 const root = createRoot(doc.getElementById("fixture"));

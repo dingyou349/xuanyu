@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * 离线计算引擎 - 印度占星 (Vedic / Jyotish)
  *
@@ -10,9 +9,9 @@
  */
 import { offlineTechniqueUnavailable } from "./offlineUnavailable";
 
-export function computeIndiaFull(_params: any): any {
-  offlineTechniqueUnavailable(
+export function computeIndiaFull(_params?: unknown): never {
+  return offlineTechniqueUnavailable(
     "india",
-    "印度占星已由原生 Rust（含 22 份基准样本）实现，离线近似一律拒绝"
+    "印度占星需调用本机高精度历算核心，当前环境暂不可用"
   );
 }

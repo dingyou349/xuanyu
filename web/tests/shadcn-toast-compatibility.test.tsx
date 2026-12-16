@@ -1,11 +1,11 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { XQToastProvider, useXQToast } from "../src/components/xq-ui";
+import { AppToastProvider, useAppToast } from "../src/components/shared";
 
 afterEach(() => vi.useRealTimers());
 
 function Trigger() {
-  const toast = useXQToast();
+  const toast = useAppToast();
   return <>
     <button onClick={() => toast("已保存", "success")}>保存</button>
     <button onClick={() => toast("保存失败", "danger")}>失败</button>
@@ -14,7 +14,7 @@ function Trigger() {
 
 it("同时显示多条提示，单独关闭一条，离开通知区后按设定时间移除其余提示", () => {
   vi.useFakeTimers();
-  render(<XQToastProvider duration={1200}><Trigger /></XQToastProvider>);
+  render(<AppToastProvider duration={1200}><Trigger /></AppToastProvider>);
   fireEvent.click(screen.getByRole("button", { name: "保存" }));
   fireEvent.click(screen.getByRole("button", { name: "失败" }));
   const success = screen.getByRole("status");

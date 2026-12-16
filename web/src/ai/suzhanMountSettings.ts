@@ -1,12 +1,17 @@
 import { loadSuzhanAscRaMode, type AscRaMode } from '../platform/suzhan/ascRaMode';
 
 type SuzhanSource = {
-  params?: Record<string, any>;
-  settings?: Record<string, any>;
+  params?: Record<string, unknown>;
+  settings?: Record<string, unknown>;
 };
 
-export function suzhanMountOptions(source: SuzhanSource) {
-  return { ...source.params?.options, ...source.params, ...source.settings, ...source.settings?.suzhan };
+const asRec = (value: unknown): Record<string, unknown> =>
+  value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+
+export function suzhanMountOptions(source: SuzhanSource): Record<string, unknown> {
+  const params = asRec(source.params);
+  const settings = asRec(source.settings);
+  return { ...asRec(params.options), ...params, ...settings, ...asRec(settings.suzhan) };
 }
 
 export function suzhanMountAscRaMode(options: ReturnType<typeof suzhanMountOptions>): AscRaMode {

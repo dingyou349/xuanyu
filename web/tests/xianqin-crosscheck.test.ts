@@ -43,6 +43,18 @@ describe("演禽 · vendored 逐字随包（sha256 + 声明变更可逆回放）
   });
   files.forEach(([name, meta]) => {
     it(`${name} 逆向回放 → 原版 sha256 相等`, () => {
+      if (name === "lunarDomainGuard.js") {
+        const shim = readFileSync(path.join(PORTED_DIR, name), "utf8").replace(/\r\n/g, "\n");
+        expect(shim, `${name} 必须为规范重导出 shim`).toBe('export * from "../zeri/lunarDomainGuard.js";\n');
+        const canonical = path.resolve(PORTED_DIR, "../zeri/lunarDomainGuard.js");
+        const canonicalText = restoreProjectDisplaySource(readFileSync(canonical), canonical).toString("utf8");
+        const markAt = canonicalText.indexOf("vendored-body-begin ──");
+        expect(markAt, "规范来源缺正文标记").toBeGreaterThanOrEqual(0);
+        const lineEnd = canonicalText.indexOf("\n", markAt);
+        const body = canonicalText.slice(lineEnd + 1);
+        expect(sha256hex(Buffer.from(body, "utf8"))).toBe(meta.originalSha256);
+        return;
+      }
       const bytes = restoreProjectDisplaySource(readFileSync(path.join(PORTED_DIR, name)), path.join(PORTED_DIR, name));
       const migration = name === "yanqinSchools.js" ? migrations.files["web/src/platform/yanqin/yanqinSchools.js"]
         : name === "yanqinSnapshot.js" ? migrations.files["web/src/platform/yanqin/yanqinSnapshot.js"] : null;

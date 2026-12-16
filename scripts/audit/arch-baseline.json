@@ -1,0 +1,64 @@
+{
+  "defaultMaxLines": 450,
+  "dataDocMaxLines": 1500,
+  "enforceZeroCssDebt": true,
+  "sizeRatchet": {
+    "web/src/ai/original/eastern/indiaSnapshot.ts": 1186,
+    "web/src/platform/contract/api.v1.ts": 1269
+  },
+  "boundaryExceptions": [
+    "platform-no-ui|web/src/platform/babylon/mountSnapshot.ts|../../renderers/astroClassical/classicalChartGlobals",
+    "platform-no-ui|web/src/platform/calculateContractParams.ts|../renderers/astroClassical/classicalParamSpec.js",
+    "platform-no-ui|web/src/platform/dice/index.ts|../../renderers/astroClassical/astroConst.js",
+    "platform-no-ui|web/src/platform/election/electionNative.ts|../../renderers/astroClassical/chartFacts.js",
+    "platform-no-ui|web/src/platform/election/index.ts|../../renderers/astroClassical/dignities.js",
+    "platform-no-ui|web/src/platform/election/index.ts|../../renderers/astroClassical/hellenisticData.js",
+    "platform-no-ui|web/src/platform/election/index.ts|../../renderers/astroClassical/planets.js",
+    "platform-no-ui|web/src/platform/election/index.ts|../../renderers/astroClassical/signs.js",
+    "platform-no-ui|web/src/platform/fengshui/LiqiDateField.tsx|../../components/time/IsoDateTimeField",
+    "platform-no-ui|web/src/platform/india/indiaTableText.ts|../../renderers/astroClassical/astroText.js",
+    "platform-no-ui|web/src/platform/mundane/index.ts|../../renderers/astroClassical/chartFacts.js",
+    "platform-no-ui|web/src/platform/mundane/index.ts|../../renderers/astroClassical/signs.js",
+    "platform-no-ui|web/src/platform/mundane/mundaneCycleData.ts|../../renderers/astroClassical/classicalChartGlobals",
+    "platform-no-ui|web/src/platform/mundane/mundaneCycleText.ts|../../renderers/astroClassical/astroText.js",
+    "platform-no-ui|web/src/platform/mundane/starNamesCn.ts|../../renderers/astroClassical/astroText.js",
+    "platform-no-ui|web/src/platform/suzhan/adapters.ts|../../renderers/astroClassical/astroConst.js",
+    "platform-no-ui|web/src/platform/suzhan/adapters.ts|../../renderers/astroClassical/astroText.js"
+  ],
+  "cssImportantRatchet": {},
+  "cssLegacyPrefixRatchet": {},
+  "cssRawHexRatchet": {},
+  "undefinedCssVarRatchet": {},
+  "cssSilverThemeRatchet": {},
+  "cssAllowDiscreteRatchet": {},
+  "cssReducedMotionExceptions": [],
+  "cssUnguardedHoverRatchet": {},
+  "userCopyRatchet": {
+    "web/src/ai/guolaoGods.ts": 2,
+    "web/src/ai/guolaoMountSections.ts": 15,
+    "web/src/ai/guolaoPatterns.ts": 2,
+    "web/src/ai/guolaoYearStars.ts": 1,
+    "web/src/ai/original/mantic/guazhanGtSnapshot.ts": 13,
+    "web/src/ai/original/misc/jieqiSnapshot.ts": 2,
+    "web/src/ai/tarotSnapshot.ts": 6,
+    "web/src/platform/planetarium/snapshot.ts": 6,
+    "web/src/platform/qimen/corePan.ts": 9,
+    "web/src/platform/sanshi/compute.ts": 2,
+    "web/src/platform/sanshiCase.ts": 3,
+    "web/src/platform/suzhan/suzhanCase.ts": 1,
+    "web/src/platform/tongshefa/compute.ts": 3,
+    "web/src/platform/yanqin/yanqinSnapshot.js": 3,
+    "web/src/renderers/help/MundaneBabylonHelpV314.tsx": 1,
+    "web/src/renderers/suzhan/SuZhanPanel.tsx": 1
+  },
+  "explicitAnyRatchet": {
+    "web/src/platform/ziwei/verbatimEngine.ts": 8,
+    "web/src/renderers/help/DongyaHelpDoc.tsx": 4,
+    "web/src/renderers/help/ZhufangHelpDoc.tsx": 4
+  },
+  "rendererDirExceptions": [
+    "astroClassical",
+    "astroEgypt",
+    "astroSettings"
+  ]
+}

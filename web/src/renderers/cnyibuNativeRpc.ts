@@ -22,12 +22,15 @@ export type NativeEnvelope<T = unknown> = {
 
 function errorDetail(body: unknown): string {
   if (!body || typeof body !== "object") return "";
-  const value = body as Record<string, any>;
+  const value = body as Record<string, unknown>;
+  const resultRecord = value.Result && typeof value.Result === "object"
+    ? (value.Result as Record<string, unknown>)
+    : null;
   const candidates = [
     value.message,
     value.error,
-    value.Result?.error,
-    value.Result?.message,
+    resultRecord?.error,
+    resultRecord?.message,
     value.code,
   ];
   for (const candidate of candidates) {
@@ -36,27 +39,31 @@ function errorDetail(body: unknown): string {
   return "";
 }
 
-function failure(endpoint: string, reason: string): Error {
-  return new Error(`[${endpoint}] 原生计算未取数：${reason}`);
+function failure(label: string | undefined, reason: string): Error {
+  const prefix = label ? `${label} ` : "";
+  return new Error(`${prefix}${reason}`);
 }
 
 /**
  * 发送原始 RPC 并返回服务信封。网页与桌面使用完全相同的 endpoint/payload；
  * 网页侧只做与 Tauri bridge 相同的 `{method, params}` 归并，不改动任何业务参数。
  */
-export async function invokeCnyibuNativeRpc<T = any>(
+export async function invokeCnyibuNativeRpc<T = unknown>(
   endpoint: string,
-  payload: any = {},
+  payload: unknown = {},
 ): Promise<T> {
   if (isTauri()) {
     return await invokeUniversalBackendRpc<T>(endpoint, payload);
   }
 
-  const method = typeof payload?.method === "string" ? payload.method : undefined;
-  const onlyMethodAndParams = !!payload && typeof payload === "object"
-    && Object.keys(payload).every((key) => key === "method" || key === "params");
+  const payloadObj = payload && typeof payload === "object"
+    ? (payload as Record<string, unknown>)
+    : null;
+  const method = typeof payloadObj?.method === "string" ? payloadObj.method : undefined;
+  const onlyMethodAndParams = !!payloadObj
+    && Object.keys(payloadObj).every((key) => key === "method" || key === "params");
   const params = method
-    ? (onlyMethodAndParams ? (payload?.params ?? {}) : Object.assign({}, payload))
+    ? (onlyMethodAndParams ? (payloadObj?.params ?? {}) : Object.assign({}, payloadObj))
     : payload;
 
   let response: Response;
@@ -67,18 +74,16 @@ export async function invokeCnyibuNativeRpc<T = any>(
       body: JSON.stringify({endpoint, method, params}),
     });
   } catch (reason) {
-    throw failure(
-      endpoint,
-      `本地预测服务不可达（${reason instanceof Error ? reason.message : String(reason)}）`,
-    );
+    console.error("[cnyibuNativeRpc] 计算服务不可达:", endpoint, reason);
+    throw failure(undefined, "当前计算服务未响应，请重试");
   }
 
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     const detail = errorDetail(data);
     throw failure(
-      endpoint,
-      `本地预测服务返回 HTTP ${response.status}${detail ? `：${detail}` : ""}`,
+      undefined,
+      detail ? `排盘计算暂未完成：${detail}` : "排盘计算暂未完成，请稍后重试",
     );
   }
   return data as T;
@@ -93,31 +98,30 @@ export type NativeResultOptions = {
 
 /**
  * 统一解包 `{ResultCode, Result, complete*Available}` 生产信封。
- * ResultCode 非 0、缺 Result 或完整度边界不成立时抛出携带服务真实原因的错误。
+ * ResultCode 非 0、缺 Result 或完整度边界不成立时抛出携带清晰提示的错误。
  */
-export async function invokeCnyibuNativeResult<T = any>(
+export async function invokeCnyibuNativeResult<T = unknown>(
   endpoint: string,
-  payload: any = {},
+  payload: unknown = {},
   options: NativeResultOptions = {},
 ): Promise<T> {
   const envelope = await invokeCnyibuNativeRpc<NativeEnvelope<T>>(endpoint, payload);
-  const prefix = options.label ? `${options.label} ` : "";
   if (!envelope || typeof envelope !== "object") {
-    throw failure(endpoint, `${prefix}服务未返回结果信封`);
+    throw failure(options.label, "排盘计算暂未完成，请稍后重试");
   }
   if (envelope.ResultCode !== 0) {
     const detail = errorDetail(envelope);
-    const code = typeof envelope.ResultCode === "number"
-      ? `ResultCode=${envelope.ResultCode}`
-      : "缺少 ResultCode";
-    throw failure(endpoint, `${prefix}${code}${detail ? `：${detail}` : ""}`);
+    throw failure(
+      options.label,
+      detail ? `排盘计算暂未完成：${detail}` : "排盘计算暂未完成，请稍后重试",
+    );
   }
   if (!("Result" in envelope) || envelope.Result === undefined) {
-    throw failure(endpoint, `${prefix}响应缺少 Result`);
+    throw failure(options.label, "排盘计算暂未完成，当前计算服务返回结果不完整");
   }
   for (const key of options.requireFalse ?? []) {
     if (envelope[key] !== false) {
-      throw failure(endpoint, `${prefix}服务未声明 ${key}=false，拒绝冒充完整结果`);
+      throw failure(options.label, "排盘计算暂未完成，请稍后重试");
     }
   }
   return envelope.Result as T;

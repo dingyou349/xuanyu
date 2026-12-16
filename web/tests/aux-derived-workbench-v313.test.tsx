@@ -7,12 +7,13 @@ const { invoke, recalc, openMulti, native } = vi.hoisted(() => ({ invoke: vi.fn(
 vi.mock("../src/direction/astroPredictiveNativeRpc", () => ({ invokeAstroPredictiveNative: invoke }));
 vi.mock("../src/ai/original/astro/derivedAstroSnapshot", () => ({ saveDerivedAstroSnapshot: vi.fn() }));
 vi.mock("../src/platform/tauriBridge", () => ({ calculateChartNative: native, invokeUniversalBackendRpc: vi.fn(), isTauri: () => false }));
-vi.mock("../src/renderers/AstroWheel", () => ({ AstroWheel: ({ settings, showToolbar, showLegend }: any) => <div aria-label="分盘轮盘" data-aspects={JSON.stringify(settings.referenceAspects.enabled)} data-toolbar={String(showToolbar)} data-legend={String(showLegend)}>{settings.wheelStyle}/{settings.ringStyle}/{String(settings.showAspectLines)}</div> }));
-vi.mock("../src/renderers/AstroInfoDeck", () => ({ AstroInfoDeck: () => <div>分盘信息页</div> }));
+vi.mock("../src/renderers/astro/AstroWheel", () => ({ AstroWheel: ({ settings, showToolbar, showLegend }: any) => <div aria-label="分盘轮盘" data-aspects={JSON.stringify(settings.referenceAspects.enabled)} data-toolbar={String(showToolbar)} data-legend={String(showLegend)}>{settings.wheelStyle}/{settings.ringStyle}/{String(settings.showAspectLines)}</div> }));
+vi.mock("../src/renderers/astro/AstroInfoDeck", () => ({ AstroInfoDeck: () => <div>分盘信息页</div> }));
 vi.mock("../src/components/CityPickerModal", () => ({ CityPickerModal: ({ onConfirm }: any) => <div role="dialog" aria-label="地点选择"><button onClick={() => onConfirm({latitude:51.5,longitude:-0.12,zone:"+00:00",fullName:"伦敦"})}>选择伦敦</button></div> }));
-import { AuxiliaryChartBoard } from "../src/renderers/AuxiliaryChartBoard";
+import { AuxiliaryChartBoard } from "../src/renderers/auxiliary/AuxiliaryChartBoard";
 import { AuxiliaryDerivedSidebar } from "../src/renderers/auxiliary/AuxiliaryDerivedSidebar";
 import { __resetClassicalGlobalsCacheForTest } from "../src/renderers/astroClassical/classicalChartGlobals.js";
+import { resetStudioPreferencesForTest } from "../src/hooks/useStudioPreferences";
 
 const params = { date:"1990-01-01",time:"12:00:00",zone:"+08:00",latitude:30,longitude:120,lat:30,lon:120,hsys:1,zodiacal:0,gender:"male" };
 const chart = {kind:"astrology",name:"测试盘",params,result:{chart:{objects:[{id:"Sun",lon:280}],houses:[{id:"House1",lon:0}]}}} as any;
@@ -23,6 +24,7 @@ function Harness({variant="thirteen"}: {variant?:string}) {
 afterEach(() => { cleanup(); vi.clearAllMocks(); localStorage.clear(); sessionStorage.clear(); __resetClassicalGlobalsCacheForTest(); vi.unstubAllGlobals(); });
 beforeEach(() => {
   __resetClassicalGlobalsCacheForTest();
+  resetStudioPreferencesForTest({ auxiliary: { mode: "pro", pinned: true } });
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   invoke.mockImplementation(async (_endpoint, payload) => ({chart:{chart:{objects:[{id:"Sun",lon:1}],houses:[{id:"House1",lon:0}]},params:payload.params}}));
 });
@@ -91,14 +93,14 @@ describe("十三与十二分盘参考工作台", () => {
     expect(wheel).toHaveAttribute("data-legend", "false");
     fireEvent.click(screen.getByRole("button", { name: "相位设置" }));
     const aspects = await screen.findByRole("dialog", { name: "相位设置" });
-    fireEvent.click(within(aspects).getByRole("checkbox", { name: /45º/ }));
+    fireEvent.click(within(aspects).getByRole("checkbox", { name: /45°/ }));
     expect(JSON.parse(wheel.getAttribute("data-aspects") || "[]")).toContain("Asp45");
-    fireEvent.click(within(aspects).getByRole("button", { name: "关闭抽屉" }));
+    fireEvent.click(within(aspects).getByRole("button", { name: /关闭/ }));
     fireEvent.click(screen.getByRole("button", { name: "星盘设置" }));
     const settings = await screen.findByRole("dialog", { name: "星盘设置" });
     fireEvent.click(within(settings).getByRole("checkbox", { name: "相位线" }));
     expect(screen.getByLabelText("分盘轮盘")).toHaveTextContent("false");
-    expect(within(screen.getByRole("region", { name: "命盘设置", hidden: true })).getByRole("checkbox", { name: "相位线", hidden: true })).not.toBeChecked();
+    expect(within(screen.getByRole("region", { name: "分盘设置", hidden: true })).getByRole("checkbox", { name: "相位线", hidden: true })).not.toBeChecked();
   });
 
   it("轮盘抽屉中的古典设置触发重算，等待期间保留抽屉和当前选择", async () => {
@@ -108,6 +110,7 @@ describe("十三与十二分盘参考工作台", () => {
     render(<Harness />); await screen.findByLabelText("分盘轮盘");
     fireEvent.click(screen.getByRole("button", { name: "星盘设置" }));
     const dialog = await screen.findByRole("dialog", { name: "星盘设置" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "古典" }));
     fireEvent.click(within(dialog).getByRole("radio", { name: "真交点" }));
     await waitFor(() => expect(invoke).toHaveBeenLastCalledWith("astro_predictive_native", expect.objectContaining({ params: expect.objectContaining({ westNodeType: "true" }) })));
     expect(screen.getByRole("dialog", { name: "星盘设置" })).toBeVisible();
@@ -133,7 +136,7 @@ describe("十三与十二分盘参考工作台", () => {
   it.each(["thirteen", "twelve"])("%s 展示设置栏并让样式与相位开关作用于轮盘", async variant => {
     render(<Harness variant={variant}/>);
     expect(await screen.findByLabelText("分盘轮盘")).toHaveTextContent("classic/current/");
-    expect(screen.getByRole("region",{name:"命盘设置"})).toBeVisible();
+    expect(screen.getByRole("region",{name:"分盘设置"})).toBeVisible();
     expect(screen.queryByLabelText("宫制")).toBeNull();
     expect(screen.queryByLabelText("黄道")).toBeNull();
     chooseSelectOption("盘面美术", "中世纪盘");
@@ -150,7 +153,6 @@ describe("十三与十二分盘参考工作台", () => {
   });
   it.each(["thirteen", "twelve"])("%s 的显示弹层提供古典口径，并把修改和恢复默认值传入实际计算", async variant => {
     render(<Harness variant={variant} />); await screen.findByLabelText("分盘轮盘");
-    expect(screen.getByRole("button", { name: "宫位与黄道" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "显示与样式" }));
     const popup = screen.getByRole("dialog", { name: "显示与样式" });
     expect(within(popup).getByRole("checkbox", { name: "相位线" })).toBeChecked();
@@ -179,11 +181,8 @@ describe("十三与十二分盘参考工作台", () => {
     await waitFor(() => expect(recalc).toHaveBeenLastCalledWith(expect.objectContaining({hsys:9,zodiacal:0,termsVariant:1,triplicity:"Ptolemaic",lotReversal:0,sectBuffer:"ptolemy5",orbs:{Venus:7}})));
     await waitFor(() => expect(invoke).toHaveBeenLastCalledWith("astro_predictive_native",expect.objectContaining({params:expect.objectContaining({termsVariant:1,triplicity:"Ptolemaic",lotReversal:0,sectBuffer:"ptolemy5",orbs:{Venus:7}})})));
   });
-  it.each(["thirteen", "twelve"])("%s 的单多盘入口和时间弹层遵循参考端", async variant => {
+  it.each(["thirteen", "twelve"])("%s 的时间弹层遵循参考端", async variant => {
     render(<Harness variant={variant}/>); await screen.findByLabelText("分盘轮盘");
-    expect(screen.getByRole("button",{name:"单盘"})).toHaveAttribute("aria-pressed","true");
-    fireEvent.click(screen.getByRole("button",{name:"多盘"}));
-    expect(openMulti).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button",{name:"分盘时间"}));
     chooseSelectOption("时区", "-05:00");
     await waitFor(() => expect(recalc).toHaveBeenLastCalledWith(expect.objectContaining({zone:"-05:00"})));

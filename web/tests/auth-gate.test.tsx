@@ -4,20 +4,27 @@ import { StrictMode, useState } from "react";
 import { webcrypto } from "node:crypto";
 import App from "../src/App";
 import { getSession, setSession } from "../src/api";
+import { deliverOAuthReturnToOpener } from "../src/auth/oauthReturnChannel";
 import { AuthModal } from "../src/components/AuthModal";
 import { ProfileIdentity } from "../src/pages/profile/ProfileIdentity";
 import { getActiveProfile } from "../src/profile/profileManager";
 import type { Session } from "../src/types";
 
+const createFakeTab = () => ({ closed: false, location: { href: "about:blank", replace: vi.fn() }, close: vi.fn() } as unknown as Window);
+
 const launch = vi.hoisted(() => ({
-  openOAuthAuthorization: vi.fn(async (_provider: string, _url: string) => true),
-  reserveOAuthAuthorizationTab: vi.fn<() => Window | null>(() => null),
+  openOAuthAuthorization: vi.fn(async (_provider: string, _url: string, _tab?: Window) => true),
+  navigateSameTabOAuthAuthorization: vi.fn((_provider: string, _url: string) => false),
+  reserveOAuthAuthorizationTab: vi.fn<() => Window | null>(() => ({ closed: false, location: { href: "about:blank", replace: vi.fn() }, close: vi.fn() } as unknown as Window)),
   reserveDesktopOAuthReturn: vi.fn<(token: string) => Promise<{ port: number; token: string } | undefined>>(async () => undefined),
   takeDesktopOAuthReturn: vi.fn<(token: string) => Promise<[string, string] | null>>(async () => null),
   cancelDesktopOAuthReturn: vi.fn(async (_token: string) => {}),
 }));
 const { openOAuthAuthorization } = launch;
 vi.mock("../src/auth/openOAuthAuthorization", async (original) => ({ ...await original<object>(), ...launch }));
+
+const ATTEMPT_ID = "22222222-2222-4222-8222-222222222222";
+const RETURN_TICKET = "T".repeat(43);
 
 const account = (id: string): Session => ({
   user: { id, email: `${id}@example.test`, displayName: id, role: "USER", status: "ACTIVE" },
@@ -30,10 +37,12 @@ const linuxDoAuthorizationUrl = "https://connect.linux.do/oauth2/authorize?clien
 afterEach(() => {
   setSession(null);
   openOAuthAuthorization.mockReset().mockResolvedValue(true);
-  launch.reserveOAuthAuthorizationTab.mockReset().mockReturnValue(null);
+  launch.navigateSameTabOAuthAuthorization.mockReset().mockReturnValue(false);
+  launch.reserveOAuthAuthorizationTab.mockReset().mockImplementation(() => createFakeTab());
   launch.reserveDesktopOAuthReturn.mockReset().mockResolvedValue(undefined);
   launch.takeDesktopOAuthReturn.mockReset().mockResolvedValue(null);
   launch.cancelDesktopOAuthReturn.mockClear();
+  window.sessionStorage.clear();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -57,60 +66,75 @@ function openLogin(authenticated = vi.fn()) {
   return render(<StrictMode><AuthModal auth="login" onClose={vi.fn()} onAuthenticated={authenticated} onToggleMode={vi.fn()} /></StrictMode>);
 }
 
-it.each([undefined, window.location.origin])("Google 登录需要人工交接时沿用原窗口确认（浏览器能力 %s）", async (googleBrowserOrigin) => {
+it("Google 登录通过同源弹窗回传 returnTicket 自动完成，全程无确认码、无 Cookie", async () => {
   const authenticated = vi.fn();
   const next = account("google-user");
   const paths: string[] = [];
   oauthFetch((path, init) => {
     paths.push(path);
-    if (path === "/auth/oauth/providers") return Response.json({ providers: ["github", "google"], githubLinked: false, googleLinked: false, googleBrowserOrigin });
-    if (path === "/auth/oauth/google/start") return Response.json({
-      attemptId: "google-attempt", expiresIn: 300,
-      authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth?state=fixture",
-    });
+    expect(init.credentials).toBe("omit");
+    expect(new Headers(init.headers).has("Authorization")).toBe(false);
+    if (path === "/auth/oauth/providers") {
+      return Response.json({ providers: ["github", "google"], githubLinked: false, googleLinked: false });
+    }
+    if (path === "/auth/oauth/google/start") {
+      expect(JSON.parse(String(init.body))).toEqual({
+        intent: "login",
+        challenge: expect.stringMatching(/^[\w-]{43}$/),
+        webReturnUrl: `${window.location.origin}/`,
+      });
+      return Response.json({
+        attemptId: ATTEMPT_ID, expiresIn: 300,
+        authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth?state=fixture",
+      });
+    }
     expect(path).toBe("/auth/oauth/google/finish");
     const body = JSON.parse(String(init.body));
-    expect(body.attemptId).toBe("google-attempt");
-    return Response.json(body.completionCode === "23456789ABCD"
-      ? { status: "signed-in", session: next } : { status: "confirmation-required" });
+    expect(body.attemptId).toBe(ATTEMPT_ID);
+    return Response.json(body.returnTicket === RETURN_TICKET
+      ? { status: "signed-in", session: next }
+      : { status: "pending" });
   });
   openLogin(authenticated);
   expect(await screen.findByRole("button", { name: "使用 GitHub 登录" })).toBeEnabled();
   fireEvent.click(screen.getByRole("button", { name: "使用 Google 登录" }));
-  const code = await screen.findByLabelText("Google 授权确认码");
-  expect(code).toHaveFocus();
-  fireEvent.change(code, { target: { value: "2345-6789-ABCD" } });
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "确认授权" })); });
-  expect(authenticated).toHaveBeenCalledExactlyOnceWith(next, "login");
+  expect(await screen.findByText(/请在新打开的 Google 页面完成确认/)).toBeInTheDocument();
+  expect(screen.queryByLabelText(/确认码/)).toBeNull();
+
+  const acked = await deliverOAuthReturnToOpener({ provider: "google", attemptId: ATTEMPT_ID, returnTicket: RETURN_TICKET });
+  expect(acked).toBe(true);
+  await waitFor(() => expect(authenticated).toHaveBeenCalledExactlyOnceWith(next, "login"));
+  expect(screen.queryByLabelText(/确认码/)).toBeNull();
   expect(paths).toEqual(["/auth/oauth/providers", "/auth/oauth/google/start", "/auth/oauth/google/finish", "/auth/oauth/google/finish"]);
 });
 
-it("在受支持的 Google 登录网页自动接收会话，无需输入确认码", async () => {
+it("跨浏览器一键确认后原窗口自动完成 Google 登录，无需输入确认码", async () => {
   const authenticated = vi.fn();
-  const next = account("google-browser-user");
+  const next = account("google-approved-user");
   let approved!: (response: Response) => void;
   oauthFetch((path, init) => {
-    if (path === "/auth/oauth/providers") {
-      expect(init.credentials).toBe("omit");
-      return Response.json({ providers: ["google"], githubLinked: false, googleLinked: false, googleBrowserOrigin: window.location.origin });
-    }
-    expect(init.credentials).toBe("include");
+    expect(init.credentials).toBe("omit");
     expect(new Headers(init.headers).has("Authorization")).toBe(false);
-    if (path === "/auth/oauth/google/start") return Response.json({
-      attemptId: "google-attempt", expiresIn: 300,
-      authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth?state=fixture",
-    });
+    if (path === "/auth/oauth/providers") {
+      return Response.json({ providers: ["google"], githubLinked: false, googleLinked: false });
+    }
+    if (path === "/auth/oauth/google/start") {
+      return Response.json({
+        attemptId: ATTEMPT_ID, expiresIn: 300,
+        authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth?state=fixture",
+      });
+    }
     expect(path).toBe("/auth/oauth/google/finish");
-    expect(JSON.parse(String(init.body))).toEqual({ attemptId: "google-attempt", verifier: expect.stringMatching(/^[\w-]{43}$/) });
+    expect(JSON.parse(String(init.body))).toEqual({ attemptId: ATTEMPT_ID, verifier: expect.stringMatching(/^[\w-]{43}$/) });
     return new Promise(resolve => { approved = resolve; });
   });
   openLogin(authenticated);
   fireEvent.click(await screen.findByRole("button", { name: "使用 Google 登录" }));
-  expect(await screen.findByText("请在 Google 完成授权，玄语会自动登录。")).toBeInTheDocument();
-  expect(screen.queryByLabelText("Google 授权确认码")).toBeNull();
+  expect(await screen.findByText(/请在新打开的 Google 页面完成确认/)).toBeInTheDocument();
+  expect(screen.queryByLabelText(/确认码/)).toBeNull();
   await act(async () => approved(Response.json({ status: "signed-in", session: next })));
   expect(authenticated).toHaveBeenCalledExactlyOnceWith(next, "login");
-  expect(screen.queryByLabelText("Google 授权确认码")).toBeNull();
+  expect(screen.queryByLabelText(/确认码/)).toBeNull();
 });
 
 it.each([
@@ -118,54 +142,57 @@ it.each([
   ["discord", "Discord", "https://discord.com/oauth2/authorize?state=fixture"],
   ["qq", "QQ", qqAuthorizationUrl],
   ["linuxdo", "LINUX DO", linuxDoAuthorizationUrl],
-])("共享网页授权自动完成 %s 登录", async (provider, label, url) => {
+])("全渠道通过同源回传自动完成 %s 登录（零 Cookie / 零确认码）", async (provider, label, url) => {
   const authenticated = vi.fn();
   const next = account(provider + "-browser-user");
   oauthFetch((path, init) => {
-    if (path.endsWith("/providers")) return Response.json({
-      providers: [provider], githubLinked: false, oauthBrowserOrigin: window.location.origin,
-    });
-    expect(init.credentials).toBe("include");
+    expect(init.credentials).toBe("omit");
     expect(new Headers(init.headers).has("Authorization")).toBe(false);
-    if (path.endsWith("/start")) return Response.json({ attemptId: "browser-attempt", expiresIn: 300, authorizationUrl: url });
-    expect(JSON.parse(String(init.body))).toEqual({ attemptId: "browser-attempt", verifier: expect.stringMatching(/^[\w-]{43}$/) });
-    return Response.json({ status: "signed-in", session: next });
+    if (path.endsWith("/providers")) return Response.json({ providers: [provider], githubLinked: false });
+    if (path.endsWith("/start")) return Response.json({ attemptId: ATTEMPT_ID, expiresIn: 300, authorizationUrl: url });
+    const body = JSON.parse(String(init.body));
+    return Response.json(body.returnTicket === RETURN_TICKET ? { status: "signed-in", session: next } : { status: "pending" });
   });
   openLogin(authenticated);
   fireEvent.click(await screen.findByRole("button", { name: "使用 " + label + " 登录" }));
+  await screen.findByText(new RegExp(`请在新打开的 ${label} 页面完成确认`));
+  const acked = await deliverOAuthReturnToOpener({ provider: provider as "github" | "discord" | "qq" | "linuxdo", attemptId: ATTEMPT_ID, returnTicket: RETURN_TICKET });
+  expect(acked).toBe(true);
   await waitFor(() => expect(authenticated).toHaveBeenCalledExactlyOnceWith(next, "login"));
-  expect(screen.queryByLabelText(label + " 授权确认码")).toBeNull();
+  expect(screen.queryByLabelText(/确认码/)).toBeNull();
 });
 
 it.each([
-  ["github", "GitHub", authorizationUrl, "玄语会自动登录"],
-  ["qq", "QQ", qqAuthorizationUrl, "请在浏览器完成授权"],
-  ["linuxdo", "LINUX DO", linuxDoAuthorizationUrl, "请在浏览器完成授权"],
-])("桌面用本机回传自动完成 %s 登录，等待回传时无需输入确认码", async (provider, label, url, message) => {
+  ["github", "GitHub", authorizationUrl],
+  ["qq", "QQ", qqAuthorizationUrl],
+  ["linuxdo", "LINUX DO", linuxDoAuthorizationUrl],
+])("桌面用本机回环 43 位 returnTicket 自动完成 %s 登录，全程无确认码", async (provider, label, url) => {
   const authenticated = vi.fn();
   const next = account("desktop-browser-user");
   const finish = vi.fn();
+  launch.reserveOAuthAuthorizationTab.mockReturnValue(null);
   launch.reserveDesktopOAuthReturn.mockImplementationOnce(async token => ({ token, port: 49153 }));
-  launch.takeDesktopOAuthReturn.mockResolvedValueOnce(null).mockResolvedValueOnce(["desktop-attempt", "23456789ABCD"]);
+  launch.takeDesktopOAuthReturn.mockResolvedValueOnce(null).mockResolvedValueOnce([ATTEMPT_ID, RETURN_TICKET]);
   oauthFetch((path, init) => {
     expect(init.credentials).toBe("omit");
     if (path.endsWith("/providers")) return Response.json({ providers: [provider], githubLinked: false, desktopOAuthReturn: true });
     const input = JSON.parse(String(init.body));
     if (path.endsWith("/start")) {
       expect(input).toMatchObject({ intent: "login", desktopReturn: { port: 49153, token: expect.stringMatching(/^[\w-]{43}$/) } });
-      return Response.json({ attemptId: "desktop-attempt", expiresIn: 300, authorizationUrl: url });
+      expect(input.webReturnUrl).toBeUndefined();
+      return Response.json({ attemptId: ATTEMPT_ID, expiresIn: 300, authorizationUrl: url });
     }
     finish(input);
-    return Response.json(input.completionCode === "23456789ABCD"
-      ? { status: "signed-in", session: next } : { status: "confirmation-required" });
+    return Response.json(input.returnTicket === RETURN_TICKET
+      ? { status: "signed-in", session: next } : { status: "pending" });
   });
   openLogin(authenticated);
   fireEvent.click(await screen.findByRole("button", { name: `使用 ${label} 登录` }));
   await waitFor(() => expect(finish).toHaveBeenCalledTimes(1));
-  expect(screen.queryByLabelText(`${label} 授权确认码`)).toBeNull();
-  expect(screen.getByRole("status")).toHaveTextContent(message);
+  expect(screen.queryByLabelText(/确认码/)).toBeNull();
+  expect(screen.getByRole("status")).toHaveTextContent(`请在新打开的 ${label} 页面完成确认`);
   await waitFor(() => expect(authenticated).toHaveBeenCalledExactlyOnceWith(next, "login"), { timeout: 6000 });
-  expect(finish.mock.calls[1]?.[0]).toMatchObject({ attemptId: "desktop-attempt", completionCode: "23456789ABCD" });
+  expect(finish.mock.calls[1]?.[0]).toMatchObject({ attemptId: ATTEMPT_ID, returnTicket: RETURN_TICKET });
   expect(launch.cancelDesktopOAuthReturn).toHaveBeenCalledWith(launch.reserveDesktopOAuthReturn.mock.calls[0]?.[0]);
 });
 
@@ -178,15 +205,15 @@ it.each([
   const proofs: unknown[] = [];
   const delivered = vi.fn();
   oauthFetch((path, init) => {
+    expect(init.credentials).toBe("omit");
     if (path.endsWith("/providers")) return Response.json({
-      providers: ["github", provider], githubLinked: false, [provider + "Linked"]: false, oauthBrowserOrigin: window.location.origin,
+      providers: ["github", provider], githubLinked: false, [provider + "Linked"]: false,
     });
-    expect(init.credentials).toBe("include");
-    if (path.endsWith("/start")) return Response.json({ attemptId: "email-signup", expiresIn: 300, authorizationUrl: url });
+    if (path.endsWith("/start")) return Response.json({ attemptId: ATTEMPT_ID, expiresIn: 300, authorizationUrl: url });
     expect(path).toBe(`/auth/oauth/${provider}/finish`);
     const body = JSON.parse(String(init.body));
-    expect(body).toMatchObject({ attemptId: "email-signup", verifier: expect.stringMatching(/^[\w-]{43}$/) });
-    expect(body.completionCode).toBeUndefined();
+    expect(body).toMatchObject({ attemptId: ATTEMPT_ID, verifier: expect.stringMatching(/^[\w-]{43}$/) });
+    if (body.returnTicket !== RETURN_TICKET) return Response.json({ status: "pending" });
     if (!body.emailRegistration) return Response.json({ status: "email-verification-required" });
     proofs.push(body.emailRegistration);
     return body.emailRegistration.code !== "038271"
@@ -200,9 +227,11 @@ it.each([
   });
   render(<AuthModal auth="register" onClose={vi.fn()} onAuthenticated={authenticated} onToggleMode={vi.fn()} />);
   fireEvent.click(await screen.findByRole("button", { name: `使用 ${label} 登录` }));
+  await screen.findByText(new RegExp(`请在新打开的 ${label} 页面完成确认`));
+  await deliverOAuthReturnToOpener({ provider: provider as "qq" | "linuxdo", attemptId: ATTEMPT_ID, returnTicket: RETURN_TICKET });
   const submit = await screen.findByRole("button", { name: "验证邮箱并登录" });
-  expect(openOAuthAuthorization).toHaveBeenCalledWith(provider, url);
-  expect(screen.queryByLabelText(`${label} 授权确认码`)).toBeNull();
+  expect(openOAuthAuthorization).toHaveBeenCalledOnce();
+  expect(screen.queryByLabelText(/确认码/)).toBeNull();
   expect(screen.getByLabelText("密码", { exact: true })).not.toBeVisible();
   const email = screen.getByRole("textbox", { name: "邮箱" });
   expect(email).toHaveFocus();
@@ -222,7 +251,7 @@ it.each([
   expect(authenticated).toHaveBeenCalledExactlyOnceWith(next, "register");
 });
 
-it("用 Discord 登录时打开专属授权页，并在原窗口提交确认码", async () => {
+it("用 Discord 登录时打开专属授权页，并在同源回传后自动登录", async () => {
   const authenticated = vi.fn();
   const next = account("discord-user");
   const discordAuthorization = "https://discord.com/oauth2/authorize?client_id=123&state=fixture";
@@ -232,26 +261,28 @@ it("用 Discord 登录时打开专属授权页，并在原窗口提交确认码"
     expect(init.credentials).toBe("omit");
     expect(new Headers(init.headers).has("Authorization")).toBe(false);
     if (path === "/auth/oauth/providers") {
-      return Response.json({ providers: ["discord"], githubLinked: false, discordLinked: false, googleBrowserOrigin: window.location.origin });
+      return Response.json({ providers: ["discord"], githubLinked: false, discordLinked: false });
     }
     if (path === "/auth/oauth/discord/start") {
-      expect(JSON.parse(String(init.body))).toEqual({ intent: "login", challenge: expect.stringMatching(/^[\w-]{43}$/) });
-      return Response.json({ attemptId: "discord-attempt", expiresIn: 300, authorizationUrl: discordAuthorization });
+      expect(JSON.parse(String(init.body))).toEqual({
+        intent: "login",
+        challenge: expect.stringMatching(/^[\w-]{43}$/),
+        webReturnUrl: `${window.location.origin}/`,
+      });
+      return Response.json({ attemptId: ATTEMPT_ID, expiresIn: 300, authorizationUrl: discordAuthorization });
     }
     expect(path).toBe("/auth/oauth/discord/finish");
     const body = JSON.parse(String(init.body));
-    expect(body).toMatchObject({ attemptId: "discord-attempt", verifier: expect.stringMatching(/^[\w-]{43}$/) });
-    return Response.json(body.completionCode === "23456789ABCD"
-      ? { status: "signed-in", session: next } : { status: "confirmation-required" });
+    expect(body).toMatchObject({ attemptId: ATTEMPT_ID, verifier: expect.stringMatching(/^[\w-]{43}$/) });
+    return Response.json(body.returnTicket === RETURN_TICKET
+      ? { status: "signed-in", session: next } : { status: "pending" });
   });
   openLogin(authenticated);
   fireEvent.click(await screen.findByRole("button", { name: "使用 Discord 登录" }));
-  const code = await screen.findByLabelText("Discord 授权确认码");
-  expect(code).toHaveFocus();
-  expect(openOAuthAuthorization).toHaveBeenCalledExactlyOnceWith("discord", discordAuthorization);
-  fireEvent.change(code, { target: { value: "2345-6789-ABCD" } });
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "确认授权" })); });
-  expect(authenticated).toHaveBeenCalledExactlyOnceWith(next, "login");
+  await screen.findByText(/请在新打开的 Discord 页面完成确认/);
+  expect(openOAuthAuthorization).toHaveBeenCalledOnce();
+  await deliverOAuthReturnToOpener({ provider: "discord", attemptId: ATTEMPT_ID, returnTicket: RETURN_TICKET });
+  await waitFor(() => expect(authenticated).toHaveBeenCalledExactlyOnceWith(next, "login"));
   expect(paths).toEqual(["/auth/oauth/providers", "/auth/oauth/discord/start", "/auth/oauth/discord/finish", "/auth/oauth/discord/finish"]);
 });
 
@@ -278,7 +309,7 @@ it.each([
 });
 
 it("原生壳提供 Discord 系统浏览器授权入口", async () => {
-  vi.stubGlobal("HorosaNative", { postMessage: vi.fn() });
+  vi.stubGlobal("XuanyuNative", { postMessage: vi.fn() });
   oauthFetch(() => Response.json({ providers: ["github", "discord"], githubLinked: false, discordLinked: false }));
   openLogin();
   expect(await screen.findByRole("button", { name: "使用 GitHub 登录" })).toBeEnabled();
@@ -293,6 +324,28 @@ function emailAuthFetch(handler: (path: string, init: RequestInit) => Response |
 }
 
 const mailStatus = { enabled: true, registrationRequiresCode: true };
+
+it.each([true, false, undefined] as const)("首次设置自定义用户名时无需旧密码并提示展示用途（hasPassword=%s）", async (hasPassword) => {
+  const session = account("new-username");
+  setSession(session);
+  emailAuthFetch((path, init) => {
+    if (path.endsWith("/status")) {
+      return Response.json({ ...mailStatus, usernameEnabled: false, canManageUsername: true, hasPassword, canChangePassword: true });
+    }
+    expect(path).toBe("/auth/username");
+    expect(JSON.parse(String(init.body))).toEqual({ username: "star_walker" });
+    return Response.json({ user: { ...session.user, username: "star_walker" } });
+  });
+  render(<ProfileIdentity session={session} activeProfile={getActiveProfile()} busy={false} onLogin={vi.fn()} onLogout={vi.fn()} />);
+  fireEvent.click(await screen.findByRole("button", { name: "设置用户名" }));
+  const dialog = within(screen.getByRole("dialog", { name: "设置用户名" }));
+  expect(dialog.getByText(/设置专属的自定义用户名/)).toBeVisible();
+  expect(dialog.queryByLabelText("当前账号密码")).toBeNull();
+  fireEvent.change(dialog.getByLabelText("用户名", { exact: true }), { target: { value: "star_walker" } });
+  fireEvent.click(dialog.getByRole("button", { name: "确认设置用户名" }));
+  expect(await screen.findByText("自定义用户名 @star_walker 已保存。")).toBeVisible();
+  expect(getSession()?.user.username).toBe("star_walker");
+});
 
 it("邮箱验证码登录使用匿名请求，支持粘贴验证码并按发送回执限制重发", async () => {
   const authenticated = vi.fn();
@@ -400,7 +453,7 @@ it("需要验证的注册提交昵称和验证码并登录", async () => {
   });
   render(<AuthModal auth="register" onClose={vi.fn()} onAuthenticated={authenticated} onToggleMode={vi.fn()} />);
   const code = await screen.findByLabelText("邮箱验证码");
-  fireEvent.change(screen.getByLabelText("昵称"), { target: { value: "新用户" } });
+  fireEvent.change(screen.getByLabelText("昵称（选填）"), { target: { value: "新用户" } });
   fireEvent.change(screen.getByLabelText("邮箱", { exact: true }), { target: { value: "new-account@example.test" } });
   fireEvent.change(screen.getByLabelText("密码", { exact: true }), { target: { value: "synthetic-password" } });
   fireEvent.change(screen.getByLabelText("确认密码"), { target: { value: "synthetic-password" } });
@@ -453,7 +506,7 @@ it("LINUX DO 验证邮箱之前可切换到已有账号登录，已填地址随�
   fireEvent.click(await screen.findByRole("button", { name: "使用 LINUX DO 登录" }));
   const verify = await screen.findByRole("button", { name: "验证邮箱并登录" });
   const existing = screen.getByRole("button", { name: "已有账号？去登录" });
-  expect(screen.getByText("登录后可在「我的」绑定 LINUX DO。")).toBeVisible();
+  expect(screen.getByText("登录后可在「档案」中绑定 LINUX DO。")).toBeVisible();
   fireEvent.change(screen.getByRole("textbox", { name: "邮箱" }), { target: { value: "prior@example.test" } });
   fireEvent.click(existing);
   expect(verify).not.toBeInTheDocument();
@@ -487,30 +540,36 @@ it("注册窗口也可以通过受支持的第三方授权直接创建会话", a
   expect(mailRequest).not.toHaveBeenCalled();
 });
 
-it("运行方允许免邮箱注册时，LINUX DO 授权后可直接登录", async () => {
+it("第三方未返回已验证邮箱时强制通过邮箱验证码绑定，不提供免邮箱跳过入口", async () => {
   const authenticated = vi.fn();
-  const next = account("linux-do-only");
-  next.user.email = "";
+  const next = account("gh-bound");
   const finish = vi.fn();
-  const mail = vi.fn();
   oauthFetch((path, init) => {
-    if (path.endsWith("/providers")) return Response.json({ providers: ["linuxdo"], githubLinked: false, oauthBrowserOrigin: window.location.origin });
-    if (path.endsWith("/start")) return Response.json({ attemptId: "mailbox-optional", expiresIn: 300, authorizationUrl: linuxDoAuthorizationUrl });
+    if (path.endsWith("/providers")) return Response.json({ providers: ["github"], githubLinked: false, oauthBrowserOrigin: window.location.origin });
+    if (path.endsWith("/start")) return Response.json({ attemptId: "gh-missing-email", expiresIn: 300, authorizationUrl });
     const body = JSON.parse(String(init.body));
     finish(body);
-    return body.continueWithoutEmail ? Response.json({ status: "signed-in", session: next }) :
-      Response.json({ status: "email-verification-required", emailOptional: true });
+    return body.emailRegistration ? Response.json({ status: "signed-in", session: next }) :
+      Response.json({ status: "email-verification-required" });
   }, undefined, (path) => {
     if (path.endsWith("/status")) return Response.json(mailStatus);
-    mail(path);
+    if (path.endsWith("/code")) return Response.json({ expiresIn: 600, retryAfter: 60 });
     return new Response(null, { status: 503 });
   });
   openLogin(authenticated);
-  fireEvent.click(await screen.findByRole("button", { name: "使用 LINUX DO 登录" }));
-  fireEvent.click(await screen.findByRole("button", { name: "直接登录" }));
+  fireEvent.click(await screen.findByRole("button", { name: "使用 GitHub 登录" }));
+  expect(await screen.findByRole("heading", { name: "GitHub 绑定邮箱" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "直接登录" })).toBeNull();
+  const oauthEmailInput = screen.getAllByLabelText("邮箱", { exact: true }).find((el) => !el.closest("[hidden]"))!;
+  fireEvent.change(oauthEmailInput, { target: { value: "gh-new@example.test" } });
+  fireEvent.click(screen.getByRole("button", { name: "发送验证码" }));
+  await screen.findByRole("status");
+  fireEvent.change(screen.getByLabelText("邮箱验证码"), { target: { value: "654321" } });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "验证邮箱并登录" })); });
   await waitFor(() => expect(authenticated).toHaveBeenCalledExactlyOnceWith(next, "login"));
-  expect(finish).toHaveBeenLastCalledWith(expect.objectContaining({ continueWithoutEmail: true }));
-  expect(mail).not.toHaveBeenCalled();
+  expect(finish).toHaveBeenLastCalledWith(expect.objectContaining({
+    emailRegistration: { email: "gh-new@example.test", code: "654321" },
+  }));
 });
 
 it("从我的验证旧账号并预览，明确确认后才合并云档案和登录方式", async () => {
@@ -565,7 +624,7 @@ it("注册能力发现失败后仍可根据服务器要求补填验证码", asyn
   });
   render(<AuthModal auth="register" onClose={vi.fn()} onAuthenticated={authenticated} onToggleMode={vi.fn()} />);
   fireEvent.change(screen.getByLabelText("邮箱", { exact: true }), { target: { value: "registration-recovery@example.test" } });
-  fireEvent.change(screen.getByLabelText("昵称"), { target: { value: "新用户" } });
+  fireEvent.change(screen.getByLabelText("昵称（选填）"), { target: { value: "新用户" } });
   fireEvent.change(screen.getByLabelText("密码", { exact: true }), { target: { value: "synthetic-password" } });
   fireEvent.change(screen.getByLabelText("确认密码"), { target: { value: "synthetic-password" } });
   fireEvent.click(screen.getByRole("button", { name: "注册并登录" }));
@@ -624,7 +683,7 @@ it.each(["login", "register"] as const)("旧版账号服务可继续使用密码
   fireEvent.change(screen.getByLabelText("邮箱", { exact: true }), { target: { value: "legacy@example.test" } });
   fireEvent.change(screen.getByLabelText("密码", { exact: true }), { target: { value: "synthetic-password" } });
   if (mode === "register") {
-    fireEvent.change(screen.getByLabelText("昵称"), { target: { value: "旧版账户" } });
+    fireEvent.change(screen.getByLabelText("昵称（选填）"), { target: { value: "旧版账户" } });
     fireEvent.change(screen.getByLabelText("确认密码"), { target: { value: "synthetic-password" } });
   }
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: mode === "register" ? "注册并登录" : "登录" })); });
@@ -762,7 +821,7 @@ it("GitHub 拒绝打开后保留弹窗，且关闭时丢弃进行中的授权", 
       providerReads++;
       return Response.json({ providers: ["github"], githubLinked: false });
     }
-    if (path.endsWith("/start")) return Response.json({ attemptId: "synthetic", authorizationUrl, expiresIn: 300 });
+    if (path.endsWith("/start")) return Response.json({ attemptId: ATTEMPT_ID, authorizationUrl, expiresIn: 300 });
     finishSignal = init.signal;
     return new Promise<Response>((resolve) => { deliverFinish = resolve; });
   });
@@ -770,12 +829,12 @@ it("GitHub 拒绝打开后保留弹窗，且关闭时丢弃进行中的授权", 
   const login = openLogin(authenticated);
   fireEvent.click(await screen.findByRole("button", { name: "使用 GitHub 登录" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("无法打开浏览器");
-  expect(openOAuthAuthorization).toHaveBeenCalledExactlyOnceWith("github", authorizationUrl);
+  expect(openOAuthAuthorization).toHaveBeenCalledOnce();
   expect(finishSignal).toBeUndefined();
   expect(providerReads).toBe(1);
 
-  fireEvent.click(screen.getByRole("button", { name: "重试打开浏览器" }));
-  await screen.findByText(/请在浏览器完成授权/);
+  fireEvent.click(screen.getByRole("button", { name: "重试打开授权页" }));
+  await screen.findByText(/请在新打开的 GitHub 页面完成确认/);
   expect(finishSignal?.aborted).toBe(false);
   login.unmount();
   await act(async () => deliverFinish(Response.json({ status: "signed-in", session: account("A") })));
@@ -784,14 +843,14 @@ it("GitHub 拒绝打开后保留弹窗，且关闭时丢弃进行中的授权", 
 });
 
 it("点击 GitHub 图标按钮即保留标签页，并在账号服务响应后直接跳转", async () => {
-  const tab = { closed: false, location: { href: "about:blank" }, close: vi.fn() } as unknown as Window;
+  const tab = createFakeTab();
   launch.reserveOAuthAuthorizationTab.mockReturnValue(tab);
   let deliverStart!: (value: Response) => void;
   const started = new Promise<Response>(resolve => { deliverStart = resolve; });
   oauthFetch(path => {
     if (path.endsWith("/providers")) return Response.json({ providers: ["github"], githubLinked: false });
     if (path.endsWith("/start")) return started;
-    return Response.json({ status: "confirmation-required" });
+    return Response.json({ status: "pending" });
   });
   openLogin();
   const button = await screen.findByRole("button", { name: "使用 GitHub 登录" });
@@ -799,12 +858,13 @@ it("点击 GitHub 图标按钮即保留标签页，并在账号服务响应后�
   fireEvent.click(button);
   expect(launch.reserveOAuthAuthorizationTab).toHaveBeenCalledOnce();
   expect(openOAuthAuthorization).not.toHaveBeenCalled();
-  await act(async () => deliverStart(Response.json({ attemptId: "synthetic", authorizationUrl, expiresIn: 300 })));
+  await act(async () => deliverStart(Response.json({ attemptId: ATTEMPT_ID, authorizationUrl, expiresIn: 300 })));
   expect(openOAuthAuthorization).toHaveBeenCalledExactlyOnceWith("github", authorizationUrl, tab);
-  expect(screen.getByLabelText("GitHub 授权确认码")).toHaveFocus();
+  expect(screen.getByRole("status")).toHaveFocus();
+  expect(screen.queryByLabelText(/确认码/)).toBeNull();
 });
 
-it("GitHub 在等待确认码时停止轮询，原授权按时到期", async () => {
+it("GitHub 授权在持续 pending 时按时到期并停止轮询", async () => {
   let markStart!: () => void;
   const starting = new Promise<void>((resolve) => { markStart = resolve; });
   let finishes = 0;
@@ -814,88 +874,86 @@ it("GitHub 在等待确认码时停止轮询，原授权按时到期", async () 
     if (path.endsWith("/providers")) return Response.json({ providers: ["github"], githubLinked: false });
     if (path.endsWith("/start")) {
       markStart();
-      return Response.json({ attemptId: "synthetic", authorizationUrl, expiresIn: 8 });
+      return Response.json({ attemptId: ATTEMPT_ID, authorizationUrl, expiresIn: 5 });
     }
     finishes++;
     if (finishes === 1) markFirstPoll();
-    return Response.json({ status: finishes === 1 ? "pending" : "confirmation-required" });
+    return Response.json({ status: "pending" });
   });
   openLogin();
   const start = await screen.findByRole("button", { name: "使用 GitHub 登录" });
   vi.useFakeTimers();
   await act(async () => { fireEvent.click(start); await starting; await firstPoll; });
   expect(finishes).toBe(1);
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "再次打开浏览器" })); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "再次打开授权页" })); });
   await act(async () => { await vi.advanceTimersByTimeAsync(2499); });
   expect(finishes).toBe(1);
   await act(async () => { await vi.advanceTimersByTimeAsync(1); });
   expect(finishes).toBe(2);
-  expect(screen.getByLabelText("GitHub 授权确认码")).toHaveFocus();
+  expect(screen.queryByLabelText(/确认码/)).toBeNull();
   await act(async () => { await vi.advanceTimersByTimeAsync(2500); });
-  expect(finishes).toBe(2);
-  expect(screen.getByLabelText("GitHub 授权确认码")).toBeVisible();
-  await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
   expect(screen.getByRole("alert")).toHaveTextContent("授权已过期");
   expect(screen.getByRole("button", { name: "使用 GitHub 登录" })).toHaveFocus();
   await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
   expect(finishes).toBe(2);
 });
 
-it("GitHub 轮询回执在提交确认码之前不能登录", async () => {
-  const authenticated = vi.fn();
-  oauthFetch((path) => {
+it("弹窗拦截时自动写入 sessionStorage 并触发同页跳转", async () => {
+  launch.reserveOAuthAuthorizationTab.mockReturnValue(null);
+  launch.navigateSameTabOAuthAuthorization.mockReturnValue(true);
+  oauthFetch((path, init) => {
     if (path.endsWith("/providers")) return Response.json({ providers: ["github"], githubLinked: false });
-    if (path.endsWith("/start")) return Response.json({ attemptId: "synthetic", authorizationUrl, expiresIn: 300 });
-    return Response.json({ status: "signed-in", session: account("A") });
+    if (path.endsWith("/start")) {
+      expect(JSON.parse(String(init.body))).toMatchObject({ intent: "login", webReturnUrl: `${window.location.origin}/` });
+      return Response.json({ attemptId: ATTEMPT_ID, authorizationUrl, expiresIn: 300 });
+    }
+    throw new Error("should not poll when redirecting same tab");
   });
-  openLogin(authenticated);
+  openLogin();
   fireEvent.click(await screen.findByRole("button", { name: "使用 GitHub 登录" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("GitHub 授权失败");
-  expect(authenticated).not.toHaveBeenCalled();
-  expect(getSession()).toBeNull();
+  await waitFor(() => expect(launch.navigateSameTabOAuthAuthorization).toHaveBeenCalledExactlyOnceWith("github", authorizationUrl));
+  const stored = JSON.parse(window.sessionStorage.getItem("xuanyu_oauth_pending_v1") ?? "null");
+  expect(stored).toMatchObject({ provider: "github", intent: "login", attemptId: ATTEMPT_ID });
 });
 
 it("第三方首次注册使用临时邮箱时提示改用常用邮箱", async () => {
   const authenticated = vi.fn();
   oauthFetch((path, init) => {
     if (path.endsWith("/providers")) return Response.json({ providers: ["github"], githubLinked: false });
-    if (path.endsWith("/start")) return Response.json({ attemptId: "synthetic", authorizationUrl, expiresIn: 300 });
-    if (!JSON.parse(String(init.body)).completionCode) return Response.json({ status: "confirmation-required" });
+    if (path.endsWith("/start")) return Response.json({ attemptId: ATTEMPT_ID, authorizationUrl, expiresIn: 300 });
+    if (!JSON.parse(String(init.body)).returnTicket) return Response.json({ status: "pending" });
     return Response.json({ code: "EMAIL_DISPOSABLE", message: "暂不支持临时邮箱，请换用常用邮箱。" }, { status: 400 });
   });
   openLogin(authenticated);
   fireEvent.click(await screen.findByRole("button", { name: "使用 GitHub 登录" }));
-  fireEvent.change(await screen.findByLabelText("GitHub 授权确认码"), { target: { value: "ABCD-EFGH-JK23" } });
-  fireEvent.click(screen.getByRole("button", { name: "确认授权" }));
+  await screen.findByText(/请在新打开的 GitHub 页面完成确认/);
+  await deliverOAuthReturnToOpener({ provider: "github", attemptId: ATTEMPT_ID, returnTicket: RETURN_TICKET });
   expect(await screen.findByRole("alert")).toHaveTextContent("请先用常用邮箱注册玄语，再在「我的」中绑定 GitHub");
   expect(authenticated).not.toHaveBeenCalled();
 });
 
-it("取消 GitHub 确认码提交后忽略迟到的登录回执", async () => {
+it("取消 GitHub 授权后忽略迟到的登录回执", async () => {
   const authenticated = vi.fn();
   let deliver!: (value: Response) => void;
-  let confirmationSignal: AbortSignal | null | undefined;
+  let finishSignal: AbortSignal | null | undefined;
   oauthFetch((path, init) => {
     if (path.endsWith("/providers")) return Response.json({ providers: ["github"], githubLinked: false });
-    if (path.endsWith("/start")) return Response.json({ attemptId: "synthetic", authorizationUrl, expiresIn: 300 });
-    if (!JSON.parse(String(init.body)).completionCode) return Response.json({ status: "confirmation-required" });
-    confirmationSignal = init.signal;
+    if (path.endsWith("/start")) return Response.json({ attemptId: ATTEMPT_ID, authorizationUrl, expiresIn: 300 });
+    finishSignal = init.signal;
     return new Promise<Response>((resolve) => { deliver = resolve; });
   });
   openLogin(authenticated);
   fireEvent.click(await screen.findByRole("button", { name: "使用 GitHub 登录" }));
-  fireEvent.change(await screen.findByLabelText("GitHub 授权确认码"), { target: { value: "ABCD-EFGH-JK23" } });
-  fireEvent.click(screen.getByRole("button", { name: "确认授权" }));
-  expect(screen.getByRole("button", { name: "正在确认…" })).toBeDisabled();
-  expect(confirmationSignal?.aborted).toBe(false);
+  await screen.findByText(/请在新打开的 GitHub 页面完成确认/);
+  expect(finishSignal?.aborted).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "取消授权" }));
   await act(async () => deliver(Response.json({ status: "signed-in", session: account("A") })));
-  expect(confirmationSignal?.aborted).toBe(true);
+  expect(finishSignal?.aborted).toBe(true);
   expect(screen.getByRole("button", { name: "使用 GitHub 登录" })).toHaveFocus();
   expect(authenticated).not.toHaveBeenCalled();
 });
 
-it("GitHub 绑定需确认当前密码并保留正在使用的会话", async () => {
+it("GitHub 绑定需确认当前密码并在同源回传后自动完成，保留当前会话", async () => {
   const session = account("A");
   setSession(session);
   const sent: string[] = [];
@@ -906,14 +964,22 @@ it("GitHub 绑定需确认当前密码并保留正在使用的会话", async () 
     if (path.endsWith("/providers")) return Response.json({ providers: ["github"], githubLinked: false });
     sent.push(path);
     if (path.endsWith("/start")) {
-      expect(JSON.parse(String(init.body))).toEqual({ intent: "link", password: "synthetic-password", challenge: expect.any(String) });
+      expect(JSON.parse(String(init.body))).toEqual({
+        intent: "link",
+        password: "synthetic-password",
+        challenge: expect.any(String),
+        webReturnUrl: `${window.location.origin}/`,
+      });
       if (sent.length === 1) return Response.json({ code: "OAUTH_LINK_PASSWORD_INVALID" }, { status: 403 });
-      return Response.json({ attemptId: "synthetic", authorizationUrl, expiresIn: 300 });
+      return Response.json({ attemptId: ATTEMPT_ID, authorizationUrl, expiresIn: 300 });
     }
     const proof = JSON.parse(String(init.body));
-    expect(proof).toEqual({ attemptId: "synthetic", verifier: expect.stringMatching(/^[\w-]{43}$/),
-      ...(sent.length === 3 ? {} : { completionCode: "ABCDEFGHJK23" }) });
-    if (sent.length === 3) return Response.json({ status: "confirmation-required" });
+    expect(proof).toEqual({
+      attemptId: ATTEMPT_ID,
+      verifier: expect.stringMatching(/^[\w-]{43}$/),
+      ...(proof.returnTicket ? { returnTicket: RETURN_TICKET } : {}),
+    });
+    if (!proof.returnTicket) return Response.json({ status: "pending" });
     linked = true;
     return Response.json({ status: "linked" });
   }, init => {
@@ -936,10 +1002,10 @@ it("GitHub 绑定需确认当前密码并保留正在使用的会话", async () 
   expect(getSession()).toEqual(session);
   fireEvent.change(form.getByLabelText("当前账号密码"), { target: { value: "synthetic-password" } });
   fireEvent.click(form.getByRole("button", { name: "确认绑定" }));
-  const code = await form.findByLabelText("GitHub 授权确认码");
+  await form.findByText(/请在新打开的 GitHub 页面完成确认/);
+  expect(form.queryByLabelText(/确认码/)).toBeNull();
   expect(screen.queryByText("GitHub 已绑定")).toBeNull();
-  fireEvent.change(code, { target: { value: "ABCD-EFGH-JK23" } });
-  fireEvent.click(form.getByRole("button", { name: "确认授权" }));
+  await deliverOAuthReturnToOpener({ provider: "github", attemptId: ATTEMPT_ID, returnTicket: RETURN_TICKET });
   expect(await screen.findByText("GitHub 已绑定")).toHaveFocus();
   await waitFor(() => expect(avatar.querySelector("img")).toHaveAttribute("src", avatarUrl));
   expect(getSession()).toEqual(session);
@@ -957,10 +1023,10 @@ it("切换账号立即取消原 GitHub 绑定，忽略迟到的回执", async ()
     const token = new Headers(init.headers).get("Authorization");
     if (path.endsWith("/providers")) return Response.json({ providers: ["github"], githubLinked: false });
     expect(token).toBe(`Bearer ${first.accessToken}`);
-    if (path.endsWith("/start")) return Response.json({ attemptId: "synthetic", authorizationUrl, expiresIn: 300 });
+    if (path.endsWith("/start")) return Response.json({ attemptId: ATTEMPT_ID, authorizationUrl, expiresIn: 300 });
     const proof = JSON.parse(String(init.body));
-    if (!proof.completionCode) return Response.json({ status: "confirmation-required" });
-    expect(proof.completionCode).toBe("ABCDEFGHJK23");
+    if (!proof.returnTicket) return Response.json({ status: "pending" });
+    expect(proof.returnTicket).toBe(RETURN_TICKET);
     finishSignal = init.signal;
     return new Promise<Response>((resolve) => { deliverFinish = resolve; });
   });
@@ -970,13 +1036,80 @@ it("切换账号立即取消原 GitHub 绑定，忽略迟到的回执", async ()
   const form = within(await screen.findByRole("dialog", { name: "绑定 GitHub" }));
   fireEvent.change(form.getByLabelText("当前账号密码"), { target: { value: "synthetic-password" } });
   fireEvent.click(form.getByRole("button", { name: "确认绑定" }));
-  fireEvent.change(await form.findByLabelText("GitHub 授权确认码"), { target: { value: "ABCD-EFGH-JK23" } });
-  await act(async () => { fireEvent.click(form.getByRole("button", { name: "确认授权" })); });
-  expect(finishSignal?.aborted).toBe(false);
+  await form.findByText(/请在新打开的 GitHub 页面完成确认/);
+  await deliverOAuthReturnToOpener({ provider: "github", attemptId: ATTEMPT_ID, returnTicket: RETURN_TICKET });
+  await waitFor(() => expect(finishSignal?.aborted).toBe(false));
   act(() => { setSession(next); view.rerender(<ProfileIdentity {...props} session={next} />); });
   await act(async () => deliverFinish(Response.json({ status: "linked" })));
   expect(finishSignal?.aborted).toBe(true);
   expect(screen.queryByRole("dialog", { name: "绑定 GitHub" })).toBeNull();
   expect(screen.queryByText("GitHub 已绑定")).toBeNull();
   expect(getSession()).toEqual(next);
+});
+
+it("仅通过邮箱注册与登录（昵称选填），并在个人页展示 8 位用户 ID 与自定义用户名管理", async () => {
+  const authenticated = vi.fn();
+  const created = account("48291036");
+  created.user.id = "48291036";
+  created.user.email = "star@example.test";
+  created.user.username = "star_walker";
+  created.user.displayName = "观星客";
+  const calls: Array<[string, unknown]> = [];
+  emailAuthFetch((path, init) => {
+    if (path.endsWith("/status")) {
+      return Response.json({
+        enabled: false,
+        registrationRequiresCode: false,
+        usernameEnabled: false,
+        hasPassword: true,
+        canChangePassword: true,
+        canChangeEmail: false,
+        canManageUsername: true,
+      });
+    }
+    const body = init.body ? JSON.parse(String(init.body)) : undefined;
+    calls.push([path, body]);
+    if (path === "/auth/register") return Response.json(created);
+    if (path === "/auth/login") return Response.json(created);
+    if (path === "/auth/username") {
+      return Response.json({ user: { ...created.user, username: (body as { username: string }).username } });
+    }
+    return Response.json({ ok: true });
+  });
+
+  // 1. Register mode is email-only (no username tab) and displayName is optional.
+  const regView = render(<AuthModal auth="register" onClose={vi.fn()} onAuthenticated={authenticated} onToggleMode={vi.fn()} />);
+  expect(await screen.findByLabelText("邮箱", { exact: true })).toBeVisible();
+  expect(screen.queryByRole("tab", { name: "用户名注册" })).toBeNull();
+  fireEvent.change(screen.getByLabelText("邮箱", { exact: true }), { target: { value: "star@example.test" } });
+  fireEvent.change(screen.getByLabelText("密码", { exact: true }), { target: { value: "synthetic-password" } });
+  fireEvent.change(screen.getByLabelText("确认密码"), { target: { value: "synthetic-password" } });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "注册并登录" })); });
+  expect(calls[0]).toEqual(["/auth/register", { email: "star@example.test", password: "synthetic-password" }]);
+  expect(authenticated).toHaveBeenCalledExactlyOnceWith(created, "register");
+  regView.unmount();
+
+  // 2. Login mode is email-only.
+  const loginView = render(<AuthModal auth="login" onClose={vi.fn()} onAuthenticated={authenticated} onToggleMode={vi.fn()} />);
+  const emailInput = await screen.findByLabelText("邮箱", { exact: true });
+  expect(screen.queryByLabelText("用户名或邮箱")).toBeNull();
+  fireEvent.change(emailInput, { target: { value: "star@example.test" } });
+  fireEvent.change(screen.getByLabelText("密码", { exact: true }), { target: { value: "synthetic-password" } });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "登录" })); });
+  expect(calls[1]).toEqual(["/auth/login", { email: "star@example.test", password: "synthetic-password" }]);
+  loginView.unmount();
+
+  // 3. Profile displays 8-digit user ID and custom @username management even when usernameEnabled=false.
+  setSession(created);
+  render(<ProfileIdentity session={created} activeProfile={getActiveProfile()} busy={false} onLogin={vi.fn()} onLogout={vi.fn()} />);
+  expect(await screen.findByRole("button", { name: "修改用户名" })).toBeVisible();
+  expect(screen.getByText("ID: 48291036")).toBeVisible();
+  expect(screen.getByText("@star_walker · star@example.test")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "修改用户名" }));
+  const dlg = within(screen.getByRole("dialog", { name: "修改用户名" }));
+  fireEvent.change(dlg.getByLabelText("新用户名"), { target: { value: "nova_walker" } });
+  fireEvent.change(dlg.getByLabelText("当前账号密码"), { target: { value: "synthetic-password" } });
+  await act(async () => { fireEvent.click(dlg.getByRole("button", { name: "确认修改用户名" })); });
+  expect(calls[2]).toEqual(["/auth/username", { username: "nova_walker", currentPassword: "synthetic-password" }]);
+  expect(getSession()?.user.username).toBe("nova_walker");
 });

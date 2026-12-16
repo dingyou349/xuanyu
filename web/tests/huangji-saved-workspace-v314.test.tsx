@@ -1,13 +1,13 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { IDBFactory } from 'fake-indexeddb';
-import { WangJiBoard } from '../src/renderers/mundane/WangJiBoard';
+import { WangJiBoard } from '../src/renderers/divination/WangJiBoard';
 import * as snapshots from '../src/ai/techniqueSnapshots';
 import { sourceSignature } from '../src/ai/sourceIdentity';
 import { createCaseTechniqueCache, prepareCaseTechniqueResults } from '../src/ai/caseTechniqueComputation';
 import { buildAiExportDocument } from '../src/platform/aiExport';
 import oracle from './fixtures/ai-huangji-mount-v3132-oracle.json';
-const base = process.env.HOROSA_MOUNT_TEST_URL;
+const base = process.env.XUANYU_MOUNT_TEST_URL;
 let liveSelected: any;
 
 function source(id = 'selected', live = false) {
@@ -28,7 +28,7 @@ async function ready() {
 beforeEach(() => { localStorage.clear(); snapshots.__resetTechniqueSnapshots(); });
 beforeAll(async () => {
   if (!base) return;
-  window.HOROSA_API_BASE_URL = base;
+  window.XUANYU_API_BASE_URL = base;
   const { calculateChartNative } = await import('../src/platform/tauriBridge');
   const chart = source().chart;
   const { classicSectionIndex: _, ...options } = chart.params.options;
@@ -37,7 +37,7 @@ beforeAll(async () => {
   expect(liveSelected.raw).toBeTruthy();
 }, 120_000);
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
-afterAll(() => { delete window.HOROSA_API_BASE_URL; });
+afterAll(() => { delete window.XUANYU_API_BASE_URL; });
 
 describe('3.14 皇极事盘完整工作台', () => {
   it.runIf(Boolean(base))('saves the selected chapter, catalog and information tab with the actual native reading', async () => {
@@ -84,13 +84,13 @@ describe('3.14 皇极事盘完整工作台', () => {
     const { AIPanel } = await import('../src/AIPanel');
     const { chart, item } = source(); const network = vi.spyOn(globalThis, 'fetch');
     render(<AIPanel currentChart={chart} />);
-    const toolbar = screen.getByRole('region', { name: '案例与技法选择' });
-    await waitFor(() => expect(within(toolbar).getAllByRole('button', { name: /^移除技法 / })).toHaveLength(1));
-    fireEvent.click(within(toolbar).getByRole('button', { name: '挂载设置 (1)' }));
-    const sheet = await screen.findByRole('dialog', { name: '挂载设置' });
-    const preview = within(sheet).getByRole('region', { name: '本轮挂载上下文预览' });
-    await waitFor(() => expect(preview).toHaveTextContent(item.expected.slice(0, 90).replace(/\s+/g, ' ')), { timeout: 20_000 });
-    expect(preview).not.toHaveTextContent('未提供：');
+    expect(screen.getByRole('region', { name: '灵枢智能体中枢' })).toBeInTheDocument();
+    const previewCard = screen.getByTestId('ai-send-context-preview');
+    await waitFor(() => expect(previewCard).toHaveTextContent(/命盘 \/ 技法 \d+ 字/), { timeout: 20_000 });
+    fireEvent.click(within(previewCard).getByRole('button', { name: '详情' }));
+    const sysPreview = await screen.findByTestId('ai-send-system-preview');
+    await waitFor(() => expect(sysPreview).toHaveTextContent(item.expected.slice(0, 90).replace(/\s+/g, ' ')), { timeout: 20_000 });
+    expect(sysPreview).not.toHaveTextContent('未提供：');
     expect(network.mock.calls.some(([url]) => /\/ai\/chat|\/chat\/completions/.test(String(url)))).toBe(false);
   }, 40_000);
 

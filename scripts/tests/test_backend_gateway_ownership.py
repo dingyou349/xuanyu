@@ -15,10 +15,10 @@ class GatewayOwnershipTests(unittest.TestCase):
         script = str(SCRIPT).replace("'", "''")
         code = f"""
           $ErrorActionPreference='Stop'; . '{script}'
-          $workspace='C:\\work\\horosa-mobile'
-          $event='Global\\HorosaOwned-0123456789abcdef0123456789abcdef-stop'
+          $workspace='C:\\work\\xuanyu'
+          $event='Global\\XuanyuOwned-0123456789abcdef0123456789abcdef-stop'
           $record=[pscustomobject]@{{name='backend-gateway';pid=741;exe='C:\\tools\\python.exe';startedAt='2026-11-08T12:00:00Z';stopEvent=$event;port=8092}}
-          $live=[pscustomobject]@{{ProcessId=741;ExecutablePath='C:\\tools\\python.exe';CreationDate=[datetime]'2026-11-08T12:00:00Z';CommandLine="python C:\\work\\horosa-mobile\\scripts\\run-owned.py $event -- node C:\\work\\horosa-mobile\\backend\\gateway\\main.mjs"}}
+          $live=[pscustomobject]@{{ProcessId=741;ExecutablePath='C:\\tools\\python.exe';CreationDate=[datetime]'2026-11-08T12:00:00Z';CommandLine="python C:\\work\\xuanyu\\scripts\\run-owned.py $event -- node C:\\work\\xuanyu\\backend\\gateway\\main.mjs"}}
           {changes}
           if ((Test-ProcessOwnership $record $live $workspace) -eq ${str(expected).lower()}) {{ exit 0 }} else {{ exit 9 }}
         """
@@ -29,13 +29,13 @@ class GatewayOwnershipTests(unittest.TestCase):
     def test_changed_pid(self): self.verify('$live.ProcessId=742', False)
     def test_reused_pid(self): self.verify("$live.CreationDate=([datetime]'2026-11-08T12:00:00Z').AddSeconds(1)", False)
     def test_changed_executable(self): self.verify("$live.ExecutablePath='C:\\other\\python.exe'", False)
-    def test_other_workspace(self): self.verify("$live.CommandLine=$live.CommandLine.Replace('C:\\work\\horosa-mobile','C:\\work\\other')", False)
+    def test_other_workspace(self): self.verify("$live.CommandLine=$live.CommandLine.Replace('C:\\work\\xuanyu','C:\\work\\other')", False)
     def test_other_script(self): self.verify("$live.CommandLine=$live.CommandLine.Replace('backend\\gateway\\main.mjs','web\\server.js')", False)
     def test_other_stop_event(self): self.verify("$live.CommandLine=$live.CommandLine.Replace($event,'not-owned')", False)
     def test_other_service_record(self): self.verify("$record.name='web'", False)
 
     def test_standalone_start_and_stop_use_only_the_gateway_ledger(self):
-        with tempfile.TemporaryDirectory(prefix='horosa-gateway-') as temp:
+        with tempfile.TemporaryDirectory(prefix='xuanyu-gateway-') as temp:
             root = Path(temp).resolve()
             self.assertTrue(root.is_relative_to(Path(tempfile.gettempdir()).resolve()) and not root.is_symlink())
             scripts = root / 'scripts'; scripts.mkdir()
@@ -45,17 +45,17 @@ class GatewayOwnershipTests(unittest.TestCase):
             previous = data / 'owned-processes.json'; previous.write_text('{"other":"preserve"}', encoding='utf-8')
             entry = root / 'backend/gateway/main.mjs'; entry.parent.mkdir(parents=True); entry.touch()
             (scripts / 'local-processes.ps1').write_text(r'''
-function Enter-HorosaLocalLock { param($Workspace) return 'lock' }
-function Exit-HorosaLocalLock { param($Mutex) }
-function Get-HorosaProcessRecords { param($Workspace) return @() }
-function Wait-HorosaPortsReleased { param($Ports, $TimeoutSeconds) }
-function Wait-HorosaHttp { param($Url, $TimeoutSeconds) }
-function Complete-HorosaLocalHandoffs { }
-function Close-HorosaLocalHandoffs { }
-function Stop-HorosaOwnedProcesses { param($Workspace)
-  [IO.File]::WriteAllText((Join-Path $Workspace 'stopped.txt'), (Get-HorosaStatePath $Workspace)) }
-function Start-HorosaOwnedProcess { param($Workspace, $Name, $Executable, $Arguments, $WorkingDirectory, $Environment, $Supervisor, $Port)
-  @{ ledger=(Get-HorosaStatePath $Workspace); name=$Name; port=$Port; runtimePort=$Environment.HOROSA_GATEWAY_PORT;
+function Enter-XuanyuLocalLock { param($Workspace) return 'lock' }
+function Exit-XuanyuLocalLock { param($Mutex) }
+function Get-XuanyuProcessRecords { param($Workspace) return @() }
+function Wait-XuanyuPortsReleased { param($Ports, $TimeoutSeconds) }
+function Wait-XuanyuHttp { param($Url, $TimeoutSeconds) }
+function Complete-XuanyuLocalHandoffs { }
+function Close-XuanyuLocalHandoffs { }
+function Stop-XuanyuOwnedProcesses { param($Workspace)
+  [IO.File]::WriteAllText((Join-Path $Workspace 'stopped.txt'), (Get-XuanyuStatePath $Workspace)) }
+function Start-XuanyuOwnedProcess { param($Workspace, $Name, $Executable, $Arguments, $WorkingDirectory, $Environment, $Supervisor, $Port)
+  @{ ledger=(Get-XuanyuStatePath $Workspace); name=$Name; port=$Port; runtimePort=$Environment.XUANYU_GATEWAY_PORT;
      entry=$Arguments[0] } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Workspace 'observed.json') -Encoding utf8
   return @{ pid=1 }
 }

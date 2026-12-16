@@ -2,10 +2,11 @@
  * Exact re-validated source-deck Tarot reading archive.
  * Historical cached text is never displayed before recalculation with Rust.
  */
+import { readJsonStorage, writeJsonStorage } from "../shared/rendererStorage";
 import { sourceDeck, STARQUE_SPREADS, nativeEndpoint,
   type NativeStarqueRequest, type NativeStarqueResult } from "./starqueNativeContract";
 import { isEntropySeed, TAROT_ENTROPY_BYTES } from "../../platform/castRandom";
-export const STARQUE_ARCHIVE_KEY = "horosa.tarot.original.native-archive.v1";
+export const STARQUE_ARCHIVE_KEY = "xuanyu.tarot.original.native-archive.v1";
 /** Context is optional for v1 archives written before time/place was stored. */
 export interface NativeTarotContext {
   castTime:string;
@@ -13,7 +14,7 @@ export interface NativeTarotContext {
   lon:string;
   zone:string;
   cityName:string;
-  seedMode:"birth"|"manual"|"random";
+  seedMode:"birth"|"manual"|"random"|"physical";
 }
 export interface NativeTarotArchive {
   version:1;
@@ -36,27 +37,29 @@ export function parseNativeTarotArchive(raw:unknown):NativeTarotArchive {
     const c=x.context;
     if(!c || typeof c !== "object" ||
       ![c.castTime,c.lat,c.lon,c.zone,c.cityName].every(value=>typeof value==="string" && value.length<=200) ||
-      !["birth","manual","random"].includes(c.seedMode))
+      !["birth","manual","random","physical"].includes(c.seedMode))
       throw new Error("历史档案的时间地点格式无效");
   }
   const r=x.request;
   const d=sourceDeck(r.deckId);
-  if(typeof r.seed!=="string" || r.seed.length===0 ||
-    r.seed.length > (isEntropySeed(r.seed) ? 4 + 2 * TAROT_ENTROPY_BYTES : 500) ||
+  const isPhysical=Array.isArray(r.drawn) && r.drawn.length>0;
+  if((!isPhysical && (typeof r.seed!=="string" || r.seed.length===0 ||
+      r.seed.length > (isEntropySeed(r.seed) ? 4 + 2 * TAROT_ENTROPY_BYTES : 500))) ||
     !d.caps.spreads.includes(r.spreadType) || !STARQUE_SPREADS[r.spreadType] ||
     !r.settings || typeof r.settings.question!=="string" ||
     typeof r.reportOptions?.clarifier!=="boolean" ||
-    (x.result.endpoint!==nativeEndpoint(r.deckId) && !legacyReadingEndpoint(r.deckId,x.result.endpoint)) ||
+    (!isPhysical && x.result.endpoint!==nativeEndpoint(r.deckId) && !legacyReadingEndpoint(r.deckId,x.result.endpoint)) ||
+    (isPhysical && x.result.endpoint!=="tarot/physical-local") ||
     x.result.reading?.deckId!==r.deckId ||
-    x.result.reading?.seed!==r.seed ||
+    (!isPhysical && x.result.reading?.seed!==r.seed) ||
     x.result.reading?.spreadType!==r.spreadType ||
     !Array.isArray(x.result.reading?.draws))
     throw new Error("历史档案请求或报告不符合牌组契约");
   if(x.result.reportLevel==="complete-native-report" &&
     (typeof x.result.reportPreview!=="string" || !x.result.reportPreview))
-    throw new Error("历史档案缺失完整原生报告");
+    throw new Error("历史档案缺失完整报告");
   if(x.result.reportLevel==="native-reading-only" && x.result.reportPreview!==null)
-    throw new Error("历史档案错误标记未完成的原生报告");
+    throw new Error("历史档案标记状态异常");
   return x;
 }
 function legacyReadingEndpoint(deck:string,endpoint:string) {
@@ -87,22 +90,21 @@ export function compareNativeTarotArchive(a:NativeTarotArchive,b:NativeStarqueRe
     : comparableLegacyReport(b.reportPreview)===comparableLegacyReport(a.result.reportPreview));
   if(!readingMatches || !reportMatches || (!legacyOnly &&
     (b.endpoint!==a.result.endpoint || b.reportLevel!==a.result.reportLevel))) {
-    throw new Error("历史档案与 Rust 重新推算结果不一致，已拒绝展示");
+    throw new Error("历史记录校验异常，无法打开旧报告");
   }
 }
 export function saveNativeTarotArchive(r:NativeStarqueRequest,result:NativeStarqueResult,
   context?:NativeTarotContext,cardStyle?:NativeTarotArchive["cardStyle"]) {
-  const data=parseNativeTarotArchive({
+  writeJsonStorage(STARQUE_ARCHIVE_KEY, parseNativeTarotArchive({
     version:1,formatRevision:2,savedAt:new Date().toISOString(),request:r,result,context,cardStyle,
-  });
-  localStorage.setItem(STARQUE_ARCHIVE_KEY,JSON.stringify(data));
+  }));
 }
 export function loadNativeTarotArchive():NativeTarotArchive {
-  const raw=localStorage.getItem(STARQUE_ARCHIVE_KEY);
-  if(!raw) throw new Error("没有保存过的全系塔罗本机档案");
-  try {return parseNativeTarotArchive(JSON.parse(raw));}
+  const parsed=readJsonStorage<unknown>(STARQUE_ARCHIVE_KEY, null);
+  if(parsed === null) throw new Error("没有保存过的全系塔罗本机档案");
+  try {return parseNativeTarotArchive(parsed);}
   catch(e) {throw e instanceof Error?e:new Error("塔罗档案损坏");}
 }
-export function deleteNativeTarotArchive() {
+function deleteNativeTarotArchive() {
   localStorage.removeItem(STARQUE_ARCHIVE_KEY);
 }

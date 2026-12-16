@@ -3,7 +3,6 @@ import React from "react";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import XuanShiFigures from "../src/xuanshi/XuanShiFigures";
 import * as dataService from "../src/xuanshi/dataService";
-import { chooseSelectOption } from "./helpers/select";
 
 const mockFigureDetail: dataService.FigureItem = {
   id: 3,
@@ -285,11 +284,12 @@ describe("XuanShiFigures (人物列传 1:1 星阙端还原)", () => {
   it("朝代筛选与人物卡片向键盘暴露状态和详情入口", async () => {
     render(<XuanShiFigures onImportProfile={vi.fn()} />);
     expect(screen.getByRole("textbox", { name: "搜索人物" })).toBeInTheDocument();
-    const filter = screen.getByRole("combobox", { name: "人物朝代" });
     await screen.findByRole("button", { name: "郭璞" });
-    chooseSelectOption("人物朝代", "东晋 (1)");
+    const dynastyGroup = screen.getByRole("group", { name: "人物朝代" });
+    const dongjinBtn = within(dynastyGroup).getByRole("button", { name: /东晋/ });
+    fireEvent.click(dongjinBtn);
     await waitFor(() => expect(dataService.fetchFigures).toHaveBeenLastCalledWith(expect.objectContaining({ dynasty: "东晋" })));
-    expect(filter).toHaveTextContent("东晋");
+    expect(dongjinBtn).toHaveAttribute("aria-pressed", "true");
     const entry = await screen.findByRole("button", { name: "郭璞" });
     entry.focus();
     expect(entry).toHaveFocus();
@@ -303,6 +303,6 @@ describe("XuanShiFigures (人物列传 1:1 星阙端还原)", () => {
     expect(screen.getByRole("heading", { name: "郭璞预言王敦兵败必祸及自身" })).toHaveFocus();
     fireEvent.click(screen.getByRole("button", { name: "返回列传" }));
     expect(await screen.findByRole("button", { name: "郭璞" })).toHaveFocus();
-    expect(screen.getByRole("combobox", { name: "人物朝代" })).toHaveTextContent("东晋");
+    expect(within(screen.getByRole("group", { name: "人物朝代" })).getByRole("button", { name: /东晋/ })).toHaveAttribute("aria-pressed", "true");
   });
 });

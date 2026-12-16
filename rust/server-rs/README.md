@@ -1,20 +1,24 @@
-# horosa-server（Rust BFF 骨架）
+# xuanyu-server 兼容入口
+
+本 crate 保留旧的启动入口和兼容测试，当前实现由 [xuanyu-service](../xuanyu-service/) 提供。日常启动、打包与接口入口见[后端说明](../../backend/README.md)。
+
+> **历史记录。** 下文描述早期 Rust BFF 阶段。
 
 后端全栈 Rust 化的入口（见 `docs/architecture/2026-10-19-rust-fullstack-migration.md`）。
 
 ## 现状（阶段 A/B）
 
-- `axum` HTTP 服务，监听 `HOROSA_RUST_ADDR`（默认 `127.0.0.1:8090`）；
+- `axum` HTTP 服务，监听 `XUANYU_RUST_ADDR`（默认 `127.0.0.1:8090`）；
   完整读取 Content-Length/chunked 请求体，8MiB 上限（对齐 Spring `Limits.JSON_BYTES`）→ 413，
-  坏 JSON → 400 `BAD_REQUEST`；CORS 显式来源白名单（`HOROSA_CORS_ORIGINS`，默认
+  坏 JSON → 400 `BAD_REQUEST`；CORS 显式来源白名单（`XUANYU_CORS_ORIGINS`，默认
   `http://127.0.0.1:5173`、`http://localhost:5173`、`https://appassets.androidplatform.net`、
-  `https://horosa.local`，永不允许 `*`/`null`；methods GET/POST/PATCH/DELETE/OPTIONS，
+  `https://xuanyu.local`，永不允许 `*`/`null`；methods GET/POST/PATCH/DELETE/OPTIONS，
   headers Authorization/Content-Type，max-age 600，无 credentials）；
 - 已实现：
   - `GET /api/v1/health` → `{"status":"UP","apiVersion":"v1","coreVersion":"rust-engine","coreConfigured":true}`
   - `GET /api/v1/modules` → 46 项技法目录（与前端单一真值源
     `web/src/components/moduleForm/completeModuleDirectory.ts` 一致，
-    构建期用 `web/scripts/dump-modules.ts` 生成到 `rust/horosa-service/data/modules.json`；运行时零 Node/Java/Python）
+    构建期用 `web/scripts/dump-modules.ts` 生成到 `rust/xuanyu-service/data/modules.json`；运行时零 Node/Java/Python）
   - `POST /api/v1/charts/calculate`：
     - `kind=qimen` → 旧 `webqimensrv` 的完整契约
       `{source,engine,mode,modeLabel,dateStr,timeStr,realSunTime,jiedelta,
@@ -25,8 +29,8 @@
 
 ## SQLite 本地档案（M3）
 
-- `horosa-service` 启动时打开 `<data>/horosa.db`（默认 Windows
-  `%APPDATA%\Horosa`，可用 `HOROSA_DATA_DIR` 覆盖），WAL + 迁移 +
+- `xuanyu-service` 启动时打开 `<data>/xuanyu.db`（默认 Windows
+  `%APPDATA%\Xuanyu`，可用 `XUANYU_DATA_DIR` 覆盖），WAL + 迁移 +
   `quick_check`；失败拒绝启动。
 - 端点：`/api/v1/archives`（CRUD/回收站/版本/导入）、`/api/v1/backups/export|import`、
   `/api/v1/profiles`（GET/PUT）、`/api/v1/tags`。`/api/v1/health` 会返回
@@ -36,12 +40,12 @@
 - web dev 接 Rust：
 
 ```bash
-cargo run -p horosa-service
+cargo run -p xuanyu-service
 npm --prefix web run dev
 ```
 
 Vite 的 `/api` 默认代理 Rust 的 `127.0.0.1:8090`；前端也会直连探测该端口做
-SQLite 档案读写。需要旧 Java BFF 时设置 `HOROSA_API_TARGET=http://127.0.0.1:8088`。
+SQLite 档案读写。需要旧 Java BFF 时设置 `XUANYU_API_TARGET=http://127.0.0.1:8088`。
 
 详见 `docs/architecture/2026-10-21-m3-storage.md`。
 
@@ -50,15 +54,15 @@ SQLite 档案读写。需要旧 Java BFF 时设置 `HOROSA_API_TARGET=http://127
 ```powershell
 cd rust/server-rs
 cargo build
-$env:HOROSA_RUST_ADDR="127.0.0.1:8090"
+$env:XUANYU_RUST_ADDR="127.0.0.1:8090"
 cargo run
 ```
 
 前端 dev / preview 默认走 Rust BFF（`web/vite.config.ts` 读取
-`HOROSA_API_TARGET`，缺省 `http://127.0.0.1:8090`）；切回旧 Java BFF：
+`XUANYU_API_TARGET`，缺省 `http://127.0.0.1:8090`）；切回旧 Java BFF：
 
 ```bash
-HOROSA_API_TARGET=http://127.0.0.1:8088 npm --prefix web run dev
+XUANYU_API_TARGET=http://127.0.0.1:8088 npm --prefix web run dev
 ```
 
 技法目录在前端源变更后重新生成（仅构建期，需要 Node）：
@@ -101,7 +105,7 @@ cd web
 复跑：
 
 ```bash
-cd rust/horosa-engine
+cd rust/xuanyu-engine
 cargo test --test qimen_core_golden
 ```
 

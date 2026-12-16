@@ -120,10 +120,10 @@ pub(crate) fn normalized(params: &Value) -> Result<Value, String> {
     Ok(Value::Object(args))
 }
 
-/// `BaZi.locateBirthJie` operates on a short window made for the *clock*
-/// instant before adding the latitude correction. An out-of-window adjusted
-/// instant is retried using a window made for the solar/mean instant, exactly
-/// as in the Java source. Its error is part of the reference protocol.
+/// v3.16.1 `BaZi.java` + `BaZi.locateBirthJie`: when `adjustJieqi` shifts solar
+/// terms by `adjustment` days (up to ±63d), re-center the unadjusted solar-term
+/// window at `clock_jd - adjustment` before applying `+ adjustment`, so the
+/// shifted window always brackets `clock_jd`.
 pub(crate) fn validate_jieqi_window(calendar: &Value) -> Result<(), String> {
     let adjustment = calendar["adjustJieqiDays"].as_f64().unwrap_or(0.0);
     if adjustment == 0.0 {
@@ -131,90 +131,83 @@ pub(crate) fn validate_jieqi_window(calendar: &Value) -> Result<(), String> {
     }
     let zone = calendar["zoneHours"].as_f64().ok_or("Missing birth zone")?;
     let clock_jd = calendar["jd"].as_f64().ok_or("Missing birth Julian date")?;
-    let basis_jd = calendar["basisJd"]
-        .as_f64()
-        .ok_or("Missing Bazi basis Julian date")?;
     let clock = calendar["clockTime"].as_str().ok_or("Missing clock time")?;
-    let basis = calendar["basisTime"].as_str().ok_or("Missing basis time")?;
 
-    let locate = |anchor: &str, anchor_jd: f64| -> Result<(), String> {
-        let date = anchor
-            .split_whitespace()
-            .next()
-            .ok_or("Missing birth date")?;
-        let mut parts = date.trim_start_matches('-').split('-');
-        let mut year: i32 = parts
-            .next()
-            .ok_or("Missing birth year")?
-            .parse()
-            .map_err(|_| "Invalid birth year")?;
-        let month: u32 = parts
-            .next()
-            .ok_or("Missing birth month")?
-            .parse()
-            .map_err(|_| "Invalid birth month")?;
-        if date.starts_with('-') {
-            year = -year;
-        }
-        let mut window = horosa_bazi::java_lunar::birth_term_window(year, month, zone, anchor_jd)?;
-        for term in &mut window {
-            term.jd += adjustment;
-        }
-
-        if window.len() < 5 {
-            return Err(format!(
-                "jieqi window too short: {} for {basis}",
-                window.len()
-            ));
-        }
-        let mut index = 0;
-        let mut birth_month = &window[2];
-        for (i, term) in window.iter().enumerate() {
-            if term.jd <= basis_jd {
-                birth_month = term;
-                index = i;
-            } else {
-                break;
-            }
-        }
-        if !birth_month.jie {
-            if index == 0 {
-                return Err(format!("jieqi window misaligned before birth: {basis}"));
-            }
-            index -= 1;
-        }
-        if index < 2 || index + 2 >= window.len() {
-            return Err(format!(
-                "jieqi window too narrow around birth: {basis} (idx={index}, window={}, birthJdn={basis_jd:.5}, j0={:.5}, j1={:.5}, j2={:.5})",
-                window.len(), window[0].jd, window[1].jd, window[2].jd,
-            ));
-        }
-        Ok(())
-    };
-
-    match locate(clock, clock_jd) {
-        Ok(()) => Ok(()),
-        Err(error) if basis_jd == clock_jd => Err(error),
-        Err(_) => locate(basis, basis_jd),
+    let window_jd = clock_jd - adjustment;
+    let shifted = xuanyu_bazi::calendar_engine::compute_jdn_date_bff(
+        &json!({"jdn": window_jd, "zone": zone}),
+    )?;
+    let shifted_stamp = shifted["date"].as_str().ok_or("Missing shifted birth date")?;
+    let date = shifted_stamp
+        .split_whitespace()
+        .next()
+        .ok_or("Missing shifted birth date")?;
+    let mut parts = date.trim_start_matches('-').split('-');
+    let mut year: i32 = parts
+        .next()
+        .ok_or("Missing shifted birth year")?
+        .parse()
+        .map_err(|_| "Invalid shifted birth year")?;
+    let month: u32 = parts
+        .next()
+        .ok_or("Missing shifted birth month")?
+        .parse()
+        .map_err(|_| "Invalid shifted birth month")?;
+    if date.starts_with('-') {
+        year = -year;
     }
+    let mut window = xuanyu_bazi::java_lunar::birth_term_window(year, month, zone, window_jd)?;
+    for term in &mut window {
+        term.jd += adjustment;
+    }
+
+    if window.len() < 5 {
+        return Err(format!(
+            "jieqi window too short: {} for {clock}",
+            window.len()
+        ));
+    }
+    let mut index = 0;
+    let mut birth_month = &window[2];
+    for (i, term) in window.iter().enumerate() {
+        if term.jd <= clock_jd {
+            birth_month = term;
+            index = i;
+        } else {
+            break;
+        }
+    }
+    if !birth_month.jie {
+        if index == 0 {
+            return Err(format!("jieqi window misaligned before birth: {clock}"));
+        }
+        index -= 1;
+    }
+    if index < 2 || index + 2 >= window.len() {
+        return Err(format!(
+            "jieqi window too narrow around birth: {clock} (idx={index}, window={}, birthJdn={clock_jd:.5}, j0={:.5}, j1={:.5}, j2={:.5})",
+            window.len(), window[0].jd, window[1].jd, window[2].jd,
+        ));
+    }
+    Ok(())
 }
 
 /// Return the Java `Result` body (`bazi` and top-level `gender`).
 pub fn legacy(params: &Value) -> Result<Value, String> {
     let mut args = normalized(params)?;
-    let calendar = horosa_bazi::bazi_calendar::compute_calendar(&args)?;
+    let calendar = xuanyu_bazi::bazi_calendar::compute_calendar(&args)?;
     validate_jieqi_window(&calendar)?;
-    let basis = calendar["basisJd"]
+    let clock_jd = calendar["jd"]
         .as_f64()
-        .ok_or("Missing Bazi basis Julian date")?;
+        .ok_or("Missing Bazi clock Julian date")?;
     let previous = calendar["prevJie"]["jd"]
         .as_f64()
         .ok_or("Missing previous Jie Julian date")?;
-    args["daysAfterJie"] = json!(basis - previous);
+    args["daysAfterJie"] = json!(clock_jd - previous);
 
-    let columns = horosa_bazi::bazi_columns::compute_four_columns(&calendar, &args)?;
-    let enriched = horosa_bazi::bazi_analysis::enrich_four_columns(&columns, &args)?;
-    let auxiliary = horosa_bazi::bazi_analysis::compute_column_auxiliary(&enriched)?;
+    let columns = xuanyu_bazi::bazi_columns::compute_four_columns(&calendar, &args)?;
+    let enriched = xuanyu_bazi::bazi_analysis::enrich_four_columns(&columns, &args)?;
+    let auxiliary = xuanyu_bazi::bazi_analysis::compute_column_auxiliary(&enriched)?;
     let four = ordered_four_columns(&json!({"fourColumns": enriched}));
     crate::bazi::validate_time_gan(&json!({"fourColumns": four}))?;
     let nongli = aligned_nongli(&args, &calendar)?;
@@ -252,7 +245,7 @@ pub(crate) fn aligned_nongli(args: &Value, calendar: &Value) -> Result<Value, St
     let mut nongli_args = args.clone();
     nongli_args["adjustJieqi"] = json!(false);
     nongli_args["southMonth"] = json!("none");
-    let mut nongli_calendar = horosa_bazi::bazi_calendar::compute_calendar(&nongli_args)?;
+    let mut nongli_calendar = xuanyu_bazi::bazi_calendar::compute_calendar(&nongli_args)?;
     let display_solar = calendar["solarTime"].clone();
     if matches!(args["timeAlg"].as_i64(), Some(1 | 3)) {
         // Java computes birthJdn with DateTimeUtility's addition order, then
@@ -277,7 +270,7 @@ pub(crate) fn aligned_nongli(args: &Value, calendar: &Value) -> Result<Value, St
         let offset = calendar["timeOffsetJDN"]
             .as_f64()
             .ok_or("Missing solar offset")?;
-        let basis = horosa_bazi::calendar_engine::compute_jdn_date_bff(
+        let basis = xuanyu_bazi::calendar_engine::compute_jdn_date_bff(
             &json!({"jdn": clock_jd + offset, "zone": zone}),
         )?;
         nongli_calendar["solarTime"] = basis["date"].clone();
@@ -286,4 +279,118 @@ pub(crate) fn aligned_nongli(args: &Value, calendar: &Value) -> Result<Value, St
     nongli["birth"] = display_solar.clone();
     nongli["solarTime"] = display_solar;
     Ok(nongli)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn adjusted(date: &str, time: &str, zone: &str, lon: &str, lat: &str) -> Value {
+        legacy(&json!({
+            "ad": 1,
+            "date": date,
+            "time": time,
+            "zone": zone,
+            "lon": lon,
+            "lat": lat,
+            "timeAlg": 1,
+            "adjustJieqi": true,
+            "after23NewDay": 1,
+            "lateZiHourUseNextDay": 1,
+            "gender": 1,
+        }))
+        .unwrap_or_else(|e| panic!("adjusted failed for {date} {time} {lat}: {e}"))
+    }
+
+    /// Upstream `BaZiLichunWindowTest.java::latitudeAdjustedLichunYear`.
+    #[test]
+    fn test_bazi_lichun_window_latitude_adjusted_year() {
+        assert_eq!(
+            adjusted("2026-03-01", "12:00:00", "+01:00", "10e00", "50n00")["bazi"]["fourColumns"]["year"]["ganzi"],
+            "乙巳"
+        );
+        assert_eq!(
+            adjusted("2026-03-15", "12:00:00", "+01:00", "10e00", "50n00")["bazi"]["fourColumns"]["year"]["ganzi"],
+            "丙午"
+        );
+        assert_eq!(
+            adjusted("2026-11-20", "12:00:00", "-03:00", "50w00", "66s00")["bazi"]["fourColumns"]["year"]["ganzi"],
+            "丙午"
+        );
+        assert_eq!(
+            adjusted("2026-12-25", "12:00:00", "-03:00", "50w00", "66s00")["bazi"]["fourColumns"]["year"]["ganzi"],
+            "丁未"
+        );
+        assert_eq!(
+            adjusted("2026-01-10", "12:00:00", "-03:00", "50w00", "66s00")["bazi"]["fourColumns"]["year"]["ganzi"],
+            "丙午"
+        );
+        assert_eq!(
+            adjusted("1100-11-10", "12:00:00", "-03:00", "50w00", "66s00")["bazi"]["fourColumns"]["year"]["ganzi"],
+            "庚辰"
+        );
+        assert_eq!(
+            adjusted("1100-12-10", "12:00:00", "-03:00", "50w00", "66s00")["bazi"]["fourColumns"]["year"]["ganzi"],
+            "辛巳"
+        );
+        for mo in 1..=12 {
+            let d = format!("2026-{mo:02}-15");
+            assert!(
+                adjusted(&d, "12:00:00", "+01:00", "10e00", "60n00")["bazi"]["fourColumns"]["month"]["ganzi"]
+                    .as_str()
+                    .is_some_and(|s| s.chars().count() == 2),
+                "60n00 {d}"
+            );
+            assert!(
+                adjusted(&d, "12:00:00", "-03:00", "50w00", "60s00")["bazi"]["fourColumns"]["month"]["ganzi"]
+                    .as_str()
+                    .is_some_and(|s| s.chars().count() == 2),
+                "60s00 {d}"
+            );
+        }
+    }
+
+    /// Upstream `BaZiLichunWindowTest.java::farBcLichunDriftsPastFebruary`.
+    #[test]
+    fn test_bazi_lichun_window_far_bc_drifts_past_february() {
+        let cases = [
+            ("-5000-03-05", "庚子己丑"),
+            ("-5000-03-20", "辛丑庚寅"),
+            ("-5000-01-10", "庚子丁亥"),
+            ("-8000-03-25", "庚子己丑"),
+            ("-8000-06-10", "辛丑壬辰"),
+            ("-12000-04-20", "庚申己丑"),
+            ("-12000-05-20", "辛酉庚寅"),
+            ("-12000-01-15", "庚申丙戌"),
+        ];
+        for (date, expected) in cases {
+            let res = legacy(&json!({
+                "ad": -1,
+                "date": date,
+                "time": "12:00:00",
+                "zone": "+08:00",
+                "lon": "116e24",
+                "lat": "39n54",
+                "timeAlg": 1,
+                "after23NewDay": 1,
+                "lateZiHourUseNextDay": 1,
+                "gender": 1,
+            }))
+            .unwrap_or_else(|e| panic!("far BC failed for {date}: {e}"));
+            let fc = &res["bazi"]["fourColumns"];
+            let ym = format!(
+                "{}{}",
+                fc["year"]["ganzi"].as_str().unwrap(),
+                fc["month"]["ganzi"].as_str().unwrap()
+            );
+            assert_eq!(ym, expected, "BaZi {date}");
+            let nl = &res["bazi"]["nongli"];
+            let nl_ym = format!(
+                "{}{}",
+                nl["yearJieqi"].as_str().unwrap(),
+                nl["monthGanZi"].as_str().unwrap()
+            );
+            assert_eq!(nl_ym, expected, "NongLi {date}");
+        }
+    }
 }

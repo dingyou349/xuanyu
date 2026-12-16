@@ -4,7 +4,7 @@
 口径：Python 旧核心（coreFingerprint 90269b7e14cece…）的
 `astropy/astrostudy/geomancy/`（data/*.json + 模块级常量）。
 
-输出 `rust/horosa-engine/src/contract/data/geomancy/*.json`，Rust 侧以
+输出 `rust/xuanyu-engine/src/contract/data/geomancy/*.json`，Rust 侧以
 `include_str!` 读取、运行时不依赖 Python。
 本脚本只做**投影/整形**（去未用字段、统一键序），不手写任何表值；
 所有常量表均以 `ast` 从源码字面量机械读取。
@@ -37,7 +37,7 @@ SRC = os.path.join(
 )
 SRC_SRV = os.path.join(os.path.dirname(SRC), "..", "websrv", "webgeomancysrv.py")
 OUT = os.path.join(
-    ROOT, "rust", "horosa-engine", "src", "contract", "data", "geomancy"
+    ROOT, "rust", "xuanyu-engine", "src", "contract", "data", "geomancy"
 )
 
 

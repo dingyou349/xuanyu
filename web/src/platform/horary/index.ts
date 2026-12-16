@@ -44,25 +44,25 @@ import { runHorary } from "./horaryEngine.js";
 export function horaryResultProblem(result: unknown): string | null {
   const boxed = result as { chart?: { objects?: unknown; houses?: unknown; isDiurnal?: unknown } } | null | undefined;
   if (!boxed || typeof boxed !== "object") {
-    return "未取数：尚无排盘结果，请先起盘。";
+    return "暂无数据：尚无排盘结果，请先起盘。";
   }
-  const chart = (boxed.chart || {}) as { objects?: any; houses?: any; isDiurnal?: unknown };
+  const chart = (boxed.chart || {}) as { objects?: unknown; houses?: unknown; isDiurnal?: unknown };
   const objects = Array.isArray(chart.objects) ? chart.objects : [];
   const houses = Array.isArray(chart.houses) ? chart.houses : [];
   const seven = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
-    .filter((id) => objects.some((o: any) => o && o.id === id));
+    .filter((id) => objects.some((o) => o && typeof o === "object" && (o as { id?: unknown }).id === id));
   const problems: string[] = [];
   if (seven.length < 7) problems.push(`七政星体 ${seven.length}/7`);
   if (houses.length < 12) problems.push(`宫位表 ${houses.length}/12`);
   if (typeof chart.isDiurnal !== "boolean") problems.push("昼夜宗派");
   if (!problems.length) return null;
-  return `未取数：缺少${problems.join("、")}，请重新起盘。`;
+  return `暂无数据：缺少${problems.join("、")}，请重新起盘。`;
 }
 
 /** 判读可用性说明，供 AI 上下文附注。 */
 export function horaryResultWarnings(result: unknown): string[] {
-  const boxed = result as { chart?: any } | null | undefined;
-  const chart = (boxed && boxed.chart) || {};
+  const boxed = result as { chart?: Record<string, unknown> } | null | undefined;
+  const chart = (boxed && boxed.chart && typeof boxed.chart === "object" ? boxed.chart : {}) as Record<string, unknown>;
   const out: string[] = [];
   if (!chart.timerStar) out.push("时主星");
   if (!chart.dayerStar) out.push("日主星");
@@ -72,7 +72,7 @@ export function horaryResultWarnings(result: unknown): string[] {
 }
 
 /** 一次判读（面板与调用方共用同一入口，保证 opts 口径唯一）。 */
-export function computeHorary(result: any, category: string, opts: Record<string, unknown>): any {
+export function computeHorary(result: unknown, category: string, opts: Record<string, unknown>) {
   const problem = horaryResultProblem(result);
   if (problem) throw new Error(problem);
   return runHorary(result, category, opts);

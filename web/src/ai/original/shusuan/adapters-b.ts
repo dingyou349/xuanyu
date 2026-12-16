@@ -16,7 +16,11 @@ import { buildSnapshotText as buildHeluoText } from "./heluoLocal.js";
 import { buildZhengChuanSnapshotText } from "./zhengchuanSnapshot.js";
 import { saveTechniqueSnapshot } from "../../techniqueSnapshots";
 
-type Rec = Record<string, any>;
+type Rec = Record<string, unknown>;
+
+function asRec(value: unknown): Rec | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Rec) : null;
+}
 
 const has = (v: unknown) => v !== undefined && v !== null && v !== "";
 
@@ -37,11 +41,16 @@ export function saveShusuanBSnapshot(key: "canping" | "heluo" | "zhengchuan", te
  * （element/partName/method/dayPalaceBranch/mingGong/benming.verses/qiyunAge/dayunRule/dayun/fourPillars），
  * 故此处只做「四柱字段名归一」：原生可能用 nativePillars（year/month/day/hour）或 fourPillars（yearGz/monthBranch…）。
  */
-export function canpingModelFromNative(native: Rec | null | undefined): Rec | null {
+export interface CanpingAdaptedModel extends Rec {
+  benming: { verses: { numShun: unknown; numNi: unknown; textShun: string; textNi: string; [key: string]: unknown }; [key: string]: unknown };
+  fourPillars: { yearGz: unknown; monthBranch: unknown; dayBranch: unknown; hourBranch: unknown };
+}
+
+export function canpingModelFromNative(native: Rec | null | undefined): CanpingAdaptedModel | null {
   if (!native || typeof native !== "object") return null;
   // 真实模型的最低要求：本命（含顺逆数与辞）+ 日宫支/命宫 + 大运数组 + 起运岁。
-  const bm = native.benming;
-  const verses = bm && bm.verses;
+  const bm = asRec(native.benming);
+  const verses = asRec(bm?.verses);
   // 顺逆「数」必须齐；顺逆「辞」允许为空串（原版条文确有缺辞例，builder 照原样输出 `逆 N：`）。
   if (!bm || !verses || !has(verses.numShun) || !has(verses.numNi)) return null;
   if (typeof verses.textShun !== "string" || typeof verses.textNi !== "string") return null;
@@ -49,15 +58,19 @@ export function canpingModelFromNative(native: Rec | null | undefined): Rec | nu
   if (!Array.isArray(native.dayun)) return null;
   if (!Number.isFinite(Number(native.qiyunAge))) return null;
 
-  const np = (native.nativePillars || {}) as Rec;
-  const fp = (native.fourPillars || {}) as Rec;
+  const np = asRec(native.nativePillars) || {};
+  const fp = asRec(native.fourPillars) || {};
   const fourPillars = {
     yearGz: fp.yearGz ?? np.year,
     monthBranch: fp.monthBranch ?? np.month,
     dayBranch: fp.dayBranch ?? np.day,
     hourBranch: fp.hourBranch ?? np.hour,
   };
-  return { ...native, fourPillars };
+  return {
+    ...native,
+    benming: { ...bm, verses: { ...verses, numShun: verses.numShun, numNi: verses.numNi, textShun: verses.textShun, textNi: verses.textNi } },
+    fourPillars,
+  };
 }
 
 /** 参评快照文本（真实模型齐才产；缺任一项 → null，调用方不写）。 */
@@ -85,37 +98,50 @@ export function canpingSnapshotFromNative(native: Rec | null | undefined, opts: 
  *   - 已验证原生 judgement.judge 提供命运篇，birth/solarTerm/extras 提供起卦详情；
  *   - extra 只搬真实值：birthYear 取起运反推或请求实值、season 取请求/响应实值，opts 用页面真实选项。
  */
-export function heluoModelFromNative(native: Rec | null | undefined, request?: Rec | null): Rec | null {
+export interface HeluoAdaptedModel extends Rec {
+  chart: Rec & { xian?: Rec; hou?: Rec; tian?: unknown; di?: unknown; yangLing?: unknown };
+  jg: unknown;
+  dy: Rec | null;
+  extra: Rec;
+}
+
+export function heluoModelFromNative(native: Rec | null | undefined, request?: Rec | null): HeluoAdaptedModel | null {
   if (!native || typeof native !== "object") return null;
   const reading = (native.reading || native) as Rec;
   if (!reading || typeof reading !== "object") return null;
   if (!reading.xian || !reading.hou) return null;
   if (!has(reading.tian) || !has(reading.di)) return null;
   const req = (request || {}) as Rec;
-  const chart: Rec = {
+  const chart: HeluoAdaptedModel["chart"] = {
     ...reading,
-    // yangLing 决定「顺逆」判词；原生 reading 缺则用请求里的真实阳令标志补位（不是推算）。
+    xian: asRec(reading.xian) ?? undefined,
+    hou: asRec(reading.hou) ?? undefined,
     yangLing: has(reading.yangLing) ? reading.yangLing : req.monthYangLing,
   };
-  const dy = native.daYun && Array.isArray(native.daYun.all) ? native.daYun : null;
+  const dyRec = asRec(native.daYun);
+  const dy = dyRec && Array.isArray(dyRec.all) ? dyRec : null;
   const verified=native.analysisStatus === "verified";
-  const judgement=verified && native.judgement && typeof native.judgement === "object" ? native.judgement : {};
-  const jg=judgement.judge || (native.jiGuo && typeof native.jiGuo === "object" ? native.jiGuo : null);
-  const birth=native.birth || {};
+  const judgement = verified ? (asRec(native.judgement) ?? {}) : {};
+  const jg = judgement.judge || asRec(native.jiGuo);
+  const birth = asRec(native.birth) ?? {};
   const birthYear = Number(birth.ganzhiYearBase ?? req.birthYear) || undefined;
-  const season = judgement.extras?.season || (req.opts && req.opts.season) || native.season || "";
-  const detail=verified && birth.fourPillars && jg ? {fourPillars:birth.fourPillars,monthZhi:String(birth.fourPillars.month || "").slice(1),
-    st:native.solarTerm,nayin:birth.yearNaYin,birthYear,extras:judgement.extras} : null;
-  return { chart, jg, dy, extra: { opts: req.opts || {}, birthYear, season, detail } };
+  const jExtras = asRec(judgement.extras);
+  const reqOpts = asRec(req.opts);
+  const season = jExtras?.season || reqOpts?.season || native.season || "";
+  const birthFourPillars = asRec(birth.fourPillars);
+  const detail = verified && birthFourPillars && jg ? {fourPillars: birthFourPillars, monthZhi: String(birthFourPillars.month || "").slice(1),
+    st: native.solarTerm, nayin: birth.yearNaYin, birthYear, extras: judgement.extras} : null;
+  return { chart, jg, dy, extra: { opts: reqOpts || {}, birthYear, season, detail } };
 }
 
 /** 河洛快照文本（真实模型齐才产；缺先天/后天卦或天地数 → null）。 */
 export function heluoSnapshotFromNative(native: Rec | null | undefined, request?: Rec | null): string | null {
   const model = heluoModelFromNative(native, request);
   if (!model) return null;
-  if (native?.analysisStatus === "verified" && typeof native.originalFullSnapshot === "string" &&
-      ["[起命]","[命运篇]","[起卦详情]","[大限·岁运]","[流年·岁运]","[断验]"].every(section=>native.originalFullSnapshot.includes(section))) {
-    return native.originalFullSnapshot.trim();
+  const origSnapshot = native?.originalFullSnapshot;
+  if (native?.analysisStatus === "verified" && typeof origSnapshot === "string" &&
+      ["[起命]","[命运篇]","[起卦详情]","[大限·岁运]","[流年·岁运]","[断验]"].every(section=>origSnapshot.includes(section))) {
+    return origSnapshot.trim();
   }
   try {
     const text = buildHeluoText(model.chart, model.jg, model.dy, model.extra) as string;
@@ -144,17 +170,18 @@ export function heluoSnapshotFromNative(native: Rec | null | undefined, request?
 export function zhengchuanModelFromSchools(models: Rec | null | undefined): Rec | null {
   if (!models || typeof models !== "object") return null;
   const ready: Record<string, (m: Rec) => boolean> = {
-    tieban: (m) => !!m.benming && typeof m.benming === "object",
-    shaozi: (m) => !!m.xianTian && typeof m.xianTian === "object",
-    dading: (m) => !!m.year && Array.isArray(m.year.items) && Array.isArray(m.year.steps),
-    liuqin: (m) => !!m.shengxiao && typeof m.shengxiao === "object",
+    tieban: (m) => !!asRec(m.benming),
+    shaozi: (m) => !!asRec(m.xianTian),
+    dading: (m) => { const y = asRec(m.year); return !!y && Array.isArray(y.items) && Array.isArray(y.steps); },
+    liuqin: (m) => !!asRec(m.shengxiao),
     xinyi: () => true,
   };
   for (const school of ["tieban", "shaozi", "dading", "liuqin", "xinyi"]) {
-    const m = (models as Rec)[school];
-    if (!m || typeof m !== "object") continue;
+    const m = asRec(models[school]);
+    if (!m) continue;
     if (m.school !== school) continue;
-    if (!m.input || !Array.isArray(m.input.pillars) || !m.input.pillars.length) continue;
+    const inp = asRec(m.input);
+    if (!inp || !Array.isArray(inp.pillars) || !inp.pillars.length) continue;
     if (!ready[school](m)) continue;
     return m;
   }
@@ -183,7 +210,7 @@ const num = (v: unknown) => (Number.isFinite(Number(v)) && v !== "" && v !== nul
  * 原版 buildShaoziSnapshot 需要 input{pillars,gender,lunarMonth,lunarDay,isLeapMonth,fatherAge,motherAge}
  * + xianTian + tianMing/diMing/renMing（可选 dress/benming/houTian）。缺 input 或 xianTian → null。
  */
-export function shaoziModelFromNative(native: Rec | null | undefined, inputs: Rec | null | undefined): Rec | null {
+export function shaoziModelFromNative(native: Rec | null | undefined, inputs: Rec | null | undefined) {
   if (!native || typeof native !== "object") return null;
   const reading = (native.reading || {}) as Rec;
   if (!reading || typeof reading !== "object" || !reading.xianTian) return null;
@@ -220,7 +247,7 @@ export function shaoziModelFromNative(native: Rec | null | undefined, inputs: Re
  * 原版 buildDadingSnapshot 需要 input{pillars,dayun,xiaoyun,suijun,age} + year{items,steps}；
  * 缺三运/虚岁任一或 yearChain 不齐 → null（不补默认值）。
  */
-export function dadingModelFromNative(native: Rec | null | undefined): Rec | null {
+export function dadingModelFromNative(native: Rec | null | undefined) {
   if (!native || typeof native !== "object") return null;
   const chain = (native.yearChain || native.year) as Rec | undefined;
   if (!chain || !Array.isArray(chain.items) || !Array.isArray(chain.steps)) return null;
@@ -247,7 +274,7 @@ export function dadingModelFromNative(native: Rec | null | undefined): Rec | nul
  * 实测原生响应只含 birthPillars/lunarMonth/isLeapMonth/shengxiao（无 lunarDay/gender），
  * 故除非调用方提供真实 supplement{lunarDay,gender}，否则返回 null —— 不补默认值。
  */
-export function liuqinModelFromNative(native: Rec | null | undefined, supplement?: Rec | null): Rec | null {
+export function liuqinModelFromNative(native: Rec | null | undefined, supplement?: Rec | null) {
   if (!native || typeof native !== "object") return null;
   const sx = native.shengxiao as Rec | undefined;
   if (!sx || !Array.isArray(sx.steps) || !sx.items) return null;

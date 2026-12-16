@@ -1,5 +1,4 @@
-const GITHUB_REPO_URL = "https://github.com/Horace-Maxwell/Horosa-Web-App-comprehensively-improved-Windows";
-const GITHUB_LEGAL_URL = `${GITHUB_REPO_URL}/tree/main/docs/legal`;
+import { OPEN_SOURCE_CREDITS, OPEN_SOURCE_META } from "../../../../shared/legal/openSourceNotices";
 
 export function ProfileAttribution() {
   return (
@@ -11,27 +10,30 @@ export function ProfileAttribution() {
         份权威案例) 以及高精度天文星历与华夏术数排盘算力模型。在此向星阙开创者（郑大哥、荀爽-Herakleios）、
         Windows 改良维护者（Horace-Maxwell）及算法贡献者（kentang2017）致以诚挚敬意！
       </p>
+      <p className="text-xs text-xy-text-muted">
+        本项目以 <strong>{OPEN_SOURCE_META.projectLicense}</strong> 发布，完整收录 {OPEN_SOURCE_CREDITS.length} 项上游术数算法、天文历算、数学库、UI 组件与开源字体声明（可在顶栏「关于」弹窗或仓库 OPEN_SOURCE_NOTICES.md 查阅完整原文）。
+      </p>
       <div className="xy-hero-actions">
         <a
           className="xy-btn xy-btn-secondary xy-btn-sm"
-          href={GITHUB_REPO_URL}
+          href={OPEN_SOURCE_META.xingqueRepoUrl}
           target="_blank"
           rel="noopener noreferrer"
         >
-          访问开源项目 GitHub 仓库 (Horace-Maxwell/Horosa-Web-App-comprehensively-improved-Windows) ↗
+          访问开源项目 GitHub 仓库 ({OPEN_SOURCE_META.xingqueRepoLabel}) ↗
         </a>
         <a
           className="xy-btn xy-btn-ghost xy-btn-sm"
-          href={GITHUB_LEGAL_URL}
+          href={OPEN_SOURCE_META.xingqueLegalUrl}
           target="_blank"
           rel="noopener noreferrer"
         >
-          查看官方法律文档 (Docs Legal) ↗
+          查看完整隐私与服务条款 ↗
         </a>
       </div>
-      <p style={{ marginTop: "var(--xy-space-3)", fontSize: "var(--xy-text-xs)" }}>
+      <p className="mt-3 text-xs text-xy-text-secondary">
         <strong>免责与隐私规范</strong>：所有推演仅供传统文化研学与娱乐交流；个人档案数据默认 100%
-        存储于本地设备，零追踪、零埋点、无第三方广告。
+        存储于本地设备，零追踪、零埋点、无第三方广告。{OPEN_SOURCE_META.repositoryPositioningZh}
       </p>
     </section>
   );

@@ -1,7 +1,7 @@
 import { definePageSettings, validateSettingValue } from "./acg/pageSettingsStore.js";
 
 type SettingSpec = { label: string; def: unknown; oneOf?: readonly unknown[]; type?: string };
-const EVENT = "horosa:auxiliary-lab-settings";
+const EVENT = "xuanyu:auxiliary-lab-settings";
 
 /** Shared validated choices for a page and its headless AI/export consumer. */
 export function createSharedPageSettingsStore<T extends object>(

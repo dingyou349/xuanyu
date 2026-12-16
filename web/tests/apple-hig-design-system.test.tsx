@@ -3,14 +3,13 @@ import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 
-import { APPLE_HIG_CONFIG, TECHNIQUE_HIG_THEMES } from "../src/theme/appleHigConfig";
 import {
-  XQSwitch,
-  XQCheckbox,
-  XQSegmentedControl,
-  XQFilterPill,
-  XQSelect,
-} from "../src/components/xq-ui";
+  SwitchField,
+  CheckboxField,
+  RadioSegmentedControl,
+  FilterChip,
+  FieldSelect,
+} from "../src/components/shared";
 
 import { AstroDateTimeLocationSection } from "../src/renderers/astroSettings/AstroDateTimeLocationSection";
 import { AstroDisplayStyleSection } from "../src/renderers/astroSettings/AstroDisplayStyleSection";
@@ -20,33 +19,11 @@ import { ShuSuanOptionsPanel } from "../src/renderers/shusuan/ShuSuanOptionsPane
 import { LingQiSettingsPanel } from "../src/renderers/lingqi/LingQiSettingsPanel";
 import { TarotSidebarSettings } from "../src/renderers/tarot/TarotSidebarSettings";
 
-describe("XQ HIG Design Tokens & Configuration", () => {
-  it("provides comprehensive XQ HIG design tokens and metrics", () => {
-    expect(APPLE_HIG_CONFIG.radii.squircle).toBe("8px");
-    expect(APPLE_HIG_CONFIG.radii.capsule).toBe("9999px");
-    expect(APPLE_HIG_CONFIG.radii.card).toBe("16px");
-    expect(APPLE_HIG_CONFIG.radii.sheet).toBe("24px");
-    expect(APPLE_HIG_CONFIG.motion.spring).toContain("cubic-bezier");
-    expect(APPLE_HIG_CONFIG.colors.systemBlue).toBe("#0a84ff");
-    expect(APPLE_HIG_CONFIG.colors.systemGreen).toBe("#30d158");
-  });
-
-  it("covers all core astrology & metaphysics techniques in TECHNIQUE_HIG_THEMES", () => {
-    expect(TECHNIQUE_HIG_THEMES.astrology.accent).toBeDefined();
-    expect(TECHNIQUE_HIG_THEMES.bazi.accent).toBeDefined();
-    expect(TECHNIQUE_HIG_THEMES.ziwei.accent).toBeDefined();
-    expect(TECHNIQUE_HIG_THEMES.qizheng.accent).toBeDefined();
-    expect(TECHNIQUE_HIG_THEMES.tarot.accent).toBeDefined();
-    expect(TECHNIQUE_HIG_THEMES.shusuan.accent).toBeDefined();
-    expect(TECHNIQUE_HIG_THEMES.lingqi.accent).toBeDefined();
-  });
-});
-
 describe("XQ HIG UI Component Suite", () => {
   it("XQSwitch renders correctly, supports clicks, and respects disabled state", () => {
     const handleChange = vi.fn();
     const { rerender } = render(
-      <XQSwitch
+      <SwitchField
         checked={false}
         onChange={handleChange}
         label="即时排盘"
@@ -64,7 +41,7 @@ describe("XQ HIG UI Component Suite", () => {
     expect(handleChange).toHaveBeenCalledWith(true);
 
     rerender(
-      <XQSwitch
+      <SwitchField
         checked={true}
         onChange={handleChange}
         disabled={true}
@@ -80,7 +57,7 @@ describe("XQ HIG UI Component Suite", () => {
   it("XQCheckbox renders Squircle shape and triggers onChange", () => {
     const handleChange = vi.fn();
     render(
-      <XQCheckbox
+      <CheckboxField
         checked={false}
         onChange={handleChange}
         label="木星 Jupiter"
@@ -99,7 +76,7 @@ describe("XQ HIG UI Component Suite", () => {
   it("XQSegmentedControl switches active segment with XQ physics", () => {
     const handleChange = vi.fn();
     render(
-      <XQSegmentedControl
+      <RadioSegmentedControl
         value="single"
         onChange={handleChange}
         options={[
@@ -121,7 +98,7 @@ describe("XQ HIG UI Component Suite", () => {
   it("XQFilterPill toggles filter state with status dot and tone", () => {
     const handleChange = vi.fn();
     render(
-      <XQFilterPill
+      <FilterChip
         checked={true}
         onChange={handleChange}
         label="吉神"
@@ -141,7 +118,7 @@ describe("XQ HIG UI Component Suite", () => {
   it("XQSelect renders options and preserves numeric or string values", () => {
     const handleChange = vi.fn();
     render(
-      <XQSelect
+      <FieldSelect
         label="分宫制"
         value={1}
         onChange={handleChange}

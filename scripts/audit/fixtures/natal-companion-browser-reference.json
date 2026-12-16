@@ -35,18 +35,18 @@
     },
     "qizhengkin": {
       "scope": "document",
-      "root": ".horosa-guolao-moira-panel",
+      "root": ".xuanyu-guolao-moira-panel",
       "setup": [{ "selector": "button[aria-label='七政判读']", "mobileOnly": true }],
       "fields": [
-        { "selector": ".horosa-guolao-moira-anchor-grid:not(.horosa-guolao-moira-su-anchor-grid) strong", "read": "text-sequence", "expected": "水瓶 20度22分\n双鱼 27度55分" }
+        { "selector": ".xuanyu-guolao-moira-anchor-grid:not(.xuanyu-guolao-moira-su-anchor-grid) strong", "read": "text-sequence", "expected": "水瓶 20度22分\n双鱼 27度55分" }
       ]
     },
     "india": {
-      "root": ".horosa-india-square-board",
+      "root": ".xuanyu-india-square-board",
       "fields": [
-        { "selector": "[title='摩羯座 · 第 1 宫'] .horosa-india-square-object[title^='上升 '] .horosa-india-square-object-degree", "expected": "23°" },
-        { "selector": "[title='双鱼座 · 第 3 宫'] .horosa-india-square-object[title^='月亮 '] .horosa-india-square-object-degree", "expected": "4°" },
-        { "selector": "[title='天蝎座 · 第 11 宫'] .horosa-india-square-object[title^='太阳 '] .horosa-india-square-object-degree", "expected": "3°" }
+        { "selector": "[title='摩羯座 · 第 1 宫'] .xuanyu-india-square-object[title^='上升 '] .xuanyu-india-square-object-degree", "expected": "23°" },
+        { "selector": "[title='双鱼座 · 第 3 宫'] .xuanyu-india-square-object[title^='月亮 '] .xuanyu-india-square-object-degree", "expected": "4°" },
+        { "selector": "[title='天蝎座 · 第 11 宫'] .xuanyu-india-square-object[title^='太阳 '] .xuanyu-india-square-object-degree", "expected": "3°" }
       ]
     }
   }

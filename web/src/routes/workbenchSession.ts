@@ -9,13 +9,13 @@ export interface WorkbenchView {
   temporaryOwnerKey?: string;
 }
 
-const VIEW_PREFIX = "horosa.workbench.view.v1.";
-const VIEW_INDEX = "horosa.workbench.views.v1";
-const DRAFT_KEY = "horosa.workbench.draft.v1";
-const RELATIVE_RETURN_KEY = "horosa.workbench.relative-return.v1";
+const VIEW_PREFIX = "xuanyu.workbench.view.v1.";
+const VIEW_INDEX = "xuanyu.workbench.views.v1";
+const DRAFT_KEY = "xuanyu.workbench.draft.v1";
+const RELATIVE_RETURN_KEY = "xuanyu.workbench.relative-return.v1";
 const MAX_VIEWS = 4;
 const MAX_DRAFTS = 8;
-const SOURCE_PREFIX = "horosa.workbench.source.v1.";
+const SOURCE_PREFIX = "xuanyu.workbench.source.v1.";
 
 export type WorkbenchSource = "profile" | "temporary";
 export function workbenchDraftIdentity(profile: string, source: WorkbenchSource): string {

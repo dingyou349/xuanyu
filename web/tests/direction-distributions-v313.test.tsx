@@ -25,7 +25,7 @@ describe('界推运 3.13',()=>{
   }));
   view.unmount();native.mockClear();
   render(<AstroTermDistributionsPanel chart={southern} chartParams={{southchart:0}}/>);
-  expect(await screen.findByRole('status')).toHaveTextContent('本命南半球读法与已排星盘不一致');
+  expect(await screen.findByRole('status')).toHaveTextContent('本命南半球读法与当前星盘不一致，需重新排盘');
   expect(native).not.toHaveBeenCalled();
  });
  it('完整快照与参考源码在不同设置和历史日期下逐字一致',()=>{
@@ -80,7 +80,7 @@ describe('界推运 3.13',()=>{
   await screen.findByRole('table',{name:'界推运分配表'});
   await waitFor(()=>expect(resolveTechniqueSnapshotForChart('distributions',chart)?.content).toBeTruthy());
   const detail={module:'distributions',snapshotText:''};
-  window.dispatchEvent(new CustomEvent('horosa:refresh-module-snapshot',{detail}));
+  window.dispatchEvent(new CustomEvent('xuanyu:refresh-module-snapshot',{detail}));
   expect(detail.snapshotText.endsWith('\n')).toBe(true);
   expect(resolveTechniqueSnapshotForChart('distributions',chart)?.content).toBe(detail.snapshotText.trim());
  });
@@ -91,12 +91,12 @@ describe('界推运 3.13',()=>{
   await screen.findByRole('table',{name:'界推运分配表'});
   await waitFor(()=>expect(resolveTechniqueSnapshotForChart('distributions',old)).not.toBeNull());
   const detail={module:'distributions',snapshotText:''};
-  act(()=>window.dispatchEvent(new CustomEvent('horosa:refresh-module-snapshot',{detail})));
+  act(()=>window.dispatchEvent(new CustomEvent('xuanyu:refresh-module-snapshot',{detail})));
   expect(detail.snapshotText.trim()).toBe(resolveTechniqueSnapshotForChart('distributions',old)?.content);
   expect(detail.snapshotText).not.toBe('');
   act(()=>setDirectionSnapshotSource(next));
   detail.snapshotText='';
-  act(()=>window.dispatchEvent(new CustomEvent('horosa:refresh-module-snapshot',{detail})));
+  act(()=>window.dispatchEvent(new CustomEvent('xuanyu:refresh-module-snapshot',{detail})));
   expect(detail.snapshotText).toBe('');
  });
  it('界系设置可展开并切换，分配星及星座保留可访问名称',async()=>{
@@ -118,7 +118,7 @@ describe('界推运 3.13',()=>{
  ])('拒绝本命与返回盘的%s冲突',async(label,params)=>{
   const mixed={...chart,result:{...chart.result,params}};
   render(<AstroTermDistributionsPanel chart={mixed}/>);
-  expect(await screen.findByRole('status')).toHaveTextContent(`本命${label}与已排星盘不一致`);
+  expect(await screen.findByRole('status')).toHaveTextContent(`本命${label}与当前星盘不一致，需重新排盘`);
   expect(native).not.toHaveBeenCalled();
   expect(resolveTechniqueSnapshotForChart('distributions',mixed)).toBeNull();
  });
@@ -148,20 +148,20 @@ describe('界推运 3.13',()=>{
  it('本命缺省回归黄道时拒绝恒星黄道返回盘',async()=>{
   const mixed={...chart,result:{...chart.result,params:{zodiacal:1}}};
   render(<AstroTermDistributionsPanel chart={mixed}/>);
-  expect(await screen.findByRole('status')).toHaveTextContent('本命黄道模式与已排星盘不一致');
+  expect(await screen.findByRole('status')).toHaveTextContent('本命黄道模式与当前星盘不一致，需重新排盘');
   expect(native).not.toHaveBeenCalled();
  });
  it('本命缺省整宫制时拒绝其他宫制返回盘',async()=>{
   const {hsys,...params}=chart.params;
   const mixed={...chart,params,result:{...chart.result,params:{hsys:2}}};
   render(<AstroTermDistributionsPanel chart={mixed}/>);
-  expect(await screen.findByRole('status')).toHaveTextContent('本命分宫制与已排星盘不一致');
+  expect(await screen.findByRole('status')).toHaveTextContent('本命分宫制与当前星盘不一致，需重新排盘');
   expect(native).not.toHaveBeenCalled();
  });
  it('本命缺省 Lahiri 岁差时拒绝其他恒星岁差返回盘',async()=>{
   const mixed={...chart,params:{...chart.params,zodiacal:1},result:{...chart.result,params:{zodiacal:1,siderealAyanamsa:'fagan_bradley'}}};
   render(<AstroTermDistributionsPanel chart={mixed}/>);
-  expect(await screen.findByRole('status')).toHaveTextContent('本命岁差制与已排星盘不一致');
+  expect(await screen.findByRole('status')).toHaveTextContent('本命岁差制与当前星盘不一致，需重新排盘');
   expect(native).not.toHaveBeenCalled();
  });
  it('换盘和新设置不允许旧请求写入快照，失败可重试',async()=>{

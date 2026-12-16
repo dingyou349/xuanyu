@@ -1,6 +1,5 @@
-// @ts-nocheck
 /**
- * Horosa 离线计算引擎 (Offline Calculation Engine)
+ * Xuanyu 离线计算引擎 (Offline Calculation Engine)
  *
  * 严格"严禁造假"原则：
  * - 只有真正移植了原版算法的引擎（八字 / 紫微 / 奇门 JS 源移植）才返回计算结果；
@@ -17,7 +16,6 @@ import { computeQimenFull } from "./qimen/qimenAdapter";
 import { offlineTechniqueUnavailable } from "./offline/offlineUnavailable";
 import { OFFLINE_PORTED_KINDS as DERIVED_OFFLINE_PORTED_KINDS } from "./nativeCapabilities";
 
-// 导出全部子模块功能与常量，保持调用方零感知无缝迁移
 export * from "./offline/offlineAstroMath";
 export * from "./offline/offlineWestern";
 export * from "./offline/offlineVedic";
@@ -41,60 +39,62 @@ import { computeQizhengFull } from "./offline/offlineQizheng";
 import { computeIndiaFull } from "./offline/offlineVedic";
 import { computeWesternChart } from "./offline/offlineWestern";
 
-/**
- * 无后端（网页/PWA）环境下**真正由本地 TypeScript 引擎**算出结果的技法。
- *
- * 口径修正（2026-10-18 T11/D3/D4）：
- * - 这里的 `guazhan / taiyi / liureng-gods` 由原版源码逐字移植的 TS 引擎实算
- *   （`platform/liuyao|taiyi|liureng/compute.ts`，1088/346/3600 组金标），
- *   属于**客户端能力**，与「Rust `compute_traditional` 是否实现」无关——
- *   旧口径把这三家当成 Rust 能力才产生「虚假能力声明」的误判。
- * - `canping / fenzhi / lingqijing / chart3d` 是**原生 Rust 独有**能力：
- *   离线 TS 侧对应实现一律 fail-closed（不返回结果），因此**不得**进本表；
- *   它们在 `nativeCapabilities` 里以 `nativeBuild: true, offline: false` 登记。
- *
- * 真值来源：`platform/nativeCapabilities.ts` 的 `offline` 列（唯一真值表）。
- * 不要在此手写 kind。
- */
+type UnknownRecord = Record<string, unknown>;
+
+interface FixtureResultEntry {
+  operation?: string;
+  input?: Record<string, unknown>;
+  response?: { Result?: unknown; ResultCode?: number; [key: string]: unknown };
+  [key: string]: unknown;
+}
+
+function asRecord(value: unknown): UnknownRecord {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as UnknownRecord) : {};
+}
+
 export const OFFLINE_PORTED_KINDS: readonly string[] = DERIVED_OFFLINE_PORTED_KINDS;
 
 // 夹具快速索引表（仅存放已录制的原版核心真实响应）
-const fixturesMap = new Map<string, any>();
-if (sourceResponses && Array.isArray((sourceResponses as any).cases)) {
-  for (const c of (sourceResponses as any).cases) {
+const fixturesMap = new Map<string, FixtureResultEntry>();
+const rawFixtureData = sourceResponses as unknown as {
+  cases?: Array<{ id?: string; result?: FixtureResultEntry }>;
+};
+if (rawFixtureData && Array.isArray(rawFixtureData.cases)) {
+  for (const c of rawFixtureData.cases) {
     if (c.id && c.result) {
       fixturesMap.set(c.id, c.result);
     }
   }
 }
 
-export function matchFixture(operation: string, params: any): any | null {
-  if (!params) return null;
+export function matchFixture(operation: string, params: unknown): FixtureResultEntry | null {
+  if (!params || typeof params !== "object") return null;
+  const p = asRecord(params);
 
   // 1. 尝试直接根据 ID / _caseId 匹配
-  const caseId = params._caseId || params.id;
+  const caseId = typeof p._caseId === "string" ? p._caseId : typeof p.id === "string" ? p.id : "";
   if (caseId && fixturesMap.has(caseId)) {
-    return fixturesMap.get(caseId);
+    return fixturesMap.get(caseId) ?? null;
   }
 
   // 2. 匹配 astro.chart
   if (operation === "astro.chart") {
-    const dStr = (params.date || "").replace(/\//g, "-");
-    const tStr = params.time || "";
-    const zStr = params.zone || "";
-    const latStr = params.lat || "";
-    const lonStr = params.lon || "";
+    const dStr = String(p.date || "").replace(/\//g, "-");
+    const tStr = String(p.time || "");
+    const zStr = String(p.zone || "");
+    const latStr = String(p.lat || "");
+    const lonStr = String(p.lon || "");
 
     for (const res of fixturesMap.values()) {
       if (res?.operation === "astro.chart" && res.input) {
         const inp = res.input;
-        const iDate = (inp.date || "").replace(/\//g, "-");
+        const iDate = String(inp.date || "").replace(/\//g, "-");
         if (
-          iDate === dStr &&
-          inp.time === tStr &&
-          inp.zone === zStr &&
-          (!latStr || inp.lat === latStr) &&
-          (!lonStr || inp.lon === lonStr)
+          iDate === dStr
+          && inp.time === tStr
+          && inp.zone === zStr
+          && (!latStr || inp.lat === latStr)
+          && (!lonStr || inp.lon === lonStr)
         ) {
           return res;
         }
@@ -104,16 +104,16 @@ export function matchFixture(operation: string, params: any): any | null {
 
   // 3. 匹配 calendar.jdn-date
   if (operation === "calendar.jdn-date") {
-    const jdn = params.jdn;
-    if (jdn === 2451545) return fixturesMap.get("controlled-J2000-UTC");
-    if (jdn === 2299160) return fixturesMap.get("controlled-Julian-last-day");
+    const jdn = p.jdn;
+    if (jdn === 2451545) return fixturesMap.get("controlled-J2000-UTC") ?? null;
+    if (jdn === 2299160) return fixturesMap.get("controlled-Julian-last-day") ?? null;
   }
 
   return null;
 }
 
 /** 标准 JDN → 公历日期（Fliegel & Van Flandern 反算，非固定查表） */
-export function jdnToGregorian(jdn: number): string {
+function jdnToGregorian(jdn: number): string {
   const a = Math.trunc(jdn) + 32044;
   const b = Math.floor((4 * a + 3) / 146097);
   const c = a - Math.floor((146097 * b) / 4);
@@ -126,20 +126,29 @@ export function jdnToGregorian(jdn: number): string {
   return `${year}/${String(month).padStart(2, "0")}/${String(day).padStart(2, "0")}`;
 }
 
+export interface OfflineCalculatedChart {
+  kind: string;
+  name: string;
+  params: UnknownRecord;
+  coreVersion: string;
+  result: unknown;
+  calculatedAt: string;
+}
+
 /**
  * 离线全能排盘入口 (Calculate Chart)
- *
- * 未移植技法一律抛出 OfflineTechniqueUnavailableError；不再返回夹具改写样例、
- * 不再使用近似公式、不再补给任何默认盘面字段。
  */
-export function calculateChartOffline(payload: { kind: string; name: string; params: any }): any {
+export function calculateChartOffline(payload: {
+  kind: string;
+  name: string;
+  params: unknown;
+}): OfflineCalculatedChart {
   const kind = payload.kind || "astrology";
   const name = payload.name || "Natal";
-  const params = payload.params || {};
+  const params = asRecord(payload.params);
   const nowIso = new Date().toISOString();
 
-  // 1. 已录制的星阙官方真实响应：仅当输入完全一致时精确命中（可核对缓存）
-  let chartResult: any = null;
+  let chartResult: unknown = null;
   if (kind === "astrology" || kind === "pc-astro-natal") {
     const fixture = matchFixture("astro.chart", params);
     if (fixture?.response?.Result) {
@@ -147,18 +156,24 @@ export function calculateChartOffline(payload: { kind: string; name: string; par
     }
   }
 
-  // 2. 真正移植的离线引擎实时计算
   const finalRes = chartResult || (() => {
     switch (kind) {
       case "bazi":
-        return computeBazi({ ...params.options, ...params });
+        return computeBazi({ ...asRecord(params.options), ...params });
       case "ziwei":
         return computeZiwei(params);
       case "qimen":
         return computeQimenFull(params);
+      case "taiyi":
+        return computeTaiyi(params);
+      case "liureng-gods":
+      case "liureng_gods":
+      case "liuren":
+        return computeLiuren(params);
+      case "guazhan":
+      case "liuyao":
+        return computeLiuyao(params);
       default:
-        // 全族显式 fail-closed：调用被禁函数（其自身也会抛出）或直接抛错，
-        // 保证每一种未移植技法都得到同一可识别错误。
         return failClosed(kind, params);
     }
   })();
@@ -167,13 +182,13 @@ export function calculateChartOffline(payload: { kind: string; name: string; par
     kind,
     name,
     params,
-    coreVersion: "horosa-offline-core-0.3",
+    coreVersion: "xuanyu-offline-core-0.3",
     result: finalRes ? JSON.parse(JSON.stringify(finalRes)) : finalRes,
     calculatedAt: nowIso,
   };
 }
 
-function failClosed(kind: string, _params: any): never {
+function failClosed(kind: string, _params: UnknownRecord): never {
   switch (kind) {
     case "astrology":
     case "natal":
@@ -184,15 +199,6 @@ function failClosed(kind: string, _params: any): never {
     case "qizheng":
     case "qizhengkin":
       return computeQizhengFull(_params);
-    case "taiyi":
-      return computeTaiyi(_params);
-    case "liureng-gods":
-    case "liureng_gods":
-    case "liuren":
-      return computeLiuren(_params);
-    case "guazhan":
-    case "liuyao":
-      return computeLiuyao(_params);
     case "tarot":
       return computeTarot(_params);
     case "fengshui":
@@ -204,22 +210,26 @@ function failClosed(kind: string, _params: any): never {
     case "planetarium":
       return computePlanetarium(_params);
     default:
-      return offlineTechniqueUnavailable(
-        kind,
-        "该技法的算法尚未支持离线计算，拒绝以夹具或近似结果冒充计算"
-      );
+      return offlineTechniqueUnavailable(kind, "当前离线状态暂不支持该技法排盘");
   }
 }
 
-/**
- * 离线 PC 契约执行入口 (PC Operations)
- */
-export function pcOperationOffline(request: any): any {
-  const operation = request?.operation || "astro.chart";
-  const params = request?.params || {};
+export interface OfflinePcOperationResponse {
+  version: number;
+  operation: string;
+  input: UnknownRecord;
+  response: { ResultCode?: number; Result?: unknown; [key: string]: unknown };
+  coreVersion: string;
+  receivedAt: string;
+}
+
+/** 离线 PC 契约执行入口 (PC Operations). */
+export function pcOperationOffline(request: unknown): OfflinePcOperationResponse {
+  const req = asRecord(request);
+  const operation = typeof req.operation === "string" && req.operation ? req.operation : "astro.chart";
+  const params = asRecord(req.params);
   const nowIso = new Date().toISOString();
 
-  // 已录制的星阙官方真实响应：仅当输入完全一致时精确命中
   const fixture = matchFixture(operation, params);
   if (fixture?.response) {
     return {
@@ -227,23 +237,19 @@ export function pcOperationOffline(request: any): any {
       operation,
       input: params,
       response: fixture.response,
-      coreVersion: "horosa-offline-pc-0.3",
+      coreVersion: "xuanyu-offline-pc-0.3",
       receivedAt: nowIso,
     };
   }
 
   if (operation === "astro.chart") {
-    // 没有与输入一致的原版录制结果时，拒绝用近似公式冒充
-    return offlineTechniqueUnavailable(
-      "pc.astro.chart",
-      "无已录制的真实结果，离线环境不做近似本命盘计算"
-    );
+    return offlineTechniqueUnavailable("pc.astro.chart", "当前离线状态无法计算该本命星盘");
   }
 
   if (operation === "calendar.jdn-date") {
     const jdn = Number(params.jdn);
     if (!Number.isFinite(jdn)) {
-      return offlineTechniqueUnavailable("pc.calendar.jdn-date", "缺少合法 jdn 参数");
+      return offlineTechniqueUnavailable("pc.calendar.jdn-date", "请填写有效的儒略日数值");
     }
     return {
       version: 1,
@@ -256,23 +262,16 @@ export function pcOperationOffline(request: any): any {
           date: jdnToGregorian(jdn),
         },
       },
-      coreVersion: "horosa-offline-pc-0.3",
+      coreVersion: "xuanyu-offline-pc-0.3",
       receivedAt: nowIso,
     };
   }
 
-  return offlineTechniqueUnavailable(
-    `pc.${operation}`,
-    "该操作尚未支持离线执行，拒绝返回空壳成功响应"
-  );
+  return offlineTechniqueUnavailable(`pc.${operation}`, "当前离线状态暂不支持此操作");
 }
 
-/**
- * 离线技法权限元信息 (Allowed Charts)
- *
- * 只承认真正可离线计算的技法；不得再出现"全 true"的虚假能力声明。
- */
-export function allowedChartsOffline(): any {
+/** 离线技法权限元信息 (Allowed Charts). */
+export function allowedChartsOffline(): { ResultCode: number; Result: Record<string, boolean> } {
   const res: Record<string, boolean> = {};
   for (const k of OFFLINE_PORTED_KINDS) {
     res[k] = true;

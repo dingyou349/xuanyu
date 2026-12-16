@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import App from "../src/App";
 import { CLIENT_STANDALONE_MODULES } from "../src/ModuleForm";
-import { COMPLETE_MODULE_DIRECTORY } from "../src/components/moduleForm/completeModuleDirectory";
-import { XQModal as Dialog } from "../src/components/xq-ui";
+import { COMPLETE_MODULE_DIRECTORY } from "../src/components/module-form/completeModuleDirectory";
+import { AppModal as Dialog } from "../src/components/shared";
 import { TabNavigation as Tabs } from "../src/components/ui/tab-navigation";
 import { TECHNIQUE_MENU } from "../src/design/techniqueMenu";
 import { techniqueDirectory } from "../src/design/techniqueDirectory";
@@ -16,7 +16,6 @@ import { techniqueDirectory } from "../src/design/techniqueDirectory";
 vi.mock("../src/ResultPanel", () => ({
   ResultPanel: () => <div data-testid="result-panel-stub">结果面板占位</div>,
 }));
-
 
 /**
  * E11 交互契约 · 键盘与响应式。
@@ -46,7 +45,7 @@ function stubServer() {
   });
 }
 
-type MediaState = { desktop?: boolean; compact?: boolean; phone?: boolean };
+type MediaState = { desktop?: boolean; compact?: boolean; tablet?: boolean; phone?: boolean };
 function stubMedia(state: MediaState) {
   const listeners = new Map<string, Set<() => void>>();
   const query = (media: string) => {
@@ -55,9 +54,11 @@ function stubMedia(state: MediaState) {
         ? Boolean(state.desktop)
         : media.includes("max-width: 599px")
           ? Boolean(state.phone)
-          : /max-width: (767|1023)px/.test(media)
-          ? Boolean(state.compact)
-          : false;
+          : media.includes("max-width: 767px")
+            ? Boolean(state.compact && !state.tablet)
+            : media.includes("max-width: 1023px")
+              ? Boolean(state.compact || state.tablet)
+              : false;
     const set = listeners.get(media) ?? new Set<() => void>();
     listeners.set(media, set);
     return {
@@ -96,9 +97,7 @@ function selectedLabel(): string | null {
 }
 
 afterEach(() => {
-  cleanup();
   vi.unstubAllGlobals();
-  sessionStorage.clear();
 });
 
 describe("交互契约 · 键盘", () => {
@@ -161,28 +160,27 @@ describe("交互契约 · 键盘", () => {
   });
 
   it.each([
-    { compact: false, orientation: "vertical", arrow: "ArrowDown" },
-    { compact: true, orientation: "horizontal", arrow: "ArrowRight" },
-  ])("App 内 $orientation 子页签可用方向键切换", async ({ compact, orientation, arrow }) => {
-    stubMedia({ compact });
-    mountAt("#chart/input/auxchart/germanytech");
+    { desktop: true, compact: false, tablet: false, hash: "#chart/input/auxchart/germanytech", firstLabel: "量化盘", tabs: TECHNIQUE_MENU.find((item) => item.id === "auxchart")!.subtabs! },
+    { desktop: false, compact: true, tablet: true, hash: "#chart/input/auxchart/germanytech", firstLabel: "量化盘", tabs: TECHNIQUE_MENU.find((item) => item.id === "auxchart")!.subtabs! },
+  ])("App 内 horizontal 子页签可用方向键切换 (desktop=$desktop)", async ({ desktop, compact, tablet, hash, firstLabel, tabs }) => {
+    stubMedia({ desktop, compact, tablet });
+    mountAt(hash);
     const before = selectedLabel();
-    expect(before).toBe("量化盘");
-    expect(within(strip()).getByRole("tablist")).toHaveAttribute("data-orientation", orientation);
+    expect(before).toBe(firstLabel);
+    expect(within(strip()).getByRole("tablist")).toHaveAttribute("data-orientation", "horizontal");
 
-    const auxTabs = TECHNIQUE_MENU.find((item) => item.id === "auxchart")!.subtabs!;
     // Keyboard events are delivered to the focused tab. Base UI moves focus
     // and then activates the next tab, rather than accepting an unfocused key.
     tabButtons()[0].focus();
-    fireEvent.keyDown(tabButtons()[0], { key: arrow });
-    await waitFor(() => expect(selectedLabel()).toBe(auxTabs[1].label));
+    fireEvent.keyDown(tabButtons()[0], { key: "ArrowRight" });
+    await waitFor(() => expect(selectedLabel()).toBe(tabs[1].label));
     expect(strip().querySelectorAll('[role="tab"][aria-selected="true"]').length).toBe(1);
 
     fireEvent.keyDown(tabButtons()[1], { key: "End" });
-    await waitFor(() => expect(selectedLabel()).toBe(auxTabs.at(-1)!.label));
+    await waitFor(() => expect(selectedLabel()).toBe(tabs.at(-1)!.label));
 
     fireEvent.keyDown(tabButtons().at(-1)!, { key: "Home" });
-    await waitFor(() => expect(selectedLabel()).toBe("量化盘"));
+    await waitFor(() => expect(selectedLabel()).toBe(firstLabel));
   });
 
   it("Dialog 用 Escape 关闭并归还焦点，背景滚动锁定在关闭后恢复", () => {
@@ -204,12 +202,12 @@ describe("交互契约 · 键盘", () => {
     expect(document.body.style.overflow).toBe("");
   });
 
-  it("App 内 Ctrl+K 打开技法选择器，Escape 关闭", () => {
+  it("App 内 Alt+T 打开技法选择器，Escape 关闭", async () => {
     stubMedia({ compact: true });
     mountAt("#home");
 
-    fireEvent.keyDown(document, { key: "k", ctrlKey: true });
-    expect(screen.getByRole("dialog")).toBeTruthy();
+    fireEvent.keyDown(document, { key: "t", altKey: true });
+    expect(await screen.findByRole("dialog")).toBeTruthy();
     const list = document.querySelector(".xy-technique-picker-list");
     expect(list).toBeTruthy();
     expect(list!.querySelectorAll(".xy-menu-item").length).toBe(TECHNIQUE_MENU.length);
@@ -237,7 +235,7 @@ describe("交互契约 · 窄屏首屏（390x844）与四断点", () => {
   it("390 通过技法入口浏览完整目录、切换分类并进入八字", async () => {
     stubMedia({ compact: true });
     mountAt("#home");
-    fireEvent.click(screen.getByRole("button", { name: "万象" }));
+    fireEvent.click(screen.getByRole("button", { name: "排盘" }));
     const categories = await screen.findByRole("navigation", { name: "术数境界分类" });
     const list = () => screen.getByRole("group", { name: "术数技法列表" });
     const items = () => within(list()).getAllByRole("button")
@@ -267,10 +265,11 @@ describe("交互契约 · 窄屏首屏（390x844）与四断点", () => {
   it("390 下通过选择器访问全部 14 档子技法并保留深链接选中项", async () => {
     stubMedia({ compact: true, phone: true });
     mountAt("#chart/input/cnyibu/jinkou");
-    const picker = within(strip()).getByRole("combobox", { name: /选择.*子技法/ });
+    const picker = within(strip()).getByRole("button", { name: /选择.*子技法/ });
     expect(picker).toHaveTextContent("金口诀");
     fireEvent.click(picker);
-    const options = within(await screen.findByRole("listbox")).getAllByRole("option");
+    const sheet = await screen.findByRole("dialog");
+    const options = sheet.querySelectorAll("button.xy-ts-subgroup-item");
     expect(options).toHaveLength(14);
   });
 
@@ -284,18 +283,18 @@ describe("交互契约 · 窄屏首屏（390x844）与四断点", () => {
       stubMedia({ desktop: entry.desktop, compact: entry.compact });
       mountAt("#home");
 
-      const sidebar = document.querySelector(".xy-sidebar");
+      const topRail = document.querySelector(".xy-precision-rail");
       const tabbar = document.querySelector(".xy-tabbar");
       const mobileBar = document.querySelector(".xy-mobile-bar");
       const main = document.querySelector("#xy-main");
       expect(main).toBeTruthy();
 
       if (entry.desktop) {
-        expect(sidebar).toBeTruthy();
+        expect(topRail).toBeTruthy();
         expect(tabbar).toBeNull();
         expect(mobileBar).toBeNull();
       } else {
-        expect(sidebar).toBeNull();
+        expect(topRail).toBeNull();
         expect(tabbar).toBeTruthy();
         expect(mobileBar).toBeTruthy();
       }

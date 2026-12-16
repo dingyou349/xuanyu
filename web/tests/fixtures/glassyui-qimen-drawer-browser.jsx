@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 import "/src/styles/entry.ts";
 import { applyThemeCssVariables } from "/src/theme/themeConfig.ts";
 import { applyPaperTone } from "/src/shell/appearance.ts";
-import { QiMenNinePalaceBoard } from "/src/renderers/QiMenNinePalaceBoard.tsx";
+import { QiMenStudio } from "/src/renderers/qimen/QiMenStudio.tsx";
 
 const doc=globalThis.document, root=createRoot(doc.getElementById("fixture"));
 const colorSample=doc.createElement("canvas").getContext("2d",{willReadFrequently:true});
@@ -15,7 +15,7 @@ function Fixture() {
   const [open,setOpen]=useState(false);
   return <div style={{minHeight:"100vh",background:"repeating-linear-gradient(130deg, #9bb3c0 0 60px, #ebe1cc 60px 120px)"}}>
     <button id="open-qimen-drawer" onClick={()=>setOpen(true)}>打开遁甲设置</button>
-    <QiMenNinePalaceBoard chart={chart} showMobileDrawer={open} setShowMobileDrawer={setOpen} onRecalculate={()=>{recalculated++;}} />
+    <QiMenStudio chart={chart} showMobileDrawer={open} setShowMobileDrawer={setOpen} onRecalculate={()=>{recalculated++;}} />
   </div>;
 }
 function token(name) { const el=doc.createElement("span"); el.style.color=`var(${name})`; doc.body.append(el); const color=getComputedStyle(el).color; el.remove(); return color; }

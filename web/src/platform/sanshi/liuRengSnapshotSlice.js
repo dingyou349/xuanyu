@@ -16,7 +16,7 @@ import { detectJianChuan } from '../liureng/LRJianChuanDoc.js';
 import { analyzeKongLocations, analyzeDunGan, analyzeNianMing } from '../liureng/LRKongDunNianDoc.js';
 import { ZHANDUAN_DOC } from '../liureng/LRZhanDuanDoc.js';
 import { matchBiFa } from '../liureng/LRBiFaDoc.js';
-import { ZSList, ZhangSheng, liurengWangXiang, judgeKongWang } from '../liureng/LRZhangSheng.js';
+import { ZSList, zhangShengBranchOf, isZhangShengGanKey, zhangShengKeyLabel, zhangShengKeyShort, liurengWangXiang, judgeKongWang } from '../liureng/LRZhangSheng.js';
 import { sanChuanRelationSnapshotLines } from '../liureng/LRSanChuanRelationMini.jsx';
 import {
 	buildLiuRengReferenceBundle,
@@ -358,7 +358,7 @@ export function buildLiuRengZhangShengRows(zhangshengElem){
 	rows.push('| --- | --- |');
 	ZSList.forEach((item)=>{
 		const key = `${zhangshengElem}_${item}`;
-		rows.push(`| ${item} | ${fmtValue(ZhangSheng.wxphase[key])} |`);
+		rows.push(`| ${item} | ${fmtValue(zhangShengBranchOf(zhangshengElem, item))} |`);
 	});
 	return rows;
 }
@@ -404,7 +404,7 @@ export function buildLiuRengSnapshotText(params, liureng, runyear, chartObj, gui
 		const _sb = { app: '计起点不计本家', both: '两端皆计', neither: '皆不计' }[_castOpts.seHaiBoundary || 'app'];
 		lines.push(`涉害取舍：${_sm}·${_sb}${_castOpts.shiRuKe ? '·始入课单列(十法)' : ''}`);
 	}
-	lines.push(`十二长生五行：${fmtValue(zhangshengElem)}`);
+	lines.push(isZhangShengGanKey(zhangshengElem) ? `十二长生：${zhangShengKeyLabel(zhangshengElem)}` : `十二长生五行：${fmtValue(zhangshengElem)}`);
 	lines.push(`十二盘式：${fmtValue(panStyle && panStyle.name ? panStyle.name : '')}`);
 	lines.push(`问测人性别：${xingbie}`);
 	lines.push('');
@@ -603,7 +603,7 @@ export function buildLiuRengSnapshotText(params, liureng, runyear, chartObj, gui
 			if(cx.wuxing){ rowParts.push(`五行：${cx.wuxing}${cx.wuxingXiang ? `（${cx.wuxingXiang.keyword}）` : ''}`); }
 			if(cx.direction){ rowParts.push(`方位：${cx.direction}`); }
 			if(cx.liuqin){ rowParts.push(`六亲：${cx.liuqin}`); }
-			if(cx.zhangsheng){ rowParts.push(`${cx.zhangshengElem}·长生：${cx.zhangsheng}`); }
+			if(cx.zhangsheng){ rowParts.push(`${zhangShengKeyShort(cx.zhangshengElem)}·长生：${cx.zhangsheng}`); }
 			if(cx.yima){ rowParts.push(`驿马：${cx.yima}`); }
 			if(rowParts.length){ xiangLines.push(rowParts.join('　')); }
 			if(cx.symbol){ xiangLines.push(`类象：${cx.symbol}`); }
@@ -621,7 +621,7 @@ export function buildLiuRengSnapshotText(params, liureng, runyear, chartObj, gui
 
 	// [七政] 段(v44 硬缺修):七政 tab 整层此前显示了完全导不出——日月五星临宫/五行/度/逆行/月将
 	// 是大六壬七政四余合参的独立断法层。值与 tab 网格同源(buildQiZhengItems);无星历数据不产段(零字节变化)。
-	const qizhengItems = buildQiZhengItems(chartObj);
+	const qizhengItems = buildQiZhengItems(chartObj).filter(item => item.branch && Number.isFinite(item.deg));
 	if(qizhengItems.length){
 		lines.push('[七政]');
 		lines.push('| 七政 | 临支 | 五行 | 度数 | 逆行 | 备注 |');

@@ -1,5 +1,5 @@
 // StarQue 3.13 distributionsOptions: one vocabulary for page and snapshot.
-import { DIRECTED_FIGURES_SETTINGS_EVENT } from './directedFigureSettings';
+import { readDirectionSettings, writeDirectionSettings } from './directionSettingsStore';
 export const DIST_RELEASERS=[
  {value:'Asc',label:'上升'},{value:'MC',label:'天顶'},{value:'Desc',label:'下降'},{value:'IC',label:'天底'},
  {value:'Sun',label:'太阳'},{value:'Moon',label:'月亮'},{value:'Mercury',label:'水星'},
@@ -18,7 +18,6 @@ export type DistOptions={distReleaser:(typeof DIST_RELEASERS)[number]['value'];
  distMethod:(typeof DIST_METHODS)[number]['value'];distYear:(typeof DIST_YEARS)[number]['value'];
  distYears:(typeof DIST_SPANS)[number]};
 const defaults:DistOptions={distReleaser:'Asc',distMethod:'classical',distYear:'tropical',distYears:100};
-const key='horosa.direction.settings.v1';
 export function normalizeDistSettings(input?:Partial<Record<keyof DistOptions,unknown>>):DistOptions{
  const o=input||{},span=Number(o.distYears);
  return {
@@ -29,13 +28,10 @@ export function normalizeDistSettings(input?:Partial<Record<keyof DistOptions,un
  };
 }
 export function loadDistSettings():DistOptions{
- try{return normalizeDistSettings(JSON.parse(localStorage.getItem(key)||'{}')?.values);}catch{return {...defaults};}
+ return normalizeDistSettings(readDirectionSettings());
 }
 export function saveDistSettings(opts:DistOptions):void{
- try{const previous=JSON.parse(localStorage.getItem(key)||'{}');
-  localStorage.setItem(key,JSON.stringify({v:1,values:{...(previous?.values||{}),...normalizeDistSettings(opts)}}));
-  window.dispatchEvent(new Event(DIRECTED_FIGURES_SETTINGS_EVENT));
- }catch{/* The current session remains usable without local storage. */}
+ writeDirectionSettings(normalizeDistSettings(opts));
 }
 const label=(list:readonly {value:string;label:string}[],value:string)=>list.find(x=>x.value===value)?.label||value;
 export const distReleaserLabel=(value:string)=>label(DIST_RELEASERS,value);

@@ -1,5 +1,5 @@
 import type { UserProfile } from "../profile/profileManager";
-import { shiftAstroCivilTime, type AstroCivilStep } from "../renderers/astroSettings/astroCivilStep";
+import { shiftAstroCivilTime, type AstroCivilStep } from "../platform/time/civilTime";
 
 /**
  * 微调出生日期与时间步进
@@ -63,7 +63,7 @@ export function syncProfileToFormInputs(
 ): void {
   const form = document.querySelector(formSelector) as HTMLFormElement | null;
   if (!form) return;
-  const setVal = (fieldName: string, val: any) => {
+  const setVal = (fieldName: string, val: string | number) => {
     const el = form.elements.namedItem(fieldName) as HTMLInputElement | HTMLSelectElement | null;
     if (el) {
       el.value = String(val);

@@ -35,11 +35,12 @@ for (const page of [...INDEXABLE_PAGES, "not-found"] as PageId[]) {
   }
 }
 
-export function normalizePath(pathname: string): string {
-  const clean = (pathname || "/").split("?")[0].split("#")[0];
+function normalizePath(pathname: string): string {
+  let clean = (pathname || "/").split("?")[0].split("#")[0];
+  if (clean === "/404.html") return clean;
+  if (clean.endsWith("/index.html")) clean = clean.slice(0, -"/index.html".length) || "/";
   if (clean === "/" || clean === "") return "/";
   if (clean === "/en") return "/en/";
-  if (clean === "/404.html") return clean;
   return clean.endsWith("/") ? clean : `${clean}/`;
 }
 
@@ -61,6 +62,6 @@ export function alternatePath(pathname: string, target: Locale): string {
   return pathFor(route.page, target);
 }
 
-export function isPage(pathname: string, page: PageId): boolean {
+function isPage(pathname: string, page: PageId): boolean {
   return resolveRoute(pathname).page === page;
 }

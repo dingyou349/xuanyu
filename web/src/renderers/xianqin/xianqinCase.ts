@@ -14,8 +14,14 @@ import {
 	type ArchiveMetadata, type ArchiveRecord,
 } from "../../archive/types";
 import type { Chart } from "../../types";
+import type {
+	XianQinChartInput, YanqinCast, YanqinMansion, YanqinOptionMetaItem,
+	YanqinPresetMeta, YanqinSettings,
+} from "./xianqinTypes";
 
-export const XIANQIN_CASE_SCHEMA = "xianqin-case-v1";
+const XIANQIN_CASE_SCHEMA = "xianqin-case-v1";
+const PRESETS_MAP = YANQIN_PRESETS as Record<string, YanqinPresetMeta>;
+const OPTION_META_LIST = YANQIN_OPTION_META as readonly YanqinOptionMetaItem[];
 
 /** 面板取用时间的真实输入（与 XianQinPanel 内部 Ft 同构）。 */
 export interface XianQinFt {
@@ -34,23 +40,23 @@ export interface XianQinCaseSnapshot {
 	name: string;
 	ft: XianQinFt;
 	lunarMonth: number | null;
-	cast: any;
-	mq: any;
-	settings: any;
+	cast: YanqinCast;
+	mq: YanqinMansion | null;
+	settings: YanqinSettings;
 	sub: string;
 }
 
 /** 保存时由面板提供的当前状态。 */
 export interface XianQinCaseSource {
-	chart?: any;
+	chart?: XianQinChartInput;
 	dateStr?: string;
 	timeStr?: string;
-	gender?: any;
+	gender?: unknown;
 	ft: XianQinFt | null;
 	lunarMonth: number | null;
-	cast: any;
-	mq: any;
-	settings: any;
+	cast: YanqinCast | null;
+	mq: YanqinMansion | null;
+	settings: YanqinSettings | null;
 	sub: string;
 }
 
@@ -63,8 +69,8 @@ function jsonSafe<T>(value: T): T {
 	return JSON.parse(JSON.stringify(value)) as T;
 }
 
-function inputOf(source: XianQinCaseSource): { date: string; time: string; raw: Record<string, any> } {
-	const raw = isObject(source.chart?.params) ? (source.chart.params as Record<string, any>) : {};
+function inputOf(source: XianQinCaseSource): { date: string; time: string; raw: Record<string, unknown> } {
+	const raw = isObject(source.chart?.params) ? (source.chart.params as Record<string, unknown>) : {};
 	const date = String(source.dateStr ?? source.chart?.dateStr ?? raw.date ?? "").trim();
 	const time = String(source.timeStr ?? raw.time ?? "").trim();
 	return { date, time, raw };
@@ -93,7 +99,7 @@ function assertInputMatchesFt(ft: XianQinFt, date: string, time: string, label: 
 	}
 }
 
-function coordinatesOf(raw: Record<string, any>): { latitude: number; longitude: number } {
+function coordinatesOf(raw: Record<string, unknown>): { latitude: number; longitude: number } {
 	const latRaw = raw.latitude ?? raw.lat;
 	const lonRaw = raw.longitude ?? raw.lon;
 	if (latRaw === undefined || latRaw === null || latRaw === "") {
@@ -112,7 +118,7 @@ function coordinatesOf(raw: Record<string, any>): { latitude: number; longitude:
 
 /** 空结果/输入不合法时返回明确原因；返回空串表示可保存。 */
 export function xianqinSaveBlocker(source: XianQinCaseSource): string {
-	if (!source.ft) return "未取数：缺少有效的日期与时间，无法存为事盘。";
+	if (!source.ft) return "暂无数据：缺少有效的日期与时间，无法存为事盘。";
 	if (source.cast == null) return "当前没有起禽结果，无法存为事盘。";
 	const { date, time, raw } = inputOf(source);
 	if (!date || !time) return "缺少日期或时间输入，无法存为事盘。";
@@ -139,7 +145,7 @@ export function buildXianQinCase(source: XianQinCaseSource): { chart: Chart; met
 	const { date, time, raw } = inputOf(source);
 	const { latitude, longitude } = coordinatesOf(raw);
 	const name = `演禽事盘 · ${ft.timeStr}`;
-	const params: any = {
+	const params: Chart["params"] & { lunarMonth?: number } = {
 		date, time,
 		zone: typeof raw.zone === "string" ? raw.zone : "",
 		gender: ft.gender ? "male" : "female",
@@ -199,16 +205,16 @@ function readLunarMonth(value: unknown): number | null {
 	return value;
 }
 
-function readMansion(value: unknown, field: string): any {
+function readMansion(value: unknown, field: string): YanqinMansion {
 	if (!isObject(value)) throw new Error(`事盘档案的${field}缺失，未载入。`);
 	if (typeof value.name !== "string" || !value.name.trim()) throw new Error(`事盘档案的${field}名称无效，未载入。`);
 	if (typeof value.yao !== "string" || !value.yao) throw new Error(`事盘档案的${field}曜属无效，未载入。`);
 	if (!Number.isInteger(value.idx) || (value.idx as number) < 1 || (value.idx as number) > 28)
 		throw new Error(`事盘档案的${field}宿序无效，未载入。`);
-	return cloneJson(value);
+	return cloneJson(value) as unknown as YanqinMansion;
 }
 
-function readCast(value: unknown): any {
+function readCast(value: unknown): YanqinCast {
 	if (!isObject(value)) throw new Error("事盘档案缺少起禽结果，未载入。");
 	if (typeof value.ganzhi !== "string" || value.ganzhi.length !== 2) throw new Error("事盘档案的日干支无效，未载入。");
 	if (!Number.isInteger(value.yuan) || (value.yuan as number) < 1 || (value.yuan as number) > 7)
@@ -229,33 +235,33 @@ function readCast(value: unknown): any {
 		readMansion(value.daoJiang.zhuJiang, "倒将主将");
 		readMansion(value.daoJiang.ciJiang, "倒将次将");
 	}
-	return cloneJson(value);
+	return cloneJson(value) as unknown as YanqinCast;
 }
 
-function readYanqinSettings(value: unknown): any {
+function readYanqinSettings(value: unknown): YanqinSettings {
 	if (!isObject(value) || value.schema !== XIANQIN_CASE_SCHEMA || value.module !== "xianqin") {
 		throw new Error("事盘档案缺少演禽演法设置（旧存档不可还原），未载入。");
 	}
 	const raw = value.yanqin;
 	if (!isObject(raw)) throw new Error("事盘档案的演法设置损坏，未载入。");
 	const school = raw.school;
-	if (typeof school !== "string" || (school !== "custom" && !(YANQIN_PRESETS as any)[school])) {
+	if (typeof school !== "string" || (school !== "custom" && !PRESETS_MAP[school])) {
 		throw new Error("事盘档案的流派设置无效，未载入。");
 	}
 	// 已存 v1 一定含全部开关；缺键按当前默认补齐（仅设置，不补结果）。
-	const settings: any = { ...DEFAULT_YANQIN_SETTINGS, school };
-	if (school === "custom" && typeof raw.schoolBase === "string" && (YANQIN_PRESETS as any)[raw.schoolBase]) {
+	const settings: Record<string, unknown> = { ...(DEFAULT_YANQIN_SETTINGS as YanqinSettings), school };
+	if (school === "custom" && typeof raw.schoolBase === "string" && PRESETS_MAP[raw.schoolBase]) {
 		settings.schoolBase = raw.schoolBase;
 	}
-	for (const meta of YANQIN_OPTION_META as any[]) {
+	for (const meta of OPTION_META_LIST) {
 		const candidate = raw[meta.key];
 		if (candidate === undefined) continue;
-		if (!meta.options.some((option: any) => option.value === candidate)) {
+		if (!meta.options.some((option) => option.value === candidate)) {
 			throw new Error(`事盘档案的演法设置「${meta.label}」取值无效，未载入。`);
 		}
 		settings[meta.key] = candidate;
 	}
-	return settings;
+	return settings as unknown as YanqinSettings;
 }
 
 function readSub(value: unknown): string {

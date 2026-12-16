@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { FieldSelect } from "@/components/shared/FieldSelect";
+import { ResultFeedback } from "@/components/ui/feedback";
 import { ArrowDown, ArrowLeftRight, CalendarRange, ChevronDown, ChevronRight } from "lucide-react";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { gregYearShort, resolveChartDate } from "./xuanshiDate";
@@ -12,9 +12,9 @@ import type { UserProfile } from "../profile/profileManager";
 import { XuanShiPageHeader } from "./XuanShiPageHeader";
 
 const TECHNIQUE_COLORS = [
-  "var(--xy-danger)", "var(--xy-success)", "var(--xy-gold)", "#8a7e6b",
-  "#d99a6c", "#6c8a99", "#9a6c8a", "#6c9a73",
-  "#a89060", "#7a8a6c", "#a07a8a", "#6c6c8a",
+  "var(--xs-chart-1)", "var(--xs-chart-2)", "var(--xs-chart-3)", "var(--xs-chart-4)",
+  "var(--xs-chart-5)", "var(--xs-chart-6)", "var(--xs-chart-7)", "var(--xs-chart-8)",
+  "var(--xs-chart-9)", "var(--xs-chart-10)", "var(--xs-chart-11)", "var(--xs-chart-12)",
 ];
 const TICKS = [-1000, -500, 0, 500, 1000, 1500];
 const RULER_WIDTH_REM = 50;
@@ -29,7 +29,7 @@ function yearRange(start: number, end: number): string {
 }
 
 function layoutChronology(series: Era[]) {
-  const sorted = [...series].sort((a, b) => a.span_start - b.span_start);
+  const sorted = series.toSorted((a, b) => a.span_start - b.span_start);
   const firstYear = sorted[0]?.span_start ?? 0;
   const lastYear = series.length ? Math.max(...series.map(era => era.span_end)) : 1;
   const span = Math.max(1, lastYear - firstYear);
@@ -65,7 +65,7 @@ export interface XuanShiTimelineProps {
   onOpenEvent?: (eventId: string) => void;
   onImportProfile?: (profile: UserProfile, label?: string) => void;
   initialMacro?: string | null;
-  onPersist?: (key: string, patch: any) => void;
+  onPersist?: (key: string, patch: Record<string, unknown>) => void;
 }
 
 function TimelineEventList({ events, onOpenEvent, onImportProfile }: {
@@ -114,7 +114,7 @@ function TimelineEventList({ events, onOpenEvent, onImportProfile }: {
   );
 }
 
-export function XuanShiTimeline({
+function XuanShiTimeline({
   onHome, onOpenEvent, onImportProfile, initialMacro = null, onPersist,
 }: XuanShiTimelineProps) {
   const [data, setData] = useState<TimelineData | null>(null);
@@ -157,7 +157,9 @@ export function XuanShiTimeline({
     try {
       const result = await fetchTimeline({});
       if (request !== loadSeq.current) return;
-      setData(result);
+      if ("series" in result) {
+        setData(result);
+      }
       if (initialMacro) void selectMacro(initialMacro, true);
     } catch (error) {
       if (request === loadSeq.current) setErr(error instanceof Error ? error.message : String(error));
@@ -208,7 +210,7 @@ export function XuanShiTimeline({
       </XuanShiPageHeader>
 
       {loading ? <ResultFeedback className="xuanshi-timeline-status" loading loadingText="载入朝代时间轴…" />
-        : err ? <ResultFeedback error={`载入失败：${err}`}
+        : err ? <ResultFeedback error="朝代时间轴载入失败，请稍后重试。"
           action={<Button type="button" size="sm" variant="outline" onClick={() => void load()}>重试</Button>} />
         : !eras.length ? <ResultFeedback empty="暂无时间轴数据" />
         : <>
@@ -221,11 +223,17 @@ export function XuanShiTimeline({
                   <p className="xuanshi-timeline-meta">{yearRange(firstYear, lastYear)} 年</p>
                 </div>
               </div>
-              <NativeSelect className="xuanshi-explore-select" aria-label="查看朝代样本" value={selectedEra?.macro || ""}
-                onChange={event => void selectMacro(event.target.value)}>
-                <NativeSelectOption value="">选择朝代</NativeSelectOption>
-                {eras.map(era => <NativeSelectOption key={era.macro} value={era.macro}>{era.macro}</NativeSelectOption>)}
-              </NativeSelect>
+              <FieldSelect
+                className="xuanshi-explore-select"
+                ariaLabel="查看朝代样本"
+                density="compact"
+                value={selectedEra?.macro || ""}
+                onChange={next => void selectMacro(next)}
+                options={[
+                  { value: "", label: "选择朝代" },
+                  ...eras.map(era => ({ value: era.macro, label: era.macro })),
+                ]}
+              />
             </div>
 
             <div ref={chartRef} className="xuanshi-timeline-window" role="region" aria-label="可横向滚动的公历编年" tabIndex={0}>
@@ -317,28 +325,29 @@ export function XuanShiTimeline({
               </header>
               {!!matrix.length && (
                 <ul className="xuanshi-timeline-legend" aria-label="术类图例">
-                  {columns.map(({ name, color }) => <li key={name}><span style={{ backgroundColor: color }} />{name}</li>)}
+                  {columns.map(({ name, color }) => <li key={name}><span style={{ "--xs-seg-color": color } as CSSProperties} />{name}</li>)}
                 </ul>
               )}
               <ul className="xuanshi-timeline-matrix-rows" aria-label="各朝代的术类分布">
                 {matrix.map(row => {
+                  const rowMacro = String(row.macro || "");
                   const segments = columns.map(column => ({ ...column, count: Number(row[column.name]) || 0 })).filter(item => item.count > 0);
                   const total = segments.reduce((sum, item) => sum + item.count, 0);
                   if (total === 0) return null;
                   return (
-                    <li key={row.macro}>
+                    <li key={rowMacro}>
                       <Button type="button" variant="ghost" size="field" className="xuanshi-timeline-matrix-row"
-                        aria-pressed={macro === row.macro} aria-label={`${row.macro}，术类 ${total.toLocaleString()} 次`}
-                        onClick={() => void selectMacro(row.macro)}>
-                        <span>{row.macro}</span>
+                        aria-pressed={macro === rowMacro} aria-label={`${rowMacro}，术类 ${total.toLocaleString()} 次`}
+                        onClick={() => void selectMacro(rowMacro)}>
+                        <span>{rowMacro}</span>
                         <span className="xuanshi-timeline-matrix-count">{total.toLocaleString()}</span>
                         <span className="xuanshi-timeline-composition" aria-hidden="true">
                           {segments.map(({ name, color, count }) => (
-                            <span key={name} title={`${name} · ${count}`} style={{ flexGrow: count, backgroundColor: color }} />
+                            <span key={name} title={`${name} · ${count}`} style={{ flexGrow: count, "--xs-seg-color": color } as CSSProperties} />
                           ))}
                         </span>
                       </Button>
-                      {macro === row.macro && (
+                      {macro === rowMacro && (
                         <p className="xuanshi-timeline-breakdown">
                           {segments.map(({ name, count }) => <span key={name}>{name} {count.toLocaleString()}</span>)}
                         </p>

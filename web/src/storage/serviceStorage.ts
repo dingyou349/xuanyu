@@ -1,6 +1,7 @@
 import { localServiceRequest, setLocalServiceOrigin } from "../api";
+import { usesBrowserCalculation, usesDeviceBrowserCalculation } from "../platform/apiTransport";
 import { isTauri } from "../platform/tauriBridge";
-import { readLocalBackendStatus } from "../platform/localBackendStatus";
+import { readBrowserStorageBackendStatus, readLocalBackendStatus } from "../platform/localBackendStatus";
 
 /**
  * One probe per page session decides where local data lives.
@@ -10,7 +11,7 @@ import { readLocalBackendStatus } from "../platform/localBackendStatus";
  * - `indexeddb`: no local service; the existing browser store stays in charge.
  *
  * The probe uses the configured API entry first. An explicitly configured
- * `window.HOROSA_LOCAL_SERVICE_URL` remains a legacy fallback; the app never
+ * `window.XUANYU_LOCAL_SERVICE_URL` remains a legacy fallback; the app never
  * silently probes a separate Rust port when the gateway is configured.
  *
  * A managed Web host can retry while detecting. Once a store is selected,
@@ -41,14 +42,18 @@ function setMode(next: LocalStorageMode): void {
   mode = next;
   if (typeof window === "undefined") return;
   try {
-    window.dispatchEvent(new CustomEvent("horosa:local-storage-mode", { detail: { mode: next } }));
+    window.dispatchEvent(new CustomEvent("xuanyu:local-storage-mode", { detail: { mode: next } }));
   } catch {}
+}
+
+interface LocalServiceWindow extends Window {
+  XUANYU_LOCAL_SERVICE_URL?: unknown;
 }
 
 function candidateOrigins(): (string | undefined)[] {
   const configured = typeof window === "undefined"
     ? undefined
-    : (window as any).HOROSA_LOCAL_SERVICE_URL;
+    : (window as LocalServiceWindow).XUANYU_LOCAL_SERVICE_URL;
   const candidates: (string | undefined)[] = [undefined];
   for (const value of [configured]) {
     if (typeof value !== "string" || !value.trim()) continue;
@@ -74,49 +79,55 @@ export async function probeLocalStorage(): Promise<boolean> {
       } catch (failure) {
         probe = null;
         const detail = failure instanceof Error ? failure.message : String(failure);
-        throw new Error(`本机数据库不可用：${detail}`);
+        throw new Error(`本机数据库不可用：${detail}`, { cause: failure });
       }
     })();
     return probe;
   }
+  const explicitLocalServiceUrl =
+    typeof window === "undefined"
+      ? undefined
+      : (window as LocalServiceWindow).XUANYU_LOCAL_SERVICE_URL;
+  const hasExplicitLocalService =
+    typeof explicitLocalServiceUrl === "string" && Boolean(explicitLocalServiceUrl.trim());
+  const usesOfflineStorageByDefault = usesDeviceBrowserCalculation() && !hasExplicitLocalService;
+  if (usesOfflineStorageByDefault && !usesBrowserCalculation()) {
+    setMode("indexeddb");
+    return false;
+  }
   probe = (async () => {
     // A managed cold start is allowed to finish before storage is selected.
     // Once selected, the existing hand-off rules still apply.
-    const startupController = new AbortController();
-    const startupTimer = setTimeout(() => startupController.abort(), 38000);
-    const startup = await readLocalBackendStatus(startupController.signal, true).catch(() => null)
-      .finally(() => clearTimeout(startupTimer));
+    const signal = AbortSignal.timeout(38000);
+    const startup = usesOfflineStorageByDefault
+      ? await readBrowserStorageBackendStatus(signal).catch(() => null)
+      : await readLocalBackendStatus(signal, true).catch(() => null);
+    if (usesOfflineStorageByDefault && startup === null) {
+      setMode("indexeddb");
+      return false;
+    }
     if (startup === "unavailable" || startup === "starting") {
       probe = null;
       throw new Error("本地计算服务未就绪，无法连接本机数据库。");
     }
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2500);
-    try {
-      const candidates = candidateOrigins();
-      for (const [index, origin] of candidates.entries()) {
-        const attempt = new AbortController();
-        const cancelAttempt = () => attempt.abort();
-        controller.signal.addEventListener("abort", cancelAttempt, { once: true });
-        // Reserve time for an explicitly configured fallback if the gateway hangs.
-        const attemptTimer = index === 0 && candidates.length > 1 ? setTimeout(cancelAttempt, 1250) : null;
-        try {
-          const health = await localServiceRequest<HealthPayload>("/health", "GET", undefined, attempt.signal, origin ?? null);
-          if (health?.coreVersion === "rust-engine" && health?.storage?.ready === true && health?.storage?.engine === "sqlite") {
-            if (origin) setLocalServiceOrigin(origin);
-            storageIdentity = health.storage.id ?? null;
-            setMode("sqlite");
-            return true;
-          }
-        } catch {
-          if (controller.signal.aborted) break;
-        } finally {
-          if (attemptTimer !== null) clearTimeout(attemptTimer);
-          controller.signal.removeEventListener("abort", cancelAttempt);
+    const timeoutSignal = AbortSignal.timeout(2500);
+    const candidates = candidateOrigins();
+    for (const [index, origin] of candidates.entries()) {
+      // Reserve time for an explicitly configured fallback if the gateway hangs.
+      const signal = index === 0 && candidates.length > 1
+        ? AbortSignal.any([timeoutSignal, AbortSignal.timeout(1250)])
+        : timeoutSignal;
+      try {
+        const health = await localServiceRequest<HealthPayload>("/health", "GET", undefined, signal, origin ?? null);
+        if (health?.coreVersion === "rust-engine" && health?.storage?.ready === true && health?.storage?.engine === "sqlite") {
+          if (origin) setLocalServiceOrigin(origin);
+          storageIdentity = health.storage.id ?? null;
+          setMode("sqlite");
+          return true;
         }
+      } catch {
+        if (timeoutSignal.aborted) break;
       }
-    } finally {
-      clearTimeout(timer);
     }
     if (startup === "ready") {
       probe = null;

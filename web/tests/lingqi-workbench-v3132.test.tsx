@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { LingQiJingBoard } from "../src/renderers/LingQiJingBoard";
+import { LingQiJingBoard } from "../src/renderers/lingqi/LingQiJingBoard";
 import { invokeUniversalBackendRpc } from "../src/platform/tauriBridge";
 
 vi.mock("../src/platform/tauriBridge", () => ({

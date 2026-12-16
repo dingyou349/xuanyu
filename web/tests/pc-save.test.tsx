@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { openAiTechniqueDetails } from "./helpers/aiWorkspaceNavigation";
 import { IDBFactory } from "fake-indexeddb";
 import complete from "../../pc-contract/fixtures/complete-natal.json";
 import * as transport from "../src/api";
@@ -141,7 +142,7 @@ it("keeps the entire PC result on the device if the cloud request exceeds 3 MiB"
 
 it("current normalized renderer never consumes a tagged PC bundle or displays it as raw chart JSON", () => {
   render(<ResultPanel chart={pcFixture as unknown as Chart} onSave={() => {}} />);
-  expect(screen.getByRole("alert")).toHaveTextContent(/PC.*源渲染器.*尚未可用/);
+  expect(screen.getByRole("alert")).toHaveTextContent("该旧版桌面档案暂不支持在此还原盘面，原始记录已完整保留。");
   expect(screen.queryByRole("region", { name: "结构化结果" })).toBeNull();
   expect(screen.queryByText("horosa-pc-result")).toBeNull();
 });
@@ -159,11 +160,11 @@ it("current normalized AI selector excludes tagged PC summaries", async () => {
   });
   vi.stubGlobal("fetch", fetchSources);
   render(<AIPanel session={account("A")} />);
-  fireEvent.click(screen.getByRole("button", { name: "打开技法与命盘设置" }));
-  expect(await screen.findByText("命盘存档共享对比")).toBeVisible();
+  const sheet = await openAiTechniqueDetails(false);
   await waitFor(() => expect(fetchSources.mock.calls.some(([url]) => String(url).endsWith("/charts/summaries"))).toBe(true));
-  expect(await screen.findByRole("checkbox", { name: "可解读命盘" })).toBeVisible();
-  expect(screen.queryByRole("checkbox", { name: pcFixture.name })).toBeNull();
+  const selfSelect = within(sheet).getByLabelText("本人命盘");
+  expect(await within(selfSelect).findByRole("option", { name: /可解读命盘/ })).toBeInTheDocument();
+  expect(within(selfSelect).queryByRole("option", { name: new RegExp(pcFixture.name) })).toBeNull();
 });
 
 it("pcOperation anonymously posts only the versioned fixed path and keeps the complete result", async () => {
@@ -179,7 +180,7 @@ it("pcOperation anonymously posts only the versioned fixed path and keeps the co
   expect(new Headers(captured.init.headers).has("Authorization")).toBe(false);
   expect(JSON.parse(captured.init.body as string)).toEqual(request);
   for (const [path, method] of [["/pc/operations", "GET"], ["/pc/operations/", "POST"], ["/pc/operations?x=1", "POST"], ["/pc/raw", "POST"]]) {
-    await expect(transport.publicApi(path, method)).rejects.toThrow(/公开/);
+    await expect(transport.publicApi(path, method)).rejects.toThrow(/暂不支持/);
   }
 });
 

@@ -1,0 +1,408 @@
+{
+  "recording": {
+    "path": "target/workspace-test-artifacts/backend-source-cases/upstream-month-boundary.latest.json.gz",
+    "sha256": "2b25b32ff67ce68171206c159ea33b6e3281176d04ef3e8650407eb081d864ea",
+    "candidateSha256": "fa2df2f9734b71689aa0474594e7ea7b25eef83119e50c9f037dc8fac75b5b7d",
+    "sourceHttpBodySha256": [
+      "19023c1e11a21208eb8ea24e726a54a95b3adcb4324fe82f3f0927456bd9694c",
+      "8c616a7d7308d49e147dfcadd955352ab4384e9e8d3d9ec9dc78ff16fdc976e1",
+      "5d98f9dbc9de023ecfdfeb5403052a330d4d41e715522725b30c26f843931a7d",
+      "1cb5f80e2bdbafb05a24e30ab3620cb34df2d2fdc5283bf09f54d9f9564667cd",
+      "77ea8ce0d43a8b5d03e8a75606f5f8a4965899bd84da0b1e73d3aba6e2111f07",
+      "9bff71171a1b02152a1ccda32a261733f6ced7661c7cae6982b12b45b7d7b303",
+      "429f93918fe5c1f33f78fa8952882eae5b24c8718d3e119285d2e93f777be7c1",
+      "06507eb4a99d4f5b456883a315072c884d5e6c1f20fd3f1c6a5c12babc87376c",
+      "422d79c60752926a565525e2fbdb71e9e893dbdf2b30513f44f208988ba51b57",
+      "f933023a327a1c1b0deab4b56707db7e2870c9ed3b7c7d53de8c6ca5afb748a3",
+      "f8cf17d632a67584a9644f6f96faf147f95585384bcd351273f2cbff1080ebce",
+      "8f366adadb585a01c348e53808d0fa2353a0fd2fabea764518dd8b0a9ee9a91b",
+      "5840f70de153d079cef21e0c760244e19b043c55d9c1a22f232922e63729b83f",
+      "d8d28ccf724972eb800c7082143cb7e2d458ed086473908b5b6cda7f54d2ce32",
+      "10a9fbdce96f6d08b7384962d105aa22b29321f62db5f290873453b93e31097a",
+      "7805c6877618cbbf970127837a12b8440600d1ff446ebfef39d1f867e37f9a3a",
+      "88867a6f843215715f01bf45dd3d9d840ecd64cd03af4963e336a3c50a4454e2",
+      "309ac2100b33f4cdbd185efee3a3be926f6cfd1c23b4cd18f0af97db613b175c",
+      "74fee93af1a18fe3c30bb4bd8c9fee4e1e1002451478b286309a8d29b12d7ac8",
+      "3cb2d6eb4745a671c4a25226deedada504c9d49974319ae3632a3dd0dad37d8a",
+      "289f028a49728afda981999fe5913949a769fc700e9d7679aea015b0e5b16232",
+      "f69f60052e7e1b5d7b918f6de1ac60de4038b407973c9806c2e737d4855f8555",
+      "f60d3440451fd4a256b01059f8d434c5c3100e002911d447d5662fd31959d30d",
+      "0b50c167f79a039a65fda0d04723e7e94243f9523f6a4c17a5aca0d44ced2170",
+      "fcb167bf77afc9d84802a55d33c6c930f83c4c86822ca50064d6ed5741781f55",
+      "f4ae045444d562611c31bafe6c923b3bd349085b504529c895a960c01998d2ab",
+      "056cf2942619ac19e032ce5d9b395186c7c12d1d830532cc370557bf47a2aa50",
+      "165d65f51768155fccfa4d4b9abc0353df9238ae4fe6ba30e14d67a8433543e4",
+      "22d7b08dda8c9fa5cbbb5d941a2756f7c30fb7eedc8f46f5da9571fb2b924eb1",
+      "d22673bc26cc298a694a447ebf6a25e636bd48041ecd0dbf0c5ff886f87ea99c",
+      "3f0fe6fb8ae73073d2793b6357210a7a213f377e4ff5934449010c9e7d0c383c",
+      "2f77f2a57d8a931efa57aefb9050140537b9b4643cfa8ff7957f04b8807a6484"
+    ]
+  },
+  "reference": {
+    "referenceRevision": "b4c252f0d8aa7844c2983baf4bc727f72e2670fc",
+    "upstreamTestSha256": "e150608075168794107f0d376e5ef67bb13b2d5c797c8f16618f232e0bd9e5d9",
+    "runtimePackageSha256": "ed998bc25c6afc919d6fb288274ca74c750bafe5b68697bf996c592dd2a67a65",
+    "cases": [
+      {
+        "endpoint": "/shenyishu/pan",
+        "request": {
+          "day": 5,
+          "hour": 16,
+          "hourSource": "auto",
+          "minute": 30,
+          "month": 5,
+          "year": 2005
+        },
+        "sourceJsonSha256": "0fce4dd04a4bdda66de276040a307761ef828a2bf76961e6351c79225a7baa5f"
+      },
+      {
+        "endpoint": "/shenyishu/pan",
+        "request": {
+          "day": 5,
+          "hour": 18,
+          "hourSource": "auto",
+          "minute": 0,
+          "month": 5,
+          "year": 2005
+        },
+        "sourceJsonSha256": "11b94bfa078fb219d1b92124e5daa0de357420307ed7514de9835f2799271104"
+      },
+      {
+        "endpoint": "/shenyishu/pan",
+        "request": {
+          "day": 20,
+          "hour": 10,
+          "hourSource": "auto",
+          "minute": 0,
+          "month": 4,
+          "year": 2005
+        },
+        "sourceJsonSha256": "3a117c23df4e21064fa0f28c1c99826717a79083757617a4f607ba10a4f8985a"
+      },
+      {
+        "endpoint": "/shenyishu/pan",
+        "request": {
+          "day": 4,
+          "hour": 0,
+          "hourSource": "auto",
+          "minute": 0,
+          "month": 2,
+          "year": 2005
+        },
+        "sourceJsonSha256": "a386d80f3c4e0e43bf577dd8565ae791459ca93f0d97eb49241028a1c272b331"
+      },
+      {
+        "endpoint": "/shenyishu/pan",
+        "request": {
+          "day": 4,
+          "hour": 23,
+          "hourSource": "auto",
+          "minute": 0,
+          "month": 2,
+          "year": 2005
+        },
+        "sourceJsonSha256": "3ee5d510815023dd2eb62f5f8f26ba58facbe32e6bf1b44561b3ffdeccb6b678"
+      },
+      {
+        "endpoint": "/shenyishu/pan",
+        "request": {
+          "day": 4,
+          "hour": 3,
+          "hourSource": "auto",
+          "minute": 15,
+          "month": 2,
+          "year": 2027
+        },
+        "sourceJsonSha256": "b88b2a48241c30179393e2082198962f122ed945e35d7821377261655d93c63f"
+      },
+      {
+        "endpoint": "/shenyishu/pan",
+        "request": {
+          "day": 4,
+          "hour": 10,
+          "hourSource": "auto",
+          "minute": 0,
+          "month": 2,
+          "year": 2027
+        },
+        "sourceJsonSha256": "462ad2ff5846e835b6077f3eb3fde8c9bfa4f72c0df8bca6f3823dd4a4c1febf"
+      },
+      {
+        "endpoint": "/shenyishu/pan",
+        "request": {
+          "day": 3,
+          "hour": 23,
+          "hourSource": "auto",
+          "minute": 40,
+          "month": 2,
+          "year": 2027
+        },
+        "sourceJsonSha256": "296a410ec739e6d1957a73e5b20a0147a296e6764acc7f4534859ff8a22b8166"
+      },
+      {
+        "endpoint": "/taiyi/pan",
+        "request": {
+          "day": 5,
+          "hour": 16,
+          "minute": 30,
+          "month": 5,
+          "year": 2005
+        },
+        "sourceJsonSha256": "d2cbc37f40c71d08859844256bfe586489c1d22abb3fc7c332034cac04047091"
+      },
+      {
+        "endpoint": "/taiyi/pan",
+        "request": {
+          "day": 5,
+          "hour": 18,
+          "minute": 0,
+          "month": 5,
+          "year": 2005
+        },
+        "sourceJsonSha256": "00c4e3cca538196da3e8039b81e768100dab41f2cc839377193f99bab854081b"
+      },
+      {
+        "endpoint": "/taiyi/pan",
+        "request": {
+          "day": 20,
+          "hour": 10,
+          "minute": 0,
+          "month": 4,
+          "year": 2005
+        },
+        "sourceJsonSha256": "1a027bf5ebdd7097da5615f398a962fb34ffd83588aea459e20fbee4d1a484d0"
+      },
+      {
+        "endpoint": "/taiyi/pan",
+        "request": {
+          "day": 4,
+          "hour": 0,
+          "minute": 0,
+          "month": 2,
+          "year": 2005
+        },
+        "sourceJsonSha256": "fc3e3e4d92b5c383f195c210a997489f1c477bfd7f5e7bf7fad7e6ed9b98d5a5"
+      },
+      {
+        "endpoint": "/taiyi/pan",
+        "request": {
+          "day": 4,
+          "hour": 23,
+          "minute": 0,
+          "month": 2,
+          "year": 2005
+        },
+        "sourceJsonSha256": "0d663a19ca9e1679a49a7658bcfd47b381a1ea9f0d230877563ebabe37a07582"
+      },
+      {
+        "endpoint": "/taiyi/pan",
+        "request": {
+          "day": 4,
+          "hour": 3,
+          "minute": 15,
+          "month": 2,
+          "year": 2027
+        },
+        "sourceJsonSha256": "71a82e24e5d5875969dbd9fd6b736235ea2bfef9095ef93ea0eaba79cbbcef2d"
+      },
+      {
+        "endpoint": "/taiyi/pan",
+        "request": {
+          "day": 4,
+          "hour": 10,
+          "minute": 0,
+          "month": 2,
+          "year": 2027
+        },
+        "sourceJsonSha256": "a0128796974750acb04e3d522c888a993df3fa1a74c35330b090d95b97d1fa33"
+      },
+      {
+        "endpoint": "/taiyi/pan",
+        "request": {
+          "day": 3,
+          "hour": 23,
+          "minute": 40,
+          "month": 2,
+          "year": 2027
+        },
+        "sourceJsonSha256": "11017562c24694f442f45801b30f1e8ab9d38365629a963eeec2c30a1e1c1699"
+      },
+      {
+        "endpoint": "/wangji/pan",
+        "request": {
+          "day": 5,
+          "hour": 16,
+          "minute": 30,
+          "month": 5,
+          "year": 2005
+        },
+        "sourceJsonSha256": "db897bb8861407b7d45a603891575abc905320a013690155f2dd4544befce0b4"
+      },
+      {
+        "endpoint": "/wangji/pan",
+        "request": {
+          "day": 5,
+          "hour": 18,
+          "minute": 0,
+          "month": 5,
+          "year": 2005
+        },
+        "sourceJsonSha256": "8a77f311c97066280c5e76e6fbd5b44b61d3ae93763f01ee968c3bc5b5694478"
+      },
+      {
+        "endpoint": "/wangji/pan",
+        "request": {
+          "day": 20,
+          "hour": 10,
+          "minute": 0,
+          "month": 4,
+          "year": 2005
+        },
+        "sourceJsonSha256": "c62d761f493da1c566fc6f6795309b5d320ca7cf602c2b8d8c1da540a603c035"
+      },
+      {
+        "endpoint": "/wangji/pan",
+        "request": {
+          "day": 4,
+          "hour": 0,
+          "minute": 0,
+          "month": 2,
+          "year": 2005
+        },
+        "sourceJsonSha256": "131744d6f3cc096dcd228e3273306b0d9c911c74b7fbf7be7f6c4c32ecd4de2b"
+      },
+      {
+        "endpoint": "/wangji/pan",
+        "request": {
+          "day": 4,
+          "hour": 23,
+          "minute": 0,
+          "month": 2,
+          "year": 2005
+        },
+        "sourceJsonSha256": "3dcd8c97db949c2bdb2c90753e0b9b131b47df2126baecbd943d9fcf3231686f"
+      },
+      {
+        "endpoint": "/wangji/pan",
+        "request": {
+          "day": 4,
+          "hour": 3,
+          "minute": 15,
+          "month": 2,
+          "year": 2027
+        },
+        "sourceJsonSha256": "00d09f8d2bb3eca2add6e0089c5756df2f6fa2e974bdca1f6ad2031a546a2647"
+      },
+      {
+        "endpoint": "/wangji/pan",
+        "request": {
+          "day": 4,
+          "hour": 10,
+          "minute": 0,
+          "month": 2,
+          "year": 2027
+        },
+        "sourceJsonSha256": "625db2d8f05f75d48e32c8741cb2b98f3b10e25f2c54b91e38145a5ebcdc0592"
+      },
+      {
+        "endpoint": "/wangji/pan",
+        "request": {
+          "day": 3,
+          "hour": 23,
+          "minute": 40,
+          "month": 2,
+          "year": 2027
+        },
+        "sourceJsonSha256": "6a00e3478be790862731b548315aa17ac6d6b85c8de8b43356db3af8d16d30ad"
+      },
+      {
+        "endpoint": "/wuzhao/pan",
+        "request": {
+          "day": 5,
+          "hour": 16,
+          "minute": 30,
+          "month": 5,
+          "year": 2005
+        },
+        "sourceJsonSha256": "0176d19e988220f6870b82d7f32c9e61dd80ce41af04d4f2768ff6f39d388bbf"
+      },
+      {
+        "endpoint": "/wuzhao/pan",
+        "request": {
+          "day": 5,
+          "hour": 18,
+          "minute": 0,
+          "month": 5,
+          "year": 2005
+        },
+        "sourceJsonSha256": "bde015d49848b09b041544ef8b234144aeeb4703a5d754772711843c74d64e09"
+      },
+      {
+        "endpoint": "/wuzhao/pan",
+        "request": {
+          "day": 20,
+          "hour": 10,
+          "minute": 0,
+          "month": 4,
+          "year": 2005
+        },
+        "sourceJsonSha256": "2ccf3e8e871149ede8ce27468227db81d412a5a8e558e922d8487ca09b155ff2"
+      },
+      {
+        "endpoint": "/wuzhao/pan",
+        "request": {
+          "day": 4,
+          "hour": 0,
+          "minute": 0,
+          "month": 2,
+          "year": 2005
+        },
+        "sourceJsonSha256": "55f394aaf213a9690916981b06d0f7b256e3d793e608fe20734c9f9e976352ef"
+      },
+      {
+        "endpoint": "/wuzhao/pan",
+        "request": {
+          "day": 4,
+          "hour": 23,
+          "minute": 0,
+          "month": 2,
+          "year": 2005
+        },
+        "sourceJsonSha256": "c0ef3b044d21019d255ccf3ae0ee6c4cd2b60aaef9c0db3ad648eaed376543fa"
+      },
+      {
+        "endpoint": "/wuzhao/pan",
+        "request": {
+          "day": 4,
+          "hour": 3,
+          "minute": 15,
+          "month": 2,
+          "year": 2027
+        },
+        "sourceJsonSha256": "fd1e9a2977aaf5a68a3556e87544e5b86534ae70ad544d403a14c5117cf8b59e"
+      },
+      {
+        "endpoint": "/wuzhao/pan",
+        "request": {
+          "day": 4,
+          "hour": 10,
+          "minute": 0,
+          "month": 2,
+          "year": 2027
+        },
+        "sourceJsonSha256": "1531f3ab5e2c4cc6b17dc38f0cf7d1908e123035ed5883ac89d571c0ebb5225d"
+      },
+      {
+        "endpoint": "/wuzhao/pan",
+        "request": {
+          "day": 3,
+          "hour": 23,
+          "minute": 40,
+          "month": 2,
+          "year": 2027
+        },
+        "sourceJsonSha256": "f15043bb135affceb3827df97f0451bc915657bde32da4ebb30dc39b16e7c8dc"
+      }
+    ]
+  }
+}

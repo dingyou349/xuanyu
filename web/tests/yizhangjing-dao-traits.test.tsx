@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
 import { prepareSingleTechniqueResults } from "../src/ai/pairComputation";
 import { computeBazi } from "../src/platform/offline/offlineBazi";
 import { YIZHANGJING_DATA, buildYizhangjingModel, buildYizhangjingSnapshotText } from "../src/platform/yizhangjing";
@@ -14,12 +14,10 @@ const asura = "性刚好斗好胜、难纳建言、智慧能力出众但我执�
 const livestockPrevious = "天破＝草食温驯动物；天刃＝肉食动物";
 const asuraPrevious = "天奸＝奸诈好斗之修罗；天艺＝技艺出众之修罗";
 
-afterEach(cleanup);
-
 describe("一掌经六道数据键兼容", () => {
   it.each([
-    ["gui", "修羅道"],
-    ["edao", "阿修羅道"],
+    ["gui", "修罗道"],
+    ["edao", "阿修罗道"],
   ] as const)("%s 术语下为本盘六道补全原始数据表中的特质和前世", async (daoTerm, asuraLabel) => {
     const bazi = computeBazi(birth).bazi;
     const model = buildYizhangjingModel(bazi, { daoTerm });

@@ -10,10 +10,10 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::io::Read;
 use std::sync::OnceLock;
-#[path = "../../../rust/horosa-western/src/western_v315_fixture.rs"]
+#[path = "../../../rust/xuanyu-western/src/western_v315_fixture.rs"]
 mod v315_fixture;
 
-static LEGACY_ORACLE_JSON: &str = include_str!("../test-data/astroextra-original-source-oracle.json");
+static LEGACY_ORACLE_JSON: &str = include_str!("../../tests/fixtures/astroextra-original-source-oracle.json");
 static CURRENT_ORACLE_GZIP: &[u8] = include_bytes!("../test-data/astroextra-current-source-oracle.json.gz");
 const LEGACY_ORACLE_SHA256: &str = "68958773409ad9489487fb255cb5256525bfc291515528e98c539bed486a3a49";
 const CURRENT_ORACLE_SHA256: &str = "b16c1933aa87bb58d0a6a5acc5f47940bafff79e520f7a8c5098eb3a5de0283c";
@@ -448,7 +448,7 @@ fn astroextra_analysis_accepts_panel_shaped_payload() {
 // The two source inputs differ only by the Java-unlisted fixedStarOrbMode.
 // The Java forwarding request is reconstructed; these are Python responses,
 // not a claimed live Java capture.
-#[path = "../../../rust/horosa-service/src/pc_analysis_boundary_cases.rs"]
+#[path = "../../../rust/xuanyu-service/src/pc_analysis_boundary_cases.rs"]
 mod pc_analysis_boundary_source;
 
 #[test]

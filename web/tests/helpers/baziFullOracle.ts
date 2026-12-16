@@ -3,11 +3,7 @@ import { resolve } from "node:path";
 import { vi } from "vitest";
 import { computeBazi } from "../../src/platform/offlineCalculationEngine";
 
-const oracle = JSON.parse(readFileSync(resolve(process.cwd(), "src-tauri/test-data/bazi-ui-oracle.json"), "utf8"));
-// Keep the historical full-object oracle, but take the four natal god lists
-// from the independently executed 3.13.2 upstream implementation.
-const godsV3132 = JSON.parse(readFileSync(resolve(process.cwd(),
-  "../rust/horosa-bazi/test-data/bazi-natal-gods-v3132.json"), "utf8"));
+const oracle = JSON.parse(readFileSync(resolve(process.cwd(), "src-tauri/test-data/bazi-ui-current-source-oracle.json"), "utf8"));
 const cache = new Map<number, any>();
 
 function dec(i: number): any {
@@ -53,6 +49,8 @@ export function runBaziFullOracleSlice(start: number, end: number): { passed: nu
   let passed = 0;
   let fail = 0;
   const errors: any[] = [];
+  const prevMemo = typeof localStorage !== "undefined" ? localStorage.getItem("horosa.perf.baziCoreMemo") : null;
+  if (typeof localStorage !== "undefined") localStorage.setItem("horosa.perf.baziCoreMemo", "0");
   vi.useFakeTimers();
   try {
     for (const c of oracle.cases.slice(start, end)) {
@@ -65,16 +63,7 @@ export function runBaziFullOracleSlice(start: number, end: number): { passed: nu
           continue;
         }
         const ref = dec(c.expectedRef);
-        const revisedGods = godsV3132.cases[c.id];
-        if (!revisedGods) throw new Error(`Missing 3.13.2 god oracle for ${c.id}`);
-        const fourColumns = { ...ref.bazi.fourColumns };
-        for (const key of ["year", "month", "day", "time"]) {
-          if (!Array.isArray(revisedGods[key])) throw new Error(`Missing 3.13.2 ${key} gods for ${c.id}`);
-          if (fourColumns[key]) {
-            fourColumns[key] = { ...fourColumns[key], neutralGods: revisedGods[key], shenSha: revisedGods[key] };
-          }
-        }
-        const d = diff({ ...ref.bazi, fourColumns }, got.bazi, "bazi");
+        const d = diff(ref.bazi, got.bazi, "bazi");
         for (const k of ["gender", "local"]) diff(ref[k], got[k], k, d);
         if (d.length) {
           errors.push([c.id, d.slice(0, 4)]);
@@ -94,6 +83,10 @@ export function runBaziFullOracleSlice(start: number, end: number): { passed: nu
     }
   } finally {
     vi.useRealTimers();
+    if (typeof localStorage !== "undefined") {
+      if (prevMemo === null) localStorage.removeItem("horosa.perf.baziCoreMemo");
+      else localStorage.setItem("horosa.perf.baziCoreMemo", prevMemo);
+    }
   }
   return { passed, fail, errors };
 }

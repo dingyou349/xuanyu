@@ -1,7 +1,7 @@
 import React from "react";
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { SynastryBoard } from "../src/renderers/SynastryBoard";
+import { SynastryBoard } from "../src/renderers/relative/SynastryBoard";
 
 /**
  * 合盘四法可达性：影响盘/时空中点盘/马克思盘/关系量化此前是四个 disabled 的
@@ -21,7 +21,7 @@ const chart = {
 describe("合盘四法子模式接线", () => {
   it("四个子模式页签均可用且不再标注「待原版算法」", () => {
     render(<SynastryBoard chart={chart} />);
-    for (const label of ["影响盘", "时空中点盘", "马克尼斯盘", "关系量化"]) {
+    for (const label of ["影响盘", "时空中点盘", "马克斯盘", "关系量化"]) {
       const btn = screen.getByRole("tab", { name: label });
       expect(btn).not.toBeDisabled();
       expect(btn.textContent).not.toContain("待原版算法");
@@ -37,10 +37,10 @@ describe("合盘四法子模式接线", () => {
 
   it("切换到影响盘/时空中点/马克斯：均渲染面板而非占位", () => {
     const { container } = render(<SynastryBoard chart={chart} />);
-    for (const label of ["组合盘", "影响盘", "时空中点盘", "马克尼斯盘", "关系量化", "比较盘"]) {
+    for (const label of ["组合盘", "影响盘", "时空中点盘", "马克斯盘", "关系量化", "比较盘"]) {
       fireEvent.click(screen.getByRole("tab", { name: label }));
       expect(screen.getByRole("tab", { name: label })).toHaveAttribute("aria-selected", "true");
-      for (const mode of ["比较盘", "组合盘", "影响盘", "时空中点盘", "马克尼斯盘", "关系量化"])
+      for (const mode of ["比较盘", "组合盘", "影响盘", "时空中点盘", "马克斯盘", "关系量化"])
         expect(screen.getByRole("tab", { name: mode })).toBeEnabled();
       expect(container.textContent).not.toMatch(/待原版算法/);
       expect(container.textContent).toMatch(/未取数|需后端|缺少|两盘|伴侣|影响盘|时空中点|马克斯/);

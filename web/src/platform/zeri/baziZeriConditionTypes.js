@@ -56,6 +56,11 @@ const SANHUI_JU = ['寅卯辰', '巳午未', '申酉戌', '亥子丑'];
 const MATCH_MODE_FIELD = { key: 'matchMode', kind: 'select', label: '匹配', options: [{ value: 'any', label: '任一命中' }, { value: 'all', label: '全部命中' }], hint: '多选值之间的组合方式' };
 const PILLAR_FIELD = { key: 'pillars', kind: 'multiselect', label: '限定柱', options: [{ value: 'year', label: '年柱' }, { value: 'month', label: '月柱' }, { value: 'day', label: '日柱' }, { value: 'time', label: '时柱' }], hint: '空=任意柱' };
 const needValues = (p)=>(!p.values || !p.values.length) ? '至少选择一项' : '';
+// 农历日 / 月 / 闰月三面的值域(lunar_date 的三个同键字段与校验共用)
+const LUNAR_DAY_OPTIONS = Array.from({ length: 30 }, (_, i)=>({ value: `${i + 1}`, label: `${i + 1}` }));
+const LUNAR_MONTH_OPTIONS = Array.from({ length: 12 }, (_, i)=>({ value: `${i + 1}`, label: `${i + 1}` }));
+const LUNAR_LEAP_OPTIONS = [{ value: 'leap_yes', label: '是闰月' }, { value: 'leap_no', label: '非闰月' }];
+const lunarDomainOf = (dim)=>(dim === 'month' ? LUNAR_MONTH_OPTIONS : (dim === 'leap' ? LUNAR_LEAP_OPTIONS : LUNAR_DAY_OPTIONS));
 const modeText = (p)=>(p.matchMode === 'all' ? '(全部)' : '');
 const pillarText = (p)=>((p.pillars && p.pillars.length) ? `@${p.pillars.map((x)=>({ year: '年', month: '月', day: '日', time: '时' }[x] || x)).join('')}` : '');
 
@@ -207,7 +212,7 @@ export const BAZI_CONDITION_TYPES = {
 		label: '吉神在柱',
 		defaults: { values: ['天乙贵人'], pillars: [], matchMode: 'any' },
 		fields: [
-			{ key: 'values', kind: 'multiselect', label: '吉神', options: opt(SHENSHA_GOOD), hint: '判定=八字页神煞面同函数(calcFourPillarShenSha)' },
+			{ key: 'values', kind: 'multiselect', label: '吉神', options: opt(SHENSHA_GOOD), hint: '按八字四柱神煞规则匹配' },
 			PILLAR_FIELD,
 			MATCH_MODE_FIELD,
 		],
@@ -315,7 +320,7 @@ export const BAZI_CONDITION_TYPES = {
 		defaults: { mode: 'all5', values: [] },
 		fields: [
 			{ key: 'mode', kind: 'select', label: '判法', options: [{ value: 'all5', label: '五行俱全' }, { value: 'has', label: '含指定行' }, { value: 'lack', label: '缺指定行' }] },
-			{ key: 'values', kind: 'multiselect', label: '五行', options: opt(WUXING5), hint: 'all5 档不用选' },
+			{ key: 'values', kind: 'multiselect', label: '五行', options: opt(WUXING5), hint: '选择「五行全备」时无需勾选具体五行' },
 		],
 		validate(p){ return (p.mode !== 'all5' && (!p.values || !p.values.length)) ? '选择五行' : ''; },
 		summary(p){ return p.mode === 'all5' ? '五行俱全' : `${p.mode === 'lack' ? '缺' : '含'}${(p.values || []).join('/')}`; },
@@ -439,7 +444,7 @@ export const BAZI_CONDITION_TYPES = {
 		defaults: { layer: 'stem', gods: ['正官'], pillars: [], matchMode: 'any' },
 		fields: [
 			{ key: 'layer', kind: 'select', label: '判层', options: [{ value: 'stem', label: '天干十神' }, { value: 'branch', label: '支本气十神' }, { value: 'canggan', label: '藏干十神(任一藏)' }] },
-			{ key: 'gods', kind: 'multiselect', label: '十神(任一)', options: opt(['比肩', '劫财', '食神', '伤官', '偏财', '正财', '七杀', '正官', '偏印', '正印']), hint: '相对日元;供数=pan.four[柱].stem/branch/stemInBranch 的 relative(主页四柱表同源)' },
+			{ key: 'gods', kind: 'multiselect', label: '十神(任一)', options: opt(['比肩', '劫财', '食神', '伤官', '偏财', '正财', '七杀', '正官', '偏印', '正印']), hint: '相对日主起十神，匹配所选柱位的天干、地支与藏干' },
 			PILLAR_FIELD,
 			MATCH_MODE_FIELD,
 		],
@@ -474,7 +479,7 @@ export const BAZI_CONDITION_TYPES = {
 		fields: [
 			{ key: 'who', kind: 'select', label: '柱', options: [{ value: 'tai', label: '胎元' }, { value: 'ming', label: '命宫' }, { value: 'shen', label: '身宫' }] },
 			{ key: 'dim', kind: 'select', label: '判面', options: [{ value: 'ganzhi', label: '干支(单字=干或支)' }, { value: 'nayin', label: '纳音五行' }] },
-			{ key: 'values', kind: 'multiselect', label: '取值(任一)', options: [...JIAZI60.map((gz)=>({ value: gz, label: `${gz}(整柱)` })), ...GAN10.map((g)=>({ value: g, label: `${g}(干)` })), ...ZHI12.map((z)=>({ value: z, label: `${z}(支)` })), ...opt(['金', '木', '水', '火', '土'])], hint: '三柱=makePillar 全套派生(主页同源);整柱=干支全等,单字=干或支任一位命中;纳音判尾字五行' },
+			{ key: 'values', kind: 'multiselect', label: '取值(任一)', options: [...JIAZI60.map((gz)=>({ value: gz, label: `${gz}(整柱)` })), ...GAN10.map((g)=>({ value: g, label: `${g}(干)` })), ...ZHI12.map((z)=>({ value: z, label: `${z}(支)` })), ...opt(['金', '木', '水', '火', '土'])], hint: '匹配胎元、命宫或身宫柱：整柱须干支全等，单字判干或支任一命中，五行判纳音五行' },
 		],
 		validate: needValues,
 		summary(p){ return `${({ tai: '胎元', ming: '命宫', shen: '身宫' })[p.who] || '命宫'}·${p.dim === 'nayin' ? '纳音' : '干支'}:${(p.values || []).join('/')}`; },
@@ -496,7 +501,7 @@ export const BAZI_CONDITION_TYPES = {
 		label: '柱纳音(六十甲子全名)',
 		defaults: { values: ['海中金'], pillars: [], matchMode: 'any' },
 		fields: [
-			{ key: 'values', kind: 'multiselect', label: '纳音(任一)', options: opt(['海中金', '炉中火', '大林木', '路旁土', '剑锋金', '山头火', '涧下水', '城头土', '白蜡金', '杨柳木', '泉中水', '屋上土', '霹雳火', '松柏木', '长流水', '沙中金', '山下火', '平地木', '壁上土', '金箔金', '覆灯火', '天河水', '大驿土', '钗钏金', '桑柘木', '大溪水', '沙中土', '天上火', '石榴木', '大海水']), hint: '三十纳音全名;既有 nayin_wuxing 只判尾字五行' },
+			{ key: 'values', kind: 'multiselect', label: '纳音(任一)', options: opt(['海中金', '炉中火', '大林木', '路旁土', '剑锋金', '山头火', '涧下水', '城头土', '白蜡金', '杨柳木', '泉中水', '屋上土', '霹雳火', '松柏木', '长流水', '沙中金', '山下火', '平地木', '壁上土', '金箔金', '覆灯火', '天河水', '大驿土', '钗钏金', '桑柘木', '大溪水', '沙中土', '天上火', '石榴木', '大海水']), hint: '按三十甲子纳音全名精确匹配（如只需判五行请用纳音五行条件）' },
 			PILLAR_FIELD,
 			MATCH_MODE_FIELD,
 		],
@@ -521,7 +526,7 @@ export const BAZI_CONDITION_TYPES = {
 		label: '逐柱星运(十二长生)',
 		defaults: { phases: ['长生', '帝旺'], pillars: [], matchMode: 'any' },
 		fields: [
-			{ key: 'phases', kind: 'multiselect', label: '星运(任一)', options: opt(['长生', '沐浴', '冠带', '临官', '帝旺', '衰', '病', '死', '墓', '绝', '胎', '养']), hint: '日元于各柱支的十二长生;随工作台「长生」口径(phaseType)重算,不吃烘焙值' },
+			{ key: 'phases', kind: 'multiselect', label: '星运(任一)', options: opt(['长生', '沐浴', '冠带', '临官', '帝旺', '衰', '病', '死', '墓', '绝', '胎', '养']), hint: '日元于各柱支的十二长生，随工作台所选「长生」口径自动计算' },
 			PILLAR_FIELD,
 			MATCH_MODE_FIELD,
 		],
@@ -555,7 +560,7 @@ export const BAZI_CONDITION_TYPES = {
 			// 不是「该柱本身落空亡」(任一柱都不会落在自己那一旬的空亡里)。
 			{ key: 'pillars', kind: 'multiselect', label: '柱(看其所在旬的空亡支)', options: [{ value: 'year', label: '年柱' }, { value: 'month', label: '月柱' }, { value: 'day', label: '日柱' }, { value: 'time', label: '时柱' }] },
 			// 限定支留空时「任一柱都有两个空亡支」→ 恒真,不是条件。改为必选。
-			{ key: 'zhis', kind: 'multiselect', label: '空亡支(必选)', options: opt(ZHI12), hint: '各柱按自身干支起旬的旬空(four[k].xunEmpty);既有「旬空」类恒按日柱起旬' },
+			{ key: 'zhis', kind: 'multiselect', label: '空亡支(必选)', options: opt(ZHI12), hint: '各柱按自身干支起旬查空亡；若按日柱起旬请用「旬空」条件' },
 		],
 		validate: (p)=>{
 			if(!p.pillars || !p.pillars.length){ return '至少选择一项'; }
@@ -580,7 +585,7 @@ export const BAZI_CONDITION_TYPES = {
 		defaults: { mode: 'has', gans: ['丁'], pillars: [] },
 		fields: [
 			{ key: 'mode', kind: 'select', label: '判法', options: [{ value: 'has', label: '藏有任一' }, { value: 'not', label: '全不藏(透藏皆无另用五行齐缺)' }] },
-			{ key: 'gans', kind: 'multiselect', label: '天干(任一)', options: opt(GAN10), hint: '柱支藏干(stemInBranch);「时支藏丁」「四柱不藏庚」类' },
+			{ key: 'gans', kind: 'multiselect', label: '天干(任一)', options: opt(GAN10), hint: '匹配地支中所藏天干，如「时支藏丁」或「四柱不藏庚」' },
 			PILLAR_FIELD,
 		],
 		validate: (p)=>(!p.gans || !p.gans.length) ? '至少选择一项' : '',
@@ -602,10 +607,19 @@ export const BAZI_CONDITION_TYPES = {
 		label: '农历日/月/闰月',
 		defaults: { dim: 'day', values: ['1'] },
 		fields: [
-			{ key: 'dim', kind: 'select', label: '判面', options: [{ value: 'day', label: '农历日(1-30)' }, { value: 'month', label: '农历月(1-12)' }, { value: 'leap', label: '闰月' }] },
-			{ key: 'values', kind: 'multiselect', label: '取值(任一)', options: [...Array.from({ length: 30 }, (_, i)=>({ value: `${i + 1}`, label: `${i + 1}` })), { value: 'leap_yes', label: '是闰月' }, { value: 'leap_no', label: '非闰月' }], showIf: (p)=>true, hint: 'nongli.monthNum/dayNum/leap(黄历同源);闰月档选 是/非' },
+			{ key: 'dim', kind: 'select', label: '判面', options: [{ value: 'day', label: '农历日(1-30)' }, { value: 'month', label: '农历月(1-12)' }, { value: 'leap', label: '闰月' }],
+				resetsByValue: { day: { values: ['1'] }, month: { values: ['1'] }, leap: { values: ['leap_yes'] } } },
+			{ key: 'values', kind: 'multiselect', label: '农历日(任一)', options: LUNAR_DAY_OPTIONS, showIf: (p)=>(p.dim || 'day') === 'day', hint: '按农历日期（初一至三十）匹配' },
+			{ key: 'values', kind: 'multiselect', label: '农历月(任一)', options: LUNAR_MONTH_OPTIONS, showIf: (p)=>p.dim === 'month', hint: '按农历月份匹配，闰月按所闰月份归入' },
+			{ key: 'values', kind: 'multiselect', label: '闰月', options: LUNAR_LEAP_OPTIONS, showIf: (p)=>p.dim === 'leap', hint: '筛选是否为农历闰月' },
 		],
-		validate: needValues,
+		validate: (p)=>{
+			const empty = needValues(p);
+			if(empty){ return empty; }
+			const legal = lunarDomainOf(p.dim).map((o)=>o.value);
+			const bad = (p.values || []).filter((v)=>legal.indexOf(`${v}`) < 0);
+			return bad.length ? `取值 ${bad.join('、')} 不属于「${({ day: '农历日', month: '农历月', leap: '闰月' })[p.dim || 'day'] || '农历日'}」` : '';
+		},
 		summary(p){ return `${({ day: '农历日', month: '农历月', leap: '闰月' })[p.dim] || '农历日'}:${(p.values || []).join('/')}`; },
 		evaluate(pan, p){
 			const n = pan.nongli || {};

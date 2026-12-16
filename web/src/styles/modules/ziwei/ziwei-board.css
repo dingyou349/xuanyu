@@ -1,0 +1,475 @@
+@reference "tailwindcss";
+@layer components {
+
+/* 紫微十二宫方阵、液态玻璃中宫卡片、三方四正连线与三阶横排星曜样式 */
+
+.ziwei-square-matrix {
+  --ziwei-luck-layer: 2; position: relative; display: grid;
+  grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr);
+  aspect-ratio: 1 / 1; height: 100%; max-height: 100%; width: auto; max-width: 100%; min-height: 0; min-width: 0;
+  gap: 3px; background: var(--xy-surface-sunken); border: 1px solid var(--xy-hairline-strong, var(--xy-border-strong));
+  border-radius: var(--xy-radius-lg); padding: 5px; box-shadow: var(--xy-shadow-instrument, none); box-sizing: border-box;
+}
+.ziwei-board-frame .ziwei-square-matrix {
+  container: ziwei-board / inline-size; width: 100%; max-width: none; height: 100%; min-height: 0; max-height: 100%;
+  aspect-ratio: auto; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr));
+  isolation: isolate; gap: 5px; padding: 6px; margin: 0; background: var(--ziwei-board-tray);
+  border: 1px solid var(--xy-hairline-strong, var(--xy-border-strong)); border-radius: var(--xy-radius-lg); box-shadow: var(--xy-shadow-instrument);
+}
+.ziwei-lines-layer { position: relative; grid-row: 2 / span 2; grid-column: 2 / span 2; min-width: 0; min-height: 0; pointer-events: none; z-index: 10; }
+.ziwei-lines-layer svg { @apply absolute inset-0 w-full h-full pointer-events-none; z-index: 10; }
+.ziwei-board-frame .ziwei-lines-layer, .ziwei-board-frame .ziwei-lines-layer svg { z-index: auto; }
+.ziwei-trine-lines-svg, .ziwei-aspect-lines-svg { filter: drop-shadow(0 0 2px color-mix(in srgb, var(--xy-accent) 24%, transparent)); }
+.ziwei-sihua-flight-svg { opacity: 0.88; }
+.ziwei-opposite-hua-svg { opacity: 0.28; }
+
+.ziwei-house-cell {
+  @apply relative flex flex-col justify-between;
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  border-radius: var(--xy-radius-codex);
+  padding: 6px 7px;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--xy-ease-snap, ease),
+    border-color 150ms var(--xy-ease-snap, ease),
+    box-shadow 150ms var(--xy-ease-snap, ease),
+    opacity 180ms var(--xy-ease-snap, ease);
+  overflow: hidden;
+  user-select: none;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.ziwei-board-frame .ziwei-house-cell {
+  background: var(--ziwei-cell-bg);
+  border: 1px solid var(--ziwei-cell-border);
+  border-radius: 10px;
+  padding: 7px 9px 6px;
+  gap: 4px;
+  box-shadow: inset 0 1px 0 var(--xy-specular-top, transparent);
+}
+
+:is(.ziwei-house-cell, .ziwei-mobile-card).xy-holographic-card {
+  --xy-holographic-opacity: 0.08;
+  --xy-holographic-reflection: var(--xy-accent);
+}
+
+:is(.ziwei-house-cell, .ziwei-mobile-card):not([data-holographic-motion="hovering"]) .xy-holographic-foil {
+  visibility: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ziwei-house-cell:hover {
+    background: var(--ziwei-palace-hover);
+    border-color: var(--xy-hairline-strong, var(--xy-border-strong));
+  }
+
+  .ziwei-board-frame .ziwei-house-cell:hover {
+    background: var(--ziwei-cell-hover);
+    border-color: color-mix(in oklab, var(--ziwei-selected-ring) 46%, var(--ziwei-cell-border));
+  }
+
+  .star-col:hover { background: var(--xy-accent-soft); }
+  .ziwei-house-cell .star-col:hover { background: color-mix(in oklab, var(--xy-accent) 10%, transparent); }
+  .ziwei-center-sihua-pill:hover:not(:disabled) { border-color: var(--xy-accent); background: var(--xy-surface-raised); }
+  .ziwei-center-jump:hover { text-decoration: underline; }
+}
+
+.ziwei-house-cell.selected-palace,
+.ziwei-house-cell.hovered-palace {
+  background: color-mix(in srgb, var(--xy-accent) 9%, var(--xy-surface-raised));
+  border-color: var(--xy-accent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--xy-accent) 55%, transparent),
+    inset 0 1px 0 var(--xy-specular-top, transparent);
+}
+
+.ziwei-house-cell.selected-palace { z-index: 5; }
+
+.ziwei-board-frame .ziwei-house-cell.selected-palace,
+.ziwei-board-frame .ziwei-house-cell.hovered-palace {
+  background: var(--ziwei-selected-bg);
+  border-color: var(--ziwei-selected-ring);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--ziwei-selected-ring) 48%, transparent),
+    inset 0 1px 0 var(--xy-specular-top, transparent);
+}
+
+.ziwei-house-cell.duigong-palace {
+  background: color-mix(in srgb, var(--xy-seal) 6%, var(--xy-surface-raised));
+  border-color: color-mix(in srgb, var(--xy-seal) 62%, var(--xy-hairline-strong, var(--xy-border)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xy-seal) 22%, transparent);
+}
+
+.ziwei-board-frame .ziwei-house-cell.duigong-palace {
+  background: var(--ziwei-duigong-bg);
+  border-color: var(--ziwei-duigong-ring);
+  box-shadow: inset 0 1px 0 var(--xy-specular-top, transparent);
+}
+
+.ziwei-house-cell.sanhe-palace {
+  background: color-mix(in srgb, var(--xy-accent) 4.5%, var(--xy-surface-raised));
+  border-color: color-mix(in srgb, var(--xy-accent) 52%, var(--xy-hairline-strong, var(--xy-border)));
+}
+
+.ziwei-board-frame .ziwei-house-cell.sanhe-palace {
+  background: var(--ziwei-sanhe-bg);
+  border-color: var(--ziwei-sanhe-ring);
+  box-shadow: inset 0 1px 0 var(--xy-specular-top, transparent);
+}
+
+.ziwei-house-cell.has-sihua-flight:not(.selected-palace):not(.hovered-palace) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xy-gold, var(--xy-accent)) 36%, transparent);
+}
+
+.ziwei-house-cell.is-luck-ming {
+  border-color: var(--xy-gold);
+  box-shadow: inset 0 0 0 1px var(--xy-gold);
+  z-index: var(--ziwei-luck-layer);
+}
+
+.ziwei-house-cell.is-palace-calm { opacity: 0.84; }
+.ziwei-square-matrix.is-hover-focusing .ziwei-house-cell.is-palace-calm { opacity: 0.66; }
+
+/* 宫格顶栏角标与运限角色 */
+.cell-header-anchors {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 0;
+  flex: 0 0 auto;
+}
+
+.cell-header-anchors:not(:has(.badge-chip, .luck-role-chip, .sihua-flight-chip)) { display: none; }
+.cell-top-badges, .cell-overlay-tags { @apply flex flex-none flex-wrap gap-0.5; }
+.cell-top-badges { justify-content: flex-end; }
+.cell-header-anchors .cell-top-badges { justify-content: flex-start; }
+.cell-top-badges:not(:has(.badge-chip)), .cell-overlay-tags:not(:has(.overlay-corner-tag)) { display: none; }
+
+.badge-chip {
+  font-family: var(--xy-font-display);
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: var(--xy-radius-codex);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+}
+
+.body-badge {
+  background: color-mix(in srgb, var(--xy-gold, var(--xy-accent)) 12%, var(--xy-surface-raised));
+  color: var(--xy-gold, var(--xy-accent));
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+}
+
+.laiying-badge {
+  background: color-mix(in srgb, var(--ziwei-star-main) 10%, var(--xy-surface-raised));
+  color: var(--ziwei-star-main);
+  border: 1px solid color-mix(in srgb, currentColor 34%, transparent);
+}
+
+.life-badge { background: var(--xy-seal); color: var(--xy-accent-contrast); border: 1px solid var(--xy-seal); }
+:is(.cell-borrowed-stars, .star-tag.borrowed) { color: var(--xy-text-muted); }
+
+.overlay-corner-tag {
+  font-size: 9px;
+  line-height: 1.2;
+  padding: 1px 3px;
+  border-radius: var(--xy-radius-sm);
+  border: 1px solid currentColor;
+  background: var(--xy-surface);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.cell-borrowed-stars {
+  flex: 0 0 100%;
+  font-size: 10px;
+  line-height: 1.3;
+  font-style: italic;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell-luck-roles-strip { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; padding: 2px 0; }
+.cell-header-anchors .cell-luck-roles-strip { justify-content: flex-end; gap: 2px; margin: 0; padding: 0; }
+
+.luck-role-chip {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: var(--xy-radius-full);
+  line-height: 1.2;
+  white-space: nowrap;
+  background: color-mix(in oklab, var(--xy-accent) 14%, var(--xy-surface-raised));
+  color: var(--xy-accent);
+  border: 1px solid color-mix(in oklab, var(--xy-accent) 34%, transparent);
+}
+
+.luck-role-chip.daxian { background: var(--xy-accent-soft); color: var(--xy-accent); border: 1px solid var(--xy-border-strong); }
+.luck-role-chip.liunian { background: color-mix(in oklab, var(--xy-seal) 13%, var(--xy-surface-raised)); color: var(--xy-seal); border-color: color-mix(in oklab, var(--xy-seal) 36%, transparent); }
+.luck-role-chip.xiaoxian { background: color-mix(in srgb, var(--xy-gold) 14%, var(--xy-surface)); color: var(--xy-gold); border: 1px solid color-mix(in srgb, var(--xy-gold) 32%, var(--xy-border)); }
+.luck-role-chip.liuyue { background: color-mix(in srgb, var(--xy-success) 14%, var(--xy-surface)); color: var(--xy-success); border: 1px solid color-mix(in srgb, var(--xy-success) 32%, var(--xy-border)); }
+.luck-role-chip.liuri { background: color-mix(in srgb, var(--xy-danger) 14%, var(--xy-surface)); color: var(--xy-danger); border: 1px solid color-mix(in srgb, var(--xy-danger) 32%, var(--xy-border)); }
+.luck-role-chip.liushi { background: color-mix(in srgb, var(--xy-warning) 14%, var(--xy-surface)); color: var(--xy-warning); border: 1px solid color-mix(in srgb, var(--xy-warning) 32%, var(--xy-border)); }
+
+/* 三阶横排星曜分区 */
+.cell-stars-area,
+.ziwei-house-cell .cell-stars-area {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 3px;
+  margin-top: 2px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+@supports not (scrollbar-width: none) {
+  .ziwei-house-cell .cell-stars-area::-webkit-scrollbar { display: none; }
+}
+
+.cell-stars-primary { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; }
+.cell-stars-main-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; }
+.cell-stars-assist-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 6px; }
+
+.cell-stars-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px 5px;
+  margin-top: auto;
+  padding-top: 3px;
+  border-top: 1px solid color-mix(in oklab, var(--ziwei-cell-border) 68%, transparent);
+}
+
+.star-col,
+.ziwei-house-cell .star-col {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  border-radius: 5px;
+  padding: 1px 3px;
+  margin-inline: -3px;
+  line-height: 1.25;
+  transition: background-color 120ms var(--xy-ease-snap, ease);
+  user-select: none;
+}
+
+.star-hua-inline { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.star-col.is-flight-target-star { background: color-mix(in oklab, var(--xy-accent) 11%, transparent); box-shadow: none; border-radius: 5px; }
+.cell-flight-strip { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 2px; }
+
+.sihua-flight-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4px;
+  border-radius: var(--xy-radius-codex);
+  border: 1px solid currentColor;
+  background: color-mix(in srgb, currentColor 11%, var(--xy-surface-raised));
+  font-family: var(--xy-font-display);
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 13px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.ziwei-house-cell .star-col.main-star .star-name { color: var(--ziwei-star-main); font-family: var(--xy-font-display); font-size: 14px; font-weight: 800; line-height: 1.2; letter-spacing: 0.02em; white-space: nowrap; }
+.ziwei-house-cell.is-plain-cell .star-col.main-star .star-name { font-size: 15px; }
+.ziwei-house-cell .star-col.assist-star .star-name { color: var(--ziwei-star-assist); font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.ziwei-house-cell .star-col.evil-star .star-name { color: var(--ziwei-star-evil); font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.ziwei-house-cell .star-col.evil-star.six-evil-black .star-name { color: var(--xy-text); }
+.ziwei-house-cell .star-col.minor-bad-star .star-name { color: var(--ziwei-star-minor-bad); font-size: 9.5px; font-weight: 500; line-height: 1.15; white-space: nowrap; }
+.ziwei-house-cell .star-col.small-star .star-name { color: var(--ziwei-star-small); font-size: 9.5px; font-weight: 500; line-height: 1.15; white-space: nowrap; }
+
+.star-light,
+.ziwei-house-cell .star-light {
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 1.5px 3px;
+  border-radius: 3px;
+  color: var(--xy-text-muted);
+  background: color-mix(in oklab, var(--xy-surface-sunken) 84%, transparent);
+  white-space: nowrap;
+}
+
+.ziwei-house-cell .star-light[data-brightness-tone="bright"] { color: var(--xy-accent); background: var(--xy-accent-soft); }
+.ziwei-house-cell .star-light[data-brightness-tone="dim"] { color: var(--xy-text-muted); opacity: 0.78; }
+
+.sihua-badge { font-size: 9px; padding: 0 3px; border-radius: var(--xy-radius-codex); font-weight: 700; line-height: 12px; white-space: nowrap; }
+.sihua-badge.self-sihua { outline: 1px dashed var(--xy-border-strong); }
+.sihua-badge.luck-sihua { font-weight: 700; border: 1px solid var(--xy-border-strong); }
+.self-arrow { margin-left: 1px; font-size: 8px; }
+
+.ziwei-house-cell .sihua-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 0 3.5px;
+  min-width: 15px;
+  height: 15px;
+  border-radius: var(--xy-radius-codex);
+  line-height: 1;
+}
+
+.ziwei-house-cell .sihua-badge.self-sihua { outline: none; border: 1px dashed color-mix(in oklab, var(--ziwei-hua-text) 78%, transparent); opacity: 0.94; }
+.ziwei-house-cell .sihua-badge.luck-sihua { border: 1px solid color-mix(in oklab, var(--ziwei-hua-text) 82%, transparent); letter-spacing: -0.02em; }
+
+/* 宫格两行底栏 */
+.cell-bottom-bar { @apply grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-1 gap-y-0.5; border-top: 1px solid var(--xy-border); padding-top: 4px; margin-top: auto; line-height: 1.18; }
+.cell-bottom-bar.is-two-row-bottom { display: flex; flex-direction: column; gap: 2px; padding-top: 4px; border-top: 1px solid color-mix(in oklab, var(--ziwei-cell-border) 78%, transparent); }
+.cell-bottom-top, .cell-bottom-sub { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.bottom-ganzi-inline, .bottom-ages-inline { display: inline-flex; align-items: baseline; gap: 4px; min-width: 0; overflow: hidden; }
+.bottom-house-title { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.bottom-house-title .life-badge { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; padding: 0; border-radius: var(--xy-radius-codex); font-size: 9.5px; font-weight: 700; line-height: 1; }
+.ganzi-text, .ziwei-house-cell .ganzi-text { color: var(--xy-text); font-weight: 700; font-size: 11.5px; white-space: nowrap; }
+.nayin-text, .ziwei-house-cell .nayin-text { color: var(--xy-text-muted); font-size: 10px; white-space: nowrap; }
+.house-name, .ziwei-house-cell .house-name { color: var(--ziwei-house-name-ink); font-family: var(--xy-font-display); font-size: 13px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; }
+.ziwei-house-cell.selected-palace .house-name { color: var(--ziwei-selected-ring); }
+.limit-range, .ziwei-house-cell .limit-range { color: var(--xy-text-secondary); font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.limit-year-tag { display: block; font-size: 8.5px; color: var(--ziwei-star-assist); }
+.ziwei-house-cell .limit-gz-tag, .ziwei-house-cell .xiaoxian-age-tag, .ziwei-house-cell .changsheng-tag { font-size: 9.5px; color: var(--xy-text-muted); white-space: nowrap; }
+
+/* 中宫真液态玻璃总览卡片 */
+.ziwei-center-palace { @apply grid min-h-0 min-w-0 place-items-center overflow-hidden; grid-row: 2 / span 2; grid-column: 2 / span 2; background: var(--xy-surface); border: 1px solid var(--xy-border); border-radius: var(--xy-radius-md); padding: var(--xy-space-3); }
+.ziwei-board-frame .ziwei-center-palace { padding: 16px 20px; background: transparent; border: none; box-shadow: none; display: flex; align-items: center; justify-content: center; }
+
+.center-card-content {
+  @apply relative flex max-h-full w-full min-w-0 flex-col gap-1.5 overflow-auto;
+  z-index: 2;
+  max-width: 340px;
+  padding: var(--xy-space-2) var(--xy-space-3);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+  box-shadow: var(--sg-shadow-card);
+}
+
+.center-card-content:not([data-liquid-glass]) { background: color-mix(in srgb, var(--xy-surface-raised) 30%, transparent); }
+.center-card-content :is(h5, span, strong, small) { text-shadow: 0 0 2px var(--xy-surface-raised), 0 0 4px var(--xy-surface-raised); }
+
+@media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .center-card-content { background: var(--xy-surface-raised); box-shadow: none; }
+  .center-card-content :is(h5, span, strong, small) { text-shadow: none; }
+}
+
+.ziwei-center-shield {
+  width: 100%;
+  min-width: 0;
+  max-width: min(396px, 100%);
+  max-height: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--ziwei-shield-border);
+  border-radius: var(--xy-radius-lg);
+  box-shadow: var(--xy-shadow-floating);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 6px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+@supports not (scrollbar-width: none) {
+  .ziwei-center-shield::-webkit-scrollbar { display: none; }
+}
+
+.ziwei-center-shield .center-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--xy-hairline); padding-bottom: 5px; }
+.ziwei-center-shield .center-gender-ju { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--xy-radius-full); background: var(--xy-accent-soft); color: var(--xy-accent); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
+.ziwei-center-shield .center-time-badge { font-size: 11px; font-weight: 600; color: var(--xy-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ziwei-center-shield .center-datetime-box { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--xy-text-secondary); }
+.ziwei-center-shield .center-data-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.ziwei-center-shield .center-data-row .lbl { color: var(--xy-text-muted); font-size: 10.5px; flex-shrink: 0; }
+.ziwei-center-shield .center-data-row .val { color: var(--xy-text-secondary); font-weight: 500; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ziwei-center-shield .center-bazi-capsule { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 6px; border-radius: var(--xy-radius-md); background: color-mix(in oklab, var(--xy-surface-sunken) 70%, transparent); border: 1px solid var(--xy-hairline); text-align: center; }
+.ziwei-center-shield .center-bazi-capsule .bazi-cell { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.ziwei-center-shield .center-bazi-capsule .bazi-cell small { font-size: 10px; color: var(--xy-text-muted); }
+.ziwei-center-shield .center-bazi-capsule .bazi-cell strong.ziwei-pillar-gz { font-size: 14px; font-weight: 800; letter-spacing: 0.05em; }
+
+/* 中宫四柱五行矿石着色（统一消费 --xy-wuxing-*） */
+.ziwei-wx-wood { color: var(--xy-wuxing-wood); }
+.ziwei-wx-fire { color: var(--xy-wuxing-fire); }
+.ziwei-wx-earth { color: var(--xy-wuxing-earth); }
+.ziwei-wx-metal { color: var(--xy-wuxing-metal); }
+.ziwei-wx-water { color: var(--xy-wuxing-water); }
+
+.ziwei-center-sihua-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+
+.ziwei-center-sihua-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 26px;
+  padding: 2px 5px;
+  overflow: hidden;
+  border-radius: var(--xy-radius-md);
+  border: 1px solid var(--xy-hairline);
+  background: color-mix(in oklab, var(--xy-surface) 78%, transparent);
+  color: var(--xy-text);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 150ms var(--xy-ease-spring), background-color 150ms var(--xy-ease-spring), transform 120ms var(--xy-ease-snap);
+}
+
+.ziwei-center-sihua-pill:active:not(:disabled) { transform: scale(0.97); }
+.ziwei-center-hua-dot { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: var(--xy-radius-codex); font-size: 9.5px; font-weight: 800; flex-shrink: 0; }
+.ziwei-center-hua-star { overflow: hidden; text-overflow: ellipsis; }
+.ziwei-center-shield .center-masters-row { display: flex; align-items: center; justify-content: space-around; gap: 6px; font-size: 11px; }
+.ziwei-center-shield .master-item { display: flex; align-items: center; gap: 4px; }
+.ziwei-center-shield .master-item span { color: var(--xy-text-muted); }
+.ziwei-center-shield .master-item strong { color: var(--xy-text); font-weight: 700; }
+.ziwei-center-trine-strip { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 6px; padding-top: 5px; border-top: 1px solid var(--xy-hairline); font-size: 11px; }
+.ziwei-center-trine-cur { font-weight: 700; color: var(--xy-text); }
+.ziwei-center-shield .center-current-focus { border-top: 1px solid var(--xy-hairline); padding-top: 5px; font-size: 11px; color: var(--xy-text-secondary); display: flex; flex-direction: column; gap: 2px; }
+.focus-aspect-hint { font-size: 9px; color: var(--xy-text-muted); }
+.ziwei-center-jump { border: none; background: transparent; padding: 0 3px; color: var(--xy-accent); font-size: inherit; font-weight: 600; cursor: pointer; }
+
+@container ziwei-board (max-width: 720px) {
+  .ziwei-center-shield .center-header {
+    flex-wrap: wrap;
+    row-gap: 3px;
+    column-gap: 6px;
+  }
+  .ziwei-center-shield .center-time-badge {
+    font-size: 10.5px;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .ziwei-center-sihua-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container ziwei-board (max-width: 620px) {
+  .ziwei-board-frame .ziwei-house-cell { padding: 5px 6px; border-radius: var(--xy-radius-md); }
+  .ziwei-house-cell .star-col.main-star .star-name { font-size: 13px; }
+  .ziwei-house-cell .star-col:is(.assist-star, .evil-star) .star-name { font-size: 11px; }
+  .ziwei-board-frame .ziwei-center-palace { padding: 10px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ziwei-house-cell,
+  .star-col,
+  .ziwei-center-sihua-pill {
+    transition: none;
+  }
+}
+}

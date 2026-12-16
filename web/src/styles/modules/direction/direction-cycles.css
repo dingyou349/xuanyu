@@ -1,0 +1,408 @@
+@reference "tailwindcss";
+@layer components {
+/* Progressions (secondary/sidereal/tropical), lunation & planetary arc panels */
+.direction-planetary-arc[hidden] { display: none; }
+.planetary-arc-wheel { width: 100%; margin: 0 auto; min-width: 0; }
+.planetary-arc-controls {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px 12px;
+  align-content: start;
+  min-width: 0;
+}
+.planetary-arc-controls .profection-date-fields, .planetary-arc-controls .profection-clock-fields { grid-column: 1 / -1; }
+.planetary-arc-controls .pd-tool-group {
+  @apply flex flex-col items-stretch min-w-0;
+  gap: 4px;
+}
+.planetary-arc-controls input, .planetary-arc-controls select { width: 100%; min-width: 0; box-sizing: border-box; }
+.planetary-arc-controls h3, .planetary-arc-controls p { grid-column: 1 / -1; }
+.planetary-arc-controls h3 { margin: 18px 0 0; font-size: 14px; }
+.planetary-arc-controls p { margin: 0; font-size: 12px; color: var(--xy-text-muted); }
+@media (min-width: 1024px) {
+  .direction-planetary-arc { display: grid; grid-template-columns: minmax(0, 17fr) minmax(260px, 7fr); align-items: start; gap: 12px; }
+  .direction-planetary-arc .sub-panel-banner { display: none; }
+  .planetary-arc-wheel { grid-column: 1; grid-row: 1; }
+  .planetary-arc-controls { grid-column: 2; grid-row: 1; }
+  .planetary-arc-details { grid-column: 1 / -1; }
+  .planetary-arc-details > :not([role="alert"]):not([role="status"]) { display: none; } }
+.progression-panel {
+  --prog-text: var(--xy-text);
+  --prog-secondary: var(--xy-text-secondary);
+  --prog-soft: var(--xy-text-muted);
+  --prog-border: var(--xy-border);
+  --prog-surface: var(--xy-surface);
+  --prog-title: var(--xy-text);
+  --prog-accent: var(--xy-accent);
+  box-sizing: border-box;
+  min-width: 0;
+  gap: 0;
+  color: var(--prog-text);
+  font: 13.5px/1.55 var(--xy-font-ui);
+}
+.progression-card {
+  box-sizing: border-box;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-lg);
+  background: var(--prog-surface);
+  box-shadow: var(--xy-shadow-instrument);
+}
+.progression-content, .progression-wheel, .progression-side { min-width: 0; min-height: 0; }
+.progression-card-title {
+  margin-bottom: 10px;
+  color: var(--prog-title);
+  font-size: 14px;
+  font-weight: 720;
+  overflow-wrap: break-word;
+}
+.progression-table-scroll { max-width: 100%; overflow-x: auto; }
+.progression-side table:not([data-slot="table"]) { border-collapse: collapse; color: var(--prog-text); font-size: 12px; }
+.progression-side table { width: 100%; table-layout: auto; }
+.progression-side th, .progression-side td {
+  min-width: 0;
+  padding: 6px 4px;
+  color: var(--prog-text);
+  background: transparent;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: normal;
+  border-bottom: 1px solid var(--xy-hairline);
+}
+.progression-side th { border-bottom-color: var(--xy-border); font-weight: 600; color: var(--xy-text-muted); letter-spacing: normal; white-space: nowrap; }
+.progression-status { color: var(--prog-secondary); }
+.progression-error { color: var(--xy-danger); }
+.progression-ayanamsa { margin: 6px 0; color: var(--prog-accent); font-size: 12px; }
+@media (max-width: 1023px) {
+  .direction-mobile-progression button, .direction-mobile-progression .pd-checkbox-wrap, .direction-sidereal-progression button, .direction-sidereal-progression .pd-checkbox-wrap {
+    min-height: 36px;
+  } }
+@media (min-width: 1024px) {
+  .xy-shell-direction .xuanyu-direction-super-board:has(.progression-panel) { height: 100%; }
+  .direction-workspace-layout:has(.progression-panel) {
+    @apply flex-auto h-full min-h-0 items-stretch;
+  }
+  .direction-stage-main:has(.progression-panel), .xuanyu-direction-super-board:has(.progression-panel) .desktop-direction-tabs-sidebar {
+    height: 100%;
+    min-height: 0;
+  }
+  .progression-panel { width: 100%; height: 100%; min-height: 0; }
+  .progression-content {
+    @apply grid flex-auto box-border m-0;
+    padding: 1px 0;
+  }
+  .progression-wheel { box-sizing: border-box; height: 100%; padding: 0 3px; }
+  .progression-wheel .pc-astro-wheel-container { height: 100%; }
+  .progression-wheel .reference-fill-desktop-canvas { height: 100%; }
+  .progression-side {
+    box-sizing: border-box;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0 6px 12px 3px;
+  }
+  @supports not (scrollbar-color: auto) {
+    .progression-side{
+      scrollbar-width: auto;
+    } } }
+@media (max-width: 1023px) {
+  .progression-wheel .reference-fill-desktop-canvas { height: auto; aspect-ratio: 1; } }
+@media (max-width: 767px) {
+  .direction-sidereal-progression:has(.xy-mobile-workbench) { padding: 0 0 60px; }
+  .sidereal-mobile-stage h2 { margin: 0 0 8px; font-size: 16px; }
+  .sidereal-mobile-stage > p { overflow-wrap: anywhere; }
+  .direction-sidereal-overlay :is(button, .pd-checkbox-wrap) { min-height: 36px; }
+  .direction-sidereal-overlay .xuanyu-pd-toolbar { display: grid; grid-template-columns: 1fr; }
+  .direction-sidereal-overlay .pd-tool-group { min-width: 0; }
+  .direction-sidereal-overlay .xy-tabs {
+    @apply flex overflow-x-auto whitespace-nowrap;
+  }
+  .direction-sidereal-overlay .desktop-table-container {
+    @apply block max-w-full overflow-auto;
+  }
+  .direction-sidereal-overlay .xuanyu-pd-pixel-table { min-width: 420px; }
+  .direction-mobile-progression:has(.xy-mobile-workbench) { padding: 0 0 60px; }
+  .tropical-mobile-stage h2 { margin: 0 0 8px; font-size: 16px; }
+  .tropical-mobile-stage > p { overflow-wrap: anywhere; }
+  .direction-tropical-overlay :is(button, .pd-checkbox-wrap) { min-height: 36px; }
+  .direction-tropical-overlay .xuanyu-pd-toolbar { display: grid; grid-template-columns: 1fr; }
+  .direction-tropical-overlay .pd-tool-group { min-width: 0; }
+  .direction-tropical-overlay .desktop-table-container {
+    @apply block max-w-full overflow-auto;
+  }
+  .direction-tropical-overlay .xuanyu-pd-pixel-table { min-width: 420px; } }
+.lunation-panel, .lunation-mobile-overlay {
+  --lunation-text: var(--xy-text);
+  --lunation-secondary: var(--xy-text-secondary);
+  --lunation-accent: var(--xy-accent);
+  --lunation-accent-soft: var(--xy-accent-soft);
+  min-width: 0;
+  color: var(--lunation-text);
+}
+:root[data-theme="paper"] :is(.lunation-panel,.lunation-mobile-overlay) {
+  --lunation-text: var(--xy-text);
+  --lunation-secondary: var(--xy-text-secondary);
+  --lunation-accent: var(--xy-accent);
+  --lunation-accent-soft: var(--xy-accent-soft);
+}
+.lunation-head h3 { margin: 0 0 5px; font-size: 16px; }
+.lunation-head h3 small { color: var(--lunation-secondary); font-size: 12px; font-weight: 400; }
+.lunation-head p { margin: 0 0 12px; color: var(--lunation-secondary); font-size: 12px; line-height: 1.55; }
+.lunation-cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.lunation-card {
+  box-sizing: border-box;
+  flex: 1 1 130px;
+  min-width: 130px;
+  padding: 10px 14px;
+  border: 1px solid var(--xy-border-strong);
+  border-radius: 8px;
+}
+.lunation-card-main { display: flex; align-items: center; gap: 12px; }
+.lunation-card-copy { min-width: 0; flex: 1; }
+.lunation-card span, .lunation-card strong { display: block; }
+.lunation-card span { color: var(--lunation-secondary); font-size: 12px; line-height: 1.5; }
+.lunation-card strong { margin: 3px 0; font-size: 16px; }
+.lunation-card.is-current { border-color: var(--lunation-accent); background: var(--lunation-accent-soft); }
+.lunation-card.is-current strong { color: var(--lunation-accent); }
+.lunation-card.is-current span:last-child { color: var(--lunation-text); opacity: .7; }
+.lunation-panel h4 { margin: 8px 0 6px; font-size: 13px; }
+.lunation-list { overflow: hidden; margin-bottom: 12px; border: 1px solid var(--xy-border-strong); border-radius: 8px; }
+.lunation-phase-row, .lunation-time-row {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-top: 1px solid var(--xy-border);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.lunation-phase-row { grid-template-columns: 88px 64px minmax(0,1fr); }
+.lunation-time-row { grid-template-columns: 80px 90px minmax(0,1fr); }
+.lunation-phase-label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lunation-phase-row:first-child, .lunation-time-row:first-child { border-top: 0; }
+.lunation-phase-row > span, .lunation-time-row > span { min-width: 0; overflow-wrap: anywhere; }
+.lunation-phase-row > span:nth-child(2), .lunation-time-row > span:nth-child(2) { color: var(--lunation-secondary); }
+.lunation-phase-row > span:last-child { opacity: .8; }
+.lunation-time-row > span:first-child { opacity: .7; }
+.lunation-phase-row.is-current, .lunation-time-row.is-current { background: var(--lunation-accent-soft); }
+.lunation-phase-row.is-current > span:first-child { font-weight: 700; }
+.lunation-mobile-intro { display: none; }
+@media (max-width: 767px) {
+  .lunation-mobile-intro { display: block; margin: 0 0 12px; }
+  .lunation-mobile-intro h3 { margin: 0; font-size: 16px; }
+  .lunation-mobile-intro p { margin: 4px 0 0; color: var(--lunation-secondary); font-size: 13px; }
+  .lunation-mobile-overlay .lunation-head { margin: 0 0 12px; }
+  .lunation-mobile-overlay .lunation-phases h4 { margin: 0 0 6px; font-size: 13px; } }
+@media (min-width: 1024px) {
+  .xy-shell-direction .xy-technique:has(.lunation-panel), .xy-shell-direction .xy-technique-body:has(.lunation-panel) { max-width: none; }
+  .xy-shell-direction .xuanyu-direction-super-board:has(.lunation-panel) { padding: 8px 0 0; }
+  .lunation-panel {
+    box-sizing: border-box;
+    gap: 0;
+    width: 100%;
+    height: auto;
+    overflow-y: visible;
+    padding: 4px 8px 16px;
+    font: 13.5px/1.55 var(--xy-font-ui);
+  }
+  .lunation-panel > * { flex-shrink: 0; }
+  @supports not (scrollbar-color: auto) {
+    .lunation-panel{
+      scrollbar-width: auto;
+    } }
+  .lunation-head h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; line-height: inherit; }
+  .lunation-head h3 small { margin-left: 8px; }
+  .lunation-head p { margin: 0 0 10px; font-size: 11.5px; line-height: 17px; }
+  .lunation-card { flex: 1 1 0; }
+  .lunation-card span { font-size: 11px; line-height: inherit; }
+  .lunation-card strong { margin: 0; font-size: 16px; line-height: inherit; }
+  .lunation-panel h4 {
+    margin: 0 0 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: inherit;
+    opacity: .8;
+  }
+  .lunation-phase-row, .lunation-time-row { display: flex; align-items: center; font-size: 11.5px; line-height: inherit; }
+  .lunation-phase-row > span, .lunation-time-row > span { min-width: 0; overflow-wrap: normal; }
+  .lunation-phase-row > span:first-child { flex: 0 0 92px; font-weight: 500; }
+  .lunation-phase-row.is-current > span:first-child { font-weight: 700; }
+  .lunation-phase-row > span:nth-child(2) { flex: 0 0 68px; white-space: nowrap; }
+  .lunation-phase-row > span:last-child, .lunation-time-row > span:last-child { flex: 1; }
+  .lunation-time-row > span:first-child { flex: 0 0 76px; white-space: nowrap; }
+  .lunation-time-row > span:nth-child(2) { flex: 0 0 86px; }
+  .lunation-time-row > span:last-child { font-weight: 500; }
+  .lunation-panel > .lunation-list:last-child { margin-bottom: 0; } }
+@media (max-width: 639px) {
+  .lunation-phase-row, .lunation-time-row { gap: 5px; padding: 6px; font-size: 13px; }
+  .lunation-phase-row { grid-template-columns: 86px 59px minmax(0,1fr); }
+  .lunation-time-row { grid-template-columns: 84px 80px minmax(0,1fr); font-size: 12px; }
+  .lunation-time-row > span:first-child { white-space: nowrap; } }
+@media (hover: hover) and (pointer: fine) {
+  .progression-side tr:hover td { background: transparent; } }
+.planetary-arc-aspects th, .planetary-arc-aspects td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--xy-border);
+  text-align: left;
+  white-space: nowrap;
+}
+.direction-planetary-arc .planetary-arc-controls, .planetary-arc-overlay .planetary-arc-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  color: var(--xy-text);
+}
+.direction-planetary-arc .planetary-arc-controls h3, .planetary-arc-overlay .planetary-arc-controls h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.planetary-arc-caption { margin: 9px 0 6px; color: var(--xy-text-muted); }
+:is(.direction-planetary-arc, .planetary-arc-overlay) .planetary-arc-settings [data-slot="select-trigger"] {
+  min-height: var(--xy-settings-control-height);
+  padding-inline: 7px;
+}
+.planetary-arc-settings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.planetary-arc-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--xy-text-muted);
+  font-size: 12px;
+}
+.planetary-arc-option [data-slot="select-trigger"] { width: 100%; color: var(--xy-text); }
+.direction-planetary-arc .planetary-arc-controls p { margin: 4px 0; font-size: 12px; }
+.planetary-arc-aspects { min-width: 0; overflow: auto; }
+.planetary-arc-aspects table:not([data-slot="table"]) { border-collapse: collapse; font-size: 12px; }
+.planetary-arc-aspects table { width: 100%; table-layout: auto; }
+.planetary-arc-aspects thead th { background: var(--xy-surface-raised); }
+.planetary-arc-content { display: flex; flex-direction: column; min-width: 0; }
+.planetary-arc-details label { display: inline-flex; align-items: center; gap: 6px; }
+.planetary-arc-details input[type="checkbox"] {
+  appearance: auto;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--xy-accent);
+}
+@media (min-width: 1024px) {
+  .direction-planetary-arc { align-items: stretch; }
+  .direction-planetary-arc .planetary-arc-controls { height: auto; }
+  .planetary-workbench > .planetary-arc-content { min-height: 0; }
+  .planetary-arc-aspects { flex: 1 1 auto; min-height: 100px; } }
+@media (min-width: 1024px) and (min-height: 700px) {
+  .planetary-workbench { height: 100%; }
+  .planetary-workbench > .planetary-arc-content { overflow-y: auto; } }
+@media (min-width: 1024px) {
+  .planetary-workbench .planetary-arc-aspects table { table-layout: fixed; }
+  .planetary-workbench .planetary-arc-aspects th, .planetary-workbench .planetary-arc-aspects td { white-space: normal; overflow-wrap: anywhere; }
+  .planetary-workbench .planetary-arc-aspects th:nth-child(1) { width: 30%; }
+  .planetary-workbench .planetary-arc-aspects th:nth-child(2) { width: 18%; }
+  .planetary-workbench .planetary-arc-aspects th:nth-child(3) { width: 32%; }
+  .planetary-workbench .planetary-arc-aspects th:nth-child(4) { width: 20%; } }
+@media (max-width: 639px) {
+  .planetary-arc-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .planetary-arc-overlay .planetary-arc-aspects th, .planetary-arc-overlay .planetary-arc-aspects td { white-space: normal; overflow-wrap: anywhere; } }
+.progression-side-controls { min-width: 0; flex: 0 0 auto; color: inherit; }
+.progression-side-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 8px;
+}
+.progression-side-heading strong { font-size: 16px; white-space: nowrap; }
+.progression-side-heading > span { flex: 1 1 auto; min-width: 0; color: var(--prog-soft, var(--decl-soft)); font-size: 11px; }
+.progression-side-heading details { color: var(--prog-secondary, var(--decl-secondary)); }
+.progression-control-caption { margin: 9px 0 6px; color: var(--prog-secondary, var(--decl-secondary)); }
+.progression-control-caption small { font-size: 11px; }
+.progression-setting-row button { min-height: var(--xy-settings-control-height, 32px); }
+.progression-setting-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  margin: 7px 0;
+  color: var(--prog-secondary, var(--decl-secondary));
+  font-size: 12px;
+}
+.progression-setting-row [role="combobox"] { width: 100%; min-width: 0; min-height: 32px; }
+.progression-methods {
+  display: flex;
+  min-width: 0;
+  padding: 2px;
+  border: 1px solid var(--prog-border, var(--decl-border));
+  border-radius: 6px;
+  background: var(--prog-surface, var(--decl-surface));
+}
+.progression-methods button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: var(--xy-radius-sm);
+  color: var(--prog-text, var(--decl-text));
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.progression-methods button[aria-checked="true"] {
+  border-color: var(--prog-accent, var(--xy-accent));
+  color: var(--xy-accent);
+  background: color-mix(in srgb, var(--prog-accent, var(--xy-accent)) 14%, var(--xy-surface));
+  font-weight: 600;
+}
+.progression-result-updating { margin: 4px 0; color: var(--prog-secondary, var(--decl-secondary)); font-size: 12px; }
+.progression-point { white-space: nowrap; }
+.progression-point-glyph {
+  display: inline-block;
+  width: 16px;
+  text-align: center;
+  font-family: ywastro;
+  font-size: 1.1em;
+  line-height: 1;
+}
+.progression-empty { margin: 0; padding: 6px 4px; color: var(--prog-secondary, var(--decl-secondary)); font-size: 12px; }
+.progression-wheel { position: relative; }
+@media (min-width: 1024px) {
+  .progression-panel .progression-content { grid-template-columns: minmax(0, 56fr) minmax(320px, 44fr); }
+  .progression-side { display: flex; flex-direction: column; gap: 8px; }
+  .progression-side .progression-card {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0;
+  }
+  .progression-side .progression-table-scroll {
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+  .progression-side .direction-long-table-scroll {
+    max-height: clamp(240px, 34vh, 360px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .progression-side thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--prog-surface, var(--decl-surface, var(--xy-surface)));
+  } }
+.direction-sidereal-progression .progression-side-controls, .direction-mobile-progression .progression-side-controls {
+  --prog-border: var(--xy-border);
+  --prog-surface: var(--xy-surface);
+  --prog-text: var(--xy-text);
+  --prog-secondary: var(--xy-text-secondary);
+}
+.direction-mobile-progression .progression-side-controls { flex: 1 1 100%; width: 100%; }
+.planetary-arc-aspects td {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+}

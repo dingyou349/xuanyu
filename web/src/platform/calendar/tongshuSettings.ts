@@ -1,7 +1,7 @@
 import { DEFAULT_TONGSHU_SETTINGS, getTongshuOptionsKey, TONGSHU_SCHOOL_MAP } from './tongshuSchools.js';
 
-export const TONGSHU_STORAGE_KEY = 'horosa.calendar.tongshu';
-export const TONGSHU_SETTINGS_EVENT = 'horosa:tongshu-settings';
+export const TONGSHU_STORAGE_KEY = 'xuanyu.calendar.tongshu';
+export const TONGSHU_SETTINGS_EVENT = 'xuanyu:tongshu-settings';
 
 export type TongshuSettings = { school: string; event: string; liexiuUse: string; mingYear: string };
 

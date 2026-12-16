@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import {
   parsePromittor,
@@ -136,7 +136,7 @@ describe('星运 · 天体推运核心计算与解析', () => {
       ['zodialrelease', '黄道星释'],
       ['planetaryages', '行星年龄'],
       ['yearsystem129', '129年系统'],
-      ['balbillus', 'Balbillus'],
+      ['balbillus', '巴尔比卢斯法'],
       ['triplicityrulers', '三分主星'],
       ['keypoints', '数字相位'],
       ['lunationphase', '月相推运'],
@@ -181,14 +181,15 @@ describe('星运 UI 交互与响应式渲染', () => {
     expect(container.querySelector('.direction-top-header')).toBeNull();
     expect(screen.getByRole('button',{name:'星运工具（桌面）'})).toBeInTheDocument();
 
-    // 检查主照法控制项 (标签对齐原版 AstroPrimaryDirection.js:流派/弧算法/盘面宫制/度数Key)
+    // 检查主照法控制项（主控项直显，进阶项收于「更多参数」内）
     expect((await screen.findAllByText('流派'))[0]).toBeInTheDocument();
     expect(screen.getAllByText('弧算法')[0]).toBeInTheDocument();
-    expect(screen.getAllByText('盘面宫制')[0]).toBeInTheDocument();
-    expect(screen.getAllByText('度数Key')[0]).toBeInTheDocument();
-    expect(screen.getAllByText('方向')[0]).toBeInTheDocument();
     expect(screen.getAllByText('向运')[0]).toBeInTheDocument();
     expect(screen.getAllByText('年数')[0]).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '更多参数' }));
+    expect(screen.getAllByText('盘面宫制')[0]).toBeInTheDocument();
+    expect(screen.getAllByText('弧度键值')[0]).toBeInTheDocument();
+    expect(screen.getAllByText('方向')[0]).toBeInTheDocument();
 
     // 检查完整右侧页签
     const sidebarTabs = container.querySelectorAll('.sidebar-tab-item');
@@ -196,6 +197,16 @@ describe('星运 UI 交互与响应式渲染', () => {
   });
 
   it('支持切换技法并展示对应面板', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(min-width: 1024px)',
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }));
+    try {
     render(
       <AstroDirectBoard
         chart={{
@@ -210,7 +221,7 @@ describe('星运 UI 交互与响应式渲染', () => {
     fireEvent.click(firdariaBtns[0]);
     // 星运入口直接使用当前技法，不再重复提供另一个技法选择器。
     expect(firdariaBtns[0]).toHaveClass('active');
-    expect(await screen.findByLabelText('西占传统时限原生计算')).toBeInTheDocument();
+    expect(await screen.findByLabelText('西占传统时限')).toBeInTheDocument();
     expect(screen.getByText(/本命盘缺少儒略日/)).toBeInTheDocument();
 
     // 点击次限推运
@@ -259,5 +270,40 @@ describe('星运 UI 交互与响应式渲染', () => {
     // Windows 原版第 26 项月相推运: 无本命日月黄经时必须拒绝模拟。
     fireEvent.click(screen.getAllByTitle(/次限日月差按星历推算/i)[0]);
     await waitFor(() => expect(screen.getAllByRole('status').some(el=>/缺日月黄经数据，无法推算/.test(el.textContent||''))).toBe(true));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('移除顶部双模式与精选条、移除状态绿点，把追问收入工具抽屉并支持全部技法搜索', async () => {
+    const { container } = render(
+      <AstroDirectBoard
+        chart={{
+          name: '测试盘',
+          params: { date: '2000-01-01', time: '12:00:00', zone: '+08:00' },
+        }}
+      />
+    );
+
+    expect(container.querySelector('.astro-direction-mode-bar')).toBeNull();
+    expect(container.querySelector('.astro-direction-curated-strip')).toBeNull();
+    expect(container.querySelector('.status-dot-green')).toBeNull();
+    expect(container.querySelectorAll('.sidebar-tab-item .direction-tab-featured-dot')).toHaveLength(6);
+
+    fireEvent.click(screen.getByRole('button', { name: '星运工具（桌面）' }));
+    const askBtn = await screen.findByRole('button', { name: '追问此运限' });
+    expect(askBtn).toBeInTheDocument();
+    expect(askBtn.textContent).not.toContain('✦');
+    fireEvent.click(askBtn);
+
+    fireEvent.click(await screen.findByRole('button', { name: '更多星运技法' }));
+    const drawerDialog = await screen.findByRole('dialog');
+    const searchInput = within(drawerDialog).getByRole('searchbox', { name: '搜索星运技法' });
+    fireEvent.change(searchInput, { target: { value: '赤纬' } });
+    expect(within(drawerDialog).getByRole('button', { name: /赤纬推运/ })).toBeInTheDocument();
+    expect(within(drawerDialog).queryAllByRole('button', { name: /主限法/ })).toHaveLength(0);
+
+    fireEvent.change(searchInput, { target: { value: '' } });
+    expect(within(drawerDialog).getAllByRole('button', { name: /主限法/ }).length).toBeGreaterThanOrEqual(1);
   });
 });

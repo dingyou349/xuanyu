@@ -1,0 +1,256 @@
+@reference "../../styles/tailwind.css";
+@layer components {
+
+.sanshi-shell { @apply flex min-h-0 min-w-0 flex-col gap-2; }
+.sanshi-workspace { @apply min-h-0 min-w-0 gap-(--xy-workbench-gap); }
+.sanshi-workspace-rail,
+.sanshi-workspace-stage,
+.sanshi-workspace-deck {
+  @apply flex min-w-0 flex-col gap-2 rounded-(--xy-radius-md) border border-xy-border bg-xy-surface p-2.5;
+}
+.sanshi-option-grid { @apply grid min-w-0 gap-2; }
+.sanshi-option-grid .xy-side-section { margin-bottom: 0; }
+.sanshi-setting-caption { @apply mt-2.5 mb-1.5 border-t border-xy-border pt-2 text-xs font-semibold text-xy-accent; }
+.sanshi-settings-header { @apply sticky top-0 z-10 shrink-0 border-b border-xy-border bg-xy-surface py-1.5; }
+.sanshi-settings-header h3 { @apply text-sm font-semibold; }
+.sanshi-workspace-stage { @apply items-center overflow-auto; }
+.sanshi-chart-viewport { @apply flex w-full min-w-0 justify-center; }
+.sanshi-unified-stack { @apply grid w-full max-w-[36rem] justify-items-center gap-2; }
+.sanshi-unified-top, .sanshi-unified-bottom {
+  @apply flex w-full gap-1.5 rounded-(--xy-radius-sm) border border-xy-border bg-xy-surface-raised p-1.5;
+}
+.sanshi-unified-top-main { @apply min-w-0 flex-1; }
+.sanshi-date-row { @apply flex min-w-0 items-center gap-2 border border-xy-border px-1.5 py-0.5 text-xs; }
+.sanshi-date-row span { @apply text-xy-text-secondary; }
+.sanshi-date-row strong { @apply flex-1; }
+.sanshi-date-row small { @apply whitespace-nowrap text-[10px] text-xy-text-secondary; }
+.sanshi-pillars { display: grid; grid-template-columns: repeat(4, 1fr) 1fr 1fr; gap: 5px; margin-top: 5px; }
+.sanshi-pillar { @apply grid min-h-[66px] content-center justify-items-center rounded-(--xy-radius-sm) border border-xy-border; }
+.sanshi-pillar strong { writing-mode: vertical-rl; letter-spacing: .04em; font-size: 19px; line-height: 1.1; }
+.sanshi-pillar small { @apply text-[10px] text-xy-text-secondary; }
+.sanshi-pillar-meta strong { writing-mode: horizontal-tb; font-size: 16px; }
+.sanshi-shensha { @apply w-[27%] min-w-[100px] overflow-hidden rounded-(--xy-radius-sm) border border-xy-border; }
+.sanshi-shensha > div { @apply grid grid-cols-2 border-b border-xy-border text-center text-[11px] last:border-b-0; }
+.sanshi-shensha span { @apply border-r border-xy-border text-xy-text-secondary; }
+.sanshi-unified-board { @apply relative aspect-square w-full min-w-0 max-w-[29rem] text-xy-text; container-type: inline-size; font-family: var(--xy-font-display); }
+.sanshi-unified-board > svg { @apply absolute inset-0 w-full h-full; }
+.sanshi-outer-ring { display: contents; }
+.sanshi-fill-outer { fill: color-mix(in srgb, var(--xy-surface-sunken) 55%, var(--xy-surface-raised)); }
+.sanshi-fill-qimen { fill: var(--xy-surface-raised); }
+.sanshi-fill-liureng { fill: color-mix(in srgb, var(--xy-accent) 8%, var(--xy-surface-raised)); }
+.sanshi-fill-center { fill: var(--xy-surface-raised); }
+.sanshi-board-lines { fill: none; stroke: var(--xy-border-strong); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.sanshi-outer-cell { position: absolute; overflow: hidden; font-size: clamp(10px, 2.65cqw, 14px); line-height: 1.08; }
+.sanshi-outer-branch { @apply absolute top-px right-[3px] inline-flex items-center gap-0.5 text-xy-text-secondary; }
+.sanshi-outer-house { position: absolute; top: 1px; left: 3px; font-weight: 700; }
+.sanshi-outer-stars { position: absolute; inset: 25% 2px 10%; display: flex; gap: 1px; flex-wrap: wrap; align-content: center; justify-content: center; font-size: .9em; }
+.sanshi-outer-stars span { white-space: nowrap; }
+.sanshi-outer-left .sanshi-outer-stars, .sanshi-outer-right .sanshi-outer-stars { flex-direction: column; flex-wrap: nowrap; }
+.sanshi-weak-solid { position: absolute; display: flex; gap: 2px; }
+.sanshi-weak-solid i { display: block; width: 5px; height: 5px; border-radius: 50%; }
+.sanshi-weak-solid .solid { background: var(--xy-success); }
+.sanshi-weak-solid .weak { background: var(--xy-danger); }
+.sanshi-qimen-mark { position: absolute; width: 11.1%; height: 11.1%; transform: translate(-50%, -50%); font-size: clamp(11px, 3.1cqw, 17px); font-weight: 700; line-height: 1; }
+.sanshi-qimen-mark > span { position: absolute; }
+.sanshi-qimen-mark .tian { top: 0; left: 0; }
+.sanshi-qimen-mark .god { top: 0; right: 0; color: var(--theme-qimen-deity); }
+.sanshi-qimen-mark .di { bottom: 0; left: 0; }
+.sanshi-qimen-mark .star { bottom: 0; right: 0; color: var(--theme-qimen-star); }
+.sanshi-qimen-mark .door { left: 50%; top: 50%; transform: translate(-50%, -50%); border: 1px solid currentColor; padding: 1px; font-size: .75em; color: var(--theme-qimen-gate); }
+.sanshi-qimen-mark .angan { position: absolute; right: 0; top: 23%; font-size: .55em; }
+.sanshi-qimen-mark [data-qimen-overlay="cell"] {
+  top: 50%; left: calc(100% + 0.2em); width: max-content; transform: translateY(-50%);
+}
+.sanshi-qimen-mark:is([data-qimen-palace="3"], [data-qimen-palace="9"]) [data-qimen-overlay="cell"] {
+  right: calc(100% + 0.2em); left: auto;
+}
+.sanshi-qimen-mark:is([data-qimen-palace="4"], [data-qimen-palace="6"]) [data-qimen-overlay="cell"] {
+  top: calc(100% + 0.2em); left: 50%; transform: translateX(-50%);
+}
+.sanshi-qimen-mark [data-qimen-overlay-mark] { font-size: clamp(10px, 2cqw, 11px); }
+.sanshi-liureng-mark { position: absolute; display: flex; gap: 2px; transform: translate(-50%, -50%); font-size: clamp(10px, 2.7cqw, 15px); line-height: 1; color: var(--xy-text-secondary); }
+.sanshi-liureng-mark.cardinal { flex-direction: column; text-align: center; }
+.sanshi-unified-center { position: absolute; left: 33.33%; top: 33.33%; width: 33.34%; height: 33.34%; @apply flex flex-col justify-between; padding: 2%; font-size: clamp(11px, 3.6cqw, 21px); font-weight: 700; line-height: 1.05; }
+.sanshi-four-lessons { @apply grid w-full grid-cols-4; }
+.sanshi-four-lessons > div { @apply flex flex-col text-center; }
+.sanshi-four-lessons span, .sanshi-three-transmissions span { @apply text-xy-text-secondary; }
+.sanshi-center-lower { @apply flex w-full items-end justify-between gap-1; }
+.sanshi-center-overlay { @apply flex min-w-0 flex-col items-start gap-0.5; }
+.sanshi-center-angan {
+  @apply inline-flex items-baseline gap-0.5 rounded-xs border border-xy-border bg-xy-surface-sunken px-1 py-0.5 font-semibold leading-none text-xy-accent;
+  font-size: clamp(10px, 2.35cqw, 12px);
+}
+.sanshi-center-angan small { @apply text-[0.78em] font-normal text-xy-text-secondary; }
+.sanshi-three-transmissions { @apply ml-auto; }
+.sanshi-three-transmissions > div { display: grid; grid-template-columns: repeat(3, 1em); gap: .1em; text-align: center; }
+.sanshi-bottom-grid { @apply grid min-w-0 flex-1 grid-cols-2 overflow-hidden rounded-(--xy-radius-sm) border border-xy-border; }
+.sanshi-bottom-grid div { @apply flex min-w-0 flex-wrap justify-between gap-x-1 border border-xy-border px-1 py-0.5 text-xs; }
+.sanshi-bottom-grid span { @apply text-xy-text-secondary; }
+.sanshi-bottom-dun {
+  @apply grid min-w-[4rem] content-center rounded-(--xy-radius-sm) border border-xy-border bg-xy-surface-sunken px-1.5 text-center text-xy-text;
+}
+.sanshi-unified-missing { @apply m-0 text-xs text-xy-text-secondary; }
+.sanshi-deck-header { @apply sticky top-0 z-10 grid min-w-0 shrink-0 gap-1.5 bg-xy-surface pb-2; }
+.sanshi-deck-panel:not([hidden]) { @apply grid min-w-0 content-start gap-2; }
+.sanshi-reading-text { @apply m-0 wrap-anywhere whitespace-pre-wrap text-sm leading-relaxed text-xy-text; }
+.sanshi-info-grid { @apply grid min-w-0 grid-cols-3 gap-1.5; }
+.sanshi-pair-grid { @apply grid-cols-2; }
+.sanshi-four-column-info { @apply grid-cols-4; }
+.sanshi-info-grid > .xy-key-value-row {
+  @apply content-start rounded-(--xy-radius-sm) border px-2 py-1.5;
+  background: var(--xy-inspector-wash);
+  border-color: var(--xy-inspector-divider);
+  border-block-start-color: var(--xy-inspector-divider);
+}
+.sanshi-info-grid > .xy-key-value-row > dd { @apply font-semibold; }
+.sanshi-info-grid > .sanshi-overview-lead { @apply col-span-full bg-xy-accent-soft; }
+.sanshi-info-grid > .sanshi-overview-lead > dd,
+.sanshi-count-grid > .xy-key-value-row > dd { @apply text-base font-semibold text-xy-accent; }
+.sanshi-palace-picker { @apply grid grid-cols-8; }
+.sanshi-palace-picker > [role="radio"] { @apply min-w-0 justify-center px-1; }
+
+@media (max-width: 767px) {
+  .sanshi-workspace-stage { @apply p-2; }
+  .sanshi-stage-actions { @apply flex w-full justify-end; }
+  .sanshi-stage-actions button { min-height: var(--xy-touch); }
+  .sanshi-layer-switch { width: 100%; }
+  .sanshi-layer-switch .xy-segmented { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sanshi-layer-switch [role="radio"] { min-height: var(--xy-touch); font-size: 13px; justify-content: center; }
+  .sanshi-focus-panel {
+    width: 100%;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface-raised);
+    padding: 8px;
+    font-family: var(--xy-font-display);
+    animation: sanshi-layer-enter 220ms var(--xy-ease-spring);
+  }
+  .sanshi-focus-empty { font-size: 11px; color: var(--xy-text-muted); }
+  .sanshi-focus-taiyi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .sanshi-focus-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 7px 6px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-sm);
+    background: var(--xy-surface);
+  }
+  .sanshi-focus-cell-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 12px; }
+  .sanshi-focus-cell-head span { font-size: 11px; color: var(--xy-text-secondary); }
+  .sanshi-focus-cell-body { display: flex; flex-wrap: wrap; gap: 3px 5px; font-size: 12px; line-height: 1.35; color: var(--xy-text); }
+  .sanshi-focus-ws { display: flex; gap: 6px; font-size: 11px; }
+  .sanshi-focus-ws .is-solid { color: var(--xy-success); font-weight: 600; }
+  .sanshi-focus-ws .is-weak { color: var(--xy-danger); font-weight: 600; }
+  .sanshi-focus-qimen-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .sanshi-focus-qimen-cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 92px;
+    padding: 7px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-sm);
+    background: var(--xy-surface);
+    font-size: 13px;
+  }
+  .sanshi-focus-qimen-cell.is-center {
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: var(--xy-surface-sunken);
+    text-align: center;
+  }
+  .sanshi-focus-qimen-name { font-size: 11px; color: var(--xy-text-secondary); }
+  .sanshi-focus-qimen-row { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; font-weight: 700; }
+  .sanshi-focus-qimen-row .god { color: var(--theme-qimen-deity); font-size: 12px; }
+  .sanshi-focus-qimen-row .star { color: var(--theme-qimen-star); font-size: 12px; }
+  .sanshi-focus-qimen-mid { display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .sanshi-focus-qimen-mid .door {
+    border: 1px solid currentColor;
+    border-radius: var(--xy-radius-sm);
+    padding: 1px 5px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--theme-qimen-gate);
+  }
+  .sanshi-focus-angan {
+    font-size: 11px;
+    padding: 1px 4px;
+    border-radius: var(--xy-radius-sm);
+    border: 1px solid var(--xy-border);
+    background: var(--xy-surface-sunken);
+    color: var(--xy-accent);
+  }
+  .sanshi-focus-lr-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 6px; margin-bottom: 8px; }
+  .sanshi-focus-lr-card {
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-sm);
+    background: var(--xy-surface);
+    padding: 6px;
+  }
+  .sanshi-focus-lr-title { display: block; font-size: 11px; color: var(--xy-text-secondary); margin-bottom: 4px; }
+  .sanshi-focus-four-lessons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; text-align: center; font-size: 13px; }
+  .sanshi-focus-ke-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .sanshi-focus-ke-col small { font-size: 11px; color: var(--xy-text-muted); }
+  .sanshi-focus-ke-col span { font-size: 11px; color: var(--xy-accent); }
+  .sanshi-focus-three-trans { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+  .sanshi-focus-chuan-row { display: grid; grid-template-columns: auto 1fr 1fr auto; align-items: baseline; gap: 4px; }
+  .sanshi-focus-chuan-row small { font-size: 11px; color: var(--xy-text-muted); }
+  .sanshi-focus-lr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .sanshi-focus-lr-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 4px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-sm);
+    background: var(--xy-surface);
+    font-size: 14px;
+  }
+  .sanshi-focus-lr-jiang { font-size: 11px; color: var(--xy-accent); }
+  .sanshi-focus-lr-cell small { font-size: 11px; color: var(--xy-text-secondary); }
+  .sanshi-chart-viewport { overflow-x: auto; overscroll-behavior-x: contain; }
+  .sanshi-chart-viewport.is-zoomed { justify-content: flex-start; }
+  .sanshi-chart-viewport.is-zoomed .sanshi-unified-stack { width: 560px; flex: 0 0 560px; }
+  .sanshi-chart-viewport.is-zoomed .sanshi-unified-board { max-width: none; }
+  .sanshi-mobile-overlay .sanshi-workspace-rail,
+  .sanshi-mobile-overlay .sanshi-workspace-deck { @apply border-0 bg-transparent p-0; }
+  .sanshi-deck-header { @apply bg-xy-surface-raised pt-1; }
+  .sanshi-palace-picker { @apply grid-cols-4; }
+  .sanshi-palace-picker > [role="radio"] { min-height: var(--xy-touch); }
+  .sanshi-shensha { min-width: 78px; }
+  .sanshi-date-row { gap: 4px; font-size: 11px; }
+  .sanshi-date-row small { font-size: 11px; }
+  .sanshi-pillars { gap: 2px; }
+  .sanshi-pillar { min-height: 54px; }
+  .sanshi-pillar strong { font-size: 16px; }
+}
+@keyframes sanshi-layer-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sanshi-focus-panel { animation: none; }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .sanshi-workspace.xy-workbench { @apply grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] items-start; }
+  .sanshi-workspace-stage { @apply col-span-full row-start-1; }
+  .sanshi-workspace-rail, .sanshi-workspace-deck { max-block-size: min(75dvh, 42rem); overflow: auto; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * 桌面标准 3 栏吸顶布局 (>= 1024px)
+ * ───────────────────────────────────────────────────────────────────────────── */
+@media (min-width: 1024px) {
+  .sanshi-shell { @apply h-full; }
+  .sanshi-workspace { --xy-workbench-inspector: clamp(276px, 24vw, 360px); }
+  .sanshi-workspace[data-workbench-height="fill"] { @apply grow; }
+  .sanshi-workspace-rail, .sanshi-workspace-deck { scrollbar-gutter: stable; }
+  .sanshi-workspace-stage { container-type: size; justify-content: safe center; }
+  .sanshi-unified-stack { @apply max-w-[42rem]; }
+  .sanshi-unified-board { max-width: clamp(22rem, calc(100cqh - 12.5rem), 36rem); }
+}
+}

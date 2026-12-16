@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
+import { chooseSelectValue } from "./helpers/select";
 import { ProfileModal } from "../src/profile/ProfileModal";
 import { QuickProfileDrawer } from "../src/profile/QuickProfileDrawer";
 
@@ -135,7 +136,7 @@ it("opens the requested editor directly and returns to its outside trigger", asy
 
 it("lets arrow keys change the quick profile drawer category", async () => {
   render(<QuickProfileDrawer isOpen onClose={vi.fn()} onSelectProfile={vi.fn()} />);
-  await waitFor(() => expect(screen.getByRole("button", { name: "关闭档案选择" })).toHaveFocus());
+  await waitFor(() => expect(screen.getByRole("searchbox", { name: "搜索档案" })).toHaveFocus());
   const categories = screen.getByRole("radiogroup", { name: "档案分类" });
   const all = within(categories).getByRole("radio", { name: "全部" });
   all.focus();
@@ -148,7 +149,7 @@ it("lets arrow keys change the quick profile drawer category", async () => {
 
 it("手机档案抽屉可回到触发按钮，并支持转到管理或新建", async () => {
   vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query === "(max-width: 680px)", media: query,
+    matches: query === "(max-width: 767px)", media: query,
     addEventListener: vi.fn(), removeEventListener: vi.fn(),
   }));
   const onManage = vi.fn(), onCreateNew = vi.fn();
@@ -166,9 +167,8 @@ it("手机档案抽屉可回到触发按钮，并支持转到管理或新建", a
     const sheet = screen.getByRole("dialog", { name: "切换档案" });
     expect(sheet).toHaveAttribute("data-presentation", "drawer");
     expect(sheet.querySelector('[aria-current="true"]')).toBeNull();
-    await waitFor(() => expect(within(sheet).getByRole("button", { name: "关闭档案选择" })).toHaveFocus());
-    expect(within(sheet).getByRole("searchbox", { name: "搜索档案" })).not.toHaveFocus();
-    fireEvent.keyDown(within(sheet).getByRole("button", { name: "关闭档案选择" }), { key: "Escape" });
+    await waitFor(() => expect(within(sheet).getByRole("searchbox", { name: "搜索档案" })).toHaveFocus());
+    fireEvent.keyDown(within(sheet).getByRole("searchbox", { name: "搜索档案" }), { key: "Escape" });
     await waitFor(() => expect(opener).toHaveFocus());
     fireEvent.click(opener);
     fireEvent.click(screen.getByRole("button", { name: "管理档案" }));
@@ -203,4 +203,41 @@ it("does not select a highlighted city while the input method is composing", () 
   fireEvent.keyDown(search, { key: "Enter", keyCode: 13, which: 13, isComposing: true });
   expect(search).toHaveValue("东京");
   expect(screen.getByText(/经度: 116\.4100/)).toBeVisible();
+});
+
+it("supports direct date/time entry, expandable coordinate fine-tuning, multi-line notes, and save-and-chart", async () => {
+  const onSaveAndChart = vi.fn();
+  render(<ProfileModal isOpen editorEntry="new" onClose={vi.fn()} onSaveAndChart={onSaveAndChart} />);
+
+  // Direct date/time entry + China historical DST auto-detection
+  const dateInput = screen.getByLabelText("出生日期（公历）");
+  const timeInput = screen.getByLabelText("出生时间");
+  fireEvent.change(dateInput, { target: { value: "1988-06-15" } });
+  fireEvent.change(timeInput, { target: { value: "09:45" } });
+  expect(screen.getByRole("switch", { name: "夏令时" })).toHaveAttribute("aria-checked", "true");
+
+  // Expand coordinates & timezone fine-tuning
+  const toggleCoords = screen.getByRole("button", { name: "微调坐标" });
+  expect(toggleCoords).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(toggleCoords);
+  expect(toggleCoords).toHaveAttribute("aria-expanded", "true");
+  fireEvent.change(screen.getByLabelText("自定义经度"), { target: { value: "121.4737" } });
+  fireEvent.change(screen.getByLabelText("自定义纬度"), { target: { value: "31.2304" } });
+  chooseSelectValue("自定义时区", "+09:00");
+
+  // Multi-line notes textarea
+  const notes = screen.getByRole("textbox", { name: "档案备注" });
+  expect(notes.tagName).toBe("TEXTAREA");
+  fireEvent.change(notes, { target: { value: "第一行背景\n第二行流年观察" } });
+
+  // Save & launch chart directly
+  fireEvent.click(screen.getByRole("button", { name: "保存并排盘" }));
+  await waitFor(() => expect(onSaveAndChart).toHaveBeenCalledTimes(1));
+  const saved = onSaveAndChart.mock.calls[0][0];
+  expect(saved.date).toBe("1988-06-15");
+  expect(saved.time).toBe("09:45:00");
+  expect(saved.longitude).toBe(121.4737);
+  expect(saved.latitude).toBe(31.2304);
+  expect(saved.zone).toBe("+09:00");
+  expect(saved.notes).toBe("第一行背景\n第二行流年观察");
 });

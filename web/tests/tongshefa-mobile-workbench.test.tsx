@@ -1,12 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { TongSheFaPanel, __resetTongSheFaDrafts } from "../src/renderers/TongSheFaPanel";
+import { TongSheFaPanel, __resetTongSheFaDrafts } from "../src/renderers/tongshefa/TongSheFaPanel";
 import { computeTongSheFa, DEFAULT_SELECTION } from "../src/platform/tongshefa/compute";
 import { chooseSelectOption } from "./helpers/select";
 
 beforeEach(() => {
   __resetTongSheFaDrafts();
-  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("matchMedia", (query: string) => ({ media: query, matches: query === "(max-width: 767px)",
     addEventListener: vi.fn(), removeEventListener: vi.fn() }));
 });

@@ -11,14 +11,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile, ZipInfo
-
+from _loader import load_script_module
 
 class AssetTests(unittest.TestCase):
     def test_formal_native_sync_uses_the_existing_complete_artifact_verifier(self):
         workspace = Path(__file__).resolve().parents[2]
-        spec = importlib.util.spec_from_file_location('sync_release', workspace / 'scripts/sync-web-assets.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = load_script_module('sync_release', workspace / 'scripts/sync-web-assets.py')
         with tempfile.TemporaryDirectory() as tmp:
             candidate = Path(tmp)
             (candidate / 'release-manifest.json').write_bytes(b'{"candidate":true}')
@@ -38,9 +36,7 @@ class AssetTests(unittest.TestCase):
     def test_managed_copy_and_boundaries(self):
         script = Path(__file__).parents[1] / 'sync-web-assets.py'
         self.assertTrue(script.exists(), 'asset synchronizer is missing')
-        spec = importlib.util.spec_from_file_location('sync', script)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = load_script_module('sync', script)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             build = root / 'dist'
@@ -66,9 +62,7 @@ class AssetTests(unittest.TestCase):
 
     def test_native_api_configuration(self):
         script = Path(__file__).parents[1] / 'sync-web-assets.py'
-        spec = importlib.util.spec_from_file_location('sync_api', script)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = load_script_module('sync_api', script)
         self.assertTrue(hasattr(module, 'configure_api'), 'native API config is missing')
         self.assertIn('version', inspect.signature(module.configure_api).parameters)
         with tempfile.TemporaryDirectory() as tmp:
@@ -80,8 +74,8 @@ class AssetTests(unittest.TestCase):
             self.assertEqual(json.loads((target / 'native-build.json').read_text())['version'], '0.3.7')
             self.assertIn('native-config.js', (target / 'index.html').read_text())
             config = (target / 'native-config.js').read_text()
-            self.assertIn('window.HOROSA_CLOUD_API_BASE_URL="https://api.example.test"', config)
-            self.assertIn('window.HOROSA_API_BASE_URL=""', config)
+            self.assertIn('window.XUANYU_CLOUD_API_BASE_URL="https://api.example.test"', config)
+            self.assertIn('window.XUANYU_API_BASE_URL=""', config)
             module.configure_api(target, 'http://192.168.1.2:8088', '0.3.7', release=False)
             self.assertIn('192.168.1.2', (target / 'native-config.js').read_text())
             with self.assertRaises(ValueError):
@@ -91,9 +85,7 @@ class AssetTests(unittest.TestCase):
 
     def test_release_native_verification_matches_every_input_on_both_platforms(self):
         script = Path(__file__).parents[1] / 'sync-web-assets.py'
-        spec = importlib.util.spec_from_file_location('sync_native_verify', script)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = load_script_module('sync_native_verify', script)
         with tempfile.TemporaryDirectory() as tmp:
             workspace = Path(tmp).resolve()
             source = workspace / 'web/dist'
@@ -115,7 +107,7 @@ class AssetTests(unittest.TestCase):
                         module.verify_native_release(workspace, source, target, '0.3.7', 'https://other.example.test')
                 for name, data in (
                     ('engine.wasm', b'old'), ('index.html', b'<head>stale</head>'),
-                    ('native-config.js', b'window.HOROSA_NATIVE_DEBUG=true;'),
+                    ('native-config.js', b'window.XUANYU_NATIVE_DEBUG=true;'),
                     ('native-build.json', b'{"release":false,"apiBase":"https://api.example.test","version":"0.3.7"}'),
                     ('extra.js', b'debug fixture'), ('release-manifest.json', None),
                 ):
@@ -136,13 +128,11 @@ class AssetTests(unittest.TestCase):
 
     def test_native_cloud_settings_are_pinned_to_the_verified_release_source(self):
         script = Path(__file__).parents[1] / 'sync-web-assets.py'
-        spec = importlib.util.spec_from_file_location('native_source_config', script)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = load_script_module('native_source_config', script)
         with tempfile.TemporaryDirectory() as tmp:
             dist = Path(tmp).resolve() / 'dist'
             (dist / 'source').mkdir(parents=True)
-            archive_name = 'source/horosa-' + '3' * 40 + '-source.tar.gz'
+            archive_name = 'source/xuanyu-' + '3' * 40 + '-source.tar.gz'
             with tarfile.open(dist / archive_name, 'w:gz') as archive:
                 for name, data in [('web/.env.production', b'VITE_CLOUD_API_BASE_URL=https://api.example.test\n'),
                                    ('web/package.json', b'{"version":"0.3.7"}')]:
@@ -160,9 +150,7 @@ class AssetTests(unittest.TestCase):
 
     def test_release_checks_the_packaged_payload_without_extracting_it(self):
         script = Path(__file__).parents[1] / 'sync-web-assets.py'
-        spec = importlib.util.spec_from_file_location('native_package_verify', script)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = load_script_module('native_package_verify', script)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             payload = b'Web build payload'
@@ -198,16 +186,14 @@ class AssetTests(unittest.TestCase):
 
     def test_finished_packages_match_the_release_without_a_synchronized_asset_directory(self):
         script = Path(__file__).parents[1] / 'sync-web-assets.py'
-        spec = importlib.util.spec_from_file_location('native_package_receipt', script)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = load_script_module('native_package_receipt', script)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
             source = root / 'web/dist'
             source.mkdir(parents=True)
             html = b'<head>release</head>'
             base_files = {'index.html': html, 'engine.wasm': b'release payload'}
-            source_name = 'source/horosa-' + '3' * 40 + '-source.tar.gz'
+            source_name = 'source/xuanyu-' + '3' * 40 + '-source.tar.gz'
             source_archive = b'test source archive'
 
             def description(content):
@@ -264,7 +250,7 @@ class AssetTests(unittest.TestCase):
                         ('engine.wasm', b'replayed'),
                         ('index.html', html),
                         ('release-manifest.json', b'{"version":"other-release"}'),
-                        ('native-config.js', b'window.HOROSA_NATIVE_DEBUG=true;'),
+                        ('native-config.js', b'window.XUANYU_NATIVE_DEBUG=true;'),
                         ('native-build.json', b'{"version":"0.3.7","release":true,"apiBase":"https://other.example.test"}'),
                         ('unlisted.js', b'debug output'),
                     ):
@@ -272,7 +258,6 @@ class AssetTests(unittest.TestCase):
                             package_with(package, prefix, {**expected, name: content})
                             module.verify_native_packages(root, source, platform, [package], version)
                     (source / 'engine.wasm').write_bytes(base_files['engine.wasm'])
-
 
 if __name__ == '__main__':
     unittest.main()

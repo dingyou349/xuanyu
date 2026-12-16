@@ -4,13 +4,13 @@
   "sourceBuildVerified": false,
   "mapperSources": {},
   "inputs": {
-    "rust/horosa-qizheng/test-data/backend-moira-original-oracle.json": "05d3c242b131af44f5a816b986d50563b86eb0b1dfdd71c4ba766e6e74d7fac9"
+    "rust/xuanyu-qizheng/test-data/backend-moira-original-oracle.json": "05d3c242b131af44f5a816b986d50563b86eb0b1dfdd71c4ba766e6e74d7fac9"
   },
   "cases": [
     {
       "suite": "qizheng-moira",
       "id": "cycle-000",
-      "fixture": "rust/horosa-qizheng/test-data/backend-moira-original-oracle.json",
+      "fixture": "rust/xuanyu-qizheng/test-data/backend-moira-original-oracle.json",
       "originalRequest": {
         "chartObj": {
           "chart": {
@@ -574,7 +574,7 @@
     {
       "suite": "qizheng-moira",
       "id": "cycle-060",
-      "fixture": "rust/horosa-qizheng/test-data/backend-moira-original-oracle.json",
+      "fixture": "rust/xuanyu-qizheng/test-data/backend-moira-original-oracle.json",
       "originalRequest": {
         "chartObj": {
           "chart": {
@@ -1138,7 +1138,7 @@
     {
       "suite": "qizheng-moira",
       "id": "cycle-119",
-      "fixture": "rust/horosa-qizheng/test-data/backend-moira-original-oracle.json",
+      "fixture": "rust/xuanyu-qizheng/test-data/backend-moira-original-oracle.json",
       "originalRequest": {
         "chartObj": {
           "chart": {
@@ -2236,7 +2236,7 @@
     {
       "suite": "qizheng-moira",
       "id": "controller-all-null",
-      "fixture": "rust/horosa-qizheng/test-data/backend-moira-original-oracle.json",
+      "fixture": "rust/xuanyu-qizheng/test-data/backend-moira-original-oracle.json",
       "originalRequest": {
         "chartObj": {
           "chart": {

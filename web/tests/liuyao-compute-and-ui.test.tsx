@@ -1,6 +1,11 @@
 import { chooseSelectValue } from "./helpers/select";
 import React from "react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, afterEach, vi } from "vitest";
+import { writeStudioPinnedSidebar, writeStudioViewMode } from "../src/hooks/useStudioPreferences";
+import { stubLiuyaoDesktop } from "./helpers/liuyaoDesktop";
+beforeEach(() => { stubLiuyaoDesktop(); });
+afterEach(() => { vi.unstubAllGlobals(); });
+beforeEach(() => { writeStudioViewMode("liuyao", "pro"); writeStudioPinnedSidebar("liuyao", true); });
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { computeLiuyaoCase } from "../src/platform/liuyao/compute";
 import { castByNumber, castLiuyao } from "../src/platform/liuyao/adapter";
@@ -25,9 +30,9 @@ describe("六爻计算入口", () => {
     expect(computed.ok).toBe(true);
     expect(computed.cast?.lines).toEqual(expected.lines);
     expect(computed.cast?.moving).toEqual([expected.moving]);
-    expect(computed.analysis.yaos).toHaveLength(6);
-    expect(computed.analysis.palaceType.palace).toBeTruthy();
-    expect(computed.analysis.yongShen).toBeTruthy();
+    expect(computed.analysis!.yaos).toHaveLength(6);
+    expect(computed.analysis!.palaceType!.palace).toBeTruthy();
+    expect(computed.analysis!.yongShen).toBeTruthy();
   });
 
   it("摇卦/蓍草/数字/手动均走同一原版引擎", () => {
@@ -40,7 +45,7 @@ describe("六爻计算入口", () => {
     expect(coins.cast?.lines).toEqual([1, 1, 1, 0, 1, 0]);
     expect(coins.cast?.moving).toEqual([1, 6]);
     expect(coins.cast?.guaName).toBe("水天需");
-    expect(coins.analysis.yaos).toHaveLength(6);
+    expect(coins.analysis!.yaos).toHaveLength(6);
 
     const manual = computeLiuyaoCase({
       date: "2026-10-17", time: "12:00:00", castMode: "manual",
@@ -109,7 +114,7 @@ describe("六爻 fail-closed：起卦输入缺失/非法一律报错，绝不静
     expect(first.cast?.moving).toEqual([1, 5]);
     expect(second.cast?.lines).toEqual(first.cast?.lines);
     expect(second.cast?.moving).toEqual(first.cast?.moving);
-    expect(second.analysis.yaos).toHaveLength(6);
+    expect(second.analysis!.yaos).toHaveLength(6);
   });
 });
 

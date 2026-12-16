@@ -51,15 +51,16 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     value = inventory(args.skill_root.resolve())
+    pin = {"adapterVersion": json.loads((ROOT / "shared/techniques/pilot.v1.json").read_bytes())["adapterVersion"],
+           **{key: value[key] for key in ("packageVersion", "upstreamCommit", "sourceHash")}}
     if args.write:
         LOCK.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        pin = {key: value[key] for key in ("packageVersion", "upstreamCommit", "sourceHash")}
         CLIENT_PIN.write_text(json.dumps(pin, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"Wrote {len(value['files'])} file hashes; verify the pilot before adopting this pin.")
     else:
         existing = json.loads(LOCK.read_text(encoding="utf-8"))
         client = json.loads(CLIENT_PIN.read_text(encoding="utf-8"))
-        if value != existing or any(client.get(key) != value[key] for key in ("packageVersion", "upstreamCommit", "sourceHash")):
+        if value != existing or client != pin:
             raise SystemExit("Skill pin differs: inspect the upstream diff and rerun pilot acceptance.")
         print(f"Skill source pin matches ({len(value['files'])} files).")
 

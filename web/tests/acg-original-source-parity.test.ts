@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createHash } from "node:crypto";
+import { sha256, occurrences, undoNormalizations } from "./helpers/vendoredSourceParity";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import * as d3 from "d3";
@@ -49,32 +49,8 @@ const FILES = { ...Object.fromEntries(Object.entries(META.files).filter(([name])
   vendoredSha256: appearanceV3132Override.vendoredSha256,
   normalizations: [...META.files["appearance.js"].normalizations, ...appearanceV3132Override.normalizations],
 }, ...layersV314Override.files, ...classicalV314Source.acgFiles } as Record<string, any>;
-const SHIMS = { ...META.shims, "antd.jsx": { ...META.shims["antd.jsx"], ...shadcnOverrides.acg.shims["antd.jsx"] }, "xq-ui.jsx": { ...META.shims["xq-ui.jsx"], ...glassySourceOverrides.xqUi, ...shadcnOverrides.acg.shims["xq-ui.jsx"] }, ...Object.fromEntries(Object.entries(layersV314Override.shims).filter(([name])=>/\.[jt]sx?$/.test(name))), "safeStorage.js": classicalV314Source.acgStorageShim, ...uiSharingSource.acgShims } as Record<string, any>;
+const SHIMS = { ...META.shims, "antd.jsx": { ...META.shims["antd.jsx"], ...shadcnOverrides.acg.shims["antd.jsx"] }, ...Object.fromEntries(Object.entries(layersV314Override.shims).filter(([name])=>/\.[jt]sx?$/.test(name))), "safeStorage.js": classicalV314Source.acgStorageShim, ...Object.fromEntries(Object.entries(uiSharingSource.acgShims).filter(([name]) => name !== "xq-ui.jsx")), "xq-ui.jsx": { ...META.shims["xq-ui.jsx"], ...glassySourceOverrides.xqUi, ...shadcnOverrides.acg.shims["xq-ui.jsx"], ...uiSharingSource.acgShims["xq-ui.jsx"] } } as Record<string, any>;
 const ROOT = path.resolve(process.cwd(), "src/platform/acg");
-
-const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
-
-function occurrences(text: string, needle: string): number {
-  if (!needle) return 0;
-  let n = 0;
-  let at = text.indexOf(needle);
-  while (at >= 0) {
-    n += 1;
-    at = text.indexOf(needle, at + needle.length);
-  }
-  return n;
-}
-
-function undoNormalizations(vendoredBody: string, ops: Op[], label: string): string {
-  let text = vendoredBody;
-  for (let i = ops.length - 1; i >= 0; i -= 1) {
-    const op = ops[i];
-    expect(op.op, `${label} 只登记 sub 归一化`).toBe("sub");
-    expect(occurrences(text, op.to), `${label} 逆向(${i}) 期望 ${op.count} 处`).toBe(op.count);
-    text = text.split(op.to).join(op.from);
-  }
-  return text;
-}
 
 /** 与生成脚本同式的函数体抠取（行首 `function NAME(`，大括号配平）。 */
 function extractFunctionText(text: string, name: string): string {
@@ -335,6 +311,9 @@ describe("占星地图 / ACG 原版金标逐例回放（esbuild 执行未改动�
         expected = { ...expected, fields: [...expected.fields.filter((key: string) => key !== 'vibration'), 'eclipse', 'eclipseFilter', 'climes', 'climesObliquity'].sort(), defaults };
       } else if (item.fn === 'genParams') {
         expected = { ...expected, vibration: item.input.state?.showVibration ? '1' : '0' };
+      }
+      if (item.fn === "acgArgs") {
+        expected = layersV314Override.currentWindowsPalette.cases[item.input.dark ? "true" : "false"].expected;
       }
       expect(jsonStable(actual), `${item.fn}${item.label ? ` · ${item.label}` : ""}`).toEqual(expected);
     }

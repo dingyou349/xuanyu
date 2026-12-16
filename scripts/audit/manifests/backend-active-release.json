@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "referenceRevision": "b4c252f0d8aa7844c2983baf4bc727f72e2670fc",
+  "techniqueSequences": {
+    "path": "rust/xuanyu-service/test-data/java-forwarded-workers.json.gz",
+    "sha256": "ae5b4e5dba126d22d12a637c8c8f525ca8322782690ecdfc467188d75d7e1c11",
+    "groups": {
+      "eight-previous-full-differences": {
+        "cases": 8,
+        "orderSha256": "e0eaaeb8023048580d5852bc36fb485662f9f70c7795eaf34bba755473073a00",
+        "sourceReportSha256": [
+          "b40a06deed6c02928aad984af4098c370c1c0834808c8888f2c8d7b7c1a65d32",
+          "943712c2a7e52ed967ebcffb000c75a947a451bf06746a856656401d0b461eee"
+        ]
+      },
+      "eleven-historical-java-requests": {
+        "cases": 11,
+        "orderSha256": "2554d02731cf624b70e8605089ce896a807cd157dc2fc8fadd820798c67dbdd5",
+        "sourceReportSha256": [
+          "f2b6c0391e2042ea0d083774372af5c9c4821471bdb928d64672fb48c3ab0497",
+          "dd65fd1536cb4c96b70271a4cef30afc33ab38d89c6c6306c9c298256995991c"
+        ]
+      }
+    }
+  },
+  "coverage": "target/workspace-test-artifacts/backend-source-cases/v315-all.coverage.json",
+  "coverageSha256": "ef10f6e6e692148b2e6d131774a28dc93dea0409dce6c7d3990d577ccd63ef69",
+  "techniqueReplay": {
+    "frozenInputs": {
+      "inventory": "scripts/audit/manifests/backend-frozen-inventory.json.gz",
+      "coverage": "scripts/audit/manifests/backend-frozen-coverage.json.gz"
+    },
+    "formalOrder": {
+      "path": "scripts/audit/manifests/backend-formal-order.json",
+      "sha256": "693076da06c148bac4d0d50e8c178c02b9fe9ba4eee89360f78bcf1c907e8724",
+      "coverageSha256": "d655fb7ae0681bc998a57ef02e985cea8d25744b909244e1523d549225cbe772"
+    },
+    "inventory": {
+      "path": "target/workspace-test-artifacts/backend-source-cases/v315-all.inventory.json",
+      "sha256": "2347ed9aafc6007b8ac23a02fe49fb64c2348abd8a5260575ce84b99985e2c66"
+    },
+    "reviewedInventory": "docs/verification/reference-backend-inventory.json",
+    "recordings": [
+      {
+        "path": "target/workspace-test-artifacts/backend-source-cases/v315-support-api.json.gz",
+        "sha256": "f51c98d7357ef4967530d8e2f9dc1f175fcf8502df5822cb4a1616eed4696a67"
+      },
+      {
+        "path": "target/workspace-test-artifacts/backend-source-cases/formula-probability-v315.json.gz",
+        "sha256": "2b0465f692f6220d0fa358f93dbce4ddf54c8939f35cad1710e676e2486199fa"
+      },
+      {
+        "path": "target/workspace-test-artifacts/backend-source-cases/formula-operators-v315.json.gz",
+        "sha256": "f3b816283f69add9f6e5f92405920bf26e759204947025fb2d7df8df539d9ef1"
+      },
+      {
+        "path": "target/workspace-test-artifacts/backend-source-cases/formula-number-theory-v315.json.gz",
+        "sha256": "9140208316a69cca53dfd3245f304eb587e9e8f75d63c630fab58a44f1902d51"
+      },
+      {
+        "path": "target/workspace-test-artifacts/backend-source-cases/formula-special-functions-v315.json.gz",
+        "sha256": "4a8685a5400f05a89d079d2d8d9ea8b9a05c5fbe90ce82bf8c82f65d81e5d067"
+      },
+      {
+        "path": "target/workspace-test-artifacts/backend-source-cases/v315-planetarium-index.json.gz",
+        "sha256": "5764e94116b07efa85990e65e22904316a3d0a59d7d75b08dd5a5fffaa80a1bf"
+      }
+    ],
+    "additionalRoutes": [
+      {
+        "sourceId": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/CalcController.java:CalcController.formula",
+        "referenceEndpoint": "/calc/formula",
+        "candidate": {
+          "adapter": "native-endpoint",
+          "endpoint": "reference/java/calc/formula"
+        },
+        "requiredScenarios": [
+          "default"
+        ],
+        "scenarioNotes": {
+          "default": "The parameterless catalogue is read twice. The complete ordered list is compared on both calls."
+        },
+        "defaultScenario": "default",
+        "scenarioOverrides": {},
+        "referenceKind": "java-direct",
+        "caseCount": 2
+      },
+      {
+        "sourceId": "java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/CalcController.java:CalcController.calculate",
+        "referenceEndpoint": "/calc/calculate",
+        "candidate": {
+          "adapter": "native-endpoint",
+          "endpoint": "reference/java/calc/calculate"
+        },
+        "requiredScenarios": [
+          "default",
+          "nondefault",
+          "boundary",
+          "invalid"
+        ],
+        "scenarioNotes": {
+          "default": "An omitted expression exercises the controller's actual default request and HTTP 500 response.",
+          "nondefault": "Includes the boolean, degree and radian examples from FormulaUtility.main and signed numerical evaluator cases.",
+          "boundary": "Includes nonfinite results, domain endpoints and integer overflow.",
+          "invalid": "Includes an omitted expression and malformed variable input. HTTP status and the complete decoded body are part of the comparison."
+        },
+        "defaultScenario": "nondefault",
+        "scenarioOverrides": {
+          "formula/evaluate-missing": [
+            "default",
+            "invalid"
+          ],
+          "formula/evaluate-invalid-variable": [
+            "invalid"
+          ],
+          "formula/evaluate-nonfinite": [
+            "boundary"
+          ],
+          "formula/probability/integer-overflow": [
+            "boundary",
+            "invalid"
+          ],
+          "formula/probability/uniform-degenerate": [
+            "boundary"
+          ],
+          "formula/numbers/coalesce-eager": [
+            "invalid"
+          ],
+          "formula/special/beta-out-of-domain": [
+            "boundary"
+          ]
+        },
+        "referenceKind": "java-direct",
+        "caseCount": 80
+      },
+      {
+        "sourceId": "python:astropy/websrv/webplanetariumsrv.py:PlanetariumSrv.index",
+        "referenceKind": "python-direct",
+        "referenceEndpoint": "/planetarium/",
+        "candidate": {
+          "adapter": "native-endpoint",
+          "endpoint": "reference/python/planetarium/index"
+        },
+        "requiredScenarios": [
+          "default",
+          "nondefault",
+          "boundary",
+          "invalid"
+        ],
+        "scenarioNotes": {
+          "default": "Direct mount-index call with normal civil input and default catalogue settings.",
+          "nondefault": "Compact catalogue with overlays and traditions disabled.",
+          "boundary": "Leap-day final second at UTC+14 on the equator and antimeridian.",
+          "invalid": "Malformed date. Compare the complete HTTP-200 error object.",
+          "dynamic": "As for the state method, only its measured wall duration is excluded for successful calculations."
+        },
+        "defaultScenario": "default",
+        "scenarioOverrides": {
+          "planetarium/index/nondefault": [
+            "nondefault"
+          ],
+          "planetarium/index/boundary": [
+            "boundary"
+          ],
+          "planetarium/index/invalid": [
+            "invalid"
+          ]
+        },
+        "comparison": {
+          "mode": "full-json",
+          "referencePointer": "",
+          "candidatePointer": "/Result",
+          "numericPolicy": "exact",
+          "excludedPointers": [
+            "/meta/timingMs/total"
+          ],
+          "arrayOrder": "preserve"
+        },
+        "comparisonOverrides": {
+          "planetarium/index/invalid": {
+            "mode": "full-json",
+            "referencePointer": "",
+            "candidatePointer": "/Result",
+            "numericPolicy": "exact",
+            "excludedPointers": [],
+            "arrayOrder": "preserve"
+          }
+        },
+        "caseCount": 4
+      }
+    ],
+    "scopeSha256": "7fcfdcc2b86556eccb115b6ddb9c86a69948502d3c614c583897e4a6ab60fbd6",
+    "effectiveInputSha256": {
+      "inventory": "78b9c6d42b31b24a28e5ad1bb8e4f1cea6810f94f776c7ef5a05ceef91a61e21",
+      "coverage": "caf396f270c76e670fe0b9ac1078f89ad45084d11ebddad17b110f7ad77575e1"
+    }
+  },
+  "rawSwissFixtureDecodedSha256": "94f34caa60f81414dc56339b574413dd7298d8292e49aca9993870cb3dddae97",
+  "defaultSwissWorkerConfig": {
+    "source": "astropy/websrv/webchartsrv.py",
+    "sha256": "a28fc5cb11f8d2875058bd216817270cd81fd3a5dbca4d6b9ca1b797615d985b",
+    "count": 30
+  },
+  "defaultSwissWorkerSequences": {
+    "pythonBabylon": {
+      "path": "target/workspace-test-artifacts/backend-source-cases/v315-babylon-default-worker-pool.json.gz",
+      "sha256": "4dcca7c77c2b4f23d77179c27ab4bf8b4fcc86892f474cd83bbd7b7c12446e11"
+    },
+    "pythonQizheng": {
+      "path": "target/workspace-test-artifacts/backend-source-cases/v315-qizheng-default-worker-pool.json.gz",
+      "sha256": "c89a908338d3af296296c1f1d622b58692ad57b0b6dac720aa95558dbc1d4442"
+    }
+  },
+  "protocolFixtureDecodedSha256": "34818d4807b001b5cec7f65772ea3af447fbbdeae330e378dd9034a63b201cd3",
+  "pairedSwissWorkerRecordings": {
+    "historicalCharts": {
+      "python-direct": {
+        "path": "target/workspace-test-artifacts/backend-source-cases/v315-remaining-observed.python.json.gz",
+        "sha256": "9eb58ab3f829b5e5620cc1265e4a6b038a49c1948911a186f92be640ab1ffb7f"
+      },
+      "java-direct": {
+        "path": "target/workspace-test-artifacts/backend-source-cases/v315-remaining-observed.java.json.gz",
+        "sha256": "b91152d0d38e4e0aadeeb6321aa447f97f862eca65e7dd8b3ebb6d5316ec2075"
+      }
+    }
+  },
+  "rawSwissWorkerSequences": {
+    "pythonQizhengFirst": {
+      "path": "target/workspace-test-artifacts/backend-source-cases/v315-ephe-fast-qizheng-first.python.json.gz",
+      "sha256": "6f50b6cbbaa13f9c6a9279e222b4e8c7c728fe402ebe2aa7dc73c91fe4cf310b"
+    },
+    "pythonBabylonFirst": {
+      "path": "target/workspace-test-artifacts/backend-source-cases/v315-ephe-fast-babylon-first.python.json.gz",
+      "sha256": "cbbeeb0a2694cb6cb3c6ba1cadc1bcf0abbea0510d5e1e2a77ff6f14a8b4398c"
+    },
+    "javaBabylonFirst": {
+      "path": "target/workspace-test-artifacts/backend-source-cases/v315-ephe-fast-babylon-first.java.json.gz",
+      "sha256": "f46134634da498a68cba1cfd39ffd1f45c4dd1b9f7784f84d705e5ae33e226d4"
+    },
+    "pythonReviewedCoverage": {
+      "path": "target/workspace-test-artifacts/backend-source-cases/v315-raw-swiss-worker-gate/ordered-python.json.gz",
+      "sha256": "2eb111ca9e4a751a560b524e42f1af9fee95bf124ab1d007f95ff0833e56fd28",
+      "fullCoverage": {
+        "path": "target/workspace-test-artifacts/backend-source-cases/babylon-qizheng-v315.coverage.json",
+        "sha256": "38598d0ccd73a27239058808d2f0045f2448a289393192d0ac9269cb926cdca6"
+      }
+    }
+  }
+}

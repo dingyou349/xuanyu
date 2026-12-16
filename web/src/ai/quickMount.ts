@@ -1,7 +1,7 @@
 import type { Chart } from '../types';
-import { chartZoneCurrentCivil } from '../renderers/astroOriginalRadixParams';
-import { liuyaoCoordinate } from '../renderers/liuyao/LiuYaoTimePlace';
-import { validPlace } from '../renderers/liureng/liurenSource';
+import { chartZoneCurrentCivil } from '../renderers/astro/astroOriginalRadixParams';
+import { parseCoordinateDegrees } from '../components/time/TimePlaceControls';
+import { validPlace } from '../renderers/liuren/liurenSource';
 
 export interface QuickMountDraft {
   date: string; time: string; zone: string; latitude: string | number; longitude: string | number;
@@ -22,7 +22,7 @@ export function newQuickMountDraft(chart: Chart | null | undefined, now = new Da
 
 /** A quick source lives only in this view until the user saves a real result. */
 export function buildQuickMountSource(mode: QuickMountMode, draft: QuickMountDraft, id: string): Chart & { aiSource: { namespace: 'quick'; id: string } } {
-  const latitude = liuyaoCoordinate(draft.latitude, 'latitude'), longitude = liuyaoCoordinate(draft.longitude, 'longitude');
+  const latitude = parseCoordinateDegrees(draft.latitude, 'latitude'), longitude = parseCoordinateDegrees(draft.longitude, 'longitude');
   if (!id || !validPlace(draft) || latitude === undefined || longitude === undefined || draft.name.length > 80 || !['female', 'male'].includes(draft.gender)) {
     throw Error('请填写完整、有效的时间、时区和地点，名称不超过 80 字。');
   }

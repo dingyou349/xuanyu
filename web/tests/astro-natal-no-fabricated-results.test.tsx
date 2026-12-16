@@ -3,7 +3,7 @@ import {describe,it,expect} from 'vitest';
 import {render,screen,fireEvent} from '@testing-library/react';
 import {DeckInfoTab} from '../src/renderers/deck/DeckInfoTab';
 import {DeckPossibilitiesTab} from '../src/renderers/deck/DeckPossibilitiesTab';
-import {AstroInfoDeck} from '../src/renderers/AstroInfoDeck';
+import {AstroInfoDeck} from '../src/renderers/astro/AstroInfoDeck';
 import {readOriginalPdSettings} from '../src/direction/pdOriginalSettings';
 import {SUPPORTED_PD_PROJECTIONS} from '../src/direction/directionConstants';
 
@@ -57,11 +57,12 @@ describe('占星本命原版数据忠实度：禁止内置案例假结果',()=>{
   // 时区按原版直接显示 zone 原值（不加 UTC 前缀）。
   expect(screen.getByText('+05:30')).toBeTruthy();
   expect(screen.getByText(/落6宫/)).toBeTruthy();
-  // 三围取自真实 surround.besiegement（围攻 + ·凶剧 后缀）。
-  expect(document.body.textContent).toContain('围攻☉·凶剧');
-  // 互容取自真实 mutuals（glyph 走 ZH_SYMBOLS）。
+  // 三围取自真实 surround.besiegement（围攻 + ·凶剧 后缀，太阳以矢量图标渲染）。
+  expect(document.body.textContent).toContain('围攻·凶剧');
+  expect(document.querySelector('[data-planet-id="Sun"]')).toBeTruthy();
+  // 互容取自真实 mutuals（金星以矢量图标渲染）。
   expect(document.body.textContent).toContain('互容');
-  expect(document.body.textContent).toContain('♀');
+  expect(document.querySelector('[data-planet-id="Venus"]')).toBeTruthy();
   expect(document.body.textContent).not.toContain('第4宫-田宅宫');
  });
  it('可能性页签缺 predict.PlanetSign 时显式「暂无可能性数据」而非虚构解读',()=>{
@@ -81,11 +82,15 @@ describe('占星本命原版数据忠实度：禁止内置案例假结果',()=>{
   expect(screen.getByText('火星落在水瓶座，描绘这样一个人，身体匀称。')).toBeTruthy();
   expect(screen.getByText('如果火星与土星的合相，则命主会更凶猛和暴力。')).toBeTruthy();
   expect(screen.getByText('太阳落在狮子座，描绘这样一个人，面色红润。')).toBeTruthy();
-  // 标题＝原版 AstroMsg[id]（ywastro 字形）+ (AstroTxtMsg[id])。
+  // 标题＝矢量行星图标 + (AstroTxtMsg[id])。
   const cards=screen.getAllByLabelText(/^可能性 /).map((el)=>el.getAttribute('aria-label'));
   expect(cards).toEqual(['可能性 Mars','可能性 Sun']);
-  expect(screen.getByLabelText('可能性 Mars').textContent).toContain('E(火)');
-  expect(screen.getByLabelText('可能性 Sun').textContent).toContain('A(日)');
+  const marsCard=screen.getByLabelText('可能性 Mars');
+  const sunCard=screen.getByLabelText('可能性 Sun');
+  expect(marsCard.querySelector('[data-planet-id="Mars"]')).toBeTruthy();
+  expect(marsCard.textContent).toContain('(火)');
+  expect(sunCard.querySelector('[data-planet-id="Sun"]')).toBeTruthy();
+  expect(sunCard.textContent).toContain('(日)');
  });
  it('七本命页签中的可能性入口真正贯通 predict.PlanetSign，且不显示固定展示词',()=>{
   const chartData={result:{
@@ -103,8 +108,12 @@ describe('占星本命原版数据忠实度：禁止内置案例假结果',()=>{
   fireEvent.click(screen.getByRole('tab',{name:'可能性'}));
   expect(screen.getByText('火星落在水瓶座，描绘这样一个人，身体匀称。')).toBeTruthy();
   expect(screen.getByText('木星落在双鱼座，描绘这样一个人，中等身材。')).toBeTruthy();
-  expect(screen.getByLabelText('可能性 Mars').textContent).toContain('E(火)');
-  expect(screen.getByLabelText('可能性 Jupiter').textContent).toContain('F(木)');
+  const marsCard=screen.getByLabelText('可能性 Mars');
+  const jupCard=screen.getByLabelText('可能性 Jupiter');
+  expect(marsCard.querySelector('[data-planet-id="Mars"]')).toBeTruthy();
+  expect(marsCard.textContent).toContain('(火)');
+  expect(jupCard.querySelector('[data-planet-id="Jupiter"]')).toBeTruthy();
+  expect(jupCard.textContent).toContain('(木)');
   // 阿拉伯点不在「可能性」页签（归「行星」页签）→ 留空而非虚构。
   expect(screen.queryByText('精神点')).toBeNull();
   const txt=document.body.textContent||'';

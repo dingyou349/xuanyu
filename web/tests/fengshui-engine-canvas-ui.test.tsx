@@ -46,7 +46,7 @@ function selectSchool(value: string) {
 const allButtons = (name: string) => screen.getAllByRole("button", { name }) as HTMLButtonElement[];
 
 async function uploadFloorPlan() {
-  const input = screen.getByLabelText("上传户型图文件（引擎工作台）") as HTMLInputElement;
+  const input = screen.getByLabelText("上传户型图文件（纳气画布）") as HTMLInputElement;
   fireEvent.change(input, { target: { files: [new File(["fake-png"], "plan.png", { type: "image/png" })] } });
   await waitFor(() => {
     expect(screen.getByLabelText("画布状态").textContent).toContain("图片已加载");
@@ -109,9 +109,9 @@ describe("风水引擎画布 · 纳气盘法 / 八卦阳宅法", () => {
     await waitFor(() => expect(document.querySelector("canvas")).toBeTruthy());
     const workspace = screen.getByTestId("fengshui-canvas-body").querySelector(".xy-workbench")!;
     expect(workspace).toHaveAttribute("data-workbench-columns", "split");
-    expect(Array.from(workspace.children).map(child => child.className)).toEqual([
-      "fengshui-canvas-settings", "horosa-fengshui-canvas-right",
-    ]);
+    expect(Array.from(workspace.children)).toHaveLength(2);
+    expect(workspace.children[0]).toHaveClass("fengshui-canvas-settings");
+    expect(workspace.children[1].querySelector(".xuanyu-fengshui-canvas-right")).toBeTruthy();
     expect(screen.getByText("上传户型图后开始操作")).toBeTruthy();
     await waitFor(() => expect(screen.getByLabelText("画布状态").textContent).toContain("请上传户型图开始。"));
     // 未上传底图：所有标注动作仍禁用（真实门槛），且不起任何快照。

@@ -6,7 +6,7 @@ import {SUPPORTED_PD_FRAMES,SUPPORTED_PD_PROJECTIONS} from './directionConstants
 export const PD_POINT_OPTION_KEYS=['pdIgnoreSigLat','pdIgnorePromLat','pdLunarParallax','pdTruePosition'] as const;
 export type PdPointOptionKey=typeof PD_POINT_OPTION_KEYS[number];
 export type PdPointOptions=Record<PdPointOptionKey,boolean>;
-export function readPdPointOptions(source:Record<string,any>):PdPointOptions {
+export function readPdPointOptions(source:Record<string,unknown>):PdPointOptions {
   const enabled=(value:unknown)=>value===true||value===1||value==='1'||value==='true';
   return {pdIgnoreSigLat:enabled(source.pdIgnoreSigLat),pdIgnorePromLat:enabled(source.pdIgnorePromLat),
     pdLunarParallax:enabled(source.pdLunarParallax),pdTruePosition:enabled(source.pdTruePosition)};

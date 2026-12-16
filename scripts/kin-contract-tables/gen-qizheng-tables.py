@@ -20,7 +20,7 @@ VENDOR = os.environ.get("QIZHENG_VENDOR_DIR") or os.path.join(
 )
 SHENSHA = os.path.join(VENDOR, "shensha.py")
 CONSTANTS = os.path.join(VENDOR, "constants.py")
-OUT = os.path.join(ROOT, "rust", "horosa-qizheng", "src", "qizheng_tables.rs")
+OUT = os.path.join(ROOT, "rust", "xuanyu-qizheng", "src", "qizheng_tables.rs")
 
 
 def assignments(path):

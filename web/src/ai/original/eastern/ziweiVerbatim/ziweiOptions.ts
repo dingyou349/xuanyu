@@ -20,7 +20,7 @@ export const ZWEngineOptions = {
 	sanPan: 'tian',        // tian=天盘(默认) / di=地盘 / ren=人盘(中州三盘观察法)
 	shangShi: 'fixed',     // fixed=天伤交友/天使疾厄(默认) / yinyang=中州派阴阳互换(仅阴男阳女对调,古法§6)
 	leapMonth: 'mid_split',// 闰月归月:mid_split 十五分界(默认=现状) / next 整月归下月 / prev 整月归上月(§1.5)
-	lateZi: 'global',      // 晚子时:global 跟随全局设置(默认) / zi_chu 强制子初换日 / midnight_split 夜子折中 / zi_zheng 子正换日(§1.3)
+	lateZi: 'global',      // 晚子时:global 跟随全局(默认;日柱随全局换日,安星按当日农历日) / zi_chu 强制子初换日 / midnight_split 夜子折中 / zi_zheng 子正换日 / quanshu_hai 照《全书》23 点安星作亥时(柱随全局)(§1.3)
 	yearBoundary: 'lunar_1_1',// 定年界线:lunar_1_1 正月初一(默认=缺省 Java 盘同源,紫微正统;[Q-194] 起) / lichun 立春(八字口径)(§1.6)
 	huoling: 'sanhe',      // 火铃:sanhe 三合通行(默认=现状,年支+生时顺数) / nanpai 南派(忽略生时·固定子)(§1.6)
 	kongNaming: 'modern',  // 空劫命名:modern 地空地劫(默认) / book 时系逆行星作天空(古本《全书》,互斥去年支独立天空)(§5)
@@ -116,12 +116,19 @@ export const LEAP_MONTH_OPTIONS = [
 	{ value: 'split_star_month', label: '命身下月·月系上月(存疑:仅见匿名转述)' },   // [Q-291] 典籍与主流实现皆命身与月系同移;此档保留为存疑变体
 ];
 export const LATE_ZI_OPTIONS = [
-	{ value: 'global', label: '跟随全局设置(默认)' },
+	{ value: 'global', label: '跟随全局(默认:柱随全局,安星按当日)' },
 	{ value: 'zi_chu', label: '子初换日(强制)' },
 	{ value: 'midnight_split', label: '夜子时折中' },
 	{ value: 'zi_zheng', label: '子正换日' },
 	{ value: 'dual', label: '双盘(当日/次日各一)' },
+	{ value: 'quanshu_hai', label: '照《全书》:23 点作亥时(柱随全局,安星按当日)' },
 ];
+export function lateZiFollowsGlobalPillars(lateZi){
+	return !lateZi || lateZi === 'global' || lateZi === 'quanshu_hai';
+}
+export function lunarBasisFromLateZi(lateZi){
+	return lateZiFollowsGlobalPillars(lateZi) ? 'calendar' : 'ziwei';
+}
 // 定年界线:紫微斗数是五术里的例外——**正月初一换年是紫微正统**,立春换年是八字口径。
 // 生辰落在春节↔立春之间者两口径不同年,会连带改掉十二宫干(五虎遁)/生年四化/年干支系诸星/
 // 小限起宫/身主/旬空/大限顺逆。[Q-194/T-119] 缺省 Java 盘本就按正月初一换年(ZiWeiChart 取 nongli.year),此前左栏

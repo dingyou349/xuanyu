@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 import "/src/styles/entry.ts";
 import { applyThemeCssVariables } from "/src/theme/themeConfig.ts";
 import { applyPaperTone } from "/src/shell/appearance.ts";
-import { XQModal, XQSheet, XQDrawer, XQSelect, XQSegmentedControl, XQTabs } from "/src/components/xq-ui/index.ts";
+import { AppModal, BottomSheet, SlideDrawer, FieldSelect, RadioSegmentedControl, TabPanelGroup } from "/src/components/shared/index.ts";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "/src/components/ui/dropdown-menu.tsx";
 import { Popover, PopoverContent, PopoverTrigger } from "/src/components/ui/popover.tsx";
 import { AboutModal } from "/src/components/AboutModal.tsx";
@@ -29,23 +29,23 @@ function Fixture() {
         <PopoverContent>浮层内容</PopoverContent></Popover>
     </div>
     <div style={{width:300,marginTop:12}}>
-      <XQSegmentedControl ariaLabel="分段选择" value={segment} onChange={setSegment}
+      <RadioSegmentedControl ariaLabel="分段选择" value={segment} onChange={setSegment}
         options={[{value:"a",label:"甲"},{value:"b",label:"乙"}]} />
-      <XQTabs type="segmented" label="分段页签" items={[{key:"a",label:"一"},{key:"b",label:"二"}]} />
+      <TabPanelGroup type="segmented" label="分段页签" items={[{key:"a",label:"一"},{key:"b",label:"二"}]} />
     </div>
     <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:6}}>
       {Array.from({length:12},(_,i) => <div className="xy-card" key={i}>背景卡片 {i}</div>)}
     </div>
-    <XQModal open={modal} title="测试对话框" onClose={() => setModal(false)}>
+    <AppModal open={modal} title="测试对话框" onClose={() => setModal(false)}>
       <span id="fixed-probe" style={{position:"fixed",left:23,top:17}}>固定定位</span>
       <div ref={portal} id="nested-portal" />
-      <XQSelect id="numeric-select" ariaLabel="数字选项" value={value} onChange={setValue} options={options} portalContainer={portal} />
-      <XQSelect id="search-select" ariaLabel="搜索选项" searchable value={search} onChange={setSearch} options={options} portalContainer={portal} />
+      <FieldSelect id="numeric-select" ariaLabel="数字选项" value={value} onChange={setValue} options={options} portalContainer={portal} />
+      <FieldSelect id="search-select" ariaLabel="搜索选项" searchable value={search} onChange={setSearch} options={options} portalContainer={portal} />
       <output id="values">{value}:{search}</output>
-    </XQModal>
+    </AppModal>
     <AboutModal isOpen={about} onClose={() => setAbout(false)} />
-    <XQSheet open={sheet} title="测试底部面板" onClose={() => setSheet(false)}>底部内容</XQSheet>
-    <XQDrawer open={drawer} title="测试抽屉" onClose={() => setDrawer(false)}>抽屉内容</XQDrawer>
+    <BottomSheet open={sheet} title="测试底部面板" onClose={() => setSheet(false)}>底部内容</BottomSheet>
+    <SlideDrawer open={drawer} title="测试抽屉" onClose={() => setDrawer(false)}>抽屉内容</SlideDrawer>
   </>;
 }
 const state = element => {

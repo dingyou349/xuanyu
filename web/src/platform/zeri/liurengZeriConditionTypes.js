@@ -115,7 +115,7 @@ export const LIURENG_CONDITION_TYPES = {
 		label: '课名(九宗门)',
 		defaults: { values: ['元首课'] },
 		fields: [
-			{ key: 'values', kind: 'multiselect', label: '课名', options: opt(LR_KE_NAMES), hint: '判定=主六壬页三传引擎同函数(涉害 byte-perfect 核);伏吟/返吟/昴星/别责为族名,匹配其成员课(自任·自信·杜传/无依·无亲/虎视·掩目/不备·芜淫);始入课默认并入重审' },
+			{ key: 'values', kind: 'multiselect', label: '课名', options: opt(LR_KE_NAMES), hint: '按大六壬三传课式匹配，伏吟/返吟/昴星/别责等族名包含其下各分课' },
 		],
 		validate: needValues,
 		summary(p){ return `课名:${(p.values || []).join('/')}`; },
@@ -230,7 +230,7 @@ export const LIURENG_CONDITION_TYPES = {
 		label: '发用(初传)神煞',
 		defaults: { who: '驿马' },
 		fields: [
-			{ key: 'who', kind: 'select', label: '神', options: opt(['驿马', '日德', '禄勋', '咸池', '劫煞', '亡神', '华盖', '金神', '支将', '日破', '游都', '遁丁']), hint: '初传支=该神所值支(神煞表与 Java gods.json 机械同源)' },
+			{ key: 'who', kind: 'select', label: '神', options: opt(['驿马', '日德', '禄勋', '咸池', '劫煞', '亡神', '华盖', '金神', '支将', '日破', '游都', '遁丁']), hint: '初传地支为所选神煞落位' },
 		],
 		summary(p){ return `${p.who}发用`; },
 		evaluate(pan, p, ctx){
@@ -415,7 +415,7 @@ export const LIURENG_CONDITION_TYPES = {
 		defaults: { who: '日德', values: ['寅'] },
 		fields: [
 			{ key: 'who', kind: 'select', label: '神', options: opt(['日德', '禄勋', '驿马', '咸池', '劫煞', '亡神', '华盖', '金神', '支将', '日破', '游都', '长生(水土同)', '干墓(水土同)', '天德', '月德', '月破']) },
-			{ key: 'values', kind: 'multiselect', label: '值', options: opt([...ZHI12, ...GAN10]), hint: '天德或值干(表源同 Java gods.json)' },
+			{ key: 'values', kind: 'multiselect', label: '值', options: opt([...ZHI12, ...GAN10]), hint: '按传统天德神煞所值干支匹配' },
 		],
 		validate: needValues,
 		summary(p){ return `${p.who}值${(p.values || []).join('/')}`; },
@@ -433,7 +433,7 @@ export const LIURENG_CONDITION_TYPES = {
 		label: '太岁十二神值支',
 		defaults: { who: '岁驾', values: ['子'] },
 		fields: [
-			{ key: 'who', kind: 'select', label: '神', options: opt(['岁驾', '天空', '丧门', '贯索', '官符', '死符', '岁破', '暴败', '白虎', '天德', '吊客', '病符', '剑锋', '地雌', '钩神', '五鬼', '小耗', '阑干', '天厄', '天雄', '绞杀', '天狗', '蓦越', '伏尸', '孝服', '飞符', '月德', '大耗', '卷舌']), hint: '三环全谱(gods1/2/3;判定本就并三环读值,原选项仅列一环=纯遗漏)' },	// [W2] 二三环 17 名补齐
+			{ key: 'who', kind: 'select', label: '神', options: opt(['岁驾', '天空', '丧门', '贯索', '官符', '死符', '岁破', '暴败', '白虎', '天德', '吊客', '病符', '剑锋', '地雌', '钩神', '五鬼', '小耗', '阑干', '天厄', '天雄', '绞杀', '天狗', '蓦越', '伏尸', '孝服', '飞符', '月德', '大耗', '卷舌']), hint: '按岁德、岁驾、病符等太岁三环神煞匹配' },	// [W2] 二三环 17 名补齐
 			{ key: 'values', kind: 'multiselect', label: '值支', options: opt(ZHI12) },
 		],
 		validate: needValues,
@@ -537,7 +537,7 @@ export const LIURENG_CONDITION_TYPES = {
 		defaults: { pos: 'any', values: ['丁'] },
 		fields: [
 			{ key: 'pos', kind: 'select', label: '传位', options: [{ value: 'any', label: '任一传' }, { value: '0', label: '初传' }, { value: '1', label: '中传' }, { value: '2', label: '末传' }] },
-			{ key: 'values', kind: 'multiselect', label: '遁干(任一)', options: opt(['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸']), hint: '旬内遁干已随三传产出(cuang 首字);空亡传无遁干不判' },
+			{ key: 'values', kind: 'multiselect', label: '遁干(任一)', options: opt(['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸']), hint: '按三传所遁天干匹配，逢空亡传则不计' },
 		],
 		validate: needValues,
 		summary(p){ return `${({ any: '三传', 0: '初传', 1: '中传', 2: '末传' })[p.pos] || '三传'}遁${(p.values || []).join('/')}`; },
@@ -557,7 +557,7 @@ export const LIURENG_CONDITION_TYPES = {
 		defaults: { mode: 'with', values: ['yinv'] },
 		fields: [
 			{ key: 'mode', kind: 'select', label: '判法', options: [{ value: 'with', label: '命中任一' }, { value: 'without', label: '全不命中(避局)' }] },
-			{ key: 'values', kind: 'multiselect', label: '小局(65 类)', options: Object.keys(XIAO_JU_META).map((k)=>({ value: k, label: XIAO_JU_META[k].name })), hint: '判定=主页右栏小局面同函数(只认带真实局式依据的条目,主页「参考常驻」的刑德/物气/新故/迍福/始终/旺孕/德孕不作命中);涉日月宿位的局在扫描侧无星历供数不判(恒不命中)' },
+			{ key: 'values', kind: 'multiselect', label: '小局(65 类)', options: Object.keys(XIAO_JU_META).map((k)=>({ value: k, label: XIAO_JU_META[k].name })), hint: '按六壬六十五类课格匹配（需星历实测宿位的极少数局式在快速扫描中暂不参与）' },
 		],
 		validate: needValues,
 		summary(p){ return `${p.mode === 'without' ? '避' : ''}小局:${(p.values || []).map((v)=>(XIAO_JU_META[v] ? XIAO_JU_META[v].name : v)).join('/')}`; },
@@ -578,7 +578,7 @@ export const LIURENG_CONDITION_TYPES = {
 		defaults: { mode: 'with', values: ['yuanshou'] },
 		fields: [
 			{ key: 'mode', kind: 'select', label: '判法', options: [{ value: 'with', label: '命中任一' }, { value: 'without', label: '全不命中(避格)' }] },
-			{ key: 'values', kind: 'multiselect', label: '大格(10 类)', options: Object.keys(DA_GE_META).map((k)=>({ value: k, label: DA_GE_META[k].name })), hint: '判定=主页右栏大格面同函数(含结构判,非仅课名映射)' },
+			{ key: 'values', kind: 'multiselect', label: '大格(10 类)', options: Object.keys(DA_GE_META).map((k)=>({ value: k, label: DA_GE_META[k].name })), hint: '按六壬十大格局结构匹配' },
 		],
 		validate: needValues,
 		summary(p){ return `${p.mode === 'without' ? '避' : ''}大格:${(p.values || []).map((v)=>(DA_GE_META[v] ? DA_GE_META[v].name : v)).join('/')}`; },
@@ -627,7 +627,7 @@ export const LIURENG_CONDITION_TYPES = {
 		defaults: { who: 'fa_yong', phases: ['长生', '帝旺'] },
 		fields: [
 			{ key: 'who', kind: 'select', label: '主体', options: [{ value: 'fa_yong', label: '发用(初传)' }, { value: 'zhong', label: '中传' }, { value: 'mo', label: '末传' }, { value: 'ri_gan', label: '日干(于占时支)' }] },
-			{ key: 'phases', kind: 'multiselect', label: '长生态(任一)', options: opt(['长生', '沐浴', '冠带', '临官', '帝旺', '衰', '病', '死', '墓', '绝', '胎', '养']), hint: '日干于该支的十二长生(八字同源 changShengOf;阳顺阴逆)' },
+			{ key: 'phases', kind: 'multiselect', label: '长生态(任一)', options: opt(['长生', '沐浴', '冠带', '临官', '帝旺', '衰', '病', '死', '墓', '绝', '胎', '养']), hint: '日干于所选地支上的十二长生状态' },
 		],
 		validate: (p)=>(!p.phases || !p.phases.length) ? '至少选择一项' : '',
 		summary(p){ return `${({ fa_yong: '发用', zhong: '中传', mo: '末传', ri_gan: '日干' })[p.who] || '发用'}:${(p.phases || []).join('/')}`; },

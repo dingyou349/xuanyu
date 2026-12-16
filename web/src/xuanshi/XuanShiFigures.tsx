@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, CalendarDays, ChevronDown, ChevronRight, List } from "lucide-react";
 import { KeyValueRow } from "@/components/shared/KeyValueRow";
-import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { ResultFeedback } from "@/components/ui/feedback";
+import { SafeHtml } from "@/components/shared/SafeHtml";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -32,7 +33,7 @@ const QUICKLINKS = [
   { label: "玄学万象", key: "events" },
 ];
 
-type DynastyFacet = [string, number] | { name: string; count: number } | string;
+type DynastyFacet = [string, number] | Array<string | number> | { name: string; count: number } | string;
 
 function lifeSpan(b?: number | null, d?: number | null): string {
   const a = gregYearShort(b), z = gregYearShort(d);
@@ -63,8 +64,17 @@ function figureAlias(figure: FigureItem) {
 }
 
 function dynastyOption(facet: DynastyFacet) {
-  const [name, count] = typeof facet === "string" ? [facet, undefined]
-    : Array.isArray(facet) ? facet : [facet.name, facet.count];
+  let name: string;
+  let count: number | undefined;
+  if (typeof facet === "string") {
+    name = facet;
+  } else if (Array.isArray(facet)) {
+    name = String(facet[0] ?? "");
+    count = typeof facet[1] === "number" ? facet[1] : undefined;
+  } else {
+    name = facet.name;
+    count = facet.count;
+  }
   return { value: name, shortLabel: name, label: count == null ? name : `${name} (${formatCount(count)})` };
 }
 
@@ -90,7 +100,7 @@ export interface XuanShiFiguresProps {
   onPersist?: (channel: string, state: { dynasty: string; q: string; page: number }) => void;
 }
 
-export function XuanShiFigures({ openFigureSlug, onNav, onHome, onOpenEvent, onImportProfile, ui, onPersist }: XuanShiFiguresProps) {
+function XuanShiFigures({ openFigureSlug, onNav, onHome, onOpenEvent, onImportProfile, ui, onPersist }: XuanShiFiguresProps) {
   const [dynasty, setDynasty] = useState(ui?.figures?.dynasty ?? "");
   const [q, setQ] = useState(ui?.figures?.q ?? "");
   const [query, setQuery] = useState(ui?.figures?.q ?? "");
@@ -140,7 +150,7 @@ export function XuanShiFigures({ openFigureSlug, onNav, onHome, onOpenEvent, onI
           action={figure && <XuanShiStar item={{ kind: "figure", ref: figure.slug || figure.id, title: figure.name, subtitle: figure.dynasty }} />} />
         {figure ? <FigureReading key={figure.slug || figure.id} figure={figure} onOpenPerson={detail.open} onOpenEvent={onOpenEvent}
           onImportProfile={onImportProfile} />
-          : detail.response?.error ? <ResultFeedback error={`载入失败：${detail.response.error}`} action={
+          : detail.response?.error ? <ResultFeedback error="列传详情载入失败，请稍后重试。" action={
               <Button type="button" size="field" variant="outline" onClick={detail.retry}>重试</Button>
             } />
           : <ResultFeedback loading loadingText="载入列传…" />}
@@ -163,7 +173,7 @@ export function XuanShiFigures({ openFigureSlug, onNav, onHome, onOpenEvent, onI
           {!loading && !error && <span className="xuanshi-archive-count" role="status">{formatCount(total || items.length)} 位人物</span>}
         </header>
         {loading ? <ResultFeedback loading loadingText="载入名家列传…" />
-          : error ? <ResultFeedback error={`载入失败：${error}`} action={
+          : error ? <ResultFeedback error="人物名录载入失败，请稍后重试。" action={
               <Button type="button" size="field" variant="outline" onClick={() => void load()}>重试</Button>
             } />
           : !items.length ? <ResultFeedback empty="没有符合条件的人物" />
@@ -226,7 +236,7 @@ function FigureReading({ figure, onOpenPerson, onOpenEvent, onImportProfile }: {
       </nav>
       <div className="xuanshi-archive-reading">
         <Card as="article" aria-label="列传正文" className="xuanshi-archive-panel xuanshi-archive-body">
-          {html ? <div className="xuanshi-prose xuanshi-archive-prose" dangerouslySetInnerHTML={{ __html: html }} />
+          {html ? <SafeHtml className="xuanshi-prose xuanshi-archive-prose" html={html} />
             : <ResultFeedback compact empty="暂无列传正文" />}
         </Card>
 
@@ -328,7 +338,7 @@ function FigureEvent({ event, onOpenEvent, onImportProfile }: {
       {(event.original_text || event.modern_text) && <div className="xuanshi-ev-cols xuanshi-archive-translation">
         <section className="xuanshi-ev-col is-original">
           <h4 className="xuanshi-ev-col-label">史书原文</h4>
-          <p className="xuanshi-ev-col-body horosa-script-classic">{event.original_text || "原文待整理"}</p>
+          <p className="xuanshi-ev-col-body xuanyu-script-classic">{event.original_text || "原文待整理"}</p>
         </section>
         <section className="xuanshi-ev-col is-modern">
           <h4 className="xuanshi-ev-col-label">白话译文</h4>

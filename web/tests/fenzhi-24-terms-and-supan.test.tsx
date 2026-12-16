@@ -1,7 +1,7 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { FenZhiJieQiBoard } from "../src/renderers/FenZhiJieQiBoard";
+import { FenZhiJieQiBoard } from "../src/renderers/fenzhi/FenZhiJieQiBoard";
 import { invokeUniversalBackendRpc, invokeRustBackend, isTauri } from "../src/platform/tauriBridge";
 import { clearJieqiYearCache } from "../src/platform/jieqiYear";
 import { __resetTechniqueSnapshots, loadTechniqueSnapshot } from "../src/ai/techniqueSnapshots";
@@ -15,7 +15,7 @@ vi.mock("../src/platform/tauriBridge", () => ({
   calculateChartNative: vi.fn(),
   isTauri: vi.fn(),
 }));
-vi.mock("../src/renderers/AstroWheel", () => ({
+vi.mock("../src/renderers/astro/AstroWheel", () => ({
   AstroWheel: () => <div data-testid="real-astro-wheel" />,
 }));
 vi.mock("../src/SpaceChart", () => ({ SpaceChart: () => <div data-testid="real-3d-wheel" /> }));
@@ -56,6 +56,7 @@ describe("分至 24 节气盘与宿盘诚实状态", () => {
     expect(invokeUniversalBackendRpc).toHaveBeenCalledWith("jieqi/season-real-swiss", expect.objectContaining({
       term: "春分", include3d: false,
     }));
+    fireEvent.click(screen.getByRole("button", { name: "打开分至时空与星盘参数" }));
     chooseSelectOption("分宫制", "Campanus");
     await waitFor(() => expect(invokeUniversalBackendRpc).toHaveBeenCalledWith("jieqi/season-real-swiss", expect.objectContaining({
       term: "春分", hsys: 10,
@@ -165,7 +166,7 @@ describe("分至 24 节气盘与宿盘诚实状态", () => {
     chooseSelectOption("选择节气", "立春");
     fireEvent.click(screen.getByRole("tab", { name: "宿盘" }));
     await waitFor(() =>
-      expect(screen.getAllByRole("status").some((el) => /未取数/.test(el.textContent || ""))).toBe(true),
+      expect(screen.getAllByRole("status").some((el) => /暂无数据/.test(el.textContent || ""))).toBe(true),
     );
     expect(vi.mocked(invokeRustBackend).mock.calls.some(([cmd]: any[]) => cmd === "astro_predictive_native")).toBe(false);
     expect(container.querySelector("svg.suzhan-board-svg")).toBeNull();

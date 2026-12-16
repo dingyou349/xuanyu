@@ -9,15 +9,7 @@ import { computeLiurengScanPan, liurengPlateKeyOf, liurengKeyMaskOf } from './li
 import { computeQimenScanPan, qimenPlateKeyOf, qimenKeyMaskOf, buildQimenScanSeeds } from './qimenScanEngine.js';
 import { computeTaiyiScanPan, taiyiPlateKeyOf } from './taiyiZeriScanEngine.js';
 import { SANSHI_CONDITION_TYPES, makeSanshiZeriEvalCtx } from './sanshiZeriConditionTypes.js';
-import { splitSanshiOptions as splitOriginalOptions } from './sanshiOptionSplit.js';
-
-function splitSanshiOptions(options) {
-  const result = splitOriginalOptions(options);
-  for (const key of ['fenZhouYe', 'seHaiMethod', 'seHaiBoundary', 'shiRuKe']) {
-    if (options && options[key] !== undefined) result.liureng[key] = options[key];
-  }
-  return result;
-}
+import { splitSanshiOptions } from './sanshiOptionSplit.js';
 import { makeHourlyScanEngine } from './hourlyScanEngine.js';
 
 export const SANSHI_MAX_TOTAL_HITS = 1000;

@@ -11,7 +11,7 @@ import { BaziZeriPanel } from "../src/renderers/zeri/BaziZeriPanel";
 import { HuangliZeriPanel } from "../src/renderers/zeri/HuangliZeriPanel";
 import { TianxingZeriPanel } from "../src/renderers/zeri/TianxingZeriPanel";
 import { ZiweiZeriPanel } from "../src/renderers/zeri/ZiweiZeriPanel";
-import { LiurengZeriPanel } from "../src/renderers/zeri/LiurengZeriPanel";
+import { LiuRenZeriPanel } from "../src/renderers/zeri/LiuRenZeriPanel";
 import { SanshiZeriPanel } from "../src/renderers/zeri/SanshiZeriPanel";
 import { TaiyiZeriPanel } from "../src/renderers/zeri/TaiyiZeriPanel";
 import * as SS from "../src/platform/zeri/schemeStore.js";
@@ -104,7 +104,7 @@ const localPanels = {
   八字: BaziZeriPanel,
   太乙: TaiyiZeriPanel,
   紫微: ZiweiZeriPanel,
-  六壬: LiurengZeriPanel,
+  六壬: LiuRenZeriPanel,
   三式: SanshiZeriPanel,
 };
 const localCases = Object.entries(localWorkbenchReference.cases).map(([name, reference]) => ({
@@ -493,7 +493,7 @@ describe("方案库（原版 schemeStore 实例）", () => {
     fireEvent.click(screen.getByRole("tab", { name: /方案库/ }));
     const input = screen.getByLabelText("导入方案文件") as HTMLInputElement;
     const openPicker = vi.spyOn(input, "click").mockImplementation(() => {});
-    const button = screen.getByRole("button", { name: "导入方案(JSON)" });
+    const button = screen.getByRole("button", { name: "导入方案" });
     button.focus();
     expect(button).toHaveFocus();
     fireEvent.click(button);
@@ -548,7 +548,7 @@ describe("方案库（原版 schemeStore 实例）", () => {
       fireEvent.click(screen.getByRole("tab", { name: /方案库/ }));
       fireEvent.change(screen.getByLabelText("方案名"), { target: { value: "甲方案" } });
       fireEvent.click(screen.getByRole("button", { name: "保存方案" }));
-      fireEvent.click(screen.getByRole("button", { name: "导出全部(JSON)" }));
+      fireEvent.click(screen.getByRole("button", { name: "导出全部方案" }));
       expect(clicks).toHaveLength(1);
       expect(clicks[0].download).toContain("奇门择日方案");
       const exportedText = clicks[0].href.startsWith("data:") ? decodeURIComponent(clicks[0].href.split(",")[1]) : "";
@@ -613,7 +613,7 @@ describe("分册面板接线", () => {
     // 点击结果行 → 面板内预览
     fireEvent.click(screen.getByRole("button", { name: row.start }));
     await waitFor(() => expect(view.container.textContent).toContain("找局预览"));
-    expect(view.container.textContent).toContain("未回写宿主");
+    expect(view.container.textContent).toContain("未切换当前主盘时刻");
     const pickPan: any = BZSE.computeBaziScanPan(
       { zone: "+08:00", ad: 1 }, baziOptions, row.pick.slice(0, 10), row.pick.slice(11),
     );
@@ -626,7 +626,7 @@ describe("分册面板接线", () => {
     expect(snaps[0].text).toContain("[命中时段]");
     expect(snaps[0].text).toContain(row.pillarText);
     // 返回宿主时刻（不回写宿主=不改 props，仅面板预览态）
-    fireEvent.click(screen.getByRole("button", { name: "返回宿主时刻" }));
+    fireEvent.click(screen.getByRole("button", { name: "返回当前时刻" }));
     expect(view.container.textContent).not.toContain("找局预览");
     const hostPan: any = BZSE.computeBaziScanPan({ zone: "+08:00", ad: 1 }, baziOptions, "2026-11-20", "09:20:00");
     expect(view.container.textContent).toContain(`${hostPan.four.day.ganzi || hostPan.four.day.ganZhi}　纳音`);
@@ -653,14 +653,13 @@ describe("分册面板接线", () => {
     fireEvent.change(screen.getByLabelText("找局纬度"), { target: { value: "39.9" } });
     fireEvent.change(screen.getByLabelText("找局经度"), { target: { value: "116.4" } });
     fireEvent.click(screen.getByRole("button", { name: "找局" }));
-    await waitFor(() => expect(view.container.textContent).toContain("本地预测服务不可达"));
-    expect(view.container.textContent).toContain("electionscan/scan");
+    await waitFor(() => expect(view.container.textContent).toContain("本机排盘引擎暂未响应"));
     expect(view.container.textContent).not.toContain("需后端");
   });
 
   it("奇门/紫微/六壬/三式/太乙面板：占位已换真实工作台（找局按钮 + 方案库 + 结果区）", () => {
     const panels: Array<[string, any]> = [
-      ["奇门", QimenZeriPanel], ["紫微", ZiweiZeriPanel], ["六壬", LiurengZeriPanel],
+      ["奇门", QimenZeriPanel], ["紫微", ZiweiZeriPanel], ["六壬", LiuRenZeriPanel],
       ["三式", SanshiZeriPanel], ["太乙", TaiyiZeriPanel],
     ];
     for (const [name, Panel] of panels) {

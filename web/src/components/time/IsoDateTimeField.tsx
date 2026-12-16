@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { DivinationTimeField, type DivinationMoment } from "../../renderers/horary/DivinationTimeField";
 import { parseAstroCivilTime, shiftAstroCivilTime, type AstroCivilStep } from "../../renderers/astroSettings/astroCivilStep";
-import { chartZoneCurrentCivil } from "../../renderers/astroOriginalRadixParams";
+import { chartZoneCurrentCivil } from "./civilZone";
 import { REFERENCE_CIVIL_STEPS } from "./civilTimeOptions";
 
 const DATE_STEPS = ["1y", "1mo", "1d"] as const;

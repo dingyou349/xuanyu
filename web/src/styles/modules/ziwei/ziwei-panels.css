@@ -1,0 +1,207 @@
+@reference "tailwindcss";
+@layer components {
+
+/* 紫微格局面板、资料参考面板与简明解读四页签（ZiWeiPatternPanel + ZiWeiRulePanel + ZiWeiPlainDeck） */
+
+/* 格局面板 */
+.patterns-scroll-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+.pattern-bubble { padding: 8px 10px; border-radius: var(--xy-radius-sm); background: var(--xy-surface); border: 1px solid var(--xy-border); }
+.pattern-bubble.good { border-left: 3px solid var(--xy-accent); }
+.pattern-bubble.broken { border-left: 3px solid var(--xy-danger); }
+.pattern-top { @apply flex justify-between items-center; margin-bottom: 3px; }
+.pattern-top strong { font-size: 11.5px; color: var(--xy-text); }
+.pat-cat { font-size: 9px; padding: 1px 4px; border-radius: var(--xy-radius-sm); background: var(--xy-surface-sunken); color: var(--xy-text-secondary); }
+.pat-duan { margin: 0; font-size: 10px; color: var(--xy-text-muted); line-height: 1.4; }
+
+.xuanyu-ziwei-pattern-scroll { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.xuanyu-ziwei-pattern-count { @apply flex items-baseline justify-between; padding: 6px 8px; background: var(--xy-accent-soft); border-radius: var(--xy-radius-sm); font-size: 13px; color: var(--xy-accent); }
+.ziwei-pattern-v2-summary { align-items: center; background: var(--xy-surface); border: 1px solid var(--xy-border); }
+.ziwei-pattern-v2-count-main { display: inline-flex; align-items: baseline; gap: 5px; font-size: 12.5px; color: var(--xy-text-secondary); }
+.ziwei-pattern-v2-count-main strong { font-size: 16px; font-weight: 800; color: var(--xy-accent); }
+.pattern-sub-hint { font-size: 10.5px; color: var(--xy-text-muted); }
+.ziwei-pattern-filter-pill { height: 26px; min-height: 0; padding: 0 9px; border-radius: var(--xy-radius-full); border: 1px solid var(--xy-border); background: var(--xy-surface); color: var(--xy-text-secondary); font-size: 11px; font-weight: 600; cursor: pointer; }
+.ziwei-pattern-filter-pill.is-active { background: var(--xy-accent-soft); border-color: color-mix(in srgb, var(--xy-accent) 46%, var(--xy-border)); color: var(--xy-accent); font-weight: 700; }
+
+.xuanyu-ziwei-pattern-item { padding: 10px 12px; gap: 6px; transition: background-color 0.2s ease, border-color 0.2s ease; }
+.ziwei-pattern-card-v2 { background: var(--xy-surface); }
+.xuanyu-ziwei-pattern-item.cat-fugui { border-left: 3px solid var(--xy-accent); }
+.xuanyu-ziwei-pattern-item.cat-wengui { border-left: 3px solid var(--xy-success); }
+.xuanyu-ziwei-pattern-item.cat-wugui { border-left: 3px solid var(--xy-seal); }
+.xuanyu-ziwei-pattern-item.cat-poge { border-left: 3px solid var(--xy-danger); }
+.xuanyu-ziwei-pattern-head { @apply flex items-center justify-between cursor-pointer; }
+.pattern-title-wrap, .star-card-top, .ziwei-plain-compass-top { display: flex; align-items: center; gap: 6px; }
+.xuanyu-ziwei-pattern-name { font-size: 14px; font-weight: 700; color: var(--xy-text); }
+.xuanyu-ziwei-pattern-cat { font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: var(--xy-radius-sm); }
+.xuanyu-ziwei-pattern-cat.cat-fugui { background: var(--xy-accent-soft); color: var(--xy-accent); }
+.xuanyu-ziwei-pattern-cat.cat-wengui { background: color-mix(in srgb, var(--xy-success) 14%, var(--xy-surface)); color: var(--xy-success); }
+.xuanyu-ziwei-pattern-cat.cat-wugui { background: color-mix(in srgb, var(--xy-seal) 14%, var(--xy-surface)); color: var(--xy-seal); }
+.xuanyu-ziwei-pattern-cat.cat-poge { background: color-mix(in srgb, var(--xy-danger) 14%, var(--xy-surface)); color: var(--xy-danger); }
+.xuanyu-ziwei-pattern-broken { font-size: 10.5px; font-weight: 700; padding: 1px 5px; border-radius: var(--xy-radius-sm); background: var(--xy-danger); color: var(--xy-accent-contrast); }
+.xuanyu-ziwei-pattern-toggle { background: transparent; border: none; font-size: 11px; color: var(--xy-text-muted); cursor: pointer; }
+.ziwei-pattern-toggle-btn { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: var(--xy-radius-sm); background: var(--xy-surface-sunken); color: var(--xy-text-secondary); font-weight: 600; }
+.ziwei-pattern-toggle-btn svg { transition: transform 150ms ease; }
+.ziwei-pattern-toggle-btn svg.is-open { transform: rotate(180deg); }
+.xuanyu-ziwei-pattern-duanyi { font-size: 12px; color: var(--xy-text-secondary); line-height: 1.45; }
+.xuanyu-ziwei-pattern-detail { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--xy-border); display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; }
+.xuanyu-ziwei-pattern-detail-title { font-weight: 600; color: var(--xy-accent); }
+.xuanyu-ziwei-pattern-conds ul, .xuanyu-ziwei-pattern-breakers ul { margin: 4px 0 0 16px; padding: 0; color: var(--xy-text-secondary); }
+.xuanyu-ziwei-pattern-breakers li.is-broken { color: var(--xy-danger); font-weight: 600; }
+.xuanyu-ziwei-pattern-detail-src, .ziwei-pattern-src-label { font-size: 11px; color: var(--xy-text-muted); }
+.ziwei-pattern-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid var(--xy-border); }
+.ziwei-pattern-ai-btn { display: inline-flex; align-items: center; gap: 4px; height: 24px; min-height: 0; padding: 0 9px; border-radius: var(--xy-radius-full); border: 1px solid color-mix(in srgb, var(--xy-accent) 42%, var(--xy-border)); background: var(--xy-accent-soft); color: var(--xy-accent); font-size: 11px; font-weight: 600; cursor: pointer; }
+.xuanyu-ziwei-pattern-empty { @apply flex flex-col items-center justify-center text-center; padding: 28px 16px; background: var(--xy-surface); border: 1px dashed var(--xy-border); border-radius: var(--xy-radius-lg); }
+.xuanyu-ziwei-pattern-empty .empty-icon { font-size: 32px; margin-bottom: 8px; }
+.xuanyu-ziwei-pattern-empty h4 { font-size: 14px; color: var(--xy-text); margin-bottom: 6px; }
+.xuanyu-ziwei-pattern-empty p { font-size: 12px; color: var(--xy-text-muted); max-width: 300px; line-height: 1.5; }
+.ziwei-pattern-empty-emblem { width: 44px; height: 44px; border-radius: var(--xy-radius-full); display: inline-flex; align-items: center; justify-content: center; background: var(--xy-accent-soft); border: 1px solid color-mix(in srgb, var(--xy-accent) 32%, var(--xy-border)); color: var(--xy-accent); margin-bottom: 10px; }
+
+/* 资料参考面板 */
+.xuanyu-ziwei-rule-container { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.xuanyu-ziwei-rule-subnav { width: 100%; }
+.rule-subnav-btn { flex: 1; }
+.rule-section { padding: 10px 12px; gap: 10px; }
+.ziwei-rule-card-v2 { background: var(--xy-surface); }
+.rule-section-head h4 { margin: 0 0 4px; font-size: 13.5px; color: var(--xy-text); }
+.rule-section-head p { margin: 0; font-size: 11.5px; color: var(--xy-text-muted); line-height: 1.4; }
+.ziwei-rule-school-badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: var(--xy-radius-full); background: var(--xy-accent-soft); border: 1px solid color-mix(in srgb, var(--xy-accent) 38%, var(--xy-border)); color: var(--xy-accent); }
+.sihua-table-card { display: flex; flex-direction: column; border: 1px solid var(--xy-border-strong); border-radius: var(--xy-radius-sm); overflow: hidden; font-size: 11.5px; }
+.sihua-table-row { display: grid; grid-template-columns: 56px repeat(4, minmax(0, 1fr)); align-items: center; text-align: center; padding: 4px 6px; border-bottom: 1px solid var(--xy-border); }
+.sihua-table-row.head { background: var(--xy-surface-sunken); font-weight: 700; border-bottom: 1px solid var(--xy-border-strong); }
+.ziwei-sihua-th-badge { display: inline-flex; align-items: center; justify-content: center; padding: 1px 5px; border-radius: var(--xy-radius-codex); font-size: 10.5px; font-weight: 700; margin: 0 auto; }
+.ziwei-sihua-table-v2 .sihua-table-row.is-birth-gan-row { background: color-mix(in srgb, var(--xy-accent) 12%, var(--xy-surface)); font-weight: 700; }
+.ziwei-sihua-table-v2 .gan-cell { display: inline-flex; align-items: center; justify-content: center; gap: 3px; color: var(--xy-text); font-size: 11.5px; }
+.ziwei-birth-gan-tag { font-style: normal; font-size: 9px; font-weight: 700; padding: 0 3px; border-radius: var(--xy-radius-codex); background: var(--xy-accent); color: var(--xy-accent-contrast); line-height: 1.4; }
+.ziwei-rule-star-link { border: none; background: transparent; padding: 2px 3px; border-radius: var(--xy-radius-codex); color: var(--xy-text); font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.sihua-meaning-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.sihua-desc-card { background: var(--xy-surface-sunken); border: 1px solid var(--xy-border); border-radius: var(--xy-radius-sm); padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+.sihua-desc-badge { display: inline-block; padding: 1px 6px; border-radius: var(--xy-radius-codex); font-size: 11px; font-weight: 700; align-self: flex-start; }
+.sihua-desc-card p { margin: 0; font-size: 11px; color: var(--xy-text-secondary); line-height: 1.35; }
+.house-meaning-item { display: flex; flex-direction: column; gap: 4px; font-size: 12px; padding: 7px 9px; background: var(--xy-surface-raised); border: 1px solid var(--xy-border); border-radius: var(--xy-radius-sm); }
+.house-name-tag { color: var(--xy-accent); min-width: 48px; }
+.house-desc-text { color: var(--xy-text-secondary); }
+.ziwei-rule-loc-pill { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; height: 21px; min-height: 0; padding: 0 7px; border-radius: var(--xy-radius-full); border: 1px solid color-mix(in srgb, var(--xy-accent) 38%, var(--xy-border)); background: var(--xy-accent-soft); color: var(--xy-accent); font-size: 10.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.ziwei-rule-search-box { display: flex; align-items: center; gap: 7px; padding: 0 9px; height: 32px; border-radius: var(--xy-radius-sm); background: var(--xy-surface-sunken); border: 1px solid var(--xy-border-strong); }
+.ziwei-rule-search-box:focus-within { border-color: var(--xy-accent); }
+.ziwei-rule-search-icon { color: var(--xy-text-muted); flex: 0 0 auto; }
+.ziwei-rule-search-input::placeholder { color: var(--xy-text-muted); }
+.stars-meaning-stack .sub-title { margin: 0 0 6px; font-size: 12px; color: var(--xy-accent); }
+.stars-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.star-card, .ziwei-rule-star-card-v2 { background: var(--xy-surface-raised); border: 1px solid var(--xy-border); border-radius: var(--xy-radius-sm); padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+.star-title { font-size: 13px; color: var(--ziwei-star-main); }
+.star-wuxing, .star-dou { font-size: 10.5px; color: var(--xy-text-muted); }
+.star-card-meta { display: flex; gap: 8px; font-size: 11px; color: var(--xy-accent); }
+.star-card-xing { margin: 0; font-size: 11px; color: var(--xy-text-secondary); line-height: 1.35; }
+.ziwei-rule-sub-gap { margin-top: 10px; }
+.assist-stars-grid { display: grid; grid-template-columns: 1fr; gap: 4px; }
+.assist-item, .ziwei-assist-item-v2 { display: flex; flex-direction: column; gap: 3px; font-size: 11px; padding: 6px 8px; background: var(--xy-surface-raised); border: 1px solid var(--xy-border); border-radius: var(--xy-radius-sm); }
+.assist-item strong { color: var(--ziwei-star-assist); min-width: 36px; }
+.assist-item span { color: var(--xy-text-secondary); }
+.fu-card, .ziwei-fu-card-v2 { background: var(--xy-surface-raised); border: 1px solid var(--xy-border); border-left: 3px solid var(--xy-accent); border-radius: var(--xy-radius-sm); padding: 8px 10px; }
+.fu-card-title { margin: 0 0 4px; font-size: 12.5px; color: var(--xy-text); }
+
+/* 简明模式四页签 */
+.ziwei-plain-pane { display: flex; flex-direction: column; gap: 11px; }
+.ziwei-plain-hero-card, .ziwei-plain-palace-card, .ziwei-plain-luck-card { padding: 11px 12px; gap: 6px; }
+.ziwei-plain-hero-card.is-editorial-hero { background: color-mix(in srgb, var(--xy-accent) 5%, var(--xy-surface)); border-color: color-mix(in srgb, var(--xy-accent) 26%, var(--xy-border)); gap: 7px; }
+.ziwei-plain-hero-kicker span, .ziwei-plain-badge { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: var(--xy-radius-full); background: var(--xy-surface-sunken); border: 1px solid var(--xy-border); color: var(--xy-text-secondary); }
+.ziwei-plain-hero-kicker .is-borrow-chip { background: var(--xy-accent-soft); border-color: color-mix(in srgb, var(--xy-accent) 36%, var(--xy-border)); color: var(--xy-accent); }
+.ziwei-plain-hero-main-names { font-size: 18px; font-weight: 800; letter-spacing: 0.04em; color: var(--ziwei-star-main); line-height: 1.2; }
+.ziwei-plain-hero-keywords { display: flex; flex-wrap: wrap; gap: 4px; }
+.ziwei-plain-keyword-pill { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: var(--xy-radius-full); background: var(--xy-accent-soft); color: var(--xy-accent); }
+.ziwei-plain-hero-title, .ziwei-plain-palace-title { margin: 0; font-size: 14px; font-weight: 800; color: var(--xy-text); line-height: 1.4; }
+.ziwei-plain-palace-title small { margin-left: 6px; font-size: 12px; font-weight: 600; color: var(--xy-text-muted); }
+.ziwei-plain-hero-sub, .ziwei-plain-palace-desc, .ziwei-plain-luck-desc { margin: 0; font-size: 12px; line-height: 1.6; color: var(--xy-text-secondary); }
+.ziwei-plain-meta-foot { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: var(--xy-radius-sm); background: var(--xy-surface-sunken); font-size: 11.5px; color: var(--xy-text-secondary); }
+.ziwei-plain-section-title { margin: 0; font-size: 12px; font-weight: 700; color: var(--xy-text-secondary); letter-spacing: 0.03em; }
+.ziwei-plain-section-tip { font-size: 10.5px; color: var(--xy-text-muted); }
+
+.ziwei-plain-star-card, .ziwei-plain-sihua-card, .ziwei-plain-pattern-card, .ziwei-plain-ask-card {
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 4px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.ziwei-plain-pattern-card.is-static { cursor: default; }
+.ziwei-plain-star-name { font-size: 13.5px; font-weight: 800; color: var(--ziwei-star-main); }
+.ziwei-plain-star-light, .ziwei-plain-star-kw, .ziwei-plain-sihua-palace, .ziwei-plain-pattern-head .cat, .ziwei-plain-ask-top .tag { font-size: 11px; padding: 1px 6px; border-radius: var(--xy-radius-codex); background: var(--xy-surface-sunken); color: var(--xy-text-secondary); }
+.ziwei-hua-seal { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--xy-radius-codex); font-size: 11px; font-weight: 800; color: var(--ziwei-hua-text); }
+.ziwei-hua-seal.is-hua-禄 { background: var(--ziwei-hua-lu); }
+.ziwei-hua-seal.is-hua-权 { background: var(--ziwei-hua-quan); }
+.ziwei-hua-seal.is-hua-科 { background: var(--ziwei-hua-ke); }
+.ziwei-hua-seal.is-hua-忌 { background: var(--ziwei-hua-ji); }
+
+.ziwei-plain-compass-card { width: 100%; text-align: left; align-items: stretch; justify-content: flex-start; padding: 8px 9px; gap: 5px; cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease; }
+.ziwei-plain-compass-id { display: flex; flex-direction: column; min-width: 0; }
+.ziwei-plain-compass-id strong { font-size: 12.5px; font-weight: 800; color: var(--xy-text); line-height: 1.2; }
+.ziwei-plain-compass-id small { font-size: 10px; color: var(--xy-text-muted); }
+.ziwei-plain-compass-palace { display: inline-flex; align-items: center; justify-content: space-between; gap: 4px; padding: 2px 6px; border-radius: var(--xy-radius-sm); background: var(--xy-surface-sunken); color: var(--xy-accent); font-size: 11px; font-weight: 700; }
+.ziwei-plain-compass-desc { margin: 0; font-size: 11px; line-height: 1.45; color: var(--xy-text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.ziwei-plain-topic-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.ziwei-plain-topic-pill { display: flex; align-items: center; justify-content: center; gap: 4px; height: 30px; min-height: 0; padding: 0 6px; border-radius: var(--xy-radius-sm); border: 1px solid var(--xy-border); background: var(--xy-surface); color: var(--xy-text); font-size: 11.5px; cursor: pointer; }
+.ziwei-plain-topic-pill .topic { font-weight: 700; }
+.ziwei-plain-topic-pill .pal { font-size: 10.5px; color: var(--xy-text-muted); }
+.ziwei-plain-topic-pill.is-active { background: var(--xy-accent-soft); border-color: var(--xy-accent); color: var(--xy-accent); }
+.ziwei-plain-topic-pill.is-active .pal { color: var(--xy-accent); }
+.ziwei-plain-palace-domain { font-size: 11.5px; font-weight: 700; color: var(--xy-accent); text-align: right; }
+.ziwei-plain-palace-hint { margin: 0; display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--xy-text-muted); }
+.ziwei-plain-star-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: var(--xy-radius-full); background: var(--xy-surface-sunken); border: 1px solid var(--xy-border); color: var(--ziwei-star-main); font-size: 12px; cursor: pointer; }
+.ziwei-plain-star-pill span { font-size: 10.5px; color: var(--xy-text-secondary); }
+.ziwei-plain-trine-item { text-align: left; align-items: stretch; justify-content: flex-start; padding: 8px 9px; gap: 3px; cursor: pointer; }
+.ziwei-plain-trine-item.is-current { border-color: var(--xy-accent); background: color-mix(in srgb, var(--xy-accent) 7%, var(--xy-surface)); }
+.ziwei-plain-trine-top { display: flex; align-items: baseline; gap: 5px; }
+.ziwei-plain-trine-top .role { font-size: 10px; font-weight: 700; color: var(--xy-accent); }
+.ziwei-plain-trine-top strong { font-size: 12.5px; color: var(--xy-text); }
+.ziwei-plain-trine-top small { font-size: 10.5px; color: var(--xy-text-muted); }
+.ziwei-plain-trine-stars { font-size: 11.5px; color: var(--xy-text-secondary); }
+
+.ziwei-plain-luck-head { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--xy-text); }
+.ziwei-plain-luck-divider { height: 1px; background: var(--xy-border); }
+.ziwei-plain-luck-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.ziwei-plain-primary-btn, .ziwei-plain-ghost-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; min-height: 0; padding: 0 11px; border-radius: var(--xy-radius-sm); font-size: 12px; font-weight: 600; cursor: pointer; }
+.ziwei-plain-primary-btn { background: var(--xy-accent); border: 1px solid var(--xy-accent); color: var(--xy-accent-contrast); }
+.ziwei-plain-ghost-btn { background: var(--xy-surface-sunken); border: 1px solid var(--xy-border); color: var(--xy-text); }
+.ziwei-plain-ask-intro, .ziwei-plain-empty-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--xy-text-muted); }
+.ziwei-plain-ask-card .cta { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--xy-accent); margin-top: 2px; }
+.ziwei-plain-mini-ai-btn, .ziwei-plain-pattern-ai-btn { display: inline-flex; align-items: center; gap: 3px; height: 24px; min-height: 0; padding: 0 8px; border-radius: var(--xy-radius-full); border: 1px solid color-mix(in srgb, var(--xy-accent) 42%, var(--xy-border)); background: var(--xy-accent-soft); color: var(--xy-accent); font-size: 11px; font-weight: 600; cursor: pointer; margin-left: auto; }
+.ziwei-plain-luck-card.is-idle-guide { background: color-mix(in srgb, var(--xy-accent) 5%, var(--xy-surface)); border-style: dashed; border-color: color-mix(in srgb, var(--xy-accent) 40%, var(--xy-border)); }
+.ziwei-plain-action-head { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
+.ziwei-plain-action-head h5 { margin: 0; font-size: 12px; font-weight: 700; }
+.ziwei-plain-action-head span { margin-left: auto; font-size: 10.5px; font-weight: 500; color: var(--xy-text-muted); }
+.ziwei-plain-action-group.is-opportunity .ziwei-plain-action-head { color: var(--ziwei-hua-lu); }
+.ziwei-plain-action-group.is-caution .ziwei-plain-action-head { color: var(--ziwei-hua-ji); }
+.ziwei-plain-jump-arrow { margin-left: auto; color: var(--xy-text-muted); }
+.ziwei-plain-ask-icon { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--xy-radius-sm); background: var(--xy-accent-soft); color: var(--xy-accent); flex: 0 0 auto; }
+.ziwei-plain-glossary { background: var(--xy-surface); border: 1px solid var(--xy-border); border-radius: var(--xy-radius-md); overflow: hidden; }
+.ziwei-plain-glossary-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border: none; background: var(--xy-surface-sunken); color: var(--xy-text); font-size: 12px; font-weight: 700; cursor: pointer; }
+.ziwei-plain-glossary-toggle svg.is-open { transform: rotate(180deg); }
+.ziwei-plain-glossary-list { display: flex; flex-direction: column; gap: 7px; padding: 9px 11px 11px; border-top: 1px solid var(--xy-border); }
+.ziwei-plain-glossary-item { padding: 7px 9px; border-radius: var(--xy-radius-sm); background: var(--xy-surface-raised); border: 1px solid var(--xy-border); }
+.ziwei-plain-glossary-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+.ziwei-plain-glossary-head strong { font-size: 12px; font-weight: 700; color: var(--xy-accent); }
+.ziwei-plain-glossary-head span { font-size: 10.5px; color: var(--xy-text-muted); }
+
+@media (hover: hover) and (pointer: fine) {
+  .xuanyu-ziwei-pattern-toggle:hover { color: var(--xy-accent); }
+  .ziwei-rule-star-link:hover { background: var(--xy-accent-soft); color: var(--xy-accent); }
+  .ziwei-rule-loc-pill:hover { background: color-mix(in srgb, var(--xy-accent) 20%, var(--xy-surface)); }
+  .ziwei-plain-star-card:hover, .ziwei-plain-sihua-card:hover, .ziwei-plain-ask-card:hover { border-color: color-mix(in srgb, var(--xy-accent) 48%, var(--xy-border)); background: var(--xy-surface-raised); }
+  .ziwei-plain-compass-card:hover { border-color: var(--xy-accent); background: var(--xy-surface-raised); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xuanyu-ziwei-pattern-item, .ziwei-pattern-toggle-btn svg, .ziwei-plain-star-card, .ziwei-plain-sihua-card, .ziwei-plain-ask-card, .ziwei-plain-compass-card {
+    transition: none;
+  }
+}
+}

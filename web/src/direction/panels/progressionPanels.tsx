@@ -1,6 +1,8 @@
+import type { DirectionChartLike, DirectionParamsLike } from '../directionTypes';
+
 export interface SubPanelProps {
-  chartParams: any;
-  chart?: any;
+  chartParams: DirectionParamsLike;
+  chart?: DirectionChartLike;
 }
 
 // ─────────────────────────────────────────────────────────────────
@@ -15,8 +17,8 @@ export { SwissProgressionPanel as SecondaryProgressionPanel } from '../AstroSwis
 // 赤纬推运由 AstroDeclinationOriginalPanel（独立金标）承载，
 // 恒星推运由 AstroSiderealProgressionPanel（47 岁差制、相位子集与真实推运盘）承载。
 // ─────────────────────────────────────────────────────────────────
-export { AstroDeclinationOriginalPanel as DeclinationProgressionPanel } from '../AstroDeclinationOriginalPanel';
-export { AstroSiderealProgressionPanel as SiderealProgressionPanel } from '../AstroSiderealProgressionPanel';
+;
+;
 
 // ─────────────────────────────────────────────────────────────────
 // 4. 界运法 (Distributions through the Bounds / Terms)

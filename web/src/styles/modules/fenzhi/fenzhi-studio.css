@@ -1,0 +1,1409 @@
+@layer components {
+/* ==========================================================================
+ * 分至板块 · 精密浑天仪 × 宋刻典籍三主题工作台样式（宣纸 / 银灰 / 松墨）
+ * 仅使用 .fenzhi-* 语义前缀与 --xy-* 令牌，零玻璃信息面，零硬编码裸色
+ * ========================================================================== */
+
+.fenzhi-studio-root.xuanyu-fenzhi-super-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  gap: 0;
+}
+
+.fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench {
+  --xy-studio-sidebar-width: 268px;
+  --xy-studio-deck-width: clamp(336px, 28vw, 412px);
+}
+
+.fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench > .fenzhi-studio-body {
+  min-width: 0;
+}
+
+.fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench .fenzhi-studio-stage-col {
+  min-width: 0;
+  min-height: 0;
+}
+
+.fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench .fenzhi-studio-deck-col {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .fenzhi-studio-root.xuanyu-fenzhi-super-container {
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench {
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: 4px;
+  }
+
+  .fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench > .fenzhi-studio-body {
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  .fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench .fenzhi-studio-stage-col {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench .fenzhi-studio-stage-col:has(.fenzhi-wheel-card, .fenzhi-suzhan-stage, .fenzhi-space-stage) {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench .fenzhi-studio-deck-col {
+    position: static;
+    top: auto;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .fenzhi-stage-layout:has(.fenzhi-wheel-card),
+  .fenzhi-stage-layout.fenzhi-suzhan-stage,
+  .fenzhi-stage-layout.fenzhi-space-stage {
+    flex: 1 1 0;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .fenzhi-stage-layout:has(.fenzhi-wheel-card) > .fenzhi-stage-header,
+  .fenzhi-stage-layout.fenzhi-suzhan-stage > .fenzhi-stage-header {
+    flex-shrink: 0;
+  }
+
+  .fenzhi-chart-stage:has(> .fenzhi-wheel-card),
+  .fenzhi-stage-layout.fenzhi-suzhan-stage > .fenzhi-chart-stage {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .fenzhi-wheel-card {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fenzhi-wheel-card .reference-single-wheel {
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    max-width: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fenzhi-wheel-card .pc-astro-wheel-container {
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    padding: 6px 10px 8px;
+    gap: 4px;
+  }
+
+  .fenzhi-wheel-card .wheel-svg-viewport {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: auto;
+    container-type: size;
+  }
+
+  .fenzhi-wheel-card .wheel-svg-viewport :is(.pc-astro-svg, .astro-wheel-pan-zoom) {
+    inline-size: min(100cqw, 100cqh, var(--xy-wheel-max-size, 760px));
+    block-size: min(100cqw, 100cqh, var(--xy-wheel-max-size, 760px));
+  }
+}
+
+@media (max-width: 1023px) {
+  .fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench {
+    flex: none;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+.fenzhi-studio-root .fenzhi-studio-shell.space-chart.is-immersive {
+  padding-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+ * 桌面 42px 精密命令条
+ * -------------------------------------------------------------------------- */
+.fenzhi-studio-command-bar {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.fenzhi-place-chip-btn {
+  max-width: 210px;
+}
+
+.fenzhi-place-chip-btn small {
+  color: var(--xy-text-muted);
+  font-size: 11px;
+  margin-left: 2px;
+}
+
+/* --------------------------------------------------------------------------
+ * 主舞台标题栏与容器
+ * -------------------------------------------------------------------------- */
+.fenzhi-stage-layout, .fenzhi-overview-stage, .fenzhi-chart-stage, .fenzhi-ring-brief,
+.fenzhi-settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.fenzhi-stage-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 14px;
+  border-radius: var(--xy-radius-lg, 10px);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface);
+  box-shadow: var(--xy-shadow-instrument);
+}
+
+.fenzhi-stage-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.fenzhi-stage-heading {
+  margin: 0;
+  font-family: var(--xy-font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.28;
+  color: var(--xy-text);
+  letter-spacing: 0.02em;
+}
+
+.fenzhi-stage-subtitle {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--xy-text-secondary);
+}
+
+.fenzhi-wheel-card {
+  border-radius: var(--xy-radius-lg, 10px);
+  border: 1px solid var(--xy-hairline-strong, var(--xy-border));
+  background: var(--xy-surface);
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+ * 岁时二分二至核心卷首（4 列响应宋刻卡）
+ * -------------------------------------------------------------------------- */
+.fenzhi-cardinal-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 172px), 1fr));
+  gap: 10px;
+}
+
+.fenzhi-cardinal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--xy-radius-lg, 10px);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface);
+  box-shadow: var(--xy-shadow-instrument);
+  cursor: pointer;
+  transition:
+    border-color var(--xy-fast, 140ms) var(--xy-ease-snap),
+    background-color var(--xy-fast, 140ms) var(--xy-ease-snap);
+}
+
+@media (hover: hover) and (pointer: fine) { .fenzhi-cardinal-card:hover { border-color: var(--xy-hairline-strong, var(--xy-border-strong)); background: var(--xy-surface-raised); } }
+.fenzhi-cardinal-card.is-selected {
+  border-color: var(--xy-accent);
+  background: var(--xy-surface-raised);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xy-accent) 26%, transparent);
+}
+
+.fenzhi-cardinal-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.fenzhi-cardinal-title {
+  font-family: var(--xy-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--xy-text);
+}
+
+.fenzhi-cardinal-card.is-selected .fenzhi-cardinal-title {
+  color: var(--xy-accent);
+}
+
+.fenzhi-cardinal-role {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--xy-text-secondary);
+}
+
+.fenzhi-cardinal-lon {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: var(--xy-radius-codex, 4px);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface-sunken);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--xy-accent);
+  flex-shrink: 0;
+}
+
+.fenzhi-cardinal-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 6px;
+  border-top: 1px solid var(--xy-hairline, var(--xy-border));
+}
+
+.fenzhi-cardinal-time {
+  font-size: 11.5px;
+  color: var(--xy-text-secondary);
+}
+
+.fenzhi-cardinal-pillars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.fenzhi-cardinal-pillars span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 0;
+  border-radius: var(--xy-radius-codex, 4px);
+  background: var(--xy-surface-sunken);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.fenzhi-cardinal-pillars.is-empty {
+  display: flex;
+}
+
+.fenzhi-cardinal-pillars.is-empty span {
+  padding: 2px 6px;
+  font-weight: 500;
+  color: var(--xy-text-muted);
+}
+
+.fenzhi-cardinal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 4px;
+}
+
+/* --------------------------------------------------------------------------
+ * 交互式 360° 太阳黄经仪 + 当选节气遥测舱
+ * -------------------------------------------------------------------------- */
+.fenzhi-solar-stage {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  border-radius: var(--xy-radius-lg, 10px);
+  border: 1px solid var(--xy-hairline-strong, var(--xy-border));
+  background: var(--xy-surface);
+  box-shadow: var(--xy-shadow-instrument);
+}
+
+.fenzhi-solar-stage.is-ring-only {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding: 10px 12px;
+}
+
+.fenzhi-ring-canvas-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.fenzhi-solar-ring-svg {
+  width: 100%;
+  max-width: 272px;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.fenzhi-ring-outer {
+  fill: none;
+  stroke: var(--xy-hairline-strong, var(--xy-border-strong));
+  stroke-width: 1;
+}
+
+.fenzhi-ring-track {
+  fill: var(--xy-surface-sunken);
+  stroke: var(--xy-hairline, var(--xy-border));
+  stroke-width: 1;
+}
+
+.fenzhi-ring-orbit {
+  fill: var(--xy-surface);
+  stroke: var(--xy-hairline, var(--xy-border));
+  stroke-width: 0.9;
+  stroke-dasharray: 2 3;
+}
+
+.fenzhi-ring-hub-bg {
+  fill: var(--xy-surface-raised);
+  stroke: var(--xy-hairline-strong, var(--xy-border-strong));
+  stroke-width: 1;
+}
+
+.fenzhi-ring-hub-inner {
+  fill: none;
+  stroke: var(--xy-hairline, var(--xy-border));
+  stroke-width: 0.75;
+}
+
+.fenzhi-ring-cardinal-axis {
+  stroke: var(--xy-hairline, var(--xy-border));
+  stroke-width: 0.8;
+}
+
+.fenzhi-ring-tick {
+  stroke: var(--xy-hairline, var(--xy-border));
+  stroke-width: 0.75;
+}
+
+.fenzhi-ring-tick.is-major {
+  stroke: var(--xy-hairline-strong, var(--xy-border-strong));
+  stroke-width: 1.1;
+}
+
+.fenzhi-ring-tick.is-cardinal {
+  stroke: var(--xy-seal);
+  stroke-width: 1.6;
+}
+
+.fenzhi-ring-pointer {
+  stroke: var(--xy-accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.fenzhi-ring-term-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.fenzhi-ring-hit {
+  fill: transparent;
+}
+
+.fenzhi-ring-selected-halo {
+  fill: var(--xy-accent-soft);
+  stroke: var(--xy-accent);
+  stroke-width: 1.25;
+}
+
+.fenzhi-ring-current-ring {
+  fill: none;
+  stroke: var(--xy-seal);
+  stroke-width: 1.2;
+}
+
+.fenzhi-ring-dot {
+  fill: var(--xy-text-muted);
+  transition: r 120ms var(--xy-ease-snap);
+}
+
+.fenzhi-ring-term-node.is-selected .fenzhi-ring-dot {
+  fill: var(--xy-accent);
+}
+
+.fenzhi-ring-term-label {
+  font-size: 9.5px;
+  font-family: var(--xy-font-ui);
+  fill: var(--xy-text-secondary);
+  user-select: none;
+  transition: fill 120ms var(--xy-ease-snap);
+}
+
+.fenzhi-ring-term-node.is-cardinal .fenzhi-ring-term-label {
+  font-family: var(--xy-font-display);
+  font-size: 10.5px;
+  font-weight: 600;
+  fill: var(--xy-text);
+}
+
+.fenzhi-ring-term-node:focus-visible .fenzhi-ring-term-label, .fenzhi-ring-term-node.is-selected .fenzhi-ring-term-label { fill: var(--xy-accent); font-weight: 700; }
+@media (hover: hover) and (pointer: fine) { .fenzhi-ring-term-node:hover .fenzhi-ring-term-label { fill: var(--xy-accent); font-weight: 700; } }
+.fenzhi-ring-hub-eyebrow {
+  font-size: 9.5px;
+  fill: var(--xy-text-muted);
+  letter-spacing: 0.04em;
+}
+
+.fenzhi-ring-hub-title {
+  font-family: var(--xy-font-display);
+  font-size: 26px;
+  font-weight: 600;
+  fill: var(--xy-text);
+}
+
+.fenzhi-ring-hub-lon {
+  font-family: var(--xy-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  fill: var(--xy-accent);
+}
+
+.fenzhi-ring-hub-time {
+  font-family: var(--xy-font-mono);
+  font-size: 9.5px;
+  fill: var(--xy-text-secondary);
+}
+
+/* 黄经仪右侧速览区 */
+
+.fenzhi-eyebrow {
+  font-size: 12px;
+  color: var(--xy-text-muted);
+  letter-spacing: 0.03em;
+}
+
+.fenzhi-ring-brief-term {
+  font-family: var(--xy-font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--xy-text);
+}
+
+.fenzhi-telemetry-pill,
+.fenzhi-meta-pill,
+.fenzhi-seal-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--xy-radius-codex, 4px);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.fenzhi-telemetry-pill {
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  border: 1px solid color-mix(in srgb, var(--xy-accent) 30%, transparent);
+}
+
+.fenzhi-meta-pill {
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-secondary);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+}
+
+.fenzhi-seal-pill {
+  background: color-mix(in srgb, var(--xy-seal) 12%, transparent);
+  color: var(--xy-seal);
+  border: 1px solid color-mix(in srgb, var(--xy-seal) 32%, transparent);
+}
+
+.fenzhi-ring-brief-motto {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--xy-text-secondary);
+}
+
+.fenzhi-ring-kv { gap: 3px; padding: 8px 10px; }
+
+.fenzhi-ring-kv span {
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
+.fenzhi-ring-kv strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.fenzhi-ring-pillars-text {
+  font-family: var(--xy-font-display);
+  letter-spacing: 0.04em;
+}
+
+.fenzhi-pentad-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--xy-radius-sm, 6px);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface-raised);
+  font-size: 12px;
+  color: var(--xy-text);
+}
+
+.fenzhi-pentad-chip small {
+  font-size: 10.5px;
+  color: var(--xy-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+ * 四季筛选栏与二十四节气典录网格
+ * -------------------------------------------------------------------------- */
+.fenzhi-codex-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.fenzhi-season-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 11px;
+  border-radius: var(--xy-radius-full, 999px);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--xy-fast, 140ms) var(--xy-ease-snap),
+    border-color var(--xy-fast, 140ms) var(--xy-ease-snap),
+    color var(--xy-fast, 140ms) var(--xy-ease-snap);
+}
+
+@media (hover: hover) and (pointer: fine) { .fenzhi-season-filter-pill:hover { border-color: var(--xy-accent); color: var(--xy-text); } }
+.fenzhi-season-filter-pill.is-active {
+  background: var(--xy-accent-fill);
+  border-color: var(--xy-accent-fill);
+  color: var(--xy-accent-contrast);
+  font-weight: 600;
+}
+
+.fenzhi-codex-hint {
+  font-size: 12px;
+  color: var(--xy-text-muted);
+}
+
+.fenzhi-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 212px), 1fr));
+  gap: 9px;
+}
+
+.fenzhi-term-card {
+  cursor: pointer;
+  background: var(--xy-surface);
+  border-color: var(--xy-hairline, var(--xy-border));
+  transition:
+    border-color var(--xy-fast, 140ms) var(--xy-ease-snap),
+    background-color var(--xy-fast, 140ms) var(--xy-ease-snap);
+}
+
+@media (hover: hover) and (pointer: fine) { .fenzhi-term-card:hover { border-color: var(--xy-hairline-strong, var(--xy-border-strong)); background: var(--xy-surface-raised); } }
+.fenzhi-term-card.fenzhi-season-card {
+  border-color: color-mix(in srgb, var(--xy-accent) 42%, var(--xy-border));
+}
+
+.fenzhi-term-card.is-selected {
+  border-color: var(--xy-accent);
+  background: var(--xy-surface-raised);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xy-accent) 30%, transparent);
+}
+
+.fenzhi-term-cardinal-tag,
+.fenzhi-term-current-tag,
+.fenzhi-term-hexagram-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: var(--xy-radius-codex, 4px);
+  font-size: 10.5px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.fenzhi-term-cardinal-tag {
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+.fenzhi-term-current-tag {
+  background: color-mix(in srgb, var(--xy-seal) 14%, transparent);
+  color: var(--xy-seal);
+}
+
+.fenzhi-term-hexagram-tag {
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-muted);
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+ * 右侧甲板、单节气精览卡与白话交节甲板
+ * -------------------------------------------------------------------------- */
+
+.fenzhi-mini-hexagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 44px;
+  padding: 4px;
+  border-radius: var(--xy-radius-sm, 6px);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface-sunken);
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.fenzhi-mini-hex-name {
+  font-family: var(--xy-font-display);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--xy-text-secondary);
+}
+
+.fenzhi-inspector-nayin { gap: 2px; padding: 7px 9px; }
+
+.fenzhi-inspector-nayin span {
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
+.fenzhi-inspector-nayin strong {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--xy-text);
+}
+
+.fenzhi-inspector-motto {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--xy-text-secondary);
+}
+
+.fenzhi-inspector-step-group,
+.fenzhi-inspector-launch-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* 白话甲板细节 */
+
+.fenzhi-plain-paragraph {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--xy-text-secondary);
+}
+
+.fenzhi-plain-paragraph strong {
+  color: var(--xy-text);
+}
+
+.fenzhi-plain-callout {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: var(--xy-radius-md, 8px);
+  border-left: 2px solid var(--xy-accent);
+  background: var(--xy-surface-sunken);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--xy-text);
+}
+
+.fenzhi-plain-muted {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--xy-text-muted);
+}
+
+.fenzhi-plain-cardinal-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.fenzhi-plain-cardinal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--xy-radius-md, 8px);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms var(--xy-ease-snap), background-color 120ms var(--xy-ease-snap);
+}
+
+@media (hover: hover) and (pointer: fine) { .fenzhi-plain-cardinal-row:hover { border-color: var(--xy-accent); background: var(--xy-surface-raised); } }
+.fenzhi-plain-cardinal-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.fenzhi-plain-cardinal-row-main strong {
+  font-family: var(--xy-font-display);
+  font-size: 14px;
+}
+
+.fenzhi-plain-cardinal-row-main span {
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
+.fenzhi-anchor-box { gap: 2px; padding: 8px 10px; }
+
+.fenzhi-anchor-k {
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
+.fenzhi-anchor-v {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.fenzhi-anchor-box small {
+  font-size: 11.5px;
+  color: var(--xy-text-secondary);
+}
+
+.fenzhi-angular-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.fenzhi-angular-label {
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+.fenzhi-angular-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: var(--xy-radius-sm, 6px);
+  border: 1px solid color-mix(in srgb, var(--xy-accent) 30%, var(--xy-border));
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fenzhi-element-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 8px;
+}
+
+.fenzhi-element-name {
+  font-size: 12px;
+  color: var(--xy-text-secondary);
+}
+
+.fenzhi-element-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  overflow: hidden;
+}
+
+.fenzhi-element-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--xy-accent);
+}
+
+.fenzhi-element-fill.is-fire { background: var(--xy-seal); }
+.fenzhi-element-fill.is-earth { background: var(--xy-gold); }
+.fenzhi-element-fill.is-air { background: var(--xy-accent); }
+.fenzhi-element-fill.is-water { background: var(--xy-text-secondary); }
+
+.fenzhi-element-val {
+  text-align: right;
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+.fenzhi-aspect-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--xy-radius-md, 8px);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface-sunken);
+}
+
+.fenzhi-aspect-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--xy-text);
+}
+
+.fenzhi-aspect-sym {
+  font-weight: 700;
+}
+
+.fenzhi-aspect-sym.is-harmony { color: var(--xy-success); }
+.fenzhi-aspect-sym.is-tension { color: var(--xy-seal); }
+.fenzhi-aspect-sym.is-fusion { color: var(--xy-gold); }
+
+.fenzhi-aspect-name {
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+.fenzhi-aspect-tone {
+  padding: 1px 6px;
+  border-radius: var(--xy-radius-codex, 4px);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.fenzhi-aspect-tone.is-harmony {
+  background: color-mix(in srgb, var(--xy-success) 14%, transparent);
+  color: var(--xy-success);
+}
+
+.fenzhi-aspect-tone.is-tension {
+  background: color-mix(in srgb, var(--xy-seal) 14%, transparent);
+  color: var(--xy-seal);
+}
+
+.fenzhi-aspect-tone.is-fusion {
+  background: color-mix(in srgb, var(--xy-gold) 16%, transparent);
+  color: var(--xy-gold);
+}
+
+.fenzhi-aspect-orb {
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
+.fenzhi-ai-prompt-btn {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  height: auto;
+  min-height: 36px;
+  padding: 7px 10px;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.fenzhi-plain-quick-views {
+  margin-top: 8px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* --------------------------------------------------------------------------
+ * 参数栏（固定左侧栏 / 抽屉）
+ * -------------------------------------------------------------------------- */
+
+.fenzhi-settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--xy-radius-md, 8px);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface-raised);
+}
+
+.fenzhi-settings-group-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.fenzhi-settings-group-hint {
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+ * 移动端（<= 767px）快切条、盘下内联速览条与悬浮底栏
+ * -------------------------------------------------------------------------- */
+.fenzhi-mobile-quickbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--xy-radius-lg, 10px);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface);
+  box-shadow: var(--xy-shadow-instrument);
+}
+
+.fenzhi-mobile-quickbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fenzhi-mobile-quickbar .fenzhi-mobile-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fenzhi-mobile-year-label {
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 58px;
+  text-align: center;
+  color: var(--xy-text);
+}
+
+.fenzhi-mobile-view-seg {
+  width: 100%;
+}
+
+.fenzhi-mobile-cardinal-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 3px 10px;
+  border-radius: var(--xy-radius-full, 999px);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fenzhi-mobile-cardinal-pill.is-active {
+  background: var(--xy-accent-fill);
+  border-color: var(--xy-accent-fill);
+  color: var(--xy-accent-contrast);
+}
+
+.fenzhi-mobile-coord-chip {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
+/* 移动端内联选中节气速览条（无弹窗打断） */
+.fenzhi-mobile-term-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--xy-radius-lg, 10px);
+  border: 1px solid var(--xy-accent);
+  background: var(--xy-surface-raised);
+  box-shadow: var(--xy-shadow-instrument);
+}
+
+.fenzhi-mobile-strip-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fenzhi-step-icon-btn {
+  padding: 0;
+  line-height: 1;
+}
+
+.fenzhi-mobile-strip-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--xy-text-secondary);
+}
+
+.fenzhi-mobile-strip-pillars {
+  font-family: var(--xy-font-display);
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.fenzhi-mobile-strip-copy {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--xy-text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+ * 宿盘「简明节气」四象 28 宿导览 & 3D 盘「简明节气」飞镜导览舱
+ * -------------------------------------------------------------------------- */
+.fenzhi-suzhan-quadrants {
+  display: grid;
+  gap: 8px;
+}
+
+.fenzhi-suzhan-quadrant { gap: 6px; padding: 8px 10px; }
+
+.fenzhi-suzhan-quadrant-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--xy-text-secondary);
+}
+
+.fenzhi-suzhan-quadrant-head strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.fenzhi-suzhan-quadrant-count {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--xy-accent);
+}
+
+.fenzhi-suzhan-mansion-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.fenzhi-suzhan-mansion-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 36px;
+  padding: 4px 2px;
+  border-radius: var(--xy-radius-codex, 4px);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+  text-align: center;
+}
+
+.fenzhi-suzhan-mansion-chip.has-planets {
+  border-color: var(--xy-accent);
+  background: color-mix(in srgb, var(--xy-accent) 11%, var(--xy-surface));
+  color: var(--xy-text);
+}
+
+.fenzhi-suzhan-mansion-name {
+  font-family: var(--xy-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.fenzhi-suzhan-mansion-chip.has-planets .fenzhi-suzhan-mansion-name {
+  color: var(--xy-accent);
+}
+
+.fenzhi-suzhan-mansion-dots {
+  font-size: 10px;
+  line-height: 1.1;
+  color: var(--xy-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.fenzhi-plain-snapshot-box {
+  padding: 8px 10px;
+  border-radius: var(--xy-radius-md, 8px);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface);
+}
+
+.fenzhi-plain-snapshot-box summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--xy-text-secondary);
+}
+
+.fenzhi-plain-snapshot-box .suzhan-snapshot {
+  margin: 8px 0 0;
+  padding: 8px;
+  border-radius: var(--xy-radius-codex, 4px);
+  background: var(--xy-surface-sunken);
+  font-size: 11px;
+  line-height: 1.45;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.fenzhi-space-preset-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.fenzhi-space-body-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--xy-radius-md, 8px);
+  border: 1px solid var(--xy-hairline, var(--xy-border));
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--xy-fast, 140ms) var(--xy-ease-snap),
+    background-color var(--xy-fast, 140ms) var(--xy-ease-snap);
+}
+
+@media (hover: hover) and (pointer: fine) { .fenzhi-space-body-row:hover { border-color: var(--xy-hairline-strong, var(--xy-border-strong)); background: var(--xy-surface-raised); } }
+.fenzhi-space-body-row.is-selected {
+  border-color: var(--xy-accent);
+  background: color-mix(in srgb, var(--xy-accent) 12%, var(--xy-surface));
+}
+
+.fenzhi-space-body-row.is-selected .fenzhi-space-body-name {
+  color: var(--xy-accent);
+}
+
+.fenzhi-space-retro-tag {
+  padding: 1px 5px;
+  border-radius: var(--xy-radius-codex, 4px);
+  border: 1px solid color-mix(in srgb, var(--xy-seal) 42%, var(--xy-border));
+  color: var(--xy-seal);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.fenzhi-space-body-meta {
+  font-size: 11.5px;
+  color: var(--xy-text-secondary);
+  white-space: nowrap;
+}
+
+.fenzhi-space-circle-guide {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.fenzhi-space-circle-item {
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: var(--xy-radius-codex, 4px);
+  background: var(--xy-surface-sunken);
+}
+
+.fenzhi-space-circle-item dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--xy-accent);
+}
+
+.fenzhi-space-circle-item dd {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--xy-text-secondary);
+}
+
+.fenzhi-mobile-sheet-nav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.fenzhi-mobile-inline-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--xy-radius-lg, 10px);
+  border: 1px solid var(--xy-hairline-strong, var(--xy-border));
+  background: var(--xy-surface);
+  box-shadow: var(--xy-shadow-instrument);
+}
+
+.fenzhi-mobile-inline-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--xy-text);
+}
+
+.fenzhi-mobile-inline-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12px;
+  color: var(--xy-text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+ * 响应式断点适配（严格对齐 shared/design/breakpoints.ts 标准断点）
+ * -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .fenzhi-solar-stage {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+  .fenzhi-solar-ring-svg {
+    max-width: 248px;
+  }
+}
+
+@media (max-width: 767px) {
+  .fenzhi-stage-header {
+    padding: 10px 12px;
+  }
+  .fenzhi-stage-heading {
+    font-size: 17px;
+  }
+  .fenzhi-cardinal-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .fenzhi-cardinal-card {
+    padding: 10px;
+  }
+  .fenzhi-cardinal-title {
+    font-size: 16px;
+  }
+  .fenzhi-solar-stage {
+    padding: 12px;
+    gap: 12px;
+  }
+  .fenzhi-solar-ring-svg {
+    max-width: 240px;
+  }
+  .fenzhi-ring-brief-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fenzhi-overview-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr));
+    gap: 8px;
+  }
+  .fenzhi-studio-root .fenzhi-studio-shell {
+    padding-bottom: calc(74px + var(--xy-safe-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fenzhi-cardinal-card,
+  .fenzhi-term-card,
+  .fenzhi-season-filter-pill,
+  .fenzhi-ring-dot,
+  .fenzhi-ring-term-label,
+  .fenzhi-plain-cardinal-row {
+    transition: none;
+  }
+}
+}

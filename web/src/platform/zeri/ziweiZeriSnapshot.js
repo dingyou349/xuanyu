@@ -26,24 +26,31 @@ function treeLines(node, depth, index, out){
 	return out;
 }
 
-import { ZWEngineOptions } from './ziweiOptions.js';
+import { ZWEngineOptions, ZIWEI_ZERI_PAGE_FIELDS, LATE_ZI_OPTIONS, lunarBasisFromLateZi } from './ziweiOptions.js';
 
 // [挂载自检 F-37] 紫微 14 个排盘引擎键是全局可变单例(ZWEngineOptions,主页/择日显示盘同读);工作台扫描口径独立冻结,
 // 不回写全局(回写=悄悄改用户全局紫微设置)→ 改在快照配置段明标「扫描口径 vs 显示盘口径」,消除
 // 「母全文(显示盘口径)+命中时段(工作台口径)且不标口径」。只比对工作台显式设过的键(未动的键=与显示盘同档)。
-const ZW_CALIBRE_LABELS = {
-	yearBoundary: '年界', ziweiLunarBasis: '安星农历', lateZi: '晚子时', leapMonth: '闰月', tianmaBasis: '天马', huoling: '火铃',
-	kuiYue: '魁钺', kongwangStyle: '空亡', changshengStart: '长生起', changshengDirection: '长生序', shangShi: '天伤使',
-	kongNaming: '空劫名', starSet: '星集', lifeMasterBy: '命主取法',
+const zwOptionLabel = (field, value)=>{
+	const opts = field.key === 'lateZi' ? LATE_ZI_OPTIONS : (field.options || []);
+	const hit = opts.find((option)=>`${option.value}` === `${value}`);
+	return hit ? hit.label : `${value}`;
+};
+const zwDisplayValue = (field, engine)=>{
+	const value = engine[field.key];
+	if(value !== undefined && value !== null){ return value; }
+	if(field.key === 'ziweiLunarBasis'){ return lunarBasisFromLateZi(engine.lateZi); }
+	return field.dv;
 };
 export function ziweiZeriCalibreLine(options, engine){
 	const o = options && typeof options === 'object' ? options : {};
 	const g = engine && typeof engine === 'object' ? engine : ZWEngineOptions;
 	const diffs = [];
-	Object.keys(ZW_CALIBRE_LABELS).forEach((k)=>{
+	ZIWEI_ZERI_PAGE_FIELDS.forEach((field)=>{
+		const k = field.key;
 		if(o[k] === undefined || o[k] === null || `${o[k]}` === ''){ return; }
-		const gv = g[k];
-		if(`${gv}` !== `${o[k]}`){ diffs.push(`${ZW_CALIBRE_LABELS[k]}=${o[k]}(工作台)≠${gv === undefined ? '默认' : gv}(显示盘)`); }
+		const gv = zwDisplayValue(field, g);
+		if(`${gv}` !== `${o[k]}`){ diffs.push(`${field.label}=${zwOptionLabel(field, o[k])}(工作台)≠${zwOptionLabel(field, gv)}(显示盘)`); }
 	});
 	return diffs.length
 		? `扫描口径:${diffs.join('、')} —— 命中时段按工作台口径判定,显示盘/紫微段按全局紫微设置排盘`

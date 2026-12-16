@@ -3,6 +3,13 @@ import {sourceSignature} from '../../ai/sourceIdentity';
 import {CLASSICAL_GLOBALS_EVENT,classicalGlobalValue} from '../astroClassical/classicalChartGlobals.js';
 
 type ReturnSettings={solarReturnVariant:string;returnLatitudeMode:string};
+type ReturnSettingsChart={id?:unknown;name?:unknown}|null|undefined;
+type ReturnSettingsParams={
+ solarReturnVariant?:unknown;
+ returnLatitudeMode?:unknown;
+ options?:{solarReturnVariant?:unknown;returnLatitudeMode?:unknown}|Record<string,unknown>;
+};
+const strVal=(value:unknown):string|undefined=>(typeof value==='string'&&value?value:undefined);
 const sessions=new Map<string,Partial<ReturnSettings>>();
 const listeners=new Set<()=>void>();
 let revision=0;
@@ -11,7 +18,7 @@ const snapshot=()=>revision;
 const publish=()=>{revision++;listeners.forEach(listener=>listener());};
 
 /** Per-chart edits survive navigation while explicit saved values beat global defaults. */
-export function useReturnSettingsSession(chart:any,params:Record<string,any>={}):ReturnSettings & {edited:Partial<ReturnSettings>}{
+export function useReturnSettingsSession(chart:ReturnSettingsChart,params:ReturnSettingsParams={}):ReturnSettings & {edited:Partial<ReturnSettings>}{
  useSyncExternalStore(subscribe,snapshot,()=>0);
  const source=chart?`${String(chart.id??chart.name??'')}|${sourceSignature(chart)}`:'';
  useEffect(()=>{
@@ -32,8 +39,8 @@ export function useReturnSettingsSession(chart:any,params:Record<string,any>={})
  },[source]);
  const current=sessions.get(source);
  return {
-  solarReturnVariant:current?.solarReturnVariant??params.solarReturnVariant??params.options?.solarReturnVariant??classicalGlobalValue('solarReturnVariant'),
-  returnLatitudeMode:current?.returnLatitudeMode??params.returnLatitudeMode??params.options?.returnLatitudeMode??classicalGlobalValue('returnLatitudeMode'),
+  solarReturnVariant:current?.solarReturnVariant??strVal(params.solarReturnVariant)??strVal(params.options?.solarReturnVariant)??String(classicalGlobalValue('solarReturnVariant')),
+  returnLatitudeMode:current?.returnLatitudeMode??strVal(params.returnLatitudeMode)??strVal(params.options?.returnLatitudeMode)??String(classicalGlobalValue('returnLatitudeMode')),
   edited:current??{}
  };
 }

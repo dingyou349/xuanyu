@@ -1,11 +1,11 @@
 Set-StrictMode -Version Latest
 
-function New-HorosaHandoff {
+function New-XuanyuHandoff {
     # The caller retains these handles until it has saved the process identity
     # and confirmed readiness. If it dies earlier, the supervisor observes the
     # original caller's process handle and tears down the pending job.
     $token = [guid]::NewGuid().ToString('N')
-    $prefix = 'Global\HorosaOwned-' + $token
+    $prefix = 'Global\XuanyuOwned-' + $token
     $commit = [Threading.EventWaitHandle]::new($false, [Threading.EventResetMode]::ManualReset, ($prefix + '-commit'))
     try {
         $accepted = [Threading.EventWaitHandle]::new($false, [Threading.EventResetMode]::ManualReset, ($prefix + '-accepted'))
@@ -27,13 +27,13 @@ function New-HorosaHandoff {
     } finally { $parent.Dispose() }
 }
 
-function Get-HorosaHandoffArguments {
+function Get-XuanyuHandoffArguments {
     param($Handoff)
     return @('--handoff', [string]$Handoff.parentId, [string]$Handoff.parentStarted,
              [string]$Handoff.commitName, [string]$Handoff.acceptedName, '--stop-signal', [string]$Handoff.stopName)
 }
 
-function Complete-HorosaHandoff {
+function Complete-XuanyuHandoff {
     param($Handoff)
     if (-not $Handoff.commit.Set()) { throw 'Could not commit service ownership.' }
     if (-not $Handoff.accepted.WaitOne([TimeSpan]::FromSeconds(10))) {
@@ -41,7 +41,7 @@ function Complete-HorosaHandoff {
     }
 }
 
-function Close-HorosaHandoff {
+function Close-XuanyuHandoff {
     param($Handoff)
     if ($Handoff) {
         $Handoff.commit.Dispose()
@@ -50,9 +50,9 @@ function Close-HorosaHandoff {
     }
 }
 
-function Stop-HorosaSupervisor {
+function Stop-XuanyuSupervisor {
     param([Diagnostics.Process]$Process, [string]$SignalName)
-    if ($SignalName -notmatch '^Global\\HorosaOwned-[0-9a-f]{32}-stop$') { throw 'Invalid supervisor stop signal.' }
+    if ($SignalName -notmatch '^Global\\XuanyuOwned-[0-9a-f]{32}-stop$') { throw 'Invalid supervisor stop signal.' }
     try { $signal = [Threading.EventWaitHandle]::OpenExisting($SignalName) }
     catch {
         $Process.Refresh()
@@ -66,7 +66,7 @@ function Stop-HorosaSupervisor {
     } finally { $signal.Dispose() }
 }
 
-function Wait-HorosaPortsReleased {
+function Wait-XuanyuPortsReleased {
     param([int[]]$Ports, [int]$TimeoutSeconds=5)
     $deadline = [datetime]::UtcNow.AddSeconds($TimeoutSeconds)
     foreach ($port in $Ports) {

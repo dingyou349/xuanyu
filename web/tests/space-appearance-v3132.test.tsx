@@ -3,7 +3,18 @@ import * as THREE from "three";
 import { beforeEach, describe, expect, it } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { SpaceDisplayControls } from "../src/renderers/space/SpaceDisplayControls";
-import { applySpaceAppearance, defaultSpaceAppearance, readSpaceAppearance, resizeSpaceCamera, SPACE_APPEARANCE_KEY, updateSpaceAppearance, useSpaceAppearance } from "../src/renderers/space/spaceAppearance";
+import {
+  applySpaceAppearance,
+  defaultSpaceAppearance,
+  readSpaceAppearance,
+  resetSpaceAppearanceColors,
+  resizeSpaceCamera,
+  resolveEffectiveSpaceAppearance,
+  resolveSpacePalette,
+  SPACE_APPEARANCE_KEY,
+  updateSpaceAppearance,
+  useSpaceAppearance,
+} from "../src/renderers/space/spaceAppearance";
 
 beforeEach(() => localStorage.removeItem(SPACE_APPEARANCE_KEY));
 
@@ -95,5 +106,27 @@ describe("三维天球显示设置", () => {
     expect(fov).toHaveValue("70");
     fireEvent.change(screen.getByLabelText("星盘背景"), { target: { value: "#123456" } });
     expect(screen.getByLabelText("星盘背景")).toHaveValue("#123456");
+  });
+
+  it("按墨韵与素笺主题映射默认天空配色，并保留用户显式覆盖与复位能力", () => {
+    const ink = resolveSpacePalette(defaultSpaceAppearance, "ink");
+    const paper = resolveSpacePalette(defaultSpaceAppearance, "paper");
+    expect(ink).toMatchObject({ background: "#080B12", gridColor: "#4A5263", textColor: "#F3EEE6" });
+    expect(paper).toMatchObject({ background: "#EFECE4", gridColor: "#7C7468", textColor: "#182320" });
+
+    const custom = { ...defaultSpaceAppearance, background: "#112233", fov: 62 };
+    expect(resolveEffectiveSpaceAppearance(custom, "paper")).toMatchObject({
+      background: "#112233",
+      gridColor: "#7C7468",
+      textColor: "#182320",
+    });
+
+    updateSpaceAppearance(() => custom);
+    resetSpaceAppearanceColors();
+    expect(readSpaceAppearance()).toMatchObject({
+      background: defaultSpaceAppearance.background,
+      gridColor: defaultSpaceAppearance.gridColor,
+      fov: 62,
+    });
   });
 });

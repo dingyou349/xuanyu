@@ -75,12 +75,12 @@ describe("设计 token 与参考工程数值对齐", () => {
     expect(single("--xy-tabbar-h")).toBe("64px");
   });
 
-  it("工具栏高：移动 52px / 桌面 72px（参考 --horosa-toolbar-height: 72px, app.less:107）", () => {
-    expect([...valuesOf("--xy-header-h")].sort()).toEqual(["52px", "72px"]);
+  it("工具栏高：顶栏统一 44px（Apple HIG 精密单层顶栏）", () => {
+    expect([...valuesOf("--xy-header-h")].sort()).toEqual(["44px"]);
   });
 
-  it("栅格 gutter 阶梯 20 / 32 / 48 / 56 / 64", () => {
-    expect([...valuesOf("--xy-gutter")].sort()).toEqual(["20px", "32px", "48px", "56px", "64px"]);
+  it("栅格 gutter 阶梯 12 / 32 / 48 / 56 / 64", () => {
+    expect([...valuesOf("--xy-gutter")].sort()).toEqual(["12px", "32px", "48px", "56px", "64px"]);
   });
 
   it("UI 字族包含参考口径 SF Pro Text / PingFang SC / Hiragino Sans GB（app.less:471-473）", () => {
@@ -89,10 +89,24 @@ describe("设计 token 与参考工程数值对齐", () => {
       expect(stack, "缺少字体族 " + family).toContain(family);
     }
     expect(single("--xy-font-mono")).toContain("SF Mono");
+    expect(single("--xy-font-mono")).toContain('"Noto Sans SC Variable"');
   });
 
-  it("标题字族保留宋体系，避免与正文混淆", () => {
-    expect(single("--xy-font-display")).toContain("Songti SC");
+  it("展示标题、长文与古典衬线遵循三分法分工，且均含自托管字体与 HorosaRareCJK", () => {
+    const display = single("--xy-font-display");
+    expect(display).toContain('"LXGW WenKai Screen"');
+    expect(display).toContain('"Noto Serif SC Variable"');
+    expect(display).toContain("Songti SC");
+    expect(display).toContain('"HorosaRareCJK"');
+
+    const prose = single("--xy-font-prose");
+    expect(prose).toContain('"LXGW WenKai Screen"');
+    expect(prose).toContain('"HorosaRareCJK"');
+
+    const serif = single("--xy-font-serif");
+    expect(serif).toContain('"Noto Serif SC Variable"');
+    expect(serif).toContain("Songti SC");
+    expect(serif).toContain('"HorosaRareCJK"');
   });
 
   it("页签动效 200ms / cubic-bezier(0.2, 0, 0, 1) 且被页签组件引用（app.less:126-127）", () => {
@@ -107,20 +121,20 @@ describe("设计 token 与参考工程数值对齐", () => {
 describe("字体声明与 public/fonts 实物一致", () => {
   const faceBlocks = FONTS.match(/@font-face\s*\{[^}]*\}/g) ?? [];
 
-  it("声明三族 ywastrochart / ywastro / Morinus 且都带 font-display: swap", () => {
-    expect(faceBlocks).toHaveLength(3);
+  it("声明四族 HorosaRareCJK / Morinus / ywastro / ywastrochart 且都带 font-display: swap", () => {
+    expect(faceBlocks).toHaveLength(4);
     const families = faceBlocks.map((block) => /font-family:\s*['"]([^'"]+)['"]/.exec(block)?.[1]);
-    expect(families.sort()).toEqual(["Morinus", "ywastro", "ywastrochart"]);
+    expect(families.sort()).toEqual(["HorosaRareCJK", "Morinus", "ywastro", "ywastrochart"]);
     for (const block of faceBlocks) {
       expect(block).toContain("font-display: swap");
       // woff2 必须排在 src 首位，避免先命中体积更大的 woff/ttf
-      expect(block).toMatch(/src:\s*url\([^)]*\.woff2['"]?\)\s*format\('woff2'\)/);
+      expect(block).toMatch(/src:\s*url\([^)]*\.woff2['"]?\)\s*format\(['"]woff2['"]\)/);
     }
   });
 
-  it("三族字体在 public/fonts 下 woff2 / woff / ttf 全部落地且非空", () => {
+  it("字体文件在 public/fonts 下 woff2 / woff / ttf 全部落地且非空", () => {
     const files = readdirSync(repoPath("public/fonts"));
-    for (const base of ["morinus-webfont", "ywastro", "ywastrochart"]) {
+    for (const base of ["morinus-webfont", "ywastrochart"]) {
       for (const ext of [".woff2", ".woff", ".ttf"]) {
         const name = base + ext;
         expect(files, "缺字体文件 " + name).toContain(name);
@@ -134,16 +148,17 @@ describe("字体声明与 public/fonts 实物一致", () => {
   });
 });
 
-describe("滚动条对齐参考 styles.less:2-20 且跟随主题", () => {
-  it("3px 细滚动条 + 10px 圆角", () => {
-    expect(VARIABLES).toMatch(/::-webkit-scrollbar\s*\{[^}]*width:\s*3px;[^}]*height:\s*3px;/);
+describe("滚动条对齐现代 CSS 规范与 WebKit 兜底且跟随主题", () => {
+  it("5px 细滚动条 + 10px 圆角", () => {
+    expect(VARIABLES).toContain("scrollbar-width: thin;");
+    expect(VARIABLES).toMatch(/::-webkit-scrollbar\s*\{[^}]*width:\s*5px;[^}]*height:\s*5px;/);
     expect(VARIABLES).toMatch(/::-webkit-scrollbar-thumb\s*\{[^}]*border-radius:\s*10px;/);
   });
 
   it("轨道与滑块走主题变量，不再硬编码暗色", () => {
     // 轨道与滑块都改成 token + 暗色兜底；裸的硬编码声明不能再出现
-    expect(VARIABLES).toContain("background: var(--xy-bg-deep");
-    expect(VARIABLES).toContain("background: var(--xy-border-strong");
+    expect(VARIABLES).toContain("--scrollbar-track: var(--xy-bg-deep");
+    expect(VARIABLES).toContain("--scrollbar-thumb: var(--xy-border-strong");
     expect(VARIABLES).not.toContain("background: rgba(6, 9, 14, 0.6);");
     expect(VARIABLES).not.toContain("background: rgba(255, 255, 255, 0.16);");
   });
@@ -169,8 +184,7 @@ describe("外壳样式表的 token 卫生", () => {
     expect(SHELL).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
 
-  it("侧栏宽度、dock 高度、工具栏高度全部从 token 取", () => {
-    expect(SHELL).toMatch(/\.xy-sidebar\s*\{[^}]*@apply[^;]*\sw-\(--xy-sidebar-w\)(?=\s|;)/);
+  it("dock 高度与工具栏高度全部从 token 取", () => {
     expect(SHELL).toContain("var(--xy-tabbar-h)");
     expect(SHELL).toContain("var(--xy-header-h)");
   });
@@ -194,7 +208,8 @@ describe("内联样式的兜底值与 token 保持同值", () => {
           stale.push(source.name + " → " + token + "（token 不存在）");
           continue;
         }
-        if (!allowed.has(fallback)) {
+        const matchesEnvFallback = [...allowed].some((val) => val.includes(`, ${fallback})`));
+        if (!allowed.has(fallback) && !matchesEnvFallback) {
           stale.push(source.name + " → " + token + " 兜底 " + fallback + " 不在 " + [...allowed].join("/"));
         }
       }

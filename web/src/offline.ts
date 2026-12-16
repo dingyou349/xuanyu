@@ -1,5 +1,5 @@
-import { calculationCacheName } from "./platform/browserCalculationAssets";
-import { WEB_RELEASE_QUERY, webReleaseStamp } from "./platform/webRelease";
+import { calculationCacheName } from "./platform/browserCalculationAssets.ts";
+import { WEB_RELEASE_QUERY, webReleaseStamp } from "./platform/webRelease.ts";
 
 /** Exact same-origin shell/asset allowlist: no API or arbitrary response caching. */
 export function isShellRequest(
@@ -32,7 +32,8 @@ const root = self.registration.scope;
 const files = ${JSON.stringify(assets)}.map(path => new URL(path, root).href);
 const legacyEngineFiles = ${JSON.stringify(legacyEngineFiles)}.map(path => new URL(path, root).href);
 const shell = new URL("index.html", root).href;
-const prefix = "horosa-shell-" + encodeURIComponent(new URL(root).pathname) + "-";
+const prefix = "xuanyu-shell-" + encodeURIComponent(new URL(root).pathname) + "-";
+const legacyPrefix = "horosa-shell-" + encodeURIComponent(new URL(root).pathname) + "-";
 const cacheName = prefix + ${JSON.stringify(id)};
 const engineCacheName = (${calculationCacheName.toString()})(root);
 const eligible = ${isShellRequest.toString()};
@@ -75,8 +76,11 @@ async function retirePreviousShells(previousShells) {
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     // The last hyphen separates the encoded scope from the shell build hash.
-    const previous = (await caches.keys()).filter(name =>
-      name !== cacheName && name.slice(0, name.lastIndexOf("-") + 1) === prefix);
+    const previous = (await caches.keys()).filter(name => {
+      if (name === cacheName) return false;
+      const base = name.slice(0, name.lastIndexOf("-") + 1);
+      return base === prefix || base === legacyPrefix;
+    });
     if (!previous.length) return;
     const retire = () => retirePreviousShells(previous);
     const locks = self.navigator?.locks;
@@ -87,7 +91,7 @@ self.addEventListener("activate", event => {
 });
 const identified = new Map();
 self.addEventListener("message", event => {
-  if (event.data?.type !== "horosa-shell-client") return;
+  if (event.data?.type !== "xuanyu-shell-client") return;
   event.waitUntil((async () => {
     const source = event.source;
     if (!source || typeof source.id !== "string") return;
@@ -101,7 +105,7 @@ self.addEventListener("message", event => {
     const controlled = new Set((await self.clients.matchAll({type: "window"})).map(client => client.id));
     const uncontrolled = all.filter(client => !controlled.has(client.id));
     for (const client of uncontrolled) {
-      if (!identified.has(client.id)) client.postMessage({type: "horosa-shell-identify"});
+      if (!identified.has(client.id)) client.postMessage({type: "xuanyu-shell-identify"});
     }
     if (uncontrolled.length && uncontrolled.every(client => identified.get(client.id) === true)) {
       identified.clear();
@@ -162,10 +166,10 @@ export async function registerOfflineShell(
   }
   if (
     [
-      "HorosaNative",
-      "HorosaBridge",
-      "HOROSA_NATIVE_DEBUG",
-      "HOROSA_API_BASE_URL",
+      "XuanyuNative",
+      "XuanyuBridge",
+      "XUANYU_NATIVE_DEBUG",
+      "XUANYU_API_BASE_URL",
     ].some((flag) => flag in native)
   )
     return;
@@ -182,11 +186,11 @@ export async function registerOfflineShell(
     // older page was open and later leaves; no page reload is needed.
     const identify = () => {
       void worker.ready.then(registration => {
-        registration.active?.postMessage({type: "horosa-shell-client", resources});
+        registration.active?.postMessage({type: "xuanyu-shell-client", resources});
       }).catch(() => {});
     };
     const onMessage = (event: MessageEvent) => {
-      if (event.data?.type === "horosa-shell-identify") identify();
+      if (event.data?.type === "xuanyu-shell-identify") identify();
     };
     const timer = window.setInterval(identify, 10000);
     const cleanup = () => {

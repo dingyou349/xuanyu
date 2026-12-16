@@ -9,7 +9,7 @@
 // 用法：
 //   node scripts/ci/verify-all.mjs                    # 默认档（几分钟；慢门 SKIP）
 //   node scripts/ci/verify-all.mjs --slow             # 加跑 cargo 金标/结论断言（约 +10min）
-//   node scripts/ci/verify-all.mjs --only=technique-dod,renderer-dod
+//   node scripts/ci/verify-all.mjs --only=technique-invariants,ui-unification
 //   node scripts/ci/verify-all.mjs --json=.artifacts/verify-all.json
 //   node scripts/ci/verify-all.mjs --help             # 列出门禁
 //
@@ -116,39 +116,6 @@ function cargoBin() {
   return CARGO_CACHE;
 }
 
-// ── 副作用护栏 ──────────────────────────────────────────────────────────────
-// 有两条门禁的 --check 仍然会重写自己的 .artifacts 产物（内部逻辑如此，本脚本不改它），
-// 而 alignment-scorecard 会把 technique-dod / renderer-dod 产物的 generatedAt 原文
-// 渲染进记分卡再逐字符比对 —— 谁先跑谁把对方弄红。做法：跑前快照、跑后按字节（含
-// mtime）还原，让「--check」对外真的只读，顺序不再互相污染。
-const SIDE_EFFECTS = {
-  'technique-dod': ['.artifacts/technique-dod.json'],
-  'renderer-dod': ['.artifacts/renderer-dod.json'],
-};
-
-function snapshot(rels) {
-  return rels.map((rel) => {
-    const abs = path.join(ROOT, rel);
-    try {
-      const st = fs.statSync(abs);
-      return { rel, abs, buf: fs.readFileSync(abs), atime: st.atime, mtime: st.mtime, existed: true };
-    } catch {
-      return { rel, abs, buf: null, existed: false };
-    }
-  });
-}
-
-function restore(snaps) {
-  const touched = [];
-  for (const s of snaps) {
-    if (!s.existed) { if (fs.existsSync(s.abs)) { fs.rmSync(s.abs); touched.push(s.rel + '(removed)'); } continue; }
-    fs.writeFileSync(s.abs, s.buf);
-    fs.utimesSync(s.abs, s.atime, s.mtime);
-    touched.push(s.rel);
-  }
-  return touched;
-}
-
 // ── 门禁清单（顺序即汇报顺序） ──────────────────────────────────────────────
 // kind: static（纯静态）/ external（仓外东西：参考工程、JDK+mvn、运行中的栈）
 // timeoutMs：宁可超时判 FAIL，也不要把「一条命令」挂死在这里。
@@ -196,22 +163,9 @@ const GATES = [
     cmd: [NODE, 'scripts/audit/schema-parity.mjs', '--check'],
   },
   {
-    name: 'technique-dod', kind: 'static', timeoutMs: 180000,
-    desc: '技法 DoD 看板 7 条 frozen 门 + 文档未手改',
-    cmd: [NODE, 'scripts/audit/technique-dod.mjs', '--check'],
-  },
-  {
-    name: 'renderer-dod', kind: 'static', timeoutMs: 180000,
-    desc: '渲染层 DoD 看板 8 条 frozen 门（参考树缺失时脚本自己 SKIP）',
-    cmd: [NODE, 'scripts/audit/renderer-dod.mjs', '--check'],
-    skipWhen: (stdout) => (/SKIPPED（参考工程不存在/.test(stdout)
-      ? '参考工程不在本机（SKIP 非绿）；用 RENDERER_DOD_REF_ROOT 指向参考 astrostudyui/src'
-      : null),
-  },
-  {
-    name: 'alignment-scorecard', kind: 'static', timeoutMs: 180000,
-    desc: '对齐记分卡 40 kind × 9 面逐字符重渲染一致',
-    cmd: [NODE, 'scripts/audit/alignment-scorecard.mjs', '--check'],
+    name: 'technique-invariants', kind: 'static', timeoutMs: 120000,
+    desc: '40 kind 契约/分派/金标/测试/结论断言/D类SHA与前端降级卫生实时不变量校验',
+    cmd: [NODE, 'scripts/audit/check-technique-invariants.mjs'],
   },
   {
     name: 'ui-unification', kind: 'static', timeoutMs: 120000,
@@ -222,6 +176,21 @@ const GATES = [
     name: 'ui-sharing', kind: 'static', timeoutMs: 60000,
     desc: '共享前端依赖方向、增量 UI 候选与公共断点',
     cmd: [NODE, 'scripts/audit/check-ui-sharing.mjs'],
+  },
+  {
+    name: 'go-arch', kind: 'static', timeoutMs: 60000,
+    desc: 'backend/cloud-go 单文件体积（<=450行）与隔离测试库守卫',
+    cmd: [NODE, 'scripts/audit/check-go-architecture.mjs'],
+  },
+  {
+    name: 'unused-code', kind: 'static', timeoutMs: 120000,
+    desc: 'JS/TS 工作区未引用文件、未使用依赖与死导出零容忍检查（Knip）',
+    cmd: [NODE, 'scripts/audit/check-unused.mjs'],
+  },
+  {
+    name: 'public-assets', kind: 'static', timeoutMs: 60000,
+    desc: '前端静态资产卫生与仓库防回流检查（astrodata 污染、死资源、重复字体与禁入库目录）',
+    cmd: [NODE, 'scripts/audit/check-public-assets.mjs'],
   },
   {
     name: 'd-run', kind: 'external', timeoutMs: 240000,
@@ -285,7 +254,6 @@ async function execGate(gate) {
   }
   if (!cmdArr[0]) return row('SKIP', '解释器缺失（SKIP 非绿）');
 
-  const guard = SIDE_EFFECTS[gate.name] ? snapshot(SIDE_EFFECTS[gate.name]) : null;
   const spawnOnce = () => spawnSync(cmdArr[0], cmdArr.slice(1), {
     cwd: ROOT,
     encoding: 'utf8',
@@ -301,7 +269,6 @@ async function execGate(gate) {
     retried = true;
     res = spawnOnce();
   }
-  if (guard) restore(guard);
   const seconds = (Date.now() - started) / 1000;
   const stdout = res.stdout || '';
   const stderr = res.stderr || '';
@@ -327,7 +294,7 @@ async function execGate(gate) {
     return row('PASS', (retried ? '（LNK1104 重试 1 次后通过）' : '') + (ok || ''), { tail });
   }
 
-  // 门禁自己的 FAIL 文案有时走 stderr（例：alignment-scorecard 用 console.error），两边都看
+  // 门禁自己的 FAIL 文案有时走 stderr（例：部分门禁脚本用 console.error），两边都看
   const reason = firstMatch(stdout + '\n' + stderr, /^FAIL (.{0,90})$/m)
     || firstMatch(stderr, /^\s*\^?\s*(?:SyntaxError|Error): (.{0,90})$/m)
     || firstMatch(stderr, /(?:CHECK FAIL|Error|error)[:：]\s*(.{0,90})/m)

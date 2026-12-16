@@ -11,12 +11,13 @@ import { detailSettings, notifyChartDetailSettingsChanged } from '../src/rendere
 import { v315DerivedSnapshotExpected } from './support/westernSnapshotReference';
 // @ts-expect-error shared reference module has no declarations
 import { persistEgyptSchool } from '../src/renderers/astroEgypt/egyptianSchools';
+import { resetStudioPreferencesForTest } from '../src/hooks/useStudioPreferences';
 
 const { native, universal, inspected } = vi.hoisted(() => ({ native: vi.fn(), universal: vi.fn(), inspected: vi.fn() }));
 vi.mock('../src/direction/astroPredictiveNativeRpc', () => ({ invokeAstroPredictiveNative: native }));
 vi.mock('../src/platform/tauriBridge', () => ({ invokeUniversalBackendRpc: universal, isTauri: () => false }));
-vi.mock('../src/renderers/AstroWheel', () => ({ AstroWheel: () => <div>重置轮盘</div> }));
-vi.mock('../src/renderers/AstroInfoDeck', () => ({ AstroInfoDeck: ({ chartData }: any) => { inspected(chartData); return <div>重置资料</div>; } }));
+vi.mock('../src/renderers/astro/AstroWheel', () => ({ AstroWheel: () => <div>重置轮盘</div> }));
+vi.mock('../src/renderers/astro/AstroInfoDeck', () => ({ AstroInfoDeck: ({ chartData }: any) => { inspected(chartData); return <div>重置资料</div>; } }));
 vi.mock('../src/components/workbench/ResponsiveWorkbench', () => ({ ResponsiveWorkbench: ({ desktopContent }: any) => <div>{desktopContent}</div> }));
 vi.mock('../src/components/CityPickerModal', () => ({ CityPickerModal: ({ onConfirm }: any) => <button onClick={() => onConfirm({ latitude: 51.5, longitude: -7 / 60, city: '伦敦' })}>选择伦敦</button> }));
 
@@ -28,14 +29,16 @@ function panel() {
 }
 async function openLondon() {
   const view = render(panel());
-  fireEvent.click(screen.getByRole('button', { name: /出生地/ }));
+  fireEvent.click(screen.getAllByRole('button', { name: /出生地/ })[0]);
   fireEvent.click(screen.getByRole('button', { name: '选择伦敦' }));
   active = true; view.rerender(panel());
   await screen.findByText('重置轮盘');
+  const deckTab = screen.queryByRole('tab', { name: '完整古典盘面' });
+  if (deckTab) fireEvent.click(deckTab);
   return view;
 }
 beforeEach(() => {
-  active = false; visible = true; localStorage.clear(); __resetTechniqueSnapshots(); vi.clearAllMocks();
+  active = false; visible = true; localStorage.clear(); resetStudioPreferencesForTest({ auxiliary: { mode: 'pro', pinned: true } }); __resetTechniqueSnapshots(); vi.clearAllMocks();
   native.mockImplementation(async (_endpoint, { method, params }) => method === 'relocation' ? structuredClone(item.result)
     : params.detailTable === 'perfections' ? { perfections: structuredClone(item.details.perfections) } : structuredClone(item.details));
   universal.mockResolvedValue({ ResultCode: 0, Result: structuredClone(item.classical) });
@@ -52,7 +55,7 @@ describe('重置盘页面完整快照', () => {
     await waitFor(() => expect(finish).toBeTypeOf('function'));
     expect(resolveTechniqueSnapshotForChart('relocation', chart)).toBeNull();
     const detail = { module: 'relocation', sourceSignature: sourceSignature(chart), pending: [] as Promise<void>[] };
-    window.dispatchEvent(new CustomEvent('horosa:prepare-module-snapshot', { detail }));
+    window.dispatchEvent(new CustomEvent('xuanyu:prepare-module-snapshot', { detail }));
     expect(detail.pending).toHaveLength(1);
     let prepared = false;
     const pending = Promise.all(detail.pending).then(() => { prepared = true; });
@@ -86,7 +89,7 @@ describe('重置盘页面完整快照', () => {
     const view = render(panel());
     expect(native).not.toHaveBeenCalled();
     active = false; visible = true; view.rerender(panel());
-    fireEvent.click(screen.getByRole('button', { name: /出生地/ }));
+    fireEvent.click(screen.getAllByRole('button', { name: /出生地/ })[0]);
     fireEvent.click(screen.getByRole('button', { name: '选择伦敦' }));
     const normal = native.getMockImplementation()!;
     let finish!: (value: unknown) => void;
@@ -106,7 +109,7 @@ describe('重置盘页面完整快照', () => {
     await openLondon();
     await waitFor(() => expect(resolveTechniqueSnapshotForChart('relocation', chart)).not.toBeNull());
     const calls = native.mock.calls.filter(([, request]) => request.method === 'relocation').length;
-    act(() => { persistEgyptSchool({ decanNaming: 'coptic' }); window.dispatchEvent(new Event('horosa:egypt-school-changed')); });
+    act(() => { persistEgyptSchool({ decanNaming: 'coptic' }); window.dispatchEvent(new Event('xuanyu:egypt-school-changed')); });
     expect(resolveTechniqueSnapshotForChart('relocation', chart)).toBeNull();
     await waitFor(() => expect(resolveTechniqueSnapshotForChart('relocation', chart)?.content).toContain('旬名录传统=科普特-希腊名'));
     expect(native.mock.calls.filter(([, request]) => request.method === 'relocation')).toHaveLength(calls);

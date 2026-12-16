@@ -1,0 +1,53 @@
+@reference "tailwindcss";
+@layer components {
+
+.taixuan-note { @apply mt-2 text-xs leading-relaxed; color: var(--xy-text-secondary); }
+.taixuan-workspace .wangji-actions { @apply mt-2; }
+.taixuan-meta .wangji-ganzhi > div { @apply grid-cols-4; }
+.taixuan-main-grid {
+  @apply grid min-w-0 items-start gap-2;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+}
+.taixuan-symbol-card, .taixuan-text-card {
+  @apply grid min-w-0 content-start gap-2 rounded-(--xy-radius-md) border p-3;
+  border-color: var(--xy-border);
+  background: var(--xy-surface-raised);
+}
+.taixuan-symbol-card { background: color-mix(in srgb, var(--xy-accent) 8%, var(--xy-surface-raised)); }
+.taixuan-symbol-head { @apply flex flex-wrap items-baseline gap-x-2 gap-y-1; }
+.taixuan-symbol-head span, .taixuan-line-text > span { color: var(--xy-text-secondary); font-size: var(--xy-text-xs); }
+.taixuan-symbol-head strong {
+  @apply tabular-nums leading-none;
+  font-size: clamp(1.6rem, 7cqi, 3.2rem);
+  color: var(--xy-accent);
+}
+.taixuan-symbol-head b { font: 700 var(--xy-text-lg) var(--xy-font-display); }
+.taixuan-line {
+  @apply grid min-w-0 items-center gap-2 border-t py-1.5;
+  grid-template-columns: max-content minmax(0, 1fr);
+  border-color: var(--xy-border);
+  font-size: var(--xy-text-sm);
+}
+.taixuan-line > span:first-child { color: var(--xy-text-secondary); }
+.taixuan-line > strong { @apply text-right wrap-anywhere; }
+.taixuan-stroke {
+  @apply flex w-full justify-self-end;
+  max-inline-size: 10rem;
+  gap: 11%;
+  color: var(--xy-accent);
+}
+.taixuan-stroke > i {
+  @apply flex-1 rounded-full;
+  block-size: clamp(0.3rem, 1.25cqi, 0.55rem);
+  background: currentColor;
+}
+.taixuan-text-card { @apply wrap-anywhere text-sm leading-relaxed; }
+.taixuan-text-card > h3 { @apply m-0 text-xs font-semibold; color: var(--xy-accent); }
+.taixuan-line-text { @apply border-t pt-1.5; border-color: var(--xy-border); }
+.taixuan-line-text p, .taixuan-fulltext p { @apply m-0 whitespace-pre-wrap leading-relaxed; }
+
+@container mantic-chart (max-width: 390px) {
+  .taixuan-main-grid { @apply grid-cols-1; }
+  .taixuan-meta { @apply grid-cols-2; }
+}
+}

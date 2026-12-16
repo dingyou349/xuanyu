@@ -17,7 +17,6 @@ describe("Technique Icons Vector Design & Multi-Theme Color Adaptation", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
-    localStorage.clear();
   });
 
   it("TechniqueGlyph renders pure SVG elements without emoji font dependencies for key techniques", () => {
@@ -91,9 +90,20 @@ describe("Technique Icons Vector Design & Multi-Theme Color Adaptation", () => {
       return Response.json({ coreConfigured: true });
     });
 
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("min-width: 1024px"),
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
     render(<App />);
+    fireEvent.click(await screen.findByRole("tab", { name: "浑天观象" }));
     await waitFor(() => {
-      expect(screen.getByRole("region", { name: "我的常用" }).querySelector("svg")).toBeTruthy();
+      expect(screen.getByRole("navigation", { name: "核心排盘技法" }).querySelector("svg")).toBeTruthy();
     });
   });
 });

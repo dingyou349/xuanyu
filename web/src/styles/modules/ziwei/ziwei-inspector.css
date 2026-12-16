@@ -1,0 +1,218 @@
+@reference "tailwindcss";
+@layer components {
+
+/* 紫微右侧判读舱壳层、悬浮读星气泡、停靠读星卡与专业宫位详表（ZiWeiSideDock + Popover + InspectorCard） */
+
+.ziwei-reading-deck { height: 100%; min-height: 0; overflow: hidden; }
+
+.ziwei-plain-deck,
+.ziwei-pro-deck,
+.ziwei-deck-tabs,
+.ziwei-pro-tabs,
+.xuanyu-ziwei-tabs-container {
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ziwei-deck-tabs,
+.ziwei-pro-tabs { flex: 1 1 0; }
+.xuanyu-ziwei-nav-tabs { @apply flex items-center shrink-0; }
+.ziwei-nav-tab-btn { flex: 1; white-space: nowrap; text-align: center; }
+.xuanyu-ziwei-tab-content { flex: 1; min-height: 0; width: 100%; }
+
+.ziwei-deck-tablist-wrap {
+  flex: 0 0 auto;
+  padding: 8px 10px 4px;
+  background: var(--xy-surface);
+}
+
+.ziwei-deck-tablist {
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.ziwei-deck-body-base { grid-area: 1 / 1; min-height: 0; height: 100%; overflow-y: auto; }
+.ziwei-deck-scroll { min-height: 0; height: 100%; overflow-y: auto; padding: 10px 12px 14px; }
+
+.ziwei-deck-inspector-layer {
+  grid-area: 1 / 1;
+  align-self: start;
+  min-height: 0;
+  max-height: 100%;
+  padding: 8px 10px 10px;
+  background: color-mix(in srgb, var(--xy-surface-raised) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--xy-border-strong);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--xy-bg-deep) 24%, transparent);
+  overflow-y: auto;
+}
+
+/* 悬浮星曜气泡（定位由 ZiWeiStarPopover inline style 提供） */
+.ziwei-star-hover-popover {
+  width: 310px;
+  max-width: min(300px, calc(100vw - 24px));
+  max-height: calc(100dvh - 28px);
+  border-radius: var(--xy-radius-lg);
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-border-strong);
+  box-shadow: var(--xy-shadow-sheet);
+  color: var(--xy-text);
+  display: flex;
+  flex-direction: column;
+  animation: ziweiPopoverFadeIn 0.16s ease-out;
+  box-sizing: border-box;
+}
+
+.ziwei-star-popover-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 14px;
+}
+
+@keyframes ziweiPopoverFadeIn {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.star-popover-header { display: flex; flex-direction: column; gap: 3px; padding-bottom: 7px; border-bottom: 1px solid var(--xy-border); }
+.star-popover-title-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.star-title-name { font-size: 16px; font-weight: 700; color: var(--xy-accent); letter-spacing: 0.5px; }
+.star-light-tag { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: var(--xy-radius-sm); background: var(--xy-surface-sunken); color: var(--xy-text-secondary); }
+.star-light-tag.is-bright { background: var(--xy-accent-soft); color: var(--xy-accent); border: 1px solid var(--xy-border-strong); }
+.star-light-tag.is-dim { background: color-mix(in srgb, var(--xy-danger) 14%, var(--xy-surface)); color: var(--xy-danger); border: 1px solid color-mix(in srgb, var(--xy-danger) 35%, var(--xy-border)); }
+.star-cat-pill { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: var(--xy-radius-codex); border: 1px solid currentColor; }
+:root[data-theme="paper"] .ziwei-star-hover-popover .star-cat-pill { --ziwei-star-category-fill: color-mix(in srgb, var(--star-tone) 8%, var(--xy-surface-raised)); }
+.star-house-context { font-size: 11.5px; color: var(--xy-text-muted); }
+.star-popover-meta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+.meta-pill { display: flex; align-items: center; gap: 5px; padding: 3px 6px; border-radius: var(--xy-radius-codex); background: var(--xy-surface-sunken); font-size: 11px; }
+.ziwei-star-hover-popover .meta-pill, .ziwei-star-hover-popover .meta-k { white-space: nowrap; }
+.meta-k { color: var(--xy-text-muted); }
+.meta-v { color: var(--xy-text-secondary); font-weight: 500; }
+.star-popover-bright-row { display: flex; align-items: baseline; gap: 4px; font-size: 11.5px; background: var(--xy-accent-soft); padding: 5px 8px; border-radius: var(--xy-radius-sm); border: 1px dashed var(--xy-border-strong); }
+.bright-prefix { font-weight: 600; color: var(--xy-accent); flex-shrink: 0; }
+.bright-text { color: var(--xy-text-secondary); line-height: 1.4; }
+.sihua-item-line { display: flex; align-items: flex-start; gap: 6px; font-size: 11px; background: var(--xy-surface-sunken); padding: 4px 6px; border-radius: var(--xy-radius-sm); }
+.sihua-pill-chip { font-size: 10.5px; font-weight: 700; padding: 1px 5px; border-radius: var(--xy-radius-sm); border: 1px solid; flex-shrink: 0; white-space: nowrap; }
+.sihua-desc-text { color: var(--xy-text-secondary); line-height: 1.35; }
+.star-popover-palace-section, .star-popover-nature-section { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; }
+.section-label { font-weight: 600; color: var(--xy-accent); }
+.section-content { margin: 0; color: var(--xy-text-secondary); line-height: 1.45; }
+.star-popover-quote { padding-top: 5px; border-top: 1px dashed var(--xy-border); color: var(--xy-text-muted); font-size: 10.5px; line-height: 1.4; font-style: italic; }
+
+/* 停靠叠层读星卡 */
+.ziwei-star-inspector { border-color: color-mix(in srgb, var(--xy-accent) 46%, var(--xy-border)); }
+.ziwei-star-inspector.is-main .xy-inspector-title { color: var(--ziwei-star-main); }
+.ziwei-star-inspector.is-assist .xy-inspector-title { color: var(--ziwei-star-assist); }
+.ziwei-star-inspector.is-evil .xy-inspector-title { color: var(--ziwei-star-evil); }
+.ziwei-star-inspector-light { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: var(--xy-radius-codex); background: var(--xy-surface-sunken); color: var(--xy-text-secondary); }
+.ziwei-star-inspector-light.is-bright { background: color-mix(in srgb, var(--ziwei-hua-lu) 16%, var(--xy-surface-raised)); color: var(--ziwei-hua-lu); }
+.ziwei-star-inspector-light.is-dim { background: color-mix(in srgb, var(--ziwei-hua-ji) 15%, var(--xy-surface-raised)); color: var(--ziwei-hua-ji); }
+.ziwei-star-inspector-cat { font-size: 11px; padding: 1px 7px; border-radius: var(--xy-radius-full); background: var(--xy-surface-sunken); border: 1px solid var(--xy-border); color: var(--xy-text-secondary); }
+.ziwei-star-inspector-loc { font-size: 11.5px; color: var(--xy-text-secondary); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.ziwei-star-inspector-merged { font-size: 10.5px; padding: 1px 6px; border-radius: var(--xy-radius-codex); background: var(--xy-surface-sunken); color: var(--xy-text-muted); }
+.ziwei-star-sihua-row { display: flex; align-items: baseline; gap: 6px; font-size: 11.5px; line-height: 1.45; }
+.ziwei-star-sihua-tag { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: var(--xy-radius-codex); background: var(--xy-accent-soft); color: var(--xy-accent); white-space: nowrap; }
+.ziwei-star-inspector-bright b, .ziwei-star-inspector-body b { color: var(--xy-text); }
+.ziwei-star-inspector-quote { margin: 0; padding: 5px 8px; border-left: 2px solid var(--xy-accent); background: var(--xy-surface-sunken); border-radius: 0 6px 6px 0; font-size: 11.5px; color: var(--xy-text-muted); }
+
+/* 专业模式 Sub-Tab 1: 宫位详表 (ZiWeiSideDock) */
+.ziwei-side-dock { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 16px; }
+.side-card { background: var(--xy-surface-raised); border: 1px solid var(--xy-border); border-radius: var(--xy-radius-md); padding: 12px 14px; }
+.side-card-header { @apply flex justify-between items-center; margin-bottom: 10px; border-bottom: 1px solid var(--xy-border); padding-bottom: 6px; }
+.side-card-header h5, .side-card-header h4 { margin: 0; font-size: 13px; font-weight: 700; color: var(--xy-text); }
+.reset-limit-btn { background: transparent; border: 1px solid var(--xy-border); border-radius: var(--xy-radius-codex); color: var(--xy-text-muted); font-size: 10px; padding: 2px 6px; cursor: pointer; }
+.limits-grid-cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.limit-cell-btn { @apply flex flex-col items-center; gap: 2px; background: var(--xy-surface); border: 1px solid var(--xy-border); border-radius: var(--xy-radius-sm); padding: 6px 4px; cursor: pointer; transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease; }
+.limit-cell-btn.active-limit { border-color: var(--xy-accent); background: var(--xy-accent-soft); }
+.limit-cell-btn .limit-age { font-size: 9px; color: var(--xy-text-muted); font-variant-numeric: tabular-nums; }
+.limit-cell-btn .limit-name { font-size: 11px; color: var(--xy-text); }
+.limit-cell-btn.active-limit .limit-name { color: var(--xy-accent); }
+
+.detail-title-group { display: flex; align-items: baseline; gap: 6px; }
+.badge-ganzi { font-size: 11px; color: var(--xy-accent); }
+.badge-nayin { font-size: 10px; color: var(--xy-text-muted); }
+.tag-gold, .tag-cyan { font-size: 9px; padding: 1px 6px; background: var(--xy-accent-soft); color: var(--xy-accent); border-radius: var(--xy-radius-sm); border: 1px solid var(--xy-border-strong); }
+.detail-stars-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.stars-category-section .cat-title { display: block; font-size: 10px; color: var(--xy-text-muted); margin-bottom: 4px; }
+
+.star-detail-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: var(--xy-radius-sm);
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border-strong);
+  font-family: inherit;
+}
+
+.star-detail-chip.is-clickable { cursor: pointer; transition: border-color 120ms ease, background-color 120ms ease; }
+.star-detail-chip.is-selected { border-color: var(--xy-accent); background: var(--xy-accent-soft); }
+.star-detail-chip.main { color: var(--ziwei-star-main); border-color: var(--xy-border-strong); }
+.star-detail-chip.assist { color: var(--ziwei-star-assist); }
+.star-detail-chip.evil { color: var(--ziwei-star-evil); }
+.star-detail-chip.minor-good { color: var(--ziwei-star-assist); border-color: var(--ziwei-palace-trine); }
+.star-detail-chip.minor-bad { color: var(--ziwei-star-evil); border-color: var(--ziwei-palace-opposite); }
+:root[data-theme="paper"] .star-detail-chip.small { color: var(--ziwei-star-small); }
+:root[data-theme="paper"] .star-detail-chip { border-color: color-mix(in srgb, currentColor 25%, var(--xy-border)); background: color-mix(in srgb, currentColor 6%, var(--xy-surface-raised)); }
+.hua-tag { font-size: 8.5px; padding: 0 3px; border-radius: var(--xy-radius-codex); font-weight: 700; }
+.empty-stars-text { font-size: 10px; color: var(--xy-text-muted); font-style: italic; }
+
+.palace-sihua-flight-preview { margin-bottom: 10px; padding-top: 8px; border-top: 1px solid var(--xy-hairline, var(--xy-border)); }
+.palace-sihua-flight-preview .preview-title, .sanhe-duigong-preview .preview-title { display: block; font-size: 10.5px; font-weight: 600; color: var(--xy-text-secondary); margin-bottom: 6px; }
+.flight-chips-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.flight-dest-chip { @apply flex flex-col items-center; gap: 2px; padding: 5px 3px; border-radius: var(--xy-radius-sm); border: 1px solid var(--xy-hairline, var(--xy-border)); background: var(--xy-surface); cursor: pointer; transition: border-color 140ms var(--xy-ease-snap, ease), background-color 140ms var(--xy-ease-snap, ease); }
+.flight-dest-chip:disabled { opacity: 0.45; cursor: default; }
+.flight-hua-dot { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: var(--xy-radius-codex); font-family: var(--xy-font-display); font-size: 9.5px; font-weight: 700; line-height: 1; }
+.flight-dest-chip strong { font-size: 11px; font-weight: 600; color: var(--xy-text); white-space: nowrap; }
+.flight-dest-chip small { font-size: 9px; color: var(--xy-text-muted); white-space: nowrap; }
+
+.preview-chips-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.aspect-chip { @apply flex flex-col items-center; gap: 1px; padding: 6px 4px; border-radius: var(--xy-radius-sm); cursor: pointer; background: var(--xy-surface); border: 1px solid var(--xy-border); transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease; }
+.aspect-chip.dui { border-color: var(--ziwei-palace-opposite, color-mix(in srgb, var(--xy-danger) 35%, transparent)); }
+.aspect-chip.san { border-color: var(--ziwei-palace-trine, color-mix(in srgb, var(--xy-info) 34%, transparent)); }
+.aspect-chip .rel { font-size: 8.5px; color: var(--xy-text-muted); }
+.aspect-chip strong { font-size: 11px; color: var(--xy-text); }
+.aspect-chip small { font-size: 8px; color: var(--xy-text-muted); }
+
+.ziwei-pro-palace-card { padding: 10px 11px; gap: 10px; }
+.ziwei-pro-palace-head { display: flex; flex-direction: column; gap: 7px; padding-bottom: 9px; border-bottom: 1px solid var(--xy-border); }
+.ziwei-step-mini-btn { height: 25px; min-height: 0; padding: 0 8px; border-radius: var(--xy-radius-sm); border: 1px solid var(--xy-border-strong); background: var(--xy-surface-raised); color: var(--xy-text-secondary); font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.ziwei-pro-palace-domain-text { font-size: 11.5px; color: var(--xy-text-secondary); }
+.ziwei-pro-ask-palace-btn { height: 24px; min-height: 0; padding: 0 9px; border-radius: var(--xy-radius-full); border: 1px solid color-mix(in srgb, var(--xy-accent) 42%, var(--xy-border)); background: var(--xy-accent-soft); color: var(--xy-accent); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.ziwei-pro-palace-quickstrip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.ziwei-pro-qpal-chip { height: 24px; min-height: 0; padding: 0 2px; border-radius: var(--xy-radius-sm); border: 1px solid var(--xy-border); background: var(--xy-surface-sunken); color: var(--xy-text-secondary); font-size: 11px; font-weight: 600; cursor: pointer; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ziwei-pro-qpal-chip.is-life { border-color: color-mix(in srgb, var(--xy-accent) 36%, var(--xy-border)); }
+.ziwei-pro-qpal-chip.is-active { background: var(--xy-accent); border-color: var(--xy-accent); color: var(--xy-accent-contrast); font-weight: 700; }
+.ziwei-pro-meta-sep { color: var(--xy-text-muted); }
+.ziwei-pro-house-index-bar { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: var(--xy-radius-sm); background: var(--xy-surface-sunken); font-size: 11.5px; color: var(--xy-text-secondary); }
+.ziwei-pro-house-index-bar strong { color: var(--xy-text); }
+
+@media (hover: hover) and (pointer: fine) {
+  .reset-limit-btn:hover { color: var(--xy-accent); border-color: var(--xy-border-strong); }
+  .limit-cell-btn:hover { border-color: var(--xy-border-strong); background: var(--xy-surface-sunken); }
+  .flight-dest-chip:hover:not(:disabled) { border-color: var(--xy-accent); background: var(--xy-accent-soft); }
+  .aspect-chip:hover { background: var(--xy-surface-sunken); border-color: var(--xy-border-strong); }
+  .star-detail-chip.is-clickable:hover { border-color: var(--xy-accent); }
+  .ziwei-step-mini-btn:hover { border-color: var(--xy-accent); color: var(--xy-accent); }
+  .ziwei-pro-ask-palace-btn:hover { background: color-mix(in srgb, var(--xy-accent) 18%, var(--xy-surface)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .limit-cell-btn,
+  .flight-dest-chip,
+  .aspect-chip,
+  .star-detail-chip.is-clickable { transition: none; }
+  .ziwei-star-hover-popover { animation: none; }
+}
+}

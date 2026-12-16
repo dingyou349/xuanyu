@@ -7,7 +7,7 @@ import {
 } from "./glyph/techniqueThemes";
 import { renderGlyphSvg } from "./glyph/GlyphSvgElements";
 
-export type { ThemeType, TechniqueThemedStyle };
+export type { ThemeType,  };
 export { getTechniqueThemedStyle, getTechniqueIconGradient };
 
 export interface TechniqueGlyphProps extends SVGProps<SVGSVGElement> {

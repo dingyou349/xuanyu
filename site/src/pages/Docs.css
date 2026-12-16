@@ -1,0 +1,424 @@
+/* 玄语官网使用指南与法律文档页样式（Apple Support / Apple Legal 风格） */
+@layer components {
+  /* =========================================================
+     Two-Column Documentation Layout & Sticky TOC
+     ========================================================= */
+
+  .doc-layout {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: clamp(40px, 6.5vw, 96px);
+    padding-top: clamp(36px, 4.5vw, 56px);
+    padding-bottom: clamp(72px, 9vw, 128px);
+    align-items: start;
+  }
+
+  .page-toc {
+    position: sticky;
+    top: calc(var(--site-header-h, 52px) + 28px);
+    max-height: calc(100dvh - var(--site-header-h, 52px) - 56px);
+    overflow-y: auto;
+    padding-left: 16px;
+    border-left: 1px solid var(--xy-border);
+    scrollbar-width: thin;
+  }
+
+  .page-toc__label {
+    margin-bottom: 12px;
+    padding-inline: 8px;
+    color: var(--xy-text-muted);
+    font-family: var(--site-font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .page-toc nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .page-toc a {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--xy-radius-md, 8px);
+    color: var(--xy-text-secondary);
+    font-size: 13.5px;
+    line-height: 1.45;
+    text-decoration: none;
+    transition:
+      color var(--xy-fast, 160ms) var(--xy-ease, ease),
+      background-color var(--xy-fast, 160ms) var(--xy-ease, ease);
+  }
+
+  .toc__index {
+    color: var(--xy-text-muted);
+    font-family: var(--site-font-mono);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    padding-top: 2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .page-toc a:hover {
+      background: color-mix(in oklab, var(--xy-text) 5%, transparent);
+      color: var(--xy-text);
+    }
+
+    .page-toc a:hover .toc__index {
+      color: var(--xy-accent);
+    }
+  }
+
+  .toc-mobile {
+    display: none;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-lg, 14px);
+    background: var(--xy-surface);
+  }
+
+  .toc-mobile summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    cursor: pointer;
+    color: var(--xy-text);
+    font-size: 14px;
+    font-weight: 500;
+    list-style: none;
+  }
+
+  .toc-mobile summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc-mobile summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid var(--xy-text-muted);
+    border-bottom: 1.5px solid var(--xy-text-muted);
+    transform: rotate(45deg);
+    transition: transform var(--xy-fast, 160ms) var(--xy-ease, ease);
+  }
+
+  .toc-mobile[open] summary::after {
+    transform: rotate(-135deg);
+  }
+
+  .toc-mobile nav {
+    display: flex;
+    flex-direction: column;
+    padding: 0 18px 14px;
+  }
+
+  .toc-mobile a {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 8px;
+    padding-block: 10px;
+    border-top: 1px solid var(--xy-border);
+    color: var(--xy-text-secondary);
+    font-size: 13.5px;
+    text-decoration: none;
+  }
+
+  /* =========================================================
+     Prose Column (<= 65ch) & Section Hierarchy
+     ========================================================= */
+
+  .doc-body {
+    min-width: 0;
+  }
+
+  .guide-section,
+  .legal-section {
+    padding-block: clamp(40px, 5vw, 60px);
+    border-bottom: 1px solid var(--xy-border);
+  }
+
+  .guide-section:first-child,
+  .legal-section:first-child {
+    padding-top: 0;
+  }
+
+  .guide-section:last-child {
+    border-bottom: 0;
+  }
+
+  .guide-section__head,
+  .legal-section__head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    max-width: 65ch;
+    margin-bottom: 20px;
+  }
+
+  .doc-section__index {
+    color: var(--xy-text-muted);
+    font-family: var(--site-font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    flex: 0 0 auto;
+  }
+
+  .guide-section__head h2,
+  .legal-section__head h2 {
+    color: var(--xy-text);
+    font-family: var(--site-font-ui);
+    font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+    font-weight: 600;
+    letter-spacing: -0.028em;
+    line-height: 1.16;
+  }
+
+  .doc-prose {
+    max-width: 65ch;
+  }
+
+  .doc-prose > p {
+    color: var(--xy-text-secondary);
+    font-size: 15.5px;
+    line-height: 1.76;
+  }
+
+  .doc-prose > p + p {
+    margin-top: 16px;
+  }
+
+  /* =========================================================
+     Step Cards, Check Lists & Notes
+     ========================================================= */
+
+  .step-list-panel {
+    margin-top: 24px;
+    border: 1px solid var(--xy-border);
+    border-radius: 18px;
+    background: var(--xy-surface);
+    overflow: hidden;
+  }
+
+  .step-list {
+    display: flex;
+    flex-direction: column;
+    counter-reset: steps;
+  }
+
+  .step-list li {
+    position: relative;
+    padding: 16px 22px 16px 60px;
+    color: var(--xy-text-secondary);
+    font-size: 14.5px;
+    line-height: 1.68;
+    counter-increment: steps;
+  }
+
+  .step-list li + li {
+    border-top: 1px solid var(--xy-border);
+  }
+
+  .step-list li::before {
+    content: counter(steps);
+    position: absolute;
+    left: 20px;
+    top: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+    font-family: var(--site-font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .check-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--xy-text-secondary);
+    font-size: 14.5px;
+    line-height: 1.68;
+  }
+
+  .check-list svg {
+    flex: 0 0 auto;
+    margin-top: 0.28em;
+    color: var(--xy-accent);
+  }
+
+  .inline-note {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px;
+    align-items: baseline;
+    margin-top: 24px;
+    padding: 16px 20px;
+    border: 1px solid color-mix(in oklab, var(--xy-accent) 24%, transparent);
+    border-radius: var(--xy-radius-lg, 16px);
+    background: color-mix(in oklab, var(--xy-accent-soft) 52%, var(--xy-surface));
+  }
+
+  .inline-note__label {
+    color: var(--xy-accent);
+    font-family: var(--site-font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .inline-note p {
+    color: var(--xy-text-secondary);
+    font-size: 14px;
+    line-height: 1.68;
+  }
+
+  /* =========================================================
+     Hardware Screenshot Frames (16px-20px Radius, Soft Diffuse Shadow)
+     ========================================================= */
+
+  .guide-figure {
+    max-width: 840px;
+    margin: 32px 0 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .guide-figure__frame {
+    border: 1px solid color-mix(in oklab, var(--xy-border) 82%, transparent);
+    border-radius: 20px;
+    background: var(--xy-surface-sunken);
+    box-shadow: var(--xy-shadow-sheet);
+    overflow: hidden;
+  }
+
+  .guide-figure__frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .guide-figure figcaption {
+    max-width: 65ch;
+    color: var(--xy-text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* =========================================================
+     Legal Lists & Upstream Panel
+     ========================================================= */
+
+  .legal-bullets {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .legal-bullets li {
+    position: relative;
+    padding-left: 16px;
+    color: var(--xy-text-secondary);
+    font-size: 14.5px;
+    line-height: 1.7;
+  }
+
+  .legal-bullets li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 4px;
+    height: 4px;
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-accent);
+  }
+
+  .upstream-panel {
+    max-width: 65ch;
+    margin-top: 40px;
+    padding: clamp(24px, 3vw, 32px);
+    border: 1px solid var(--xy-border);
+    border-radius: 20px;
+    background: var(--xy-surface);
+  }
+
+  .upstream-panel h2 {
+    color: var(--xy-text);
+    font-family: var(--site-font-ui);
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+  }
+
+  .upstream-panel > p {
+    margin-top: 12px;
+    color: var(--xy-text-secondary);
+    font-size: 14.5px;
+    line-height: 1.7;
+  }
+
+  .upstream-panel .text-link {
+    margin-top: 18px;
+  }
+
+  @media (max-width: 960px) {
+    .doc-layout {
+      display: block;
+    }
+
+    .page-toc {
+      display: none;
+    }
+
+    .toc-mobile {
+      display: block;
+      margin-bottom: 32px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .guide-section__head,
+    .legal-section__head {
+      gap: 10px;
+    }
+
+    .doc-prose > p {
+      font-size: 15px;
+    }
+
+    .guide-figure__frame {
+      border-radius: 16px;
+    }
+
+    .inline-note {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-toc a,
+    .toc-mobile summary::after {
+      transition: none;
+    }
+  }
+}

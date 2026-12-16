@@ -25,7 +25,7 @@ describe('各工作台共享的技法页签', () => {
       }
       render(<Fixture />);
       const list = screen.getByRole('tablist', { name: `${menu.label}子技法` });
-      expect(list.closest('[data-workbench-rail]')).toHaveAttribute('data-workbench-rail', 'right');
+      expect(list.closest('[data-workbench-rail]')).toHaveAttribute('data-workbench-rail', 'top');
       const first = within(list).getByRole('tab', { name: tabs[0].label });
       const panel = screen.getByRole('tabpanel', { name: tabs[0].label });
       expect(panel).toContainElement(screen.getByRole('textbox', { name: '判读草稿' }));
@@ -33,7 +33,7 @@ describe('各工作台共享的技法页签', () => {
       expect(within(list).getAllByRole('tab').filter(tab => tab.tabIndex === 0)).toHaveLength(1);
       fireEvent.change(screen.getByRole('textbox', { name: '判读草稿' }), { target: { value: '保留这段判读' } });
       act(() => first.focus());
-      fireEvent.keyDown(first, { key: 'ArrowDown' });
+      fireEvent.keyDown(first, { key: 'ArrowRight' });
       const next = within(list).getByRole('tab', { name: tabs[1].label });
       await waitFor(() => expect(next).toHaveFocus());
       expect(changed).toHaveBeenCalledExactlyOnceWith(tabs[1].id);

@@ -1,7 +1,7 @@
 import React, {memo, useState} from "react";
 import {CivilTimeGroup} from "../components/time/CivilTimeControls";
 import {DivinationTimeField, type DivinationMoment} from "../renderers/horary/DivinationTimeField";
-import {chartZoneCurrentCivil} from "../renderers/astroOriginalRadixParams";
+import {chartZoneCurrentCivil} from "../renderers/astro/astroOriginalRadixParams";
 import {shiftAstroCivilTime, type AstroCivilStep} from "../renderers/astroSettings/astroCivilStep";
 import {parseCivilInputDate} from "../platform/calendar/civilCalendar";
 import {DateTime} from "./dateTime";

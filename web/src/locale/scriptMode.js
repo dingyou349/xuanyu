@@ -19,14 +19,14 @@
 import { safeLocalStorageSet } from './safeStorage.js';
 import {
 	matchAcrossScripts, indexAcrossScripts, equalsAcrossScripts, queryVariantsAcrossScripts,
-	spanAcrossScripts, mapUnitIndexBetween,
 } from './scriptConvert/scriptMatch.js';
+import { spanAcrossScripts, mapUnitIndexBetween } from './scriptConvert/scriptMatch.js';
 
 export const SCRIPT_HANS = 'hans';
 export const SCRIPT_HANT = 'hant';
 export const SCRIPT_LS_KEY = 'horosa.ui.script';
-export const SCRIPT_APPLIED_EVENT = 'horosa:script-applied';
-export const SCRIPT_KEEP_CLASS = 'horosa-script-keep';
+export const SCRIPT_APPLIED_EVENT = 'xuanyu:script-applied';
+export const SCRIPT_KEEP_CLASS = 'xuanyu-script-keep';
 export const SCRIPT_WORD_ATTR = 'data-hant-word';
 export const SCRIPT_IDX_ATTR = 'data-hant-idx';
 
@@ -52,7 +52,7 @@ const SKIP_SELECTOR = `script,style,noscript,textarea,pre,${EDIT_SURFACE},.${SCR
 const SKIP_ATTR_SELECTOR = `script,style,noscript,pre,${EDIT_SURFACE},.${SCRIPT_KEEP_CLASS}`;
 const SKIP_LOCAL_NAMES = { script: 1, style: 1, noscript: 1, textarea: 1, pre: 1 };
 // 开机为繁体时,转换器到位前先遮住页面(免得先闪一下简体);最多遮这么久,到点无论如何放开。
-const PENDING_ATTR = 'data-horosa-script-pending';
+const PENDING_ATTR = 'data-xuanyu-script-pending';
 const PENDING_MAX_MS = 2500;
 
 export function normalizeScriptMode(mode){
@@ -69,7 +69,7 @@ export function getStoredScriptMode(){
 // ── 运行态 ────────────────────────────────────────────────────────────────────────────
 let convert = null;          // 已加载的 toHant
 let convertClassic = null;   // 玄史古籍原文专用转换
-export const CLASSIC_SCOPE_CLASS = 'horosa-script-classic';
+export const CLASSIC_SCOPE_CLASS = 'xuanyu-script-classic';
 let matchKeyFn = null;       // 已加载的 toMatchKey(繁体折回简体写法)
 let matchConv = null;        // 检索比对用的转换器对象(scriptConvert/scriptMatch 的 conv;即转换器模块本身)
 let loading = null;          // 加载中的 Promise
@@ -463,7 +463,7 @@ function unpatchCanvas(){
 function setRootAttrs(mode){
 	if(typeof document === 'undefined' || !document.documentElement){ return; }
 	const root = document.documentElement;
-	root.setAttribute('data-horosa-script', mode);
+	root.setAttribute('data-xuanyu-script', mode);
 	if(mode === SCRIPT_HANT){
 		if(rootLangOrig === undefined){ rootLangOrig = root.getAttribute('lang'); }
 		root.setAttribute('lang', 'zh-Hant');

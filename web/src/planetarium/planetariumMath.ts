@@ -1,25 +1,21 @@
 // planetariumMath.ts - Mathematical calculations and coordinate transformations for Planetarium
-import { meanObliquityDeg, localSiderealDeg } from './planetariumProjection';
+import { meanObliquityDeg, localSiderealDeg, degToRad, radToDeg, normalizeDegrees, clamp, type ObserverLocation } from './planetariumProjection';
 import { CALIB_BLEND_MS, SU28_SEQUENCE } from './planetariumConstants';
+import type { CelestialItem, NumericInput, ObserverDataInfo, PlanetariumFields, PlanetariumSceneData } from './planetariumTypes';
 
-export function degToRad(deg: number | string): number {
-	return (Number(deg) || 0) * Math.PI / 180;
+export interface Vector3Like {
+	x: number;
+	y: number;
+	z: number;
+	length?: () => number;
+	normalize?: () => Vector3Like;
+	clone?: () => Vector3Like;
 }
 
-export function radToDeg(rad: number | string): number {
-	return (Number(rad) || 0) * 180 / Math.PI;
-}
+export { degToRad, radToDeg, normalizeDegrees, clamp };
 
-export function normalizeDegrees(deg: number | string): number {
-	return ((Number(deg) % 360) + 360) % 360;
-}
-
-export function normalizeAzimuth(azimuth: number | string): number {
+export function normalizeAzimuth(azimuth: NumericInput): number {
 	return ((Number(azimuth) || 0) + 180) % 360;
-}
-
-export function clamp(value: number, min: number, max: number): number {
-	return Math.max(min, Math.min(max, value));
 }
 
 export function nowMs(): number {
@@ -33,13 +29,16 @@ export function shortestArcDeg(a: number | string): number {
 	return ((((Number(a) || 0) + 540) % 360) + 360) % 360 - 180;
 }
 
-export function calibBlendFactor(src: any, now: number): number {
+export function calibBlendFactor(src: { _blendAt?: number } | null | undefined, now: number): number {
 	if (!src || !Number.isFinite(src._blendAt)) { return 0; }
-	const k = 1 - (now - src._blendAt) / CALIB_BLEND_MS;
+	const k = 1 - (now - (src._blendAt as number)) / CALIB_BLEND_MS;
 	return k > 0 ? (k < 1 ? k : 1) : 0;
 }
 
-export function starTemperatureColor(star: any, brightness: number): { r: number; g: number; b: number } {
+export function starTemperatureColor(
+	star: { colorTemperature?: number | null } | null | undefined,
+	brightness: number,
+): { r: number; g: number; b: number } {
 	const kelvin = Number(star && star.colorTemperature);
 	if (!Number.isFinite(kelvin) || kelvin <= 0) {
 		return {
@@ -66,9 +65,9 @@ export function inverseRefractionDeg(apparentAltDeg: number | string): number {
 	return Math.max(0, rArcmin) / 60;
 }
 
-export function skyDirectionFromVector(vec: any): { altitudeAppa: number; azimuth: number } | null {
+export function skyDirectionFromVector(vec: Vector3Like | null | undefined): { altitudeAppa: number; azimuth: number } | null {
 	if (!vec) { return null; }
-	const n = vec.length && vec.length() > 1e-9 ? vec.normalize() : vec;
+	const n = vec.length && vec.normalize && vec.length() > 1e-9 ? vec.normalize() : vec;
 	const alt = radToDeg(Math.asin(clamp(n.y, -1, 1)));
 	const azScene = normalizeDegrees(radToDeg(Math.atan2(n.x, n.z)));
 	const azimuth = normalizeDegrees(azScene + 180);
@@ -79,7 +78,7 @@ export function horizontalToEquatorial(
 	altitudeAppa: number | string,
 	azimuth: number | string,
 	jd: number | string,
-	observer: any,
+	observer: ObserverLocation | null | undefined,
 	applyRefraction: boolean = true
 ): { ra: number; decl: number } | null {
 	if (!Number.isFinite(Number(altitudeAppa)) || !Number.isFinite(Number(azimuth)) || !Number.isFinite(Number(jd))) {
@@ -120,7 +119,7 @@ export function equatorialToEcliptic(
 	return { lon: normalizeDegrees(radToDeg(lon)), lat: radToDeg(lat) };
 }
 
-export function angularSeparationDeg(a: any, b: any): number | null {
+export function angularSeparationDeg(a: Vector3Like | null | undefined, b: Vector3Like | null | undefined): number | null {
 	if (!a || !b) { return null; }
 	const na = a.normalize ? a.normalize() : a;
 	const nb = b.normalize ? b.normalize() : b;
@@ -128,7 +127,7 @@ export function angularSeparationDeg(a: any, b: any): number | null {
 	return radToDeg(Math.acos(dot));
 }
 
-export function parseGeoDegree(value: any): number | null {
+export function parseGeoDegree(value: NumericInput | unknown): number | null {
 	if (value === undefined || value === null || value === '') {
 		return null;
 	}
@@ -148,9 +147,12 @@ export function parseGeoDegree(value: any): number | null {
 	return sign * (Math.abs(parts[0]) + (Number(parts[1]) || 0) / 60 + (Number(parts[2]) || 0) / 3600);
 }
 
-export function observerFromFields(fields: any, data: any): { lat: number; lon: number } {
-	const observer = data && data.observer ? data.observer : {};
-	const firstGeo = (...values: any[]): number => {
+export function observerFromFields(
+	fields: PlanetariumFields | null | undefined,
+	data: Pick<PlanetariumSceneData, 'observer'> | null | undefined,
+): { lat: number; lon: number } {
+	const observer: ObserverDataInfo = data && data.observer ? data.observer : {};
+	const firstGeo = (...values: unknown[]): number => {
 		for (let i = 0; i < values.length; i += 1) {
 			const parsed = parseGeoDegree(values[i]);
 			if (parsed !== null && parsed !== undefined && Number.isFinite(parsed)) {
@@ -174,9 +176,9 @@ export function observerFromFields(fields: any, data: any): { lat: number; lon: 
 	return { lat, lon };
 }
 
-export function observerFromData(observer: any): { lat: number; lon: number; jd: number | undefined } {
-	const src = observer || {};
-	const firstGeo = (...values: any[]): number => {
+export function observerFromData(observer: ObserverDataInfo | null | undefined): { lat: number; lon: number; jd: number | undefined } {
+	const src: ObserverDataInfo = observer || {};
+	const firstGeo = (...values: unknown[]): number => {
 		for (let i = 0; i < values.length; i += 1) {
 			const parsed = parseGeoDegree(values[i]);
 			if (parsed !== null && parsed !== undefined && Number.isFinite(parsed)) {
@@ -192,8 +194,9 @@ export function observerFromData(observer: any): { lat: number; lon: number; jd:
 	};
 }
 
-export function cameraRotationForDirection(direction: any): { x: number; y: number } {
-	const dir = direction.clone().normalize();
+export function cameraRotationForDirection(direction: Vector3Like): { x: number; y: number } {
+	const cloned = direction.clone ? direction.clone() : direction;
+	const dir = cloned.normalize ? cloned.normalize() : cloned;
 	return {
 		x: -Math.asin(clamp(dir.y, -1, 1)),
 		y: Math.atan2(dir.x, dir.z),
@@ -209,14 +212,14 @@ export function lerpNumber(a: number, b: number, t: number): number {
 	return a + (b - a) * t;
 }
 
-export function formatDeg(val: any): string {
-	if (val === undefined || val === null || Number.isNaN(Number(val))) {
+export function formatDeg(val: NumericInput): string {
+	if (val === undefined || val === null || val === '' || Number.isNaN(Number(val))) {
 		return '--';
 	}
 	return `${Math.round(Number(val) * 1000) / 1000}°`;
 }
 
-export function formatNumber(val: any, digits: number = 3, suffix: string = ''): string {
+export function formatNumber(val: NumericInput, digits: number = 3, suffix: string = ''): string {
 	if (val === undefined || val === null || val === '' || Number.isNaN(Number(val))) {
 		return '--';
 	}
@@ -224,7 +227,7 @@ export function formatNumber(val: any, digits: number = 3, suffix: string = ''):
 	return `${Math.round(Number(val) * factor) / factor}${suffix}`;
 }
 
-export function su28SequenceIndex(item: any): number {
+export function su28SequenceIndex(item: Pick<CelestialItem, 'name' | 'displayName' | 'id'> | null | undefined): number {
 	const raw = String((item && (item.name || item.displayName || item.id)) || '').trim();
 	if (!raw) { return -1; }
 	let i = SU28_SEQUENCE.indexOf(raw);
@@ -232,3 +235,10 @@ export function su28SequenceIndex(item: any): number {
 	if (i < 0) { i = SU28_SEQUENCE.indexOf(raw[0]); }
 	return i;
 }
+
+// 脚下补地（见 PlanetariumRenderer.createNadirCap）：地平下 NADIR_FADE_TOP 起渐显，到 NADIR_SOLID_FROM 已不透明（盖过全景下沿 -72°）
+export const NADIR_FADE_TOP = -62;
+export const NADIR_SOLID_FROM = -74;
+// 补地贴图取全景照片的哪一块（贴图坐标，照片上方为 0）：近处地面中段的一块方形
+// （照片 4096×1024：横 0.08 ≈ 328 像素、竖 0.32 ≈ 328 像素），碟的边缘对到这块的边
+export const NADIR_PATCH = { u: 0.5, v: 0.82, du: 0.04, dv: 0.16 } as const;

@@ -1,7 +1,7 @@
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { LuoPanDial } from "../src/renderers/LuoPanDial";
+import { LuoPanDial } from "../src/renderers/luopan/LuoPanDial";
 import { chooseSelectValue } from "./helpers/select";
 
 let phone = true;
@@ -28,32 +28,37 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-it("手机画布先展示，参数和判定可打开且保留同一画布与真实标注", async () => {
+it("手机画布先展示，map-sheet 参数和判定可打开且保留同一画布与真实标注", async () => {
   render(<LuoPanDial />);
   const canvas = screen.getByLabelText("风水户型图画布");
   expect(canvas).toBeVisible();
   expect(screen.queryByRole("radio", { name: "2044-2124" })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "风水参数" }));
-  let settings = screen.getByRole("dialog", { name: "风水参数" });
-  fireEvent.click(within(settings).getByRole("radio", { name: "2044-2124" }));
-  fireEvent.click(within(settings).getByRole("button", { name: "关闭" }));
-  fireEvent.change(screen.getByLabelText("上传户型图文件（引擎工作台）"), { target: { files: [new File(["fake"], "plan.png", { type: "image/png" })] } });
+  const sheet = screen.getByRole("dialog", { name: "风水" });
+  expect(sheet).toHaveAttribute("data-snap-point", "74px");
+
+  fireEvent.click(within(sheet).getByRole("button", { name: "展开半屏" }));
+  fireEvent.click(within(sheet).getByRole("button", { name: "参数" }));
+  fireEvent.click(within(sheet).getByRole("radio", { name: "2044-2124" }));
+  fireEvent.click(within(sheet).getByRole("button", { name: "收起到底部摘要" }));
+  expect(sheet).toHaveAttribute("data-snap-point", "74px");
+
+  fireEvent.change(screen.getByLabelText("上传户型图文件（纳气画布）"), { target: { files: [new File(["fake"], "plan.png", { type: "image/png" })] } });
   await waitFor(() => expect(screen.getByLabelText("画布状态")).toHaveTextContent("图片已加载"));
-  fireEvent.click(screen.getByRole("button", { name: "风水参数" }));
-  settings = screen.getByRole("dialog", { name: "风水参数" });
-  fireEvent.click(within(settings).getByRole("button", { name: "框选房屋" }));
-  expect(screen.queryByRole("dialog", { name: "风水参数" })).toBeNull();
+  fireEvent.click(within(sheet).getByRole("button", { name: "展开半屏" }));
+  fireEvent.click(within(sheet).getByRole("button", { name: "参数" }));
+  fireEvent.click(within(sheet).getByRole("button", { name: "框选房屋" }));
+  expect(sheet).toHaveAttribute("data-snap-point", "74px");
   act(() => {
     canvas.dispatchEvent(new MouseEvent("mousedown", { clientX: 50, clientY: 50, bubbles: true, button: 0 }));
     canvas.dispatchEvent(new MouseEvent("mousemove", { clientX: 450, clientY: 450, bubbles: true, button: 0 }));
     window.dispatchEvent(new MouseEvent("mouseup", { clientX: 450, clientY: 450, bubbles: true, button: 0 }));
   });
   await waitFor(() => expect(screen.getByLabelText("画布状态")).toHaveTextContent("房屋框已完成"));
-  fireEvent.click(screen.getByRole("button", { name: "风水参数" }));
-  settings = screen.getByRole("dialog", { name: "风水参数" });
-  fireEvent.click(within(settings).getByRole("radio", { name: "自定义点" }));
-  fireEvent.click(within(settings).getByRole("button", { name: "在画布设定盘心" }));
-  expect(screen.queryByRole("dialog", { name: "风水参数" })).toBeNull();
+  fireEvent.click(within(sheet).getByRole("button", { name: "展开半屏" }));
+  fireEvent.click(within(sheet).getByRole("button", { name: "参数" }));
+  fireEvent.click(within(sheet).getByRole("radio", { name: "自定义点" }));
+  fireEvent.click(within(sheet).getByRole("button", { name: "在画布设定盘心" }));
+  expect(sheet).toHaveAttribute("data-snap-point", "74px");
   const touch = (type: string) => {
     const event = new MouseEvent(type, { clientX: 200, clientY: 180, bubbles: true, cancelable: true, button: 0 });
     Object.defineProperty(event, "pointerType", { value: "touch" });
@@ -62,13 +67,12 @@ it("手机画布先展示，参数和判定可打开且保留同一画布与真�
   };
   act(() => { canvas.dispatchEvent(touch("pointerdown")); canvas.dispatchEvent(touch("pointerup")); });
   expect(screen.getByLabelText("画布状态")).toHaveTextContent("已更新自定义盘心");
-  fireEvent.click(screen.getByRole("button", { name: "风水判读" }));
-  expect(within(screen.getByRole("dialog", { name: "风水判读" })).getByText("暂无标记，请先放置。")).toBeVisible();
-  fireEvent.click(within(screen.getByRole("dialog", { name: "风水判读" })).getByRole("button", { name: "关闭" }));
-  fireEvent.click(screen.getByRole("button", { name: "风水参数" }));
-  settings = screen.getByRole("dialog", { name: "风水参数" });
-  expect(within(settings).getByRole("radio", { name: "2044-2124" })).toHaveAttribute("aria-checked", "true");
-  fireEvent.click(within(settings).getByRole("button", { name: "关闭" }));
+  fireEvent.click(within(sheet).getByRole("button", { name: "展开半屏" }));
+  fireEvent.click(within(sheet).getByRole("button", { name: "判读" }));
+  expect(within(sheet).getByText("暂无标记，请先放置。")).toBeVisible();
+  fireEvent.click(within(sheet).getByRole("button", { name: "参数" }));
+  expect(within(sheet).getByRole("radio", { name: "2044-2124" })).toHaveAttribute("aria-checked", "true");
+  fireEvent.click(within(sheet).getByRole("button", { name: "收起到底部摘要" }));
   chooseSelectValue("风水画布与理气流派", "xuankong");
   chooseSelectValue("风水画布与理气流派", "naqi");
   expect(screen.getByLabelText("风水户型图画布")).toBe(canvas);
@@ -82,19 +86,21 @@ it("缺少参数时引导补录，填入后展示真实理气盘", async () => {
   render(<LuoPanDial />);
   chooseSelectValue("风水画布与理气流派", "mingli");
   expect(screen.getByText("参数不足,尚未起盘")).toBeVisible();
-  expect(screen.queryByRole("button", { name: "风水判读" })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "风水参数" }));
-  fireEvent.change(screen.getByRole("spinbutton", { name: "命主年（空=未录）" }), { target: { value: "1990" } });
-  fireEvent.click(within(screen.getByRole("dialog", { name: "风水参数" })).getByRole("button", { name: "关闭" }));
+  const sheet = screen.getByRole("dialog", { name: "风水" });
+  expect(within(sheet).queryByRole("button", { name: "判读" })).toBeNull();
+  fireEvent.click(within(sheet).getByRole("button", { name: "展开半屏" }));
+  fireEvent.change(within(sheet).getByRole("spinbutton", { name: "命主年（空=未录）" }), { target: { value: "1990" } });
+  fireEvent.click(within(sheet).getByRole("button", { name: "收起到底部摘要" }));
   await waitFor(() => expect(screen.queryByText("参数不足,尚未起盘")).toBeNull());
-  expect(screen.getByRole("button", { name: "风水判读" })).toBeVisible();
+  expect(within(sheet).getByRole("button", { name: "判读" })).toBeInTheDocument();
 });
 
 it("离开风水主盘时手机底部操作随之隐藏", () => {
   render(<LuoPanDial />);
-  expect(screen.getByRole("button", { name: "风水参数" })).toBeVisible();
-  chooseSelectValue("风水工作台", "three");
-  expect(screen.queryByRole("button", { name: "风水参数" })).toBeNull();
+  expect(screen.getByRole("dialog", { name: "风水" })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("radio", { name: "二十派罗盘理气" }));
+  fireEvent.click(screen.getByRole("radio", { name: "三派详盘" }));
+  expect(screen.queryByRole("dialog", { name: "风水" })).toBeNull();
 });
 
 it("手机理气盘先显示盘面，参数变化和断事在切换流派后保留", async () => {
@@ -104,20 +110,22 @@ it("手机理气盘先显示盘面，参数变化和断事在切换流派后保�
   expect(chart).toBeVisible();
   expect(screen.queryByRole("combobox", { name: "元运" })).toBeNull();
   const original = chart.textContent;
-  fireEvent.click(screen.getByRole("button", { name: "风水参数" }));
+  const sheet = screen.getByRole("dialog", { name: "风水" });
+  fireEvent.click(within(sheet).getByRole("button", { name: "展开半屏" }));
+  fireEvent.click(within(sheet).getByRole("button", { name: "参数" }));
   chooseSelectValue("元运", "8");
   await waitFor(() => expect(chart.textContent).not.toBe(original));
-  fireEvent.click(within(screen.getByRole("dialog", { name: "风水参数" })).getByRole("button", { name: "关闭" }));
-  fireEvent.click(screen.getByRole("button", { name: "风水判读" }));
-  expect(within(screen.getByRole("dialog", { name: "风水判读" })).getByText("坐子 向午")).toBeVisible();
-  fireEvent.click(within(screen.getByRole("dialog", { name: "风水判读" })).getByRole("button", { name: "关闭" }));
+  fireEvent.click(within(sheet).getByRole("button", { name: "判读" }));
+  expect(within(sheet).getByText("坐子 向午")).toBeVisible();
+  fireEvent.click(within(sheet).getByRole("button", { name: "收起到底部摘要" }));
   chooseSelectValue("风水画布与理气流派", "naqi");
   chooseSelectValue("风水画布与理气流派", "xuankong");
-  fireEvent.click(screen.getByRole("button", { name: "风水参数" }));
-  expect(screen.getByRole("combobox", { name: "元运" })).toHaveAttribute("data-value", "8");
-  fireEvent.click(within(screen.getByRole("dialog", { name: "风水参数" })).getByRole("button", { name: "关闭" }));
-  fireEvent.click(screen.getByRole("button", { name: "放大盘面" }));
-  expect(screen.getByRole("region", { name: "理气盘面，可横向滚动" })).toHaveAttribute("tabindex", "0");
+  const nextSheet = screen.getByRole("dialog", { name: "风水" });
+  fireEvent.click(within(nextSheet).getByRole("button", { name: "展开半屏" }));
+  fireEvent.click(within(nextSheet).getByRole("button", { name: "参数" }));
+  expect(within(nextSheet).getByRole("combobox", { name: "元运" })).toHaveAttribute("data-value", "8");
+  fireEvent.click(within(nextSheet).getByRole("button", { name: "收起到底部摘要" }));
+  expect(screen.getByRole("region", { name: "理气盘面，支持缩放与拖动" })).toHaveAttribute("tabindex", "0");
   act(() => { phone = false; mediaListeners.forEach((callback) => callback()); });
   expect(document.querySelector(".horosa-fengshui-liqi-chart")).toBe(chart);
 });
@@ -126,8 +134,8 @@ it("桌面判定中重新画灶口朝向时回到同一张画布", async () => {
   phone = false;
   render(<LuoPanDial />);
   const canvas = screen.getByLabelText("风水户型图画布");
-  const settings = document.querySelector(".horosa-fengshui-canvas-left") as HTMLElement;
-  fireEvent.change(screen.getByLabelText("上传户型图文件（引擎工作台）"), { target: { files: [new File(["fake"], "plan.png", { type: "image/png" })] } });
+  const settings = document.querySelector(".xuanyu-fengshui-canvas-left") as HTMLElement;
+  fireEvent.change(screen.getByLabelText("上传户型图文件（纳气画布）"), { target: { files: [new File(["fake"], "plan.png", { type: "image/png" })] } });
   await waitFor(() => expect(screen.getByLabelText("画布状态")).toHaveTextContent("图片已加载"));
   fireEvent.click(within(settings).getByRole("button", { name: "框选房屋" }));
   act(() => {

@@ -12,6 +12,7 @@ import { guaLoreOf } from "../../platform/liuyao/data/tianjiGuaLore.js";
 import { xunWuCompute } from "../../platform/liuyao/xunWu.js";
 import { loadDoctrine, ASK_TO_DOCTRINE } from "../../platform/liuyao/data/liuyaoDoctrineCache.js";
 import { LiuYaoTianshi } from "./LiuYaoTianshi";
+import { isRecord, type LiuYaoAnalysis, type LiuYaoDoctrineMap, type LiuYaoDoctrineRow } from "./liuyaoTypes";
 
 /**
  * 六爻「占类」三栏（原版 components/guazhan/LiuYaoZhanLeiView.js 逐段移植）：
@@ -21,6 +22,21 @@ import { LiuYaoTianshi } from "./LiuYaoTianshi";
  * 契约（严禁造假）：断语与对照卡一律照录随包数据；数据未就绪时显示「断语库载入中」，
  * 不以任何示例条文顶替；缺本卦名/爻线时对应卡片不显示或如实说明。
  */
+type KVRecord = Record<string, string | string[] | undefined>;
+type IllnessTableRow = { source: string; guas: string[]; note?: string };
+type BingWeiTable = { yaoSunBin: string[]; yaoYuanGui: string[]; baguaGong: Record<string, string> };
+type GuiZhengTable = { 细: KVRecord };
+type YaoFangTable = { 药型: KVRecord; 忌食: string };
+
+const BIANYAO_MAP = BIANYAO_FA as Record<string, string[]>;
+const BING_WEI_DATA = BING_WEI as BingWeiTable;
+const GUI_ZHENG_DATA = GUI_ZHENG as GuiZhengTable;
+const YAO_FANG_DATA = YAO_FANG as YaoFangTable;
+const SIGUA_ILLNESS_LIST = SIGUA_ILLNESS as IllnessTableRow[];
+const NIUMA_GUA_MAP = NIUMA_GUA as Record<string, string>;
+const CAN_GUI_LIST = CAN_GUI_YAO as string[];
+const ASK_TO_DOCTRINE_MAP = ASK_TO_DOCTRINE as Record<string, string[]>;
+
 // askType → 占类门（辨爻法键 + 专用卡集）——与原版同表
 const ASK_TO_MEN: Record<string, string[]> = {
   lost: ["遗失", "盗贼", "逃亡"], travel: ["出行", "行人", "音信", "觅人"], lawsuit: ["词讼", "斗殴"],
@@ -32,9 +48,9 @@ const ASK_TO_MEN: Record<string, string[]> = {
   weather_rain: [], weather_sun: [],
 };
 
-let doctrineCache: any = null;
+let doctrineCache: LiuYaoDoctrineMap | null = null;
 
-function DoctrineMen({ men, rows, defaultOpen }: { men: string; rows: any[]; defaultOpen?: boolean }) {
+function DoctrineMen({ men, rows, defaultOpen }: { men: string; rows: LiuYaoDoctrineRow[]; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(!!defaultOpen);
   let lastSrc: string | null = null;
   return (
@@ -73,14 +89,17 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
   </SharedCard>;
 }
 
-const KV = ({ obj }: { obj: Record<string, any> }) => (
+const KV = ({ obj }: { obj: KVRecord }) => (
   <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-x-3 gap-y-1.5">
-    {Object.keys(obj).filter((k) => k !== "note").map((k) => (
-      <div key={k} className="min-w-0 border-b border-xy-border pb-1.5">
-        <dt className="text-xs text-xy-text-muted">{k}</dt>
-        <dd className="m-0">{Array.isArray(obj[k]) ? obj[k].join("、") : obj[k]}</dd>
-      </div>
-    ))}
+    {Object.keys(obj).filter((k) => k !== "note").map((k) => {
+      const value = obj[k];
+      return (
+        <div key={k} className="min-w-0 border-b border-xy-border pb-1.5">
+          <dt className="text-xs text-xy-text-muted">{k}</dt>
+          <dd className="m-0">{Array.isArray(value) ? value.join("、") : value}</dd>
+        </div>
+      );
+    })}
     {obj.note ? <div className="col-span-full text-xy-text-muted"><dt className="inline">注</dt><dd className="ml-1 inline">{obj.note}</dd></div> : null}
   </dl>
 );
@@ -99,28 +118,32 @@ function XunWu({ lines }: { lines?: number[] }) {
 }
 
 export interface LiuYaoZhanLeiPanelProps {
-  analysis?: any;
+  analysis?: LiuYaoAnalysis | null;
   currentGuaName?: string;
   castLines?: number[];
 }
 
 export function LiuYaoZhanLeiPanel({ analysis, currentGuaName, castLines }: LiuYaoZhanLeiPanelProps) {
-  const [doc, setDoc] = useState<any>(doctrineCache);
+  const [doc, setDoc] = useState<LiuYaoDoctrineMap | null>(doctrineCache);
   useEffect(() => {
     let alive = true;
     if (!doc) {
-      loadDoctrine().then((d: any) => {
-        if (alive && d) { doctrineCache = d; setDoc(d); }
+      loadDoctrine().then((loaded: unknown) => {
+        if (alive && isRecord(loaded)) {
+          const map = loaded as LiuYaoDoctrineMap;
+          doctrineCache = map;
+          setDoc(map);
+        }
       }).catch(() => { /* 载入失败即保持载入中提示，不伪造条文 */ });
     }
     return () => { alive = false; };
   }, [doc]);
 
-  const s = (analysis && analysis.settings) || {};
-  const mens: string[] = ASK_TO_MEN[s.askType] || ["求事"];
+  const askType = analysis?.settings?.askType || "";
+  const mens: string[] = ASK_TO_MEN[askType] || ["求事"];
   const lore = currentGuaName ? guaLoreOf(currentGuaName) : null;
-  const isIllness = s.askType === "illness" || s.askType === "doctor";
-  const isThief = s.askType === "thief" || s.askType === "lost";
+  const isIllness = askType === "illness" || askType === "doctor";
+  const isThief = askType === "thief" || askType === "lost";
 
   return (
     <section className="xy-liuyao-stack" aria-label="六爻占类三栏">
@@ -137,10 +160,10 @@ export function LiuYaoZhanLeiPanel({ analysis, currentGuaName, castLines }: LiuY
         </Card>
       ) : null}
 
-      {mens.map((men) => (BIANYAO_FA as any)[men] ? (
+      {mens.map((men) => BIANYAO_MAP[men] ? (
         <Card key={men} title={`鬼谷辨爻法·${men}`}>
           <ul className="xy-liuyao-reading-tags">
-            {(BIANYAO_FA as any)[men].map((v: string, i: number) => (
+            {BIANYAO_MAP[men].map((v, i) => (
               <li key={i}>
                 {["初", "二", "三", "四", "五", "上"][i]}爻·{v}
               </li>
@@ -153,17 +176,17 @@ export function LiuYaoZhanLeiPanel({ analysis, currentGuaName, castLines }: LiuY
         <div className="xy-liuyao-stack">
           <Card title="疾病对照(病位三套/症候/治法/祭禳)">
             <KV obj={{
-              爻位病位甲: (BING_WEI as any).yaoSunBin.join("/"),
-              爻位病位乙: (BING_WEI as any).yaoYuanGui.join("/"),
-              卦宫病位: Object.keys((BING_WEI as any).baguaGong).map((k) => k + (BING_WEI as any).baguaGong[k]).join("、"),
+              爻位病位甲: BING_WEI_DATA.yaoSunBin.join("/"),
+              爻位病位乙: BING_WEI_DATA.yaoYuanGui.join("/"),
+              卦宫病位: Object.keys(BING_WEI_DATA.baguaGong).map((k) => k + BING_WEI_DATA.baguaGong[k]).join("、"),
             }} />
-            <KV obj={(GUI_ZHENG as any).细} />
-            <KV obj={(YAO_FANG as any).药型} />
-            <KV obj={JI_RANG as any} />
-            <p className="m-0 text-xy-text-muted">{(YAO_FANG as any).忌食}</p>
+            <KV obj={GUI_ZHENG_DATA.细} />
+            <KV obj={YAO_FANG_DATA.药型} />
+            <KV obj={JI_RANG as KVRecord} />
+            <p className="m-0 text-xy-text-muted">{YAO_FANG_DATA.忌食}</p>
           </Card>
           <Card title="占病凶卦表(多家并存)">
-            {(SIGUA_ILLNESS as any[]).map((t, i) => (
+            {SIGUA_ILLNESS_LIST.map((t, i) => (
               <div key={i} className="border-b border-xy-border pb-2 last:border-0">
                 <strong className="block text-xy-text">{t.source}</strong>{t.guas.join("、")}
                 {t.note ? `(${t.note})` : ""}
@@ -177,8 +200,8 @@ export function LiuYaoZhanLeiPanel({ analysis, currentGuaName, castLines }: LiuY
       {isThief ? (
         <div className="xy-liuyao-stack">
           <Card title="盗贼/遗失对照">
-            <KV obj={ZEI_SHOUFA as any} /><KV obj={CANG_WU_FANG as any} /><KV obj={XUN_ZEI_ZONG as any} />
-            <KV obj={YING_ZEI_WO as any} /><KV obj={TAO_CANG as any} /><KV obj={ZOU_FANG_BAGUA as any} />
+            <KV obj={ZEI_SHOUFA as KVRecord} /><KV obj={CANG_WU_FANG as KVRecord} /><KV obj={XUN_ZEI_ZONG as KVRecord} />
+            <KV obj={YING_ZEI_WO as KVRecord} /><KV obj={TAO_CANG as KVRecord} /><KV obj={ZOU_FANG_BAGUA as KVRecord} />
           </Card>
           <Card title="寻物方位小盘(今法·双向量)">
             <XunWu lines={castLines} />
@@ -187,25 +210,25 @@ export function LiuYaoZhanLeiPanel({ analysis, currentGuaName, castLines }: LiuY
       ) : null}
 
       <Card title="通用对照(六神案由/祟类/性情/音信/九流/本命)">
-        <KV obj={LIUSHEN_SONG as any} /><KV obj={LIUSHEN_SUI as any} /><KV obj={XINGGE_ZHI as any} />
-        <KV obj={YINXIN_BAGUA as any} /><KV obj={JIULIU_ZISUN as any} /><KV obj={LIUCHU_BENMING as any} />
+        <KV obj={LIUSHEN_SONG as KVRecord} /><KV obj={LIUSHEN_SUI as KVRecord} /><KV obj={XINGGE_ZHI as KVRecord} />
+        <KV obj={YINXIN_BAGUA as KVRecord} /><KV obj={JIULIU_ZISUN as KVRecord} /><KV obj={LIUCHU_BENMING as KVRecord} />
       </Card>
-      <Card title="六亲不全卦名单"><KV obj={QUE_LIUQIN as any} /></Card>
-      {s.askType === "children" ? (
+      <Card title="六亲不全卦名单"><KV obj={QUE_LIUQIN as KVRecord} /></Card>
+      {askType === "children" ? (
         <Card title="田禾/蚕桑对照">
-          <KV obj={TIANHE_GUI as any} />
-          <div>鬼临各爻（蚕）{(CAN_GUI_YAO as any[]).map((v, i) => `${i + 1}爻${v}`).join("、")}</div>
+          <KV obj={TIANHE_GUI as KVRecord} />
+          <div>鬼临各爻（蚕）{CAN_GUI_LIST.map((v, i) => `${i + 1}爻${v}`).join("、")}</div>
         </Card>
       ) : null}
-      {currentGuaName && (NIUMA_GUA as any)[currentGuaName] ? (
-        <Card title="卦名直断(牛马章)"><div>{currentGuaName}:{(NIUMA_GUA as any)[currentGuaName]}</div></Card>
+      {currentGuaName && NIUMA_GUA_MAP[currentGuaName] ? (
+        <Card title="卦名直断(牛马章)"><div>{currentGuaName}:{NIUMA_GUA_MAP[currentGuaName]}</div></Card>
       ) : null}
 
       <Card title="歌赋断语库(断易天机·按占测事项筛选)">
         {doc ? (() => {
           const keys = Object.keys(doc);
-          const words = ASK_TO_DOCTRINE[s.askType] || [];
-          const hit = keys.filter((k) => words.some((w: string) => k.indexOf(w) >= 0));
+          const words = ASK_TO_DOCTRINE_MAP[askType] || [];
+          const hit = keys.filter((k) => words.some((w) => k.indexOf(w) >= 0));
           const zong = keys.find((k) => k.indexOf("总断") >= 0);
           const show = (zong ? [zong] : []).concat(hit.filter((k) => k !== zong));
           return (
@@ -223,4 +246,3 @@ export function LiuYaoZhanLeiPanel({ analysis, currentGuaName, castLines }: LiuY
   );
 }
 
-export default LiuYaoZhanLeiPanel;

@@ -3,10 +3,12 @@
   "referenceSources": {
     "components/sanshi/main/outerRing.js": "d31917b26ecfe59de146241c95c819a2c05ffe2aa217f4f9158873085e777e0d",
     "components/sanshi/main/snapshot.js": "407e7fbc4de327dc6c69b2233507824832f8193636aaed76532392eee02caa6d",
-    "components/sanshi/SanShiZiWeiSihua.js": "9b9d1a451c5369cd7a1c5017783fdc6641b6b1286ca692a23f4a6bf94d0f3e05"
+    "components/sanshi/SanShiZiWeiSihua.js": "9b9d1a451c5369cd7a1c5017783fdc6641b6b1286ca692a23f4a6bf94d0f3e05",
+    "components/sanshi/main/format.js": "09937cac3b27f5f9b829fc16870e4ed36b0d8e99c2df92f01f02fdd78efb29c7",
+    "components/liureng/LRConst.js": "f0f0e946c553e88241be0831bf6a7a01d5b395494decd6d79981a5af8ed1cff3"
   },
   "beforeSha256": "82fff20db6eba3e75da3c878a5fe0d3b63b5713a80f21d075089667d9ab60b6f",
-  "afterSha256": "02de64e5166bd4a99010f2d728902794383869296d7e8144e5ac06eeb90e800e",
+  "afterSha256": "0a32fc14f6a1bbdf9d3a545e705db99839bbd967b6c05e82e4eb4e19279b45b9",
   "operations": [
     {
       "start": 413,
@@ -47,6 +49,11 @@
       "start": 59223,
       "from": "\tconst lrBranchMap = buildLiuRengBranchMap(lrLayout);\r\n\t// [Q-451/T-414] 与盘面同源:外圈虚实点按 buildSanshiWeakSolid(四柱地支定实 / 四柱旬空推虚)\r\n\tconst weakSolidMap = (()=>{ try{ return buildSanshiWeakSolid(dunjia); }catch(e){ return null; } })();\r\n\tconst starsByBranch = outerData && outerData.starsByBranchFull ? outerData.starsByBranchFull\r\n\t\t: (outerData && outerData.starsByBranch ? outerData.starsByBranch : {});\r\n\tSANSHI_PALACE_EXPORT_ORDER.forEach((palace)=>{\r\n\t\tconst qimenCell = qimenMap[palace.palaceNum] || {};\r\n\t\tconst body = [\r\n\t\t\t`遁甲：天盘干：${safe(qimenCell.tianGan, '—')}；八神：${safe(qimenCell.god, '—')}；九星：${safe(qimenCell.tianXing, '—')}；地盘干：${safe(qimenCell.diGan, '—')}`,\r\n\t\t\t'',\r\n\t\t];\r\n\t\tpalace.branches.forEach((branch, idx)=>{\r\n\t\t\tconst lr = lrBranchMap[branch] || {};\r\n\t\t\tconst stars = Array.isArray(starsByBranch[branch]) ? starsByBranch[branch] : [];\r\n\t\t\tbody.push(`「${branch}-${safe(BRANCH_ZODIAC_MAP[branch], '未知星座')}」`);\r\n\t\t\t// [Q-451/T-414] 盘面外圈画了「人事宫位号」与「虚实红绿点」(四柱地支定实 / 旬空推虚),快照此前两样都没有 →\r\n\t\t\t//   AI 看不到盘上最显眼的两层标注。此处逐支补齐(无数据不产行,缺省字节零变化)。\r\n\t\t\tconst houseNos = outerData && outerData.housesByBranch && Array.isArray(outerData.housesByBranch[branch]) ? outerData.housesByBranch[branch] : [];\r\n\t\t\tif(houseNos.length){ body.push(`人事宫位：第 ${houseNos.join('、')} 宫`); }\r\n\t\t\tconst ws = weakSolidMap ? weakSolidMap[branch] : null;\r\n\t\t\tif(ws && (ws.solid || ws.weak)){\r\n\t\t\t\tconst parts = [];\r\n\t\t\t\tif(ws.solid){ parts.push(`实（${(ws.solidPillars || []).join('') || '四柱'}柱地支）`); }\r\n\t\t\t\tif(ws.weak){ parts.push(`虚（${(ws.weakPillars || []).join('') || '旬空'}旬空）`); }\r\n\t\t\t\tbody.push(`虚实：${parts.join('；')}`);\r\n\t\t\t}\r\n\t\t\tbody.push(`六壬：天盘：${safe(lr.up, '—')}；神将：${safe(lr.god, '—')}`);\r\n\t\t\tbody.push(`星盘：${stars.length ? stars.join('；') : '无'}`);\r\n\t\t\tif(idx < palace.branches.length - 1){\r\n\t\t\t\tbody.push('');\r\n\t\t\t}\r\n\t\t});\r\n\t\tappendSection(lines, palace.title, body);\r\n\t});\r\n",
       "to": ""
+    },
+    {
+      "start": 22535,
+      "from": "const TIANJIANG_SHORT_MAP = {\r\n\t贵人: '贵',\r\n\t螣蛇: '蛇',\r\n\t腾蛇: '蛇',\r\n\t朱雀: '朱',\r\n\t六合: '合',\r\n\t勾陈: '勾',\r\n\t青龙: '龙',\r\n\t天空: '空',\r\n\t白虎: '虎',\r\n\t太常: '常',\r\n\t玄武: '玄',\r\n\t太阴: '阴',\r\n\t天后: '后',\r\n};\r\n\r\nexport function shortTianJiang(name){\r\n\tconst text = `${safe(name, '')}`.trim();\r\n\tif(!text){\r\n\t\treturn '—';\r\n\t}\r\n\tif(TIANJIANG_SHORT_MAP[text]){\r\n\t\treturn TIANJIANG_SHORT_MAP[text];\r\n\t}\r\n\tif(text.length === 1){\r\n\t\treturn text;\r\n\t}\r\n\tif(text.startsWith('天') || text.startsWith('太')){\r\n\t\treturn text.substring(text.length - 1);\r\n\t}\r\n\treturn text.substring(0, 1);\r\n}\r\n\r\n",
+      "to": "export function shortTianJiang(name){\r\n\treturn LRConst.shortTianJiang(name) || '—';\n}\r\n\r\n"
     }
   ],
   "sihuaLabel": {
@@ -69,5 +76,22 @@
         "to": "zwSihuaSchoolLabel(ZWConst.ZWSchool ? ZWConst.ZWSchool.school : 'beipai')"
       }
     ]
-  }
+  },
+  "liuRengQizhengYue": {
+    "beforeSha256": "f2346e562974e84e3651d539dadfed0d5399245ec8bb8f6e4072d88a7c3575dc",
+    "afterSha256": "547594b2d0261a2d99d7afee3ce406bef9c3fc2ae4f1648bf465ff8c387dfef6",
+    "operations": [
+      {
+        "start": 32819,
+        "from": "\tconst qizhengItems = buildQiZhengItems(chartObj);\r\n",
+        "to": "\tconst qizhengItems = buildQiZhengItems(chartObj).filter(item => item.branch && Number.isFinite(item.deg));\n"
+      },
+      {
+        "start": 33216,
+        "from": "\t\t\tlines.push(`| ${item.name} | ${item.branch || '—'} | ${item.wx || '—'} | ${deg} | ${item.retro ? '逆' : '—'} | ${item.isYue ? '月将(太阳过宫)' : '—'} |`);\r\n",
+        "to": "\t\t\tlines.push(`| ${item.name} | ${item.branch || '—'} | ${item.wx || '—'} | ${deg} | ${item.retro ? '逆' : '—'} | ${item.isYue ? '月将(太阳过宫)' : '—'} |`);\n"
+      }
+    ]
+  },
+  "currentReferenceCommit": "e417656186391af89bc806747e601da55d753894"
 }

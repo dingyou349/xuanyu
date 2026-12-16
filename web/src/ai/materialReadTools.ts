@@ -1,16 +1,10 @@
 import type { AiLocalMaterial } from './aiWorkspaceStore';
-import { encodedToolContentLength, type ReadOnlyToolCall, type ReadOnlyToolData } from './readOnlyTools';
+import { encodedToolContentLength, safeTextSlice } from './readOnlyToolHelpers';
+import type { ReadOnlyToolCall, ReadOnlyToolData } from './readOnlyTools';
 import { ensureScriptConverter, scriptMatchIndex } from '../locale/scriptMode';
 
 type SearchOptions = { enabled: boolean; budgetChars: number; maxMaterials: number };
 type Hit = { materialId: string; title: string; score: number; text: string; truncated: boolean };
-
-// Avoid splitting UTF-16 surrogate pairs when returning a bounded excerpt.
-function safeSlice(value: string, start: number, end: number): string {
-  if (start > 0 && start < value.length && /[\uDC00-\uDFFF]/.test(value[start])) start--;
-  if (end > start && end < value.length && /[\uD800-\uDBFF]/.test(value[end - 1])) end--;
-  return value.slice(start, end);
-}
 
 /** Search locally; only the returned, bounded snapshot can be approved for sending. */
 export async function readMaterialToolData(calls: ReadOnlyToolCall[], materials: AiLocalMaterial[],
@@ -36,7 +30,7 @@ export async function readMaterialToolData(calls: ReadOnlyToolCall[], materials:
     const seen = new Set<number>();
     // A 200-character overlap covers the maximum supported query length.
     for (let start = 0; start < content.length; start += 1000) {
-      const chunk = safeSlice(content, start, Math.min(content.length, start + 1200));
+      const chunk = safeTextSlice(content, start, Math.min(content.length, start + 1200));
       const indices = terms.map(term => scriptMatchIndex(chunk, term, { anyScript: true })).filter(index => index >= 0);
       if (!indices.length) continue;
       const first = Math.min(...indices);
@@ -44,8 +38,8 @@ export async function readMaterialToolData(calls: ReadOnlyToolCall[], materials:
       if (seen.has(actualStart + first)) continue;
       seen.add(actualStart + first);
       const left = Math.max(0, first - 60), right = Math.min(chunk.length, first + 600);
-      candidates.push({ materialId: safeSlice(item.id, 0, 80), title: safeSlice(item.name, 0, 100),
-        score: indices.length, text: safeSlice(chunk, left, right),
+      candidates.push({ materialId: safeTextSlice(item.id, 0, 80), title: safeTextSlice(item.name, 0, 100),
+        score: indices.length, text: safeTextSlice(chunk, left, right),
         truncated: start > 0 || left > 0 || start + right < content.length });
       if (start + 1200 >= content.length) break;
     }
@@ -63,9 +57,9 @@ export async function readMaterialToolData(calls: ReadOnlyToolCall[], materials:
     let low = 0, high = hit.text.length;
     while (low < high) {
       const middle = Math.ceil((low + high) / 2);
-      if (fits(safeSlice(hit.text, 0, middle), true)) low = middle; else high = middle - 1;
+      if (fits(safeTextSlice(hit.text, 0, middle), true)) low = middle; else high = middle - 1;
     }
-    const text = safeSlice(hit.text, 0, low);
+    const text = safeTextSlice(hit.text, 0, low);
     if (text) payload.hits.push({ ...hit, text, truncated: true });
     payload.truncated = true;
     break;

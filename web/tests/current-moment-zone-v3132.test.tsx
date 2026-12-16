@@ -1,10 +1,10 @@
 import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { BaZiSettingsSidebar, DEFAULT_BAZI_OPT } from "../src/renderers/BaZiSettingsSidebar";
+import { BaZiSettingsSidebar, DEFAULT_BAZI_OPT } from "../src/renderers/bazi/BaZiSettingsSidebar";
 import { QiMenSettingsSidebar } from "../src/renderers/qimen/QiMenSettingsSidebar";
 import { VedicSettingsSidebar } from "../src/renderers/vedic/VedicSettingsSidebar";
-import { ShuSuanBoard } from "../src/renderers/ShuSuanBoard";
+import { ShuSuanBoard } from "../src/renderers/shusuan/ShuSuanBoard";
 
 const instant = new Date("2026-01-01T00:15:42Z");
 const fields = { date: "2000-01-01", time: "12:00:25", latitude: 30, longitude: 120, cityName: "测试地点" };

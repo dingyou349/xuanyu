@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true
+  },
+  "include": [
+    "src/hooks/**/*.ts",
+    "src/hooks/**/*.tsx",
+    "src/dianji/reader/**/*.ts",
+    "src/dianji/reader/**/*.tsx",
+    "src/archive/panel/**/*.ts",
+    "src/archive/panel/**/*.tsx",
+    "src/app/**/*.ts",
+    "src/app/**/*.tsx",
+    "src/platform/boundarySchema.ts",
+    "src/platform/queryClient.ts",
+    "src/ai/serverCatalogQueries.ts",
+    "src/ai/turn/**/*.ts",
+    "src/archive/archiveQueries.ts",
+    "src/dianji/dianjiQueries.ts"
+  ]
+}

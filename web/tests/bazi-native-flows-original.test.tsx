@@ -4,14 +4,14 @@ import {describe,it,expect,vi,beforeEach} from "vitest";
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {fetchBaziNativeFlow,formatNativeFlowMonths,formatNativeFlowDays}
- from "../src/renderers/baziNativeFlowBridge";
-import {getBaZiLuckList,BaZiLuckFlowPanel} from "../src/renderers/BaZiLuckFlowPanel";
+ from "../src/renderers/bazi/baziNativeFlowBridge";
+import {getBaZiLuckList,BaZiLuckFlowPanel} from "../src/renderers/bazi/BaZiLuckFlowPanel";
 import {invokeChartRpc,isTauri} from "../src/platform/tauriBridge";
 
 vi.mock("../src/platform/tauriBridge",()=>({
  isTauri:vi.fn(()=>false),invokeChartRpc:vi.fn()
 }));
-const source=JSON.parse(readFileSync(resolve(process.cwd(),"src-tauri/test-data/bazi-ui-oracle.json"),"utf8"));
+const source=JSON.parse(readFileSync(resolve(process.cwd(),"src-tauri/test-data/bazi-ui-current-source-oracle.json"),"utf8"));
 function unroll(index:number):any{
  const n=source.nodes[index];
  if(Object.prototype.hasOwnProperty.call(n,"atom"))return n.atom;
@@ -34,7 +34,7 @@ describe("原版八字流运真实Rust计算/无合成伪盘",()=>{
  });
  it("真实流运缺失时展示显式状态，而不是生成虚构八岁运盘",()=>{
   render(<BaZiLuckFlowPanel baziResult={{fourColumns:{day:{stem:{cell:"乙"}}}}}/>);
-  expect(screen.getByRole("status").textContent).toContain("不能按假设的八岁起运");
+  expect(screen.getByRole("status").textContent).toContain("暂无大运与流年数据");
   expect(screen.queryByRole("button",{name:/2010/})).toBeNull();
  });
  it("2026原版真源流月：Rust源日期与干支透传，绝不写死小寒1月5日",()=>{
